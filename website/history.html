@@ -58,6 +58,11 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 
   <section class="section" style="padding-top:26px">
     <ol class="timeline" id="hist-list"></ol>
+    <!-- WP-version-release-and-history-encyclopedia 4.2: pagination. The
+         full archive is 98 entries; rendering them all at once makes the
+         page a scroll wall and the ancient WP-01 row unreachable. Ten per
+         page, with a numbered pager and prev/next. -->
+    <nav class="pager" id="hist-pager" aria-label="History pages"></nav>
   </section>
 </div>
 </main>
@@ -101,31 +106,57 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <script src="assets/app.js"></script>
 <script>
 /* Render the timeline from assets/history-data.js - no hand-kept markup, so
- * the page can never list a version that is not a git tag. Re-renders on a
- * language switch ([data-lang] click) because the summary text is bilingual. */
+ * the page can never list a version that is not a real release. Re-renders
+ * on a language switch ([data-lang] click) because the summary is bilingual.
+ *
+ * WP-version-release-and-history-encyclopedia 4.2: the archive now spans the
+ * whole project (WP-01 from 2026-09-17 through today, 98 entries), so the
+ * list is paginated ten per page. Entries that have a GitHub Release carry a
+ * link straight to it; the seven archaeology-only entries (WP-01..WP-07,
+ * which predate the first GitHub Release) are marked as such instead of
+ * linking somewhere that would 404. */
 (function () {
   var list = document.getElementById('hist-list');
+  var pager = document.getElementById('hist-pager');
   if (!list || !window.OC_HISTORY) return;
+
+  var PER_PAGE = 10;
+  var page = 1;
+  var totalPages = Math.max(1, Math.ceil(OC_HISTORY.length / PER_PAGE));
 
   function lang() {
     return (document.documentElement.lang || 'en').slice(0, 2);
   }
-  function pick(o) {
-    return lang() === 'zh' ? (o.zh || o.en) : (o.en || o.zh);
+  function zh() { return lang() === 'zh'; }
+  function pick(o, enKey, zhKey) {
+    return zh() ? (o[zhKey] || o[enKey]) : (o[enKey] || o[zhKey]);
+  }
+  function tr(key, fallback) {
+    var d = window.I18N && window.I18N[lang()];
+    return (d && d[key]) || fallback;
   }
 
   function render() {
-    var i, li, badge;
     list.innerHTML = '';
-    for (i = 0; i < OC_HISTORY.length; i++) {
+    var from = (page - 1) * PER_PAGE;
+    var to = Math.min(from + PER_PAGE, OC_HISTORY.length);
+
+    for (var i = from; i < to; i++) {
       var h = OC_HISTORY[i];
-      li = document.createElement('li');
+      var li = document.createElement('li');
       li.className = 'tl-item' + (i === 0 ? ' tl-current' : '');
-      badge = (i === 0)
-        ? '<span class="tl-badge">' + (window.I18N && window.I18N[lang()]
-            ? (window.I18N[lang()]['hist.current'] || 'current') : 'current')
-          + '</span>'
-        : '';
+      var badge = (i === 0)
+        ? '<span class="tl-badge">' + tr('hist.current', 'current') + '</span>' : '';
+
+      /* the release link: only when the entry actually has one */
+      var link = h.url
+        ? '<a class="tl-link" href="' + h.url + '" rel="noopener">' +
+            tr('hist.release', 'Release notes') + ' →</a>'
+        : '<span class="tl-nolink">' + tr('hist.archaeology', 'pre-release archaeology') + '</span>';
+
+      var title = pick(h, 'title_en', 'title_zh');
+      var body = pick(h, 'body_en', 'body_zh');
+
       li.innerHTML =
         '<div class="tl-dot"></div>' +
         '<div class="tl-body">' +
@@ -133,12 +164,40 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
             '<code class="tl-ver">' + h.version + '</code>' + badge +
             '<time class="tl-date" datetime="' + h.date + '">' + h.date + '</time>' +
           '</div>' +
+          (title && title !== h.version
+              ? '<p class="tl-title"></p>' : '') +
           '<p class="tl-desc"></p>' +
+          '<div class="tl-foot">' + link + '</div>' +
         '</div>';
-      /* textContent, not innerHTML: the summary is data, never markup */
-      li.querySelector('.tl-desc').textContent = pick(h);
+      var tEl = li.querySelector('.tl-title');
+      if (tEl) tEl.textContent = title;      /* textContent: data, not markup */
+      li.querySelector('.tl-desc').textContent = body;
       list.appendChild(li);
     }
+
+    /* pager */
+    if (pager) {
+      pager.innerHTML = '';
+      var mk = function (label, target, disabled, active) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-btn' + (active ? ' pg-active' : '');
+        b.textContent = label;
+        b.disabled = !!disabled;
+        if (!disabled && !active) {
+          b.addEventListener('click', function () {
+            page = target; render(); window.scrollTo(0, 0);
+          });
+        }
+        pager.appendChild(b);
+      };
+      mk('‹ ' + tr('hist.prev', 'Prev'), page - 1, page === 1, false);
+      for (var np = 1; np <= totalPages; np++) {
+        mk(String(np), np, false, np === page);
+      }
+      mk(tr('hist.next', 'Next') + ' ›', page + 1, page === totalPages, false);
+    }
+
     var c = document.getElementById('hist-count');
     if (c) c.textContent = String(OC_HISTORY.length);
     var cur = document.getElementById('hist-current');
@@ -153,10 +212,9 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t && t.closest && t.closest('[data-lang]')) {
-      setTimeout(render, 0);
+      setTimeout(render, 30);
     }
   }, true);
-  document.addEventListener('oc-lang', render);
 })();
 </script>
 </body>

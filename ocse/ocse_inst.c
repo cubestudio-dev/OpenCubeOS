@@ -52,7 +52,28 @@ int ocse_inst_ocbl(int disk_idx, const char* medium_path,
         ocse_outln(medium_path);
         return -1;
     }
-    int img_len = fs_vfs_read(fd, work, 40960);
+    /* WP-version-release-and-history-encyclopedia 4.1: read the WHOLE
+     * image, not a hardcoded 40960 B.
+     *
+     * This cap has now bitten twice.  It was 32768 B ("63 core sectors")
+     * until WP06f, when the core outgrew it and ocbl-install silently
+     * wrote a truncated core - the installed disk then booted into
+     * OCBL with ZERO serial output.  The WP06f fix raised the number to
+     * 40960 B (80 sectors) and documented the trap, but a fixed number
+     * cannot track a growing core: at this release the OCBL image is
+     * 44544 B (87 sectors), so the write was truncated at 40448 B -
+     * 3120 bytes of .rodata (the hex digit table among them) never
+     * reached the disk.  The installed system then printed every
+     * NUMBER as NUL bytes while all the surrounding text was fine:
+     *      boot drive: 0x\0\0  stage1 CS: 0x\0\0\0\0
+     *      stack at 0x\0\0\0\0\0\0\0\0
+     * which is exactly the "OCBL numeric output is blank on disk boot"
+     * symptom.  El Torito boots were unaffected because that path
+     * preloads the image whole.
+     *
+     * Take the size from the file system and bound it by the buffer we
+     * actually have, instead of guessing a sector count. */
+    int img_len = fs_vfs_read(fd, work, work_sz - 2048);
     fs_vfs_close(fd);
     if (img_len < 1024 || (img_len & 511) != 0 ||
         work[510] != 0x55 || work[511] != 0xAA) {
@@ -61,7 +82,9 @@ int ocse_inst_ocbl(int disk_idx, const char* medium_path,
     }
 
     /* 2. the disk's current table (also the bytes we must preserve) */
-    u8* mbr = work + 40960;                  /* 512 B scratch */
+    /* the MBR scratch + verify window live at the TOP of the work
+     * buffer, after the image (which now uses work_sz - 2048). */
+    u8* mbr = work + work_sz - 2048;         /* 512 B scratch */
     if (driver_block_read_sectors_raw(disk_idx, 0, 1, mbr) != 0)
         return -4;
     u64 first_part_lba = 0;
@@ -110,7 +133,7 @@ int ocse_inst_ocbl(int disk_idx, const char* medium_path,
     /* 7. writer-side verify (stage1 is silent; the installer speaks).
      * WP06f: the verify window is 24064 B (47 sectors) - the core is
      * verified in ROUNDS instead of one oversized read. */
-    u8* vfy = work + 41472;                  /* 24064 B verify window */
+    u8* vfy = work + work_sz - 1536;         /* verify window (1536 B = 3 sectors) */
     if (driver_block_read_sectors_raw(disk_idx, 0, 1, vfy) != 0)
         return -5;
     if (memcmp(vfy, work, 512) != 0) {
@@ -122,7 +145,7 @@ int ocse_inst_ocbl(int disk_idx, const char* medium_path,
         u64 lba = core_lba;
         const u8* src = work + 512;
         while (left > 0) {
-            u32 chunk = left > 47 ? 47 : left;
+            u32 chunk = left > 3 ? 3 : left;
             if (driver_block_read_sectors_raw(disk_idx, lba, chunk, vfy) != 0)
                 return -5;
             if (memcmp(vfy, src, (usize)(chunk * 512)) != 0) {

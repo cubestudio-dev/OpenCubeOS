@@ -144,6 +144,53 @@ gh-pages - in that order, with the `git grep` check green between steps.
 Reference: `docs/release/versioning.md` (versioning rules, build
 numbers and the compatibility promises).
 
+### Release-history discipline (mandatory, every release)
+
+**A release is not complete until the history surfaces say so.** The version
+string reaching every build artifact is only half of a release; the other half
+is that users can find and read what changed. The following three surfaces are
+part of the release itself, not optional documentation cleanup:
+
+1. **`website/assets/history-data.js`** - append one entry for the version being
+   released: `version`, `date` (the release date), `source: 'current'`,
+   the GitHub Release `url`, and a bilingual `title_en` / `title_zh` plus
+   `body_en` / `body_zh`. The summary must describe what the package actually
+   changed, in the same register as the entries around it. The website reads
+   this file - it is a data file, not markup, so there is exactly one place
+   to edit and no page to hand-maintain.
+2. **`docs/history/`** - if the release introduces a substantial subsystem or
+   closes a major defect class, add a page in the same shape as `WP-01.md`
+   through `WP-07.md` (added / fixed / live screenshots / foundation /
+   extension interfaces / known debt) and link it from `docs/history/index.md`
+   and the VitePress `History` sidebar group in
+   `website/docs-src/.vitepress/config.mts`.
+3. **The GitHub Release itself** - the tag, the title and the body. The
+   website and the Docs page both link to it, so an empty body leaves those
+   links pointing at nothing useful.
+
+**Screenshots must be real.** Any image added to a history page is a capture of
+that exact version running (`screendump` of the ISO under QEMU, or a real
+machine). A newer build standing in for an older version is a fabrication and is
+treated like any other fabricated evidence.
+
+**Never invent history.** Version numbers, dates, feature lists and screenshots
+all have to be traceable to an artifact: a git tag, a GitHub Release body, a
+release-notes file, or a source tree that was actually inspected. WP-01 through
+WP-07 (2026-09-17 to 2026-09-23) predate the first GitHub Release and exist only
+in the archaeology archive; their entries were reconstructed by booting each ISO
+and diffing each source tree, and that is the standard for any future gap.
+
+**Acceptance for the history half of a release:**
+
+- `node -e "global.window={};require('./website/assets/history-data.js');console.log(window.OC_HISTORY.length)"`
+  includes the new version.
+- The new version's entry has a non-empty `url` that resolves to a real release
+  page.
+- The history page renders with the entry on page 1 (it is newest-first) and the
+  pager still reaches the last page.
+- Any new Docs page has at least two real screenshots and an
+  *Extension interfaces introduced* section.
+
 ### Commit and push discipline
 
 This applies to **every** task, not only release tasks.

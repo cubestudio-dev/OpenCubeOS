@@ -154,6 +154,20 @@ export default defineConfig({
       '/': [
         { text: 'Overview', link: '/' },
         {
+          text: 'History',
+          collapsed: false,
+          items: [
+            { text: 'The complete version archive', link: '/history/' },
+            { text: 'WP-01 — Boot, framebuffer, text', link: '/history/WP-01' },
+            { text: 'WP-02 — Interrupts, timer, keyboard', link: '/history/WP-02' },
+            { text: 'WP-03 — PMM, VMM, kernel heap', link: '/history/WP-03' },
+            { text: 'WP-04 — Scheduler, sync, ring 3', link: '/history/WP-04' },
+            { text: 'WP-05 — ATA, FAT32, VFS, ramfs', link: '/history/WP-05' },
+            { text: 'WP-06 — Network stack, PCI', link: '/history/WP-06' },
+            { text: 'WP-07 — Block cache, exFAT, ext4, NVMe', link: '/history/WP-07' }
+          ]
+        },
+        {
           text: 'User manual',
           collapsed: false,
           items: [
