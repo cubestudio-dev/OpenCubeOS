@@ -743,3 +743,80 @@ pre, .cmd, .tbl-scroll, .hist-scroll { max-width: 100%; }
   .tl-item { padding-left: 28px; }
   .tl-dot { left: 1px; width: 12px; height: 12px; }
 }
+
+/* === WP-version-release-and-history-encyclopedia 4.2 ===================
+ * Pagination + per-entry release links on history.html. Everything here
+ * uses the existing palette variables, so light/dark keep working with no
+ * extra rules. */
+
+.history-card .tl-title {
+  margin: 2px 0 6px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tl-foot {
+  margin-top: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.tl-link {
+  font-size: .86rem;
+  color: var(--accent-strong);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color .15s;
+}
+
+.tl-link:hover {
+  border-bottom-color: var(--accent-strong);
+}
+
+.tl-nolink {
+  font-size: .82rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* --- pager ------------------------------------------------------------ */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  margin: 28px 0 8px;
+}
+
+.pg-btn {
+  min-width: 38px;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: .85rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.pg-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.pg-btn:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.pg-btn.pg-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 600;
+  cursor: default;
+}
