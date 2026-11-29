@@ -164,7 +164,8 @@ export default defineConfig({
             { text: 'WP-04 — Scheduler, sync, ring 3', link: '/history/WP-04' },
             { text: 'WP-05 — ATA, FAT32, VFS, ramfs', link: '/history/WP-05' },
             { text: 'WP-06 — Network stack, PCI', link: '/history/WP-06' },
-            { text: 'WP-07 — Block cache, exFAT, ext4, NVMe', link: '/history/WP-07' }
+            { text: 'WP-07 — Block cache, exFAT, ext4, NVMe', link: '/history/WP-07' },
+            { text: 'WP-08a — Complete syscall set (first public release)', link: '/history/WP-08a' }
           ]
         },
         {

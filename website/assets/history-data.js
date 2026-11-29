@@ -2,20 +2,26 @@
 /* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
 /* Open Cube OS - the COMPLETE release history, newest first.
  *
- * Two sources, both real:
+ * Three sources, all real:
  *  - 2026-09-17 .. 2026-09-23 (WP-01..WP-07): reconstructed from the
  *    archaeology archive (7 ISOs + 7 source zips supplied by the user).
  *    Each booted under QEMU 10.2.1 and screenshotted; the module layout
- *    was diffed version to version, and the README "this release"
- *    sections were read. No entry is hand-waved.
- *  - 2026-10-01 onward (90 tags): the GitHub Releases API, tag + name +
- *    body verbatim; every entry links to its own release page.
+ *    was diffed version to version; the README "this release" sections
+ *    were read.
+ *  - 2026-09-26 onward (99 tags, INCLUDING WP-08a on 2026-09-26): the
+ *    GitHub Releases API, paginated with per_page=100 to the last page.
+ *    Tag + name + body verbatim; every entry links to its release page.
+ *  - The current release.
  * Regenerate with tools/update_history.py.
  */
 window.OC_HISTORY = [
+  { version: "3.0.0-WP-regression-bisect-and-system-stability-fix", date: "2026-11-29", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-regression-bisect-and-system-stability-fix",
+    title_en: "3.0.0-WP-regression-bisect-and-system-stability-fix", title_zh: "3.0.0-WP-regression-bisect-and-system-stability-fix",
+    body_en: "The regression bisect and system stability package. Two defect classes closed at", body_zh: "",
+    interfaces: "" },
   { version: "3.0.0-WP-regression-bisect-and-system-stability-fix", date: "2026-11-29", source: "current", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-regression-bisect-and-system-stability-fix",
     title_en: "Regression bisect and system stability fix", title_zh: "\u56de\u5f52\u4e8c\u5206\u6eaf\u6e90\u4e0e\u7cfb\u7edf\u7a33\u5b9a\u6027\u4fee\u590d",
-    body_en: "The abort boundary was located with git bisect (c54fc89 is the FIX, not the regression: the WP-boot-stack baseline aborts on QEMU 10.2.1). The help -a panic was root-caused to a split sti/hlt pair in sys_read - enabling interrupts and sleeping were two separate asm statements, so the timer could switch the task out and back before hlt ran (SS=0 at iretq); fused into \"sti; hlt\" it is 50/50 clean. Boot time went 6.9 s -> 1.4 s by caching empty PCI buses (nic probe 2055 ms -> 10 ms). The OCSE installer no longer truncates the boot core: it was capped at 40960 B against a 44544 B image, which is why disk boots printed every number as NUL.", body_zh: "\u7528 git bisect \u5b9a\u4f4d\u5230 abort \u8fb9\u754c\uff08c54fc89 \u662f\u4fee\u590d\u70b9\u800c\u975e\u56de\u5f52\uff1aWP-boot-stack \u57fa\u51c6\u5728 QEMU 10.2.1 \u4e0a\u672c\u8eab\u5c31\u4f1a abort\uff09\u3002help -a \u7684 Panic \u6839\u56e0\u662f sys_read \u91cc\u88ab\u62c6\u5f00\u7684\u4e24\u6761 sti/hlt \u2014\u2014 \u5f00\u4e2d\u65ad\u4e0e\u7761\u7720\u5206\u6210\u4e24\u6761 asm \u8bed\u53e5\uff0c\u65f6\u949f\u4e2d\u65ad\u53ef\u5728\u4e24\u8005\u95f4\u628a\u4efb\u52a1\u6362\u51fa\u518d\u6362\u5165\uff08iretq \u65f6 SS=0\uff09\uff1b\u5408\u5e76\u4e3a \"sti; hlt\" \u540e 50/50 \u96f6\u5d29\u6e83\u3002\u542f\u52a8\u7531 6.9 \u79d2\u964d\u5230 1.4 \u79d2\uff0c\u9760\u7f13\u5b58\u7a7a\u95f2 PCI \u603b\u7ebf\uff08NIC \u63a2\u6d4b 2055ms \u2192 10ms\uff09\u3002OCSE \u5b89\u88c5\u5668\u4e0d\u518d\u622a\u65ad\u5f15\u5bfc\u6838\u5fc3\uff1a\u539f\u6765\u4e0a\u9650 40960 \u5b57\u8282\u800c\u955c\u50cf\u5df2\u6709 44544 \u5b57\u8282\uff0c\u8fd9\u6b63\u662f\u786c\u76d8\u5f15\u5bfc\u65f6\u6240\u6709\u6570\u5b57\u6253\u5370\u4e3a NUL \u7684\u539f\u56e0\u3002",
+    body_en: "The abort boundary was located with git bisect (c54fc89 is the FIX, not the regression). The help -a panic was root-caused to a split sti/hlt pair in sys_read and is now 50/50 clean. Boot time 6.9 s -> 1.4 s by caching empty PCI buses. ocbl-install no longer truncates the boot core, which is why disk boots used to print every number as NUL.", body_zh: "\u7528 git bisect \u5b9a\u4f4d\u5230 abort \u8fb9\u754c\uff08c54fc89 \u662f\u4fee\u590d\u70b9\u800c\u975e\u56de\u5f52\uff09\u3002help -a \u7684 Panic \u6839\u56e0\u662f sys_read \u91cc\u88ab\u62c6\u5f00\u7684\u4e24\u6761 sti/hlt\uff0c\u73b0\u5df2 50/50 \u96f6\u5d29\u6e83\u3002\u542f\u52a8\u9760\u7f13\u5b58\u7a7a\u95f2 PCI \u603b\u7ebf\u7531 6.9 \u79d2\u964d\u5230 1.4 \u79d2\u3002ocbl-install \u4e0d\u518d\u622a\u65ad\u5f15\u5bfc\u6838\u5fc3\uff0c\u8fd9\u6b63\u662f\u786c\u76d8\u5f15\u5bfc\u65f6\u6240\u6709\u6570\u5b57\u6253\u5370\u4e3a NUL \u7684\u539f\u56e0\u3002",
     interfaces: "" },
   { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-severe-fix-and-closure",
     title_en: "3.0.0-WP-severe-fix-and-closure", title_zh: "3.0.0-WP-severe-fix-and-closure",
@@ -63,7 +69,7 @@ window.OC_HISTORY = [
     interfaces: "" },
   { version: "wp-02-ocbl", date: "2026-11-08", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-02-ocbl",
     title_en: "WP-02-ocbl: OCBL bootloader + bootable dual-firmware ISO", title_zh: "WP-02-ocbl: OCBL bootloader + bootable dual-firmware ISO",
-    body_en: "CI gates the ISO structure on every push: dual El Torito entries, image paths, and /boot/kernel.elf byte-identical to the fresh build.", body_zh: "",
+    body_en: "THE deliverable is the bootable ISO. opencubenak-WP-02-ocbl.iso carries dual El Torito entries and boots on both firmwares from the same medium, loading the WP-01 kernel.elf through OCBL:", body_zh: "",
     interfaces: "" },
   { version: "nak-01-tree", date: "2026-11-08", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/nak-01-tree",
     title_en: "WP-01-tree (NAK-01-tree) \u2014 bootable skeleton (GRUB + Multiboot2, x86_64)", title_zh: "WP-01-tree (NAK-01-tree) \u2014 bootable skeleton (GRUB + Multiboot2, x86_64)",
@@ -99,7 +105,7 @@ window.OC_HISTORY = [
     interfaces: "" },
   { version: "3.0.0-WP-01", date: "2026-10-26", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-01",
     title_en: "OCIRE core - 3.0.0 WP-01 (development milestone)", title_zh: "OCIRE core - 3.0.0 WP-01 (development milestone)",
-    body_en: "fully independent of the Open Cube OS (OCOS) kernel. This milestone is", body_zh: "",
+    body_en: "OpenCubeOS Independent Recovery Environment - a second L0 kernel,", body_zh: "",
     interfaces: "" },
   { version: "2.2.0", date: "2026-10-26", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v2.2.0",
     title_en: "Open Cube OS 2.2.0", title_zh: "Open Cube OS 2.2.0",
@@ -111,7 +117,7 @@ window.OC_HISTORY = [
     interfaces: "" },
   { version: "2.0.0", date: "2026-10-25", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v2.0.0",
     title_en: "Open Cube OS 2.0.0", title_zh: "Open Cube OS 2.0.0",
-    body_en: "Reproducible build (ELF byte-identical across two clean builds); host tests 17/17; wp12 watchdog/logging/crash E2E 14/14; wp10_tui 37/37; chinese E2E 21/21; tuiqa desktop apps BIOS 32/32 + UEFI 32/32; native TUI E2E BIOS 36/36 + UEFI 36/36 (files/editor/processes/panel/terminal rounds, shot rounds, zh sweep - shell-verified).", body_zh: "",
+    body_en: "2.0.0 boots into ring 3. The kernel no longer drops you at the oc> recovery shell: the launcher starts ush (the default L1 entry, a ring-3 user shell) automatically, and falls back to oc> only when the ring-3 world cannot start. The interactive recovery surface is now 99 commands (self-tests, watchdog, crash policy, kernel log readers, chipset diagnostics, interactive sessions) - 134 of the 251 co", body_zh: "",
     interfaces: "" },
   { version: "1.0.0", date: "2026-10-24", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v1.0.0",
     title_en: "Open Cube OS 1.0.0", title_zh: "Open Cube OS 1.0.0",
@@ -376,6 +382,38 @@ window.OC_HISTORY = [
   { version: "WP-08-p2-2", date: "2026-09-28", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2-2",
     title_en: "WP-08-p2-2", title_zh: "WP-08-p2-2",
     body_en: "P2 supplement 3: & background + VFS write check + LFN verified + stats unified", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-p2-1", date: "2026-09-28", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2-1",
+    title_en: "WP-08-p2-1", title_zh: "WP-08-p2-1",
+    body_en: "P2 supplement: LFN verified + stats unified + README fixes", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-final", date: "2026-09-28", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-final",
+    title_en: "WP-08-final \u2014 WP-08 complete (12-test regression suite)", title_zh: "WP-08-final \u2014 WP-08 complete (12-test regression suite)",
+    body_en: "1. hello 2. fork_test 3. exec_test 4. pipe_test", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-p2", date: "2026-09-27", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2",
+    title_en: "WP-08-p2", title_zh: "WP-08-p2",
+    body_en: "P2 fixes (all P2 bugs from 3 independent audit reports)", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-p1-2", date: "2026-09-27", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p1-2",
+    title_en: "WP-08-p1-2", title_zh: "WP-08-p1-2",
+    body_en: "P1 final: l1test command + job_create/job_control actual test", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-p1-1", date: "2026-09-27", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p1-1",
+    title_en: "WP-08-p1-1", title_zh: "WP-08-p1-1",
+    body_en: "WP-08-p1-1 \u2014 P1 batch 1 (exFAT + wget + ush help + ush >> append)", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08-p0", date: "2026-09-27", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p0",
+    title_en: "WP-08-p0", title_zh: "WP-08-p0",
+    body_en: "WP-08-p0 \u2014 P0 fixes applied (4 bugs from 3 independent audit reports)", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08b", date: "2026-09-26", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08b",
+    title_en: "WP-08b", title_zh: "WP-08b",
+    body_en: "WP-08b \u2014 Batch 6 (Audit P0/P1/P2/P3 Fixed)", body_zh: "",
+    interfaces: "" },
+  { version: "WP-08a", date: "2026-09-26", source: "release", url: "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08a",
+    title_en: "WP-08a", title_zh: "WP-08a",
+    body_en: "WP-08a \u2014 Complete syscall set (process & IPC)", body_zh: "",
     interfaces: "" },
   { version: "3.0.0-WP-07", date: "2026-09-23", source: "archaeology", url: null,
     title_en: "Block-device cache + exFAT + ext4 + NVMe + partition tables", title_zh: "Block-device cache + exFAT + ext4 + NVMe + partition tables",

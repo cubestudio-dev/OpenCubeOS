@@ -18,11 +18,12 @@ Two independent sources, both verifiable:
 | Range | Source | How it was recovered |
 |---|---|---|
 | **WP-01 … WP-07** (2026-09-17 → 2026-09-23) | User-supplied archaeology archive (7 ISOs + 7 source zips) | Each ISO booted under QEMU 10.2.1 and screenshotted; module trees diffed version-to-version; every README's "this release" section read |
-| **2026-09-28 → today** (91 tags) | GitHub Releases API | Tag, name and body taken verbatim from the API; each entry links to its own release page |
+| **WP-08a → today** (99 tags) | GitHub Releases API | Tag, name and body taken verbatim from the API; each entry links to its own release page |
 
 Neither range was reconstructed from guesswork. WP-01 to WP-07 predate the first
-GitHub Release (2026-09-28, `WP-08-p2-2`), which is exactly why the archive had
-to be supplied as files.
+GitHub Release, **WP-08a on 2026-09-26** — exactly why the archive had to be
+supplied as files. WP-08a itself is documented below because it is the point
+where the project went public.
 
 ## The seven archived packages
 
@@ -39,6 +40,7 @@ introduced, and its known technical debt.
 | [WP-05](./WP-05) | 2026-09-20 | ATA, FAT32, VFS and ramfs |
 | [WP-06](./WP-06) | 2026-09-21 | Network stack and PCI enumeration |
 | [WP-07](./WP-07) | 2026-09-23 | Block cache, exFAT, ext4, NVMe and partition tables |
+| [WP-08a](./WP-08a) | 2026-09-26 | **First public release** — complete syscall set (process & IPC) |
 
 ## The interface count over time
 
