@@ -20,8 +20,12 @@ static int g_lang = OCSE_LANG_EN;
 /* Message catalog: [key][lang]. zh entries are UTF-8. */
 static const char* const g_msgs[OCSE_T_COUNT_][2] = {
     [OCSE_T_TITLE]      = { "OpenCubeOS Setup",        "OpenCubeOS 安装环境" },
-    [OCSE_T_SUBTITLE]   = { "3.0.0-WP06a installer environment",
-                            "3.0.0-WP06a 安装环境" },
+    /* WP-regression-bisect-and-system-stability-fix 4.6: the version part
+     * is NOT baked in - ocse_tr() composes OCSE_T_SUBTITLE from
+     * OCSE_RELEASE at call time.  This row used to hardcode "3.0.0-WP06a",
+     * so the GUI announced a release from two work packages back while the
+     * serial banner printed the real build. */
+    [OCSE_T_SUBTITLE]   = { "installer environment", "安装环境" },
     [OCSE_T_HW_HEAD]    = { "Hardware check",         "硬件检测" },
     [OCSE_T_CHECK_CPU]  = { "CPU (long mode)",        "处理器（长模式）" },
     [OCSE_T_CHECK_MEM]  = { "Memory",                 "内存" },
@@ -288,6 +292,24 @@ void ocse_i18n_set(int lang) {
 const char* ocse_tr(int key) {
     if (key < 0 || key >= OCSE_T_COUNT_)
         return "";
+    if (key == OCSE_T_SUBTITLE) {
+        /* "<release> installer environment" / "<release> 安装环境".
+         * Built once per language: the release string is a compile-time
+         * constant and only the language can change at runtime. */
+        static char buf[2][128];
+        static int  built[2];
+        if (!built[g_lang]) {
+            int o = 0;
+            const char *rp = OCSE_RELEASE;
+            while (*rp && o < 96) buf[g_lang][o++] = *rp++;
+            if (o < 96) buf[g_lang][o++] = ' ';
+            const char *tail = g_msgs[key][g_lang];
+            while (*tail && o < (int)sizeof(buf[0]) - 1) buf[g_lang][o++] = *tail++;
+            buf[g_lang][o] = 0;
+            built[g_lang] = 1;
+        }
+        return buf[g_lang];
+    }
     return g_msgs[key][g_lang];
 }
 

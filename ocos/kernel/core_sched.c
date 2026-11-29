@@ -646,7 +646,21 @@ static void core_sched_switch_to(task_t *next) {
      * name and both bounds (this runs on the OLD task's stack, which
      * is still valid). The idle task runs on the boot stack, not on
      * a scheduler-allocated one - it is exempt. */
-    if (next != g_idle_task && next->stack_base && next->stack_size) {
+    /* WP-regression-bisect-and-system-stability-fix 4.4: this is a KERNEL
+     * stack bound, so it only means something for a task suspended in
+     * kernel mode.  A ring-3 task's saved rsp is its USER stack pointer:
+     * user_task_launcher() loads the process CR3 and iretq's out, and from
+     * then on the only kernel entry is an interrupt (which switches to
+     * TSS.rsp0) - so what arch_context_switch saves for that task is an
+     * address in the user stack.  Live-caught: `help -a` paged and blocked
+     * in sys_read(0), the scheduler switched back to ush and this check
+     * fired with rsp=0x3cdc90 against the kernel window
+     * [0x74f000,0x759000) - a healthy switch panicked.  2 panics in 20
+     * `help -a` runs.  cr3 == 0 keeps the check for kernel threads (where
+     * it really does catch overflows); user stacks are bounded by the
+     * per-AS mapping checks and TSS.rsp0. */
+    if (next != g_idle_task && next->cr3 == 0 &&
+        next->stack_base && next->stack_size) {
         u64 lo = (u64)(uintptr_t)next->stack_base;
         u64 hi = lo + next->stack_size;
         if (next->rsp < lo || next->rsp > hi) {
@@ -711,9 +725,17 @@ static void core_sched_switch_to(task_t *next) {
      * switch to the kernel stack. If RSP0 still points to the previous
      * task's stack, the IRQ handler runs on the wrong stack.
      * Now we update RSP0 to the next task's kernel stack. */
-    if (next->cr3 != 0 && next->rsp0 != 0) {
+    if (next->cr3 != 0) {
+        /* A ring-3 task MUST own its kernel entry stack in the TSS.  The
+         * old code SKIPPED the update when rsp0 was 0, leaving the TSS
+         * pointing at whichever task ran before - the next interrupt then
+         * pushed its frame onto that stack (the SS=0 #GP at iretq). */
         extern void arch_set_tss_rsp0(u64 rsp);
-        arch_set_tss_rsp0(next->rsp0);
+        u64 want = next->rsp0;
+        if (want == 0 && next->stack_base && next->stack_size)
+            want = (u64)(uintptr_t)next->stack_base + next->stack_size;
+        if (want != 0)
+            arch_set_tss_rsp0(want);
     }
 
     arch_context_switch(old, next);

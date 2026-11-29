@@ -180,14 +180,25 @@ static void ocse_stage_fail(const char *what) {
 /* ---- banner ------------------------------------------------------------ */
 static void ocse_draw_banner(void) {
     screen_console_putc('\n');
-    screen_console_puts("  ____                    ______  ____      ____\n");
-    screen_console_puts(" / __ \\                  |____  ||___ \\    / ___|\n");
-    screen_console_puts("| |  | |_ __ ___  _ __ __    / /    __) | | |\n");
-    screen_console_puts("| |  | | '__/ _ \\| '_ \\ \\ \\  / /    |__ <  | |\n");
-    screen_console_puts("| |__| | | | (_) | | | | |>  < / /    ___) |_| |___\n");
-    screen_console_puts(" \\____/|_|  \\___/|_| |_/_/\\ \\_\\_/   |____/( )\\____|\n");
-    screen_console_puts("                                          |/\n");
-    screen_console_puts(" OpenCubeOS Setup Environment (OCSE) - WP-06a\n");
+    /* WP-regression-bisect-and-system-stability-fix 4.6: the old art was a
+     * hand-typed figlet that had drifted from the font - the strokes after
+     * "Open" spelled a mangled block.  This is byte-exact
+     * `figlet -f standard 'OpenCube'`. */
+    screen_console_puts("  ___                    ____      _          \n");
+    screen_console_puts(" / _ \\ _ __   ___ _ __  / ___|   _| |__   ___ \n");
+    screen_console_puts("| | | | '_ \\ / _ \\ '_ \\| |  | | | | '_ \\ / _ \\\n");
+    screen_console_puts("| |_| | |_) |  __/ | | | |__| |_| | |_) |  __/\n");
+    screen_console_puts(" \\___/| .__/ \\___|_| |_|\\____\\__,_|_.__/ \\___|\n");
+    screen_console_puts("      |_|                                     \n");
+    /* WP-regression-bisect-and-system-stability-fix 4.6: this banner used
+     * to carry a HARDCODED "WP-06a" while the serial line beside it already
+     * printed OC_RELEASE_VERSION - so the GUI announced a release from two
+     * work packages ago no matter what was built.  Take the same macro the
+     * serial path uses: a version string that is not read from the build
+     * cannot lie. */
+    screen_console_puts(" OpenCubeOS Setup Environment (OCSE) - ");
+    screen_console_puts(OCSE_RELEASE);
+    screen_console_putc('\n');
     screen_console_puts(" Apache 2.0 - cubestudio-dev\n");
     screen_console_putc('\n');
 }

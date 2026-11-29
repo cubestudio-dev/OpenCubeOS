@@ -102,8 +102,16 @@ arch_context_switch:
     mov [rdi + OFF_RFLAGS], rax
 
     ; Save CS and SS
+    ; WP-regression-bisect-and-system-stability-fix 4.4: `mov ax, cs/ss`
+    ; only writes the LOW 16 bits of rax - the upper 48 bits keep whatever
+    ; the previous instruction left there.  Storing that full rax makes the
+    ; saved selector carry garbage above bit 15, which the restore path
+    ; then has to survive.  Zero the register first so the stored value IS
+    ; the selector.
+    xor eax, eax
     mov ax, cs
     mov [rdi + OFF_CS], rax
+    xor eax, eax
     mov ax, ss
     mov [rdi + OFF_SS], rax
 
@@ -189,6 +197,28 @@ arch_context_switch:
     ; popfq sits after the new RSP/RIP-push setup, so the interrupt
     ; window it opens is the normal pre-ret window on the new task's
     ; own stack.
+    ; WP-regression-bisect-and-system-stability-fix 4.4: restore the
+    ; incoming task's SS BEFORE RFLAGS.
+    ;
+    ; The switch-out path saves SS at OFF_SS but the switch-in path never
+    ; restored it - the only other SS write was task creation
+    ; (task_t.ss = 0x10), a DATA value.  So the live SS kept whatever the
+    ; switch point left it as.  Live-caught with -d int: a timer interrupt
+    ; (v=28) entered at CPL=0 with "SS =0000" already in effect, the
+    ; scheduler switched, and the next fetch ran garbage at 0x2f52a1 (a
+    ; user-stack address) -> #UD then #GP at iretq with ss=0.  `help -a`
+    ; hits it 2 in 10 runs; on VMware the same hole is the field report's
+    ; wall of blocks plus the rsp=0 panic.
+    ;
+    ; Order matters: `mov ss, r/m16` masks interrupts for the following
+    ; instruction, but only that window - doing it before the popfq keeps
+    ; the selector update atomic with respect to the switch itself.
+    mov rax, [rsi + OFF_SS]
+    test rax, rax
+    jz .ss_done                  ; 0 would make it worse, keep the old
+    mov ss, ax
+.ss_done:
+
     mov rax, [rsi + OFF_RFLAGS]
     push rax
     popfq
