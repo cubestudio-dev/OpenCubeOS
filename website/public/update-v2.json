@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-severe-fix-and-closure",
-    "build": 532,
-    "time": "2026-11-28",
-    "changes": "3.0.0-WP-severe-fix-and-closure release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "version": "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+    "build": 536,
+    "time": "2026-11-29",
+    "changes": "3.0.0-WP-vmware-input-fix-and-ocse-sync release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-severe-fix-and-closure release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-severe-fix-and-closure release. See the GitHub release note for the full change list, new interfaces and known issues."
+        "en": "3.0.0-WP-vmware-input-fix-and-ocse-sync release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-vmware-input-fix-and-ocse-sync release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz",
-    "package_sha256": "dbea89027315714dbbfd592d5f6ff2054f74f9cd4b7357030b676312321f3a25",
-    "package_size": 1436641
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
+    "package_sha256": "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
+    "package_size": 1439340
 }

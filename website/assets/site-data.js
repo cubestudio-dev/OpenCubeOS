@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-severe-fix-and-closure",
-  build: 532,
-  date: "2026-11-28",
-  changes: "3.0.0-WP-severe-fix-and-closure release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+  build: 536,
+  date: "2026-11-29",
+  changes: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-severe-fix-and-closure release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-severe-fix-and-closure release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-severe-fix-and-closure.iso",
-      size: 4251648,
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+      size: 4253696,
       size_h: "4.1 MiB",
-      sha256: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure.iso"
+      sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-severe-fix-and-closure-src.zip",
-      size: 7498452,
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
+      size: 7551992,
       size_h: "7.2 MiB",
-      sha256: "0095e072e2caf9279d01f74a30284800217bd2d949289502e0c18bf3e705eb75",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure-src.zip"
+      sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz",
-      size: 1436641,
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
+      size: 1439340,
       size_h: "1.4 MiB",
-      sha256: "dbea89027315714dbbfd592d5f6ff2054f74f9cd4b7357030b676312321f3a25",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz"
+      sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,46 +46,49 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-severe-fix-and-closure",
-    date: "2026-11-28",
+    version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+    date: "2026-11-29",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-severe-fix-and-closure.iso",
-        size: 4251648,
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+        size: 4253696,
         size_h: "4.1 MiB",
-        sha256: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure.iso"
+        sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-severe-fix-and-closure.iso",
-        size: 5046272,
+        name: "ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+        size: 5054464,
         size_h: "4.8 MiB",
-        sha256: "5a48e99982761664b60ae99565176197a0894eb16b3f44d1eb5eddf1b0709413",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-severe-fix-and-closure.iso"
+        sha256: "ea327d7bfcdadbe93422c16e6bf88e40fe884c9dbf152ccc934254c8d3b2500b",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz",
-        size: 1436641,
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
+        size: 1439340,
         size_h: "1.4 MiB",
-        sha256: "dbea89027315714dbbfd592d5f6ff2054f74f9cd4b7357030b676312321f3a25",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz"
+        sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-severe-fix-and-closure-src.zip",
-        size: 7498452,
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
+        size: 7551992,
         size_h: "7.2 MiB",
-        sha256: "0095e072e2caf9279d01f74a30284800217bd2d949289502e0c18bf3e705eb75",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-severe-fix-and-closure-src.zip"
+        sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
       }
     }
   },
   stats: {
-    commands: 313,
+    commands: 314,
     interfaces: 223,
     syscalls: 54,
-    lines: "167,195"
+    lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28",
+      iso_sha: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
+      iso_size: 4251648 },
     { version: "3.0.0-WP-compat-and-security-hardening", date: "2026-11-25",
       iso_sha: "040a60ad47680b2d8e17b1eaff1e9b8b227ec6add5b577d4d6ef3dd7d0c01e20",
       iso_size: 4212736 },

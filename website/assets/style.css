@@ -705,3 +705,41 @@ pre, .cmd, .tbl-scroll, .hist-scroll { max-width: 100%; }
   transform: translateY(-3px);
   box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
 }
+
+/* ---- release history timeline (WP-website-dynamic-refresh-and-history) ----
+ * A vertical timeline built on the existing palette variables, so it inherits
+ * the light/dark themes without a second colour system. */
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before {
+  content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px;
+  width: 2px; background: var(--border);
+}
+.tl-item { position: relative; padding: 0 0 22px 34px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position: absolute; left: 3px; top: 6px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--border);
+}
+.tl-current .tl-dot { background: var(--accent); border-color: var(--accent); }
+.tl-body {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.tl-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.tl-ver {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .92rem; color: var(--accent-strong); background: var(--accent-soft);
+  padding: 2px 8px; border-radius: 6px;
+}
+.tl-badge {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--accent-strong); border: 1px solid var(--accent); border-radius: 999px;
+  padding: 1px 8px;
+}
+.tl-date { color: var(--text-dim); font-size: .82rem; }
+.tl-desc { margin: 8px 0 0; line-height: 1.55; }
+@media (max-width: 640px) {
+  .timeline::before { left: 7px; }
+  .tl-item { padding-left: 28px; }
+  .tl-dot { left: 1px; width: 12px; height: 12px; }
+}

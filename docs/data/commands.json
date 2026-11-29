@@ -1,7 +1,7 @@
 {
- "count_v2_surface": 313,
+ "count_v2_surface": 314,
  "count_hidden": 9,
- "count_visible": 304,
+ "count_visible": 305,
  "count_l0": 0,
  "count_l1_svc": 0,
  "count_l1_builtin": 11,
@@ -134,6 +134,12 @@
    "help": "send a job to the background",
    "where": "L1-builtin",
    "cat": "ush"
+  },
+  {
+   "name": "boot-ui",
+   "help": "ring-3 L1 app",
+   "where": "L1-app",
+   "cat": "l1-app"
   },
   {
    "name": "bt",
