@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 cubestudio-dev <cubestudio@qq.com> -->
-<!-- Open Cube OS download page - 3.0.0 release-line layout: a channel
-     switch (3.0.0 line / stable release) at the top, the current
-     milestone pair (opencube ISO + the OCSE medium, linked from the
-     GitHub Release - the
-     main tree carries no ISO binaries, see SYNC-NOTES.md), the 2.2.0 stable trio (ISO + source
-     + OTA), and the release history table. Every asset hash-gated,
-     every string bilingual (EN/ZH) + light/dark theme. -->
+<!-- Open Cube OS release history page - one row per real git tag of the
+     3.0.0 phase (newest first). The rows are NOT hand-kept markup: the
+     inline script renders them from assets/history-data.js, which is
+     derived from `git tag` + the tag's own commit date/summary. A release
+     therefore can never drift from the data file, and the data file can
+     never claim a version that is not a tag. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.history">History - Open Cube OS</title>
-<meta name="description" content="The complete release history of Open Cube OS: every 3.0.0-phase work package, its date and what it changed.">
+<meta name="description" content="The complete 3.0.0-phase release history of Open Cube OS: every work package as a real git tag, its date, and what it actually changed.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3C/text%3E%3C/svg%3E">
 <script>
@@ -48,30 +47,52 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     </div>
   </div>
 </nav>
+
 <main id="main">
 <div class="wrap">
   <div class="dl-head">
     <h1 data-i18n="hist.h1">Release history</h1>
-    <p class="sub" data-i18n-html="hist.sub">Every work package of the <b>3.0.0 phase</b>, newest first. Each row is a real git tag in <code>cubestudio-dev/OpenCubeOS</code>; the date is that tag's commit date, and the summary describes what the package actually changed.</p>
-    <p class="sub"><span data-i18n="hist.count">Packages recorded:</span> <b id="hist-count">-</b></p>
+    <p class="sub" data-i18n-html="hist.sub">Every work package of the <b>3.0.0 phase</b>, newest first. Each entry is a real git tag in <code>cubestudio-dev/OpenCubeOS</code>: the date is that tag's commit date and the summary says what the package actually changed. Run <code>git show v&lt;version&gt;</code> to read it yourself.</p>
+    <p class="sub"><span data-i18n="hist.count">Packages recorded</span>: <b id="hist-count">-</b> &middot; <span data-i18n="hist.current">current</span>: <b id="hist-current">-</b></p>
   </div>
 
   <section class="section" style="padding-top:26px">
     <ol class="timeline" id="hist-list"></ol>
+    <!-- WP-version-release-and-history-encyclopedia 4.2: pagination. The
+         full archive is 98 entries; rendering them all at once makes the
+         page a scroll wall and the ancient WP-01 row unreachable. Ten per
+         page, with a numbered pager and prev/next. -->
+    <nav class="pager" id="hist-pager" aria-label="History pages"></nav>
   </section>
 </div>
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-inner">
-    <div class="foot-links">
-      <a href="./" data-i18n="nav.home">Home</a>
-      <a href="architecture.html" data-i18n="nav.architecture">Architecture</a>
-      <a href="download.html" data-i18n="nav.download">Download</a>
-      <a href="docs/" data-i18n="nav.docs">Documentation</a>
-      <a href="about.html" data-i18n="nav.about">About</a>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="col">
+        <div class="h" data-i18n="foot.project">Project</div>
+        <a href="https://github.com/cubestudio-dev/OpenCubeOS" rel="noopener" data-i18n="foot.repo">GitHub repository</a>
+        <a href="https://github.com/cubestudio-dev/OpenCubeOS/releases" rel="noopener" data-i18n="foot.releases">Releases</a>
+        <a href="https://github.com/cubestudio-dev/OpenCubeOS/issues" rel="noopener" data-i18n="foot.issues">Issue tracker</a>
+        <a href="https://github.com/cubestudio-dev/OpenCubeOS/wiki" rel="noopener" data-i18n="foot.wiki">GitHub Wiki</a>
+      </div>
+      <div class="col">
+        <div class="h" data-i18n="foot.docs">Documentation</div>
+        <a href="docs/" data-i18n="foot.docs-center">Documentation center</a>
+        <a href="docs/manual/getting-started.html" data-i18n="foot.gs">Getting started</a>
+        <a href="docs/root/BUILDING.html">BUILDING.md</a>
+        <a href="docs/l1/overview.html" data-i18n="foot.l1">L1 extension guide</a>
+      </div>
+      <div class="col">
+        <div class="h" data-i18n="foot.dl">Download</div>
+        <a href="download.html" data-i18n="foot.current">Current release</a>
+        <a href="history.html" data-i18n="nav.history">History</a>
+        <a href="update.json" data-i18n="foot.update">Update manifest (JSON)</a>
+        <a href="about.html" data-i18n="nav.about">About</a>
+      </div>
     </div>
-    <div class="foot-meta">
+    <div class="foot-note">
       <span>Apache License 2.0</span>
       <span data-i18n="foot.copyright">Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;</span>
       <span id="foot-build">-</span>
@@ -85,36 +106,115 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <script src="assets/app.js"></script>
 <script>
 /* Render the timeline from assets/history-data.js - no hand-kept markup, so
- * a release can never drift from the data file. */
+ * the page can never list a version that is not a real release. Re-renders
+ * on a language switch ([data-lang] click) because the summary is bilingual.
+ *
+ * WP-version-release-and-history-encyclopedia 4.2: the archive now spans the
+ * whole project (WP-01 from 2026-09-17 through today, 98 entries), so the
+ * list is paginated ten per page. Entries that have a GitHub Release carry a
+ * link straight to it; the seven archaeology-only entries (WP-01..WP-07,
+ * which predate the first GitHub Release) are marked as such instead of
+ * linking somewhere that would 404. */
 (function () {
   var list = document.getElementById('hist-list');
+  var pager = document.getElementById('hist-pager');
   if (!list || !window.OC_HISTORY) return;
-  var lang = (document.documentElement.lang || 'en').slice(0,2);
-  function pick(o) { return (lang === 'zh' ? o.zh : o.en) || o.en; }
+
+  var PER_PAGE = 10;
+  var page = 1;
+  var totalPages = Math.max(1, Math.ceil(OC_HISTORY.length / PER_PAGE));
+
+  function lang() {
+    return (document.documentElement.lang || 'en').slice(0, 2);
+  }
+  function zh() { return lang() === 'zh'; }
+  function pick(o, enKey, zhKey) {
+    return zh() ? (o[zhKey] || o[enKey]) : (o[enKey] || o[zhKey]);
+  }
+  function tr(key, fallback) {
+    var d = window.I18N && window.I18N[lang()];
+    return (d && d[key]) || fallback;
+  }
+
   function render() {
-    lang = (document.documentElement.lang || 'en').slice(0,2);
     list.innerHTML = '';
-    OC_HISTORY.forEach(function (h, i) {
+    var from = (page - 1) * PER_PAGE;
+    var to = Math.min(from + PER_PAGE, OC_HISTORY.length);
+
+    for (var i = from; i < to; i++) {
+      var h = OC_HISTORY[i];
       var li = document.createElement('li');
       li.className = 'tl-item' + (i === 0 ? ' tl-current' : '');
-      var badge = i === 0 ? '<span class="tl-badge" data-i18n="hist.current">current</span>' : '';
+      var badge = (i === 0)
+        ? '<span class="tl-badge">' + tr('hist.current', 'current') + '</span>' : '';
+
+      /* the release link: only when the entry actually has one */
+      var link = h.url
+        ? '<a class="tl-link" href="' + h.url + '" rel="noopener">' +
+            tr('hist.release', 'Release notes') + ' →</a>'
+        : '<span class="tl-nolink">' + tr('hist.archaeology', 'pre-release archaeology') + '</span>';
+
+      var title = pick(h, 'title_en', 'title_zh');
+      var body = pick(h, 'body_en', 'body_zh');
+
       li.innerHTML =
         '<div class="tl-dot"></div>' +
         '<div class="tl-body">' +
-          '<div class="tl-head"><code class="tl-ver">' + h.version + '</code>' + badge +
-            '<time class="tl-date">' + h.date + '</time></div>' +
+          '<div class="tl-head">' +
+            '<code class="tl-ver">' + h.version + '</code>' + badge +
+            '<time class="tl-date" datetime="' + h.date + '">' + h.date + '</time>' +
+          '</div>' +
+          (title && title !== h.version
+              ? '<p class="tl-title"></p>' : '') +
           '<p class="tl-desc"></p>' +
+          '<div class="tl-foot">' + link + '</div>' +
         '</div>';
-      li.querySelector('.tl-desc').textContent = pick(h);
+      var tEl = li.querySelector('.tl-title');
+      if (tEl) tEl.textContent = title;      /* textContent: data, not markup */
+      li.querySelector('.tl-desc').textContent = body;
       list.appendChild(li);
-    });
+    }
+
+    /* pager */
+    if (pager) {
+      pager.innerHTML = '';
+      var mk = function (label, target, disabled, active) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-btn' + (active ? ' pg-active' : '');
+        b.textContent = label;
+        b.disabled = !!disabled;
+        if (!disabled && !active) {
+          b.addEventListener('click', function () {
+            page = target; render(); window.scrollTo(0, 0);
+          });
+        }
+        pager.appendChild(b);
+      };
+      mk('‹ ' + tr('hist.prev', 'Prev'), page - 1, page === 1, false);
+      for (var np = 1; np <= totalPages; np++) {
+        mk(String(np), np, false, np === page);
+      }
+      mk(tr('hist.next', 'Next') + ' ›', page + 1, page === totalPages, false);
+    }
+
     var c = document.getElementById('hist-count');
     if (c) c.textContent = String(OC_HISTORY.length);
+    var cur = document.getElementById('hist-current');
+    if (cur) cur.textContent = OC_HISTORY.length ? OC_HISTORY[0].version : '-';
   }
+
   render();
+
+  /* app.js applies the language asynchronously inside its own click
+     handler; listening in the capture phase on document keeps our
+     re-render ordered AFTER that one. */
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.matches('[data-lang]')) setTimeout(render, 30);
-  });
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-lang]')) {
+      setTimeout(render, 30);
+    }
+  }, true);
 })();
 </script>
 </body>
