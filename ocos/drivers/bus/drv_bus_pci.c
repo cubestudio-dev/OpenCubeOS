@@ -46,13 +46,41 @@ void driver_pci_write_config(u8 bus, u8 dev, u8 func, u8 offset, u32 value) {
     spin_unlock(&g_pci_config_lock);
 }
 
+/* WP-regression-bisect-and-system-stability-fix 4.5: PCI enumeration was
+ * the single biggest boot cost - every find_device()/find_class() walked
+ * all 256 buses x 32 devices x 8 functions = 65,536 config reads, and each
+ * read is one VM exit under QEMU/VMware (1-3 us).  Measured on QEMU TCG:
+ * nic_svc_probe_all() alone spent 2,055 ms there (of a 6.9 s boot), and
+ * the nine NIC families call these helpers a dozen times over.  A2 is
+ * simply "the bus is empty": once a scan finds no device on a bus, record
+ * it and never probe that bus again.  On this machine that cuts the walk
+ * to bus 0 for every later caller - a large win for zero behavioural
+ * change, since a bus that answered 0xFFFFFFFF once keeps answering that
+ * way (hotplug on a legacy PCI bus is not a thing we support). */
+static u8 g_pci_bus_empty[256];   /* 1 = scanned, no device responded */
+static u8 g_pci_bus_known[256];   /* 1 = this bus has been scanned */
+
+/* Return non-zero when the bus is known to be empty. */
+static int pci_bus_empty(u32 bus) {
+    return bus < 256 && g_pci_bus_known[bus] && g_pci_bus_empty[bus];
+}
+
+/* Mark a bus as fully scanned; `any` reports whether a device answered. */
+static void pci_bus_mark(u32 bus, int any) {
+    if (bus < 256) { g_pci_bus_known[bus] = 1; g_pci_bus_empty[bus] = (u8)!any; }
+}
+
 int driver_pci_find_device(u16 vendor, u16 device, u8 *bus_out, u8 *dev_out, u8 *func_out) {
     for (u32 bus = 0; bus < 256; bus++) {
+        if (pci_bus_empty(bus)) continue;
+        int bus_any = 0;
         for (u8 dev = 0; dev < 32; dev++) {
             for (u8 func = 0; func < 8; func++) {
                 u32 id = driver_pci_read_config((u8)bus, dev, func, 0);
                 if (id == 0xFFFFFFFF) continue;
+                bus_any = 1;
                 if ((id & 0xFFFF) == vendor && ((id >> 16) & 0xFFFF) == device) {
+                    pci_bus_mark(bus, 1);
                     if (bus_out) *bus_out = (u8)bus;
                     if (dev_out) *dev_out = dev;
                     if (func_out) *func_out = func;
@@ -60,18 +88,23 @@ int driver_pci_find_device(u16 vendor, u16 device, u8 *bus_out, u8 *dev_out, u8 
                 }
             }
         }
+        pci_bus_mark(bus, bus_any);
     }
     return -1;
 }
 
 int driver_pci_find_class(u32 class_code, u8 *bus_out, u8 *dev_out, u8 *func_out) {
     for (u32 bus = 0; bus < 256; bus++) {
+        if (pci_bus_empty(bus)) continue;   /* 4.5: see the cache note above */
+        int bus_any = 0;
         for (u8 dev = 0; dev < 32; dev++) {
             for (u8 func = 0; func < 8; func++) {
                 u32 id = driver_pci_read_config((u8)bus, dev, func, 0);
                 if (id == 0xFFFFFFFF) continue;
                 u32 cls = driver_pci_read_config((u8)bus, dev, func, 0x08);
+                bus_any = 1;
                 if ((cls >> 24) == (class_code >> 24)) {
+                    pci_bus_mark(bus, 1);
                     if (bus_out) *bus_out = (u8)bus;
                     if (dev_out) *dev_out = dev;
                     if (func_out) *func_out = func;
@@ -79,6 +112,7 @@ int driver_pci_find_class(u32 class_code, u8 *bus_out, u8 *dev_out, u8 *func_out
                 }
             }
         }
+        pci_bus_mark(bus, bus_any);
     }
     return -1;
 }

@@ -770,8 +770,20 @@ static u64 sys_read(u64 fd, u64 buf, u64 count, u64 a4) {
              * keyboard IRQ can never fill the queue — the read would
              * spin forever on an empty buffer. hlt sleeps until the
              * IRQ arrives instead of burning the CPU. */
-            __asm__ volatile("sti");
-            __asm__ volatile("hlt");
+            /* WP-regression-bisect-and-system-stability-fix 4.4: the
+             * pair must be ONE asm block.
+             *
+             * Two separate `asm volatile` statements let the compiler
+             * place arbitrary code (and a scheduling point) between
+             * them: after `sti` the timer IRQ can preempt, the
+             * scheduler can switch this task out and back, and the
+             * `hlt` then executes with the syscall's stack context
+             * having been swapped underneath it - which is exactly the
+             * "SS/garbage at iretq" crash `help` (paged) reproduces.
+             * Keeping `sti; hlt` adjacent is the standard idle idiom:
+             * interrupts are enabled and the CPU sleeps atomically, so
+             * a wakeup always lands back here with the frame intact. */
+            __asm__ volatile("sti; hlt" ::: "memory");
             int k = driver_input_keyboard_getch();
             if (k < 0) continue;
             if (k == 0x04) {           /* Ctrl-D = EOF, POSIX tty rule */
