@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 cubestudio-dev <cubestudio@qq.com> -->
+<!-- Open Cube OS download page - 3.0.0 release-line layout: a channel
+     switch (3.0.0 line / stable release) at the top, the current
+     milestone pair (opencube ISO + the OCSE medium, linked from the
+     GitHub Release - the
+     main tree carries no ISO binaries, see SYNC-NOTES.md), the 2.2.0 stable trio (ISO + source
+     + OTA), and the release history table. Every asset hash-gated,
+     every string bilingual (EN/ZH) + light/dark theme. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title.history">History - Open Cube OS</title>
+<meta name="description" content="The complete release history of Open Cube OS: every 3.0.0-phase work package, its date and what it changed.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3C/text%3E%3C/svg%3E">
+<script>
+(function(){try{var t=localStorage.getItem("oc-theme");
+if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="p">[</span>opencube<span class="p">]</span> OS</a>
+    <div class="nav-links">
+      <a href="./" data-i18n="nav.home">Home</a>
+      <a href="architecture.html" data-i18n="nav.architecture">Architecture</a>
+      <a href="download.html" data-i18n="nav.download">Download</a>
+      <a href="history.html" class="active" data-i18n="nav.history">History</a>
+      <a href="docs/" data-i18n="nav.docs">Documentation</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+      <a class="cta" href="https://github.com/cubestudio-dev/OpenCubeOS" rel="noopener" data-i18n="nav.github">GitHub</a>
+    </div>
+    <div class="nav-ctrl">
+      <div class="seg" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch to dark theme">🌙</button>
+      <button type="button" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<main id="main">
+<div class="wrap">
+  <div class="dl-head">
+    <h1 data-i18n="hist.h1">Release history</h1>
+    <p class="sub" data-i18n-html="hist.sub">Every work package of the <b>3.0.0 phase</b>, newest first. Each row is a real git tag in <code>cubestudio-dev/OpenCubeOS</code>; the date is that tag's commit date, and the summary describes what the package actually changed.</p>
+    <p class="sub"><span data-i18n="hist.count">Packages recorded:</span> <b id="hist-count">-</b></p>
+  </div>
+
+  <section class="section" style="padding-top:26px">
+    <ol class="timeline" id="hist-list"></ol>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-links">
+      <a href="./" data-i18n="nav.home">Home</a>
+      <a href="architecture.html" data-i18n="nav.architecture">Architecture</a>
+      <a href="download.html" data-i18n="nav.download">Download</a>
+      <a href="docs/" data-i18n="nav.docs">Documentation</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+    </div>
+    <div class="foot-meta">
+      <span>Apache License 2.0</span>
+      <span data-i18n="foot.copyright">Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;</span>
+      <span id="foot-build">-</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site-data.js"></script>
+<script src="assets/history-data.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+<script>
+/* Render the timeline from assets/history-data.js - no hand-kept markup, so
+ * a release can never drift from the data file. */
+(function () {
+  var list = document.getElementById('hist-list');
+  if (!list || !window.OC_HISTORY) return;
+  var lang = (document.documentElement.lang || 'en').slice(0,2);
+  function pick(o) { return (lang === 'zh' ? o.zh : o.en) || o.en; }
+  function render() {
+    lang = (document.documentElement.lang || 'en').slice(0,2);
+    list.innerHTML = '';
+    OC_HISTORY.forEach(function (h, i) {
+      var li = document.createElement('li');
+      li.className = 'tl-item' + (i === 0 ? ' tl-current' : '');
+      var badge = i === 0 ? '<span class="tl-badge" data-i18n="hist.current">current</span>' : '';
+      li.innerHTML =
+        '<div class="tl-dot"></div>' +
+        '<div class="tl-body">' +
+          '<div class="tl-head"><code class="tl-ver">' + h.version + '</code>' + badge +
+            '<time class="tl-date">' + h.date + '</time></div>' +
+          '<p class="tl-desc"></p>' +
+        '</div>';
+      li.querySelector('.tl-desc').textContent = pick(h);
+      list.appendChild(li);
+    });
+    var c = document.getElementById('hist-count');
+    if (c) c.textContent = String(OC_HISTORY.length);
+  }
+  render();
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.matches('[data-lang]')) setTimeout(render, 30);
+  });
+})();
+</script>
+</body>
+</html>
