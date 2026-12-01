@@ -818,9 +818,32 @@ include $(OC_ROOT)/ocrmecl/ocrmmecl.mk
 # behaviors.  Boots build/opencube.iso on BOTH firmware tracks under
 #   -cpu qemu64,enforce -machine vmport=off -boot strict=on
 # and requires the full OCRMECL -> OCBL -> kernel -> ush chain.
-.PHONY: test-strict
+.PHONY: test-strict test-vmware-sim
 test-strict: iso
 	bash tools/test_strict.sh
+
+# ---- WP-vmware-hardware-compat-and-boot-closure 4.2 ----
+# VMware-simulation acceptance bench. QEMU is forgiving where the field
+# hypervisor is strict (legacy VGA inside a reserved E820 hole, IDE DMA,
+# HPET-driven clocks). This target pins the guest shape from the field .vmx:
+# q35 + IDE disk/cdrom + HPET + single vCPU + 256 MB + e1000, TCG only.
+# The disk image is created on first use so the install path can be exercised.
+VMWARE_SIM_DISK := $(BUILD)/vmware-sim-disk.img
+$(VMWARE_SIM_DISK):
+	@mkdir -p $(BUILD)
+	@truncate -s 2G $@
+	@echo "test-vmware-sim: created $@ (2 GiB raw)"
+
+test-vmware-sim: iso $(VMWARE_SIM_DISK)
+	bash tools/test_vmware_sim.sh
+
+# Same bench but booting the installed disk instead of the ISO - the
+# OCSE->reboot->disk-boot loop the field report calls "bricked".
+test-vmware-sim-disk: $(VMWARE_SIM_DISK)
+	bash tools/test_vmware_sim.sh \
+		ISO=$${ISO:-$(BUILD)/opencube.iso} \
+		SERIAL=$(BUILD)/vmware-sim-disk-serial.log \
+		EXTRA_QEMU_ARGS="-boot c -cdrom /dev/null"
 
 endif # ARCH dispatch
 

@@ -95,6 +95,14 @@ cp "$BUILD/ocbl/ocbl_bios.bin" "$STAGE/OCBL.BIN"
 #         [ stage1_mbr 512B ][ core ] - ocbl-install patches the
 #         +0x1A0 boot block (core LBA/sectors) and preserves the
 #         target partition table (bytes 446..509) ---
+# WP-vmware-hardware-compat-and-boot-closure: the payloads belong at the ISO
+# ROOT, not in an install/ subdirectory. ocse_main.c mounts the whole medium
+# at /install:
+#     fs_vfs_mount("iso9660", "/install", "cd0")
+# so a file stored as <iso>/install/OCOS.TAR would only be reachable as
+# /install/install/OCOS.TAR, while ocse_inst.c asks for /install/OCOS.TAR.
+# (Verified both ways on the bench: putting them under install/ produced
+# "medium check: ocos.tar MISSING".)
 python3 "$OC_ROOT/ocbl/build_image.py" "$STAGE/OCBLMBR.BIN" \
         "$BUILD/ocbl/stage1_mbr.bin" "$BUILD/ocbl/core.bin"
 
