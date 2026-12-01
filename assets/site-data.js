@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
-  build: 536,
+  version: "3.0.0-WP-regression-bisect-and-system-stability-fix",
+  build: 542,
   date: "2026-11-29",
-  changes: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
+  changes: "3.0.0-WP-regression-bisect-and-system-stability-fix release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-regression-bisect-and-system-stability-fix release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-regression-bisect-and-system-stability-fix release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-      size: 4253696,
+      name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix.iso",
+      size: 4255744,
       size_h: "4.1 MiB",
-      sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+      sha256: "40bac5d0164cf693fc7738c35e46b4ceef5f0842cb73069e9e9c7e9653059d95",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-      size: 7551992,
+      name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-src.zip",
+      size: 7565449,
       size_h: "7.2 MiB",
-      sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+      sha256: "25eaa8d324cff182c96a8576a799b5a48befe06566fc9f3db743ca1c20f385ed",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-      size: 1439340,
+      name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-update.tar.gz",
+      size: 1439458,
       size_h: "1.4 MiB",
-      sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+      sha256: "c43b75557c3d516ac90ede08c3880224f85c98836d320475585c3ec53f43eace",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+    version: "3.0.0-WP-regression-bisect-and-system-stability-fix",
     date: "2026-11-29",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-        size: 4253696,
+        name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix.iso",
+        size: 4255744,
         size_h: "4.1 MiB",
-        sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "40bac5d0164cf693fc7738c35e46b4ceef5f0842cb73069e9e9c7e9653059d95",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-        size: 5054464,
+        name: "ocse-3.0.0-WP-regression-bisect-and-system-stability-fix.iso",
+        size: 5056512,
         size_h: "4.8 MiB",
-        sha256: "ea327d7bfcdadbe93422c16e6bf88e40fe884c9dbf152ccc934254c8d3b2500b",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "c5f12463627a9b34dc1833da1b585225886ffd0c993a6c01724d28e5424a4bd0",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-regression-bisect-and-system-stability-fix.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-        size: 1439340,
+        name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-update.tar.gz",
+        size: 1439458,
         size_h: "1.4 MiB",
-        sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+        sha256: "c43b75557c3d516ac90ede08c3880224f85c98836d320475585c3ec53f43eace",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-        size: 7551992,
+        name: "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-src.zip",
+        size: 7565449,
         size_h: "7.2 MiB",
-        sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+        sha256: "25eaa8d324cff182c96a8576a799b5a48befe06566fc9f3db743ca1c20f385ed",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-src.zip"
       }
     }
   },
@@ -83,15 +83,12 @@ window.SITE_DATA = {
     commands: 314,
     interfaces: 223,
     syscalls: 54,
-    lines: "167,803"
+    lines: "167,901"
   },
   history: [
     { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28",
       iso_sha: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
       iso_size: 4251648 },
-    { version: "3.0.0-WP-compat-and-security-hardening", date: "2026-11-25",
-      iso_sha: "040a60ad47680b2d8e17b1eaff1e9b8b227ec6add5b577d4d6ef3dd7d0c01e20",
-      iso_size: 4212736 },
     { version: "3.0.0-WP-boot-stack-vmware-and-nak-rebase", date: "2026-11-23",
       iso_sha: "fb8965f42885088fb9e760a04084ddccba982bc18376480d3d34d5e4df4491a8",
       iso_size: 4196352 },
