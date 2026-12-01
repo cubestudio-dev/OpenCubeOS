@@ -124,6 +124,23 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
   var page = 1;
   var totalPages = Math.max(1, Math.ceil(OC_HISTORY.length / PER_PAGE));
 
+  /* Markdown -> 纯文本：保留内容，去掉标记符号。 */
+  function stripMd(t) {
+    if (!t) return '';
+    return String(t)
+      .replace(/```[\s\S]*?```/g, ' ')        /* 代码块 */
+      .replace(/^#{1,6}\s+/gm, '')             /* 标题 */
+      .replace(/\*\*([^*]+)\*\*/g, '$1')      /* 粗体 */
+      .replace(/\*([^*]+)\*/g, '$1')           /* 斜体 */
+      .replace(/`([^`]+)`/g, '$1')             /* 行内代码 */
+      .replace(/^\s*[-*+]\s+/gm, '')           /* 列表符 */
+      .replace(/^\s*\d+[.)]\s+/gm, '')        /* 有序列表 */
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') /* 链接 */
+      .replace(/^>\s?/gm, '')                  /* 引用 */
+      .replace(/\n{3,}/g, '\n\n')             /* 压缩空行 */
+      .trim();
+  }
+
   function lang() {
     return (document.documentElement.lang || 'en').slice(0, 2);
   }
@@ -171,7 +188,10 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         '</div>';
       var tEl = li.querySelector('.tl-title');
       if (tEl) tEl.textContent = title;      /* textContent: data, not markup */
-      li.querySelector('.tl-desc').textContent = body;
+      /* 渲染前剥离 Markdown 标记：body 来自 Release 正文，含 # 标题、
+       * ** 粗体、` 反引号、- 列表符等。用 textContent 直接塞会把标记符号
+       * 原样显示出来（页面上出现 "## xxx" 这种噪声）。 */
+      li.querySelector('.tl-desc').textContent = stripMd(body);
       list.appendChild(li);
     }
 
