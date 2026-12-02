@@ -13,5 +13,7 @@
   "  Mode: ": "  模式：",
   "  Uid:  ": "  Uid：",
   "  Gid: ": "  Gid：",
-  "  Links: ": "  链接数："
+  "  Links: ": "  链接数：",
+  "stat_bytes_suffix": " 字节\n",
+  "stat_usage": "用法：stat <路径>\n"
 }

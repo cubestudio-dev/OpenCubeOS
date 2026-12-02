@@ -15,6 +15,6 @@ int app_main(int argc, char **argv) {
      * SYS_UPTIME. This is a real value from the kernel, not fabricated. */
     puts_(tr_("Open Cube OS uptime: "));
     putu_((u64)sys_uptime());
-    puts_(tr_(" ms since boot (no RTC driver)\n"));
+    puts_(tr_("date_ms_since_boot"));
     return 0;
 }

@@ -8,7 +8,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- mv <src> <dst> ---------- */
     if (argc < 3) {
-        puts_(tr_("usage: mv <src> <dst>\n"));
+        puts_(tr_("mv_usage"));
         return 0;
     }
     /* BUG #36 FIX (P1, WP-fix-critical-security): same-file guard.
@@ -18,11 +18,11 @@ int app_main(int argc, char **argv) {
      * identical operands (the busybox first-line check; the VFS stat
      * carries no inode, so path equality is the available identity). */
     if (strcmp_(argv[1], argv[2]) == 0) {
-        puts_(tr_("mv: '"));
+        puts_(tr_("mv_prefix"));
         puts_(argv[1]);
-        puts_(tr_("' and '"));
+        puts_(tr_("mv_sep_and"));
         puts_(argv[2]);
-        puts_(tr_("' are the same file\n"));
+        puts_(tr_("mv_same_file"));
         return 1;
     }
     long sfd = sys_open(argv[1], 1);

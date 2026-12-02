@@ -28,6 +28,7 @@
 #include "core_lib_string.h"
 #include "core_timer.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static void t_pass(const char *test, const char *what) {
     char line[120];
@@ -79,9 +80,9 @@ static int driver_nic_family_test(driver_nic_type_t type, const char *testname) 
 
     if (idx < 0) {
         strcpy(line, "["); strcat(line, testname);
-        strcat(line, "] device not present in this environment");
-        strcat(line, " => SKIPPED (needs real hardware; no fake\n");
-        strcat(line, "    output is produced for absent devices)\n");
+        strcat(line, l0_tr_("net_nic_cmds_device_not_present_in_this_environment"));
+        strcat(line, l0_tr_("net_nic_cmds_skipped_needs_real_hardware_no_fake"));
+        strcat(line, l0_tr_("net_nic_cmds_output_is_produced_for_absent_devices"));
         screen_console_puts(line);
         return 0;
     }
@@ -90,7 +91,7 @@ static int driver_nic_family_test(driver_nic_type_t type, const char *testname) 
     int fails = 0;
 
     strcpy(line, "["); strcat(line, testname);
-    strcat(line, "] input: NIC '");
+    strcat(line, l0_tr_("net_nic_cmds_input_nic"));
     strcat(line, dev->name);
     strcat(line, "' (vid=0x");
     u64_to_hex(dev->vendor_id, n, 4); strcat(line, n);
@@ -127,7 +128,7 @@ static int driver_nic_family_test(driver_nic_type_t type, const char *testname) 
         fails++;
     } else {
         strcpy(line, "["); strcat(line, testname);
-        strcat(line, "] link status: unknown => reported\n");
+        strcat(line, l0_tr_("net_nic_cmds_link_status_unknown_reported"));
         screen_console_puts(line);
     }
 
@@ -216,7 +217,7 @@ int nic_cmd_other_nic_test(const char *args) {
     }
     driver_nic_device_t *d = driver_nic_get_device(idx);
     char line[120];
-    strcpy(line, "[other_nic_test] legacy NIC '");
+    strcpy(line, l0_tr_("net_nic_cmds_other_nic_test_legacy_nic"));
     strcat(line, d->name);
     strcat(line, "' present: send/recv probe not exhaustive for this"
                     " family (datasheet-derived core)\n");
@@ -230,13 +231,13 @@ int nic_cmd_nic_rw_test(const char *args) {
     char line[120];
     char n[16];
     int count = driver_nic_num_devices();
-    strcpy(line, "[nic_rw_test] input: ");
+    strcpy(line, l0_tr_("net_nic_cmds_nic_rw_test_input"));
     u64_to_str((u64)count, n); strcat(line, n);
-    strcat(line, " registered NIC(s)\n");
+    strcat(line, l0_tr_("net_nic_cmds_registered_nic_s"));
     screen_console_puts(line);
 
     if (count == 0) {
-        screen_console_puts("[nic_rw_test] no NICs registered => SKIP\n");
+        screen_console_puts(l0_tr_("net_nic_cmds_nic_rw_test_no_nics_registered_skip"));
         return 0;
     }
 
@@ -267,11 +268,11 @@ int nic_cmd_nic_rw_test(const char *args) {
             fails++;
             continue;
         }
-        strcpy(line, "[nic_rw_test] ");
+        strcpy(line, l0_tr_("net_nic_cmds_nic_rw_test"));
         strcat(line, d->name);
-        strcat(line, ": send ok (");
+        strcat(line, l0_tr_("net_nic_cmds_send_ok"));
         u64_to_str((u64)sent, n); strcat(line, n);
-        strcat(line, " B), recv ok (");
+        strcat(line, l0_tr_("net_nic_cmds_b_recv_ok"));
         u64_to_str((u64)(rn > 0 ? rn : 0), n); strcat(line, n);
         strcat(line, rn > 0 ? " B frame)" : " = no frame pending)");
         strcat(line, " => PASS\n");

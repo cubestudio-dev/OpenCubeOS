@@ -31,6 +31,7 @@
 #include "core_mm_pmm.h"
 #include "core_mm_vmm.h"
 #include "svc_fs_vfs.h"            /* crashlog_flush / core dump persist */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Baked at compile time (Makefile -D). */
 #ifndef OC_RELEASE_VERSION
@@ -555,7 +556,7 @@ static void crash_wdt_tick(void *ctx) {
     if (since > (u64)OC_WDT_TIMEOUT_MS) {
         char reason[72];
         task_t *t = core_kthread_current();
-        strcpy(reason, "watchdog timeout: no heartbeat for ");
+        strcpy(reason, l0_tr_("crash_core_watchdog_timeout_no_heartbeat_for"));
         u64_to_str(since / 1000ULL, reason + strlen(reason));
         strcat(reason, "s (task=");
         if (t) strcat(reason, t->name); else strcat(reason, "?");
@@ -812,22 +813,22 @@ static void crash_panic_frame_impl(const char *reason, const arch_irq_frame_t *f
         static char b[192];
         char n[24];
         task_t *t8 = core_kthread_current();
-        strcpy(b, "\r\n\n*** KERNEL PANIC: ");
+        strcpy(b, l0_tr_("crash_core_kernel_panic"));
         strcat(b, reason ? reason : "(no reason)");
         if (t8) { strcat(b, " [task="); strcat(b, t8->name); strcat(b, "]"); }
-        strcat(b, " ***\r\n  source: #DF Double Fault err=0x");
+        strcat(b, l0_tr_("crash_core_source_df_double_fault_err_x"));
         u64_to_hex(f->error_code, n, 16); strcat(b, n);
         strcat(b, " rip=0x");
         u64_to_hex(f->rip, n, 16); strcat(b, n);
-        strcat(b, "  [hhandled at dispatcher depth]\r\n");
-        strcat(b, "  core dump: skipped in #DF mode (see KNOWN_ISSUES)\r\n  policy: ");
+        strcat(b, l0_tr_("crash_core_hhandled_at_dispatcher_depth"));
+        strcat(b, l0_tr_("crash_core_core_dump_skipped_in_df_mode_see_known_issue"));
         strcat(b, crash_recovery_policy_name(g_policy));
         if (g_policy == CRASH_POLICY_REBOOT) {
-            strcat(b, " - rebooting NOW\r\n\n");
+            strcat(b, l0_tr_("crash_core_rebooting_now"));
             arch_exc_ser_puts(b);
             core_power_reboot();
         }
-        strcat(b, " - system stopped (safe halt loop)\r\n\n");
+        strcat(b, l0_tr_("crash_core_system_stopped_safe_halt_loop"));
         arch_exc_ser_puts(b);
         core_power_halt();
         for (;;) __asm__ volatile("hlt");
@@ -910,7 +911,7 @@ static void crash_panic_frame_impl(const char *reason, const arch_irq_frame_t *f
 
     {
         char vline[96];
-        strcpy(vline, "*** KERNEL PANIC: ");
+        strcpy(vline, l0_tr_("crash_core_kernel_panic_2"));
         if (reason) {
             int i = strlen(vline);
             for (int k = 0; reason[k] && i < 90; k++) vline[i++] = reason[k];

@@ -2,5 +2,7 @@
   "_hint": "system health snapshot/watch",
   "svc_call_failed": ": service call failed (rc=-1)\n",
   "health: service call failed (rc=-1)\n": "health: service call failed (rc=-1)\n",
-  "usage: health [watch|export [path]]\n": "usage: health [watch|export [path]]\n"
+  "usage: health [watch|export [path]]\n": "usage: health [watch|export [path]]\n",
+  "health_err_svc": "health: service call failed (rc=-1)\n",
+  "health_usage": "usage: health [watch|export [path]]\n"
 }

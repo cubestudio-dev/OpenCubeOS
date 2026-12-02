@@ -21,7 +21,7 @@ int app_main(int argc, char **argv) {
     long rc = sys_l1svc(L1SVC_CAT_KLOG, L1SVC_KLOG_DMESG,
                         arg[0] ? (long)arg : 0, (long)out, (long)sizeof(out));
     if (rc != 0) {
-        puts_(tr_("dmesg: service call failed (rc=-1)\n"));
+        puts_(tr_("dmesg_err_svc"));
         return 1;
     }
     puts_(out);

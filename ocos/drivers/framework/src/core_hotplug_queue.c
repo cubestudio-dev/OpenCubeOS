@@ -14,6 +14,7 @@
 #include "core_sync.h"
 #include "core_timer.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define OC_HP_RING 64
 
@@ -47,7 +48,7 @@ int oc_hotplug_post(int ev_type, u32 node_id, const char *source)
     if (next == s_head) {
         s_dropped++;
         spin_unlock(&s_lock);
-        lib_log_info("hotplug: queue full, event dropped");
+        lib_log_info(l0_tr_("hotplug_queue_hotplug_queue_full_event_dropped"));
         return -1;
     }
     oc_hotplug_ev_t *e = &s_ring[s_tail];

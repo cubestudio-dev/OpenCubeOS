@@ -49,6 +49,6 @@ int app_main(int argc, char **argv) {
     puts_(tr_("help_default_test: A-Z ordering of the full command registry: "));
     puts_(sorted ? "PASS" : "FAIL");
     putc_('\n');
-    puts_(tr_("help_default_test: run 'help' to see the full A-Z listing\n"));
+    puts_(tr_("hdt_hint"));
     return sorted ? 0 : 1;
 }

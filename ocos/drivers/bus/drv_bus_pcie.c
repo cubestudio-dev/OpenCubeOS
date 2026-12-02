@@ -23,6 +23,7 @@
 #include "core_lib_string.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static driver_pcie_dev_t g_devs[PCIE_MAX_DEVICES];
 static int g_dev_count;
@@ -161,10 +162,10 @@ void driver_pcie_print_caps(const driver_pcie_dev_t *d) {
     u64_to_hex(d->dev, n, 2); strcat(buf, n);
     strcat(buf, ".");
     u64_to_hex(d->fn, n, 1); strcat(buf, n);
-    strcat(buf, " caps:");
+    strcat(buf, l0_tr_("bus_pcie_caps"));
     if (d->cap_msi)  strcat(buf, " MSI");
     if (d->cap_msix) { strcat(buf, " MSI-X(x"); u64_to_str(d->msix_count, n); strcat(buf, n); strcat(buf, ")"); }
-    if (d->cap_pcie) { strcat(buf, " PCIe(type"); u64_to_str(d->pcie_type, n); strcat(buf, n); strcat(buf, ")"); }
+    if (d->cap_pcie) { strcat(buf, l0_tr_("bus_pcie_pcie_type")); u64_to_str(d->pcie_type, n); strcat(buf, n); strcat(buf, ")"); }
     if (!d->cap_msi && !d->cap_msix && !d->cap_pcie) strcat(buf, " (legacy)");
     strcat(buf, "\n");
     screen_console_puts(buf);
@@ -173,7 +174,7 @@ void driver_pcie_print_caps(const driver_pcie_dev_t *d) {
     if (driver_pcie_mmconfig_active() && mmconfig_covers(d->bus) && d->cap_pcie) {
         u32 off = 0x100;
         int guard = 0;
-        strcpy(buf, "    ext:");
+        strcpy(buf, l0_tr_("bus_pcie_ext"));
         int any = 0;
         while (off && off < 0x1000 && guard++ < 16) {
             u32 hdr = driver_pcie_read_config(d->bus, d->dev, d->fn, off);

@@ -19,6 +19,7 @@
 #include "drv_bus_i801.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static int g_bus = -1;
 static smbus_device_t g_devs[SMBUS_MAX_DEVICES];
@@ -135,9 +136,9 @@ int driver_smbus_init(void) {
     smbus_scan();
     {
         char line[80]; char n[8];
-        strcpy(line, "SMBus: ");
+        strcpy(line, l0_tr_("bus_smbus_smbus"));
         u64_to_str((u64)g_dev_count, n); strcat(line, n);
-        strcat(line, " device(s) at scan");
+        strcat(line, l0_tr_("bus_smbus_device_s_at_scan"));
         OC_LOG_OK(line);
     }
     return g_dev_count;

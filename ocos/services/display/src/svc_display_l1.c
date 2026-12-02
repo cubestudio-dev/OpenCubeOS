@@ -91,7 +91,7 @@ static int disp_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
             return 0;
         }
         case L1SVC_DISP_CLEAR:       fn = disp_cmd_clear; break;
-        case L1SVC_DISP_LANG:        fn = disp_cmd_lang; break;
+        case L1SVC_DISP_LANG:        fn = disp_cmd_lang_dyn; break;
         /* WP06g3-4.2: the serial line output encoding - the single
          * setting every console byte's COM1 tee follows. */
         case L1SVC_DISP_SERIAL_ENC:  fn = disp_cmd_serial_encoding; break;

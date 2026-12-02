@@ -22,6 +22,7 @@
 #include "svc_sysapi_syscall.h"
 #include "core_sched.h"
 #include "core_kcap.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define MAX_TOOLS 32
 #define MAX_JOBS  16
@@ -232,13 +233,13 @@ int job_control(int job_id, int action) {
  * The shell_run + shell_register_builtin probes died with the oc>
  * user plane. */
 void ext_wp8cd_selftest(void) {
-    screen_console_puts("ext_wp8cd: self-test start\n");
+    screen_console_puts(l0_tr_("ipc_wp8cd_ext_wpcd_self_test_start"));
 
     /* 1. tool_register + tool_list */
     tool_register("test_tool", (const u8*)"\x7f" "ELF", 4);
     char tbuf[128];
     int tc = tool_list(tbuf, sizeof(tbuf));
-    screen_console_puts("  tool_register+tool_list: ");
+    screen_console_puts(l0_tr_("ipc_wp8cd_tool_register_tool_list"));
     if (tc > 0 && strncmp(tbuf, "test_tool", 9) == 0) {
         screen_console_puts("PASS\n");
     } else {
@@ -249,41 +250,41 @@ void ext_wp8cd_selftest(void) {
     char jbuf[128];
     int rc;
     int jc = job_list(jbuf, sizeof(jbuf));
-    screen_console_puts("  job_list (empty): ");
+    screen_console_puts(l0_tr_("ipc_wp8cd_job_list_empty"));
     if (jc >= 0) {
         char n[8]; u64_to_str((u64)jc, n);
-        screen_console_puts("PASS (active="); screen_console_puts(n); screen_console_puts(")\n");
+        screen_console_puts(l0_tr_("ipc_wp8cd_pass_active")); screen_console_puts(n); screen_console_puts(")\n");
     } else {
         screen_console_puts("FAIL\n");
     }
 
     /* 3. job_control on invalid job — should return -1 */
     rc = job_control(-1, 2);
-    screen_console_puts("  job_control(invalid): ");
-    if (rc < 0) screen_console_puts("PASS (correctly rejected)\n");
+    screen_console_puts(l0_tr_("ipc_wp8cd_job_control_invalid"));
+    if (rc < 0) screen_console_puts(l0_tr_("ipc_wp8cd_pass_correctly_rejected"));
     else screen_console_puts("FAIL\n");
 
     /* 4. job_control with valid action=bg on non-existent job — should fail */
     rc = job_control(0, 1);
-    screen_console_puts("  job_control(valid action, no job): ");
-    if (rc < 0) screen_console_puts("PASS (correctly rejected)\n");
+    screen_console_puts(l0_tr_("ipc_wp8cd_job_control_valid_action_no_job"));
+    if (rc < 0) screen_console_puts(l0_tr_("ipc_wp8cd_pass_correctly_rejected"));
     else screen_console_puts("FAIL\n");
 
     /* 5. job_create rejects unusable names without spawning (the
      * positive path - real spawn + binding + fg wait + kill - needs
      * live processes; at boot we only assert the rejection side so
      * the boot log stays quiet). BUG-0249 FIX. */
-    screen_console_puts("  job_create(bad names): ");
+    screen_console_puts(l0_tr_("ipc_wp8cd_job_create_bad_names"));
     {
         int r1 = job_create(0);
         int r2 = job_create("");
         int r3 = job_create("nosuch_g2_prog");
         if (r1 < 0 && r2 < 0 && r3 < 0) {
-            screen_console_puts("PASS (NULL/empty/unknown rejected)\n");
+            screen_console_puts(l0_tr_("ipc_wp8cd_pass_null_empty_unknown_rejected"));
         } else {
             screen_console_puts("FAIL\n");
         }
     }
 
-    screen_console_puts("ext_wp8cd: self-test done\n");
+    screen_console_puts(l0_tr_("ipc_wp8cd_ext_wpcd_self_test_done"));
 }

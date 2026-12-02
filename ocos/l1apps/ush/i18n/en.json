@@ -19,5 +19,6 @@
   "help_row_set": "show a variable",
   "help_row_unalias": "remove alias",
   "help_title": "\nOpen Cube OS User-space Shell (ush) - built-in commands:\n\n",
-  "svc_call_failed": ": service call failed (rc=-1)\n"
+  "svc_call_failed": ": service call failed (rc=-1)\n",
+  "ush_cmd_not_found": "ush: command not found: "
 }

@@ -31,7 +31,7 @@ int app_main(int argc, char **argv) {
          * the prefix stays a literal, the unit translates */
         puts_("top - up ");
         putu_(now);
-        puts_(tr_(" ms\n"));
+        puts_(tr_("top_ms_suffix"));
         unsigned long long mi[3];
         if (sys_meminfo(mi) == 0) {
             puts_(tr_("Mem: "));
@@ -40,7 +40,7 @@ int app_main(int argc, char **argv) {
             putu_(mi[0]);
             puts_(tr_(" total / "));
             putu_(mi[2]);
-            puts_(tr_(" free\n"));
+            puts_(tr_("top_free_suffix"));
         }
         static struct ush_ps_entry ptab[32];
         long n = sys_ps(ptab, (long)sizeof(ptab));

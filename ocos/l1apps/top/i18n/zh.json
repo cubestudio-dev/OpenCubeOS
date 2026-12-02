@@ -5,5 +5,7 @@
   "Mem: ": "内存：",
   " used / ": " 已用 / ",
   " total / ": " 共 / ",
-  " free\n": " 空闲\n"
+  " free\n": " 空闲\n",
+  "top_free_suffix": " 空闲\n",
+  "top_ms_suffix": " 毫秒\n"
 }

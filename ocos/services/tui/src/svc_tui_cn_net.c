@@ -14,6 +14,7 @@
 #include "drv_net_wireless.h"
 #include "drv_misc_bt.h"
 #include "svc_net_core.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define CN_NET_MAX_SCAN 16
 
@@ -164,7 +165,7 @@ static int cn_net_connect_page(void) {
             char nb[12];
             strcpy(extra, "连接结果: 失败 - ");
             if (crc == -4) {
-                strcat(extra, "该网络有 WEP/WPA 加密，本驱动仅支持开放网络");
+                strcat(extra, l0_tr_("tui_cn_net_wep_wpa"));
             } else if (crc == -3) {
                 strcat(extra, "扫描列表中没有该 SSID");
             } else {

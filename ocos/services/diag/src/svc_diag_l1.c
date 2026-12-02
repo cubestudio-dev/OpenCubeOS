@@ -48,6 +48,7 @@
 #include "svc_diag_kern.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static char *s_out;
 static int   s_left;
@@ -215,10 +216,10 @@ static void crashtest_ovf_recurse(void) {
 }
 static void crashtest_ovf_task(void *arg) {
     (void)arg;
-    screen_console_puts("crashtest-ovf: task running, burning the stack...\n");
+    screen_console_puts(l0_tr_("diag_l1_crashtest_ovf_task_running_burning_the_stack"));
     crashtest_ovf_next = crashtest_ovf_recurse;
     crashtest_ovf_recurse();
-    screen_console_puts("crashtest-ovf: returned WITHOUT faulting (BAD)\n");
+    screen_console_puts(l0_tr_("diag_l1_crashtest_ovf_returned_without_faulting_bad"));
 }
 
 static int diag_crashtest(const char *args) {
@@ -1083,7 +1084,7 @@ static int diag_nice(const char *args) {
 static void diag_test_thread_fn(void *arg) {
     (void)arg;
     for (int i = 0; i < 5; i++) {
-        screen_console_puts("  [test thread] iteration ");
+        screen_console_puts(l0_tr_("diag_l1_test_thread_iteration"));
         char n[20];
         u64_to_str((u64)i, n);
         screen_console_puts(n);

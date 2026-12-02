@@ -17,6 +17,7 @@
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
 #include "core_timer.h"     /* WP-compat-and-security-hardening B3: mount timing */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Forward declarations ---- */
 static fs_vfs_node_t *fs_vfs_resolve_parent_of(const char *path);
@@ -233,7 +234,7 @@ void fs_vfs_init(void) {
      * mounts at "/". */
     g_global_root = fs_vfs_alloc_node("", VFS_TYPE_DIR, NULL);
     if (!g_global_root) {
-        screen_console_puts("vfs_init: failed to allocate global root\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_init_failed_to_allocate_global_root"));
         return;
     }
 }
@@ -272,23 +273,23 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
 
     char norm[VFS_PATH_LEN];
     if (fs_vfs_normalize(mount_point, norm, sizeof(norm)) < 0) {
-        screen_console_puts("vfs_mount: invalid path\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_invalid_path"));
         return -1;
     }
 
     /* Already mounted? */
     if (fs_vfs_find_mount(norm)) {
-        screen_console_puts("vfs_mount: already mounted\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_already_mounted"));
         return -2;
     }
 
     fs_vfs_fs_type_t *ft = fs_vfs_find_fs_type(fs_type);
     if (!ft) {
-        screen_console_puts("vfs_mount: unknown fs type\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_unknown_fs_type"));
         return -3;
     }
     if (!ft->fs_ops || !ft->fs_ops->mount) {
-        screen_console_puts("vfs_mount: fs has no mount op\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_fs_has_no_mount_op"));
         return -4;
     }
 
@@ -298,7 +299,7 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
         if (!g_mounts[i].in_use) { slot = i; break; }
     }
     if (slot < 0) {
-        screen_console_puts("vfs_mount: mount table full\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_mount_table_full"));
         return -5;
     }
 
@@ -308,9 +309,9 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
      * line after with the elapsed ms. */
     {
         char line[96];
-        strcpy(line, "[vfs] mounting ");
+        strcpy(line, l0_tr_("fs_vfs_vfs_mounting"));
         if (device) strcat(line, device);
-        else strcat(line, "(no dev)");
+        else strcat(line, l0_tr_("fs_vfs_no_dev"));
         strcat(line, " -> ");
         strcat(line, norm);
         strcat(line, " (");
@@ -323,14 +324,14 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
     /* Call fs-specific mount to get root node. */
     fs_vfs_node_t *root = ft->fs_ops->mount(device);
     if (!root) {
-        screen_console_puts("vfs_mount: fs mount failed\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_mount_fs_mount_failed"));
         return -6;
     }
     {
         char line[96]; char n[24];
-        strcpy(line, "[vfs] mounted ");
+        strcpy(line, l0_tr_("fs_vfs_vfs_mounted"));
         if (device) strcat(line, device);
-        else strcat(line, "(no dev)");
+        else strcat(line, l0_tr_("fs_vfs_no_dev"));
         strcat(line, " -> ");
         strcat(line, norm);
         strcat(line, " in ");
@@ -392,7 +393,7 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
          * placeholder so ".." works. */
         fs_vfs_node_t *parent = fs_vfs_resolve_parent_of(norm);
         if (!parent) {
-            screen_console_puts("vfs_mount: parent path does not exist\n");
+            screen_console_puts(l0_tr_("fs_vfs_vfs_mount_parent_path_does_not_exist"));
             ft->fs_ops->unmount(root);
             m->in_use = 0;
             return -7;
@@ -421,7 +422,7 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
         for (fs_vfs_node_t *c = parent->first_child; c; c = c->next_sibling) {
             if (strcmp(c->name, last) == 0 && c != root) {
                 if (c->type != VFS_TYPE_DIR) {
-                    screen_console_puts("vfs_mount: mount point exists and is not a directory\n");
+                    screen_console_puts(l0_tr_("fs_vfs_vfs_mount_mount_point_exists_and_is_not_a_di"));
                     ft->fs_ops->unmount(root);
                     m->in_use = 0;
                     return -8;
@@ -433,7 +434,7 @@ int fs_vfs_mount(const char *fs_type, const char *mount_point, const char *devic
         if (shadowed) {
             fs_vfs_detach_child(shadowed);
             m->shadowed_node = shadowed;
-            screen_console_puts("vfs: shadow mount (previous directory restored on umount)\n");
+            screen_console_puts(l0_tr_("fs_vfs_vfs_shadow_mount_previous_directory_restored"));
         }
         /* Attach as child of parent. */
         root->next_sibling = parent->first_child;
@@ -491,7 +492,7 @@ int fs_vfs_umount(const char *mount_point) {
      * /etc) and leave the system with no recovery path but a reboot.
      * Refuse explicitly. */
     if (strcmp(norm, "/") == 0) {
-        screen_console_puts("vfs: cannot unmount the root filesystem\n");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_cannot_unmount_the_root_filesystem"));
         return -4;
     }
     /* P0fix1 BUG-0002 (A12-002, trigger surface 2): umounting "/" (the
@@ -505,7 +506,7 @@ int fs_vfs_umount(const char *mount_point) {
         int nml = (int)strlen(norm);
         if (mpl > nml && strncmp(g_mounts[i].mount_point, norm, nml) == 0 &&
             g_mounts[i].mount_point[nml] == '/') {
-            screen_console_puts("vfs: umount nested mounts first\n");
+            screen_console_puts(l0_tr_("fs_vfs_vfs_umount_nested_mounts_first"));
             return -3;
         }
     }
@@ -525,11 +526,11 @@ int fs_vfs_umount(const char *mount_point) {
         }
     }
     if (busy > 0) {
-        screen_console_puts("vfs: umount target is busy (");
+        screen_console_puts(l0_tr_("fs_vfs_vfs_umount_target_is_busy"));
         char nb[12];
         u64_to_str((u64)busy, nb);
         screen_console_puts(nb);
-        screen_console_puts(" open file(s))\n");
+        screen_console_puts(l0_tr_("fs_vfs_open_file_s"));
         return -5;
     }
 

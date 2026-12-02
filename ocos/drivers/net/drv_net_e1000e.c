@@ -31,6 +31,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- MMIO accessors (file-local, same pattern as nvme.c) ---- */
 static inline u32 mmio_read32(volatile void *p) {
@@ -315,7 +316,7 @@ int driver_nic_e1000e_init(driver_pci_dev_t *pdev) {
     }
 
     if (driver_nic_e1000e_setup(&g_e1000e, bus, dev, func) != 0) {
-        screen_console_puts("e1000e: init failed\n");
+        screen_console_puts(l0_tr_("net_e1000e_ee_init_failed"));
         return -1;
     }
 
@@ -344,7 +345,7 @@ int driver_nic_e1000e_init(driver_pci_dev_t *pdev) {
         if (k < 5) strcat(line, ":");
     }
     if (idx >= 0) { strcat(line, " [registered]\n"); }
-    else          { strcat(line, " [registry full]\n"); }
+    else          { strcat(line, l0_tr_("net_e1000e_registry_full")); }
     screen_console_puts(line);
     return idx >= 0 ? 0 : -1;
 }
@@ -465,7 +466,7 @@ void driver_nic_e1000e_print_state(void) {
     char line[128];
     char n[24];
     if (!d->up) {
-        screen_console_puts("e1000e: not present\n");
+        screen_console_puts(l0_tr_("net_e1000e_ee_not_present"));
         return;
     }
     u32 st = mmio_read32((volatile void *)((u8 *)d->mmio + E1000E_STATUS));

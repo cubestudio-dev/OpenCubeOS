@@ -20,6 +20,7 @@
 #include "core_mm_heap.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static driver_nic_device_t g_nic_devs[NIC_MAX_DEVICES];
 static int g_nic_count = 0;
@@ -152,14 +153,14 @@ void driver_nic_list_devices(void) {
         u64_to_hex(d->dev, n, 2); strcat(line, n);
         strcat(line, ".");
         u64_to_hex(d->func, n, 1); strcat(line, n);
-        strcat(line, " vid:did=");
+        strcat(line, l0_tr_("net_drivers_vid_did"));
         u64_to_hex(d->vendor_id, n, 4); strcat(line, n);
         strcat(line, ":");
         u64_to_hex(d->device_id, n, 4); strcat(line, n);
         strcat(line, "\n");
         screen_console_puts(line);
     }
-    if (!any) screen_console_puts("no NIC devices registered\n");
+    if (!any) screen_console_puts(l0_tr_("net_drivers_no_nic_devices_registered"));
 }
 
 driver_nic_device_t *driver_nic_active(void) {

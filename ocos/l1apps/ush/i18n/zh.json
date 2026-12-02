@@ -19,5 +19,6 @@
   "help_row_set": "显示单个变量",
   "help_row_unalias": "删除别名",
   "help_title": "\nOpen Cube OS 用户态 shell（ush）—— 内建命令：\n\n",
-  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+  "svc_call_failed": "：服务调用失败（rc=-1）\n",
+  "ush_cmd_not_found": "ush：找不到命令："
 }

@@ -9,6 +9,7 @@
 #include "core_console_screen.h"
 #include "svc_display_cn.h"
 #include "core_lib_i18n.h"
+#include "core_i18n_lang.h"
 
 static int g_disp_lang = DISP_LANG_EN;
 
@@ -18,18 +19,25 @@ int disp_lang_get(void) {
 
 void disp_lang_set(int lang) {
     g_disp_lang = (lang == DISP_LANG_ZH) ? DISP_LANG_ZH : DISP_LANG_EN;
+    /* WP-i18n-rebase-and-json-tool: l0_tr_() resolves through the registry,
+     * so the legacy selector must publish its choice or `lang zh` would set
+     * this variable and leave the translator on en. */
+    i18n_lang_set(g_disp_lang == DISP_LANG_ZH ? "zh" : "en");
 }
 
 void disp_lang_set_str(const char *s) {
     if (s && s[0] == 'z' && s[1] == 'h' && (s[2] == 0 || s[2] == ' ')) {
         g_disp_lang = DISP_LANG_ZH;
+        i18n_lang_set("zh");
         return;
     }
     if (s && s[0] == 'e' && s[1] == 'n' && (s[2] == 0 || s[2] == ' ')) {
         g_disp_lang = DISP_LANG_EN;
+        i18n_lang_set("en");
         return;
     }
     g_disp_lang = DISP_LANG_EN;
+    i18n_lang_set("en");
 }
 
 const char *disp_lang_name(void) {
@@ -84,6 +92,12 @@ int disp_cmd_lang(const char *args) {
     if ((tok[0] == 'e' && tok[1] == 'n' && tok[2] == 0) ||
         (tok[0] == 'z' && tok[1] == 'h' && tok[2] == 0)) {
         disp_lang_set_str(tok);
+        /* WP-i18n-rebase-and-json-tool: the confirmation must be spoken in
+         * the language we just switched TO. `zh` was captured before the
+         * switch, so `lang en` used to answer in Chinese and, after ru was
+         * active, in Russian - the user saw the old language confirm the new
+         * one. Re-read the selector here. */
+        zh = (g_disp_lang == DISP_LANG_ZH);
         int wr = lib_config_write("shell.lang", tok);
         console_cn_puts(disp_lang_msg_set(zh));
         console_cn_puts(tok);
@@ -95,7 +109,7 @@ int disp_cmd_lang(const char *args) {
                                 ? disp_lang_msg_persist_ok(zh)
                                 : disp_lang_msg_persist_ram(zh));
         } else {
-            console_cn_puts(" (in-memory only; config write rc=");
+            console_cn_puts(l0_tr_("display_lang_in_memory_only_config_write_rc"));
             char num[12];
             u64_to_str((u64)(wr < 0 ? -wr : wr), num);
             console_cn_puts(num);

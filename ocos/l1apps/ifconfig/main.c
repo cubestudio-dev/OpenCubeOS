@@ -12,7 +12,7 @@ int app_main(int argc, char **argv) {
     long rc = sys_netcmd(NETCMD_IFCONFIG, 0, nout, (long)sizeof(nout));
     if (rc < 0) {
         puts_(argv[0]);
-        puts_(tr_(": kernel bridge unavailable\n"));
+        puts_(tr_("ifcfg_bridge_unavail"));
         return 0;
     }
     puts_(nout);

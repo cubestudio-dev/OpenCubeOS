@@ -29,6 +29,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ==================================================================
  * Shared helpers
@@ -479,27 +480,27 @@ void other_nics_print_state(void) {
         u64_to_hex(g_c3.dev, n, 2); strcat(line, n);
         strcat(line, ".");
         u64_to_hex(g_c3.func, n, 1); strcat(line, n);
-        strcat(line, " (Vortex/Boomerang, PIO window)\n");
+        strcat(line, l0_tr_("net_other_vortex_boomerang_pio_window"));
         screen_console_puts(line);
     }
     if (g_nf.up) {
-        strcpy(line, "nforce: pci=");
+        strcpy(line, l0_tr_("net_other_nforce_pci"));
         u64_to_hex(g_nf.bus, n, 2); strcat(line, n);
         strcat(line, ":");
         u64_to_hex(g_nf.dev, n, 2); strcat(line, n);
         strcat(line, ".");
         u64_to_hex(g_nf.func, n, 1); strcat(line, n);
-        strcat(line, " (8139C+ compatible datapath)\n");
+        strcat(line, l0_tr_("net_other_c_compatible_datapath"));
         screen_console_puts(line);
     }
     if (g_ar81xx.up) {
-        screen_console_puts("ar81xx: BAR0 mapped (atl1c family)\n");
+        screen_console_puts(l0_tr_("net_other_arxx_bar_mapped_atlc_family"));
     }
     if (g_yukon.up) {
-        screen_console_puts("yukon: BAR0 mapped (skge family)\n");
+        screen_console_puts(l0_tr_("net_other_yukon_bar_mapped_skge_family"));
     }
     if (!g_c3.up && !g_nf.up && !g_ar81xx.up && !g_yukon.up) {
-        screen_console_puts("other nics: none present\n");
+        screen_console_puts(l0_tr_("net_other_other_nics_none_present"));
     }
 }
 

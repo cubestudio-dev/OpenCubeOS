@@ -24,6 +24,7 @@
 #include "core_lib_string.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Compiled-in default file content.  Must stay in sync with the
  * etc/opencube.conf file used to build the FAT32 /etc image. */
@@ -192,7 +193,7 @@ int lib_config_init_with(const lib_config_backend_t *backend) {
     if (g_backend->bring_up) {
         if (g_backend->bring_up(g_default_config,
                                 (int)sizeof(g_default_config) - 1) != 0) {
-            lib_log_info("config: backend bring-up FAILED");
+            lib_log_info(l0_tr_("lib_config_config_backend_bring_up_failed"));
             return -1;
         }
     }
@@ -458,7 +459,7 @@ int lib_config_autocheck_enabled(void) {
     if (rc != 0) return 0;
     if (strcasecmp(v, "yes") == 0) return 1;
     if (strcasecmp(v, "no") == 0) return 0;
-    lib_log_info("config: invalid auto_check value - using no (safe default)");
+    lib_log_info(l0_tr_("lib_config_config_invalid_auto_check_value_using_no_saf"));
     return 0;
 }
 
@@ -477,7 +478,7 @@ int lib_config_online_update_enabled(void) {
     if (rc != 0) return 1;
     if (strcasecmp(v, "yes") == 0) return 1;
     if (strcasecmp(v, "no") == 0) return 0;
-    lib_log_info("config: invalid online_update value - using yes (default)");
+    lib_log_info(l0_tr_("lib_config_config_invalid_online_update_value_using_yes"));
     return 1;
 }
 

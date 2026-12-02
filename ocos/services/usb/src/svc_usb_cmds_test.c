@@ -33,6 +33,7 @@
 #include "core_lib_string.h"
 #include "core_timer.h"
 #include "core_sched.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static void t_pass(const char *test, const char *what) {
     char line[140];
@@ -66,9 +67,9 @@ int usb_cmd_usb(const char *args) {
     driver_usb_print_state();
     char n[12];
     char line[96];
-    strcpy(line, "class drivers: ");
+    strcpy(line, l0_tr_("usb_cmds_test_class_drivers"));
     u64_to_str((u64)driver_usb_num_drivers(), n); strcat(line, n);
-    strcat(line, " registered | keyboards=");
+    strcat(line, l0_tr_("usb_cmds_test_registered_keyboards"));
     u64_to_str((u64)driver_usb_hid_num_keyboards(), n); strcat(line, n);
     strcat(line, " mice=");
     u64_to_str((u64)driver_usb_hid_num_mice(), n); strcat(line, n);
@@ -100,7 +101,7 @@ int usb_cmd_usbdev(const char *args) {
             any = 1;
         }
     }
-    if (!any) screen_console_puts("usbdev: no devices\n");
+    if (!any) screen_console_puts(l0_tr_("usb_cmds_test_usbdev_no_devices"));
     return 0;
 }
 
@@ -144,7 +145,7 @@ int usb_cmd_usb_core_test(const char *args) {
     if (bad == 0) {
         strcpy(n, ""); u64_to_str((u64)devs, n);
         char w[64];
-        strcpy(w, "device table consistent (");
+        strcpy(w, l0_tr_("usb_cmds_test_device_table_consistent"));
         strcat(w, n);
         strcat(w, " devices)");
         t_pass(T, w);
@@ -180,7 +181,7 @@ int usb_cmd_usb_core_test(const char *args) {
         strcpy(n, "");
         u64_to_str((u64)driver_usb_num_drivers(), n);
         char w[64];
-        strcpy(w, "class drivers registered (");
+        strcpy(w, l0_tr_("usb_cmds_test_class_drivers_registered"));
         strcat(w, n); strcat(w, ")");
         t_pass(T, w);
     } else {
@@ -225,7 +226,7 @@ int usb_cmd_usb_kbd_test(const char *args) {
     }
     char n[12];
     char w[96];
-    strcpy(w, "HID keyboard attached (");
+    strcpy(w, l0_tr_("usb_cmds_test_hid_keyboard_attached"));
     u64_to_str((u64)kbds, n); strcat(w, n); strcat(w, ")");
     t_pass(T, w);
     /* one poll round + report the injection counter */
@@ -245,7 +246,7 @@ int usb_cmd_usb_mouse_test(const char *args) {
     }
     char n[12];
     char w[96];
-    strcpy(w, "HID mouse attached (");
+    strcpy(w, l0_tr_("usb_cmds_test_hid_mouse_attached"));
     u64_to_str((u64)mice, n); strcat(w, n); strcat(w, ")");
     t_pass(T, w);
     /* drain the event ring for up to 2 s (movement comes from the
@@ -265,9 +266,9 @@ int usb_cmd_usb_mouse_test(const char *args) {
         core_sched_yield();
     }
     if (got > 0) {
-        strcpy(w, "events received: ");
+        strcpy(w, l0_tr_("usb_cmds_test_events_received"));
         u64_to_str((u64)got, n); strcat(w, n);
-        strcat(w, " first(dx=");
+        strcat(w, l0_tr_("usb_cmds_test_first_dx"));
         u64_to_str((u64)first.dx, n); strcat(w, n);
         strcat(w, ",dy=");
         u64_to_str((u64)first.dy, n); strcat(w, n);
@@ -349,7 +350,7 @@ int usb_cmd_usb_storage_test(const char *args) {
     /* partition table */
     driver_block_part_table_t pt;
     if (driver_block_part_parse(usd, &pt) == 0) {
-        strcpy(w, "partition table ");
+        strcpy(w, l0_tr_("usb_cmds_test_partition_table"));
         strcat(w, pt.table_type == PART_TYPE_MBR ? "MBR" :
                      pt.table_type == PART_TYPE_GPT ? "GPT" : "?");
         strcat(w, " partitions=");
@@ -383,7 +384,7 @@ int usb_cmd_usb_serial_test(const char *args) {
     if (sent == len) {
         strcpy(n, ""); u64_to_str((u64)sent, n);
         char w[80];
-        strcpy(w, "TX complete (");
+        strcpy(w, l0_tr_("usb_cmds_test_tx_complete"));
         strcat(w, n); strcat(w, " bytes)");
         t_pass(T, w);
     } else {
@@ -407,10 +408,10 @@ int usb_cmd_usb_serial_test(const char *args) {
     if (got > 0) {
         strcpy(n, ""); u64_to_str((u64)got, n);
         char w[96];
-        strcpy(w, "RX received (");
+        strcpy(w, l0_tr_("usb_cmds_test_rx_received"));
         strcat(w, n); strcat(w, " bytes)");
         t_pass(T, w);
-        screen_console_puts("[usb_serial_test] rx: ");
+        screen_console_puts(l0_tr_("usb_cmds_test_usb_serial_test_rx"));
         for (int i = 0; i < got; i++) {
             char c = (rx[i] >= 0x20 && rx[i] < 0x7f) ? rx[i] : '.';
             screen_console_putc(c);
@@ -450,7 +451,7 @@ int usb_cmd_usb_hotplug_test(const char *args) {
         }
         strcpy(n, ""); u64_to_str((u64)seen, n);
         char w[96];
-        strcpy(w, "device count now ");
+        strcpy(w, l0_tr_("usb_cmds_test_device_count_now"));
         strcat(w, n);
         if (ok) t_pass(T, w);
         else t_fail(T, want_new ? "device appeared" : "device left",
@@ -461,7 +462,7 @@ int usb_cmd_usb_hotplug_test(const char *args) {
     int found = driver_usb_enumerate();
     strcpy(n, ""); u64_to_str((u64)found, n);
     char w[96];
-    strcpy(w, "poll + enumerate round done (new devices: ");
+    strcpy(w, l0_tr_("usb_cmds_test_poll_enumerate_round_done_new_devices"));
     strcat(w, n); strcat(w, ")");
     t_pass(T, w);
     driver_usb_print_tree();
@@ -487,7 +488,7 @@ int usb_cmd_usb_hub_test(const char *args) {
             if (c && c->parent == d->slot) {
                 kids++;
                 char w[128];
-                strcpy(w, "hub dev");
+                strcpy(w, l0_tr_("usb_cmds_test_hub_dev"));
                 u64_to_str((u64)d->addr, n); strcat(w, n);
                 strcat(w, " port ");
                 u64_to_str(c->driver_usb_hub_port, n); strcat(w, n);

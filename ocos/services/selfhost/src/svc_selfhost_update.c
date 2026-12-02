@@ -380,9 +380,9 @@ static int ota_update_http_get_body(const char *url, char *body, int body_cap) {
         }
         strcpy(request, "GET ");
         strcat(request, u.path);
-        strcat(request, " HTTP/1.0\r\nHost: ");
+        strcat(request, l0_tr_("net_core_http_host"));
         strcat(request, u.host);
-        strcat(request, "\r\nUser-Agent: opencube-checkupdate\r\n\r\n");
+        strcat(request, l0_tr_("selfhost_update_user_agent_opencube_checkupdate"));
         net_send(sock, request, strlen(request));
 
         /* Buffer must hold a full TLS record / long header block:
@@ -916,7 +916,7 @@ static void ota_update_check_thread(void *arg) {
     u64 t0 = core_timer_now_ms();
     while (net_get_link_status() != 1) {
         if (core_timer_now_ms() - t0 > 10000) {
-            lib_log_info("[autoupdate] skipped: network not ready");
+            lib_log_info(l0_tr_("selfhost_update_autoupdate_skipped_network_not_ready"));
             return;
         }
         /* v2.0.0: park on sti;hlt for the ~50 ms slice - this path is
@@ -937,16 +937,16 @@ static void ota_update_check_thread(void *arg) {
     int rc = ota_update_check(&info);
     if (rc == OC_UPDATE_OK) {
         au_print("Current version is up to date.");
-        strcpy(line2, "Version: "); strcat(line2, info.version);
+        strcpy(line2, l0_tr_("selfhost_update_version")); strcat(line2, info.version);
         au_print(line2);
-        strcpy(line2, "Time: ");    strcat(line2, info.time);
+        strcpy(line2, l0_tr_("selfhost_update_time"));    strcat(line2, info.time);
         au_print(line2);
-        lib_log_info("[autoupdate] check complete: up to date");
+        lib_log_info(l0_tr_("selfhost_update_autoupdate_check_complete_up_to_date"));
     } else if (rc == OC_UPDATE_NEW) {
         au_print("New version available.");
-        strcpy(line2, "Version: "); strcat(line2, info.version);
+        strcpy(line2, l0_tr_("selfhost_update_version")); strcat(line2, info.version);
         au_print(line2);
-        strcpy(line2, "Time: ");    strcat(line2, info.time);
+        strcpy(line2, l0_tr_("selfhost_update_time"));    strcat(line2, info.time);
         au_print(line2);
         if (info.changes[0] || info.changes_zh[0]) {
             /* P2D3C (spec 4.6): zh locale prints the zh changelog with
@@ -959,11 +959,11 @@ static void ota_update_check_thread(void *arg) {
                                                      : info.changes);
             au_print(line2);
         }
-        lib_log_info("[autoupdate] check complete: new version available");
+        lib_log_info(l0_tr_("selfhost_update_autoupdate_check_complete_new_version_availa"));
     } else {
         /* record to log + console, never block or panic */
         char line[96]; char num[12];
-        strcpy(line, "[autoupdate] check failed (code ");
+        strcpy(line, l0_tr_("selfhost_update_autoupdate_check_failed_code"));
         u64_to_str((u64)(-rc), num);
         strcat(line, num);
         strcat(line, "): ");
@@ -996,18 +996,18 @@ int ota_update_check_async(void) {
 int ota_cmd_checkupdate(const char *args) {
     (void)args;
     ota_update_info_t info;
-    screen_console_puts("checkupdate: reading /etc/opencube.conf\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_reading_etc_opencube_conf"));
     int rc = ota_update_check(&info);
     if (rc == OC_UPDATE_OK) {
-        screen_console_puts("Current version is up to date.\n");
-        screen_console_puts("Version: "); screen_console_puts(info.version); screen_console_puts("\n");
-        screen_console_puts("Time: ");     screen_console_puts(info.time);    screen_console_puts("\n");
+        screen_console_puts(l0_tr_("selfhost_update_current_version_is_up_to_date"));
+        screen_console_puts(l0_tr_("selfhost_update_version")); screen_console_puts(info.version); screen_console_puts("\n");
+        screen_console_puts(l0_tr_("selfhost_update_time"));     screen_console_puts(info.time);    screen_console_puts("\n");
         return 0;
     }
     if (rc == OC_UPDATE_NEW) {
-        screen_console_puts("New version available.\n");
-        screen_console_puts("Version: "); screen_console_puts(info.version); screen_console_puts("\n");
-        screen_console_puts("Time: ");    screen_console_puts(info.time);    screen_console_puts("\n");
+        screen_console_puts(l0_tr_("selfhost_update_new_version_available"));
+        screen_console_puts(l0_tr_("selfhost_update_version")); screen_console_puts(info.version); screen_console_puts("\n");
+        screen_console_puts(l0_tr_("selfhost_update_time"));    screen_console_puts(info.time);    screen_console_puts("\n");
         /* P2A-L0-I18N: zh prints the localized label from the message
          * resource; en keeps the literal above (same bytes).  P2D3C:
          * the zh BODY is description.zh (changes_zh) when the manifest
@@ -1020,7 +1020,7 @@ int ota_cmd_checkupdate(const char *args) {
         screen_console_puts("\n");
         return 0;
     }
-    screen_console_puts("checkupdate: ");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate"));
     screen_console_puts(ota_update_check_strerror(rc));
     screen_console_puts("\n");
     return 1;
@@ -1048,7 +1048,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             strcmp(u.host, "10.0.2.2") == 0 &&
             strcmp(u.path, "/update.json") == 0) { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] https:// prefix -> TLS: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_https_prefix_tls")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 2. http:// prefix -> plain HTTP */
     total++;
@@ -1058,7 +1058,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         if (ota_update_url_parse("http://10.0.2.2:8008/update.json", &u) == 0 &&
             u.use_tls == 0 && u.port == 8008) { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] http:// prefix -> HTTP: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_http_prefix_http")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 3. other prefix -> rejected */
     total++;
@@ -1068,7 +1068,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         if (ota_update_url_parse("ftp://10.0.2.2/update.json", &u) == OC_UPDATE_E_PREFIX)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] ftp:// prefix rejected: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_ftp_prefix_rejected")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 4. JSON: valid manifest parses all three fields */
     total++;
@@ -1086,7 +1086,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             strcmp(c, "driver optimization + config file") == 0)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] JSON manifest parses: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_json_manifest_parses")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 5. JSON: broken manifest is rejected */
     total++;
@@ -1097,7 +1097,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         if (ota_update_json_string(bad, "version", v, sizeof(v)) != 0)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] broken JSON rejected: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_broken_json_rejected")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 6. 300-byte changes value parses into a 1 KiB buffer (the heap
      * truncation path of ota_update_check relies on this) */
@@ -1108,14 +1108,14 @@ int ota_cmd_checkupdate_test(const char *args) {
         char big[301];
         for (int i = 0; i < 300; i++) big[i] = 'a';
         big[300] = 0;
-        strcpy(doc, "{\"version\":\"V\",\"time\":\"T\",\"changes\":\"");
+        strcpy(doc, l0_tr_("selfhost_update_version_v_time_t_changes"));
         strcat(doc, big);
         strcat(doc, "\"}");
         char c[1024];
         if (ota_update_json_string(doc, "changes", c, sizeof(c)) == 0 &&
             (int)strlen(c) == 300) { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] 300-byte changes parses into 1 KiB buffer: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_byte_changes_parses_into_ki")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 7. the old 128-byte buffer rejects a 300-byte value with -8 --
      * the exact failure mode that broke checkupdate against the WP-10a
@@ -1127,14 +1127,14 @@ int ota_cmd_checkupdate_test(const char *args) {
         char big[301];
         for (int i = 0; i < 300; i++) big[i] = 'a';
         big[300] = 0;
-        strcpy(doc, "{\"version\":\"V\",\"time\":\"T\",\"changes\":\"");
+        strcpy(doc, l0_tr_("selfhost_update_version_v_time_t_changes"));
         strcat(doc, big);
         strcat(doc, "\"}");
         char c[128];
         if (ota_update_json_string(doc, "changes", c, sizeof(c)) == -8)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] 300-byte changes rejected by 128-byte buffer (-8): "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_byte_changes_rejected_by_by")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 8. Plan D: changes_v2_url extracts from a manifest that carries it
      * (the field the server adds so new kernels can upgrade to the long
@@ -1151,7 +1151,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             strcmp(u, "https://host.example/OpenCubeOS/update-v2.json") == 0)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] changes_v2_url extracts from manifest: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_changes_v_url_extracts_from")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 9. Plan D failure paths: a manifest without changes_v2_url yields
      * -1, and ota_update_fetch_changes_v2 rejects non-absolute URLs
@@ -1172,7 +1172,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             strcmp(out, "keep") == 0)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] changes_v2 missing/rejected URLs keep short changes: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_changes_v_missing_rejected")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 10. v2 field names: the canonical "changes" is picked from a v2
      * body, and the WP-10d spelling "changes_full" is accepted too
@@ -1198,7 +1198,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             v2_pick_changes(doc_none, v, (int)sizeof(v)) == -1)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] v2 long-changelog accepts changes and changes_full: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_v_long_changelog_accepts_ch")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 11. a v2 body whose long changelog exceeds the 1024-byte parse
      * buffer reports -8 (value too large) instead of silently picking
@@ -1208,7 +1208,7 @@ int ota_cmd_checkupdate_test(const char *args) {
     {
         char *doc = (char *)kmalloc(2048);
         if (doc) {
-            strcpy(doc, "{\"changes_full\":\"");
+            strcpy(doc, l0_tr_("selfhost_update_changes_full"));
             for (int i = 0; i < 1100; i++) strcat(doc, "x");
             strcat(doc, "\"}");
             char v[64];
@@ -1217,7 +1217,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             kfree(doc);
         }
     }
-    screen_console_puts("[checkupdate_test] oversized v2 changelog reports -8: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_oversized_v_changelog_repor")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 12. git-describe descendant helper (BUG-0347 stage 3), fixed inputs
      * so the shape rules are pinned regardless of the build-time version */
@@ -1232,7 +1232,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         ota_update_describe_descendant("WP-X-3-gDEADBEE", "WP-X") == 0 &&
         ota_update_describe_descendant("WP-XY-3-gdeadbee", "WP-X") == 0)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[checkupdate_test] describe-descendant shapes: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_describe_descendant_shapes")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 13. numeric build-id gate (stage 1): server build > local -> newer;
      * server build <= local -> current.  Both sides must be non-zero for
@@ -1245,7 +1245,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         ota_update_remote_is_newer("whatever-tag", (u64)OC_KERNEL_BUILD + 1) == 1 &&
         ota_update_remote_is_newer("whatever-tag", 0) == 1)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[checkupdate_test] numeric build-id compare: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_numeric_build_id_compare")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 14. P2D3C (spec 4.6): the bilingual description object -
      * ota_update_json_desc extracts the per-language member from the
@@ -1267,7 +1267,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             ota_update_json_desc(doc, "fr", z, (int)sizeof(z)) == -1)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] description{en,zh} extracts per language: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_description_en_zh_extracts")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 15. P2D3C: a manifest WITHOUT the description object leaves the
      * zh member unfound (-1) - the zh display then falls back to the
@@ -1283,7 +1283,7 @@ int ota_cmd_checkupdate_test(const char *args) {
             strcmp(z, "keep") == 0)
             { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[checkupdate_test] missing description keeps flat changes: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_missing_description_keeps_f")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 16. live probe with the configured ota_update_url (HTTP or HTTPS) */
     total++;
@@ -1292,7 +1292,7 @@ int ota_cmd_checkupdate_test(const char *args) {
         int rc = ota_update_check(&info);
         ok = (rc == OC_UPDATE_OK || rc == OC_UPDATE_NEW) ? "PASS" : "FAIL";
         if (rc == OC_UPDATE_OK || rc == OC_UPDATE_NEW) pass++;
-        screen_console_puts("[checkupdate_test] live probe (");
+        screen_console_puts(l0_tr_("selfhost_update_checkupdate_test_live_probe"));
         screen_console_puts(ota_update_check_strerror(rc));
         screen_console_puts("): ");
         screen_console_puts(ok);
@@ -1300,7 +1300,7 @@ int ota_cmd_checkupdate_test(const char *args) {
     }
 
     char line[64]; char num[12];
-    strcpy(line, "[checkupdate_test] ");
+    strcpy(line, l0_tr_("selfhost_update_checkupdate_test"));
     u64_to_str((u64)pass, num); strcat(line, num);
     strcat(line, "/");
     u64_to_str((u64)total, num); strcat(line, num);

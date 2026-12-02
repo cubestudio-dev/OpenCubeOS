@@ -19,6 +19,7 @@
 #include "core_lib_string.h"
 #include "core_console_screen.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* WP-fix-residual-defects: canonical page names for the unknown-page
  * feedback (svc_tui_hw.c). */
@@ -81,10 +82,10 @@ int shell_cmd_tui_hw(const char *args) {
         if (rc != 0) {
             char list[256];
             tui_hw_page_list(list, (int)sizeof(list));
-            screen_console_puts("tui-hw: unknown page '");
+            screen_console_puts(l0_tr_("tui_cmd_tui_hw_unknown_page"));
             screen_console_puts(args);
             screen_console_puts("'\n");
-            screen_console_puts("tui-hw: pages: ");
+            screen_console_puts(l0_tr_("tui_cmd_tui_hw_pages"));
             screen_console_puts(list);
             screen_console_puts("\n");
         }

@@ -19,6 +19,7 @@
 #include "core_lib_string.h"
 #include "core_console_screen.h"
 #include "oc_errno.h"       /* WP-compat-and-security-hardening B2: -OC_EPERM */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static driver_block_device_t g_blk_devs[BLK_MAX_DEVICES];
 static driver_block_stats_t  g_blk_stats[BLK_MAX_DEVICES];
@@ -47,12 +48,12 @@ void block_svc_init(void) {
 static int driver_block_check_sector_size(const char *name, u32 sector_size) {
     if (sector_size == BLK_SECTOR_SIZE) return 0;
     char line[160]; char n[24];
-    strcpy(line, "blk: refusing device '");
+    strcpy(line, l0_tr_("block_drivers_blk_refusing_device"));
     if (name) strcat(line, name);
-    strcat(line, "': only 512-byte sectors supported (got ");
+    strcat(line, l0_tr_("block_drivers_only_byte_sectors_supported_got"));
     u64_to_str((u64)sector_size, n);
     strcat(line, n);
-    strcat(line, ") - device NOT registered\n");
+    strcat(line, l0_tr_("block_drivers_device_not_registered"));
     screen_console_puts(line);
     return -1;
 }
@@ -170,10 +171,10 @@ int driver_block_write_sectors_raw(int dev_idx, u64 lba, u32 count, const void *
      * embed service writes through the trusted channel. */
     if (g_blk_protected[dev_idx]) {
         char line[96]; char n[24];
-        strcpy(line, "blk: write to protected device ");
+        strcpy(line, l0_tr_("block_drivers_blk_write_to_protected_device"));
         if (d->name[0]) strcat(line, d->name);
         u64_to_str(lba, n); strcat(line, " lba="); strcat(line, n);
-        strcat(line, " REFUSED (ocire recovery disk, EPERM)\n");
+        strcat(line, l0_tr_("block_drivers_refused_ocire_recovery_disk_eperm"));
         screen_console_puts(line);
         return -OC_EPERM;
     }
@@ -213,7 +214,7 @@ int driver_block_write_sectors(int dev_idx, u64 lba, u32 count, const void *buf)
      * unflushable dirty slots behind), with the machine-readable
      * -OC_EPERM. */
     if (dev_idx >= 0 && dev_idx < BLK_MAX_DEVICES && g_blk_protected[dev_idx]) {
-        screen_console_puts("blk: cached write to protected device REFUSED (ocire recovery disk, EPERM)\n");
+        screen_console_puts(l0_tr_("block_drivers_blk_cached_write_to_protected_device_refused"));
         return -OC_EPERM;
     }
     const u8 *src = (const u8 *)buf;
@@ -287,7 +288,7 @@ int driver_block_flush(driver_block_device_t *dev) {
 
 void driver_block_list_devices(void) {
     char line[120]; char n[24];
-    screen_console_puts("Block devices:\n");
+    screen_console_puts(l0_tr_("block_drivers_block_devices"));
     for (int i = 0; i < BLK_MAX_DEVICES; i++) {
         if (!g_blk_devs[i].present) continue;
         driver_block_device_t *d = &g_blk_devs[i];
@@ -305,7 +306,7 @@ void driver_block_list_devices(void) {
         u64_to_str(d->sectors, n); strcat(line, n);
         strcat(line, " sectors (");
         u64_to_str(d->sectors / 2, n); strcat(line, n);
-        strcat(line, " KiB) sector_size=");
+        strcat(line, l0_tr_("block_drivers_kib_sector_size"));
         u64_to_str(d->sector_size, n); strcat(line, n);
         strcat(line, "\n");
         screen_console_puts(line);

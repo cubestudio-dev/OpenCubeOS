@@ -12,6 +12,7 @@
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
 #include "core_console_screen.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* WP-11-crash_recovery layout change (behaviour-equivalent): the slot
  * table moved from .bss to a boot-time kmalloc block. The 0x400000
@@ -44,7 +45,7 @@ void driver_block_cache_init(void) {
              * Reads/writes fall back to raw device I/O (the same path
              * a permanent miss would take) - reported, not silent. */
             spin_unlock(&g_cache_lock);
-            screen_console_puts("blkcache: alloc FAILED - cache disabled (raw I/O)\n");
+            screen_console_puts(l0_tr_("block_cache_blkcache_alloc_failed_cache_disabled_raw_i_o"));
             return;
         }
     }

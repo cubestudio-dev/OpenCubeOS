@@ -10,12 +10,12 @@ int app_main(int argc, char **argv) {
     /* ---------- ln [-s] <target/old> <linkpath> ---------- */
     if (argc >= 4 && streq_(argv[1], "-s")) {
         if (sys_symlink(argv[2], argv[3]) < 0) {
-            puts_(tr_("ln: cannot create symlink (target must be an absolute path)\n"));
+            puts_(tr_("ln_err_symlink"));
         }
         return 0;
     }
     if (argc < 3) {
-        puts_(tr_("usage: ln <old> <new> | ln -s <abs-target> <linkpath>\n"));
+        puts_(tr_("ln_usage"));
         return 0;
     }
     long lrc = sys_link(argv[1], argv[2]);

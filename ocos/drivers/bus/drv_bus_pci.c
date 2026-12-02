@@ -8,6 +8,7 @@
 #include "core_console_screen.h"
 #include "core_sync.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* BUG-0324 (A7-22): the 0xCF8/0xCFC config mechanism is a two-step
  * outl/inl pair - an interrupt-context config access (a driver reading
@@ -210,7 +211,7 @@ void driver_pci_init(void) {
 }
 
 void driver_pci_list_devices(void) {
-    screen_console_puts("PCI devices:\n");
+    screen_console_puts(l0_tr_("bus_pci_pci_devices"));
     int found = 0;
     for (u32 bus = 0; bus < 256; bus++) {
         for (u8 dev = 0; dev < 32; dev++) {
@@ -242,7 +243,7 @@ void driver_pci_list_devices(void) {
         }
     }
     if (found == 0) {
-        screen_console_puts("  (no devices found)\n");
+        screen_console_puts(l0_tr_("bus_pci_no_devices_found"));
     }
 }
 

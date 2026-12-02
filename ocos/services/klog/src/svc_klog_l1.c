@@ -22,6 +22,7 @@
 #include "core_timer.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static char *s_out;
 static int   s_left;
@@ -256,7 +257,7 @@ static int l1_logcat(const char *args) {
     if (o.follow) {
         /* v2.2.0 follow mode: print new entries as they are recorded;
          * ENTER exits (console-side loop inside the op). */
-        screen_console_puts("-- following (press ENTER to exit) --\n");
+        screen_console_puts(l0_tr_("klog_l1_following_press_enter_to_exit"));
         extern int screen_console_in_pump(void);
         int last = klog_ring_count();
         int stop = 0;
@@ -280,7 +281,7 @@ static int l1_logcat(const char *args) {
                 if (screen_console_in_pump()) { stop = 1; break; }
             }
         }
-        screen_console_puts("-- follow stopped --\n");
+        screen_console_puts(l0_tr_("klog_l1_follow_stopped"));
         put("(follow session ended)\n");
         return 0;
     }

@@ -29,6 +29,7 @@
 #include "core_console_screen.h"
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- BPB / boot sector layout ---- */
 typedef struct __attribute__((packed)) {
@@ -1585,12 +1586,12 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
      * virtio-blk, NVMe) through the blk layer. */
     int dev_idx = fs_fat32_parse_device(device);
     if (dev_idx < 0) {
-        screen_console_puts("fat32: invalid device string\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_invalid_device_string"));
         return NULL;
     }
     driver_block_device_t *bdev = driver_block_get_device(dev_idx);
     if (!bdev) {
-        screen_console_puts("fat32: drive not present\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_drive_not_present"));
         return NULL;
     }
 
@@ -1603,7 +1604,7 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
          * and the resolved device so the failing stage is identifiable. */
         int rc_raw = driver_block_read_sectors_raw(dev_idx, 0, 1, boot);
         if (rc_raw != 0) {
-            screen_console_puts("fat32: read boot sector failed rc=");
+            screen_console_puts(l0_tr_("fs_fat32_fat_read_boot_sector_failed_rc"));
             char nb[16];
             u64_to_str((u64)(rc_raw < 0 ? -rc_raw : rc_raw), nb);
             screen_console_puts(nb);
@@ -1631,16 +1632,16 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
         /* BUG-0185: num_fats is also bounded (the FAT32 spec's own
          * formatter uses 2) so the mirror-write loop below stays
          * bounded on crafted volumes. */
-        screen_console_puts("fat32: invalid BPB\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_invalid_bpb"));
         return NULL;
     }
     /* Distinguish FAT32 from FAT12/16: root_entries == 0 and fat_size16 == 0. */
     if (bpb->root_entries != 0 || bpb->fat_size16 != 0) {
-        screen_console_puts("fat32: not a FAT32 volume (FAT12/16 detected)\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_not_a_fat_volume_fat_detected"));
         return NULL;
     }
     if (bpb->fat_size32 == 0) {
-        screen_console_puts("fat32: fat_size32 == 0\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_fat_size"));
         return NULL;
     }
 
@@ -1664,7 +1665,7 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
         ctx->total_clusters = (total_sectors - ctx->data_start_lba) / ctx->sectors_per_cluster;
     }
     if (ctx->total_clusters == 0) {
-        screen_console_puts("fat32: volume has no data clusters\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_volume_has_no_data_clusters"));
         kfree(ctx);
         return NULL;
     }
@@ -1683,7 +1684,7 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
         ctx->fat_mirror = 0;
         ctx->active_fat = (u32)(bpb->ext_flags & 0x000Fu);
         if (ctx->active_fat >= ctx->num_fats) {
-            screen_console_puts("fat32: ext_flags active FAT out of range\n");
+            screen_console_puts(l0_tr_("fs_fat32_fat_ext_flags_active_fat_out_of_range"));
             kfree(ctx);
             return NULL;
         }
@@ -1696,14 +1697,14 @@ static fs_vfs_node_t *fs_fat32_fs_mount(const char *device) {
     ctx->fat_cache_size = (u64)ctx->fat_size_sectors * ctx->bytes_per_sector;
     ctx->fat_cache = (u8 *)kmalloc(ctx->fat_cache_size);
     if (!ctx->fat_cache) {
-        screen_console_puts("fat32: FAT cache alloc failed\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_fat_cache_alloc_failed"));
         kfree(ctx);
         return NULL;
     }
     int rc = driver_block_read_sectors_raw(dev_idx, (u64)ctx->fat_start_lba,
                               (u32)ctx->fat_size_sectors, ctx->fat_cache);
     if (rc != 0) {
-        screen_console_puts("fat32: FAT read failed\n");
+        screen_console_puts(l0_tr_("fs_fat32_fat_fat_read_failed"));
         kfree(ctx->fat_cache);
         kfree(ctx);
         return NULL;
@@ -1879,7 +1880,7 @@ void fs_fat32_init(void) {
      * cache so cached and uncached lookups agree. */
     g_fat32_fs_type.case_insensitive = 1;
     fs_vfs_set_fs_case_insensitive("fat32", 1);
-    screen_console_puts("fat32: registered (read/write)\n");
+    screen_console_puts(l0_tr_("fs_fat32_fat_registered_read_write"));
 }
 
 int fs_fat32_mount(const char *device, const char *mount_point) {

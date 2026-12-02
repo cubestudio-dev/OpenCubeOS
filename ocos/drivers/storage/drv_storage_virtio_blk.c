@@ -40,6 +40,7 @@
 #include "drv_storage_api.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- I/O port accessors (static inline, file-local) ---- */
 static inline void outb(u16 p, u8 v)  { __asm__ volatile("outb %0, %1" :: "a"(v),  "Nd"(p)); }
@@ -228,7 +229,7 @@ void driver_block_virtio_blk_init(void) {
     /* Legacy virtio-blk exposes its register window as I/O space (virtio
      * 1.0 legacy interface, 4.1.2.1: BAR0 for the legacy layout). */
     if ((driver_pci_read_config(bus, dev, func, 0x10) & 0x1) == 0) {
-        screen_console_puts("virtio-blk: BAR0 is not I/O space\n");
+        screen_console_puts(l0_tr_("storage_virtio_blk_virtio_blk_bar_is_not_i_o_space"));
         return;
     }
     u32 io_base = driver_pci_read_bar(bus, dev, func, 0);
@@ -322,7 +323,7 @@ void driver_block_virtio_blk_init(void) {
 
     {
         char buf[80]; char n[24];
-        strcpy(buf, "virtio-blk: capacity=");
+        strcpy(buf, l0_tr_("storage_virtio_blk_virtio_blk_capacity"));
         u64_to_str(capacity, n); strcpy(buf + strlen(buf), n);
         strcpy(buf + strlen(buf), " sectors, qsz=");
         u64_to_str((u64)qsz, n); strcpy(buf + strlen(buf), n);

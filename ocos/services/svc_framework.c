@@ -10,6 +10,7 @@
  */
 #include "svc_framework.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Linker-provided boundaries ----------------------------------- */
 extern const oc_service_decl_t __oc_svcs_start[], __oc_svcs_end[];
@@ -25,7 +26,7 @@ void svc_framework_collect(void)
         if (p->category && s_nsvcs < (int)(sizeof(s_svcs) / sizeof(s_svcs[0])))
             s_svcs[s_nsvcs++] = p;
     }
-    lib_log_info("services: file-local OC_SERVICE_DECL collection ready");
+    lib_log_info(l0_tr_("framework_services_file_local_oc_service_decl_collecti"));
 }
 
 int svc_framework_count(void) { return s_nsvcs; }

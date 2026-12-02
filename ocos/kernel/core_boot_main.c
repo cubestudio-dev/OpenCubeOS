@@ -87,6 +87,7 @@ int l1_ext_self_test(void);  /* boot/l1_selftest.c - WP-01 extension self-test *
 #include "core_sync.h"
 #include "core_usermode.h"
 #include "svc_display_lang.h"   /* 3.0.0-WP03: console language (ex shell_lang) */
+#include "core_i18n_lang.h"     /* WP-i18n-rebase-and-json-tool: dynamic language registry */
 #include "svc_crash_core.h"   /* WP-11-crash_recovery */
 
 /* WP-05 headers. */
@@ -169,6 +170,7 @@ void crash_install_panic_handlers(void); /* 3.0.0-WP03 G5: services/crash */
 #include "svc_ocembed_core.h"      /* 3.0.0-WP03 G4: OCIRE embed (boot signal + agent) */
 #include "core_boot_state.h"   /* 3.0.0-WP07a: the boot-state monitor */
 #include "core_boot_splash.h"  /* WP-compat B5: the boot splash */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* User program data (defined in usermode.c). */
 /* 3.0.0-WP04 G11c: a 70-line block of dead `extern const u8
@@ -343,7 +345,7 @@ void kmain(u64 magic, u64 mbi_phys) {
 
     /* ---- 5. Boot log (WP-01 stages) ---- */
     lib_log_info("Open Cube OS - L0 kernel (" OC_RELEASE_VERSION ")");
-    lib_log_info("Apache 2.0 licensed. See LICENSE.");
+    lib_log_info(l0_tr_("boot_main_apache_licensed_see_license"));
     screen_console_putc('\n');
 
     OC_LOG_OK("multiboot2 handshake");
@@ -354,7 +356,7 @@ void kmain(u64 magic, u64 mbi_phys) {
         char line[128];
         const screen_fb_info_t* fb = screen_fb_get_info();
         char hex[32], dec[16];
-        strcpy(line, "fb: addr=0x");
+        strcpy(line, l0_tr_("boot_main_fb_addr_x"));
         u64_to_hex((u64)(uintptr_t)fb->addr, hex, 12);
         strcpy(line + strlen(line), hex);
         strcpy(line + strlen(line), " pitch=");
@@ -382,7 +384,7 @@ void kmain(u64 magic, u64 mbi_phys) {
     core_timer_init(mbi.cmdline);
     {
         char line[64];
-        strcpy(line, "system tick: ");
+        strcpy(line, l0_tr_("boot_main_system_tick"));
         strcat(line, core_timer_source());
         strcat(line, core_timer_source()[0] == 'r'
                        ? " (RTC 1024 Hz)" : " (PIT 100 Hz fallback)");
@@ -398,11 +400,11 @@ void kmain(u64 magic, u64 mbi_phys) {
         u64 tsc_hz; const char *tsc_src = 0;
         if (driver_tsc_calibrated(&tsc_hz, &tsc_src) == 0) {
             char line[88]; char n[24];
-            strcpy(line, "TSC calibrated @ ");
+            strcpy(line, l0_tr_("boot_main_tsc_calibrated"));
             u64_to_str(tsc_hz / 1000000ull, n); strcat(line, n);
             strcat(line, " MHz (");
             strcat(line, tsc_src ? tsc_src : "?");
-            strcat(line, ") - I/O waits are wall-clock bounded\n");
+            strcat(line, l0_tr_("boot_main_i_o_waits_are_wall_clock_bounded"));
             OC_LOG_OK2(line);
         }
     }
@@ -429,7 +431,7 @@ void kmain(u64 magic, u64 mbi_phys) {
     int passed = l1_ext_self_test();
     {
         char line[64]; char dec[8];
-        strcpy(line, "WP-01 ext self-test: ");
+        strcpy(line, l0_tr_("boot_main_wp_ext_self_test"));
         u64_to_str((u64)passed, dec); strcpy(line + strlen(line), dec);
         strcpy(line + strlen(line), "/4 points reachable");
         lib_log_info(line);
@@ -446,7 +448,7 @@ void kmain(u64 magic, u64 mbi_phys) {
         arch_exc_tests();
         u64 after = g_exc_test_pass_count;
         char line[80]; char n[20];
-        strcpy(line, "exception self-test: ");
+        strcpy(line, l0_tr_("boot_main_exception_self_test"));
         u64_to_str(after - before, n); strcpy(line + strlen(line), n);
         strcpy(line + strlen(line), "/3 (#DE/#UD/#PF) caught, kernel alive");
         lib_log_info(line);
@@ -488,7 +490,7 @@ void kmain(u64 magic, u64 mbi_phys) {
     core_registry_collect();
     {
         char line[96]; char n[12];
-        strcpy(line, "registry: drv=");
+        strcpy(line, l0_tr_("boot_main_registry_drv"));
         u64_to_str((u64)drv_framework_count(), n); strcat(line, n);
         strcat(line, " svc=");  u64_to_str((u64)svc_framework_count(), n); strcat(line, n);
         strcat(line, " app=");  u64_to_str((u64)core_registry_apps_count(), n); strcat(line, n);
@@ -591,7 +593,7 @@ void kmain(u64 magic, u64 mbi_phys) {
     {
         int uh = driver_usb_probe_all();
         char line[80]; char num[12];
-        strcpy(line, "USB hosts up: ");
+        strcpy(line, l0_tr_("boot_main_usb_hosts_up"));
         u64_to_str((u64)(uh > 0 ? uh : 0), num);
         strcat(line, num);
         OC_LOG_OK2(line);
@@ -767,9 +769,9 @@ void kmain(u64 magic, u64 mbi_phys) {
     snd_svc_init();
     if (snd_svc_probe_all() == 0) {
         char line[80]; char num[8];
-        strcpy(line, "sound: ");
+        strcpy(line, l0_tr_("boot_main_sound"));
         u64_to_str((u64)driver_snd_num_devices(), num); strcat(line, num);
-        strcat(line, " card(s) registered");
+        strcat(line, l0_tr_("boot_main_card_s_registered"));
         OC_LOG_OK2(line);
     } else {
         OC_LOG_OK2("sound: no sound card present (probe OK)");
@@ -778,12 +780,12 @@ void kmain(u64 magic, u64 mbi_phys) {
     {
         char line[120]; char n[24];
         int nd = driver_block_num_devices();
-        strcpy(line, "block devices: "); u64_to_str((u64)nd, n); strcat(line, n);
+        strcpy(line, l0_tr_("boot_main_block_devices")); u64_to_str((u64)nd, n); strcat(line, n);
         strcat(line, " registered");
         lib_log_info(line);
         driver_block_cache_stats_t cs;
         driver_block_cache_get_stats(&cs);
-        strcpy(line, "disk cache: 64 slots, LRU write-back");
+        strcpy(line, l0_tr_("boot_main_disk_cache_slots_lru_write_back"));
         lib_log_info(line);
     }
     OC_LOG_OK2("disk subsystem (block dev + cache + partition + FS)");
@@ -793,7 +795,7 @@ void kmain(u64 magic, u64 mbi_phys) {
         mem_pmm_stats_t ps;
         mem_pmm_get_stats(&ps);
         char line[100]; char n[20];
-        strcpy(line, "pmm: ");
+        strcpy(line, l0_tr_("boot_main_pmm"));
         u64_to_str(ps.total_pages, n); strcpy(line+strlen(line), n);
         strcpy(line+strlen(line), " pages, ");
         u64_to_str(ps.free_pages, n); strcpy(line+strlen(line), n);
@@ -814,6 +816,40 @@ void kmain(u64 magic, u64 mbi_phys) {
     /* ---- 15a. WP-08cd L1 extension self-test ---- */
     extern void ext_wp8cd_selftest(void);
     ext_wp8cd_selftest();
+
+    /* ---- 15z. WP-i18n-rebase-and-json-tool: dynamic language packs ----
+     *
+     * Runs HERE rather than beside lib_config_init() because the packs live
+     * on the /etc volume and that volume's FAT probe can still be in flight
+     * earlier. By this point every filesystem is mounted, so the scan sees a
+     * real directory - which it did not when this ran at the earlier spot
+     * (the scan reported "no such directory: /etc/lang" while `ls /etc/lang`
+     * at the shell listed ru.json fine).
+     */
+    /* ---- 12e. WP-i18n-rebase-and-json-tool: dynamic language packs ----
+     *
+     * This is the point where the "English fallback is allowed" period
+     * ENDS. Everything above ran before a filesystem existed, so the
+     * compiled-in L0_I18N_EN/ZH tables were the only possible source and
+     * the early-boot banners legitimately print English.
+     *
+     * From here on /lang is readable, so the registry scans it and every
+     * <code>.json it finds becomes a selectable language - no C change, no
+     * rebuild. i18n_lang_init() also applies the configured locale, so a
+     * machine whose config says "ru" comes up Russian once the pack is
+     * present. The return value is logged honestly: 0 loaded is normal on
+     * a system with no packs (the built-in en/zh still answer).
+     */
+    {
+        int nlang = i18n_lang_init();
+        if (nlang > 0) {
+            lib_log_info(l0_tr_("boot_main_in_language_packs_loaded"));
+            lib_log_info(i18n_lang_current());
+        } else {
+            lib_log_info(l0_tr_("boot_main_in_no_external_language_packs_built_in_en_zh"));
+        }
+    }
+
 
     /* ---- 16. Boot complete ---- */
     screen_console_putc('\n');

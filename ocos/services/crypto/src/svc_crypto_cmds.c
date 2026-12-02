@@ -14,18 +14,19 @@
 #include "core_lib_string.h"
 #include "core_console_screen.h"
 #include "core_timer.h"   /* dhtest timing view (ticks / OC_TIMER_HZ) */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 int crypto_cmd_cryptotest(const char *args) {
     (void)args;
     char buf[200]; char hex[20];
     int pass = 0;
 
-    screen_console_puts("Crypto self-test (NIST vectors):\n");
+    screen_console_puts(l0_tr_("crypto_cmds_crypto_self_test_nist_vectors"));
 
     /* Test 1: SHA-256("abc") = ba7816bf 8cf01e3e 5143715e 5f6e1851 ... */
     u8 sha_result[32];
     sha256((const u8*)"abc", 3, sha_result);
-    strcpy(buf, "  SHA-256(\"abc\") = ");
+    strcpy(buf, l0_tr_("crypto_cmds_sha_abc"));
     for (int i = 0; i < 32; i++) {
         u64_to_hex(sha_result[i], hex, 2);
         strcat(buf, hex);
@@ -35,10 +36,10 @@ int crypto_cmd_cryptotest(const char *args) {
     /* Check first 4 bytes match ba7816bf */
     if (sha_result[0] == 0xba && sha_result[1] == 0x78 &&
         sha_result[2] == 0x16 && sha_result[3] == 0xbf) {
-        screen_console_puts("    SHA-256: PASS\n");
+        screen_console_puts(l0_tr_("crypto_cmds_sha_pass"));
         pass++;
     } else {
-        screen_console_puts("    SHA-256: FAIL\n");
+        screen_console_puts(l0_tr_("crypto_cmds_sha_fail"));
     }
 
     /* Test 2: AES-128 ECB test vector (FIPS-197 Appendix B)
@@ -52,7 +53,7 @@ int crypto_cmd_cryptotest(const char *args) {
                         0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
     u8 crypto_aes_cipher[16];
     crypto_aes128_encrypt_block(crypto_aes_key, crypto_aes_plain, crypto_aes_cipher);
-    strcpy(buf, "  AES-128(plain) = ");
+    strcpy(buf, l0_tr_("crypto_cmds_aes_plain"));
     for (int i = 0; i < 16; i++) {
         u64_to_hex(crypto_aes_cipher[i], hex, 2);
         strcat(buf, hex);
@@ -62,10 +63,10 @@ int crypto_cmd_cryptotest(const char *args) {
     /* Check: 69c4e0d86a7b0430d8cdb78070b4c55a */
     if (crypto_aes_cipher[0] == 0x69 && crypto_aes_cipher[1] == 0xc4 &&
         crypto_aes_cipher[2] == 0xe0 && crypto_aes_cipher[3] == 0xd8) {
-        screen_console_puts("    AES-128: PASS\n");
+        screen_console_puts(l0_tr_("crypto_cmds_aes_pass"));
         pass++;
     } else {
-        screen_console_puts("    AES-128: FAIL\n");
+        screen_console_puts(l0_tr_("crypto_cmds_aes_fail"));
     }
 
     /* Test 3: HMAC-SHA-256 test vector (RFC 4231 Test Case 1)
@@ -76,7 +77,7 @@ int crypto_cmd_cryptotest(const char *args) {
     for (int i = 0; i < 20; i++) crypto_hmac_key[i] = 0x0b;
     u8 crypto_hmac_result[32];
     crypto_hmac_sha256(crypto_hmac_key, 20, (const u8*)"Hi There", 8, crypto_hmac_result);
-    strcpy(buf, "  HMAC-SHA256 = ");
+    strcpy(buf, l0_tr_("crypto_cmds_hmac_sha"));
     for (int i = 0; i < 8; i++) {
         u64_to_hex(crypto_hmac_result[i], hex, 2);
         strcat(buf, hex);
@@ -86,10 +87,10 @@ int crypto_cmd_cryptotest(const char *args) {
     /* Check first 4 bytes: b0344c61 */
     if (crypto_hmac_result[0] == 0xb0 && crypto_hmac_result[1] == 0x34 &&
         crypto_hmac_result[2] == 0x4c && crypto_hmac_result[3] == 0x61) {
-        screen_console_puts("    HMAC-SHA256: PASS\n");
+        screen_console_puts(l0_tr_("crypto_cmds_hmac_sha_pass"));
         pass++;
     } else {
-        screen_console_puts("    HMAC-SHA256: FAIL\n");
+        screen_console_puts(l0_tr_("crypto_cmds_hmac_sha_fail"));
     }
 
     /* Test 4: HMAC-SHA-384 test vector (RFC 4231 Test Case 1) - BUG-0292 FIX.
@@ -102,7 +103,7 @@ int crypto_cmd_cryptotest(const char *args) {
     };
     u8 h384[48];
     crypto_hmac_sha384(crypto_hmac_key, 20, (const u8*)"Hi There", 8, h384);
-    strcpy(buf, "  HMAC-SHA384 = ");
+    strcpy(buf, l0_tr_("crypto_cmds_hmac_sha_2"));
     for (int i = 0; i < 16; i++) {
         u64_to_hex(h384[i], hex, 2);
         strcat(buf, hex);
@@ -110,16 +111,16 @@ int crypto_cmd_cryptotest(const char *args) {
     strcat(buf, "...\n");
     screen_console_puts(buf);
     if (memcmp(h384, hmac384_tc1, 48) == 0) {
-        screen_console_puts("    HMAC-SHA384: PASS\n");
+        screen_console_puts(l0_tr_("crypto_cmds_hmac_sha_pass_2"));
         pass++;
     } else {
-        screen_console_puts("    HMAC-SHA384: FAIL\n");
+        screen_console_puts(l0_tr_("crypto_cmds_hmac_sha_fail_2"));
     }
 
     strcpy(buf, "  ");
     u64_to_str((u64)pass, hex);
     strcat(buf, hex);
-    strcat(buf, "/4 tests passed\n");
+    strcat(buf, l0_tr_("crypto_cmds_tests_passed"));
     screen_console_puts(buf);
     return (pass == 4) ? 0 : 1;
 }
@@ -214,7 +215,7 @@ int crypto_cmd_dhtest(const char *args) {
     char buf[160]; char n[20]; char hex[20];
     int pass = 0;
 
-    screen_console_puts("DH modexp self-test (Oakley Group 1, 1024-bit):\n");
+    screen_console_puts(l0_tr_("crypto_cmds_dh_modexp_self_test_oakley_group_bit"));
 
     /* Test 1: g^0 mod p = 1 */
     u8 zero_exp[DH_BYTES];
@@ -268,7 +269,7 @@ int crypto_cmd_dhtest(const char *args) {
     rand_exp[0] &= 0x0F;
     rand_exp[DH_BYTES - 1] &= 0xFE;
 
-    screen_console_puts("  Computing g^x mod p (timing)...\n");
+    screen_console_puts(l0_tr_("crypto_cmds_computing_g_x_mod_p_timing"));
     u64 t0 = core_timer_ticks();
     u8 g_result[DH_BYTES];
     crypto_dh_modexp(g_val, rand_exp, crypto_dh_group1_prime, g_result);
@@ -280,7 +281,7 @@ int crypto_cmd_dhtest(const char *args) {
         u64_to_hex(g_result[i], hex, 2);
         strcat(buf, hex);
     }
-    strcat(buf, "...\n  Time: ");
+    strcat(buf, l0_tr_("crypto_cmds_time"));
     u64_to_str(elapsed_ms, n);
     strcat(buf, n);
     strcat(buf, " ms\n");
@@ -302,15 +303,15 @@ int crypto_cmd_dhtest(const char *args) {
     for (int i = 0; i < DH_BYTES; i++) {
         if (premaster[i] != 0) { non_zero = 1; break; }
     }
-    strcpy(buf, "  premaster (first 16): ");
+    strcpy(buf, l0_tr_("crypto_cmds_premaster_first"));
     for (int i = 0; i < 16; i++) {
         u64_to_hex(premaster[i], hex, 2);
         strcat(buf, hex);
     }
-    strcat(buf, "\n  TLS KEX (2 modexp) time: ");
+    strcat(buf, l0_tr_("crypto_cmds_tls_kex_modexp_time"));
     u64_to_str(crypto_dh_total_ms, n);
     strcat(buf, n);
-    strcat(buf, " ms (premaster ");
+    strcat(buf, l0_tr_("crypto_cmds_ms_premaster"));
     strcat(buf, non_zero ? "non-zero" : "ZERO");
     strcat(buf, ")\n");
     screen_console_puts(buf);
@@ -320,7 +321,7 @@ int crypto_cmd_dhtest(const char *args) {
      * This catches modexp bugs the identity tests (g^0=1, 1^x=1) miss.
      * Runs the SAME vector 3 times: differing results = memory reuse bug;
      * identical (wrong) results = deterministic logic bug. */
-    screen_console_puts("DH group14 (2048-bit) fixed-vector truth tests:\n");
+    screen_console_puts(l0_tr_("crypto_cmds_dh_group_bit_fixed_vector_truth_tests"));
     u8 g14[256];
     memset(g14, 0, 256);
     g14[255] = 2;
@@ -338,7 +339,7 @@ int crypto_cmd_dhtest(const char *args) {
     for (int i = 0; i < 4; i++) { u64_to_hex(res2048[0][i], hex, 2); strcat(buf, hex); }
     strcat(buf, "..., expect 32A09A91...)\n");
     screen_console_puts(buf);
-    strcpy(buf, "  determinism (3 runs): ");
+    strcpy(buf, l0_tr_("crypto_cmds_determinism_runs"));
     strcat(buf, det ? "IDENTICAL\n" : "DIFFERENT (memory corruption!)\n");
     screen_console_puts(buf);
 
@@ -357,7 +358,7 @@ int crypto_cmd_dhtest(const char *args) {
     for (int i = 0; i < 4; i++) { u64_to_hex(resK[i], hex, 2); strcat(buf, hex); }
     strcat(buf, "..., expect 5962870F...)\n");
     screen_console_puts(buf);
-    strcpy(buf, "  2048-bit modexp time: ");
+    strcpy(buf, l0_tr_("crypto_cmds_bit_modexp_time"));
     /* t4..t5 spans the 3 identical runs of test 5; t5..t6 is the K run */
     u64_to_str(((t5 - t4) * 1000 / (u64)OC_TIMER_HZ) / 3, n);
     strcat(buf, n); strcat(buf, " / ");
@@ -369,7 +370,7 @@ int crypto_cmd_dhtest(const char *args) {
      * Times are len^3-ish; small sizes run instantly, 256 takes ~30s.
      * Vectors are stored right-aligned in 256-byte arrays; pass the LAST
      * L bytes of exp/mod (crypto_dh_modexp_n reads L bytes from the pointer). */
-    screen_console_puts("DH modexp scale sweep (truth vectors, python3 pow()):\n");
+    screen_console_puts(l0_tr_("crypto_cmds_dh_modexp_scale_sweep_truth_vectors_python_p"));
     {
         int all_ok = 1;
         for (unsigned t = 0; t < sizeof(crypto_dh_scale_tests) / sizeof(crypto_dh_scale_tests[0]); t++) {
@@ -400,7 +401,7 @@ int crypto_cmd_dhtest(const char *args) {
     strcpy(buf, "  ");
     u64_to_str((u64)pass, n);
     strcat(buf, n);
-    strcat(buf, "/5 correctness tests passed\n");
+    strcat(buf, l0_tr_("crypto_cmds_correctness_tests_passed"));
     screen_console_puts(buf);
     return (pass == 5) ? 0 : 1;
 }

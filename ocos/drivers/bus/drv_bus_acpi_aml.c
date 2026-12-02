@@ -24,6 +24,7 @@
 #include "drv_bus_pci.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- port I/O (self-contained) ---- */
 static inline void aml_outb(u16 p, u8 v)  { __asm__ volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
@@ -136,7 +137,7 @@ static void  aml_store_to_target(exec_ctx_t *ctx, u64 val);
 
 static void aml_warn_op(u32 op, u32 off) {
     char line[96]; char n[16];
-    strcpy(line, "AML: unsupported op 0x");
+    strcpy(line, l0_tr_("bus_acpi_aml_aml_unsupported_op_x"));
     u64_to_hex(op, n, 4); strcat(line, n);
     strcat(line, " @0x");
     u64_to_hex(off, n, 4); strcat(line, n);
@@ -145,7 +146,7 @@ static void aml_warn_op(u32 op, u32 off) {
 
 static void aml_note(const char *msg) {
     char line[80];
-    strcpy(line, "AML: ");
+    strcpy(line, l0_tr_("bus_acpi_aml_aml"));
     strcat(line, msg);
     lib_log_info(line);
 }
@@ -413,7 +414,7 @@ static acpi_node_t *aml_parse_and_resolve(exec_ctx_t *ctx, int create) {
             if (!create) {
                 if (g_undef_warn < 12) {
                     char line[64];
-                    strcpy(line, "AML: undefined name ");
+                    strcpy(line, l0_tr_("bus_acpi_aml_aml_undefined_name"));
                     strcat(line, seg);
                     aml_note(line);
                     g_undef_warn++;

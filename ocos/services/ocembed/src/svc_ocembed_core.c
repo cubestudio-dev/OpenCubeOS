@@ -28,6 +28,7 @@
 #include "core_mm_heap.h"
 #include "svc_sysapi_l1svc.h"
 #include "arch_multiboot2.h"   /* the injected agent module            */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- protocol constants (verbatim from ocire/ocire_disk.h + _recover.c) */
 
@@ -153,7 +154,7 @@ void ocembed_early_init(const char *cmdline) {
 
     if (g_embed_active) {
         char line[128]; char n[24];
-        strcpy(line, "ocire embed: SUPERVISED boot (mb=");
+        strcpy(line, l0_tr_("ocembed_core_ocire_embed_supervised_boot_mb"));
         u64_to_str(g_mb_lba, n); strcat(line, n);
         strcat(line, " log=");
         u64_to_str(g_log_lba, n); strcat(line, n);
@@ -179,15 +180,15 @@ const char *ocembed_status(char *out, int cap) {
         return out;
     }
     char n[24];
-    strcpy(out, "ocire embed: active");
-    if (g_signal_written) strcat(out, ", SIGNAL_OK written");
-    else strcat(out, ", signal PENDING");
+    strcpy(out, l0_tr_("ocembed_core_ocire_embed_active"));
+    if (g_signal_written) strcat(out, l0_tr_("ocembed_core_signal_ok_written"));
+    else strcat(out, l0_tr_("ocembed_core_signal_pending"));
     strcat(out, ", agent ");
     if (g_agent_pid > 0) {
         strcat(out, "pid=");
         u64_to_str((u64)g_agent_pid, n); strcat(out, n);
     } else if (g_agent_injected) {
-        strcat(out, "injected (not spawned)");
+        strcat(out, l0_tr_("ocembed_core_injected_not_spawned"));
     } else {
         strcat(out, "absent");
     }
@@ -337,9 +338,9 @@ static int mb_write_signal(void) {
         /* Honest: only the armed transition is ours to take. */
         char n[24];
         char line[96];
-        strcpy(line, "ocire embed: mailbox state != WAIT_SIGNAL (");
+        strcpy(line, l0_tr_("ocembed_core_ocire_embed_mailbox_state_wait_signal"));
         u64_to_str((u64)mb->state, n); strcat(line, n);
-        strcat(line, ") - signal not rewritten\n");
+        strcat(line, l0_tr_("ocembed_core_signal_not_rewritten"));
         screen_console_puts(line);
         kfree(sec);
         return 0;
@@ -543,9 +544,9 @@ void ocembed_early_protect(void) {
         driver_block_set_protected(i);
         armed++;
         char line[112];
-        strcpy(line, "ocire protect: ");
+        strcpy(line, l0_tr_("ocembed_core_ocire_protect"));
         if (d->name[0]) strcat(line, d->name);
-        strcat(line, " ARMED read-only (recovery disk, unconditional)\n");
+        strcat(line, l0_tr_("ocembed_core_armed_read_only_recovery_disk_unconditional"));
         screen_console_puts(line);
         klog_write(KLOG_WARN, "ocire",
                    "early protect: dev %d (%s) armed read-only",
@@ -556,9 +557,9 @@ void ocembed_early_protect(void) {
                     "early protect: no OCIRE recovery disk present");
     } else {
         char line[80]; char num[8];
-        strcpy(line, "ocire protect: ");
+        strcpy(line, l0_tr_("ocembed_core_ocire_protect"));
         u64_to_str((u64)armed, num); strcat(line, num);
-        strcat(line, " recovery disk(s) armed before partscan\n");
+        strcat(line, l0_tr_("ocembed_core_recovery_disk_s_armed_before_partscan"));
         screen_console_puts(line);
     }
 }
@@ -590,7 +591,7 @@ void ocembed_boot_confirm(void) {
     {
         driver_block_device_t *d = driver_block_get_device(g_mb_dev);
         char line[96];
-        strcpy(line, "ocire embed: whole-disk write protection ARMED (");
+        strcpy(line, l0_tr_("ocembed_core_ocire_embed_whole_disk_write_protection_arme"));
         strcat(line, (d && d->name[0]) ? d->name : "?");
         strcat(line, ")\n");
         screen_console_puts(line);
@@ -605,7 +606,7 @@ void ocembed_boot_confirm(void) {
                             "(SIGNAL_OK, boot_count+1)\n");
         klog_record(KLOG_INFO, "ocire", "SIGNAL_OK written to the mailbox");
     } else {
-        screen_console_puts("ocire embed: boot signal FAILED - see log\n");
+        screen_console_puts(l0_tr_("ocembed_core_ocire_embed_boot_signal_failed_see_log"));
         klog_write(KLOG_ERROR, "ocire", "SIGNAL_OK write failed");
     }
 
@@ -615,7 +616,7 @@ void ocembed_boot_confirm(void) {
      * and harmless. */
     if (g_wdt_armed) {
         if (esb_disarm() == 0) {
-            screen_console_puts("ocire embed: i6300esb watchdog DISARMED\n");
+            screen_console_puts(l0_tr_("ocembed_core_ocire_embed_iesb_watchdog_disarmed"));
             klog_record(KLOG_INFO, "ocire", "i6300esb disarmed");
         } else {
             screen_console_puts("ocire embed: i6300esb not found on the bus "
@@ -641,11 +642,11 @@ void ocembed_boot_confirm(void) {
                 }
             }
             char line[96]; char n[24];
-            strcpy(line, "ocire embed: log agent spawned (ocire_guard, pid=");
+            strcpy(line, l0_tr_("ocembed_core_ocire_embed_log_agent_spawned_ocire_guard_pi"));
             u64_to_str((u64)pid, n); strcat(line, n);
             strcat(line, ", ");
             u64_to_str(g_agent_len, n); strcat(line, n);
-            strcat(line, " bytes, protected)\n");
+            strcat(line, l0_tr_("ocembed_core_bytes_protected"));
             screen_console_puts(line);
             klog_write(KLOG_INFO, "ocire",
                        "log agent spawned as ocire_guard pid=%d", (int)pid);

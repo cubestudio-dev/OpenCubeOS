@@ -47,6 +47,7 @@
 #include "drv_storage_api.h"
 #include "drv_storage_api.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- MMIO accessors (file-local) ---- */
 static inline u32 mmio_read32(volatile void *p) {
@@ -409,7 +410,7 @@ int driver_block_nvme_init(driver_pci_dev_t *pdev) {
     }
     {
         char buf[64]; char n[20];
-        strcpy(buf, "nvme: found at ");
+        strcpy(buf, l0_tr_("storage_nvme_nvme_found_at"));
         u64_to_hex((u64)bus, n, 2); strcpy(buf + strlen(buf), n);
         strcpy(buf + strlen(buf), ":");
         u64_to_hex((u64)dev, n, 2); strcpy(buf + strlen(buf), n);
@@ -425,7 +426,7 @@ int driver_block_nvme_init(driver_pci_dev_t *pdev) {
      * a memory BAR; refuse an I/O-decoded BAR0 rather than dereferencing a
      * port number as an address. */
     if (driver_pci_read_config(bus, dev, func, 0x10) & 0x1) {
-        screen_console_puts("nvme: BAR0 is I/O space, registers must be memory\n");
+        screen_console_puts(l0_tr_("storage_nvme_nvme_bar_is_i_o_space_registers_must_be_memo"));
         return -1;
     }
     u64 mmio_base = (u64)driver_pci_read_bar(bus, dev, func, 0);

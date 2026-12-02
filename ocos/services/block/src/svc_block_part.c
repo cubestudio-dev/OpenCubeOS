@@ -12,6 +12,7 @@
 #include "core_lib_string.h"
 #include "core_console_screen.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #pragma pack(push, 1)
 typedef struct {
@@ -434,9 +435,9 @@ void driver_block_part_scan_register_all(void) {
     }
     if (registered > 0) {
         char line[80]; char num[8];
-        strcpy(line, "partscan: ");
+        strcpy(line, l0_tr_("block_part_partscan"));
         u64_to_str((u64)registered, num); strcat(line, num);
-        strcat(line, " partition device(s) registered");
+        strcat(line, l0_tr_("block_part_partition_device_s_registered"));
         lib_log_info(line);
     }
 }
@@ -445,9 +446,9 @@ void driver_block_part_print(const driver_block_part_table_t *tbl) {
     if (!tbl) return;
     char line[120]; char n[24];
     const char *tn = (tbl->table_type == PART_TYPE_GPT) ? "GPT" : "MBR";
-    strcpy(line, "Partition table ("); strcat(line, tn); strcat(line, "):\n");
+    strcpy(line, l0_tr_("block_part_partition_table")); strcat(line, tn); strcat(line, "):\n");
     screen_console_puts(line);
-    screen_console_puts("  #  Start          Sectors        Type  Name\n");
+    screen_console_puts(l0_tr_("block_part_start_sectors_type_name"));
     for (int i = 0; i < tbl->count; i++) {
         const partition_t *p = &tbl->parts[i];
         if (!p->present) continue;

@@ -33,6 +33,7 @@
 #include "core_boot_state.h"   /* 3.0.0-WP07a: the clean-reboot marker */
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ------------------------------------------------------------------ */
 /* port I/O (self-contained; ota_ab_update.c keeps its own copies)         */
@@ -84,7 +85,7 @@ void core_power_halt(void) {
      * Same ordering as the other two paths: flush BEFORE any output or
      * state change so a flush error is still visible. */
     core_power_flush_blk();
-    screen_console_puts("System halted.\n");
+    screen_console_puts(l0_tr_("power_core_system_halted"));
     screen_console_show_cursor(0);
     __asm__ volatile("cli");
     for (;;) __asm__ volatile("hlt");
@@ -120,7 +121,7 @@ void core_power_reboot(void) {
 
 int core_power_shutdown(void) {
     core_power_flush_blk();
-    screen_console_puts("Powering off...\n");
+    screen_console_puts(l0_tr_("power_core_powering_off"));
 
     /* WP-10-input_chipset: real ACPI S5 through the FADT + \_S5 package
      * when the platform provides it (the mainstream path); the legacy
@@ -160,7 +161,7 @@ int core_power_suspend(void) {
     if (driver_acpi_available() && driver_acpi_power_slp_typ(3) >= 0) {
         extern void boot_state_sleep_arm(void);
         extern void boot_state_sleep_disarm(void);
-        screen_console_puts("Entering S3 (suspend to RAM)...\n");
+        screen_console_puts(l0_tr_("power_core_entering_s_suspend_to_ram"));
         boot_state_sleep_arm();
         int rc = driver_acpi_power_enter_s3();
         if (rc == 0) {
@@ -173,12 +174,12 @@ int core_power_suspend(void) {
             pwr_s3_rearm();
             driver_acpi_power_rearm_acpi();
             __asm__ volatile("sti");
-            screen_console_puts("Resumed from S3.\n");
+            screen_console_puts(l0_tr_("power_core_resumed_from_s"));
             return 0;
         }
         /* the sleep write itself failed - never slept: unarm */
         boot_state_sleep_disarm();
-        screen_console_puts("S3 resume failed.\n");
+        screen_console_puts(l0_tr_("power_core_s_resume_failed"));
         return rc;
     }
     /* ACPI-less platform: be honest instead of pretending. */
@@ -191,9 +192,9 @@ int core_power_suspend(void) {
 
 int pwr_cmd_shutdown(const char *args) {
     (void)args;
-    screen_console_puts("Shutting down...\n");
+    screen_console_puts(l0_tr_("power_core_shutting_down"));
     if (core_power_shutdown() != 0) {
-        screen_console_puts("Power off not supported. System halted.\n");
+        screen_console_puts(l0_tr_("power_core_power_off_not_supported_system_halted"));
         core_power_halt();
     }
     return 0; /* unreachable on success */
@@ -203,7 +204,7 @@ int pwr_cmd_suspend(const char *args) {
     (void)args;
     screen_console_puts("Suspending...\n");
     if (core_power_suspend() != 0) {
-        screen_console_puts("Suspend not supported (ACPI required).\n");
+        screen_console_puts(l0_tr_("power_cmds_test_suspend_not_supported_acpi_required"));
         return 1;
     }
     return 0; /* unreachable until S3 exists */
@@ -224,7 +225,7 @@ static void pwr_sleep_wake(void *ctx) {
 
 int pwr_cmd_sleep(const char *args) {
     if (!args || !args[0]) {
-        screen_console_puts("usage: sleep <seconds>  (e.g. sleep 2, sleep 0.5)\n");
+        screen_console_puts(l0_tr_("power_core_usage_sleep_e_g_sleep_sleep"));
         return 1;
     }
     u64 whole = 0;
@@ -246,7 +247,7 @@ int pwr_cmd_sleep(const char *args) {
     }
     while (args[i] == ' ') i++;
     if (args[i] != 0) {
-        screen_console_puts("sleep: invalid time\n");
+        screen_console_puts(l0_tr_("power_core_sleep_invalid_time"));
         return 1;
     }
     u64 ms = whole * 1000ull + frac_ms;

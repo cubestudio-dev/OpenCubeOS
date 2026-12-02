@@ -19,6 +19,7 @@
 #include "core_console_font.h"
 #include "core_kcap.h"
 #include "svc_fs_vfs.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static int g_total;
 static int g_failed;
@@ -40,7 +41,7 @@ static int g_failed;
 /* ------------------------------------------------ 1. font data tests */
 
 static void test_font_data(void) {
-    screen_console_puts("[1] font data\n");
+    screen_console_puts(l0_tr_("font_test_font_data"));
     chinese_font_stats_t st;
     int rc = chinese_font_status(&st);
     CHECK(rc == 0, "status() returns 0");
@@ -76,7 +77,7 @@ static void test_font_data(void) {
 /* ---------------------------------------------- 2. font lookup tests */
 
 static void test_font_lookup(void) {
-    screen_console_puts("[2] font lookup\n");
+    screen_console_puts(l0_tr_("font_test_font_lookup"));
     /* U+4E2D (zhong) = GB2312 0xD6D0 = zone 54 wei 48 */
     int idx = chinese_font_lookup_unicode(0, 0x4E2D);
     CHECK(idx >= 0, "U+4E2D found in unicode index");
@@ -102,7 +103,7 @@ static void test_font_lookup(void) {
 /* --------------------------------------------- 3. font manage tests */
 
 static void test_font_manage(void) {
-    screen_console_puts("[3] font management\n");
+    screen_console_puts(l0_tr_("font_test_font_management"));
     CHECK(chinese_font_load() == 0, "embedded load idempotent");
     /* runtime font: single-glyph table with a matching uto table */
     static const u8 one_glyph[32] = {0};
@@ -124,7 +125,7 @@ static void test_font_manage(void) {
 /* ------------------------------------------------ 4. GB2312 tests */
 
 static void test_gb2312(void) {
-    screen_console_puts("[4] GB2312 codec\n");
+    screen_console_puts(l0_tr_("font_test_gb_codec"));
     u32 cp, consumed;
     /* 0xD6 0xD0 = zhong */
     CHECK(encoding_gb2312_decode((const u8*)"\xD6\xD0", 2, &cp,
@@ -164,7 +165,7 @@ static void test_gb2312(void) {
 /* -------------------------------------------------- 5. UTF-8 tests */
 
 static void test_utf8(void) {
-    screen_console_puts("[5] UTF-8 codec\n");
+    screen_console_puts(l0_tr_("font_test_utf_codec"));
     u32 cp, consumed;
     CHECK(encoding_utf8_decode((const u8*)"\xE4\xB8\xAD", 3, &cp,
                                &consumed) == 0 && cp == 0x4E2D &&
@@ -206,7 +207,7 @@ static void test_utf8(void) {
 /* ----------------------------------------------- 6. conversion tests */
 
 static void test_convert(void) {
-    screen_console_puts("[6] encoding conversion\n");
+    screen_console_puts(l0_tr_("font_test_encoding_conversion"));
     /* GB2312 "D6D0 CE C4" (zhong wen) -> UTF-8 */
     u8 out[32]; u32 out_len;
     CHECK(encoding_convert((const u8*)"\xD6\xD0\xCE\xC4", 4,
@@ -230,7 +231,7 @@ static void test_convert(void) {
 /* ------------------------------------------------- 7. detect tests */
 
 static void test_detect(void) {
-    screen_console_puts("[7] encoding detection\n");
+    screen_console_puts(l0_tr_("font_test_encoding_detection"));
     encoding_kind_t k;
     CHECK(encoding_detect((const u8*)"hello world", 11, &k) == 0 &&
           k == ENC_ASCII, "detect ascii");
@@ -245,7 +246,7 @@ static void test_detect(void) {
 /* ----------------------------------------------- 8. renderer tests */
 
 static void test_render(void) {
-    screen_console_puts("[8] renderer extension\n");
+    screen_console_puts(l0_tr_("font_test_renderer_extension"));
     CHECK(render_chinese_init() == 0, "render_chinese_init");
     CHECK(render_chinese_width(0x4E2D) == 16, "CJK width 16 px");
     CHECK(render_chinese_width('A') == 8, "ASCII width 8 px");
@@ -271,7 +272,7 @@ static void test_render(void) {
 /* --------------------------------------------- 9. console ext tests */
 
 static void test_console(void) {
-    screen_console_puts("[9] console extension\n");
+    screen_console_puts(l0_tr_("font_test_console_extension"));
     CHECK(console_cn_init() == 0, "console_cn_init");
     CHECK(console_cn_get_encoding() == ENC_UTF8, "default encoding utf-8");
     CHECK(console_cn_set_encoding(ENC_GB2312) == 0 &&
@@ -311,7 +312,7 @@ static void test_console(void) {
 /* Write a UTF-8 file through the real VFS so the E2E can `cat` it and
  * assert the full UTF-8 echo path (cat -> console_cn -> serial tee). */
 static void test_vfs_utf8_file(void) {
-    screen_console_puts("[10] VFS UTF-8 file\n");
+    screen_console_puts(l0_tr_("font_test_vfs_utf_file"));
     fs_vfs_mkdir("/tmp");
     int fd = fs_vfs_open("/tmp/cn.txt",
                          VFS_O_WRONLY | VFS_O_CREAT);
@@ -332,7 +333,7 @@ static const u8* fake_get(cn_font_t* self, u32 cp) {
     return (cp == 0xE000) ? fake_glyph : NULL;
 }
 static void test_font_engine(void) {
-    screen_console_puts("[12] font engine registry\n");
+    screen_console_puts(l0_tr_("font_test_font_engine_registry"));
     cn_font_t fake = {
         .name = "fake-private", .get_bitmap = fake_get,
         .glyph_w = 16, .glyph_h = 16, .priority = 5, .in_use = 0,
@@ -355,7 +356,7 @@ static void test_font_engine(void) {
  * marker-bit regression across all 6763 hanzi + 682 symbols (the
  * old suite sampled exactly two characters). */
 static void test_gb2312_full(void) {
-    screen_console_puts("[13] GB2312 full-library round trip\n");
+    screen_console_puts(l0_tr_("font_test_gb_full_library_round_trip"));
     int bad = 0;
     u32 checked = 0, hi_cnt = 0;
     for (u32 zone = 16; zone <= 87 && !bad; ++zone) {
@@ -397,7 +398,7 @@ static void test_gb2312_full(void) {
     CHECK(bad == 0 && sym_checked == 682,
           "682 symbols zone/wei <-> cp round trip");
     char num[12];
-    screen_console_puts("  full trip: ");
+    screen_console_puts(l0_tr_("font_test_full_trip"));
     u64_to_str((u64)checked, num);
     screen_console_puts(num);
     screen_console_puts(" hanzi (");
@@ -431,7 +432,7 @@ int chinese_test_run(int verbose) {
     test_vfs_utf8_file();
     test_gb2312_full();
 
-    screen_console_puts("chinesetest: ");
+    screen_console_puts(l0_tr_("font_test_chinesetest"));
     char num[12];
     u64_to_str((u64)(g_total - g_failed), num);
     screen_console_puts(num);

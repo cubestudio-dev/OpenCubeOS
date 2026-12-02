@@ -30,25 +30,25 @@ int disp_cmd_chinese(const char *args) {
     chinese_font_stats_t st;
     chinese_font_status(&st);
     char buf[160];
-    screen_console_puts("chinese support status:\n");
-    screen_console_puts("  font     : ");
+    screen_console_puts(l0_tr_("display_cmds_cn_chinese_support_status"));
+    screen_console_puts(l0_tr_("display_cmds_cn_font"));
     screen_console_puts(st.source ? st.source : "-");
     screen_console_puts("\n");
-    screen_console_puts("  coverage : ");
+    screen_console_puts(l0_tr_("display_cmds_cn_coverage"));
     u64_to_str(st.hanzi_count, buf);
     screen_console_puts(buf);
     screen_console_puts(" hanzi + ");
     u64_to_str(st.symbol_count, buf);
     screen_console_puts(buf);
-    screen_console_puts(" symbols, 16x16, 2 bytes/row\n");
-    screen_console_puts("  data     : ");
+    screen_console_puts(l0_tr_("display_cmds_cn_symbols_x_bytes_row"));
+    screen_console_puts(l0_tr_("display_cmds_cn_data"));
     u64_to_str(st.hanzi_data_size, buf);
     screen_console_puts(buf);
     screen_console_puts(" + ");
     u64_to_str(st.symbol_data_size, buf);
     screen_console_puts(buf);
-    screen_console_puts(" bytes embedded\n");
-    screen_console_puts("  slots    : ");
+    screen_console_puts(l0_tr_("display_cmds_cn_bytes_embedded"));
+    screen_console_puts(l0_tr_("display_cmds_cn_slots"));
     u64_to_str(st.slots_used, buf);
     screen_console_puts(buf);
     screen_console_puts(" of ");
@@ -59,7 +59,7 @@ int disp_cmd_chinese(const char *args) {
     screen_console_puts("  ");
     screen_console_puts(buf);
     screen_console_putc('\n');
-    screen_console_puts("  console encoding: ");
+    screen_console_puts(l0_tr_("display_cmds_cn_console_encoding"));
     screen_console_puts(console_cn_encoding_name(
         console_cn_get_encoding()));
     screen_console_puts("\n");
@@ -70,13 +70,13 @@ int disp_cmd_chinese(const char *args) {
 
 int disp_cmd_chinesetest(const char *args) {
     (void)args;
-    screen_console_puts("chinesetest: full Chinese support suite\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_chinesetest_full_chinese_support_suite"));
     int failed = chinese_test_run(1);
     if (failed == 0) {
-        screen_console_puts("chinesetest: ALL PASS\n");
+        screen_console_puts(l0_tr_("display_cmds_cn_chinesetest_all_pass"));
         return 0;
     }
-    screen_console_puts("chinesetest: FAILURES PRESENT\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_chinesetest_failures_present"));
     return 1;
 }
 
@@ -84,15 +84,15 @@ int disp_cmd_chinesetest(const char *args) {
 
 int disp_cmd_font(const char *args) {
     (void)args;
-    screen_console_puts("registered fonts:\n");
-    screen_console_puts("  ascii-8x16     built-in screen_font8x16, 8x16\n");
-    screen_console_puts("  gb2312-16x16   embedded GB2312, 6763+682 glyphs\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_registered_fonts"));
+    screen_console_puts(l0_tr_("display_cmds_cn_ascii_x_built_in_screen_fontx_x"));
+    screen_console_puts(l0_tr_("display_cmds_cn_gb_x_embedded_gb_glyphs"));
     char num[12];
     u64_to_str((u64)font_count(), num);
-    screen_console_puts("  total live: ");
+    screen_console_puts(l0_tr_("display_cmds_cn_total_live"));
     screen_console_puts(num);
     screen_console_putc('\n');
-    screen_console_puts("  active renderer: ");
+    screen_console_puts(l0_tr_("display_cmds_cn_active_renderer"));
     screen_renderer_t* r = screen_active_renderer;
     screen_console_puts(r && r->name ? r->name : "-");
     screen_console_putc('\n');
@@ -104,7 +104,7 @@ int disp_cmd_font_test(const char *args) {
     render_chinese_init();
     /* Render a sample line of mixed text at the current cursor row.
      * The string is user content: Chinese glyphs + ASCII. */
-    screen_console_puts("font-test: rendering sample row (16x16 CJK):\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_font_test_rendering_sample_row_x_cjk"));
     u32 y = screen_console_get()->cur_y;
     u32 x = 0;
     /* fix2: hide the underscore cursor while the sample row is drawn -
@@ -119,7 +119,7 @@ int disp_cmd_font_test(const char *args) {
      * printing the label - the label used to start at the same row and
      * overwrite the sample glyphs it was supposed to describe. */
     screen_console_putc('\n');
-    screen_console_puts("font-test: 16px row drawn above (zhongwen OpenCube shi)\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_font_test_px_row_drawn_above_zhongwen_opencu"));
     screen_console_putc('\n');
     if (cursor_was_visible) screen_console_show_cursor(1);
     return 0;
@@ -151,10 +151,10 @@ int disp_cmd_encoding_test(const char *args) {
     if (encoding_gb2312_encode(0x4E2D, out, 8, &produced) != 0 ||
         produced != 2) fails++;
     if (fails == 0) {
-        screen_console_puts("encoding-test: PASS (utf8+gb2312 spot checks)\n");
+        screen_console_puts(l0_tr_("display_cmds_cn_encoding_test_pass_utf_gb_spot_checks"));
         return 0;
     }
-    screen_console_puts("encoding-test: FAIL\n");
+    screen_console_puts(l0_tr_("display_cmds_cn_encoding_test_fail"));
     return 1;
 }
 
@@ -388,7 +388,7 @@ int disp_cmd_ime_test(const char *args) {
     act = ime_session_key(' ', proto, sizeof(proto));
     text = proto + 2;
     if (act != 2 || strcmp(text, "\xe4\xb8\xad\xe5\x9b\xbd") != 0)
-        { fails++; screen_console_puts("  [S1c zhongguo commit]\n"); }
+        { fails++; screen_console_puts(l0_tr_("display_cmds_cn_sc_zhongguo_commit")); }
 
     /* S2: smart compose - "xiezi" (NOT in the phrase list) composes
      * 写字 (xie's + zi's first candidates) and SPACE commits it */
@@ -397,7 +397,7 @@ int disp_cmd_ime_test(const char *args) {
     act = ime_session_key(' ', proto, sizeof(proto));
     text = proto + 2;
     if (act != 2 || strlen(text) != 6)
-        { fails++; screen_console_puts("  [S2 xiezi compose]\n"); }
+        { fails++; screen_console_puts(l0_tr_("display_cmds_cn_s_xiezi_compose")); }
     /* S3: paging - "yi" has many candidates; PageDown flips to 2/2
      * and the strip shows the page marker */
     (void)ime_session_key('y', proto, sizeof(proto));
@@ -421,7 +421,7 @@ int disp_cmd_ime_test(const char *args) {
     act = ime_session_key('1', proto, sizeof(proto));
     text = proto + 2;
     if (act != 2 || strcmp(text, "\xe4\xbd\xa0") != 0)
-        { fails++; screen_console_puts("  [S4 digit pick]\n"); }
+        { fails++; screen_console_puts(l0_tr_("display_cmds_cn_s_digit_pick")); }
 
     /* S5: Enter commits the RAW letters */
     ime_session_reset();
@@ -430,7 +430,7 @@ int disp_cmd_ime_test(const char *args) {
     act = ime_session_key('\r', proto, sizeof(proto));
     text = proto + 2;
     if (act != 2 || strcmp(text, "ab") != 0)
-        { fails++; screen_console_puts("  [S5 enter raw]\n"); }
+        { fails++; screen_console_puts(l0_tr_("display_cmds_cn_s_enter_raw")); }
 
     /* S6: Backspace drops a letter; Esc clears the compose */
     ime_session_reset();

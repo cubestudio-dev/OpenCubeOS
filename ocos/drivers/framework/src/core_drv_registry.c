@@ -15,6 +15,7 @@
 #include "core_hotplug.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Pool sizing note (WP-08): 64 slots for metadata drivers - 9x the
  * current population (7 vtest drivers).  The kernel image has a hard
@@ -137,9 +138,9 @@ void oc_drvfw_bind_pass(void)
      * probe failures are isolated, visible, and never fatal. */
     char line[96];
     char n[12];
-    strcpy(line, "drvfw: bind pass: bound ");
+    strcpy(line, l0_tr_("drv_registry_drvfw_bind_pass_bound"));
     u64_to_str((u64)bound, n); strcat(line, n);
-    strcat(line, " node(s), probe failures recorded: ");
+    strcat(line, l0_tr_("drv_registry_node_s_probe_failures_recorded"));
     u64_to_str((u64)oc_drv_fail_count(), n); strcat(line, n);
     lib_log_info(line);
 }
@@ -206,9 +207,9 @@ void oc_drvfw_boot(void)
     {
         char line[160];
         char n[12];
-        strcpy(line, "drvfw: ");
+        strcpy(line, l0_tr_("drv_registry_drvfw"));
         u64_to_str((u64)core_drv_order_count(), n); strcat(line, n);
-        strcat(line, " metadata drivers, order:");
+        strcat(line, l0_tr_("drv_registry_metadata_drivers_order"));
         for (int i = 0; i < core_drv_order_count(); i++) {
             const char *nm = core_drv_order_at(i)->name;
             /* keep the line bounded; `drv order` shows the full list */
@@ -225,12 +226,12 @@ void oc_drvfw_boot(void)
     {
         char line[96];
         char n[12];
-        strcpy(line, "drvfw: init ok=");
+        strcpy(line, l0_tr_("drv_registry_drvfw_init_ok"));
         u64_to_str((u64)ok, n); strcat(line, n);
         strcat(line, " fail="); u64_to_str((u64)fail, n); strcat(line, n);
         strcat(line, " isolated=");
         u64_to_str((u64)core_drv_order_isolated_count(), n); strcat(line, n);
-        strcat(line, " (probe failures do not stop the boot)");
+        strcat(line, l0_tr_("drv_registry_probe_failures_do_not_stop_the_boot"));
         lib_log_info(line);
     }
 }

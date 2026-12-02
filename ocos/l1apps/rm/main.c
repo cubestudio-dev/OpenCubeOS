@@ -8,7 +8,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- rm <file> ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: rm <file>\n"));
+        puts_(tr_("rm_usage"));
         return 0;
     }
     if (sys_unlink(argv[1]) < 0) {

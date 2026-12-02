@@ -1,3 +1,8 @@
 {
-  "_hint": "查看单个设备节点详情"
+  "_hint": "查看单个设备节点详情",
+  "diag_usage_prefix": "用法：",
+  "diag_usage_subs": " <子命令> [参数]\n子命令：\n",
+  "diag_usage_run": "运行 `",
+  "diag_usage_help_tail": " help` 查看详情\n",
+  "diag_help_head": "：驱动框架诊断\n\n用法："
 }

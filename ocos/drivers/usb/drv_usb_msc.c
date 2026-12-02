@@ -34,6 +34,7 @@
 #include "drv_framework.h"
 #include "core_timer.h"
 #include "core_sched.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define MSC_MAX_DEV 4
 
@@ -140,7 +141,7 @@ static int driver_usb_msc_bot_locked(driver_usb_msc_dev_t *m, const u8 *cb, u8 c
     int rc = driver_usb_bulk_transfer_timeout(m->dev, m->ep_out->addr, cbw,
                                        31, timeout_ms);
     if (rc != 31) {
-        screen_console_puts("msc: CBW bulk out failed\n");
+        screen_console_puts(l0_tr_("usb_msc_msc_cbw_bulk_out_failed"));
         if (rc == OC_USB_ESTALL) {
             driver_usb_msc_clear_halt(m, m->ep_out->addr);
             m->stalls_recovered++;
@@ -167,7 +168,7 @@ static int driver_usb_msc_bot_locked(driver_usb_msc_dev_t *m, const u8 *cb, u8 c
         m->stalls_recovered++;
     }
     if (data_err && data_len) {
-        screen_console_puts("msc: data phase failed\n");
+        screen_console_puts(l0_tr_("usb_msc_msc_data_phase_failed"));
         return -1;
     }
 
@@ -189,7 +190,7 @@ static int driver_usb_msc_bot_locked(driver_usb_msc_dev_t *m, const u8 *cb, u8 c
         }
         if (rc != 13) {
             char l[64]; char n[12];
-            strcpy(l, "msc: CSW bulk in failed rc=");
+            strcpy(l, l0_tr_("usb_msc_msc_csw_bulk_in_failed_rc"));
             u64_to_str((u64)(rc < 0 ? -rc : rc), n); strcat(l, n);
             strcat(l, "\n");
             screen_console_puts(l);
@@ -204,7 +205,7 @@ static int driver_usb_msc_bot_locked(driver_usb_msc_dev_t *m, const u8 *cb, u8 c
               ((u32)csw[11] << 24);
     u8 status = csw[12];
     if (sig != MSC_CSW_SIG || rtag != tag) {
-        screen_console_puts("msc: CSW bad signature or tag\n");
+        screen_console_puts(l0_tr_("usb_msc_msc_csw_bad_signature_or_tag"));
         return -1;
     }
     /* BUG-0053 FIX: validate dCBWDataResidue. The data phase used to
@@ -219,7 +220,7 @@ static int driver_usb_msc_bot_locked(driver_usb_msc_dev_t *m, const u8 *cb, u8 c
         u32 expected = data_len - done;   /* OUT: done == data_len -> 0 */
         if (res != expected || done < data_len) {
             char l[96]; char n[12]; char n2[12];
-            strcpy(l, "msc: short data phase (got ");
+            strcpy(l, l0_tr_("usb_msc_msc_short_data_phase_got"));
             u64_to_str(done, n); strcat(l, n);
             strcat(l, " of ");
             u64_to_str(data_len, n2); strcat(l, n2);
@@ -471,17 +472,17 @@ static int driver_usb_msc_register_blk(driver_usb_msc_dev_t *m) {
     m->driver_block_idx = idx;
     if (idx < 0) {
         char line[160]; char n[24];
-        strcpy(line, "usb-msc: block device ");
+        strcpy(line, l0_tr_("usb_msc_usb_msc_block_device"));
         strcat(line, bd.name);
-        strcat(line, " NOT registered (blk layer rejected block size ");
+        strcat(line, l0_tr_("usb_msc_not_registered_blk_layer_rejected_block_size"));
         u64_to_str(m->block_size, n); strcat(line, n);
-        strcat(line, ", only 512 supported) - device disabled\n");
+        strcat(line, l0_tr_("usb_msc_only_supported_device_disabled"));
         screen_console_puts(line);
         return -1;
     }
     char line[96];
     char n[24];
-    strcpy(line, "usb-msc: registered block device ");
+    strcpy(line, l0_tr_("usb_msc_usb_msc_registered_block_device"));
     strcat(line, bd.name);
     strcat(line, " (");
     u64_to_str(m->sectors, n); strcat(line, n);
@@ -608,7 +609,7 @@ void driver_usb_msc_print_state(void) {
         driver_usb_msc_dev_t *m = &g_msc[i];
         if (!m->up) continue;
         any = 1;
-        strcpy(line, "  msc: ");
+        strcpy(line, l0_tr_("usb_msc_msc"));
         strcat(line, m->vendor);
         strcat(line, " ");
         strcat(line, m->product);
@@ -620,12 +621,12 @@ void driver_usb_msc_print_state(void) {
         u64_to_str(m->reads, n); strcat(line, n);
         strcat(line, " writes=");
         u64_to_str(m->writes, n); strcat(line, n);
-        strcat(line, " stalls_rec=");
+        strcat(line, l0_tr_("usb_msc_stalls_rec"));
         u64_to_str(m->stalls_recovered, n); strcat(line, n);
         screen_console_puts(line);
         screen_console_puts("\n");
     }
-    if (!any) screen_console_puts("  msc: none\n");
+    if (!any) screen_console_puts(l0_tr_("usb_msc_msc_none"));
 }
 
 /* 3.0.0-WP03 G3: file-local class-driver identity (was the explicit

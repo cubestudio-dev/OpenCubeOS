@@ -51,6 +51,7 @@
 #include "core_sched.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- register offsets (ICH6 layout) ---- */
 #define HDA_GCAP          0x00
@@ -258,7 +259,7 @@ static u32 driver_snd_hda_corb_xmit(driver_snd_hda_dev_t *d, u32 verb) {
         }
         if (core_timer_now_ms() > deadline) {
             char ln[128]; char nn[16];
-            strcpy(ln, "hda: verb timeout verb=0x");
+            strcpy(ln, l0_tr_("audio_hda_hda_verb_timeout_verb_x"));
             u64_to_hex(verb, nn, 8); strcat(ln, nn);
             strcat(ln, " wp=");
             u64_to_str(driver_snd_hda_r16(d, HDA_CORBWP) & 0xff, nn);
@@ -661,13 +662,13 @@ int driver_snd_hda_init(driver_pci_dev_t *pdev) {
 
     char line[128];
     char n[8];
-    strcpy(line, "hda: 8086:");
+    strcpy(line, l0_tr_("audio_hda_hda"));
     u64_to_hex(d->did, n, 4); strcat(line, n);
     strcat(line, " codec ");
     u64_to_hex(d->codec_cad, n, 2); strcat(line, n);
-    strcat(line, " DAC nid ");
+    strcat(line, l0_tr_("audio_hda_dac_nid"));
     u64_to_hex((u64)d->dac_nid, n, 2); strcat(line, n);
-    strcat(line, " pin nid ");
+    strcat(line, l0_tr_("audio_hda_pin_nid"));
     u64_to_hex((u64)d->pin_nid, n, 2); strcat(line, n);
     strcat(line, " irq ");
     u64_to_hex((u64)(d->irq & 0xff), n, 2); strcat(line, n);
@@ -813,9 +814,9 @@ void driver_snd_hda_print_state(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("Intel HDA: ");
+    screen_console_puts(l0_tr_("audio_hda_intel_hda"));
     if (!d->up) {
-        screen_console_puts("not present\n");
+        screen_console_puts(l0_tr_("audio_ac97_not_present"));
         return;
     }
     strcpy(line, "vid=0x");
@@ -832,9 +833,9 @@ void driver_snd_hda_print_state(void) {
 
     strcpy(line, " codec=");
     u64_to_hex(d->codec_cad, n, 2); strcat(line, n);
-    strcat(line, " dac_nid=");
+    strcat(line, l0_tr_("audio_hda_dac_nid_2"));
     u64_to_hex((u64)d->dac_nid, n, 2); strcat(line, n);
-    strcat(line, " pin_nid=");
+    strcat(line, l0_tr_("audio_hda_pin_nid_2"));
     u64_to_hex((u64)d->pin_nid, n, 2); strcat(line, n);
     screen_console_puts(line);
 

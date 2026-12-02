@@ -11,7 +11,7 @@ int app_main(int argc, char **argv) {
     if (argc < 2) {
         puts_(tr_("usage: "));
         puts_(argv[0]);
-        puts_(tr_(" <file>\n"));
+        puts_(tr_("edit_file_arg"));
         return 0;
     }
     ush_nano_run(argv[1]);

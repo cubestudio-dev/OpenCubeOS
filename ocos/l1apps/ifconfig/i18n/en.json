@@ -1,5 +1,6 @@
 {
   "_hint": "network interface status",
   "svc_call_failed": ": service call failed (rc=-1)\n",
-  ": kernel bridge unavailable\n": ": kernel bridge unavailable\n"
+  ": kernel bridge unavailable\n": ": kernel bridge unavailable\n",
+  "ifcfg_bridge_unavail": ": kernel bridge unavailable\n"
 }

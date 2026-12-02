@@ -35,6 +35,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Bus access (I/O ports; every RTL8169-family chip exposes a PIO
  * BAR alongside the MMIO BAR, so the driver always uses the PIO one) ---- */
@@ -298,7 +299,7 @@ static int driver_nic_rtl8169_init_family(driver_nic_rtl8169_dev_t *d, const cha
 
     if (driver_nic_rtl8169_setup(d, bus, dev, func) != 0) {
         screen_console_puts(name);
-        screen_console_puts(": init failed\n");
+        screen_console_puts(l0_tr_("net_rtl8169_init_failed"));
         return -1;
     }
     u32 ids_v = driver_pci_read_config(bus, dev, func, 0x00);
@@ -421,7 +422,7 @@ static void driver_nic_rtl8169_print_family(driver_nic_rtl8169_dev_t *d, const c
     char n[24];
     if (!d->up) {
         screen_console_puts(name);
-        screen_console_puts(": not present\n");
+        screen_console_puts(l0_tr_("net_rtl8169_not_present"));
         return;
     }
     strcpy(line, name);

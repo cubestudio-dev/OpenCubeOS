@@ -200,7 +200,7 @@ static int probe_pipe(void) {
 
 /* ---------------- entry ---------------- */
 static void usage(void) {
-    puts_(tr_("usage: p2test <utf8|read0|pipe>\n"));
+    puts_(tr_("p2t_usage"));
 }
 
 int app_main(int argc, char **argv) {

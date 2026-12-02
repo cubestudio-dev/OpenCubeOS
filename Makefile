@@ -99,7 +99,7 @@ SEABIOS_DIR  ?= $(OC_TOOLS)/share/seabios
 # release builds ran with the WP-04 default still set, so the shipped
 # ISO banners say 3.0.0-WP04 - a build-parameter miss, fixed here for
 # every future build (the released artifacts themselves stay as-is).
-OC_RELEASE_VERSION ?= 3.0.0-WP-all-drivers-datasheet-rebase
+OC_RELEASE_VERSION ?= 3.0.0-WP-i18n-rebase-and-json-tool
 # BUG-0347 (RUNTIME): monotonic build id baked into the kernel and
 # published by the server-side version.json - makes the update check a
 # numeric comparison instead of a string equality (see svc_selfhost_update.h).
@@ -345,6 +345,11 @@ $(CONFIG_GEN): FORCE
 # not itself trigger rebuilds - the .d files do that)
 $(KERNEL_OBJ) $(STUB_OBJ) $(GRUB_DATA_OBJ): | $(VERSION_GEN) $(CONFIG_GEN)
 
+# WP-i18n-rebase-and-json-tool: the embedded language packs must exist before
+# the i18n engine compiles (it references g_i18n_embedded_packs). Order-only,
+# like the config header: it does not by itself force rebuilds.
+$(BUILD)/core/core_i18n_lang.o: | $(LANG_PACKS_GEN)
+
 # Default goal: bare `make` still builds the kernel ELF (pre-WP-13
 # behaviour); the WP-13 full pipeline is `make all` (identical to
 # ./build.sh all and .\\build.ps1).
@@ -534,12 +539,29 @@ ETC_IMG := $(BUILD)/etc.img
 MT_BINDIR := $(firstword $(wildcard $(OC_TOOLS)/usr/bin $(OC_TOOLS)/bin))
 MT_STAGE  := $(if $(MT_BINDIR),$(MT_BINDIR):,)
 
-$(ETC_IMG): $(OC_ROOT)/etc/opencube.conf | $(BUILD)
+# WP-i18n-rebase-and-json-tool: /etc/lang rides this volume too.
+# A language pack is DATA, so it belongs on the persistent config volume and
+# not inside the kernel image: the image is capped by the linker at 0x400000,
+# and a full-coverage pack is ~50 KiB of JSON that would push it over. Living
+# here also means `mcopy ru.json e:lang/` from a running system adds a
+# language without a rebuild - the "add a file, get a language" promise.
+ETC_LANG_SRC := $(wildcard $(OC_ROOT)/etc/lang/*.json)
+$(ETC_IMG): $(OC_ROOT)/etc/opencube.conf $(ETC_LANG_SRC) | $(BUILD)
 	rm -f $(ETC_IMG)
 	truncate -s 32M $(ETC_IMG)
 	printf 'drive e: file="%s"\n' "$(abspath $(ETC_IMG))" > $(BUILD)/mtoolsrc
 	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mformat -F -v OCS_ETC e:
 	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(OC_ROOT)/etc/opencube.conf e:opencube.conf
+	@if [ -n "$(ETC_LANG_SRC)" ]; then \
+	   IMG=$(abspath $(ETC_IMG)); \
+	   PATH=$(MT_STAGE)$$PATH mmd -i $$IMG ::lang 2>/dev/null || true; \
+	   for f in $(ETC_LANG_SRC); do \
+	     echo "etc.img: + /etc/lang/$$(basename $$f)"; \
+	     PATH=$(MT_STAGE)$$PATH mcopy -o -i $$IMG $$f ::lang/$$(basename $$f) || exit 1; \
+	   done; \
+	   echo "etc.img: /etc/lang entries:"; \
+	   PATH=$(MT_STAGE)$$PATH mdir -i $$IMG ::lang; \
+	 fi
 
 # ---- QEMU runs ----
 
@@ -780,6 +802,21 @@ $(L0_I18N_GEN): etc/i18n/l0/en.json etc/i18n/l0/zh.json tools/gen_l0_i18n.py
 
 l0-i18n: $(L0_I18N_GEN)
 	@echo "l0-i18n: $(L0_I18N_GEN) up to date"
+
+# WP-i18n-rebase-and-json-tool: embedded language packs.
+# etc/lang/*.json is compiled into the kernel so a shipped language exists on
+# a boot with no filesystem; /lang on disk is scanned afterwards by
+# i18n_lang_init() and can add or replace a language at runtime. The
+# generator VALIDATES every pack (JSON parses, "code" matches the filename,
+# "strings" present) and fails the build otherwise, so a malformed pack can
+# never ship as a partially-working UI.
+LANG_PACKS_GEN := ocos/kernel/core_i18n_lang_data.c
+LANG_PACKS_SRC := $(wildcard $(OC_ROOT)/etc/lang/*.json)
+$(LANG_PACKS_GEN): $(LANG_PACKS_SRC) $(OC_ROOT)/tools/gen_lang_packs.py
+	python3 $(OC_ROOT)/tools/gen_lang_packs.py
+
+lang-packs: $(LANG_PACKS_GEN)
+	@echo "lang-packs: $(LANG_PACKS_GEN) up to date"
 
 # 3.0.0-WP06g2: the header is a REAL file target - any L1 source
 # (or generator script) newer than it regenerates it; the emit is

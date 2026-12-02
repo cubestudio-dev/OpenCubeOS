@@ -39,6 +39,7 @@
 #include "core_sched.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define SB_BASE        0x220
 #define SB_RESET       (SB_BASE + 0x06)
@@ -395,11 +396,11 @@ int driver_snd_sb16_init(void *isa_dev) {
 
     char line[96];
     char n[8];
-    strcpy(line, "sb16: DSP ");
+    strcpy(line, l0_tr_("audio_sb16_sb_dsp"));
     u64_to_hex(vh, n, 1); strcat(line, n);
     strcat(line, ".");
     u64_to_hex(vl, n, 2); strcat(line, n);
-    strcat(line, " io=0x220 irq=");
+    strcat(line, l0_tr_("audio_sb16_io_x_irq"));
     u64_to_str(SB_IRQ, n); strcat(line, n);
     strcat(line, " dma16=");
     u64_to_str(SB_DMA16, n); strcat(line, n);
@@ -421,16 +422,16 @@ void driver_snd_sb16_print_state(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("Sound Blaster 16: ");
+    screen_console_puts(l0_tr_("audio_sb16_sound_blaster"));
     if (!d->up) {
-        screen_console_puts("not present\n");
+        screen_console_puts(l0_tr_("audio_ac97_not_present"));
         return;
     }
     strcpy(line, "dsp=");
     u64_to_hex(d->dsp_ver_hi, n, 1); strcat(line, n);
     strcat(line, ".");
     u64_to_hex(d->dsp_ver_lo, n, 2); strcat(line, n);
-    strcat(line, " io=0x220 irq=");
+    strcat(line, l0_tr_("audio_sb16_io_x_irq"));
     u64_to_str(d->irq, n); strcat(line, n);
     strcat(line, " dma16=");
     u64_to_str(SB_DMA16, n); strcat(line, n);

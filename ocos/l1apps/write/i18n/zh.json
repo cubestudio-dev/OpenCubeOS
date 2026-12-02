@@ -3,5 +3,6 @@
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
   "usage: write <path> <text>\n": "用法：write <路径> <文本>\n",
   "write: cannot open ": "write：无法打开 ",
-  "write: write failed on ": "write：写入失败："
+  "write: write failed on ": "write：写入失败：",
+  "write_usage": "用法：write <路径> <文本>\n"
 }

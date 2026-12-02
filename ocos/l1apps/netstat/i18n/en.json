@@ -1,5 +1,6 @@
 {
   "_hint": "socket/connection statistics",
   "svc_call_failed": ": service call failed (rc=-1)\n",
-  ": kernel bridge unavailable\n": ": kernel bridge unavailable\n"
+  ": kernel bridge unavailable\n": ": kernel bridge unavailable\n",
+  "netstat_bridge_unavail": ": kernel bridge unavailable\n"
 }

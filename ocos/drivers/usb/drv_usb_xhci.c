@@ -59,6 +59,7 @@
 #include "core_lib_string.h"
 #include "core_sched.h"
 #include "core_timer.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- capability / operational registers ---- */
 #define XHCI_CAPLENGTH     0x00
@@ -938,7 +939,7 @@ static driver_usb_xhci_slot_t *driver_usb_xhci_ensure_slot(driver_usb_xhci_state
     /* enable a slot */
     int rc = driver_usb_xhci_do_cmd(x, 0, 0, TRB_ENABLE_SLOT << TRB_TYPE_SH, 1000);
     if (rc != 0 || x->cmd_slot == 0) {
-        screen_console_puts("xhci: ENABLE_SLOT failed\n");
+        screen_console_puts(l0_tr_("usb_xhci_xhci_enable_slot_failed"));
         s->used = 0;
         *err = -1;
         return NULL;
@@ -1046,7 +1047,7 @@ static driver_usb_xhci_slot_t *driver_usb_xhci_ensure_slot(driver_usb_xhci_state
                   (d->speed == USB_SPEED_LS) ? 8u : 64u;
     rc = driver_usb_xhci_address_slot(x, s, xsp, bsr_mps, 1);
     if (rc != 0) {
-        screen_console_puts("xhci: ADDRESS_DEVICE(BSR) failed\n");
+        screen_console_puts(l0_tr_("usb_xhci_xhci_address_device_bsr_failed"));
         /* BUG-0151 FIX (A10-28): this path left the ENABLED hardware slot
          * AND all 13 frames behind on every failure; release everything
          * like the reaper does. */
@@ -1374,7 +1375,7 @@ static int driver_usb_xhci_port_reset(driver_usb_host_t *h, int port, u8 *speed_
     u32 w = xrd(x, x->op, off);
     if (!(w & P_CCS)) {
         char l[64]; char n[12];
-        strcpy(l, "xhci: port reset fail ccs=0 w=0x");
+        strcpy(l, l0_tr_("usb_xhci_xhci_port_reset_fail_ccs_w_x"));
         u64_to_hex(w, n, 8); strcat(l, n);
         strcat(l, "\n");
         screen_console_puts(l);
@@ -1478,10 +1479,10 @@ static int driver_usb_xhci_probe_one(u8 bus, u8 dev, u8 func) {
         u32 bar_hi = driver_pci_read_config(bus, dev, func, 0x14);
         if (bar_hi != 0) {
             char l[80], n[16];
-            strcpy(l, "xhci: BAR0 is 64-bit above 4GiB (high=0x");
+            strcpy(l, l0_tr_("usb_xhci_xhci_bar_is_bit_above_gib_high_x"));
             u64_to_hex((u64)bar_hi, n, 8);
             strcat(l, n);
-            strcat(l, "), refusing probe\n");
+            strcat(l, l0_tr_("usb_xhci_refusing_probe"));
             screen_console_puts(l);
             return -1;
         }
@@ -1536,7 +1537,7 @@ static int driver_usb_xhci_probe_one(u8 bus, u8 dev, u8 func) {
      * controllers that need them (real hardware exists; qemu-xhci needs
      * 0 so it never showed). */
     if (n_scratch > 63) {
-        screen_console_puts("xhci: insane scratchpad count\n");
+        screen_console_puts(l0_tr_("usb_xhci_xhci_insane_scratchpad_count"));
         return -1;
     }
     if (n_scratch) {
@@ -1622,7 +1623,7 @@ static int driver_usb_xhci_probe_one(u8 bus, u8 dev, u8 func) {
         char dl[96], dn[16];
         u32 rb0 = xrd(x, x->op, XHCI_CRCR);
         u32 rb1 = xrd(x, x->op, XHCI_CRCR + 4);
-        strcpy(dl, "xhci: CRCR readback 0x");
+        strcpy(dl, l0_tr_("usb_xhci_xhci_crcr_readback_x"));
         u64_to_hex(((u64)rb1 << 32) | rb0, dn, 8);
         strcat(dl, dn); strcat(dl, " op=0x");
         u64_to_hex((u64)(uintptr_t)x->op, dn, 8);

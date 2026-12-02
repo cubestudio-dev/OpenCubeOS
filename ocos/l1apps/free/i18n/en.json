@@ -1,5 +1,9 @@
 {
   "_hint": "memory usage summary",
   "svc_call_failed": ": service call failed (rc=-1)\n",
-  "free: SYS_MEMINFO unavailable (kernel too old)\n": "free: SYS_MEMINFO unavailable (kernel too old)\n"
+  "free: SYS_MEMINFO unavailable (kernel too old)\n": "free: SYS_MEMINFO unavailable (kernel too old)\n",
+  "free_err_unavail": "free: SYS_MEMINFO unavailable (kernel too old)\n",
+  "free_header": "              total        used        free\n",
+  "free_row_mem": "Mem:     ",
+  "free_row_swap": "Swap:            0           0            0\n"
 }

@@ -74,10 +74,10 @@ static int run_op(const struct wiz_op *o, int argc, char **argv, int start) {
 }
 
 static void usage(void) {
-    puts_("usage: power            (interactive menu)\n");
-    puts_("       power direct <op> [args]   (explicit passthrough)\n");
-    puts_("       power <op> [args]          (classic op dispatch)\n");
-    puts_("ops:");
+    puts_(tr_("power_usage_line1"));
+    puts_(tr_("power_usage_line2"));
+    puts_(tr_("power_usage_line3"));
+    puts_(tr_("power_usage_ops"));
     for (int i = 0; i < G_OPS_N; i++) {
         puts_("  ");
         puts_(g_ops[i].name);

@@ -36,7 +36,7 @@ int app_main(int argc, char **argv) {
         char out[4096];
         long rc = sys_l1svc(L1SVC_CAT_L1, L1SVC_L1_APPS, 0,
                             (long)out, (long)sizeof(out));
-        puts_(tr_("usage: run <program>   (registered programs below)\n"));
+        puts_(tr_("run_usage"));
         if (rc == 0) puts_(out);
         return 0;
     }
@@ -52,7 +52,7 @@ int app_main(int argc, char **argv) {
     }
 
     long pid = sys_fork();
-    if (pid < 0) { puts_(tr_("run: fork failed\n")); return 1; }
+    if (pid < 0) { puts_(tr_("run_err_fork")); return 1; }
 
     if (pid == 0) {
         /* CHILD: build argv on its own stack, then execve - never
@@ -78,7 +78,7 @@ int app_main(int argc, char **argv) {
     putu_((unsigned long)pid);
     putc_('\n');
     if (background) {
-        puts_(tr_("started in background\n"));
+        puts_(tr_("run_bg_started"));
         return 0;
     }
     g_target_pid = pid;

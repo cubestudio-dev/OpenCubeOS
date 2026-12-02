@@ -19,6 +19,7 @@
 #include "core_timer.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static char *s_out;
 static int   s_left;
@@ -62,24 +63,24 @@ static int health_report_text(void) {
     health_get_tasks(&tt, &tr, &trdy, &tb);
     health_get_io(&dr, &dw, &nt, &nr);
 
-    put("system health:\n");
-    put("  cpu:\n");
-    hc_line("busy", cpu, "% (1 s window)");
-    put("  memory:\n");
-    hc_line("total", mt, "KiB");
-    hc_line("used", mu, "KiB");
-    hc_line("free", mf, "KiB");
-    put("  tasks:\n");
-    hc_line("total", tt, "");
-    hc_line("running", tr, "");
-    hc_line("ready", trdy, "");
-    hc_line("blocked", tb, "");
-    put("  disk:\n");
-    hc_line("read", dr, "bytes");
-    hc_line("written", dw, "bytes");
-    put("  network:\n");
-    hc_line("tx", nt, "bytes");
-    hc_line("rx", nr, "bytes");
+    put(l0_tr_("health_hdr_system"));
+    put(l0_tr_("health_sec_cpu"));
+    hc_line(l0_tr_("health_lbl_busy"), cpu, l0_tr_("health_unit_pct_window"));
+    put(l0_tr_("health_sec_memory"));
+    hc_line(l0_tr_("health_lbl_total"), mt, l0_tr_("health_unit_kib"));
+    hc_line(l0_tr_("health_lbl_used"), mu, l0_tr_("health_unit_kib"));
+    hc_line(l0_tr_("health_lbl_free"), mf, l0_tr_("health_unit_kib"));
+    put(l0_tr_("health_sec_tasks"));
+    hc_line(l0_tr_("health_lbl_total"), tt, "");
+    hc_line(l0_tr_("health_lbl_running"), tr, "");
+    hc_line(l0_tr_("health_lbl_ready"), trdy, "");
+    hc_line(l0_tr_("health_lbl_blocked"), tb, "");
+    put(l0_tr_("health_sec_disk"));
+    hc_line(l0_tr_("health_lbl_read"), dr, l0_tr_("health_unit_bytes"));
+    hc_line(l0_tr_("health_lbl_written"), dw, l0_tr_("health_unit_bytes"));
+    put(l0_tr_("health_sec_network"));
+    hc_line(l0_tr_("health_lbl_tx"), nt, l0_tr_("health_unit_bytes"));
+    hc_line(l0_tr_("health_lbl_rx"), nr, l0_tr_("health_unit_bytes"));
     /* alarms from the last periodic sample */
     {
         health_sample_t ls;
@@ -121,7 +122,7 @@ static int health_export_core(const char *path) {
 
 /* v2.2.0 health_watch_core(): interactive, direct console output. */
 static int health_watch_core(void) {
-    screen_console_puts("health watch: refreshing every second (press ENTER to exit)\n");
+    screen_console_puts(l0_tr_("health_l1_health_watch_refreshing_every_second_press_e"));
     extern int screen_console_in_pump(void);
     int stop = 0;
     while (!stop) {
@@ -143,7 +144,7 @@ static int health_watch_core(void) {
             if (screen_console_in_pump()) { stop = 1; break; }
         }
     }
-    screen_console_puts("-- watch stopped --\n");
+    screen_console_puts(l0_tr_("health_l1_watch_stopped"));
     return 0;
 }
 

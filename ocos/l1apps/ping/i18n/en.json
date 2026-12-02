@@ -2,5 +2,7 @@
   "_hint": "ICMP echo to a host",
   "svc_call_failed": ": service call failed (rc=-1)\n",
   "usage: ping <host>\n": "usage: ping <host>\n",
-  "ping: kernel bridge unavailable\n": "ping: kernel bridge unavailable\n"
+  "ping: kernel bridge unavailable\n": "ping: kernel bridge unavailable\n",
+  "ping_bridge_unavail": "ping: kernel bridge unavailable\n",
+  "ping_usage": "usage: ping <host>\n"
 }

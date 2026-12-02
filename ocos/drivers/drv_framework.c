@@ -10,6 +10,7 @@
  */
 #include "drv_framework.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Linker-provided boundaries ----------------------------------- */
 extern const oc_driver_decl_t __oc_drvs_start[], __oc_drvs_end[];
@@ -25,7 +26,7 @@ void drv_framework_collect(void)
         if (p->family && p->ops && s_ndrvs < (int)(sizeof(s_drvs) / sizeof(s_drvs[0])))
             s_drvs[s_ndrvs++] = p;
     }
-    lib_log_info("drivers: file-local OC_DRIVER_DECL collection ready");
+    lib_log_info(l0_tr_("framework_drivers_file_local_oc_driver_decl_collection"));
 }
 
 int drv_framework_count(void) { return s_ndrvs; }

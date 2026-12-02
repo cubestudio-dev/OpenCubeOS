@@ -44,6 +44,7 @@
 #include "svc_crypto_rsa.h"
 #include "svc_crypto_sha512.h"
 #include "svc_fs_vfs.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ============================================================
  * BUG-0075 FIX (A14-24): decouple the three roles the embedded
@@ -654,7 +655,7 @@ static int net_sshd_recv_packet_unencrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u
     /* P0fix1 BUG-0014 (A14-08): the body is ONE 4096B page frame; the old
      * limit of 35000 let ANY pre-auth network client write ~31KB past it. */
     if (pkt_len < 1 || pkt_len > 3500) {
-        char b[64]; strcpy(b, "recv_unenc: bad pkt_len=");
+        char b[64]; strcpy(b, l0_tr_("net_sshd_recv_unenc_bad_pkt_len"));
         char n2[10]; u64_to_str((u64)pkt_len, n2); strcat(b, n2);
         net_sshd_log(b);
         return -1;
@@ -668,7 +669,7 @@ static int net_sshd_recv_packet_unencrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u
         else {
             net_poll();
             if (core_timer_ticks() - start > 3000) {
-                char b[64]; strcpy(b, "recv_unenc: body timeout, got ");
+                char b[64]; strcpy(b, l0_tr_("net_sshd_recv_unenc_body_timeout_got"));
                 char n2[10]; u64_to_str((u64)got, n2); strcat(b, n2);
                 strcat(b, "/");
                 u64_to_str((u64)pkt_len, n2); strcat(b, n2);
@@ -681,7 +682,7 @@ static int net_sshd_recv_packet_unencrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u
     int pad_len = body[0];
     *msg_type = body[1];
     {
-        char b[80]; strcpy(b, "recv_unenc: pkt_len=");
+        char b[80]; strcpy(b, l0_tr_("net_sshd_recv_unenc_pkt_len"));
         char n2[10]; u64_to_str((u64)pkt_len, n2); strcat(b, n2);
         strcat(b, " type="); u64_to_str((u64)*msg_type, n2); strcat(b, n2);
         strcat(b, " first8=");
@@ -727,13 +728,13 @@ static int net_sshd_send_packet_encrypted(net_sshd_ctx_t *ctx, u8 msg_type, cons
     crypto_random(pkt + 6 + payload_len, pad_block);
 
     {
-        char b[128]; strcpy(b, "[sshd] SEND pkt: ");
+        char b[128]; strcpy(b, l0_tr_("net_sshd_sshd_send_pkt"));
         char hx[4];
         for (int i = 0; i < 32 && i < total_unenc; i++) {
             u64_to_hex(pkt[i], hx, 2);
             strcat(b, hx);
         }
-        strcat(b, " total_unenc=");
+        strcat(b, l0_tr_("net_sshd_total_unenc"));
         char n2[12]; u64_to_str((u64)total_unenc, n2); strcat(b, n2);
         net_sshd_log(b);
     }
@@ -794,12 +795,12 @@ static int net_sshd_recv_packet_encrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u8 
     int packet_length = ((int)dec_first[0] << 24) | ((int)dec_first[1] << 16) |
                         ((int)dec_first[2] << 8) | dec_first[3];
     {
-        char b[64]; strcpy(b, "[sshd] recv_enc: pkt_len=");
+        char b[64]; strcpy(b, l0_tr_("net_sshd_sshd_recv_enc_pkt_len"));
         char n2[12]; u64_to_str((u64)packet_length, n2); strcat(b, n2);
         net_sshd_log(b);
     }
     if (packet_length < 1 || packet_length > 3500) {
-        char b[64]; strcpy(b, "recv: bad packet_length=");
+        char b[64]; strcpy(b, l0_tr_("net_sshd_recv_bad_packet_length"));
         char n[10]; u64_to_str((u64)packet_length, n); strcat(b, n);
         net_sshd_log(b);
         return -1;
@@ -807,7 +808,7 @@ static int net_sshd_recv_packet_encrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u8 
     int leftover = block_size - 4;
     int remaining = packet_length - leftover;
     if (remaining < 0 || remaining % block_size != 0) {
-        char b[64]; strcpy(b, "recv: bad blocking, remaining=");
+        char b[64]; strcpy(b, l0_tr_("net_sshd_recv_bad_blocking_remaining"));
         char n[10]; u64_to_str((u64)remaining, n); strcat(b, n);
         net_sshd_log(b);
         return -1;
@@ -877,7 +878,7 @@ static int net_sshd_recv_packet_encrypted(net_sshd_ctx_t *ctx, u8 *msg_type, u8 
     int pad_len = body[0];
     *msg_type = body[1];
     {
-        char b[80]; strcpy(b, "[sshd] recv_enc OK: type=");
+        char b[80]; strcpy(b, l0_tr_("net_sshd_sshd_recv_enc_ok_type"));
         char n2[12]; u64_to_str((u64)*msg_type, n2); strcat(b, n2);
         strcat(b, " plen="); u64_to_str((u64)(body_len - 2 - pad_len), n2); strcat(b, n2);
         net_sshd_log(b);
@@ -1087,11 +1088,11 @@ static void net_sshd_run_exec(net_sshd_ctx_t *ctx, const char *cmd) {
     ctx->exec_len = (int)strlen((const char *)ctx->exec_out);
     ctx->exec_active = 0;
     char b[64];
-    strcpy(b, "exec: captured ");
+    strcpy(b, l0_tr_("net_sshd_exec_captured"));
     char n[10];
     u64_to_str((u64)ctx->exec_len, n);
     strcat(b, n);
-    strcat(b, " bytes of output");
+    strcat(b, l0_tr_("net_sshd_bytes_of_output"));
     net_sshd_log(b);
 }
 
@@ -1230,7 +1231,7 @@ static int net_sshd_parse_kexinit(net_sshd_ctx_t *ctx, const u8 *payload, int pl
         net_sshd_log(nb);
         {
             char db[64];
-            strcpy(db, "kex list len: ");
+            strcpy(db, l0_tr_("net_sshd_kex_list_len"));
             char n2[10]; u64_to_str((u64)lens[0], n2); strcat(db, n2);
             net_sshd_log(db);
             net_sshd_log_hex("kex list head: ", ptrs[0], lens[0] > 32 ? 32 : lens[0]);
@@ -1346,7 +1347,7 @@ static int net_sshd_send_kexdh_reply(net_sshd_ctx_t *ctx, int encrypted) {
     crypto_dh_modexp_n(ctx->client_pub, ctx->crypto_dh_priv, crypto_dh_group14_prime, ctx->shared_secret, SSHD_DH_BYTES);
     u64 t2 = core_timer_ticks();
     char b[80];
-    strcpy(b, "DH modexp times: ");
+    strcpy(b, l0_tr_("net_sshd_dh_modexp_times"));
     char num[10];
     u64_to_str((t1 - t0) * 1000 / (u64)OC_TIMER_HZ, num);
     strcat(b, num); strcat(b, " / ");
@@ -1394,7 +1395,7 @@ static int net_sshd_send_kexdh_reply(net_sshd_ctx_t *ctx, int encrypted) {
     u64 t3 = core_timer_ticks();
     crypto_dh_modexp_n(em, g_hk_d, g_hk_n, sig, 256);
     u64 t4 = core_timer_ticks();
-    strcpy(b, "RSA sign time: ");
+    strcpy(b, l0_tr_("net_sshd_rsa_sign_time"));
     u64_to_str((t4 - t3) * 1000 / (u64)OC_TIMER_HZ, num);
     strcat(b, num); strcat(b, " ms");
     net_sshd_log(b);
@@ -1427,7 +1428,7 @@ static int net_sshd_send_kexdh_reply(net_sshd_ctx_t *ctx, int encrypted) {
             rc = net_sshd_send_packet_encrypted(ctx, SSHD_MSG_KEXDH_REPLY, blob, p);
         else
             rc = net_sshd_send_packet_unencrypted(ctx, SSHD_MSG_KEXDH_REPLY, blob, p);
-        char b[64]; strcpy(b, "KEXDH_REPLY send rc=");
+        char b[64]; strcpy(b, l0_tr_("net_sshd_kexdh_reply_send_rc"));
         char n[10]; u64_to_str((u64)(rc < 0 ? -rc : rc), n); strcat(b, n);
         strcat(b, " (p=");
         u64_to_str((u64)p, n); strcat(b, n); strcat(b, ")");
@@ -1725,7 +1726,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
     memcpy(pw, payload + off, pwlen < 31 ? pwlen : 31);
 
     char b[96];
-    strcpy(b, "auth attempt user=");
+    strcpy(b, l0_tr_("net_sshd_auth_attempt_user"));
     strcat(b, ctx->auth_user);
     net_sshd_log(b);
     /* BUG-0223 (A14-37): constant-time credential check. The old code
@@ -1754,7 +1755,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
 
 static void net_sshd_handle_exec(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
     {
-        char b[160]; strcpy(b, "[sshd] chan_req payload: ");
+        char b[160]; strcpy(b, l0_tr_("net_sshd_sshd_chan_req_payload"));
         char hx[4];
         for (int i = 0; i < 48 && i < plen; i++) {
             u64_to_hex(payload[i], hx, 2);
@@ -1801,7 +1802,7 @@ static void net_sshd_handle_exec(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
     cmd[clen] = 0;
 
     char b[96];
-    strcpy(b, "exec request: '");
+    strcpy(b, l0_tr_("net_sshd_exec_request"));
     strcat(b, cmd);
     strcat(b, "'");
     net_sshd_log(b);
@@ -1891,7 +1892,7 @@ static int net_sshd_serve_connection_body(net_sshd_ctx_t *ctx, u8 *payload) {
     /* client NEWKEYS */
     plen = SSHD_PKT_CAP;
     if (net_sshd_recv_packet_unencrypted(ctx, &msg_type, payload, &plen) < 0) return -10;
-    { char b[48]; strcpy(b, "got type after REPLY: ");
+    { char b[48]; strcpy(b, l0_tr_("net_sshd_got_type_after_reply"));
               char n[10]; u64_to_str((u64)msg_type, n); strcat(b, n); net_sshd_log(b); }
             if (msg_type != SSHD_MSG_NEWKEYS) return -11;
     net_sshd_derive_keys(ctx);
@@ -2177,7 +2178,7 @@ int net_sshd_main(u16 port, const char *user, const char *pass) {
     net_sshd_authkeys_reload();
     {
         char kb[96];
-        strcpy(kb, "host key: per-installation (");
+        strcpy(kb, l0_tr_("net_sshd_host_key_per_installation"));
         char kn[10];
         u64_to_str((u64)g_auth_count, kn);
         strcat(kb, kn);
@@ -2194,11 +2195,11 @@ int net_sshd_main(u16 port, const char *user, const char *pass) {
         return 1;
     }
     char b[64];
-    strcpy(b, "listening on port ");
+    strcpy(b, l0_tr_("net_sshd_listening_on_port"));
     char n[10];
     u64_to_str((u64)port, n);
     strcat(b, n);
-    strcat(b, " (serves one session then returns; Ctrl+C cancels the wait)");
+    strcat(b, l0_tr_("net_sshd_serves_one_session_then_returns_ctrl_c_cance"));
     net_sshd_log(b);
     g_sshd_listen_fd = ls;
 
@@ -2225,7 +2226,7 @@ int net_sshd_main(u16 port, const char *user, const char *pass) {
 
         memset(ctx, 0, sizeof(*ctx));   /* fresh per-session state */
         ctx->sock = fd;
-        strcpy(b, "connection from ");
+        strcpy(b, l0_tr_("net_sshd_connection_from"));
         u64_to_str((u64)((cip >> 24) & 0xFF), n); strcat(b, n); strcat(b, ".");
         u64_to_str((u64)((cip >> 16) & 0xFF), n); strcat(b, n); strcat(b, ".");
         u64_to_str((u64)((cip >> 8) & 0xFF), n); strcat(b, n); strcat(b, ".");
@@ -2236,7 +2237,7 @@ int net_sshd_main(u16 port, const char *user, const char *pass) {
         if (rc == 0) net_sshd_log("session finished cleanly");
         else {
             char b2[48];
-            strcpy(b2, "session failed (code ");
+            strcpy(b2, l0_tr_("net_sshd_session_failed_code"));
             u64_to_str((u64)(-rc), n);
             strcat(b2, n); strcat(b2, ")");
             net_sshd_log(b2);

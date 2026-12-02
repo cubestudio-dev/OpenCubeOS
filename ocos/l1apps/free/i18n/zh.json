@@ -1,5 +1,9 @@
 {
   "_hint": "内存使用摘要",
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
-  "free: SYS_MEMINFO unavailable (kernel too old)\n": "free：SYS_MEMINFO 不可用（内核过旧）\n"
+  "free: SYS_MEMINFO unavailable (kernel too old)\n": "free：SYS_MEMINFO 不可用（内核过旧）\n",
+  "free_err_unavail": "free：SYS_MEMINFO 不可用（内核版本过旧）\n",
+  "free_header": "              总计        已用        空闲\n",
+  "free_row_mem": "内存：     ",
+  "free_row_swap": "交换：           0           0            0\n"
 }

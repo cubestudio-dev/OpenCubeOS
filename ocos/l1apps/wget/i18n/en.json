@@ -2,5 +2,7 @@
   "_hint": "download a file over HTTP(S)",
   "svc_call_failed": ": service call failed (rc=-1)\n",
   "usage: wget <host> [port] [path]\n": "usage: wget <host> [port] [path]\n",
-  "wget: kernel bridge unavailable\n": "wget: kernel bridge unavailable\n"
+  "wget: kernel bridge unavailable\n": "wget: kernel bridge unavailable\n",
+  "wget_usage": "usage: wget <host> [port] [path]\n",
+  "wget_bridge_unavail": "wget: kernel bridge unavailable\n"
 }

@@ -31,6 +31,7 @@
 #include "core_lib_string.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define SER_MAX_PORTS 2
 #define SER_RX_RING   256
@@ -358,7 +359,7 @@ void driver_usb_serial_print_state(void) {
         driver_usb_serial_port_t *p = &g_port[i];
         if (!p->up) continue;
         any = 1;
-        strcpy(line, "  serial: ");
+        strcpy(line, l0_tr_("usb_serial_serial"));
         strcat(line, p->type == SER_T_CDC ? "CDC-ACM" : "FTDI");
         strcat(line, " baud=");
         u64_to_str(p->baud, n); strcat(line, n);
@@ -374,7 +375,7 @@ void driver_usb_serial_print_state(void) {
         screen_console_puts(line);
         screen_console_puts("\n");
     }
-    if (!any) screen_console_puts("  serial: none\n");
+    if (!any) screen_console_puts(l0_tr_("usb_serial_serial_none"));
 }
 
 /* 3.0.0-WP03 G3: file-local class-driver identity (was the explicit

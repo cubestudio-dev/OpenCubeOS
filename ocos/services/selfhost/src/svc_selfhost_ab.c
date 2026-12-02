@@ -116,13 +116,13 @@ static void ota_ab_mount_slots(void) {
     if (boot_ok && slots_ok) {
         g_ab_present = 1;
         char line[96];
-        strcpy(line, "abupdate: A/B disk found (");
+        strcpy(line, l0_tr_("selfhost_ab_abupdate_a_b_disk_found"));
         strcat(line, g_ab_disk_name);
-        strcat(line, "p1..p4), slots mounted");
+        strcat(line, l0_tr_("selfhost_ab_p_p_slots_mounted"));
         lib_log_info(line);
     } else {
         if (boot_ok) fs_vfs_umount(OC_AB_MOUNT_BOOT);
-        lib_log_info("abupdate: no A/B disk (update target unavailable)");
+        lib_log_info(l0_tr_("selfhost_ab_abupdate_no_a_b_disk_update_target_unavailab"));
     }
 }
 
@@ -155,7 +155,7 @@ static void ota_ab_find_disk(void) {
             return;
         }
     }
-    lib_log_info("abupdate: no disk with an A/B partition layout found");
+    lib_log_info(l0_tr_("selfhost_ab_abupdate_no_disk_with_an_a_b_partition_layou"));
 }
 
 /* ------------------------------------------------------------------ */
@@ -279,7 +279,7 @@ int ota_ab_init(void) {
         /* pessimistic failure marker: if this boot never reaches
          * ota_update_confirm_boot(), the next boot rolls back to A */
         flag_create(OC_AB_FLAG_BOOTFAIL_B, "B\n");
-        lib_log_info("abupdate: boot slot B (bootfail marker written)");
+        lib_log_info(l0_tr_("selfhost_ab_abupdate_boot_slot_b_bootfail_marker_written"));
     } else if (g_ab_present) {
         if (flag_exists(OC_AB_FLAG_NEXT_B)) {
             /* BUG-0305 (A5-16): the A kernel is only reached with a pending
@@ -291,12 +291,12 @@ int ota_ab_init(void) {
              * starts from a clean slate. */
             flag_remove(OC_AB_FLAG_NEXT_B);
             ab_reset_boot_attempts();
-            lib_log_info("abupdate: boot slot A (B request retired, attempts reset)");
+            lib_log_info(l0_tr_("selfhost_ab_abupdate_boot_slot_a_b_request_retired_attem"));
         } else {
             ab_reset_boot_attempts();
         }
         char line[64];
-        strcpy(line, "abupdate: boot slot ");
+        strcpy(line, l0_tr_("selfhost_ab_abupdate_boot_slot"));
         strcat(line, ota_ab_slot_name(g_ab_slot));
         lib_log_info(line);
     }
@@ -330,7 +330,7 @@ void ota_update_confirm_boot(void) {
     flag_remove(OC_AB_FLAG_NEXT_B);
     ab_reset_boot_attempts();   /* BUG-0305: B confirmed - counter goes back to zero */
     flag_create(OC_AB_FLAG_OK_B, "B\n");
-    lib_log_info("abupdate: slot B boot confirmed (ok_B written)");
+    lib_log_info(l0_tr_("selfhost_ab_abupdate_slot_b_boot_confirmed_ok_b_written"));
 }
 
 /* ------------------------------------------------------------------ */
@@ -452,9 +452,9 @@ int ota_update_download(const char *url, const char *path) {
         static char req[2048];   /* static: long CDN query strings; single-threaded shell */
         strcpy(req, "GET ");
         strcat(req, u.path);
-        strcat(req, " HTTP/1.0\r\nHost: ");
+        strcat(req, l0_tr_("net_core_http_host"));
         strcat(req, u.host);
-        strcat(req, "\r\nUser-Agent: opencube-update\r\nConnection: close\r\n\r\n");
+        strcat(req, l0_tr_("selfhost_ab_user_agent_opencube_update_connection_close"));
         if (net_tls_send(c, req, (int)strlen(req)) < 0) {
             net_tls_close(c); kfree(chunk); fs_vfs_close(fd);
             fs_vfs_unlink(path);   /* BUG-0304: do not leave a partial package */
@@ -569,7 +569,7 @@ int ota_update_download(const char *url, const char *path) {
                 if ((total & 0xFFFFF) < DL_CHUNK) {
                     /* crossed a ~1 MiB boundary: brief progress */
                     char line[48]; char num[12];
-                    strcpy(line, "update:   downloaded ");
+                    strcpy(line, l0_tr_("selfhost_ab_update_downloaded"));
                     u64_to_str((u64)(total / (1024 * 1024)), num);
                     strcat(line, num);
                     strcat(line, " MB");
@@ -591,9 +591,9 @@ int ota_update_download(const char *url, const char *path) {
         static char req[2048];   /* static: long CDN query strings; single-threaded shell */
         strcpy(req, "GET ");
         strcat(req, u.path);
-        strcat(req, " HTTP/1.0\r\nHost: ");
+        strcat(req, l0_tr_("net_core_http_host"));
         strcat(req, u.host);
-        strcat(req, "\r\nUser-Agent: opencube-update\r\n\r\n");
+        strcat(req, l0_tr_("selfhost_ab_user_agent_opencube_update"));
         net_send(sock, req, (int)strlen(req));
 
         /* WP-10u: two-phase receive, structurally identical to the proven
@@ -861,11 +861,11 @@ static int sha_hex_eq(const u8 digest[32], const char *hex) {
 static int map_package_path(const char *path, char *out, int outcap) {
     if (strcmp(path, "manifest.json") == 0) return 1;
     if (strcmp(path, "kernel/opencube.elf") == 0) {
-        strcpy(out, "/boot/opencube.elf");
+        strcpy(out, l0_tr_("selfhost_ab_boot_opencube_elf"));
         return 0;
     }
     if (strcmp(path, "boot/grub.cfg") == 0) {
-        strcpy(out, "/boot/grub.cfg");
+        strcpy(out, l0_tr_("selfhost_ab_boot_grub_cfg"));
         return 0;
     }
     if (path[0] == '/') return 1;                 /* absolute: skip */
@@ -984,7 +984,7 @@ static int install_file_cb(void *ctx, const char *path, int type,
             /* mirror the new grub.cfg to the flags partition for GRUB */
             char src[192];
             strcpy(src, c->slot_mount);
-            strcat(src, "/boot/grub.cfg");
+            strcat(src, l0_tr_("selfhost_ab_boot_grub_cfg"));
             int sfd = fs_vfs_open(src, VFS_O_RDONLY);
             if (sfd >= 0) {
                 int dfd = fs_vfs_open(c->grub_cfg_flags,
@@ -1155,27 +1155,27 @@ static void upd_ab_hint_zh(void) {
 static int ota_ab_print_status(void) {
     ota_update_status_t st;
     if (ota_update_get_status(&st) != 0) {
-        screen_console_puts("update: status unavailable\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_status_unavailable"));
         return 1;
     }
-    screen_console_puts("update: current version: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_current_version"));
     screen_console_puts(st.current_version);
     screen_console_puts("\n");
-    screen_console_puts("update: current boot: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_current_boot"));
     screen_console_puts(st.current_boot);
     screen_console_puts("\n");
-    screen_console_puts("update: next boot: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_next_boot"));
     screen_console_puts(st.next_boot[0] ? st.next_boot : "(default)");
     screen_console_puts("\n");
-    screen_console_puts("update: available: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_available"));
     if (st.ota_update_available == 1) screen_console_puts(st.available_version);
-    else if (st.ota_update_available == 0) screen_console_puts("none (up to date)");
-    else screen_console_puts("unknown (run update or checkupdate)");
+    else if (st.ota_update_available == 0) screen_console_puts(l0_tr_("selfhost_ab_none_up_to_date"));
+    else screen_console_puts(l0_tr_("selfhost_ab_unknown_run_update_or_checkupdate"));
     screen_console_puts("\n");
-    screen_console_puts("update: online update: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_online_update"));
     screen_console_puts(st.online_update ? "enabled" : "disabled");
     screen_console_puts("\n");
-    screen_console_puts("update: A/B disk: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_a_b_disk"));
     screen_console_puts(st.ota_ab_present ? "present" : "absent");
     screen_console_puts("\n");
     return 0;
@@ -1197,7 +1197,7 @@ static int download_and_verify(const ota_update_pkg_info_t *pkg,
      * overflow inside the update path. u64 needs at most 20 digits + NUL
      * = 21 bytes; 24 gives headroom. */
     char num[24];
-    strcpy(msg, "update: downloading... (");
+    strcpy(msg, l0_tr_("selfhost_ab_update_downloading"));
     u64_to_str(pkg->package_size / 1024, num);
     strcat(msg, num);
     strcat(msg, " KB)");
@@ -1206,16 +1206,16 @@ static int download_and_verify(const ota_update_pkg_info_t *pkg,
 
     int n = ota_update_download(pkg->package_url, path);
     if (n < 0) {
-        screen_console_puts("update: download failed: ");
+        screen_console_puts(l0_tr_("selfhost_ab_update_download_failed"));
         screen_console_puts(ota_update_strerror(n));
         screen_console_puts("\n");
         return n;
     }
     if (pkg->package_size > 0 && (u64)n != pkg->package_size) {
-        screen_console_puts("update: download size mismatch\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_download_size_mismatch"));
         return OC_UPDATE_E_HTTP;
     }
-    screen_console_puts("update: verifying SHA256... ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_verifying_sha"));
     int rc = ota_update_verify(path, pkg->package_sha256);
     screen_console_puts(rc == 0 ? "OK" : "FAILED");
     screen_console_puts("\n");
@@ -1246,78 +1246,78 @@ int ota_cmd_update(const char *args) {
         const char *p = (a[0] == '-') ? a + 8 : a + 6;
         while (*p == ' ') p++;
         if (!*p) {
-            screen_console_puts("usage: update --local /path/to/package.tar.gz\n");
+            screen_console_puts(l0_tr_("selfhost_ab_usage_update_local_path_to_package_tar_gz"));
             return 1;
         }
         if (!g_ab_present) {
-            screen_console_puts("update: no A/B disk\n");
+            screen_console_puts(l0_tr_("selfhost_ab_update_no_a_b_disk"));
             upd_ab_hint_zh();
             return 1;
         }
-        screen_console_puts("update: reading local package...\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_reading_local_package"));
         /* the manifest inside the package carries the package checksum;
          * ota_update_install() verifies it and fails on a mismatch */
         const char *tgt = update_target_slot();   /* BUG-0110 FIX */
         if (!tgt) {
-            screen_console_puts("update: cannot determine target slot (not booted from A/B?)\n");
+            screen_console_puts(l0_tr_("selfhost_ab_update_cannot_determine_target_slot_not_boot"));
             upd_ab_hint_zh();
             return 1;
         }
         int rc = ota_update_install(p, tgt);
         if (rc != 0) {
-            screen_console_puts("update: install failed: ");
+            screen_console_puts(l0_tr_("selfhost_ab_update_install_failed"));
             screen_console_puts(ota_update_strerror(rc));
             screen_console_puts("\n");
             return 1;
         }
-        screen_console_puts("update: manifest SHA256 verified\n");   /* BUG-0302: truthful wording - the checksum was enforced inside the install, missing/mismatched sha aborts above */
-        screen_console_puts("update: extracting to ");
+        screen_console_puts(l0_tr_("selfhost_ab_update_manifest_sha_verified"));   /* BUG-0302: truthful wording - the checksum was enforced inside the install, missing/mismatched sha aborts above */
+        screen_console_puts(l0_tr_("selfhost_ab_update_extracting_to"));
         screen_console_puts(tgt);
-        screen_console_puts(" partition... OK\n");
+        screen_console_puts(l0_tr_("selfhost_ab_partition_ok"));
         if (ota_update_set_boot(tgt) != 0) {
-            screen_console_puts("update: setting boot failed\n");
+            screen_console_puts(l0_tr_("selfhost_ab_update_setting_boot_failed"));
             return 1;
         }
-        screen_console_puts("update: setting boot to ");
+        screen_console_puts(l0_tr_("selfhost_ab_update_setting_boot_to"));
         screen_console_puts(tgt);
         screen_console_puts("... OK\n");
-        screen_console_puts("update: reboot required\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_reboot_required"));
         return 0;
     }
 
     /* ---- update (online) ---- */
     if (!lib_config_online_update_enabled()) {
-        screen_console_puts("update: online update disabled by config\n");
-        screen_console_puts("update: (online_update=no, use update --local)\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_online_update_disabled_by_config"));
+        screen_console_puts(l0_tr_("selfhost_ab_update_online_update_no_use_update_local"));
         return 1;
     }
     if (!g_ab_present) {
-        screen_console_puts("update: no A/B disk\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_no_a_b_disk"));
         upd_ab_hint_zh();
         return 1;
     }
 
-    screen_console_puts("update: checking...\n");
+    screen_console_puts(l0_tr_("selfhost_ab_update_checking"));
     ota_update_pkg_info_t pkg;
     int rc = ota_update_check_pkg(&pkg);
     if (rc == OC_UPDATE_OK) {
-        screen_console_puts("update: up to date (");
+        screen_console_puts(l0_tr_("selfhost_ab_update_up_to_date"));
         screen_console_puts(pkg.info.version);
         screen_console_puts(")\n");
         return 0;
     }
     if (rc != OC_UPDATE_NEW) {
-        screen_console_puts("update: check failed: ");
+        screen_console_puts(l0_tr_("selfhost_ab_update_check_failed"));
         screen_console_puts(ota_update_strerror(rc));
         screen_console_puts("\n");
         return 1;
     }
-    screen_console_puts("update: ");
+    screen_console_puts(l0_tr_("selfhost_ab_update"));
     screen_console_puts(pkg.info.version);
     screen_console_puts(" available\n");
 
     if (!pkg.have_package || !pkg.package_url[0]) {
-        screen_console_puts("update: manifest has no package_url\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_manifest_has_no_package_url"));
         return 1;
     }
 
@@ -1327,52 +1327,52 @@ int ota_cmd_update(const char *args) {
 
     const char *tgt = update_target_slot();   /* BUG-0110 FIX */
     if (!tgt) {
-        screen_console_puts("update: cannot determine target slot (not booted from A/B?)\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_cannot_determine_target_slot_not_boot"));
         upd_ab_hint_zh();
         return 1;
     }
     rc = ota_update_install(pkg_path, tgt);
     if (rc != 0) {
-        screen_console_puts("update: install failed: ");
+        screen_console_puts(l0_tr_("selfhost_ab_update_install_failed"));
         screen_console_puts(ota_update_strerror(rc));
         screen_console_puts("\n");
         return 1;
     }
-    screen_console_puts("update: extracting to ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_extracting_to"));
     screen_console_puts(tgt);
-    screen_console_puts(" partition... OK\n");
+    screen_console_puts(l0_tr_("selfhost_ab_partition_ok"));
 
     if (ota_update_set_boot(tgt) != 0) {
-        screen_console_puts("update: setting boot failed\n");
+        screen_console_puts(l0_tr_("selfhost_ab_update_setting_boot_failed"));
         return 1;
     }
-    screen_console_puts("update: setting boot to ");
+    screen_console_puts(l0_tr_("selfhost_ab_update_setting_boot_to"));
     screen_console_puts(tgt);
     screen_console_puts("... OK\n");
-    screen_console_puts("update: reboot required\n");
+    screen_console_puts(l0_tr_("selfhost_ab_update_reboot_required"));
     return 0;
 }
 
 int ota_cmd_rollback(const char *args) {
     (void)args;
     if (!g_ab_present) {
-        screen_console_puts("rollback: no A/B disk\n");
+        screen_console_puts(l0_tr_("selfhost_ab_rollback_no_a_b_disk"));
         upd_ab_hint_zh();
         return 1;
     }
-    screen_console_puts("rollback: current boot: ");
+    screen_console_puts(l0_tr_("selfhost_ab_rollback_current_boot"));
     screen_console_puts(ota_ab_slot_name(g_ab_slot));
     screen_console_puts("\n");
     if (g_ab_slot == OC_AB_SLOT_A) {
-        screen_console_puts("rollback: already on slot A\n");
+        screen_console_puts(l0_tr_("selfhost_ab_rollback_already_on_slot_a"));
         return 0;
     }
-    screen_console_puts("rollback: switching to A...\n");
+    screen_console_puts(l0_tr_("selfhost_ab_rollback_switching_to_a"));
     if (ota_update_rollback() != 0) {
-        screen_console_puts("rollback: failed\n");
+        screen_console_puts(l0_tr_("selfhost_ab_rollback_failed"));
         return 1;
     }
-    screen_console_puts("rollback: reboot required\n");
+    screen_console_puts(l0_tr_("selfhost_ab_rollback_reboot_required"));
     return 0;
 }
 

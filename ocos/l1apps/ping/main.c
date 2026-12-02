@@ -9,13 +9,13 @@
 int app_main(int argc, char **argv) {
     /* ---------- ping <host> (kernel ICMP via NETCMD bridge) ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: ping <host>\n"));
+        puts_(tr_("ping_usage"));
         return 0;
     }
     static char nout[4096];
     long rc = sys_netcmd(NETCMD_PING, argv[1], nout, (long)sizeof(nout));
     if (rc < 0) {
-        puts_(tr_("ping: kernel bridge unavailable\n"));
+        puts_(tr_("ping_bridge_unavail"));
         return 0;
     }
     puts_(nout);

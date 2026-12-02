@@ -18,6 +18,7 @@
 #include "arch_irq.h"
 #include "arch_idt.h"
 #include "core_lib_klog.h"       /* BUG-AUD-2a-002/#4: guard-page fail-loud */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* P0fix1 BUG-0006 (A13-2): kthread stacks were 1 page (4 KiB), raised to
  * 4 pages (16 KiB) so network I/O chains fit.
@@ -585,7 +586,7 @@ tid_t core_kthread_current_tid(void) {
 void core_kthread_list(void) {
     char buf[120];
     char n[20];
-    screen_console_puts("TID  PRIO  STATE     CPU_TICKS  SWITCHES  NAME\n");
+    screen_console_puts(l0_tr_("sched_tid_prio_state_cpu_ticks_switches_name"));
     for (int i = 0; i < MAX_TASKS; i++) {
         if (!g_tasks[i].in_use) continue;
         const char *st;
@@ -665,7 +666,7 @@ static void core_sched_switch_to(task_t *next) {
         u64 hi = lo + next->stack_size;
         if (next->rsp < lo || next->rsp > hi) {
             char reason[96]; char num[24];
-            strcpy(reason, "kernel stack bounds violated on switch (task=");
+            strcpy(reason, l0_tr_("sched_kernel_stack_bounds_violated_on_switch_task"));
             strcat(reason, next->name);
             strcat(reason, ", rsp=0x");
             u64_to_hex(next->rsp, num, 16); strcat(reason, num);

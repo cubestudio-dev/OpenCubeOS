@@ -10,7 +10,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- kill <pid> ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: kill <pid>\n"));
+        puts_(tr_("kill_usage"));
         return 0;
     }
     long pid = (long)atoi_(argv[1]);

@@ -24,6 +24,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- x86 I/O port access ---- */
 static inline void outb_p(u16 port, u8 v)  { __asm__ volatile("outb %0,%1" : : "a"(v), "Nd"(port)); }
@@ -234,7 +235,7 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev) {
     }
 
     if (driver_nic_rtl8139_setup(&g_rtl8139, bus, dev, func) != 0) {
-        screen_console_puts("rtl8139: init failed\n");
+        screen_console_puts(l0_tr_("net_rtl8139_rtl_init_failed"));
         return -1;
     }
 
@@ -252,7 +253,7 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev) {
 
     char line[96];
     char n[24];
-    strcpy(line, "rtl8139: 10/100 at ");
+    strcpy(line, l0_tr_("net_rtl8139_rtl_at"));
     u64_to_hex(bus, n, 2);  strcat(line, n); strcat(line, ":");
     u64_to_hex(dev, n, 2);  strcat(line, n); strcat(line, ".");
     u64_to_hex(func, n, 1); strcat(line, n);
@@ -413,10 +414,10 @@ void driver_nic_rtl8139_print_state(void) {
     char line[128];
     char n[24];
     if (!d->up) {
-        screen_console_puts("rtl8139: not present\n");
+        screen_console_puts(l0_tr_("net_rtl8139_rtl_not_present"));
         return;
     }
-    strcpy(line, "rtl8139: pci=");
+    strcpy(line, l0_tr_("net_rtl8139_rtl_pci"));
     u64_to_hex(d->bus, n, 2); strcat(line, n); strcat(line, ":");
     u64_to_hex(d->dev, n, 2); strcat(line, n); strcat(line, ".");
     u64_to_hex(d->func, n, 1); strcat(line, n);

@@ -1,0 +1,23 @@
+{
+  "_hint": "JSON 解析器：校验、查询与自测 JSON 文档",
+  "json_usage": "用法：json-tool <文件> | -e '<文本>' | -q <文件> <路径> | -w <文件> | --selftest\n",
+  "json_parse_error": "json-tool：解析错误",
+  "json_parsed_ok": "json-tool：解析成功",
+  "json_cannot_open": "json-tool：无法打开",
+  "json_key_missing": "json-tool：路径不存在",
+  "json_write_error": "json-tool：缓冲区太小，无法重新序列化",
+  "json_objects": "对象",
+  "json_arrays": "数组",
+  "json_strings": "字符串",
+  "json_numbers": "数字",
+  "json_bools": "布尔值",
+  "json_nulls": "空值",
+  "json_depth": "最大嵌套深度",
+  "json_selftest_head": "json-tool：RFC 8259 一致性测试套件",
+  "json_test_pass": "通过",
+  "json_test_fail": "失败",
+  "json_summary": "json-tool：",
+  "json_passed_of": " 项通过，共",
+  "json_selftest_ok": "json-tool：全部检查通过",
+  "json_selftest_bad": "json-tool：存在失败项"
+}

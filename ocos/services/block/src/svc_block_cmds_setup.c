@@ -35,6 +35,7 @@ extern int driver_block_mkfs_fat32_device(int dev_idx);
 #include "core_console_screen.h"
 #include "core_lib_string.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* GRUB boot.img offsets (grub 2.x include/grub/offsets.h, i386-pc). */
 #define GRUB_BOOT_MACHINE_KERNEL_SECTOR 0x5C
@@ -284,13 +285,13 @@ int grub_install_device(int dev_idx) {
     }
 
     char line[128]; char n[24];
-    strcpy(line, "grub-install: GRUB installed (");
+    strcpy(line, l0_tr_("block_cmds_setup_grub_install_grub_installed"));
     strcat(line, where);
-    strcat(line, ", core LBA ");
+    strcat(line, l0_tr_("block_cmds_setup_core_lba"));
     u64_to_str(core_start, n); strcat(line, n);
     strcat(line, ", ");
     u64_to_str((u64)grub_core_img_len, n); strcat(line, n);
-    strcat(line, " bytes) on ");
+    strcat(line, l0_tr_("block_cmds_setup_bytes_on"));
     strcat(line, dev->name);
     strcat(line, "\n");
     driver_block_disk_setup_puts(line);
@@ -325,9 +326,9 @@ int blk_cmd_abdisk(const char *args) {
     driver_block_device_t *dev = driver_block_get_device(dev_idx);
     if (dev->sectors < AB_TOTAL_SECTORS) {
         char line[96]; char n[24];
-        strcpy(line, "abdisk: device too small (need ");
+        strcpy(line, l0_tr_("block_cmds_setup_abdisk_device_too_small_need"));
         u64_to_str(AB_TOTAL_SECTORS, n); strcat(line, n);
-        strcat(line, " sectors, have ");
+        strcat(line, l0_tr_("block_cmds_setup_sectors_have"));
         u64_to_str(dev->sectors, n); strcat(line, n);
         strcat(line, ")\n");
         driver_block_disk_setup_puts(line);
@@ -453,7 +454,7 @@ int blk_cmd_abdisk(const char *args) {
     }
     {
         char line[96]; char n[24];
-        strcpy(line, "abdisk: slot A seeded with the booting kernel (");
+        strcpy(line, l0_tr_("block_cmds_setup_abdisk_slot_a_seeded_with_the_booting_kernel"));
         u64_to_str(kself_size, n);
         strcat(line, n);
         strcat(line, " bytes)\n");
@@ -567,10 +568,10 @@ int blk_cmd_install(const char *args) {
     fs_vfs_umount("/instmnt");
     {
         char line[96]; char n[24];
-        strcpy(line, "install: /boot/opencube.elf (");
+        strcpy(line, l0_tr_("block_cmds_setup_install_boot_opencube_elf"));
         u64_to_str(kself_size, n);
         strcat(line, n);
-        strcat(line, " bytes) + grub.cfg written\n");
+        strcat(line, l0_tr_("block_cmds_setup_bytes_grub_cfg_written"));
         driver_block_disk_setup_puts(line);
     }
 

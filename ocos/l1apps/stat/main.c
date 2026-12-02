@@ -13,7 +13,7 @@ int app_main(int argc, char **argv) {
      * existed. Print the REAL fs_vfs_stat_t data (type/size/mode/uid/gid/
      * nlink/name) returned by SYS_STAT. */
     if (argc < 2) {
-        puts_(tr_("usage: stat <path>\n"));
+        puts_(tr_("stat_usage"));
         return 0;
     }
     struct ush_stat st;
@@ -34,7 +34,7 @@ int app_main(int argc, char **argv) {
     putc_('\n');
     puts_(tr_("  Size: "));
     putu_(st.size);
-    puts_(tr_(" bytes\n"));
+    puts_(tr_("stat_bytes_suffix"));
     /* mode in octal (e.g. 0600) */
     puts_(tr_("  Mode: "));
     {

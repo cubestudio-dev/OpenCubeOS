@@ -2,5 +2,9 @@
   "_hint": "move/rename files",
   "svc_call_failed": ": service call failed (rc=-1)\n",
   "usage: mv <src> <dst>\n": "usage: mv <src> <dst>\n",
-  "mv: cannot open '": "mv: cannot open '"
+  "mv: cannot open '": "mv: cannot open '",
+  "mv_prefix": "mv: '",
+  "mv_sep_and": "' and '",
+  "mv_same_file": "' are the same file\n",
+  "mv_usage": "usage: mv <src> <dst>\n"
 }
