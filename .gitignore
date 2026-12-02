@@ -61,3 +61,18 @@ dist/
 web/
 .github/
 kernel/generated/
+
+# Generated release stamps (WP-all-drivers-datasheet-rebase).
+# These two headers are BUILD OUTPUT: the Makefile regenerates them from
+# OC_RELEASE_VERSION / OC_KERNEL_BUILD on every build (FORCE + cmp guard).
+# They used to be tracked by git, which created a circular dependency that
+# is the real cause of the long-standing "-1" build drift:
+#   every build rewrote them -> the tree was dirty -> committing them bumped
+#   `git rev-list --count HEAD` by one -> the freshly computed number was
+#   already stale again. That is why an ISO always carried the value derived
+#   from its PARENT commit (545->544, 546 in a tree that derives 547).
+# Keeping generated stamps out of the index breaks the cycle: the number is
+# computed once from a clean tree, and a build can never make the tree dirty.
+ocos/kernel/generated/version_gen.h
+ocire/generated/ocire_version_gen.h
+

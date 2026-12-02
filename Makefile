@@ -291,6 +291,25 @@ $(VERSION_GEN): FORCE
 FORCE:
 .PHONY: FORCE
 
+# ---- WP-all-drivers-datasheet-rebase: cross-component version parity ----
+# OCIRE generates its stamp from the SAME two variables as the kernel
+# (ocire.mk: OCIRE_VERSION ?= $(OC_RELEASE_VERSION), OCIRE_BUILD =
+# $(OC_KERNEL_BUILD)), so the two headers cannot disagree *after a build*.
+# They did disagree in the committed tree: both generated headers are
+# tracked by git, but the release commit only ever refreshed
+# ocos/kernel/generated/version_gen.h - ocire/generated/ocire_version_gen.h
+# sat at build 539 while the kernel said 546, and because `make all` does
+# not depend on the OCIRE target, nothing refreshed it either.
+#
+# The fix is mechanical rather than a reminder: every ISO-level target
+# runs this guard, which regenerates BOTH headers from the live formulas
+# and then fails the build if the two disagree. It is a real assertion,
+# not a warning, so a stale OCIRE stamp can never ship again.
+VERSION_PARITY := $(GEN_DIR)/version_parity.stamp
+$(VERSION_PARITY): $(VERSION_GEN) FORCE
+	@mkdir -p $(GEN_DIR)
+	@bash $(OC_ROOT)/tools/check_version_parity.sh "$(OC_RELEASE_VERSION)" "$(OC_KERNEL_BUILD)"
+
 # ---- WP-13 multi-config: generated macro header ----------------------
 # OC_CONFIG_* + optional-module stubs; cmp-guarded so unchanged values
 # do not thrash mtimes (includers' .d files trigger the recompiles).
@@ -495,9 +514,10 @@ $(KERNEL_ISO): $(KERNEL) $(USERPROGS_HDR) $(BUILD)/ocbl/ocbl_bios.bin \
                $(BUILD)/ocbl/ocbl_x64.efi $(BUILD)/ocire/ocire.elf \
                $(BUILD)/ocrmecl/ocrmecl_bios.bin \
                $(BUILD)/ocrmecl/ocrmecl_x64.efi \
+               $(VERSION_PARITY) \
                $(OC_ROOT)/tools/build_iso.sh
 	mkdir -p $(BUILD)
-	bash $(OC_ROOT)/tools/build_iso.sh
+	BUILD="$(BUILD)" bash $(OC_ROOT)/tools/build_iso.sh
 
 iso: $(KERNEL_ISO)
 

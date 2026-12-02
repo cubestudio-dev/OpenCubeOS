@@ -97,6 +97,16 @@ $(OCIRE_VERSION_GEN): FORCE
 
 $(OCIRE_OBJ_C): $(OCIRE_VERSION_GEN)
 
+# WP-all-drivers-datasheet-rebase: make the cross-component version guard
+# regenerate THIS header before it compares. Without this edge the guard
+# would happily re-read the stale committed copy and pass, which is exactly
+# how ocire_version_gen.h shipped at build 539 while the kernel said 546.
+# OCIR_VERSION_GEN depends on FORCE, so this always re-emits the stamp from
+# the live OC_RELEASE_VERSION / OC_KERNEL_BUILD values.
+ifdef VERSION_PARITY
+$(VERSION_PARITY): $(OCIRE_VERSION_GEN)
+endif
+
 # Static pattern rules: they match before the generic $(BUILD)/%.o rule
 # in the including Makefile, so OCIRE objects always build with
 # OCIRE_CFLAGS, never with the OCOS KERNEL flags.

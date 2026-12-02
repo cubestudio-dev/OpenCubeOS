@@ -16,7 +16,14 @@
 set -e
 
 OC_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BUILD="$OC_ROOT/build"
+# WP-all-drivers-datasheet-rebase: honour an inherited BUILD.
+# This used to hard-code "$OC_ROOT/build", which silently ignores
+# `make BUILD=/somewhere ...` - the kernel then compiled into the overridden
+# directory while this script packed the OCBL/OCIRE binaries out of the
+# default build/, mixing a fresh kernel with stale boot components (observed
+# live: a 547 kernel inside an ISO built with a 546 OCBL). Now the override
+# is respected, so every component of one ISO comes from one build tree.
+BUILD="${BUILD:-$OC_ROOT/build}"
 ISO_STAGE="$BUILD/iso-stage"
 
 # prerequisites: the kernel ELF and BOTH OCBL flavors
