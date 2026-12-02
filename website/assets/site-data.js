@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
-  build: 536,
-  date: "2026-11-29",
-  changes: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-all-drivers-datasheet-rebase",
+  build: 546,
+  date: "2026-12-02",
+  changes: "Full driver rebase against official hardware documentation. Every driver in ocos/drivers/ was audited against its vendor datasheet: the e1000 path now performs the CTRL.RST device reset the 8254x manual requires (self-clearing, ~1us settle, poll to clear) and re-asserts bus mastering afterwards, and its EEPROM read now writes only START and polls DONE at bit 4 as Table 13-7 specifies (it previously wrote the read-only DONE bit and polled bit 9, a bit inside ADDR, so the handshake could never complete). Eleven drivers gained PCI BAR space-type validation; AC97/HDA/SB16/ES1370 and the USB host controllers were checked the same way. The no-UART console fix from the previous build is included. e1000 verified end to end on the bench: link up, TX/RX rings live, ping to the gateway answers. AHCI verified with a real LBA write/read roundtrip and a flush+raw-verify pass.",
   description: {
-    en: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list"
+    en: "Full driver rebase against official hardware documentation. Every driver in ocos/drivers/ was audited against its vendor datasheet: the e1000 path now performs the CTRL.RST device reset the 8254x manual requires (self-clearing, ~1us settle, poll to clear) and re-asserts bus mastering afterwards, and its EEPROM read now writes only START and polls DONE at bit 4 as Table 13-7 specifies (it previously wrote the read-only DONE bit and polled bit 9, a bit inside ADDR, so the handshake could never complete). Eleven drivers gained PCI BAR space-type validation; AC97/HDA/SB16/ES1370 and the USB host controllers were checked the same way. The no-UART console fix from the previous build is included. e1000 verified end to end on the bench: link up, TX/RX rings live, ping to the gateway answers. AHCI verified with a real LBA write/read roundtrip and a flush+raw-verify pass.",
+    zh: "全量驱动对照官方硬件文档重构。ocos/drivers/ 下每个驱动都比对厂商 Datasheet 审计过：e1000 现在执行 8254x 手册要求的 CTRL.RST 设备复位（自清零、约 1 微秒稳定、轮询至清零）并在之后重新使能总线主控；其 EEPROM 读取现在只写 START 并在 bit 4 轮询 DONE（原先写了只读的 DONE 位、又轮询 ADDR 字段内的 bit 9，握手永远无法完成）。11 个驱动补上 PCI BAR 空间类型校验；AC97/HDA/SB16/ES1370 与 USB 主控同样按规范核查。包含上一构建的无串口控制台修复。e1000 已在验收台端到端验证：链路 UP、收发环工作、ping 网关有回应。AHCI 以真实 LBA 写读往返与 flush+裸读校验验证通过。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-      size: 4253696,
+      name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase.iso",
+      size: 4255744,
       size_h: "4.1 MiB",
-      sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+      sha256: "317070d3174bd6d4ee47ce8189c23d13bc9ab3516310b21ff4a72fc68aafef9e",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-      size: 7551992,
-      size_h: "7.2 MiB",
-      sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+      name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase-src.zip",
+      size: 14087909,
+      size_h: "13.4 MiB",
+      sha256: "5c4718ea81c8754e9fc2f9fe7f7f21052ad350623bef2f875c29fb281719d2fe",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-      size: 1439340,
+      name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase-update.tar.gz",
+      size: 1440812,
       size_h: "1.4 MiB",
-      sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+      sha256: "c4b9d525c33279bb4dedc5bde39f5892fa6c25a56ac28104a453ce150a986d6f",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
-    date: "2026-11-29",
+    version: "3.0.0-WP-all-drivers-datasheet-rebase",
+    date: "2026-12-02",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-        size: 4253696,
+        name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase.iso",
+        size: 4255744,
         size_h: "4.1 MiB",
-        sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "317070d3174bd6d4ee47ce8189c23d13bc9ab3516310b21ff4a72fc68aafef9e",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-        size: 5054464,
+        name: "ocse-3.0.0-WP-all-drivers-datasheet-rebase.iso",
+        size: 5058560,
         size_h: "4.8 MiB",
-        sha256: "ea327d7bfcdadbe93422c16e6bf88e40fe884c9dbf152ccc934254c8d3b2500b",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "95ce257cf11042ed3ec6963160f5e59b1e7d3f8186abd7341478cd160cd3fc39",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-all-drivers-datasheet-rebase.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-        size: 1439340,
+        name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase-update.tar.gz",
+        size: 1440812,
         size_h: "1.4 MiB",
-        sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+        sha256: "c4b9d525c33279bb4dedc5bde39f5892fa6c25a56ac28104a453ce150a986d6f",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-        size: 7551992,
-        size_h: "7.2 MiB",
-        sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+        name: "opencube-3.0.0-WP-all-drivers-datasheet-rebase-src.zip",
+        size: 14087909,
+        size_h: "13.4 MiB",
+        sha256: "5c4718ea81c8754e9fc2f9fe7f7f21052ad350623bef2f875c29fb281719d2fe",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-all-drivers-datasheet-rebase-src.zip"
       }
     }
   },
@@ -86,6 +86,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-vmware-input-fix-and-ocse-sync", date: "2026-11-29",
+      iso_sha: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+      iso_size: 4253696 },
     { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28",
       iso_sha: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
       iso_size: 4251648 },

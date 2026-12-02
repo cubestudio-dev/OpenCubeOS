@@ -229,7 +229,7 @@ void driver_block_virtio_blk_init(void) {
      * 1.0 legacy interface, 4.1.2.1: BAR0 for the legacy layout). */
     if ((driver_pci_read_config(bus, dev, func, 0x10) & 0x1) == 0) {
         screen_console_puts("virtio-blk: BAR0 is not I/O space\n");
-        return -1;
+        return;
     }
     u32 io_base = driver_pci_read_bar(bus, dev, func, 0);
     if (io_base == 0) {

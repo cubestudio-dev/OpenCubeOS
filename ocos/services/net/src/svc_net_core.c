@@ -677,14 +677,33 @@ static int e1000_init(void) {
     /* If MAC is all zeros, try reading from EEPROM via EERD register. */
     if (g_mac[0] == 0 && g_mac[1] == 0 && g_mac[2] == 0) {
         /* Read EEPROM word 0 and 1. */
+        /* EERD per the 8254x Software Developer's Manual, 317453-006
+         * Rev 4.0, section 13.4.4 / Table 13-7:
+         *   START (bit 0)  - write 1 to begin a read; self-clearing
+         *   DONE  (bit 4)  - hardware sets it when the word is in DATA;
+         *                    "Writes by software are ignored"
+         *   ADDR  (15:8)   - the EEPROM word index
+         *   DATA  (31:16)  - the 16-bit result
+         *
+         * Two defects were here. The write also set bit 4 (DONE), which the
+         * manual says hardware ignores, and the completion poll tested
+         * bit 9 - a bit inside ADDR - instead of DONE at bit 4. So the loop
+         * waited for a condition the device never produces, then timed out
+         * and read DATA from a register that was still mid-transfer. On
+         * QEMU the MAC had already been read from RAL/RAH so the fallback
+         * never mattered; on a part whose RA came back zero this silently
+         * produced a garbage address. */
         for (int word = 0; word < 3; word++) {
-            mmio_write32((volatile void *)((u8 *)g_e1000_mmio + 0x0014),  /* EERD */
-                        (u32)(1) | ((u32)word << 8) | (1 << 4));  /* START + addr */
+            mmio_write32((volatile void *)((u8 *)g_e1000_mmio + 0x0014),
+                         ((u32)word << 8) | 1u);          /* ADDR + START (bit 0) */
             u32 val = 0;
-            for (int timeout = 0; timeout < 1000; timeout++) {
+            int done = 0;
+            for (int timeout = 0; timeout < 100000; timeout++) {
                 val = mmio_read32((volatile void *)((u8 *)g_e1000_mmio + 0x0014));
-                if (val & (1 << 9)) break;  /* DONE */
+                if (val & (1u << 4)) { done = 1; break; }   /* DONE = bit 4 */
             }
+            if (!done)
+                break;                                  /* stop: no EEPROM */
             u16 data = (u16)((val >> 16) & 0xFFFF);
             if (word == 0) {
                 g_mac[0] = data & 0xFF;
@@ -699,8 +718,56 @@ static int e1000_init(void) {
         }
     }
 
-    /* Skip the e1000 software reset — it clears the PCI command register
-     * which disables bus mastering. Instead, just set CTRL directly. */
+    /* ---- Device reset, per the 8254x Software Developer's Manual ----
+     *
+     * Intel 317453-006 Rev 4.0, section 13.4.1, CTRL.RST (bit 26):
+     *   "0b = normal; 1b = reset. Self clearing. When set, it globally
+     *    resets the entire Ethernet controller with the exception of the
+     *    PCI configuration registers. All registers (receive, transmit,
+     *    interrupt, statistics, etc.), and state machines are set to their
+     *    power-on reset values. ... wait approximately 1 us after setting
+     *    and before attempting to check to see if the bit has cleared or
+     *    to access any other device register."
+     *
+     * This block used to be skipped entirely, with the note that a reset
+     * "clears the PCI command register which disables bus mastering". That
+     * note is wrong about the mechanism - the manual says the PCI
+     * *configuration* registers are the one thing a device reset does NOT
+     * touch - but it is right about the consequence being something to
+     * handle: after a reset we simply re-assert the command register
+     * ourselves (done further down). Skipping the reset leaves every
+     * register at whatever the firmware left behind, which is exactly the
+     * kind of QEMU-is-forgiving assumption this work package removes.
+     *
+     * The 1 us figure is a lower bound on the settle time; the wait below
+     * also polls for the self-clear so a slow part is handled. */
+    {
+        u32 ctrl = mmio_read32((volatile void *)((u8 *)g_e1000_mmio + E1000_CTRL));
+        mmio_write32((volatile void *)((u8 *)g_e1000_mmio + E1000_CTRL),
+                     ctrl | (1u << 26));            /* CTRL.RST */
+        /* Let the part settle before anything else touches the registers
+         * (manual: "wait approximately 1 us"). Then poll the self-clear
+         * with a bound so a wedged device cannot hang the boot. */
+        for (volatile int i = 0; i < 2000; i++) { __asm__ volatile("pause"); }
+        int cleared = 0;
+        for (int t = 0; t < 100000; t++) {
+            u32 v = mmio_read32((volatile void *)((u8 *)g_e1000_mmio + E1000_CTRL));
+            if ((v & (1u << 26)) == 0) { cleared = 1; break; }
+        }
+        if (!cleared) {
+            screen_console_puts("e1000: CTRL.RST never self-cleared\n");
+            return -1;
+        }
+    }
+
+    /* A device reset leaves the PCI configuration registers alone, but the
+     * command register's bus-master enable is what actually permits DMA,
+     * so make sure it is on before any ring is handed to the device. */
+    {
+        u32 cs = driver_pci_read_config(bus, dev, func, 0x04);
+        driver_pci_write_config(bus, dev, func, 0x04,
+                                (cs & 0xFFFF0000u) | 0x0107u);
+    }
 
     /* Set CTRL register:
      *   bit 0: FD (Full Duplex)

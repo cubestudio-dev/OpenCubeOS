@@ -167,6 +167,13 @@ export default defineConfig({
               ]
             },
             {
+              text: "December 2026 (2)",
+              collapsed: false,
+              items: [
+                { text: "v3.0.0-WP-all-drivers-datasheet-rebase — Full driver rebase against official hardware documentation", link: '/history/3-0-0-wp-all-drivers-datasheet-rebase' }
+              ]
+            },
+            {
               text: "December 2026 (1)",
               collapsed: false,
               items: [
@@ -462,6 +469,13 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: '完整版本档案', link: '/zh/history/' },
+            {
+              text: '2026 年 12 月（2）',
+              collapsed: false,
+              items: [
+                { text: 'v3.0.0-WP-all-drivers-datasheet-rebase — 全量驱动对照官方硬件手册重构', link: '/zh/history/3-0-0-wp-all-drivers-datasheet-rebase' }
+              ]
+            },
             {
               text: '2026 年 12 月（1）',
               collapsed: false,
