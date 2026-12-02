@@ -10,7 +10,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- sed s/old/new/[g] | -n Np | Nd [file] ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: sed s/old/new/[g] [file] | sed -n Np [file] | sed Nd [file]\n"));
+        puts_(tr_("sed_usage"));
         return 0;
     }
     int src_fd = 0;
@@ -118,7 +118,7 @@ int app_main(int argc, char **argv) {
                 }
             }
         } else {
-            puts_(tr_("sed: unknown script\n"));
+            puts_(tr_("sed_err_script"));
             return 0;
         }
         if (i > total) break;

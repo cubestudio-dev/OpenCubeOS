@@ -1,3 +1,8 @@
 {
-  "_hint": "list probe/init failures"
+  "_hint": "list probe/init failures",
+  "diag_usage_prefix": "usage: ",
+  "diag_usage_subs": " <subcommand> [args]\nsubcommands:\n",
+  "diag_usage_run": "run `",
+  "diag_usage_help_tail": " help` for details\n",
+  "diag_help_head": ": driver framework diagnostics\n\nusage: "
 }

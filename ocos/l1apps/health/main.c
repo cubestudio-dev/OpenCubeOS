@@ -16,7 +16,7 @@ static long call(long op, const char *arg) {
     long rc = sys_l1svc(L1SVC_CAT_HEALTH, op,
                         arg ? (long)arg : 0, (long)out, (long)sizeof(out));
     if (rc != 0) {
-        puts_(tr_("health: service call failed (rc=-1)\n"));
+        puts_(tr_("health_err_svc"));
         return 1;
     }
     puts_(out);
@@ -40,6 +40,6 @@ int app_main(int argc, char **argv) {
         }
         return call(L1SVC_HEALTH_EXPORT, path[0] ? path : 0);
     }
-    puts_(tr_("usage: health [watch|export [path]]\n"));
+    puts_(tr_("health_usage"));
     return 0;
 }

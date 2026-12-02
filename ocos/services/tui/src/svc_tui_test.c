@@ -31,6 +31,7 @@
 #include "drv_net_wireless.h"
 #include "drv_misc_bt.h"
 #include "drv_misc_camera.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static int g_checks;
 static int g_failed;
@@ -42,11 +43,11 @@ static void verdict(const char *name, const char *input,
     screen_console_puts(ok ? "PASS" : "FAIL");
     screen_console_puts("] ");
     screen_console_puts(name);
-    screen_console_puts("\n    input    : ");
+    screen_console_puts(l0_tr_("tui_test_input"));
     screen_console_puts(input);
-    screen_console_puts("\n    expected : ");
+    screen_console_puts(l0_tr_("tui_test_expected"));
     screen_console_puts(expected);
-    screen_console_puts("\n    actual   : ");
+    screen_console_puts(l0_tr_("tui_test_actual"));
     screen_console_puts(actual);
     screen_console_putc('\n');
     if (!ok) g_failed++;
@@ -569,7 +570,7 @@ int tui_test_run(int verbose) {
     {
         char tail[96];
         char num[12];
-        strcpy(tail, "tui-test: ");
+        strcpy(tail, l0_tr_("tui_test_tui_test"));
         u64_to_str((u64)(g_checks - g_failed), num);
         strcat(tail, num);
         strcat(tail, "/");

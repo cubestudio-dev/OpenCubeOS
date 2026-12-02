@@ -1,5 +1,6 @@
 {
   "_hint": "报告文件系统剩余空间",
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
-  " files (kernel df for full mount table)\n": " 个文件（完整挂载表见内核 df）\n"
+  " files (kernel df for full mount table)\n": " 个文件（完整挂载表见内核 df）\n",
+  "df_files_note": " 个文件（用内核 df 查看完整挂载表）\n"
 }

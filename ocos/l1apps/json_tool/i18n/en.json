@@ -1,0 +1,23 @@
+{
+  "_hint": "JSON parser: validate, query and self-test JSON documents",
+  "json_usage": "usage: json-tool <file> | -e '<text>' | -q <file> <path> | -w <file> | --selftest\n",
+  "json_parse_error": "json-tool: parse error",
+  "json_parsed_ok": "json-tool: parsed OK",
+  "json_cannot_open": "json-tool: cannot open",
+  "json_key_missing": "json-tool: path not found",
+  "json_write_error": "json-tool: buffer too small to re-serialise",
+  "json_objects": "objects",
+  "json_arrays": "arrays",
+  "json_strings": "strings",
+  "json_numbers": "numbers",
+  "json_bools": "booleans",
+  "json_nulls": "nulls",
+  "json_depth": "max depth",
+  "json_selftest_head": "json-tool: RFC 8259 conformance suite",
+  "json_test_pass": "PASS",
+  "json_test_fail": "FAIL",
+  "json_summary": "json-tool:",
+  "json_passed_of": " checks passed of",
+  "json_selftest_ok": "json-tool: all checks passed",
+  "json_selftest_bad": "json-tool: FAILURES present"
+}

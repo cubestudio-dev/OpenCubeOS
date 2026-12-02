@@ -429,6 +429,18 @@ static void t27(void) {
 #endif
 }
 
+/* WP-i18n-rebase-and-json-tool: kernel sources now render user-facing text
+ * through l0_tr_(). This test links those sources without the shared
+ * registry stub, so the funnel is provided here. The host assertion is on
+ * the text the service emits; under the default locale that is the English
+ * resource, so the real dictionary entry is returned (a 2-arg lookup over the
+ * few keys this file's subjects use would be overkill; these tests are not
+ * about text). */
+const char *l0_tr_(const char *key) { return key; }
+const char *l0_tr_en_direct(const char *key) { (void)key; return 0; }
+const char *l0_tr_zh_direct(const char *key) { (void)key; return 0; }
+int disp_lang_get(void) { return 0; }
+
 int main(void) {
     printf("=== host_tls_p0_test (WP-AUDIT-01-p0fix2 TLS P0 suite) ===\n");
     t22();

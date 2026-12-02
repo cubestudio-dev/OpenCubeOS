@@ -36,6 +36,7 @@
 #include "core_console_screen.h"
 #include "svc_fs_vfs.h"
 #include "svc_block_drivers.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #pragma pack(push, 1)
 typedef struct {
@@ -338,7 +339,7 @@ found:
         }
         done += chunk;
     }
-    screen_console_puts("exfat: allocation bitmap loaded (");
+    screen_console_puts(l0_tr_("fs_exfat_exfat_allocation_bitmap_loaded"));
     { char n[16]; u64_to_str((u64)ctx->cluster_count, n);
       screen_console_puts(n); screen_console_puts(" clusters)\n"); }
 }
@@ -1190,28 +1191,28 @@ static fs_vfs_node_t *fs_exfat_fs_mount(const char *device) {
      * The legacy whole-disk aliases ("ata0".."ata3") still resolve. */
     int dev_idx = fs_exfat_parse_device(device);
     if (dev_idx < 0) {
-        screen_console_puts("exfat: invalid device string\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_invalid_device_string"));
         return NULL;
     }
     driver_block_device_t *bdev = driver_block_get_device(dev_idx);
     if (!bdev || !bdev->present) {
-        screen_console_puts("exfat: drive not present\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_drive_not_present"));
         return NULL;
     }
     u8 boot[512];
     if (driver_block_read_sectors_raw(dev_idx, 0, 1, boot) != 0) {
-        screen_console_puts("exfat: read boot sector failed\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_read_boot_sector_failed"));
         return NULL;
     }
     fs_exfat_bpb_t *bpb = (fs_exfat_bpb_t *)boot;
     if (strncmp((const char *)bpb->fs_name, "EXFAT   ", 8) != 0) {
-        screen_console_puts("exfat: not an exFAT volume\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_not_an_exfat_volume"));
         return NULL;
     }
     if (bpb->bytes_per_sector_shift > 12 ||
         bpb->sectors_per_cluster_shift > 25 -
         bpb->bytes_per_sector_shift) {
-        screen_console_puts("exfat: impossible sector/cluster shift\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_impossible_sector_cluster_shift"));
         return NULL;
     }
     /* BUG-0197 FIX (A12-032): the blk layer transfers fixed 512-byte
@@ -1221,7 +1222,7 @@ static fs_vfs_node_t *fs_exfat_fs_mount(const char *device) {
      * it cleanly instead of corrupting data (mirrors the FAT32 mount
      * check bytes_per_sector != 512). */
     if (bpb->bytes_per_sector_shift != 9) {
-        screen_console_puts("exfat: sector size must be 512 bytes\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_sector_size_must_be_bytes"));
         return NULL;
     }
     /* BUG-0185 FIX (A12-020): exFAT spec 3.1.16 NumberOfFats - must be
@@ -1230,11 +1231,11 @@ static fs_vfs_node_t *fs_exfat_fs_mount(const char *device) {
      * unmounted volume. The old mount ignored both fields and always
      * worked on FAT #0. */
     if (bpb->number_of_fats == 0 || bpb->number_of_fats > 2) {
-        screen_console_puts("exfat: invalid number_of_fats\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_invalid_number_of_fats"));
         return NULL;
     }
     if (bpb->volume_flags & 0x0002u) {
-        screen_console_puts("exfat: warning - volume was not cleanly unmounted\n");
+        screen_console_puts(l0_tr_("fs_exfat_exfat_warning_volume_was_not_cleanly_unmount"));
     }
     fs_exfat_ctx_t *ctx = (fs_exfat_ctx_t *)kmalloc(sizeof(fs_exfat_ctx_t));
     if (!ctx) return NULL;
@@ -1346,5 +1347,5 @@ void fs_exfat_init(void) {
      * node cache. */
     g_exfat_fs_type.case_insensitive = 1;
     fs_vfs_set_fs_case_insensitive("exfat", 1);
-    screen_console_puts("exfat: registered (read/write)\n");
+    screen_console_puts(l0_tr_("fs_exfat_exfat_registered_read_write"));
 }

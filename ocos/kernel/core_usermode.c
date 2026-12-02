@@ -19,6 +19,7 @@
 #include "core_sched.h"
 #include "core_lib_gzip.h"   /* 3.0.0-WP04 G11c: per-app program inflate */
 #include "core_boot_state.h"   /* 3.0.0-WP07a: the L1_READY syscall gate */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- 3.0.0-WP04 G11c: gzip'd program cache -------------------------
  * Each registry entry (except the raw ush default) ships as its own
@@ -398,9 +399,9 @@ u64 core_syscall_exit(u64 code, u64 arg2, u64 arg3, u64 arg4) {
              * an up-to-13-byte overflow of this kernel stack frame.  24
              * covers any u64. */
             char n[24]; u64_to_str((u64)g_procs[i].pid, n);
-            screen_console_puts("[user] process ");
+            screen_console_puts(l0_tr_("usermode_user_process"));
             screen_console_puts(n);
-            screen_console_puts(" exited (code=");
+            screen_console_puts(l0_tr_("usermode_exited_code"));
             u64_to_str(code, n);
             screen_console_puts(n);
             screen_console_puts(")\n");
@@ -945,7 +946,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         return -1;
     }
     if (hdr->ident[4] != 2) {
-        screen_console_puts("[user] not ELF64\n");
+        screen_console_puts(l0_tr_("usermode_user_not_elf"));
         return -1;
     }
 
@@ -979,7 +980,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         for (int i = 0; i < hdr->phnum; i++) {
             if (phdr[i].type != 3 /* PT_INTERP */) continue;
             if (phdr[i].offset + phdr[i].filesz > elf_size) {
-                screen_console_puts("PT_INTERP: (offset out of bounds)\n");
+                screen_console_puts(l0_tr_("usermode_pt_interp_offset_out_of_bounds"));
                 return -1;
             }
             interp_path = (const char*)(elf_data + phdr[i].offset);
@@ -987,7 +988,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
             break;
         }
         if (!interp_path) {
-            screen_console_puts("dynlink: PT_INTERP not present\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_pt_interp_not_present"));
             return -1;
         }
         /* P4 fix: silenced — was printing the PT_INTERP path here. */
@@ -996,22 +997,22 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         u64 ldso_size = 0;
         const u8 *ldso_data = interp_lookup(interp_path, interp_path_len, &ldso_size);
         if (!ldso_data) {
-            screen_console_puts("dynlink: no embedded ld.so for path\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_no_embedded_ld_so_for_path"));
             return -1;
         }
         /* Validate ld.so ELF header. */
         if (ldso_size < sizeof(elf64_hdr_t)) {
-            screen_console_puts("dynlink: ld.so too small\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_ld_so_too_small"));
             return -1;
         }
         elf64_hdr_t *ldso_hdr = (elf64_hdr_t*)ldso_data;
         if (ldso_hdr->ident[0] != 0x7f || ldso_hdr->ident[1] != 'E' ||
             ldso_hdr->ident[2] != 'L'  || ldso_hdr->ident[3] != 'F') {
-            screen_console_puts("dynlink: ld.so not an ELF file\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_ld_so_not_an_elf_file"));
             return -1;
         }
         if (ldso_hdr->ident[4] != 2) {
-            screen_console_puts("dynlink: ld.so not ELF64\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_ld_so_not_elf"));
             return -1;
         }
         /* Find ld.so's first PT_LOAD vaddr — this is the "load base"
@@ -1025,7 +1026,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
             }
         }
         if (!has_load) {
-            screen_console_puts("dynlink: ld.so has no PT_LOAD segment\n");
+            screen_console_puts(l0_tr_("usermode_dynlink_ld_so_has_no_pt_load_segment"));
             return -1;
         }
         /* P4 fix: silenced — was printing "mapping ld.so at 0x...". */
@@ -1155,7 +1156,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
                  * space end. */
                 if (load_vaddr < dyn_main_base || load_vaddr >= USER_STACK_TOP ||
                     main_phdr[i].memsz > USER_STACK_TOP - load_vaddr) {
-                    screen_console_puts("dynlink: main PT_LOAD out of user window\n");
+                    screen_console_puts(l0_tr_("usermode_dynlink_main_pt_load_out_of_user_window"));
                     proc->alive = 0;
                     goto fail_as;
                 }
@@ -1210,7 +1211,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
                  * libfoo loop too (same defect class; BUG-0280 rejected
                  * the "embedded blobs are trusted" premise). */
                 if (elf64_phdrs_check(solib_libfoo, (u64)solib_libfoo_size) != 0) {
-                    screen_console_puts("dynlink: libfoo failed ELF header checks\n");
+                    screen_console_puts(l0_tr_("usermode_dynlink_libfoo_failed_elf_header_checks"));
                     proc->alive = 0;
                     goto fail_as;
                 }
@@ -1221,14 +1222,14 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
                     u64 load_vaddr = dyn_lib_base + lib_phdr[i].vaddr;
                     if (load_vaddr < dyn_lib_base || load_vaddr >= USER_STACK_TOP ||
                         lib_phdr[i].memsz > USER_STACK_TOP - load_vaddr) {
-                        screen_console_puts("dynlink: libfoo PT_LOAD out of user window\n");
+                        screen_console_puts(l0_tr_("usermode_dynlink_libfoo_pt_load_out_of_user_window"));
                         proc->alive = 0;
                         goto fail_as;
                     }
                     if (map_user_pages(proc->as, load_vaddr,
                                        solib_libfoo + lib_phdr[i].offset,
                                        lib_phdr[i].filesz) != 0) {
-                        screen_console_puts("dynlink: failed to map libfoo.so PT_LOAD\n");
+                        screen_console_puts(l0_tr_("usermode_dynlink_failed_to_map_libfoo_so_pt_load"));
                         proc->alive = 0;
                         goto fail_as;
                     }
@@ -1312,7 +1313,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         if (hdr->phoff >= elf_size || hdr->phnum == 0 ||
             phdr_table_end < hdr->phoff ||  /* overflow */
             phdr_table_end > elf_size) {
-            screen_console_puts("[user] program-header table out of bounds\n");
+            screen_console_puts(l0_tr_("usermode_user_program_header_table_out_of_bounds"));
             goto fail_as;
         }
     }
@@ -1326,7 +1327,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         /* p_offset + p_filesz must be within the ELF file. */
         u64 file_end = phdr[i].offset + phdr[i].filesz;
         if (file_end < phdr[i].offset || file_end > elf_size) {
-            screen_console_puts("[user] PT_LOAD file range out of bounds\n");
+            screen_console_puts(l0_tr_("usermode_user_pt_load_file_range_out_of_bounds"));
             goto fail_as;
         }
         /* p_vaddr + p_memsz must not overflow. */
@@ -1338,7 +1339,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         }
         /* p_memsz must be >= p_filesz (BSS section is memsz - filesz). */
         if (phdr[i].memsz < phdr[i].filesz) {
-            screen_console_puts("[user] PT_LOAD memsz < filesz\n");
+            screen_console_puts(l0_tr_("usermode_user_pt_load_memsz_filesz"));
             goto fail_as;
         }
         /* p_vaddr must be in user space. */
@@ -1356,7 +1357,7 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
             u64 i_end = phdr[i].vaddr + phdr[i].memsz;
             /* Overlap if i_start < j_end && j_start < i_end. */
             if (i_start < j_end && j_start < i_end) {
-                screen_console_puts("[user] PT_LOAD segments overlap\n");
+                screen_console_puts(l0_tr_("usermode_user_pt_load_segments_overlap"));
                 goto fail_as;
             }
         }
@@ -1521,7 +1522,7 @@ int user_process_kill_by_tid(tid_t tid) {
 
 void user_process_list(void) {
     char buf[80]; char n[20];
-    screen_console_puts("PID  TID  ENTRY          NAME\n");
+    screen_console_puts(l0_tr_("usermode_pid_tid_entry_name"));
     for (int i = 0; i < MAX_USER_PROCS; i++) {
         if (!g_procs[i].alive) continue;
         strcpy(buf, "");

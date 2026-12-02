@@ -23,6 +23,7 @@
 #include "core_console_screen.h"
 #include "core_lib_string.h"
 #include "drv_time_tsc.h"   /* WP-compat-and-security-hardening B3: TSC wall-clock deadlines */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Port I/O helpers ---- */
 
@@ -125,7 +126,7 @@ void driver_block_ata_init(void) {
             char msg[60];
             const char *chan = (d < 2) ? "primary" : "secondary";
             const char *role = (d & 1) ? "slave" : "master";
-            strcpy(msg, "ata: ");
+            strcpy(msg, l0_tr_("storage_ata_ata"));
             strcpy(msg + strlen(msg), chan);
             strcpy(msg + strlen(msg), " ");
             strcpy(msg + strlen(msg), role);
@@ -197,7 +198,7 @@ int driver_block_ata_read_sectors(int drive, u64 lba, int count, void *buf) {
              * registration lost the IDENTIFY race). Log the status. */
             u8 st = inb(base + ATA_REG_STATUS);
             u8 err = inb(base + ATA_REG_ERROR);
-            screen_console_puts("ata: PIO read DRQ timeout lba=");
+            screen_console_puts(l0_tr_("storage_ata_ata_pio_read_drq_timeout_lba"));
             char n[12]; u64_to_str(cur, n);
             screen_console_puts(n);
             screen_console_puts(" st=");

@@ -17,6 +17,7 @@
 #include "core_drv_registry.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Post-order collection of the bound, PM-managed nodes. */
 #define OC_PM_WALK_MAX 128
@@ -48,7 +49,7 @@ static void log_pm(const char *what, const char *node, int st, const char *res)
 {
     char line[96];
     char n[12];
-    strcpy(line, "pm: ");
+    strcpy(line, l0_tr_("pm_hook_pm"));
     strcat(line, what);
     strcat(line, " ");
     strcat(line, node);

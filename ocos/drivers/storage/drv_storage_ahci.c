@@ -43,6 +43,7 @@
 #include "drv_storage_api.h"
 #include "drv_storage_api.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- MMIO accessors ---- */
 static inline u32 mmio_read32(volatile void *p)  { return *(volatile u32 *)p; }
@@ -333,7 +334,7 @@ static int driver_block_ahci_port_issue(driver_block_ahci_port_t *p, const u8 *f
         u32 ci  = p_read(p, AHCI_PxCI);
         u32 tfd = p_read(p, AHCI_PxTFD);
         u32 is  = p_read(p, AHCI_PxIS);
-        strcpy(buf2, "ahci: issue TIMEOUT CI=0x");
+        strcpy(buf2, l0_tr_("storage_ahci_ahci_issue_timeout_ci_x"));
         u64_to_hex(ci, n, 0); strcpy(buf2 + strlen(buf2), n);
         strcpy(buf2 + strlen(buf2), " TFD=0x");
         u64_to_hex(tfd, n, 0); strcpy(buf2 + strlen(buf2), n);
@@ -416,7 +417,7 @@ static int driver_block_ahci_port_identify(driver_block_ahci_port_t *p) {
         u32 tfd = p_read(p, AHCI_PxTFD);
         u32 is  = p_read(p, AHCI_PxIS);
         u32 cmd = p_read(p, AHCI_PxCMD);
-        strcpy(buf, "ahci: ident diag CI=0x");
+        strcpy(buf, l0_tr_("storage_ahci_ahci_ident_diag_ci_x"));
         u64_to_hex(ci, n, 0); strcpy(buf + strlen(buf), n);
         strcpy(buf + strlen(buf), " TFD=0x");
         u64_to_hex(tfd, n, 0); strcpy(buf + strlen(buf), n);
@@ -576,7 +577,7 @@ static int driver_block_ahci_init_ctrl(u8 bus, u8 dev, u8 func) {
 
     {
         char buf[64]; char n[20];
-        strcpy(buf, "ahci: controller at ");
+        strcpy(buf, l0_tr_("storage_ahci_ahci_controller_at"));
         u64_to_hex((u64)bus, n, 2); strcpy(buf + strlen(buf), n);
         strcpy(buf + strlen(buf), ":");
         u64_to_hex((u64)dev, n, 2); strcpy(buf + strlen(buf), n);
@@ -593,7 +594,7 @@ static int driver_block_ahci_init_ctrl(u8 bus, u8 dev, u8 func) {
      * raw register - otherwise an I/O-decoded BAR would be dereferenced as
      * MMIO. */
     if (driver_pci_read_config(bus, dev, func, 0x10 + 5 * 4) & 0x1) {
-        screen_console_puts("ahci: BAR5 is I/O space, ABAR must be memory\n");
+        screen_console_puts(l0_tr_("storage_ahci_ahci_bar_is_i_o_space_abar_must_be_memory"));
         return -1;
     }
     u64 bar = (u64)driver_pci_read_bar(bus, dev, func, 5);

@@ -38,6 +38,7 @@
 #include "core_console_screen.h"
 #include "svc_fs_vfs.h"
 #include "svc_block_drivers.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #pragma pack(push, 1)
 typedef struct {
@@ -739,12 +740,12 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
      * ("hdap1" etc.). The legacy whole-disk aliases still resolve. */
     int dev_idx = fs_ext4_parse_device(device);
     if (dev_idx < 0) {
-        screen_console_puts("ext4: invalid device string\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_device_string"));
         return NULL;
     }
     driver_block_device_t *bdev = driver_block_get_device(dev_idx);
     if (!bdev || !bdev->present) {
-        screen_console_puts("ext4: drive not present\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_drive_not_present"));
         return NULL;
     }
     fs_ext4_ctx_t *ctx = (fs_ext4_ctx_t *)kmalloc(sizeof(fs_ext4_ctx_t));
@@ -754,12 +755,12 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
 
     fs_ext4_sb_t sb;
     if (fs_ext4_load_sb(ctx, &sb) != 0) {
-        screen_console_puts("ext4: read superblock failed\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_read_superblock_failed"));
         kfree(ctx);
         return NULL;
     }
     if (sb.s_magic != EXT4_MAGIC) {
-        screen_console_puts("ext4: not an ext4 volume (bad magic)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_not_an_ext_volume_bad_magic"));
         kfree(ctx);
         return NULL;
     }
@@ -771,14 +772,14 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
 
     /* Zero group size (divisors below - P0fix1 BUG-0003 check kept). */
     if (sb.s_blocks_per_group == 0 || sb.s_inodes_per_group == 0) {
-        screen_console_puts("ext4: invalid superblock (zero group size)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_superblock_zero_group_size"));
         kfree(ctx);
         return NULL;
     }
     /* Block size: 1024 << s_log_block_size. Bound the shift to <= 6 so
      * it can neither be UB (>= 32) nor exceed the 65536-byte spec max. */
     if (sb.s_log_block_size > 6) {
-        screen_console_puts("ext4: unsupported block size (log_block_size > 6)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_unsupported_block_size_log_block_size"));
         kfree(ctx);
         return NULL;
     }
@@ -802,16 +803,16 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
         char nb[24];
         u64_to_hex((u64)(sb.s_feature_incompat & ~supported_incompat),
                    nb, 0);
-        screen_console_puts("ext4: unsupported INCOMPAT feature bits 0x");
+        screen_console_puts(l0_tr_("fs_ext4_ext_unsupported_incompat_feature_bits_x"));
         screen_console_puts(nb);
-        screen_console_puts(" - mount refused\n");
+        screen_console_puts(l0_tr_("fs_ext4_mount_refused"));
         kfree(ctx);
         return NULL;
     }
     /* 64BIT volumes must use 64-byte group descriptors (the _hi fields
      * only exist when s_desc_size >= 64). */
     if ((sb.s_feature_incompat & 0x0080u) && sb.s_desc_size < 64) {
-        screen_console_puts("ext4: 64BIT feature without 64-byte group descriptors\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_bit_feature_without_byte_group_descripto"));
         kfree(ctx);
         return NULL;
     }
@@ -820,7 +821,7 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
     u32 desc_size = sb.s_desc_size ? sb.s_desc_size : 32;
     if (desc_size < 32 || desc_size > 1024 ||
         (desc_size & (desc_size - 1)) != 0) {
-        screen_console_puts("ext4: invalid group descriptor size\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_group_descriptor_size"));
         kfree(ctx);
         return NULL;
     }
@@ -830,7 +831,7 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
     u32 inode_size = sb.s_inode_size ? sb.s_inode_size : 128;
     if (inode_size < 128 || inode_size > 1024 || inode_size > block_size ||
         (inode_size & (inode_size - 1)) != 0) {
-        screen_console_puts("ext4: invalid inode size (must be 128..1024, power of two)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_inode_size_must_be_power_of_two"));
         kfree(ctx);
         return NULL;
     }
@@ -839,14 +840,14 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
      * them first also keeps the sanity division below overflow-free. */
     if (sb.s_inodes_per_group > 8u * block_size ||
         sb.s_blocks_per_group > 8u * block_size) {
-        screen_console_puts("ext4: group size too large (max 8 entries per block)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_group_size_too_large_max_entries_per_blo"));
         kfree(ctx);
         return NULL;
     }
     if (sb.s_inodes_count == 0 ||
         ((u64)sb.s_inodes_count + sb.s_inodes_per_group - 1) /
             sb.s_inodes_per_group == 0) {
-        screen_console_puts("ext4: invalid inode count (zero or smaller than one group)\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_inode_count_zero_or_smaller_than"));
         kfree(ctx);
         return NULL;
     }
@@ -859,13 +860,13 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
         blocks_count |= (u64)sb.s_blocks_count_hi << 32;
     }
     if (blocks_count == 0) {
-        screen_console_puts("ext4: superblock reports zero blocks\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_superblock_reports_zero_blocks"));
         kfree(ctx);
         return NULL;
     }
     if ((block_size == 1024 && sb.s_first_data_block != 1) ||
         (block_size > 1024 && sb.s_first_data_block != 0)) {
-        screen_console_puts("ext4: invalid first_data_block for this block size\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_invalid_first_data_block_for_this_block"));
         kfree(ctx);
         return NULL;
     }
@@ -883,7 +884,7 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
     /* Build the root node from inode #2. */
     fs_vfs_node_t *root = fs_ext4_node_from_inode(ctx, EXT4_ROOT_INO, "");
     if (!root) {
-        screen_console_puts("ext4: read root inode failed\n");
+        screen_console_puts(l0_tr_("fs_ext4_ext_read_root_inode_failed"));
         kfree(ctx);
         return NULL;
     }
@@ -949,5 +950,5 @@ void fs_ext4_init(void) {
 
     fs_vfs_register_fs("ext4", &g_ext4_fs_ops, &g_ext4_file_ops,
                     &g_ext4_dir_ops);
-    screen_console_puts("ext4: registered (read-only)\n");
+    screen_console_puts(l0_tr_("fs_ext4_ext_registered_read_only"));
 }

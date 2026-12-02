@@ -170,6 +170,7 @@ export default defineConfig({
               text: "December 2026 (2)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-i18n-rebase-and-json-tool — The I18N rebase and the JSON tool", link: '/history/3-0-0-wp-i18n-rebase-and-json-tool' },
                 { text: "v3.0.0-WP-all-drivers-datasheet-rebase — Full driver rebase against official hardware documentation", link: '/history/3-0-0-wp-all-drivers-datasheet-rebase' }
               ]
             },
@@ -473,6 +474,7 @@ export default defineConfig({
               text: '2026 年 12 月（2）',
               collapsed: false,
               items: [
+                { text: 'v3.0.0-WP-i18n-rebase-and-json-tool — 国际化重构与 JSON 工具', link: '/zh/history/3-0-0-wp-i18n-rebase-and-json-tool' },
                 { text: 'v3.0.0-WP-all-drivers-datasheet-rebase — 全量驱动对照官方硬件手册重构', link: '/zh/history/3-0-0-wp-all-drivers-datasheet-rebase' }
               ]
             },

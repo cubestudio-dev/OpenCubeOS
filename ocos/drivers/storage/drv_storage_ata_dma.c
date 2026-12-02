@@ -52,6 +52,7 @@
 #include "drv_storage_api.h"
 #include "drv_framework.h"
 #include "drv_time_tsc.h"   /* WP-compat-and-security-hardening B3: TSC wall-clock deadlines */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- WP-compat-and-security-hardening B3: wall-clock bounded waits ----
  *
@@ -597,7 +598,7 @@ static int driver_block_ata_dma_init_ctrl(u8 bus, u8 dev, u8 func) {
      * type bit, so verify it is I/O before using it as a port base; a
      * memory-decoded BAR4 would send in/out to an address instead. */
     if ((driver_pci_read_config(bus, dev, func, 0x10 + 4 * 4) & 0x1) == 0) {
-        screen_console_puts("ata: BAR4 is not I/O space, DMA unavailable\n");
+        screen_console_puts(l0_tr_("storage_ata_dma_ata_bar_is_not_i_o_space_dma_unavailable"));
         return -1;
     }
     u32 bar4 = driver_pci_read_bar(bus, dev, func, 4);
@@ -767,7 +768,7 @@ void driver_block_ata_dma_perf_report(void) {
     u64 hz = 0;
     (void)driver_tsc_calibrated(&hz, (const char **)0);
     u64 wait_us = hz ? g_perf_wait_tsc / (hz / 1000000ull ? hz / 1000000ull : 1) : 0;
-    strcpy(line, "[perf] ata_dma: port_io=");
+    strcpy(line, l0_tr_("storage_ata_dma_perf_ata_dma_port_io"));
     u64_to_str(g_perf_port_io, n);   strcat(line, n);
     strcat(line, " polls=");
     u64_to_str(g_perf_polls, n);     strcat(line, n);
@@ -777,7 +778,7 @@ void driver_block_ata_dma_perf_report(void) {
     u64_to_str(g_perf_retries, n);   strcat(line, n);
     strcat(line, " drops=");
     u64_to_str(g_perf_drops, n);     strcat(line, n);
-    strcat(line, " wait_ms=");
+    strcat(line, l0_tr_("storage_ata_dma_wait_ms"));
     u64_to_str(wait_us / 1000ull, n); strcat(line, n);
     strcat(line, "\n");
     /* serial-first: this must be visible on the boot transcript even

@@ -36,6 +36,7 @@
 #include "drv_framework.h"
 #include "core_sched.h"
 #include "core_timer.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* UAC descriptor types / subtypes */
 #define USB_DT_CS_INTERFACE   0x24
@@ -374,7 +375,7 @@ int driver_usb_audio_init(void *driver_usb_dev) {
 
     char line[128];
     char n[8];
-    strcpy(line, "usb-audio: vid=0x");
+    strcpy(line, l0_tr_("usb_audio_usb_audio_vid_x"));
     u64_to_hex(dev->vid, n, 4); strcat(line, n);
     strcat(line, " pid=0x");
     u64_to_hex(dev->pid, n, 4); strcat(line, n);
@@ -400,9 +401,9 @@ void driver_usb_audio_print_state(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("USB Audio: ");
+    screen_console_puts(l0_tr_("usb_audio_usb_audio"));
     if (!ad->up) {
-        screen_console_puts("not present\n");
+        screen_console_puts(l0_tr_("audio_ac97_not_present"));
         return;
     }
     strcpy(line, "vid=0x");
@@ -436,7 +437,7 @@ static void driver_usb_audio_class_disconnect(driver_usb_dev_t *dev) {
         if (ad->stream_active)
             driver_usb_set_interface(ad->dev, ad->audio_if_num, 0);
         memset(ad, 0, sizeof(*ad));
-        screen_console_puts("usb-audio: device removed\n");
+        screen_console_puts(l0_tr_("usb_audio_usb_audio_device_removed"));
     }
 }
 

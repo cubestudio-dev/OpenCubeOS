@@ -17,5 +17,6 @@
   "editor_wrote_tail": " lines]\n",
   "editor_save_failed": "[save failed]",
   "editor_save_failed_stay": "[save failed - stay in editor]",
-  "editor_save_prompt": "Save modified buffer? (y/n): "
+  "editor_save_prompt": "Save modified buffer? (y/n): ",
+  "edit_file_arg": " <file>\n"
 }

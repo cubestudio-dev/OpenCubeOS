@@ -25,6 +25,7 @@
 #include "core_i18n_res.h"   /* P2A-L0-I18N: get_text(MSG_BOOT_L1_DEFAULT_FAILED) */
 #include "core_boot_state.h"      /* 3.0.0-WP07a: the L1_LAUNCHED state point */
 #include "core_boot_splash.h"    /* K-08: splash teardown on the failed-start path */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Embedded ELF bytes live in core/userprogs_data.h (compiled once,
  * inside core_usermode.o) - reference them, never re-include. */
@@ -52,19 +53,19 @@ void l1_launcher_boot_default(void) {
         const oc_l1_app_decl_t *a = core_registry_app_at(i);
         if (a->is_default) {
             if (dflt) {
-                lib_log_info("l1 launcher: multiple default apps declared; using the first");
+                lib_log_info(l0_tr_("boot_l1launch_l_launcher_multiple_default_apps_declared_us"));
             } else {
                 dflt = a;
             }
         }
     }
     if (!dflt) {
-        lib_log_info("l1 launcher: no default L1 app declared; entering recovery shell");
+        lib_log_info(l0_tr_("boot_l1launch_l_launcher_no_default_l_app_declared_enterin"));
         return;
     }
     {
         char line[96]; char nb[12];
-        strcpy(line, "l1 launcher: booting '");
+        strcpy(line, l0_tr_("boot_l1launch_l_launcher_booting"));
         strcat(line, dflt->name);
         strcat(line, "' (ring 3, ");
         u64_to_str(*dflt->size_ptr, nb);
@@ -145,5 +146,5 @@ void l1_launcher_boot_default(void) {
      * or a reboot. (ush itself no longer offers exit - see the exit
      * builtin - but a crashed or killed default entry still lands
      * here, so the message must still be true.) */
-    lib_log_info("l1 launcher: default L1 app exited; L0 halting (reboot or use the boot menu)");
+    lib_log_info(l0_tr_("boot_l1launch_l_launcher_default_l_app_exited_l_halting_re"));
 }

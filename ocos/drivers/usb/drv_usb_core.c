@@ -53,6 +53,7 @@
 #include "drv_usb_hid.h"
 #include "drv_usb_msc.h"
 #include "drv_usb_serial.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ==================================================================
  * small helpers
@@ -1688,12 +1689,12 @@ void driver_usb_print_state(void) {
     char n[24];
 
     if (!g_core.up) {
-        screen_console_puts("USB: not present\n");
+        screen_console_puts(l0_tr_("usb_core_usb_not_present"));
         return;
     }
     for (int i = 0; i < g_core.n_hosts; i++) {
         driver_usb_host_t *h = &g_core.hosts[i];
-        strcpy(line, "USB host ");
+        strcpy(line, l0_tr_("usb_core_usb_host"));
         strcat(line, h->name);
         strcat(line, " (");
         strcat(line, h->ops->name);
@@ -1727,7 +1728,7 @@ void driver_usb_print_tree(void) {
         if (d->parent < 0) {
             strcat(line, "root");
         } else {
-            strcat(line, "hub dev");
+            strcat(line, l0_tr_("usb_core_hub_dev"));
             driver_usb_num_dec((u64)g_core.devs[d->parent].addr, n);
             strcat(line, n);
             strcat(line, " port");
@@ -1771,14 +1772,14 @@ void driver_usb_print_tree(void) {
             screen_console_puts("\n");
         }
     }
-    if (!any) screen_console_puts("  (no devices)\n");
+    if (!any) screen_console_puts(l0_tr_("usb_core_no_devices"));
 }
 
 void driver_usb_print_device(int slot) {
     if (slot < 0 || slot >= USB_MAX_DEVICES) return;
     driver_usb_dev_t *d = &g_core.devs[slot];
     if (!d->present) {
-        screen_console_puts("usbdev: empty slot\n");
+        screen_console_puts(l0_tr_("usb_core_usbdev_empty_slot"));
         return;
     }
     char line[160];
@@ -1831,7 +1832,7 @@ void driver_usb_print_device(int slot) {
     driver_usb_num_dec(d->n_if, n); strcat(line, n);
     strcat(line, " endpoints=");
     driver_usb_num_dec(d->n_ep, n); strcat(line, n);
-    strcat(line, " cfg_len=");
+    strcat(line, l0_tr_("usb_core_cfg_len"));
     driver_usb_num_dec(d->cfg_len, n); strcat(line, n);
     screen_console_puts(line);
     screen_console_puts("\n");

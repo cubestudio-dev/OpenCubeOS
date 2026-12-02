@@ -22,6 +22,7 @@
 #include "core_lib_string.h"
 #include "core_lib_config.h"    /* WP-runtime-hardening 4.5: persistence */
 #include "core_i18n_res.h"     /* WP-runtime-hardening 4.4: get_text */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define COM1 0x3F8
 
@@ -136,7 +137,7 @@ int serial_enc_hook(void *ctx, u8 ch) {
  * English; the encoding names themselves are the terminology). */
 int disp_cmd_serial_encoding(const char *args) {
     if (!args || !args[0]) {
-        screen_console_puts("serial encoding: ");
+        screen_console_puts(l0_tr_("display_serial_enc_serial_encoding"));
         screen_console_puts(serial_enc_get_name());
         screen_console_puts("\n");
         return 0;
@@ -149,7 +150,7 @@ int disp_cmd_serial_encoding(const char *args) {
     while (p[n] && p[n] != ' ' && n < 7) { tok[n] = p[n]; n++; }
     tok[n] = 0;
     if (serial_enc_set(tok) == 0) {
-        screen_console_puts("serial encoding: ");
+        screen_console_puts(l0_tr_("display_serial_enc_serial_encoding"));
         screen_console_puts(tok);
         screen_console_puts("\n");
         return 0;
@@ -184,7 +185,7 @@ static void probe_raw(const char* s) {
 
 int disp_cmd_serial_probe(const char *args) {
     if (!args || !args[0]) {
-        screen_console_puts("serial-probe: ");
+        screen_console_puts(l0_tr_("display_serial_enc_serial_probe"));
         screen_console_puts(serial_enc_get_name());
         screen_console_puts("\n");
         return 0;
@@ -252,6 +253,6 @@ int disp_cmd_serial_probe(const char *args) {
             return 0;
         }
     }
-    screen_console_puts("usage: serial-probe emit | set 1|2 | (status)\n");
+    screen_console_puts(l0_tr_("display_serial_enc_usage_serial_probe_emit_set_status"));
     return 1;
 }

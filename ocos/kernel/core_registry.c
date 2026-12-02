@@ -13,6 +13,7 @@
  */
 #include "core_registry.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- Linker-provided boundaries ----------------------------------- */
 extern const oc_l1_app_decl_t __oc_apps_start[], __oc_apps_end[];
@@ -29,7 +30,7 @@ void core_registry_collect(void)
             s_napps < (int)(sizeof(s_apps) / sizeof(s_apps[0])))
             s_apps[s_napps++] = p;
     }
-    lib_log_info("registry: file-local declarations collected");
+    lib_log_info(l0_tr_("registry_registry_file_local_declarations_collected"));
 }
 
 int core_registry_apps_count(void) { return s_napps; }

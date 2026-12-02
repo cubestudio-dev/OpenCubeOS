@@ -17,5 +17,6 @@
   "editor_wrote_tail": " 行]\n",
   "editor_save_failed": "[保存失败]",
   "editor_save_failed_stay": "[保存失败——留在编辑器]",
-  "editor_save_prompt": "内容已修改，保存吗？(y/n)："
+  "editor_save_prompt": "内容已修改，保存吗？(y/n)：",
+  "edit_file_arg": " <文件>\n"
 }

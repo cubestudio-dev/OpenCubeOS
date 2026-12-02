@@ -17,6 +17,7 @@
 #include "core_console_screen.h"
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Private per-node data. For directories, data/capacity are 0.
  * WP-10-wp08fix1: `nlink` counts hard links sharing this inode (created
@@ -462,10 +463,10 @@ void fs_ramfs_init(void) {
 
     int rc = fs_vfs_mount("ramfs", "/", NULL);
     if (rc < 0) {
-        screen_console_puts("ramfs: mount at / failed\n");
+        screen_console_puts(l0_tr_("fs_ramfs_ramfs_mount_at_failed"));
         return;
     }
-    screen_console_puts("ramfs: mounted at /\n");
+    screen_console_puts(l0_tr_("fs_ramfs_ramfs_mounted_at"));
 }
 
 void fs_ramfs_get_stats(int *total_nodes, int *total_size) {

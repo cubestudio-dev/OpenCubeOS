@@ -33,6 +33,7 @@
 #include "core_console_fb.h"
 #include "svc_net_core.h"
 #include "core_timer.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -442,7 +443,7 @@ static void hw_render(tui_window_t *win) {
     }
     if (pg.count > rows) {
         char sb[64]; char n[12];
-        strcpy(sb, "Up/Down: scroll  ");
+        strcpy(sb, l0_tr_("tui_hw_up_down_scroll"));
         u64_to_str((u64)(pg.scroll + 1), n); strcat(sb, n);
         strcat(sb, "-");
         u64_to_str((u64)(pg.scroll + rows < pg.count ? pg.scroll + rows : pg.count), n);
@@ -485,7 +486,7 @@ static void hw_adjust_volume(int delta) {
         u64_to_str((u64)vol, vb);
         lib_config_write("snd.volume", vb);
         char sb[64];
-        strcpy(sb, "volume: ");
+        strcpy(sb, l0_tr_("audio_cmds_volume"));
         strcat(sb, dev->name);
         strcat(sb, " = ");
         u64_to_str((u64)vol, n);

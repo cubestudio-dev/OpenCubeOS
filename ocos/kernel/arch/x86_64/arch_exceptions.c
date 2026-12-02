@@ -18,6 +18,7 @@
 #include "core_mm_vmm.h"
 #include "core_usermode.h"
 #include "core_sched.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 /* 3.0.0-WP03 G5: no core_crash.h - the crash capture lives in
  * services/crash and a core file must not depend on services/.  The
  * panic entry points below route through a handler SLOT the crash
@@ -387,7 +388,7 @@ void arch_exc_dispatch(arch_irq_frame_t *f) {
             screen_console_puts(get_text(MSG_KERN_PROC_KILLED));
             u64_to_str(v, num);
             screen_console_puts(num);
-            screen_console_puts("), kernel continues\n");
+            screen_console_puts(l0_tr_("exceptions_kernel_continues"));
             screen_console_get()->fg_pixel = saved_fg;
 
             /* Kill the process: mark dead, set thread state to EXITED
@@ -508,13 +509,13 @@ void arch_exc_dispatch(arch_irq_frame_t *f) {
             }
         }
         if (ovf_task) {
-            strcpy(reason, "KERNEL STACK OVERFLOW (");
+            strcpy(reason, l0_tr_("exceptions_kernel_stack_overflow"));
             strcat(reason, ovf_kind);
             strcat(reason, ", task=");
             strcat(reason, ovf_task);
             strcat(reason, ")");
         } else {
-            strcpy(reason, "ring-0 exception ");
+            strcpy(reason, l0_tr_("exceptions_ring_exception"));
             u64_to_str(v, num); strcat(reason, num);
             strcat(reason, " (");
             strcat(reason, name);

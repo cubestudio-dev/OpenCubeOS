@@ -22,5 +22,9 @@
   "pw_m_reboot": "重启（reboot）",
   "pw_m_halt": "停机（halt）",
   "pw_m_sleep": "休眠 N 秒（sleep）",
-  "pw_m_tests": "电源路径自检"
+  "pw_m_tests": "电源路径自检",
+  "power_usage_line1": "用法：power            （交互式菜单）\n",
+  "power_usage_line2": "       power direct <操作> [参数]   （显式透传）\n",
+  "power_usage_line3": "       power <操作> [参数]          （经典操作分发）\n",
+  "power_usage_ops": "操作："
 }

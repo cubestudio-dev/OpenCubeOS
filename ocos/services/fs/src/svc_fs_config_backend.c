@@ -22,6 +22,7 @@
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* OC_CONFIG_PATH / OC_CONFIG_PATH_DIR / OC_CONFIG_FILE_MAX come
  * from lib_config.h (single source of truth). */
@@ -101,7 +102,7 @@ static int cfg_bring_up(const char *defaults, int defaults_len) {
                 ? "config: created default /etc/opencube.conf (fat32)"
                 : "config: created default /etc/opencube.conf (ramfs)");
         } else {
-            lib_log_info("config: FAILED to create /etc/opencube.conf");
+            lib_log_info(l0_tr_("fs_config_backend_config_failed_to_create_etc_opencube_conf"));
             return -1;
         }
     }

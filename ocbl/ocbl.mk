@@ -38,6 +38,23 @@ OCBL_COMMON_H := $(wildcard $(OCBL_DIR)/common/*.h)
 OCBL_COMMON_H += $(OC_ROOT)/include/ocbl_state.h
 OCBL_OBJ := $(patsubst $(OCBL_DIR)/%.c,$(OCBL_OUT)/%.o,$(OCBL_COMMON_C))
 
+
+# WP-i18n-rebase-and-json-tool: OCBL bakes OCBL_RELEASE / OCBL_BUILD via -D,
+# and -D flags are NOT part of the -MMD dependency graph. Without a stamp the
+# boot loader kept the version string of whatever build last touched its
+# objects: the 3.0.0-WP-i18n-rebase ISO booted an OCBL banner reading
+# "...all-drivers-datasheet-rebase build 549" over a build-551 kernel. The
+# kernel solved this years ago with version_gen.h; OCBL had no equivalent.
+# This stamp reproduces it: content-addressed on the two values, so it only
+# changes (and only forces a rebuild) when the version actually changes.
+OCBL_VER_STAMP := $(OCBL_OUT)/.version_stamp
+$(OCBL_VER_STAMP): FORCE | $(OCBL_OUT)
+	@printf '%s build %s\n' "$(OC_RELEASE_VERSION)" "$(OC_KERNEL_BUILD)" > $@.tmp
+	@if ! cmp -s $@.tmp $@; then mv -f $@.tmp $@; else rm -f $@.tmp; fi
+
+# every OCBL object (both flavors) recompiles when the stamp changes
+$(OCBL_OBJ) $(OCBL_BIOS_IMPL_OBJ): $(OCBL_VER_STAMP)
+
 # 4.5: the long-mode IDT stubs (NASM, shared by both flavors).
 # Distinct _asm object name: the C pattern rule below already owns
 # $(OCBL_OUT)/common/ocbl_idt.o for ocbl/common/ocbl_idt.c.
@@ -142,6 +159,10 @@ OCBL_EFI_SRC := $(wildcard $(OCBL_DIR)/efi/*.c) \
                 $(OCBL_DIR)/common/ocbl_wdt.c \
                 $(OCBL_DIR)/common/ocbl_load.c
 OCBL_EFI_OBJ := $(patsubst $(OCBL_DIR)/%.c,$(OCBL_OUT)/efiobj/%.o,$(OCBL_EFI_SRC))
+
+# the UEFI flavor bakes the same -D version macros, so it takes the
+# same rebuild trigger as the BIOS objects (defined above)
+$(OCBL_EFI_OBJ): $(OCBL_VER_STAMP)
 
 # ---- B5-5: the 64->32 downgrade trampoline ----
 # flat binary org'd at the fixed bounce window (0x30000), embedded

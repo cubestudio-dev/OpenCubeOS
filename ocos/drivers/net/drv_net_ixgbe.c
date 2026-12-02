@@ -34,6 +34,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static inline u32 mmio_read32(volatile void *p) { return *(volatile u32 *)p; }
 static inline void mmio_write32(volatile void *p, u32 v) { *(volatile u32 *)p = v; }
@@ -299,7 +300,7 @@ int driver_nic_ixgbe_init(driver_pci_dev_t *pdev) {
     }
 
     if (driver_nic_ixgbe_setup(&g_ixgbe, bus, dev, func) != 0) {
-        screen_console_puts("ixgbe: init failed\n");
+        screen_console_puts(l0_tr_("net_ixgbe_ixgbe_init_failed"));
         return -1;
     }
 
@@ -317,7 +318,7 @@ int driver_nic_ixgbe_init(driver_pci_dev_t *pdev) {
 
     char line[96];
     char n[24];
-    strcpy(line, "ixgbe: 10GbE at ");
+    strcpy(line, l0_tr_("net_ixgbe_ixgbe_gbe_at"));
     u64_to_hex(bus, n, 2);  strcat(line, n); strcat(line, ":");
     u64_to_hex(dev, n, 2);  strcat(line, n); strcat(line, ".");
     u64_to_hex(func, n, 1); strcat(line, n);
@@ -431,10 +432,10 @@ void driver_nic_ixgbe_print_state(void) {
     char line[128];
     char n[24];
     if (!d->up) {
-        screen_console_puts("ixgbe: not present\n");
+        screen_console_puts(l0_tr_("net_ixgbe_ixgbe_not_present"));
         return;
     }
-    strcpy(line, "ixgbe: pci=");
+    strcpy(line, l0_tr_("net_ixgbe_ixgbe_pci"));
     u64_to_hex(d->bus, n, 2); strcat(line, n); strcat(line, ":");
     u64_to_hex(d->dev, n, 2); strcat(line, n); strcat(line, ".");
     u64_to_hex(d->func, n, 1); strcat(line, n);

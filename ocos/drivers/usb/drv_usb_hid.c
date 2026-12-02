@@ -31,6 +31,7 @@
 #include "drv_framework.h"
 #include "core_timer.h"
 #include "core_sched.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 #define HID_GET_REPORT   0x01
 #define HID_GET_IDLE     0x02
@@ -217,7 +218,7 @@ static int hid_kbd_probe(driver_usb_dev_t *dev) {
                     NULL, 0);
         driver_usb_control(dev, 0x21, HID_SET_IDLE, 0, ifp->number, NULL, 0);
         k->up = 1;
-        screen_console_puts("usb-hid: keyboard attached (boot protocol)\n");
+        screen_console_puts(l0_tr_("usb_hid_usb_hid_keyboard_attached_boot_protocol"));
         return 0;
     }
     return -1;
@@ -227,7 +228,7 @@ static void hid_kbd_disconnect(driver_usb_dev_t *dev) {
     for (int i = 0; i < HID_MAX_KBD; i++) {
         if (g_kbd[i].up && g_kbd[i].dev == dev) {
             memset(&g_kbd[i], 0, sizeof(g_kbd[i]));
-            screen_console_puts("usb-hid: keyboard removed\n");
+            screen_console_puts(l0_tr_("usb_hid_usb_hid_keyboard_removed"));
         }
     }
 }
@@ -251,7 +252,7 @@ static int hid_mouse_probe(driver_usb_dev_t *dev) {
                     NULL, 0);
         driver_usb_control(dev, 0x21, HID_SET_IDLE, 0, ifp->number, NULL, 0);
         m->up = 1;
-        screen_console_puts("usb-hid: mouse attached (boot protocol)\n");
+        screen_console_puts(l0_tr_("usb_hid_usb_hid_mouse_attached_boot_protocol"));
         return 0;
     }
     return -1;
@@ -261,7 +262,7 @@ static void hid_mouse_disconnect(driver_usb_dev_t *dev) {
     for (int i = 0; i < HID_MAX_MOUSE; i++) {
         if (g_mouse[i].up && g_mouse[i].dev == dev) {
             memset(&g_mouse[i], 0, sizeof(g_mouse[i]));
-            screen_console_puts("usb-hid: mouse removed\n");
+            screen_console_puts(l0_tr_("usb_hid_usb_hid_mouse_removed"));
         }
     }
 }
@@ -338,11 +339,11 @@ void driver_usb_mouse_print_state(void) {
         driver_usb_hid_mouse_t *m = &g_mouse[i];
         if (!m->up) continue;
         any = 1;
-        strcpy(line, "  mouse: events=");
+        strcpy(line, l0_tr_("usb_hid_mouse_events"));
         u64_to_str(m->events, n); strcat(line, n);
-        strcat(line, " dx_sum=");
+        strcat(line, l0_tr_("usb_hid_dx_sum"));
         u64_to_str(m->acc_x, n); strcat(line, n);
-        strcat(line, " dy_sum=");
+        strcat(line, l0_tr_("usb_hid_dy_sum"));
         u64_to_str(m->acc_y, n); strcat(line, n);
         strcat(line, " buttons=");
         u64_to_str(m->buttons, n); strcat(line, n);
@@ -352,7 +353,7 @@ void driver_usb_mouse_print_state(void) {
         screen_console_puts(line);
         screen_console_puts("\n");
     }
-    if (!any) screen_console_puts("  mouse: none\n");
+    if (!any) screen_console_puts(l0_tr_("usb_hid_mouse_none"));
 }
 
 /* 3.0.0-WP03 G3: file-local class-driver identity - the boot-time

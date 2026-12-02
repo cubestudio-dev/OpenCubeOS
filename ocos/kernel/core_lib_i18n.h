@@ -49,4 +49,11 @@ const char *l0_i18n_lang_name(void);
 #define DISP_LANG_ZH 1
 int disp_lang_get(void);
 
+
+/* WP-i18n-rebase-and-json-tool: one-table lookups used by the dynamic
+ * language registry as its terminal fallback. NULL when the key is absent
+ * (so the caller can continue down its own chain). */
+const char *l0_tr_en_direct(const char *key);
+const char *l0_tr_zh_direct(const char *key);
+
 #endif /* OC_L0_I18N_H */

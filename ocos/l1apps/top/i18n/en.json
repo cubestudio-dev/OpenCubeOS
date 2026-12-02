@@ -5,5 +5,7 @@
   "Mem: ": "Mem: ",
   " used / ": " used / ",
   " total / ": " total / ",
-  " free\n": " free\n"
+  " free\n": " free\n",
+  "top_free_suffix": " free\n",
+  "top_ms_suffix": " ms\n"
 }

@@ -22,5 +22,9 @@
   "pw_m_reboot": "reboot (reboot)",
   "pw_m_halt": "halt the CPU (halt)",
   "pw_m_sleep": "sleep for N seconds (sleep)",
-  "pw_m_tests": "power-path selftests"
+  "pw_m_tests": "power-path selftests",
+  "power_usage_line1": "usage: power            (interactive menu)\n",
+  "power_usage_line2": "       power direct <op> [args]   (explicit passthrough)\n",
+  "power_usage_line3": "       power <op> [args]          (classic op dispatch)\n",
+  "power_usage_ops": "ops:"
 }

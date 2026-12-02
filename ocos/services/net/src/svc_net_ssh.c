@@ -54,6 +54,7 @@
 #include "core_mm_pmm.h"
 #include "core_timer.h"
 #include "svc_fs_vfs.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* SSH message types (RFC 4254 §4) */
 #define SSH_MSG_KEXINIT         20
@@ -227,7 +228,7 @@ static int net_ssh_recv_packet_unencrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 
     if (plen < 0) plen = 0;
     if (plen > *payload_len) plen = *payload_len;
     {
-        char dbg2[80]; strcpy(dbg2, "[ssh]   recv encrypted: type=");
+        char dbg2[80]; strcpy(dbg2, l0_tr_("net_ssh_ssh_recv_encrypted_type"));
         char nn[10]; u64_to_str((u64)*msg_type, nn); strcat(dbg2, nn);
         strcat(dbg2, " plen="); u64_to_str((u64)plen, nn); strcat(dbg2, nn);
         strcat(dbg2, "\n"); screen_console_puts(dbg2);
@@ -512,7 +513,7 @@ static int net_ssh_send_kexdh_init(net_ssh_ctx_t *ctx, int encrypted) {
     u64 t1 = core_timer_ticks();
     u64 ms = (t1 - t0) * 1000 / (u64)OC_TIMER_HZ;
     char buf[80];
-    strcpy(buf, "[ssh]   DH modexp time: ");
+    strcpy(buf, l0_tr_("net_ssh_ssh_dh_modexp_time"));
     char num[10];
     u64_to_str(ms, num);
     strcat(buf, num);
@@ -788,7 +789,7 @@ static int net_ssh_verify_host_signature(net_ssh_ctx_t *ctx, const u8 hash[32]) 
     u8 fp[32];
     sha256(ctx->server_host_key, ctx->server_host_key_len, fp);
     char line[120];
-    strcpy(line, "[ssh] host key fingerprint (sha256): ");
+    strcpy(line, l0_tr_("net_ssh_ssh_host_key_fingerprint_sha"));
     for (int i = 0; i < 24; i++) {
         const char hexd[] = "0123456789abcdef";
         char two[3] = { hexd[fp[i] >> 4], hexd[fp[i] & 0xF], 0 };
@@ -813,20 +814,20 @@ static int net_ssh_verify_host_signature(net_ssh_ctx_t *ctx, const u8 hash[32]) 
             if (memcmp(recorded, fp, 32) != 0) {
                 ssh_kh_fp_hex(recorded, recorded_hex);
                 ssh_kh_fp_hex(fp, presented_hex);
-                screen_console_puts("[ssh] WARNING: HOST KEY CHANGED! (possible MITM)\n");
-                strcpy(line, "[ssh] known_hosts: ");
+                screen_console_puts(l0_tr_("net_ssh_ssh_warning_host_key_changed_possible_mitm"));
+                strcpy(line, l0_tr_("net_ssh_ssh_known_hosts"));
                 strcat(line, recorded_hex); strcat(line, "\n");
                 screen_console_puts(line);
-                strcpy(line, "[ssh] presented : ");
+                strcpy(line, l0_tr_("net_ssh_ssh_presented"));
                 strcat(line, presented_hex); strcat(line, "\n");
                 screen_console_puts(line);
-                screen_console_puts("[ssh] connection refused (delete the entry in /etc/ssh_known_hosts to re-trust)\n");
+                screen_console_puts(l0_tr_("net_ssh_ssh_connection_refused_delete_the_entry_in_e"));
                 return -1;
             }
             net_ssh_debug("[ssh] known_hosts fingerprint match");
         } else {
             ssh_kh_record(hostport, fp);
-            strcpy(line, "[ssh] TOFU: first connection, key recorded for ");
+            strcpy(line, l0_tr_("net_ssh_ssh_tofu_first_connection_key_recorded_for"));
             strcat(line, hostport); strcat(line, "\n");
             screen_console_puts(line);
         }
@@ -908,7 +909,7 @@ static int net_ssh_compute_hash(net_ssh_ctx_t *ctx, u8 hash[32]) {
     /* WP-09 debug: print hash input components for comparison with server */
     {
         char dbg[160];
-        strcpy(dbg, "[ssh] H input: V_C=");
+        strcpy(dbg, l0_tr_("net_ssh_ssh_h_input_v_c"));
         char n[10];
         int vc_len = (int)strlen(ctx->client_banner);
         u64_to_str((u64)vc_len, n); strcat(dbg, n);
@@ -934,7 +935,7 @@ static int net_ssh_compute_hash(net_ssh_ctx_t *ctx, u8 hash[32]) {
 
 overflow:
     mem_pmm_free_frame((u64)(uintptr_t)buf);
-    screen_console_puts("[ssh] exchange hash input exceeds 4096B page\n");
+    screen_console_puts(l0_tr_("net_ssh_ssh_exchange_hash_input_exceeds_b_page"));
     return -1;
 }
 
@@ -1104,7 +1105,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
         u64 t1 = core_timer_ticks();
         u64 ms = (t1 - t0) * 1000 / (u64)OC_TIMER_HZ;
         char buf[80];
-        strcpy(buf, "[ssh]   DH modexp time: ");
+        strcpy(buf, l0_tr_("net_ssh_ssh_dh_modexp_time"));
         char num[10];
         u64_to_str(ms, num);
         strcat(buf, num);
@@ -1341,7 +1342,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
                 net_ssh_debug("[ssh] USERAUTH_FAILURE — public key rejected");
                 return net_ssh_connect_fail(ctx, -12);
             } else {
-                char b[60]; strcpy(b, "[ssh] unexpected msg type ");
+                char b[60]; strcpy(b, l0_tr_("net_ssh_ssh_unexpected_msg_type"));
                 char num2[10]; u64_to_str((u64)rtype, num2);
                 strcat(b, num2); strcat(b, "\n");
                 screen_console_puts(b);
@@ -1399,7 +1400,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
             net_ssh_debug("[ssh] USERAUTH_FAILURE — wrong password");
             return net_ssh_connect_fail(ctx, -12);
         } else {
-            char b[60]; strcpy(b, "[ssh] unexpected msg type ");
+            char b[60]; strcpy(b, l0_tr_("net_ssh_ssh_unexpected_msg_type"));
             char num2[10]; u64_to_str((u64)rtype, num2);
             strcat(b, num2); strcat(b, "\n");
             screen_console_puts(b);
@@ -1646,7 +1647,7 @@ int net_ssh_recv_packet_encrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 *payload,
     if (plen < 0) plen = 0;
     if (plen > *payload_len) plen = *payload_len;
     {
-        char dbg2[80]; strcpy(dbg2, "[ssh]   recv encrypted: type=");
+        char dbg2[80]; strcpy(dbg2, l0_tr_("net_ssh_ssh_recv_encrypted_type"));
         char nn[10]; u64_to_str((u64)*msg_type, nn); strcat(dbg2, nn);
         strcat(dbg2, " plen="); u64_to_str((u64)plen, nn); strcat(dbg2, nn);
         strcat(dbg2, "\n"); screen_console_puts(dbg2);
@@ -1848,7 +1849,7 @@ int net_ssh_exec(const char *command, void *output, int output_len) {
             break;
         } else {
             /* Ignore other messages (CHANNEL_REQUEST success, WINDOW_ADJUST, etc.) */
-            char dbg[64]; strcpy(dbg, "[ssh]   (exec loop) ignored msg type ");
+            char dbg[64]; strcpy(dbg, l0_tr_("net_ssh_ssh_exec_loop_ignored_msg_type"));
             char nn[10]; u64_to_str((u64)rtype, nn); strcat(dbg, nn); strcat(dbg, "\n");
             screen_console_puts(dbg);
         }

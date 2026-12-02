@@ -26,6 +26,7 @@
 #include "core_lib_string.h"
 #include "core_sched.h"
 #include "core_timer.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static driver_snd_device_t g_snd_devices[SND_MAX_DEVICES];
 static int g_snd_count = 0;
@@ -161,7 +162,7 @@ void driver_snd_list_devices(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("sound devices:\n");
+    screen_console_puts(l0_tr_("audio_drivers_sound_devices"));
     if (g_snd_count == 0) {
         screen_console_puts("  (none)\n");
         return;

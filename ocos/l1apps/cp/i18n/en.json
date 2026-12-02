@@ -2,5 +2,9 @@
   "_hint": "copy files",
   "svc_call_failed": ": service call failed (rc=-1)\n",
   "usage: cp <src> <dst>\n": "usage: cp <src> <dst>\n",
-  "cp: cannot open '": "cp: cannot open '"
+  "cp: cannot open '": "cp: cannot open '",
+  "cp_prefix": "cp: '",
+  "cp_sep_and": "' and '",
+  "cp_same_file": "' are the same file\n",
+  "cp_usage": "usage: cp <src> <dst>\n"
 }

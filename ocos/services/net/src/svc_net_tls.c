@@ -20,6 +20,7 @@
 #include "core_console_screen.h"
 #include "core_lib_string.h"
 #include "core_lib_config.h"   /* BUG #21: tls.insecure opt-in (mainstream -k pattern) */
+#include "core_lib_i18n.h"     /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* BUG #21 FIX (P1, WP-fix-critical-security): certificate-verification
  * policy.  Both handshake paths used to treat an un-anchored chain
@@ -223,7 +224,7 @@ static int net_tcp_read_exact(int sock, void *buf, int len) {
 #if TLS_DBG
             {
                 char pb[64]; char t2[16];
-                strcpy(pb, "[tls-dbg] read_exact: net_recv error n=");
+                strcpy(pb, l0_tr_("net_tls_tls_dbg_read_exact_net_recv_error_n"));
                 u64_to_str((u64)(-n), t2); strcat(pb, t2);
                 strcat(pb, " got="); u64_to_str((u64)got, t2); strcat(pb, t2);
                 strcat(pb, "/"); u64_to_str((u64)len, t2); strcat(pb, t2);
@@ -389,7 +390,7 @@ static int net_tls13_recv_record(net_tls_ctx_t *c, int *ctype, u8 *buf, int buf_
         TLS_DBG_P("record decrypt failed (AEAD open)");
         {
             char nb3[16];
-            screen_console_puts("[tls-dbg] rseq=");
+            screen_console_puts(l0_tr_("net_tls_tls_dbg_rseq"));
             u64_to_str((u64)c->rseq, nb3);
             screen_console_puts(nb3);
             screen_console_puts(" reclen=");
@@ -743,7 +744,7 @@ static int net_tls13_recv_hs_p(net_tls_ctx_t *c, int expect, u8 *body, int cap,
     if (expect >= 0 && mtype != expect) {
 #if TLS_DBG
         {
-            screen_console_puts("[tls-dbg] recv_hs mtype mismatch: got ");
+            screen_console_puts(l0_tr_("net_tls_tls_dbg_recv_hs_mtype_mismatch_got"));
             char b2[16]; u64_to_str((u64)mtype, b2); screen_console_puts(b2);
             screen_console_puts(" want ");
             u64_to_str((u64)expect, b2); screen_console_puts(b2);
@@ -1044,16 +1045,16 @@ static int net_tls13_do_handshake(net_tls_ctx_t *c) {
         const char *ref = c->hostname[0] ? c->hostname : (const char *)0;
         int vrc = crypto_x509_verify_chain(c->certs, c->ncerts, ref);
         if (vrc != X509_OK) {
-            screen_console_puts("[tls] x509 verify failed: ");
+            screen_console_puts(l0_tr_("net_tls_tls_x_verify_failed"));
             screen_console_puts(crypto_x509_errstr(vrc));
             if (!tls_insecure_ok()) {
                 /* BUG #21 FIX: refuse - the old warn-and-continue made
                  * a self-signed MITM indistinguishable from the real
                  * server (verified was set to 1 regardless). */
-                screen_console_puts(" - connection REFUSED\n");
+                screen_console_puts(l0_tr_("net_tls_connection_refused"));
                 return -5;
             }
-            screen_console_puts(" - tls.insecure=1, continuing\n");
+            screen_console_puts(l0_tr_("net_tls_tls_insecure_continuing"));
         }
     }
     c->verified = 1;
@@ -1094,13 +1095,13 @@ static int net_tls13_do_handshake(net_tls_ctx_t *c) {
 #if TLS_DBG
                 {
                     char bl[48];
-                    screen_console_puts("[tls-dbg] PSS verify failed: transcript_len=");
+                    screen_console_puts(l0_tr_("net_tls_tls_dbg_pss_verify_failed_transcript_len"));
                     u64_to_str((u64)c->transcript_len, bl);
                     screen_console_puts(bl);
                     screen_console_puts(" alg=");
                     u64_to_str((u64)alg, bl);
                     screen_console_puts(bl);
-                    screen_console_puts(" sig_len=");
+                    screen_console_puts(l0_tr_("net_tls_sig_len"));
                     u64_to_str((u64)sig_len, bl);
                     screen_console_puts(bl);
                     screen_console_puts("\n");
@@ -1504,7 +1505,7 @@ static int net_tls12_finish_after_hello(net_tls_ctx_t *c) {
 #if TLS_DBG
         {
             char pb[80]; char t2[16];
-            strcpy(pb, "[tls-dbg] cert rec: payload=");
+            strcpy(pb, l0_tr_("net_tls_tls_dbg_cert_rec_payload"));
             u64_to_str((u64)(payload < 0 ? 0 : payload), t2); strcat(pb, t2);
             strcat(pb, " ctype="); u64_to_str((u64)ctype, t2); strcat(pb, t2);
             if (payload >= 1) {
@@ -1519,7 +1520,7 @@ static int net_tls12_finish_after_hello(net_tls_ctx_t *c) {
 #if TLS_DBG
         {
             char pb[64]; char t2[16];
-            strcpy(pb, "[tls-dbg] cert mlen=");
+            strcpy(pb, l0_tr_("net_tls_tls_dbg_cert_mlen"));
             u64_to_str((u64)mlen, t2); strcat(pb, t2);
             screen_console_puts(pb); screen_console_puts("\n");
         }
@@ -1559,7 +1560,7 @@ static int net_tls12_finish_after_hello(net_tls_ctx_t *c) {
 #if TLS_DBG
         {
             char pb[80]; char t2[16];
-            strcpy(pb, "[tls-dbg] cert parsed: ncerts=");
+            strcpy(pb, l0_tr_("net_tls_tls_dbg_cert_parsed_ncerts"));
             u64_to_str((u64)c->ncerts, t2); strcat(pb, t2);
             strcat(pb, " used="); u64_to_str((u64)used, t2); strcat(pb, t2);
             strcat(pb, " blen="); u64_to_str((u64)blen, t2); strcat(pb, t2);
@@ -1579,14 +1580,14 @@ static int net_tls12_finish_after_hello(net_tls_ctx_t *c) {
         const char *ref = c->hostname[0] ? c->hostname : (const char *)0;
         int vrc = crypto_x509_verify_chain(c->certs, c->ncerts, ref);
         if (vrc != X509_OK) {
-            screen_console_puts("[tls] x509 verify failed: ");
+            screen_console_puts(l0_tr_("net_tls_tls_x_verify_failed"));
             screen_console_puts(crypto_x509_errstr(vrc));
             if (!tls_insecure_ok()) {
                 /* BUG #21 FIX: refuse (see the TLS 1.3 path above). */
-                screen_console_puts(" - connection REFUSED\n");
+                screen_console_puts(l0_tr_("net_tls_connection_refused"));
                 return -5;
             }
-            screen_console_puts(" - tls.insecure=1, continuing\n");
+            screen_console_puts(l0_tr_("net_tls_tls_insecure_continuing"));
         }
     }
     c->verified = 1;
@@ -1597,7 +1598,7 @@ static int net_tls12_finish_after_hello(net_tls_ctx_t *c) {
 #if TLS_DBG
         {
             char pb[80]; char t2[16];
-            strcpy(pb, "[tls-dbg] ske rec: payload=");
+            strcpy(pb, l0_tr_("net_tls_tls_dbg_ske_rec_payload"));
             u64_to_str((u64)(payload < 0 ? 0 : payload), t2); strcat(pb, t2);
             strcat(pb, " ctype="); u64_to_str((u64)ctype, t2); strcat(pb, t2);
             if (payload >= 1) {
@@ -1895,9 +1896,9 @@ static int net_tls12_resume_from_sh(net_tls_ctx_t *c) {
 #if TLS_DBG
     {
         char pb[64]; char t2[16];
-        strcpy(pb, "[tls-dbg] resume: ch_len=");
+        strcpy(pb, l0_tr_("net_tls_tls_dbg_resume_ch_len"));
         u64_to_str((u64)g_tls12_ch_len, t2); strcat(pb, t2);
-        strcat(pb, " sh_len="); u64_to_str((u64)g_tls12_sh_len, t2); strcat(pb, t2);
+        strcat(pb, l0_tr_("net_tls_sh_len")); u64_to_str((u64)g_tls12_sh_len, t2); strcat(pb, t2);
         screen_console_puts(pb); screen_console_puts("\n");
     }
 #endif

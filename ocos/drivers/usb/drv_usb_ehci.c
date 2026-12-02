@@ -40,6 +40,7 @@
 #include "core_lib_string.h"
 #include "core_sched.h"
 #include "core_timer.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- registers (ehci-regs.h verified) ---- */
 #define EHCI_CAPLENGTH      0x00
@@ -597,10 +598,10 @@ static void driver_usb_ehci_handoff(driver_usb_ehci_state_t *e, u32 off, int por
             (v & ~(PORTSC_RWC | PORTSC_PED)) | PORTSC_POWNER);
     char l[96];
     char n[12];
-    strcpy(l, "ehci: port ");
+    strcpy(l, l0_tr_("usb_ehci_ehci_port"));
     u64_to_str((u64)port, n); strcat(l, n);
     if (e->n_cc > 0)
-        strcat(l, " FS/LS device -> companion\n");
+        strcat(l, l0_tr_("usb_ehci_fs_ls_device_companion"));
     else
         strcat(l, " FS/LS device, no companion (HCSPARAMS N_CC=0)"
                   " - port unused\n");
@@ -713,7 +714,7 @@ static int driver_usb_ehci_port_reset(driver_usb_host_t *h, int port, u8 *speed_
     u32 w = driver_usb_ehci_rd(e, off);
     if (!(w & PORTSC_CONNECT)) {
         char l[64]; char n[12];
-        strcpy(l, "ehci: port reset fail ccs=0 w=0x");
+        strcpy(l, l0_tr_("usb_ehci_ehci_port_reset_fail_ccs_w_x"));
         u64_to_hex(w, n, 8); strcat(l, n);
         strcat(l, "\n");
         screen_console_puts(l);

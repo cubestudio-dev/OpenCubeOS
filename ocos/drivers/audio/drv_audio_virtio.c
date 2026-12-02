@@ -35,6 +35,7 @@
 #include "core_sched.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- PCI capabilities (virtio 1.0) ---- */
 #define VPCI_CAP_VENDOR     0x09
@@ -610,7 +611,7 @@ int driver_snd_virtio_init(driver_pci_dev_t *pdev) {
 
     char line[96];
     char n[8];
-    strcpy(line, "virtio-snd: streams=");
+    strcpy(line, l0_tr_("audio_virtio_virtio_snd_streams"));
     u64_to_str(cfg_streams, n); strcat(line, n);
     strcat(line, " irq ");
     u64_to_hex((u64)(d->irq & 0xff), n, 2); strcat(line, n);
@@ -634,9 +635,9 @@ void driver_snd_virtio_print_state(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("virtio-snd: ");
+    screen_console_puts(l0_tr_("audio_virtio_virtio_snd"));
     if (!d->up) {
-        screen_console_puts("not present\n");
+        screen_console_puts(l0_tr_("audio_ac97_not_present"));
         return;
     }
     strcpy(line, "vid=0x");

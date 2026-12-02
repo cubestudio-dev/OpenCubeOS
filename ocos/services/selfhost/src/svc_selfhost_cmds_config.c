@@ -12,6 +12,7 @@
 #include "svc_selfhost_cmds.h"
 #include "svc_display_lang.h"   /* config set shell.lang syncs the live console language */
 #include "svc_fs_vfs.h"      /* config_test round-trips a temp file through the VFS */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ------------------------------------------------------------------ */
 /* shell: config command                                               */
@@ -21,7 +22,7 @@
  * config restore | config path */
 int ota_cmd_config(const char *args) {
     if (!args || !args[0]) {
-        screen_console_puts("usage: config list | get <key> | set <key> <value> | restore | path\n");
+        screen_console_puts(l0_tr_("selfhost_cmds_config_usage_config_list_get_set_restore_path"));
         return 1;
     }
     char sub[16], rest[OC_CONFIG_LINE_MAX];
@@ -37,7 +38,7 @@ int ota_cmd_config(const char *args) {
         char buf[OC_CONFIG_FILE_MAX];
         int n = lib_config_get_all(buf, sizeof(buf));
         if (n < 0) {
-            screen_console_puts("config: cannot read /etc/opencube.conf\n");
+            screen_console_puts(l0_tr_("selfhost_cmds_config_config_cannot_read_etc_opencube_conf"));
             return 1;
         }
         screen_console_puts(buf);
@@ -45,7 +46,7 @@ int ota_cmd_config(const char *args) {
         return 0;
     }
     if (strcmp(sub, "get") == 0) {
-        if (!rest[0]) { screen_console_puts("usage: config get <key>\n"); return 1; }
+        if (!rest[0]) { screen_console_puts(l0_tr_("selfhost_cmds_config_usage_config_get")); return 1; }
         char val[OC_CONFIG_VAL_MAX];
         int rc = lib_config_read(rest, val, sizeof(val));
         if (rc == 0) {
@@ -53,11 +54,11 @@ int ota_cmd_config(const char *args) {
             screen_console_putc('\n');
             return 0;
         }
-        screen_console_puts("config: ");
+        screen_console_puts(l0_tr_("selfhost_cmds_config_config"));
         screen_console_puts(rest);
-        if (rc == OC_CONFIG_E_NOFILE) screen_console_puts(": config file missing\n");
-        else if (rc == OC_CONFIG_E_NOKEY) screen_console_puts(": key not found\n");
-        else screen_console_puts(": read error\n");
+        if (rc == OC_CONFIG_E_NOFILE) screen_console_puts(l0_tr_("selfhost_cmds_config_config_file_missing"));
+        else if (rc == OC_CONFIG_E_NOKEY) screen_console_puts(l0_tr_("selfhost_cmds_config_key_not_found"));
+        else screen_console_puts(l0_tr_("selfhost_cmds_config_read_error"));
         return 1;
     }
     if (strcmp(sub, "set") == 0) {
@@ -70,7 +71,7 @@ int ota_cmd_config(const char *args) {
         key[kl] = 0;
         while (rest[k] == ' ') k++;
         if (kl == 0 || !rest[k]) {
-            screen_console_puts("usage: config set <key> <value>\n");
+            screen_console_puts(l0_tr_("selfhost_cmds_config_usage_config_set"));
             return 1;
         }
         int rc = lib_config_write(key, rest + k);
@@ -81,25 +82,25 @@ int ota_cmd_config(const char *args) {
              * back to en behind the user's back here. */
             if (strcmp(key, OC_CONFIG_KEY_SHELL_LANG) == 0)
                 disp_lang_set_str(rest + k);
-            screen_console_puts("config: saved\n");
+            screen_console_puts(l0_tr_("selfhost_cmds_config_config_saved"));
             return 0;
         }
-        screen_console_puts("config: write rejected (empty, non-ASCII, too long, or invalid value)\n");
+        screen_console_puts(l0_tr_("selfhost_cmds_config_config_write_rejected_empty_non_ascii_too_lo"));
         return 1;
     }
     if (strcmp(sub, "restore") == 0) {
         if (lib_config_restore_defaults() == 0) {
-            screen_console_puts("config: restored defaults\n");
+            screen_console_puts(l0_tr_("selfhost_cmds_config_config_restored_defaults"));
             return 0;
         }
-        screen_console_puts("config: restore failed\n");
+        screen_console_puts(l0_tr_("selfhost_cmds_config_config_restore_failed"));
         return 1;
     }
     if (strcmp(sub, "path") == 0) {
         screen_console_puts(OC_CONFIG_PATH "\n");
         return 0;
     }
-    screen_console_puts("usage: config list | get <key> | set <key> <value> | restore | path\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_usage_config_list_get_set_restore_path"));
     return 1;
 }
 
@@ -122,7 +123,7 @@ int ota_cmd_config_test(const char *args) {
     if (lib_config_write("test_key", "hello world") == 0 &&
         lib_config_read("test_key", val, sizeof(val)) == 0 &&
         strcmp(val, "hello world") == 0) { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] write+read custom key: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_write_read_custom_key")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 2. write known key auto_check=yes + read back */
     total++;
@@ -131,21 +132,21 @@ int ota_cmd_config_test(const char *args) {
         lib_config_read(OC_CONFIG_KEY_AUTOCHECK, val, sizeof(val)) == 0 &&
         strcmp(val, "yes") == 0 &&
         lib_config_autocheck_enabled() == 1) { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] write auto_check=YES (normalized to yes): "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_write_auto_check_yes_normalized")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 3. reject invalid auto_check */
     total++;
     ok = "FAIL";
     if (lib_config_write(OC_CONFIG_KEY_AUTOCHECK, "maybe") == OC_CONFIG_E_ARGS)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] reject invalid auto_check=maybe: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_reject_invalid_auto_check_maybe")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 4. reject non-ASCII value */
     total++;
     ok = "FAIL";
     if (lib_config_write("test_key", "caf\xe9") == OC_CONFIG_E_ARGS)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] reject non-ASCII value: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_reject_non_ascii_value")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 5. get_all contains the custom key and the known URL key */
     total++;
@@ -168,7 +169,7 @@ int ota_cmd_config_test(const char *args) {
         }
         if (has_custom && has_url) { ok = "PASS"; pass++; }
     }
-    screen_console_puts("[config_test] get_all contains test_key and update_url: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_get_all_contains_test_key_and_up")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 6. delete the file -> read reports missing */
     total++;
@@ -176,7 +177,7 @@ int ota_cmd_config_test(const char *args) {
     if (fs_vfs_unlink(OC_CONFIG_PATH) == 0 &&
         lib_config_read(OC_CONFIG_KEY_URL, val, sizeof(val)) == OC_CONFIG_E_NOFILE)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] delete file -> read reports missing: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_delete_file_read_reports_missing")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 7. WP-10u: all four well-known keys exist after restore */
     total++;
@@ -190,7 +191,7 @@ int ota_cmd_config_test(const char *args) {
         strcmp(val, OC_CONFIG_DEFAULT_PACKAGE_URL) == 0 &&
         lib_config_read(OC_CONFIG_KEY_ONLINE_UPDATE, val, sizeof(val)) == 0 &&
         strcmp(val, "yes") == 0) { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] restore defaults (4 keys): "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_restore_defaults_keys")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 8. WP-10u: package_url write/read roundtrip */
     total++;
@@ -200,7 +201,7 @@ int ota_cmd_config_test(const char *args) {
         lib_config_read(OC_CONFIG_KEY_PACKAGE_URL, val, sizeof(val)) == 0 &&
         strcmp(val, "http://10.0.2.2:8008/packages") == 0)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] package_url write/read: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_package_url_write_read")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 9. WP-10u: online_update yes/no roundtrip + invalid rejected */
     total++;
@@ -213,7 +214,7 @@ int ota_cmd_config_test(const char *args) {
         lib_config_online_update_enabled() == 1 &&
         lib_config_write(OC_CONFIG_KEY_ONLINE_UPDATE, "maybe") == OC_CONFIG_E_ARGS)
         { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] online_update yes/no/invalid: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_online_update_yes_no_invalid")); screen_console_puts(ok); screen_console_puts("\n");
 
     /* 10. restore defaults again (leave the system in a clean state) */
     total++;
@@ -221,10 +222,10 @@ int ota_cmd_config_test(const char *args) {
     if (lib_config_restore_defaults() == 0 &&
         lib_config_read(OC_CONFIG_KEY_ONLINE_UPDATE, val, sizeof(val)) == 0 &&
         strcmp(val, "yes") == 0) { ok = "PASS"; pass++; }
-    screen_console_puts("[config_test] final restore: "); screen_console_puts(ok); screen_console_puts("\n");
+    screen_console_puts(l0_tr_("selfhost_cmds_config_config_test_final_restore")); screen_console_puts(ok); screen_console_puts("\n");
 
     char line[64]; char num[12];
-    strcpy(line, "[config_test] ");
+    strcpy(line, l0_tr_("selfhost_cmds_config_config_test"));
     u64_to_str((u64)pass, num); strcat(line, num);
     strcat(line, "/");
     u64_to_str((u64)total, num); strcat(line, num);

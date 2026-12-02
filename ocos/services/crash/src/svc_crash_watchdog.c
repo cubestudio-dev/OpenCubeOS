@@ -48,6 +48,7 @@
 #include "svc_crash_core.h"        /* kernel_panic (policy PANIC)         */
 #include "drv_bus_pci.h"
 #include "drv_bus_acpi.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ================================================================== *
  * port primitives (same inline-asm style as core_power.c)
@@ -428,7 +429,7 @@ static void watchdog_tick(void *ctx) {
 
         s->timeouts++;
         char msg[96];
-        strcpy(msg, "watchdog slot ");
+        strcpy(msg, l0_tr_("crash_watchdog_watchdog_slot"));
         {
             char n[12];
             u64_to_str((u64)id, n); strcat(msg, n);
@@ -438,11 +439,11 @@ static void watchdog_tick(void *ctx) {
         switch (s->policy) {
         case WD_POLICY_PANIC: {
             char reason[112];
-            strcpy(reason, "watchdog timeout: ");
+            strcpy(reason, l0_tr_("crash_watchdog_watchdog_timeout"));
             {
                 char n[12];
                 u64_to_str(since / 1000ULL, n); strcat(reason, n);
-                strcat(reason, "s without a feed (task=");
+                strcat(reason, l0_tr_("crash_watchdog_s_without_a_feed_task"));
                 strcat(reason, s->name);
                 strcat(reason, ")");
             }
@@ -457,7 +458,7 @@ static void watchdog_tick(void *ctx) {
             core_power_reboot();            /* never returns */
             for (;;) __asm__ volatile("hlt");
         case WD_POLICY_KILL:
-            strcat(msg, " -> KILL task");
+            strcat(msg, l0_tr_("crash_watchdog_kill_task"));
             klog_write(KLOG_ERROR, "watchdog", "%s", msg);
             /* #11 (WP-fix-p2-p3-cleanup): s->tid was captured at
              * register() time.  If that task already died and the slot
@@ -489,7 +490,7 @@ static void watchdog_tick(void *ctx) {
         case WD_POLICY_LOG:
         default:
             /* one ERROR per episode: disarm until the next feed */
-            strcat(msg, " -> LOGGED (no action)");
+            strcat(msg, l0_tr_("crash_watchdog_logged_no_action"));
             klog_write(KLOG_ERROR, "watchdog", "%s", msg);
             s->running = 0;
             break;

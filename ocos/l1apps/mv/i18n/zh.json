@@ -2,5 +2,9 @@
   "_hint": "移动/重命名文件",
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
   "usage: mv <src> <dst>\n": "用法：mv <源> <目标>\n",
-  "mv: cannot open '": "mv：无法打开 '"
+  "mv: cannot open '": "mv：无法打开 '",
+  "mv_prefix": "mv：'",
+  "mv_sep_and": "' 与 '",
+  "mv_same_file": "' 是同一个文件\n",
+  "mv_usage": "用法：mv <源> <目标>\n"
 }

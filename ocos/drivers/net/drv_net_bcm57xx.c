@@ -117,6 +117,7 @@
 
 #include <stdint.h>
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static inline u32 mmio_read32(volatile void *p) { return *(volatile u32 *)p; }
 static inline void mmio_write32(volatile void *p, u32 v) { *(volatile u32 *)p = v; }
@@ -942,7 +943,7 @@ static int driver_nic_bcm57xx_setup(bcm_dev_t *d, u8 bus, u8 dev, u8 func) {
 
     if (bcm_alloc_rings(d) != 0) {
         if (driver_nic_bcm57xx_dma_over4g)
-            screen_console_puts("bcm57xx: DMA memory above 4GiB - refused\n");
+            screen_console_puts(l0_tr_("net_bcm57xx_bcmxx_dma_memory_above_gib_refused"));
         return -1;
     }
     if (bcm_init_hw(d) != 0) return -1;
@@ -977,7 +978,7 @@ int bcm57xx_init(driver_pci_dev_t *pdev) {
     }
 
     if (driver_nic_bcm57xx_setup(&g_bcm, bus, dev, func) != 0) {
-        screen_console_puts("bcm57xx: init failed\n");
+        screen_console_puts(l0_tr_("net_bcm57xx_bcmxx_init_failed"));
         return -1;
     }
 
@@ -995,7 +996,7 @@ int bcm57xx_init(driver_pci_dev_t *pdev) {
 
     char line[96];
     char n[24];
-    strcpy(line, "bcm57xx: Tigon3 at ");
+    strcpy(line, l0_tr_("net_bcm57xx_bcmxx_tigon_at"));
     u64_to_hex(bus, n, 2);  strcat(line, n); strcat(line, ":");
     u64_to_hex(dev, n, 2);  strcat(line, n); strcat(line, ".");
     u64_to_hex(func, n, 1); strcat(line, n);
@@ -1166,14 +1167,14 @@ void bcm57xx_print_state(void) {
     char line[160];
     char n[24];
     if (!d->up) {
-        screen_console_puts("bcm57xx: not present\n");
+        screen_console_puts(l0_tr_("net_bcm57xx_bcmxx_not_present"));
         return;
     }
-    strcpy(line, "bcm57xx: pci=");
+    strcpy(line, l0_tr_("net_bcm57xx_bcmxx_pci"));
     u64_to_hex(d->bus, n, 2); strcat(line, n); strcat(line, ":");
     u64_to_hex(d->dev, n, 2); strcat(line, n); strcat(line, ".");
     u64_to_hex(d->func, n, 1); strcat(line, n);
-    strcat(line, " tg3-asic=");
+    strcat(line, l0_tr_("net_bcm57xx_tg_asic"));
     u64_to_hex(d->chip_rev_id >> 12, n, 1); strcat(line, n);
     strcat(line, " link=");
     strcat(line, (driver_nic_bcm57xx_ops_link(NULL) > 0) ? "up" : "down");

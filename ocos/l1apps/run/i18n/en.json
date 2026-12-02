@@ -4,5 +4,8 @@
   "usage: run <program>   (registered programs below)\n": "usage: run <program>   (registered programs below)\n",
   "run: fork failed\n": "run: fork failed\n",
   "run: unknown program: ": "run: unknown program: ",
-  "started in background\n": "started in background\n"
+  "started in background\n": "started in background\n",
+  "run_err_fork": "run: fork failed\n",
+  "run_bg_started": "started in background\n",
+  "run_usage": "usage: run <program>   (registered programs below)\n"
 }

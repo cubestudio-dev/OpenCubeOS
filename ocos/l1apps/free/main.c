@@ -14,14 +14,14 @@ int app_main(int argc, char **argv) {
      * message if the syscall is unavailable. */
     unsigned long long mi[3];
     if (sys_meminfo(mi) == 0) {
-        puts_("              total        used        free\n");
-        puts_("Mem:     ");
+        puts_(tr_("free_header"));
+        puts_(tr_("free_row_mem"));
         putu_(mi[0]); puts_(" ");
         putu_(mi[1]); puts_(" ");
         putu_(mi[2]); puts_("\n");
-        puts_("Swap:            0           0            0\n");
+        puts_(tr_("free_row_swap"));
     } else {
-        puts_(tr_("free: SYS_MEMINFO unavailable (kernel too old)\n"));
+        puts_(tr_("free_err_unavail"));
     }
     return 0;
 }

@@ -8,7 +8,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- mkdir <path> ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: mkdir <path>\n"));
+        puts_(tr_("mkdir_usage"));
         return 0;
     }
     if (sys_mkdir(argv[1]) < 0) {

@@ -11,7 +11,7 @@
 int app_main(int argc, char **argv) {
     /* v2.0.0: the v1 oc> `write <path> <text>` command, as a ush
      * builtin through the classic file syscalls. */
-    if (argc < 3) { puts_(tr_("usage: write <path> <text>\n")); return 0; }
+    if (argc < 3) { puts_(tr_("write_usage")); return 0; }
     /* BUG #35 FIX (P1, WP-fix-critical-security): the app opened the
      * target with flag 1 = O_RDONLY (the comment claimed WRONLY|CREAT
      * but the value was the RDONLY constant) - every write then failed

@@ -10,7 +10,7 @@
 int app_main(int argc, char **argv) {
     /* ---------- wget <host> [port] [path] ---------- */
     if (argc < 2) {
-        puts_(tr_("usage: wget <host> [port] [path]\n"));
+        puts_(tr_("wget_usage"));
         return 0;
     }
     static char arg[256];
@@ -25,7 +25,7 @@ int app_main(int argc, char **argv) {
     static char nout[4096];
     long rc = sys_netcmd(NETCMD_WGET, arg, nout, (long)sizeof(nout));
     if (rc < 0) {
-        puts_(tr_("wget: kernel bridge unavailable\n"));
+        puts_(tr_("wget_bridge_unavail"));
         return 0;
     }
     puts_(nout);

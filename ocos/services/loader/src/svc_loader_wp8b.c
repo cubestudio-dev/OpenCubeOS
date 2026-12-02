@@ -18,6 +18,7 @@
 #include "core_mm_pmm.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* solib_libfoo is defined in solib_data.h (included by usermode.c).
  * Use extern here to avoid multiple-definition linker error. */
@@ -893,57 +894,57 @@ int ext_wp8b_selftest(void) {
     int n = so_test_blob
         ? elf_get_needed(so_test_blob, so_test_size, needed, 8) : -1;
     if (n == 1 && needed[0] && strcmp(needed[0], "libfoo.so") == 0) {
-        screen_console_puts("  ext_wp8b: elf_get_needed(so_test) = 1 (libfoo.so) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_so_test_libfoo_so_pas"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: elf_get_needed(so_test) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_so_test_fail"));
     }
     /* Test 2 (legit): static ELF (hello) -> 0. */
     n = hello_blob ? elf_get_needed(hello_blob, hello_size, needed, 8) : -1;
     if (n == 0) {
-        screen_console_puts("  ext_wp8b: elf_get_needed(hello) = 0 (static, correct) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_hello_static_correct"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: elf_get_needed(hello) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_hello_fail"));
     }
     /* Test 3 (BUG-0248 FIX): so_unload rejects the NULL handle (-1 since
      * the BUG-007 fix; the old suite asserted == 0 and could never pass). */
     if (so_unload(0) == -1) {
-        screen_console_puts("  ext_wp8b: so_unload(0) = -1 (NULL handle rejected) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_so_unload_null_handle_rejected_pass"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: so_unload(0) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_so_unload_fail"));
     }
     /* Test 4: ldso_run returns 0 in kernel context (no user process). */
     if (ldso_run() == 0) {
-        screen_console_puts("  ext_wp8b: ldso_run = 0 (kernel context, correct) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_ldso_run_kernel_context_correct_pass"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: ldso_run - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_ldso_run_fail"));
     }
     /* Test 5 (BUG-0258 hostile): truncated buffer -> rejected by bounds. */
     n = so_test_blob ? elf_get_needed(so_test_blob, 48, needed, 8) : -1;
     if (n == 0) {
-        screen_console_puts("  ext_wp8b: elf_get_needed(truncated 48B) = 0 (rejected) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_truncated_b_rejected"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: elf_get_needed(truncated) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_truncated_fail"));
     }
     /* Test 6 (BUG-0258 legit): vaddr -> file-offset conversion. */
     n = elf_get_needed(g_t_vaddr_blob, sizeof(g_t_vaddr_blob), needed, 8);
     if (n == 1 && needed[0] && strcmp(needed[0], "libx.so") == 0) {
-        screen_console_puts("  ext_wp8b: elf_get_needed(vaddr!=off) = 1 (libx.so) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_vaddr_off_libx_so_pas"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: elf_get_needed(vaddr!=off) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_vaddr_off_fail"));
     }
     /* Test 7 (BUG-0258 hostile): wild DT_STRTAB vaddr -> rejected. */
     n = elf_get_needed(g_t_wild_blob, sizeof(g_t_wild_blob), needed, 8);
     if (n == 0) {
-        screen_console_puts("  ext_wp8b: elf_get_needed(wild strtab) = 0 (rejected) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_wild_strtab_rejected"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: elf_get_needed(wild strtab) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_elf_get_needed_wild_strtab_fail"));
     }
     /* Test 8 (BUG-0256): BSS zeroing covers the mapped boundary page.
      * Scratch address space: page0/page1 pre-mapped with dirty 0xA7
@@ -985,10 +986,10 @@ int ext_wp8b_selftest(void) {
             if (p1) mem_pmm_free_frame(p1);
         }
         if (ok) {
-            screen_console_puts("  ext_wp8b: so_bss_zero boundary page (0xA7 tail -> 0) - PASS\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_so_bss_zero_boundary_page_xa_tail_pa"));
             passed++;
         } else {
-            screen_console_puts("  ext_wp8b: so_bss_zero boundary page - FAIL\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_so_bss_zero_boundary_page_fail"));
         }
     } while (0);
     /* Tests 9+10 (BUG-0257 legit): bounded resolve on the embedded
@@ -1009,24 +1010,24 @@ int ext_wp8b_selftest(void) {
     u64 foo_add_exp    = wp8b_selftest_sym_value(foo, "foo_add");
     u64 foo_global_exp = wp8b_selftest_sym_value(foo, "foo_global");
     if (foo_add_exp && symbol_resolve(foo, "foo_add") == foo_add_exp) {
-        screen_console_puts("  ext_wp8b: symbol_resolve(libfoo, foo_add) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_libfoo_foo_add_pass"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: symbol_resolve(libfoo, foo_add) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_libfoo_foo_add_fail"));
     }
     if (foo_global_exp && symbol_resolve(foo, "foo_global") == foo_global_exp) {
-        screen_console_puts("  ext_wp8b: symbol_resolve(libfoo, foo_global) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_libfoo_foo_global_pas"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: symbol_resolve(libfoo, foo_global) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_libfoo_foo_global_fai"));
     }
     /* Test 11 (BUG-0257 hostile): DT_SYMTAB outside the image -> rejected
      * without dereferencing the wild address (old code #PF'd here). */
     if (symbol_resolve((u64)(uintptr_t)g_t_badsym_blob, "foo_add") == 0) {
-        screen_console_puts("  ext_wp8b: symbol_resolve(wild symtab) = 0 (rejected) - PASS\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_wild_symtab_rejected"));
         passed++;
     } else {
-        screen_console_puts("  ext_wp8b: symbol_resolve(wild symtab) - FAIL\n");
+        screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_symbol_resolve_wild_symtab_fail"));
     }
     /* Tests 12-14: reloc_apply. */
     do {
@@ -1043,31 +1044,31 @@ int ext_wp8b_selftest(void) {
         u64 v_rel  = *(u64*)(uintptr_t)(base + 0x108);
         u64 v_bad  = *(u64*)(uintptr_t)(base + 0x110);
         if (foo_add_exp && v_glob == foo_add_exp + 0x10) {
-            screen_console_puts("  ext_wp8b: reloc GLOB_DAT cross-lib resolve - PASS\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_glob_dat_cross_lib_resolve_pas"));
             passed++;
         } else {
-            screen_console_puts("  ext_wp8b: reloc GLOB_DAT cross-lib resolve - FAIL\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_glob_dat_cross_lib_resolve_fai"));
         }
         if (v_rel == base + 0x1234) {
-            screen_console_puts("  ext_wp8b: reloc RELATIVE base+addend - PASS\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_relative_base_addend_pass"));
             passed++;
         } else {
-            screen_console_puts("  ext_wp8b: reloc RELATIVE base+addend - FAIL\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_relative_base_addend_fail"));
         }
         if (v_bad == 0) {   /* hostile sym_idx skipped, addend-only result */
-            screen_console_puts("  ext_wp8b: reloc hostile sym_idx bounded - PASS\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_hostile_sym_idx_bounded_pass"));
             passed++;
         } else {
-            screen_console_puts("  ext_wp8b: reloc hostile sym_idx bounded - FAIL\n");
+            screen_console_puts(l0_tr_("loader_wp8b_ext_wpb_reloc_hostile_sym_idx_bounded_fail"));
         }
     } while (0);
 
-    screen_console_puts("  ext_wp8b: ");
+    screen_console_puts(l0_tr_("loader_wp8b_ext_wpb"));
     u64_to_str((u64)passed, num);
     screen_console_puts(num);
     screen_console_puts("/");
     u64_to_str((u64)G2_WP8B_TEST_COUNT, num);
     screen_console_puts(num);
-    screen_console_puts(" self-tests passed\n");
+    screen_console_puts(l0_tr_("loader_wp8b_self_tests_passed"));
     return passed;
 }

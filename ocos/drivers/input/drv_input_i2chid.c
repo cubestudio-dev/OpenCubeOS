@@ -22,6 +22,7 @@
 #include "core_lib_log.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ================================================================= */
 /* C. HID report descriptor parser (multitouch digitizer subset)      */
@@ -582,7 +583,7 @@ int driver_input_i2chid_init(void) {
         g_present_tp = 1;
         {
             char line[80]; char n[8];
-            strcpy(line, "touchpad: i2c-hid bound at 0x");
+            strcpy(line, l0_tr_("input_i2chid_touchpad_ic_hid_bound_at_x"));
             u64_to_hex(g_tp_addr, n, 2); strcat(line, n);
             OC_LOG_OK(line);
         }

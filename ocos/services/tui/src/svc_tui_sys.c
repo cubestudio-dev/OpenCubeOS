@@ -34,6 +34,7 @@
 #include "svc_fs_vfs.h"
 #include "svc_block_drivers.h"
 #include "drv_input_keyboard.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 int tui_sys_main(void);   /* menu action target, defined below */
 
@@ -101,7 +102,7 @@ static int page_host_input(int key) {
             extern void disp_lang_set_str(const char *s);
             disp_lang_set_str(next);
         }
-        char sb[64]; strcpy(sb, "shell.lang = "); strcat(sb, next);
+        char sb[64]; strcpy(sb, l0_tr_("tui_sys_shell_lang")); strcat(sb, next);
         strcat(sb, tui_tr(" (applied; F2 persists)", "（已生效；F2 持久化）"));
         tui_status_line(sb);
         return 1;
@@ -111,7 +112,7 @@ static int page_host_input(int key) {
         const char *next = (strcmp(cur, "dvorak") == 0) ? "us" : "dvorak";
         driver_input_keyboard_set_layout(next);
         sys_write_cfg("kbd.layout", next);
-        char sb[64]; strcpy(sb, "keyboard layout = "); strcat(sb, next);
+        char sb[64]; strcpy(sb, l0_tr_("tui_sys_keyboard_layout")); strcat(sb, next);
         strcat(sb, tui_tr(" (applied live; F2 persists)", "（实时生效；F2 持久化）"));
         tui_status_line(sb);
         return 1;
@@ -121,7 +122,7 @@ static int page_host_input(int key) {
         sys_read_cfg("sys.hostname", host, (int)sizeof(host), "opencube");
         const char *next = (strcmp(host, "opencube") == 0) ? "cube-01" : "opencube";
         sys_write_cfg("sys.hostname", next);
-        char sb[64]; strcpy(sb, "sys.hostname = "); strcat(sb, next);
+        char sb[64]; strcpy(sb, l0_tr_("tui_sys_sys_hostname")); strcat(sb, next);
         strcat(sb, tui_tr(" (F2 persists; shell reads the same key)", "（F2 持久化；shell 读同一键）"));
         tui_status_line(sb);
         return 1;
@@ -362,7 +363,7 @@ static int page_update_input(int key) {
         sys_read_cfg("online_update", v, (int)sizeof(v), "1");
         const char *next = (v[0] == '0') ? "1" : "0";
         sys_write_cfg("online_update", next);
-        char sb[64]; strcpy(sb, "online_update = "); strcat(sb, next);
+        char sb[64]; strcpy(sb, l0_tr_("tui_sys_online_update")); strcat(sb, next);
         tui_status_line(sb);
         return 1;
     }

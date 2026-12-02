@@ -89,9 +89,9 @@ static inline int l1_diag_run(const char *cmdname, long op, const char *arg)
 /* ---- usage texts ------------------------------------------------------ */
 static inline void l1_diag_usage(const char *cmd, const l1_diag_subcmd_t *subs, int n)
 {
-    puts_("usage: ");
+    puts_(tr_("diag_usage_prefix"));
     puts_(cmd);
-    puts_(" <subcommand> [args]\nsubcommands:\n");
+    puts_(tr_("diag_usage_subs"));
     for (int i = 0; i < n; i++) {
         puts_("  ");
         puts_(cmd);
@@ -103,15 +103,15 @@ static inline void l1_diag_usage(const char *cmd, const l1_diag_subcmd_t *subs, 
         }
         putc_('\n');
     }
-    puts_("run `");
+    puts_(tr_("diag_usage_run"));
     puts_(cmd);
-    puts_(" help` for details\n");
+    puts_(tr_("diag_usage_help_tail"));
 }
 
 static inline void l1_diag_help(const char *cmd, const l1_diag_subcmd_t *subs, int n)
 {
     puts_(cmd);
-    puts_(": driver framework diagnostics\n\nusage: ");
+    puts_(tr_("diag_help_head"));
     puts_(cmd);
     puts_(" <subcommand> [args]\n\nsubcommands:\n");
     for (int i = 0; i < n; i++) {

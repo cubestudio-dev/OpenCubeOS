@@ -11,6 +11,7 @@
 #include "svc_block_cache.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 int blk_cmd_ahci(const char *args) {
     (void)args;
@@ -33,7 +34,7 @@ int blk_cmd_ata(const char *args) {
 int blk_cmd_dskstat(const char *args) {
     (void)args;
     /* Show ATA drive detection (original WP-05 interface). */
-    screen_console_puts("ATA drive detection:\n");
+    screen_console_puts(l0_tr_("block_cmds_status_ata_drive_detection"));
     for (int d = 0; d < 4; d++) {
         const char *chan = (d < 2) ? "primary" : "secondary";
         const char *role = (d & 1) ? "slave" : "master";
@@ -56,11 +57,11 @@ int blk_cmd_dskstat(const char *args) {
         int dma = 0;
         for (int i = 0; i < 4; i++) if (driver_block_ata_dma_available(i)) dma++;
         char line[96]; char n[24];
-        strcpy(line, "drivers: ATA-DMA drives=");
+        strcpy(line, l0_tr_("block_cmds_status_drivers_ata_dma_drives"));
         u64_to_str((u64)dma, n); strcat(line, n);
-        strcat(line, "  AHCI drives=");
+        strcat(line, l0_tr_("block_cmds_status_ahci_drives"));
         u64_to_str((u64)driver_block_ahci_num_drives(), n); strcat(line, n);
-        strcat(line, "  NVMe queues=");
+        strcat(line, l0_tr_("block_cmds_status_nvme_queues"));
         u64_to_str((u64)driver_block_nvme_num_io_queues(), n); strcat(line, n);
         strcat(line, "\n");
         screen_console_puts(line);

@@ -19,6 +19,7 @@
 #include "core_lib_string.h"
 #include "core_mm_heap.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- lsblk: list block devices ---- */
 int blk_cmd_lsblk(const char *args) {
@@ -27,8 +28,8 @@ int blk_cmd_lsblk(const char *args) {
     driver_block_cache_stats_t cs;
     driver_block_cache_get_stats(&cs);
     char line[120]; char n[24];
-    strcpy(line, "Disk cache: "); u64_to_str(cs.used, n); strcat(line, n);
-    strcat(line, "/64 slots  hits="); u64_to_str(cs.hits, n); strcat(line, n);
+    strcpy(line, l0_tr_("block_cmds_disk_cache")); u64_to_str(cs.used, n); strcat(line, n);
+    strcat(line, l0_tr_("block_cmds_slots_hits")); u64_to_str(cs.hits, n); strcat(line, n);
     strcat(line, " misses="); u64_to_str(cs.misses, n); strcat(line, n);
     strcat(line, "\n");
     screen_console_puts(line);
@@ -41,13 +42,13 @@ int blk_cmd_parted(const char *args) {
     if (args[0]) {
         dev_idx = driver_block_find_device(args);
         if (dev_idx < 0) {
-            screen_console_puts("parted: device not found\n");
+            screen_console_puts(l0_tr_("block_cmds_parted_device_not_found"));
             return 1;
         }
     } else {
         /* Use first device. */
         if (driver_block_num_devices() == 0) {
-            screen_console_puts("no block devices\n");
+            screen_console_puts(l0_tr_("block_cmds_no_block_devices"));
             return 1;
         }
         dev_idx = 0;
@@ -65,7 +66,7 @@ int blk_cmd_parted(const char *args) {
         if (dev_idx >= BLK_MAX_DEVICES ||
             !driver_block_get_device(dev_idx)) {
             /* Slots exist (num_devices() > 0) but none is present. */
-            screen_console_puts("no block devices\n");
+            screen_console_puts(l0_tr_("block_cmds_no_block_devices"));
             return 1;
         }
     }
@@ -79,7 +80,7 @@ int blk_cmd_parted(const char *args) {
     }
     driver_block_part_table_t tbl;
     if (driver_block_part_parse(dev_idx, &tbl) != 0) {
-        screen_console_puts("parted: no partition table found\n");
+        screen_console_puts(l0_tr_("block_cmds_parted_no_partition_table_found"));
         return 1;
     }
     driver_block_part_print(&tbl);
@@ -258,16 +259,16 @@ static int blk_mkfs_gate(const char *cmd, const char *args,
     if (args[i] && args[i] != ' ' && args[i] != '\t') {
         /* Device token did not fit - refuse, never guess. */
         screen_console_puts(cmd);
-        screen_console_puts(": device name too long\n");
+        screen_console_puts(l0_tr_("block_cmds_device_name_too_long"));
         return 1;
     }
     devbuf[i] = 0;
     if (!devbuf[0]) {
         screen_console_puts(cmd);
-        screen_console_puts(": WARNING: formatting DESTROYS ALL DATA on the target device!\n");
-        screen_console_puts("  usage: ");
+        screen_console_puts(l0_tr_("block_cmds_warning_formatting_destroys_all_data_on_the"));
+        screen_console_puts(l0_tr_("block_cmds_usage"));
         screen_console_puts(cmd);
-        screen_console_puts(" <device> confirm\n");
+        screen_console_puts(l0_tr_("block_cmds_confirm"));
         return 1;
     }
     /* Skip whitespace, then require the remainder to be exactly the
@@ -281,13 +282,13 @@ static int blk_mkfs_gate(const char *cmd, const char *args,
     while (ti > 0 && (tail[ti - 1] == ' ' || tail[ti - 1] == '\t')) tail[--ti] = 0;
     if (args[i] || strcmp(tail, "confirm") != 0) {
         screen_console_puts(cmd);
-        screen_console_puts(": WARNING: formatting DESTROYS ALL DATA on '");
+        screen_console_puts(l0_tr_("block_cmds_warning_formatting_destroys_all_data_on"));
         screen_console_puts(devbuf);
-        screen_console_puts("'! Nothing was written.\n");
-        screen_console_puts("  To really format, append the literal token 'confirm' as the last argument:\n");
-        screen_console_puts("  usage: ");
+        screen_console_puts(l0_tr_("block_cmds_nothing_was_written"));
+        screen_console_puts(l0_tr_("block_cmds_to_really_format_append_the_literal_token_co"));
+        screen_console_puts(l0_tr_("block_cmds_usage"));
         screen_console_puts(cmd);
-        screen_console_puts(" <device> confirm\n");
+        screen_console_puts(l0_tr_("block_cmds_confirm"));
         return 1;
     }
     return 0;
@@ -302,15 +303,15 @@ int blk_cmd_mkfs_fat32(const char *args) {
     blk_devname_norm(dev);   /* B2: "/dev/hdb" and "hdb" both address hdb */
     int dev_idx = driver_block_find_device(dev);
     if (dev_idx < 0) {
-        screen_console_puts("mkfs.fat32: device not found\n");
+        screen_console_puts(l0_tr_("block_cmds_mkfs_fat_device_not_found"));
         return 1;
     }
     if (blk_dev_refuse_protected("mkfs.fat32", dev_idx) != 0) return 1;
     if (driver_block_mkfs_fat32_device(dev_idx) != 0) {
-        screen_console_puts("mkfs.fat32: device too small\n");
+        screen_console_puts(l0_tr_("block_cmds_mkfs_fat_device_too_small"));
         return 1;
     }
-    screen_console_puts("FAT32 formatted on ");
+    screen_console_puts(l0_tr_("block_cmds_fat_formatted_on"));
     screen_console_puts(dev);
     screen_console_puts("\n");
     return 0;
@@ -324,7 +325,7 @@ int blk_cmd_mkfs_exfat(const char *args) {
     }
     blk_devname_norm(dev);   /* B2: "/dev/hdb" and "hdb" both address hdb */
     int dev_idx = driver_block_find_device(dev);
-    if (dev_idx < 0) { screen_console_puts("mkfs.exfat: device not found\n"); return 1; }
+    if (dev_idx < 0) { screen_console_puts(l0_tr_("block_cmds_mkfs_exfat_device_not_found")); return 1; }
     if (blk_dev_refuse_protected("mkfs.exfat", dev_idx) != 0) return 1;
     driver_block_device_t *devp = driver_block_get_device(dev_idx);
     if (!devp) return 1;
@@ -336,7 +337,7 @@ int blk_cmd_mkfs_exfat(const char *args) {
      * devices < 40 sectors; exFAT had no check at all). Refuse the same
      * way mkfs.fat32 does - nothing is written. */
     if (devp->sectors < 65) {
-        screen_console_puts("mkfs.exfat: device too small (need at least 65 sectors, got ");
+        screen_console_puts(l0_tr_("block_cmds_mkfs_exfat_device_too_small_need_at_least_se"));
         char num[24];
         u64_to_str(devp->sectors, num);
         screen_console_puts(num);
@@ -368,7 +369,7 @@ int blk_cmd_mkfs_exfat(const char *args) {
         cluster_count = cc;   /* last iteration's value if we run out */
     }
     if (cluster_count == 0) {
-        screen_console_puts("mkfs.exfat: device too small for FAT + heap\n");
+        screen_console_puts(l0_tr_("block_cmds_mkfs_exfat_device_too_small_for_fat_heap"));
         return 1;
     }
     u8 buf[512];
@@ -422,7 +423,7 @@ int blk_cmd_mkfs_exfat(const char *args) {
     rootdir[0] = 0x83;
     memcpy(rootdir + 1, "OCOS       ", 11);
     driver_block_write_sectors_raw(dev_idx, heap_offset, 1, rootdir);
-    screen_console_puts("exFAT formatted on ");
+    screen_console_puts(l0_tr_("block_cmds_exfat_formatted_on"));
     screen_console_puts(dev);
     {
         char num[24];
@@ -446,7 +447,7 @@ int blk_cmd_mkfs_ext4(const char *args) {
     }
     blk_devname_norm(dev);   /* B2: "/dev/hdb" and "hdb" both address hdb */
     int dev_idx = driver_block_find_device(dev);
-    if (dev_idx < 0) { screen_console_puts("mkfs.ext4: device not found\n"); return 1; }
+    if (dev_idx < 0) { screen_console_puts(l0_tr_("block_cmds_mkfs_ext_device_not_found")); return 1; }
     if (blk_dev_refuse_protected("mkfs.ext4", dev_idx) != 0) return 1;
     driver_block_device_t *devp = driver_block_get_device(dev_idx);
     if (!devp) return 1;
@@ -469,9 +470,9 @@ int blk_cmd_mkfs_ext4(const char *args) {
     *(u32*)(buf + 40) = 16384;               /* s_inodes_per_group */
     *(u16*)(buf + 88) = 256;                 /* s_inode_size */
     driver_block_write_sectors_raw(dev_idx, 2, 1, buf);
-    screen_console_puts("ext4 formatted on ");
+    screen_console_puts(l0_tr_("block_cmds_ext_formatted_on"));
     screen_console_puts(dev);
-    screen_console_puts(" (minimal — superblock only, no directory entries: ls will show an empty volume; use mkfs.ext4 on the host for a full format)\n");  /* WP-09-FIX BUG-033 */
+    screen_console_puts(l0_tr_("block_cmds_minimal_superblock_only_no_directory_entries"));  /* WP-09-FIX BUG-033 */
     return 0;
 }
 
@@ -482,11 +483,11 @@ int blk_cmd_mkfs_ext4(const char *args) {
 int blk_cmd_fsck(const char *args) {
     /* If no device given, report mounted filesystems */
     if (!args || !args[0]) {
-        screen_console_puts("fsck: checking mounted FAT32 filesystems\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_checking_mounted_fat_filesystems"));
         /* Walk mount table for FAT32 mounts */
         /* For now, just report that fsck needs a device argument */
-        screen_console_puts("usage: fsck <device>\n");
-        screen_console_puts("  e.g. fsck hda\n");
+        screen_console_puts(l0_tr_("block_cmds_usage_fsck"));
+        screen_console_puts(l0_tr_("block_cmds_e_g_fsck_hda"));
         return 0;
     }
 
@@ -508,9 +509,9 @@ int blk_cmd_fsck(const char *args) {
         }
     }
     if (drive < 0) {
-        screen_console_puts("fsck: no such block device '");
+        screen_console_puts(l0_tr_("block_cmds_fsck_no_such_block_device"));
         screen_console_puts(args);
-        screen_console_puts("' (try: lsblk)\n");
+        screen_console_puts(l0_tr_("block_cmds_try_lsblk"));
         return 1;
     }
 
@@ -524,7 +525,7 @@ int blk_cmd_fsck(const char *args) {
      * bypass the cache, so a cached read could serve pre-format
      * stale sectors). */
     if (driver_block_read_sectors_raw(drive, 0, 1, boot) != 0) {
-        screen_console_puts("fsck: cannot read boot sector\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_cannot_read_boot_sector"));
         return 1;
     }
 
@@ -537,7 +538,7 @@ int blk_cmd_fsck(const char *args) {
      * ext4 volume - misleading feedback. */
     if (boot[3] == 'E' && boot[4] == 'X' && boot[5] == 'F' &&
         boot[6] == 'A' && boot[7] == 'T') {
-        screen_console_puts("fsck: exFAT volume detected (fsck supports FAT32 only)\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_exfat_volume_detected_fsck_supports_fat"));
         return 1;
     }
     {
@@ -552,7 +553,7 @@ int blk_cmd_fsck(const char *args) {
             u32 lib_log_bs    = *(u32*)(sb + 24);
             u32 blocks    = *(u32*)(sb + 4);
             if (ext_magic == 0xEF53 && lib_log_bs <= 6 && blocks > 0) {
-                screen_console_puts("fsck: ext2/3/4 volume detected (driver is read-only; fsck supports FAT32 only)\n");
+                screen_console_puts(l0_tr_("block_cmds_fsck_ext_volume_detected_driver_is_read_only"));
                 return 1;
             }
         }
@@ -560,7 +561,7 @@ int blk_cmd_fsck(const char *args) {
 
     /* Check FAT signature (0x55AA at offset 510) */
     if (boot[510] != 0x55 || boot[511] != 0xAA) {
-        screen_console_puts("fsck: invalid boot signature (not 0x55AA)\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_invalid_boot_signature_not_xaa"));
         return 1;
     }
 
@@ -577,7 +578,7 @@ int blk_cmd_fsck(const char *args) {
         /* WP-09-FIX BUG-021: say what fsck actually supports instead of a
          * bare "invalid BPB" for non-FAT32 volumes (exFAT/ext4 also have
          * zeroed FAT BPB fields at these offsets). */
-        screen_console_puts("fsck: not a FAT32 volume (fsck supports FAT32 only; got invalid BPB)\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_not_a_fat_volume_fsck_supports_fat_only"));
         return 1;
     }
     /* WP-10-tui-qa: the scan below reads ONE raw 512-byte sector into a
@@ -587,7 +588,7 @@ int blk_cmd_fsck(const char *args) {
      * (scanning uninitialized heap as FAT entries).  Only 512 is
      * supported by this implementation - refuse anything else by name. */
     if (bytes_per_sec != 512) {
-        screen_console_puts("fsck: unsupported bytes_per_sector (fsck reads raw 512-byte sectors; got ");
+        screen_console_puts(l0_tr_("block_cmds_fsck_unsupported_bytes_per_sector_fsck_reads"));
         char bps[16];
         u64_to_str(bytes_per_sec, bps);
         screen_console_puts(bps);
@@ -603,16 +604,16 @@ int blk_cmd_fsck(const char *args) {
     char buf[256]; char num[20];
     /* WP-09-FIX BUG-021: report the device the user actually asked
      * about, not a hardcoded "hda". */
-    screen_console_puts("fsck: FAT32 filesystem on ");
+    screen_console_puts(l0_tr_("block_cmds_fsck_fat_filesystem_on"));
     screen_console_puts(args);
     screen_console_puts("\n");
-    strcpy(buf, "  bytes_per_sector: "); u64_to_str(bytes_per_sec, num); strcat(buf, num);
-    strcat(buf, "\n  sectors_per_cluster: "); u64_to_str(secs_per_clus, num); strcat(buf, num);
-    strcat(buf, "\n  reserved_sectors: "); u64_to_str(reserved_sectors, num); strcat(buf, num);
-    strcat(buf, "\n  num_fats: "); u64_to_str(num_fats, num); strcat(buf, num);
-    strcat(buf, "\n  total_sectors: "); u64_to_str(total_sectors32, num); strcat(buf, num);
-    strcat(buf, "\n  sectors_per_fat: "); u64_to_str(secs_per_fat32, num); strcat(buf, num);
-    strcat(buf, "\n  root_dir_cluster: "); u64_to_str(root_dir_clus, num); strcat(buf, num);
+    strcpy(buf, l0_tr_("block_cmds_bytes_per_sector")); u64_to_str(bytes_per_sec, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_sectors_per_cluster")); u64_to_str(secs_per_clus, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_reserved_sectors")); u64_to_str(reserved_sectors, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_num_fats")); u64_to_str(num_fats, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_total_sectors")); u64_to_str(total_sectors32, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_sectors_per_fat")); u64_to_str(secs_per_fat32, num); strcat(buf, num);
+    strcat(buf, l0_tr_("block_cmds_root_dir_cluster")); u64_to_str(root_dir_clus, num); strcat(buf, num);
     strcat(buf, "\n");
     screen_console_puts(buf);
 
@@ -627,7 +628,7 @@ int blk_cmd_fsck(const char *args) {
 
     u8 *fat_buf = (u8*)kmalloc(bytes_per_sec);
     if (!fat_buf) {
-        screen_console_puts("fsck: out of memory\n");
+        screen_console_puts(l0_tr_("block_cmds_fsck_out_of_memory"));
         return 1;
     }
     u32 entries_per_sector = bytes_per_sec / 4;  /* FAT32: 4 bytes per entry */
@@ -655,7 +656,7 @@ int blk_cmd_fsck(const char *args) {
     }
     kfree(fat_buf);
 
-    strcpy(buf, "  clusters: used="); u64_to_str(used, num); strcat(buf, num);
+    strcpy(buf, l0_tr_("block_cmds_clusters_used")); u64_to_str(used, num); strcat(buf, num);
     strcat(buf, " free="); u64_to_str(free_clust, num); strcat(buf, num);
     strcat(buf, " bad="); u64_to_str(bad, num); strcat(buf, num);
     strcat(buf, " total="); u64_to_str(total_clusters, num); strcat(buf, num);
@@ -669,28 +670,28 @@ int blk_cmd_fsck(const char *args) {
     {
         u32 counted = used + free_clust + bad;
         if (bad > 0) {
-            strcpy(buf, "  fsck: FAIL (");
+            strcpy(buf, l0_tr_("block_cmds_fsck_fail"));
             u64_to_str(bad, num); strcat(buf, num);
-            strcat(buf, " bad clusters)\n");
+            strcat(buf, l0_tr_("block_cmds_bad_clusters"));
             screen_console_puts(buf);
             return 1;
         }
         if (counted == total_clusters) {
-            screen_console_puts("  fsck: PASS (boot signature, BPB and FAT scan consistent)\n");
+            screen_console_puts(l0_tr_("block_cmds_fsck_pass_boot_signature_bpb_and_fat_scan_co"));
             return 0;
         }
         if (cluster_idx < total_clusters + 2) {
             /* the FAT (or the 100000-entry cap) ran out before every
              * declared cluster was visited - no verdict either way */
-            strcpy(buf, "  fsck: SCAN INCOMPLETE (FAT truncated before the cluster total; counted ");
+            strcpy(buf, l0_tr_("block_cmds_fsck_scan_incomplete_fat_truncated_before_th"));
             u64_to_str(counted, num); strcat(buf, num);
             strcat(buf, " of ");
             u64_to_str(total_clusters, num); strcat(buf, num);
-            strcat(buf, ") - no verdict\n");
+            strcat(buf, l0_tr_("block_cmds_no_verdict"));
             screen_console_puts(buf);
             return 1;
         }
-        strcpy(buf, "  fsck: FAIL (cluster count mismatch: counted ");
+        strcpy(buf, l0_tr_("block_cmds_fsck_fail_cluster_count_mismatch_counted"));
         u64_to_str(counted, num); strcat(buf, num);
         strcat(buf, " of ");
         u64_to_str(total_clusters, num); strcat(buf, num);
@@ -704,7 +705,7 @@ int blk_cmd_fsck(const char *args) {
 int blk_cmd_sync(const char *args) {
     (void)args;
     driver_block_cache_flush();
-    screen_console_puts("disk cache flushed\n");
+    screen_console_puts(l0_tr_("block_cmds_disk_cache_flushed"));
     return 0;
 }
 

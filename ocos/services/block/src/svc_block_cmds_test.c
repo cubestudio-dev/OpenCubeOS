@@ -41,6 +41,7 @@ extern int driver_block_mkfs_fat32_device(int dev_idx);
 #include "core_lib_string.h"
 #include "core_mm_heap.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- small report helpers ---- */
 
@@ -85,7 +86,7 @@ static int rw_roundtrip(const char *test, int dev_idx, u64 lba, u32 count) {
     int rc = driver_block_read_sectors_raw(dev_idx, lba, count, orig);
     if (rc != 0) {
         char diag[120]; char n[24];
-        strcpy(diag, "read original sectors rc=");
+        strcpy(diag, l0_tr_("block_cmds_test_read_original_sectors_rc"));
         u64_to_str((u64)(rc < 0 ? -rc : rc), n); strcat(diag, n);
         strcat(diag, rc < 0 ? "(-)" : "");
         kfree(orig); kfree(back); kfree(pattern);
@@ -99,7 +100,7 @@ static int rw_roundtrip(const char *test, int dev_idx, u64 lba, u32 count) {
     rc = driver_block_write_sectors_raw(dev_idx, lba, count, pattern);
     if (rc != 0) {
         char diag[120]; char n[24];
-        strcpy(diag, "write pattern rc=");
+        strcpy(diag, l0_tr_("block_cmds_test_write_pattern_rc"));
         u64_to_str((u64)(rc < 0 ? -rc : rc), n); strcat(diag, n);
         kfree(orig); kfree(back); kfree(pattern);
         t_fail(test, diag, "io error"); return -1;
@@ -108,7 +109,7 @@ static int rw_roundtrip(const char *test, int dev_idx, u64 lba, u32 count) {
     if (rc != 0) {
         driver_block_write_sectors_raw(dev_idx, lba, count, orig);   /* restore */
         char diag[120]; char n[24];
-        strcpy(diag, "read back pattern rc=");
+        strcpy(diag, l0_tr_("block_cmds_test_read_back_pattern_rc"));
         u64_to_str((u64)(rc < 0 ? -rc : rc), n); strcat(diag, n);
         kfree(orig); kfree(back); kfree(pattern);
         t_fail(test, diag, "io error"); return -1;
@@ -120,7 +121,7 @@ static int rw_roundtrip(const char *test, int dev_idx, u64 lba, u32 count) {
     if (!ok) { t_fail(test, "data compare", "read-back differs"); return -1; }
 
     char what[80]; char n[24];
-    strcpy(what, "rw roundtrip lba=");
+    strcpy(what, l0_tr_("block_cmds_test_rw_roundtrip_lba"));
     u64_to_str(lba, n); strcat(what, n);
     strcat(what, " count=");
     u64_to_str(count, n); strcat(what, n);
@@ -153,7 +154,7 @@ int blk_cmd_ahci_test(const char *args) {
     }
     driver_block_device_t *d = driver_block_get_device(idx);
     char line[120]; char n[24];
-    strcpy(line, "[ahci_test] input: AHCI drive ");
+    strcpy(line, l0_tr_("block_cmds_test_ahci_test_input_ahci_drive"));
     strcat(line, d->name);
     strcat(line, " sectors=");
     u64_to_str(d->sectors, n); strcat(line, n);
@@ -235,11 +236,11 @@ int blk_cmd_ata_dma_test(const char *args) {
             t3 = t2 - t1;   /* PIO ticks */
             t1 = t1 - t0;   /* DMA ticks */
             char line[120]; char n[24];
-            strcpy(line, "[ata_dma_test] input: read 256 sectors, expect DMA faster/equal\n");
+            strcpy(line, l0_tr_("block_cmds_test_ata_dma_test_input_read_sectors_expect_dma_f"));
             screen_console_puts(line);
-            strcpy(line, "[ata_dma_test] actual: DMA=");
+            strcpy(line, l0_tr_("block_cmds_test_ata_dma_test_actual_dma"));
             u64_to_str(t1, n); strcat(line, n);
-            strcat(line, " ticks PIO=");
+            strcat(line, l0_tr_("block_cmds_test_ticks_pio"));
             u64_to_str(t3, n); strcat(line, n);
             strcat(line, " ticks => ");
             strcat(line, (t1 <= t3) ? "PASS\n" : "FAIL (DMA slower)\n");
@@ -262,7 +263,7 @@ int blk_cmd_virtio_blk_test(const char *args) {
     }
     driver_block_device_t *d = driver_block_get_device(idx);
     char line[120]; char n[24];
-    strcpy(line, "[virtio_blk_test] input: device ");
+    strcpy(line, l0_tr_("block_cmds_test_virtio_blk_test_input_device"));
     strcat(line, d->name);
     strcat(line, " sectors=");
     u64_to_str(d->sectors, n); strcat(line, n);
@@ -285,7 +286,7 @@ int blk_cmd_virtio_blk_test(const char *args) {
 
 int blk_cmd_disk_rw_test(const char *args) {
     if (!args[0]) {
-        screen_console_puts("usage: disk_rw_test <device>  (hda|sda|vda|nvme0|...)\n");
+        screen_console_puts(l0_tr_("block_cmds_test_usage_disk_rw_test_hda_sda_vda_nvme"));
         return 1;
     }
     int idx = driver_block_find_device(args);
@@ -330,7 +331,7 @@ int blk_cmd_disk_rw_test(const char *args) {
     driver_block_flush(driver_block_get_device(idx));
     if (wrc != 0) {
         char diag[120]; char n[24];
-        strcpy(diag, "cached write rc=");
+        strcpy(diag, l0_tr_("block_cmds_test_cached_write_rc"));
         u64_to_str((u64)(wrc < 0 ? -wrc : wrc), n); strcat(diag, n);
         t_fail("disk_rw_test", "cached write + blk_flush", diag);
         fails++;
@@ -357,7 +358,7 @@ int blk_cmd_partition_test(const char *args) {
         int idx = first_dev_of_type(BLK_TYPE_ATA);
         if (idx < 0) idx = first_dev_of_type(BLK_TYPE_AHCI);
         if (idx < 0) {
-            screen_console_puts("usage: partition_test <device>\n");
+            screen_console_puts(l0_tr_("block_cmds_test_usage_partition_test"));
             return 1;
         }
         driver_block_device_t *d0 = driver_block_get_device(idx);
@@ -389,8 +390,8 @@ int blk_cmd_partition_test(const char *args) {
         mbr[510] = 0x55; mbr[511] = 0xAA;
         driver_block_write_sectors_raw(idx, 0, 1, mbr);
 
-        screen_console_puts("[partition_test] input: MBR fixture (1 part, start=2048)\n");
-        screen_console_puts("[partition_test] expect: parse type=MBR count=1 start=2048\n");
+        screen_console_puts(l0_tr_("block_cmds_test_partition_test_input_mbr_fixture_part_start"));
+        screen_console_puts(l0_tr_("block_cmds_test_partition_test_expect_parse_type_mbr_count_s"));
         if (driver_block_part_parse(idx, &tbl) == 0 && tbl.table_type == PART_TYPE_MBR
             && tbl.count == 1 && tbl.parts[0].start_lba == 2048) {
             t_pass("partition_test", "MBR parse");
@@ -453,8 +454,8 @@ int blk_cmd_partition_test(const char *args) {
         *(u32 *)(hdr + 16) = driver_block_part_crc32(hdr, 92);
         driver_block_write_sectors_raw(idx, 0, 34, gpt);
 
-        screen_console_puts("[partition_test] input: GPT fixture (protective MBR + 2 entries)\n");
-        screen_console_puts("[partition_test] expect: parse type=GPT count=2 names ROOT DATA\n");
+        screen_console_puts(l0_tr_("block_cmds_test_partition_test_input_gpt_fixture_protective"));
+        screen_console_puts(l0_tr_("block_cmds_test_partition_test_expect_parse_type_gpt_count_n"));
         if (driver_block_part_parse(idx, &tbl) == 0 && tbl.table_type == PART_TYPE_GPT
             && tbl.count == 2
             && strncmp(tbl.parts[0].name, "ROOT", 5) == 0
@@ -487,8 +488,8 @@ int blk_cmd_partition_test(const char *args) {
 
 int blk_cmd_fs_mount_test(const char *args) {
     if (!args[0]) {
-        screen_console_puts("usage: fs_mount_test <device>  (formats the device!)\n");
-        screen_console_puts("  explicit argument required - never touches a device implicitly\n");
+        screen_console_puts(l0_tr_("block_cmds_test_usage_fs_mount_test_formats_the_device"));
+        screen_console_puts(l0_tr_("block_cmds_test_explicit_argument_required_never_touches_a_d"));
         return 1;
     }
     int idx = driver_block_find_device(args);
@@ -504,11 +505,11 @@ int blk_cmd_fs_mount_test(const char *args) {
 
     char line[120];
     int fails = 0;
-    strcpy(line, "[fs_mount_test] input: mkfs.fat32 + fatmount on ");
+    strcpy(line, l0_tr_("block_cmds_test_fs_mount_test_input_mkfs_fat_fatmount_on"));
     strcat(line, d->name);
     strcat(line, "\n");
     screen_console_puts(line);
-    screen_console_puts("[fs_mount_test] expect: format OK, mount OK, file round-trip OK\n");
+    screen_console_puts(l0_tr_("block_cmds_test_fs_mount_test_expect_format_ok_mount_ok_file"));
 
     /* 1. Format through the same code as the mkfs.fat32 command. */
     if (driver_block_mkfs_fat32_device(idx) != 0) {
@@ -585,19 +586,19 @@ static int under_hypervisor(void) {
 
 int blk_cmd_real_hw_test(const char *args) {
     (void)args;
-    screen_console_puts("[real_hw_test] input: check execution environment\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_input_check_execution_environme"));
     if (under_hypervisor()) {
-        screen_console_puts("[real_hw_test] actual: hypervisor bit set (QEMU/sandbox)\n");
-        screen_console_puts("[real_hw_test] => NOT RUN (no physical storage or NIC in a VM;\n");
-        screen_console_puts("    real-machine SATA/NVMe/ATA and WP-10b NIC validation\n");
-        screen_console_puts("    needs bare metal)\n");
-        screen_console_puts("[real_hw_test] --- WP-10u in-system update ---\n");
-        screen_console_puts("[real_hw_test] A/B update flows are validated in QEMU\n");
-        screen_console_puts("    (update_pkg_test, ab_partition_test, update_*_test,\n");
-        screen_console_puts("    real_update_test with a real reboot); real-machine A/B\n");
-        screen_console_puts("    validation (GRUB installed to a physical disk) NOT RUN\n");
-        screen_console_puts("    in this sandbox\n");
-        screen_console_puts("[real_hw_test] --- WP-10d USB (real emulated HC + devices) ---\n");
+        screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_actual_hypervisor_bit_set_qemu"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_not_run_no_physical_storage_or"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_machine_sata_nvme_ata_and_wp_b_nic_vali"));
+        screen_console_puts(l0_tr_("block_cmds_test_needs_bare_metal"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_wp_u_in_system_update"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_a_b_update_flows_are_validated"));
+        screen_console_puts(l0_tr_("block_cmds_test_update_pkg_test_ab_partition_test_update_tes"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_update_test_with_a_real_reboot_real_mac"));
+        screen_console_puts(l0_tr_("block_cmds_test_validation_grub_installed_to_a_physical_disk"));
+        screen_console_puts(l0_tr_("block_cmds_test_in_this_sandbox"));
+        screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_wp_d_usb_real_emulated_hc_devic"));
         driver_usb_print_state();
         driver_usb_msc_print_state();
         driver_usb_serial_print_state();
@@ -606,11 +607,11 @@ int blk_cmd_real_hw_test(const char *args) {
         return 0;
     }
     /* Bare metal: report what the drivers detected (real validation). */
-    screen_console_puts("[real_hw_test] actual: bare metal detected\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_actual_bare_metal_detected"));
     driver_block_ahci_print_state();
     driver_block_ata_dma_print_state();
     driver_block_nvme_print_state();
-    screen_console_puts("[real_hw_test] --- WP-10b NIC drivers ---\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_wp_b_nic_drivers"));
     driver_nic_e1000e_print_state();
     driver_nic_igb_print_state();
     driver_nic_ixgbe_print_state();
@@ -620,19 +621,19 @@ int blk_cmd_real_hw_test(const char *args) {
     rtl810x_print_state();
     bcm57xx_print_state();
     other_nics_print_state();
-    screen_console_puts("[real_hw_test] --- WP-10c sound cards ---\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_wp_c_sound_cards"));
     driver_snd_hda_print_state();
     driver_snd_ac97_print_state();
     driver_snd_sb16_print_state();
     driver_snd_es1370_print_state();
     driver_snd_virtio_print_state();
     driver_usb_audio_print_state();
-    screen_console_puts("[real_hw_test] --- WP-10d USB ---\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_wp_d_usb"));
     driver_usb_print_state();
     driver_usb_msc_print_state();
     driver_usb_serial_print_state();
     driver_usb_mouse_print_state();
-    screen_console_puts("[real_hw_test] => see driver reports above\n");
+    screen_console_puts(l0_tr_("block_cmds_test_real_hw_test_see_driver_reports_above"));
     return 0;
 }
 

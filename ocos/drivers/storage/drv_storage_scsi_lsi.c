@@ -37,6 +37,7 @@
 #include "drv_bus_pci.h"
 #include "drv_storage_scsi.h"
 #include "drv_storage_scsi_lsi.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static inline u8  lsi_inb(u16 p)  { u8 v; __asm__ volatile("inb %1, %0" : "=a"(v) : "Nd"(p)); return v; }
 static inline void lsi_outb(u16 p, u8 v) { __asm__ volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
@@ -427,7 +428,7 @@ int driver_scsi_lsi_init(void)
         return 0;
     }
 
-    screen_console_puts("SCSI LSI 53C895A HBA (polled SCRIPTS engine)\n");
+    screen_console_puts(l0_tr_("storage_scsi_lsi_scsi_lsi_ca_hba_polled_scripts_engine"));
 
     /* scan targets 0..6 (7 is our initiator id) for LUN 0         */
     for (target = 0; target <= 6; target++) {

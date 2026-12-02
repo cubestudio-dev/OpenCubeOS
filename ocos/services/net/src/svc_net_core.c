@@ -23,6 +23,7 @@
 #include "svc_net_tcp_cc.h"
 #include "svc_fs_vfs.h"   /* P1-3 FIX: for fs_vfs_open / VFS_O_WRONLY in net_cmd_wget */
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Allocate identity-mapped memory for DMA (e1000 needs physical addresses).
  * kmalloc returns heap memory at 0xC0000000 which is NOT identity-mapped.
@@ -295,7 +296,7 @@ static int net_virtio_init(void) {
     u8 bus, dev, func;
     if (driver_pci_find_device(VIRTIO_NET_VENDOR_ID, VIRTIO_NET_DEVICE_ID,
                         &bus, &dev, &func) != 0) {
-        screen_console_puts("virtio-net: no device found\n");
+        screen_console_puts(l0_tr_("net_core_virtio_net_no_device_found"));
         return -1;
     }
 
@@ -303,16 +304,16 @@ static int net_virtio_init(void) {
     u32 bar0_raw = driver_pci_read_config(bus, dev, func, 0x10);
     u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
     if (bar0 == 0) {
-        screen_console_puts("virtio-net: BAR0 is zero\n");
+        screen_console_puts(l0_tr_("net_core_virtio_net_bar_is_zero"));
         return -1;
     }
     g_virtio_io_base = bar0;
 
     char buf[80]; char n[20];
-    strcpy(buf, "virtio-net: found at "); u64_to_str(bus, n); strcat(buf, n);
+    strcpy(buf, l0_tr_("net_core_virtio_net_found_at")); u64_to_str(bus, n); strcat(buf, n);
     strcat(buf, ":"); u64_to_str(dev, n); strcat(buf, n);
     strcat(buf, "."); u64_to_str(func, n); strcat(buf, n);
-    strcat(buf, " BAR0_raw=0x"); u64_to_hex(bar0_raw, n, 8); strcat(buf, n);
+    strcat(buf, l0_tr_("net_core_bar_raw_x")); u64_to_hex(bar0_raw, n, 8); strcat(buf, n);
     strcat(buf, " I/O=0x"); u64_to_hex(bar0, n, 4); strcat(buf, n);
     strcat(buf, "\n");
     screen_console_puts(buf);
@@ -377,7 +378,7 @@ static int net_virtio_init(void) {
     /* Debug: print queue info. */
     {
         char buf2[80]; char n2[20];
-        strcpy(buf2, "virtio-net: RX qsz="); u64_to_str(rx_size, n2); strcat(buf2, n2);
+        strcpy(buf2, l0_tr_("net_core_virtio_net_rx_qsz")); u64_to_str(rx_size, n2); strcat(buf2, n2);
         strcat(buf2, " PFN="); u64_to_str(rx_pfn, n2); strcat(buf2, n2);
         strcat(buf2, " page=0x"); u64_to_hex((u64)(uintptr_t)g_vrx_pages, n2, 8); strcat(buf2, n2);
         strcat(buf2, "\n");
@@ -412,7 +413,7 @@ static int net_virtio_init(void) {
         u16 tx_qsz_verify = inw(g_virtio_io_base + VIRTIO_PCI_QUEUE_SIZE);
         u32 tx_pfn_verify = inl(g_virtio_io_base + VIRTIO_PCI_QUEUE_PFN);
         u16 tx_qsel = inw(g_virtio_io_base + VIRTIO_PCI_QUEUE_SELECT);
-        strcpy(buf2, "virtio-net: TX qsz="); u64_to_str(tx_size, n2); strcat(buf2, n2);
+        strcpy(buf2, l0_tr_("net_core_virtio_net_tx_qsz")); u64_to_str(tx_size, n2); strcat(buf2, n2);
         strcat(buf2, "("); u64_to_str(tx_qsz_verify, n2); strcat(buf2, n2); strcat(buf2, ")");
         strcat(buf2, " PFN="); u64_to_str(tx_pfn, n2); strcat(buf2, n2);
         strcat(buf2, "("); u64_to_str(tx_pfn_verify, n2); strcat(buf2, n2); strcat(buf2, ")");
@@ -478,11 +479,11 @@ static int net_virtio_send(const void *data, int len) {
         u8 isr = inb(g_virtio_io_base + VIRTIO_PCI_ISR);
         u8 status = inb(g_virtio_io_base + VIRTIO_PCI_STATUS);
         char buf[120]; char n[20];
-        strcpy(buf, "virtio TX timeout: avail_idx="); u64_to_str(g_vtx_avail_idx, n); strcat(buf, n);
-        strcat(buf, " used_idx="); u64_to_str(g_vtx_used->idx, n); strcat(buf, n);
+        strcpy(buf, l0_tr_("net_core_virtio_tx_timeout_avail_idx")); u64_to_str(g_vtx_avail_idx, n); strcat(buf, n);
+        strcat(buf, l0_tr_("net_core_used_idx")); u64_to_str(g_vtx_used->idx, n); strcat(buf, n);
         strcat(buf, " ISR=0x"); u64_to_hex(isr, n, 2); strcat(buf, n);
         strcat(buf, " STATUS=0x"); u64_to_hex(status, n, 2); strcat(buf, n);
-        strcat(buf, " desc_addr=0x"); u64_to_hex(g_vtx_descs[desc_idx].addr, n, 16); strcat(buf, n);
+        strcat(buf, l0_tr_("net_core_desc_addr_x")); u64_to_hex(g_vtx_descs[desc_idx].addr, n, 16); strcat(buf, n);
         strcat(buf, "\n");
         screen_console_puts(buf);
     }
@@ -606,7 +607,7 @@ static int e1000_init(void) {
         }
     }
     if (found != 0) {
-        screen_console_puts("e1000: no NIC found\n");
+        screen_console_puts(l0_tr_("net_core_e_no_nic_found"));
         return -1;
     }
 
@@ -625,12 +626,12 @@ static int e1000_init(void) {
      * into whatever lives at that port number. Ask the hardware. */
     int bar_kind = driver_pci_bar_kind(bus, dev, func, 0);
     if (bar_kind == DRV_PCI_BAR_IO) {
-        screen_console_puts("e1000: BAR0 is I/O space, this driver needs MMIO\n");
+        screen_console_puts(l0_tr_("net_core_e_bar_is_i_o_space_this_driver_needs_mmio"));
         return -1;
     }
     u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
     if (bar0 == 0) {
-        screen_console_puts("e1000: BAR0 is zero\n");
+        screen_console_puts(l0_tr_("net_core_e_bar_is_zero"));
         return -1;
     }
 
@@ -755,7 +756,7 @@ static int e1000_init(void) {
             if ((v & (1u << 26)) == 0) { cleared = 1; break; }
         }
         if (!cleared) {
-            screen_console_puts("e1000: CTRL.RST never self-cleared\n");
+            screen_console_puts(l0_tr_("net_core_e_ctrl_rst_never_self_cleared"));
             return -1;
         }
     }
@@ -3017,10 +3018,10 @@ int net_tcp_send(int sock, const void *data, int len) {
         };
         const char *sn = c->state < 10 ? state_names[c->state] : "?";
         char dbg[100];
-        strcpy(dbg, "[tcp] send fail: sock=");
+        strcpy(dbg, l0_tr_("net_core_tcp_send_fail_sock"));
         char num[10];
         u64_to_str((u64)sock, num); strcat(dbg, num);
-        strcat(dbg, " in_use="); u64_to_str((u64)c->in_use, num); strcat(dbg, num);
+        strcat(dbg, l0_tr_("net_core_in_use")); u64_to_str((u64)c->in_use, num); strcat(dbg, num);
         strcat(dbg, " state="); u64_to_str((u64)c->state, num); strcat(dbg, num);
         strcat(dbg, " ("); strcat(dbg, sn); strcat(dbg, ")");
         strcat(dbg, "\n");
@@ -4070,7 +4071,7 @@ int net_dhcp_discover(void) {
     int offer = 0;
     for (int attempt = 0; attempt < DHCP_ATTEMPTS && !offer; attempt++) {
         if (attempt > 0)
-            screen_console_puts("[dhcp] retransmitting DISCOVER...\n");
+            screen_console_puts(l0_tr_("net_core_dhcp_retransmitting_discover"));
         g_dhcp_got_offer = 0;
         g_dhcp_got_ack = 0;
         g_dhcp_server_ip = 0;
@@ -4078,7 +4079,7 @@ int net_dhcp_discover(void) {
         /* Debug: dump first 64 bytes of DHCP packet */
         if (attempt == 0) {
             char dbuf[200]; char dn[20];
-            strcpy(dbuf, "DHCP DISCOVER hex:\n");
+            strcpy(dbuf, l0_tr_("net_core_dhcp_discover_hex"));
             screen_console_puts(dbuf);
             for (int i = 0; i < 64; i++) {
                 if (i % 16 == 0) {
@@ -4146,7 +4147,7 @@ int net_dhcp_discover(void) {
     int acked = 0;
     for (int attempt = 0; attempt < DHCP_ATTEMPTS && !acked; attempt++) {
         if (attempt > 0)
-            screen_console_puts("[dhcp] retransmitting REQUEST...\n");
+            screen_console_puts(l0_tr_("net_core_dhcp_retransmitting_request"));
         g_dhcp_got_ack = 0;
         /* DHCP REQUEST also uses src 0.0.0.0 */
         g_ip = 0;
@@ -4732,7 +4733,7 @@ void net_init(void) {
                                 sizeof(net_ip_frag_slot_t) * IP_FRAG_SLOTS);
     if (g_ip_frag_synth) memset(g_ip_frag_synth, 0, 20 + IP_FRAG_BUF_SIZE);
     if (!g_ip_frag_slots || !g_ip_frag_synth) {
-        lib_log_info("net: frag reassembly buffers unavailable (heap)");
+        lib_log_info(l0_tr_("net_core_net_frag_reassembly_buffers_unavailable_heap"));
     }
     driver_pci_init();
     net_arp_init();
@@ -4741,7 +4742,7 @@ void net_init(void) {
      * probes below bring IRQs up). */
     g_sockets_p = (net_socket_t *)kmalloc(sizeof(net_socket_t) * MAX_SOCKETS);
     if (!g_sockets_p) {
-        lib_log_info("net: socket table unavailable (heap) - net down");
+        lib_log_info(l0_tr_("net_core_net_socket_table_unavailable_heap_net_down"));
         return;                     /* honest: net stays down */
     }
     memset(g_sockets, 0, sizeof(net_socket_t) * MAX_SOCKETS);
@@ -4767,7 +4768,7 @@ void net_init(void) {
 
     /* Try virtio-net first (it works better in QEMU), then fall back to e1000. */
     if (net_virtio_init() == 0) {
-        screen_console_puts("virtio-net: initialized\n");
+        screen_console_puts(l0_tr_("net_core_virtio_net_initialized"));
         g_nic_ok = 1;
         g_ip = IP4(10,0,2,15);
         g_mask = IP4(255,255,255,0);
@@ -4908,7 +4909,7 @@ int net_cmd_ifconfig(const char *args) {
     char ipstr[20], macstr[24];
 
     if (!g_nic_ok) {
-        screen_console_puts("no NIC detected\n");
+        screen_console_puts(l0_tr_("net_core_no_nic_detected"));
         return 0;
     }
 
@@ -4959,14 +4960,14 @@ int net_cmd_ifconfig(const char *args) {
 
     /* Link status. */
     int link = net_get_link_status();
-    strcpy(buf, "  link: "); strcat(buf, link ? "UP" : "DOWN"); strcat(buf, "\n");
+    strcpy(buf, l0_tr_("net_core_link")); strcat(buf, link ? "UP" : "DOWN"); strcat(buf, "\n");
     screen_console_puts(buf);
 
     /* Stats. */
     net_stats_t st;
     net_get_stats(&st);
-    strcpy(buf, "  RX packets: "); u64_to_str(st.rx_packets, n_tmp); strcat(buf, n_tmp);
-    strcat(buf, "  TX packets: "); u64_to_str(st.tx_packets, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_rx_packets")); u64_to_str(st.rx_packets, n_tmp); strcat(buf, n_tmp);
+    strcat(buf, l0_tr_("net_core_tx_packets")); u64_to_str(st.tx_packets, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
 
@@ -4978,13 +4979,13 @@ int net_cmd_ip(const char *args) {
         /* Show current config. */
         char buf[80]; char ipstr[20];
         ipstr[0] = 0; format_ip(g_ip, ipstr);
-        strcpy(buf, "IP: "); strcat(buf, ipstr); strcat(buf, "\n");
+        strcpy(buf, l0_tr_("net_core_ip")); strcat(buf, ipstr); strcat(buf, "\n");
         screen_console_puts(buf);
         ipstr[0] = 0; format_ip(g_mask, ipstr);
-        strcpy(buf, "Mask: "); strcat(buf, ipstr); strcat(buf, "\n");
+        strcpy(buf, l0_tr_("net_core_mask")); strcat(buf, ipstr); strcat(buf, "\n");
         screen_console_puts(buf);
         ipstr[0] = 0; format_ip(g_gateway, ipstr);
-        strcpy(buf, "Gateway: "); strcat(buf, ipstr); strcat(buf, "\n");
+        strcpy(buf, l0_tr_("net_core_gateway")); strcat(buf, ipstr); strcat(buf, "\n");
         screen_console_puts(buf);
         return 0;
     }
@@ -5005,7 +5006,7 @@ int net_cmd_ip(const char *args) {
     u32 mask = parse_ip(mask_str);
     u32 gw = parse_ip(gw_str);
     net_set_ip(ip, mask, gw);
-    screen_console_puts("IP set.\n");
+    screen_console_puts(l0_tr_("net_core_ip_set"));
     return 0;
 }
 
@@ -5025,13 +5026,13 @@ int net_cmd_route(const char *args) {
         while (*p == ' ') p++;
         u32 gw = parse_ip(p);
         if (dst == 0 && mask == 0) {
-            screen_console_puts("usage: route add <dst> <mask> <gw>\n");
+            screen_console_puts(l0_tr_("net_core_usage_route_add"));
             return 1;
         }
         if (route_add(dst, mask, gw) == 0) {
-            screen_console_puts("route added\n");
+            screen_console_puts(l0_tr_("net_core_route_added"));
         } else {
-            screen_console_puts("route table full\n");
+            screen_console_puts(l0_tr_("net_core_route_table_full"));
         }
         return 0;
     }
@@ -5043,15 +5044,15 @@ int net_cmd_route(const char *args) {
         while (*p == ' ') p++;
         u32 mask = parse_ip(p);
         route_del(dst, mask);
-        screen_console_puts("route deleted\n");
+        screen_console_puts(l0_tr_("net_core_route_deleted"));
         return 0;
     }
     /* Show routing table */
-    screen_console_puts("Routing table:\n");
+    screen_console_puts(l0_tr_("net_core_routing_table"));
     /* Default route */
     ipstr[0] = 0; format_ip(0, ipstr);
     strcpy(buf, "  "); strcat(buf, ipstr);
-    strcat(buf, " mask=0.0.0.0 gw=");
+    strcat(buf, l0_tr_("net_core_mask_gw"));
     ipstr[0] = 0; format_ip(g_gateway, ipstr);
     strcat(buf, ipstr); strcat(buf, " (default)\n");
     screen_console_puts(buf);
@@ -5069,7 +5070,7 @@ int net_cmd_route(const char *args) {
         strcat(buf, ipstr); strcat(buf, "\n");
         screen_console_puts(buf);
     }
-    if (n == 0) screen_console_puts("  (no custom routes)\n");
+    if (n == 0) screen_console_puts(l0_tr_("net_core_no_custom_routes"));
     return 0;
 }
 
@@ -5077,7 +5078,7 @@ int net_cmd_route(const char *args) {
 int net_cmd_arp(const char *args) {
     (void)args;
     char buf[80]; char ipstr[20];
-    screen_console_puts("ARP cache:\n");
+    screen_console_puts(l0_tr_("net_core_arp_cache"));
     net_arp_entry_t entries[16];
     int n = net_arp_list(entries, 16);
     for (int i = 0; i < n; i++) {
@@ -5097,7 +5098,7 @@ int net_cmd_arp(const char *args) {
         strcat(buf, macstr); strcat(buf, "\n");
         screen_console_puts(buf);
     }
-    if (n == 0) screen_console_puts("  (cache empty)\n");
+    if (n == 0) screen_console_puts(l0_tr_("net_core_cache_empty"));
     return 0;
 }
 
@@ -5106,7 +5107,7 @@ int net_cmd_firewall(const char *args) {
     char buf[140]; char ipstr[20];
     if (args[0] == 0) {
         /* List rules + policies */
-        screen_console_puts("Firewall rules:\n");
+        screen_console_puts(l0_tr_("net_core_firewall_rules"));
         net_netfilter_rule_t rules[32];
         int n = net_netfilter_list_rules(rules, 32);
         for (int i = 0; i < n; i++) {
@@ -5132,26 +5133,26 @@ int net_cmd_firewall(const char *args) {
                 ipstr[0] = 0; format_ip(rules[i].src_ip, ipstr);
                 strcat(buf, " src="); strcat(buf, ipstr);
             }
-            if (rules[i].state == NF_STATE_ESTABLISHED) strcat(buf, " state=est");
-            else if (rules[i].state == NF_STATE_NEW) strcat(buf, " state=new");
+            if (rules[i].state == NF_STATE_ESTABLISHED) strcat(buf, l0_tr_("net_core_state_est"));
+            else if (rules[i].state == NF_STATE_NEW) strcat(buf, l0_tr_("net_core_state_new"));
             strcat(buf, " hits=");
             char h2[16]; u64_to_str(rules[i].hits, h2); strcat(buf, h2);
             strcat(buf, "\n");
             screen_console_puts(buf);
         }
-        if (n == 0) screen_console_puts("  (no rules)\n");
-        screen_console_puts("policies: input=");
+        if (n == 0) screen_console_puts(l0_tr_("net_core_no_rules"));
+        screen_console_puts(l0_tr_("net_core_policies_input"));
         screen_console_puts(net_netfilter_get_policy(NF_CHAIN_INPUT) == NF_ACTION_ACCEPT ? "ACCEPT" : "DROP");
         screen_console_puts(" output=");
         screen_console_puts(net_netfilter_get_policy(NF_CHAIN_OUTPUT) == NF_ACTION_ACCEPT ? "ACCEPT" : "DROP");
         screen_console_puts(" forward=");
         screen_console_puts(net_netfilter_get_policy(NF_CHAIN_FORWARD) == NF_ACTION_ACCEPT ? "ACCEPT" : "DROP");
         screen_console_puts("\n");
-        screen_console_puts("conntrack: ");
+        screen_console_puts(l0_tr_("net_core_conntrack"));
         char ctn[12];
         u64_to_str((u64)net_netfilter_ct_count(), ctn);
         screen_console_puts(ctn);
-        screen_console_puts(" flows (firewall ct for details)\n");
+        screen_console_puts(l0_tr_("net_core_flows_firewall_ct_for_details"));
         return 0;
     }
     if (args[0] == 'c' && args[1] == 't') {
@@ -5161,7 +5162,7 @@ int net_cmd_firewall(const char *args) {
     }
     if (args[0] == 'r' && args[1] == 'e' && args[2] == 's') {
         net_netfilter_reset();
-        screen_console_puts("firewall reset (rules, conntrack, policies)\n");
+        screen_console_puts(l0_tr_("net_core_firewall_reset_rules_conntrack_policies"));
         return 0;
     }
     if (args[0] == 'p' && args[1] == 'o') {
@@ -5172,15 +5173,15 @@ int net_cmd_firewall(const char *args) {
         if (p[0] == 'i') chain = NF_CHAIN_INPUT;
         else if (p[0] == 'o') chain = NF_CHAIN_OUTPUT;
         else if (p[0] == 'f') chain = NF_CHAIN_FORWARD;
-        else { screen_console_puts("usage: firewall policy <input|output|forward> <accept|drop>\n"); return 1; }
+        else { screen_console_puts(l0_tr_("net_core_usage_firewall_policy")); return 1; }
         while (*p && *p != ' ') p++;
         while (*p == ' ') p++;
         u8 act;
         if (p[0] == 'a') act = NF_ACTION_ACCEPT;
         else if (p[0] == 'd') act = NF_ACTION_DROP;
-        else { screen_console_puts("usage: firewall policy <input|output|forward> <accept|drop>\n"); return 1; }
+        else { screen_console_puts(l0_tr_("net_core_usage_firewall_policy")); return 1; }
         net_netfilter_set_policy(chain, act);
-        screen_console_puts("policy updated\n");
+        screen_console_puts(l0_tr_("net_core_policy_updated"));
         return 0;
     }
     if (args[0] == 'a' && args[1] == 'd' && args[2] == 'd') {
@@ -5198,7 +5199,7 @@ int net_cmd_firewall(const char *args) {
         if (p[0] == 'd') { action = NF_ACTION_DROP; p += 4; }
         else if (p[0] == 'a') { action = NF_ACTION_ACCEPT; p += 6; }
         else if (p[0] == 'r') { action = NF_ACTION_REJECT; p += 6; }
-        else { screen_console_puts("usage: firewall add [chain] <drop|accept|reject> <tcp|udp|icmp|any> [port <n>] [src <ip>] [dst <ip>] [state <new|est|any>]\n"); return 1; }
+        else { screen_console_puts(l0_tr_("net_core_usage_firewall_add_chain_port_src_dst_state")); return 1; }
         while (*p == ' ') p++;
         u8 proto = 0;
         if (p[0] == 't') { proto = 6; p += 3; }
@@ -5239,9 +5240,9 @@ int net_cmd_firewall(const char *args) {
         }
         if (net_netfilter_add_rule_st(chain, src_ip, src_mask, dst_ip, dst_mask,
                                   proto, port, action, state) == 0) {
-            screen_console_puts("firewall rule added\n");
+            screen_console_puts(l0_tr_("net_core_firewall_rule_added"));
         } else {
-            screen_console_puts("firewall rule table full\n");
+            screen_console_puts(l0_tr_("net_core_firewall_rule_table_full"));
         }
         return 0;
     }
@@ -5251,20 +5252,20 @@ int net_cmd_firewall(const char *args) {
         while (*p == ' ') p++;
         while (*p >= '0' && *p <= '9') { idx = idx*10 + (*p - '0'); p++; }
         if (net_netfilter_del_rule(idx) == 0) {
-            screen_console_puts("rule deleted\n");
+            screen_console_puts(l0_tr_("net_core_rule_deleted"));
         } else {
-            screen_console_puts("rule not found\n");
+            screen_console_puts(l0_tr_("net_core_rule_not_found"));
         }
         return 0;
     }
-    screen_console_puts("usage: firewall | firewall add [in|out|fwd] <drop|accept|reject> <tcp|udp|icmp|any> [port <n>] [src <ip>] [dst <ip>] [state <new|est|any>] | del <n> | policy <in|out|fwd> <accept|drop> | ct | reset\n");
+    screen_console_puts(l0_tr_("net_core_usage_firewall_firewall_add_in_out_fwd_port"));
     return 1;
 }
 
 /* firewall ct — connection tracking table dump */
 int net_cmd_firewall_ct(const char *args) {
     (void)args;
-    screen_console_puts("conntrack table:\n");
+    screen_console_puts(l0_tr_("net_core_conntrack_table"));
     int n = 0;
     for (int i = 0; i < NF_CT_MAX; i++) {
         if (!g_nf_ct[i].in_use) continue;
@@ -5288,7 +5289,7 @@ int net_cmd_firewall_ct(const char *args) {
         strcat(b, "\n");
         screen_console_puts(b);
     }
-    if (n == 0) screen_console_puts("  (no active flows)\n");
+    if (n == 0) screen_console_puts(l0_tr_("net_core_no_active_flows"));
     return 0;
 }
 
@@ -5296,7 +5297,7 @@ int net_cmd_firewall_ct(const char *args) {
 int net_cmd_tcpstats(const char *args) {
     (void)args;
     char buf[120]; char n[20];
-    screen_console_puts("TCP reliability stats:\n");
+    screen_console_puts(l0_tr_("net_core_tcp_reliability_stats"));
     for (int i = 0; i < TCP_MAX_CONNS; i++) {
         net_tcp_conn_t *c = &g_tcp_conns[i];
         if (!c->in_use) continue;
@@ -5312,13 +5313,13 @@ int net_cmd_tcpstats(const char *args) {
         u64_to_str(c->mss, n); strcat(buf, n);
         strcat(buf, " rto=");
         u64_to_str(c->rto, n); strcat(buf, n);
-        strcat(buf, " rtx_len=");
+        strcat(buf, l0_tr_("net_core_rtx_len"));
         u64_to_str((u64)c->rtx_len, n); strcat(buf, n);
-        strcat(buf, " dup_acks=");
+        strcat(buf, l0_tr_("net_core_dup_acks"));
         u64_to_str((u64)c->dup_ack_count, n); strcat(buf, n);
         strcat(buf, " ts=");
         strcat(buf, c->ts_enabled ? "on" : "off");
-        strcat(buf, " cc=cubic");
+        strcat(buf, l0_tr_("net_core_cc_cubic"));
         strcat(buf, " w_max=");
         u64_to_str(c->cc.w_max, n); strcat(buf, n);
         strcat(buf, " sack=");
@@ -5332,17 +5333,17 @@ int net_cmd_tcpstats(const char *args) {
         strcat(buf, "\n");
         screen_console_puts(buf);
     }
-    if (TCP_MAX_CONNS == 0) screen_console_puts("  (no connections)\n");
+    if (TCP_MAX_CONNS == 0) screen_console_puts(l0_tr_("net_core_no_connections"));
     /* Check if any connections exist */
     int any = 0;
     for (int i = 0; i < TCP_MAX_CONNS; i++) if (g_tcp_conns[i].in_use) any = 1;
-    if (!any) screen_console_puts("  (no active TCP connections)\n");
+    if (!any) screen_console_puts(l0_tr_("net_core_no_active_tcp_connections"));
     return 0;
 }
 
 int net_cmd_ping(const char *args) {
     if (!args[0]) {
-        screen_console_puts("usage: ping <host|ip>\n");
+        screen_console_puts(l0_tr_("net_core_usage_ping"));
         return 1;
     }
     u32 ip = parse_ip(args);
@@ -5352,12 +5353,12 @@ int net_cmd_ping(const char *args) {
         screen_console_puts(args);
         screen_console_puts("...\n");
         if (net_dns_resolve(args, &ip) != 0) {
-            screen_console_puts("DNS resolution failed\n");
+            screen_console_puts(l0_tr_("net_core_dns_resolution_failed"));
             return 1;
         }
         char rbuf[80]; char ripstr[20];
         ripstr[0] = 0; format_ip(ip, ripstr);
-        strcpy(rbuf, "Resolved to "); strcat(rbuf, ripstr); strcat(rbuf, "\n");
+        strcpy(rbuf, l0_tr_("net_core_resolved_to")); strcat(rbuf, ripstr); strcat(rbuf, "\n");
         screen_console_puts(rbuf);
     }
     char buf[80]; char ipstr[20];
@@ -5373,7 +5374,7 @@ int net_cmd_ping(const char *args) {
         int rc = net_icmp_ping(ip, 3000);
         if (rc == 0) {
             got++;
-            screen_console_puts("reply received\n");
+            screen_console_puts(l0_tr_("net_core_reply_received"));
         } else {
             screen_console_puts("timeout\n");
         }
@@ -5392,46 +5393,46 @@ int net_cmd_netstat(const char *args) {
 
     net_stats_t st;
     net_get_stats(&st);
-    screen_console_puts("Network statistics:\n");
-    strcpy(buf, "  TX: "); u64_to_str(st.tx_packets, n_tmp); strcat(buf, n_tmp);
+    screen_console_puts(l0_tr_("net_core_network_statistics"));
+    strcpy(buf, l0_tr_("net_core_tx")); u64_to_str(st.tx_packets, n_tmp); strcat(buf, n_tmp);
     strcat(buf, " packets, "); u64_to_str(st.tx_bytes, n_tmp); strcat(buf, n_tmp);
     strcat(buf, " bytes\n");
     screen_console_puts(buf);
-    strcpy(buf, "  RX: "); u64_to_str(st.rx_packets, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_rx")); u64_to_str(st.rx_packets, n_tmp); strcat(buf, n_tmp);
     strcat(buf, " packets, "); u64_to_str(st.rx_bytes, n_tmp); strcat(buf, n_tmp);
     strcat(buf, " bytes\n");
     screen_console_puts(buf);
-    strcpy(buf, "  ARP requests: "); u64_to_str(st.net_arp_requests, n_tmp); strcat(buf, n_tmp);
-    strcat(buf, "  replies: "); u64_to_str(st.net_arp_replies, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_arp_requests")); u64_to_str(st.net_arp_requests, n_tmp); strcat(buf, n_tmp);
+    strcat(buf, l0_tr_("net_core_replies")); u64_to_str(st.net_arp_replies, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
-    strcpy(buf, "  ICMP echo sent: "); u64_to_str(st.net_icmp_echo_sent, n_tmp); strcat(buf, n_tmp);
-    strcat(buf, "  recv: "); u64_to_str(st.net_icmp_echo_recv, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_icmp_echo_sent")); u64_to_str(st.net_icmp_echo_sent, n_tmp); strcat(buf, n_tmp);
+    strcat(buf, l0_tr_("net_core_recv")); u64_to_str(st.net_icmp_echo_recv, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
-    strcpy(buf, "  TCP connections: "); u64_to_str(st.net_tcp_connections, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_tcp_connections")); u64_to_str(st.net_tcp_connections, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
     /* K-09 (WP-severe-fix-and-closure): the e1000 TX failure count -
      * frames the driver could not hand to the NIC (DD wait timeout /
      * error bits). The stalled-inbound-SSH hunt needs this on the
      * standing surface. */
-    strcpy(buf, "  TX errors (driver): "); u64_to_str(st.tx_errors, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_tx_errors_driver")); u64_to_str(st.tx_errors, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
-    strcpy(buf, "  UDP rx dropped (buffer full): "); u64_to_str(st.net_udp_rx_dropped, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_udp_rx_dropped_buffer_full")); u64_to_str(st.net_udp_rx_dropped, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
-    strcpy(buf, "  IP frag reassembled: "); u64_to_str(st.net_ip_frag_reassembled, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_ip_frag_reassembled")); u64_to_str(st.net_ip_frag_reassembled, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
-    strcpy(buf, "  IP frag dropped: "); u64_to_str(st.net_ip_frag_rx_dropped, n_tmp); strcat(buf, n_tmp);
-    strcat(buf, "  evicted: "); u64_to_str(st.net_ip_frag_evicted, n_tmp); strcat(buf, n_tmp);
+    strcpy(buf, l0_tr_("net_core_ip_frag_dropped")); u64_to_str(st.net_ip_frag_rx_dropped, n_tmp); strcat(buf, n_tmp);
+    strcat(buf, l0_tr_("net_core_evicted")); u64_to_str(st.net_ip_frag_evicted, n_tmp); strcat(buf, n_tmp);
     strcat(buf, "\n");
     screen_console_puts(buf);
 
     /* Show active sockets. */
-    screen_console_puts("Sockets:\n");
+    screen_console_puts(l0_tr_("net_core_sockets"));
     int count = 0;
     for (int i = 0; i < MAX_SOCKETS; i++) {
         if (g_sockets[i].in_use) {
@@ -5449,7 +5450,7 @@ int net_cmd_netstat(const char *args) {
     if (count == 0) screen_console_puts("  (none)\n");
 
     /* Show ARP cache. */
-    screen_console_puts("ARP cache:\n");
+    screen_console_puts(l0_tr_("net_core_arp_cache"));
     count = 0;
     for (int i = 0; i < ARP_CACHE_SIZE; i++) {
         u32 ip; u8 mac[6];
@@ -5470,12 +5471,12 @@ int net_cmd_netstat(const char *args) {
 
 int net_cmd_dhcp(const char *args) {
     (void)args;
-    screen_console_puts("Sending DHCP discover...\n");
+    screen_console_puts(l0_tr_("net_core_sending_dhcp_discover"));
     int rc = net_dhcp_discover();
     if (rc == 0) {
         char buf[80]; char ipstr[20];
         ipstr[0] = 0; format_ip(g_ip, ipstr);
-        strcpy(buf, "DHCP success: IP="); strcat(buf, ipstr);
+        strcpy(buf, l0_tr_("net_core_dhcp_success_ip")); strcat(buf, ipstr);
         strcat(buf, "\n");
         screen_console_puts(buf);
         ipstr[0] = 0; format_ip(g_mask, ipstr);
@@ -5491,7 +5492,7 @@ int net_cmd_dhcp(const char *args) {
         strcat(buf, "\n");
         screen_console_puts(buf);
     } else {
-        screen_console_puts("DHCP failed (timeout)\n");
+        screen_console_puts(l0_tr_("net_core_dhcp_failed_timeout"));
         return 1;   /* fix2: scripts must be able to test the outcome */
     }
     return 0;
@@ -5499,7 +5500,7 @@ int net_cmd_dhcp(const char *args) {
 
 int net_cmd_dns(const char *args) {
     if (!args[0]) {
-        screen_console_puts("usage: dns <name> [aaaa|cname|mx|txt|ns|srv]\n");
+        screen_console_puts(l0_tr_("net_core_usage_dns_aaaa_cname_mx_txt_ns_srv"));
         return 1;
     }
     char buf[600];
@@ -5556,9 +5557,9 @@ int net_cmd_dns(const char *args) {
         u16 prefs[4];
         static char hosts[4][256];
         int n = net_dns_resolve_mx(name, prefs, (char *)hosts, 256, 4);
-        if (n <= 0) { screen_console_puts("MX: no mail exchanger (or timeout)\n"); return 0; }
+        if (n <= 0) { screen_console_puts(l0_tr_("net_core_mx_no_mail_exchanger_or_timeout")); return 0; }
         for (int i = 0; i < n; i++) {
-            strcpy(buf, "MX: ");
+            strcpy(buf, l0_tr_("net_core_mx"));
             char n2[8]; u64_to_str(prefs[i], n2); strcat(buf, n2);
             strcat(buf, " "); strcat(buf, hosts[i]);
             strcat(buf, "\n");
@@ -5569,20 +5570,20 @@ int net_cmd_dns(const char *args) {
     if (do_txt) {
         char txt[512];
         if (net_dns_resolve_txt(name, txt, sizeof(txt)) > 0) {
-            strcpy(buf, "TXT: "); strcat(buf, txt); strcat(buf, "\n");
+            strcpy(buf, l0_tr_("net_core_txt")); strcat(buf, txt); strcat(buf, "\n");
             screen_console_puts(buf);
         } else {
-            screen_console_puts("TXT: no text record (or timeout)\n");
+            screen_console_puts(l0_tr_("net_core_txt_no_text_record_or_timeout"));
         }
         return 0;
     }
     if (do_ns) {
         char ns[256];
         if (net_dns_resolve_ns(name, ns, sizeof(ns)) == 0) {
-            strcpy(buf, "NS: "); strcat(buf, ns); strcat(buf, "\n");
+            strcpy(buf, l0_tr_("net_core_ns")); strcat(buf, ns); strcat(buf, "\n");
             screen_console_puts(buf);
         } else {
-            screen_console_puts("NS: no name server (or timeout)\n");
+            screen_console_puts(l0_tr_("net_core_ns_no_name_server_or_timeout"));
         }
         return 0;
     }
@@ -5590,7 +5591,7 @@ int net_cmd_dns(const char *args) {
         u16 pri, wgt, port;
         char target[256];
         if (net_dns_resolve_srv(name, &pri, &wgt, &port, target, sizeof(target)) == 0) {
-            strcpy(buf, "SRV: ");
+            strcpy(buf, l0_tr_("net_core_srv"));
             char n2[8];
             u64_to_str(pri, n2); strcat(buf, n2); strcat(buf, " ");
             u64_to_str(wgt, n2); strcat(buf, n2); strcat(buf, " ");
@@ -5599,7 +5600,7 @@ int net_cmd_dns(const char *args) {
             strcat(buf, "\n");
             screen_console_puts(buf);
         } else {
-            screen_console_puts("SRV: no service record (or timeout)\n");
+            screen_console_puts(l0_tr_("net_core_srv_no_service_record_or_timeout"));
         }
         return 0;
     }
@@ -5607,7 +5608,7 @@ int net_cmd_dns(const char *args) {
         /* WP-09: AAAA query */
         u8 ipv6[16];
         if (net_dns_resolve_aaaa(name, ipv6) == 0) {
-            strcpy(buf, "AAAA: ");
+            strcpy(buf, l0_tr_("net_core_aaaa"));
             int bi = 6;
             buf[bi] = 0;
             for (int i = 0; i < 16; i += 2) {
@@ -5625,7 +5626,7 @@ int net_cmd_dns(const char *args) {
             strcat(buf, "\n");
             screen_console_puts(buf);
         } else {
-            screen_console_puts("AAAA: no IPv6 record (or timeout)\n");
+            screen_console_puts(l0_tr_("net_core_aaaa_no_ipv_record_or_timeout"));
         }
         return 0;
     }
@@ -5634,14 +5635,14 @@ int net_cmd_dns(const char *args) {
         char cname[256];
         u32 ip;
         if (net_dns_resolve_cname(name, cname, sizeof(cname), &ip) == 0) {
-            strcpy(buf, "CNAME: "); strcat(buf, cname); strcat(buf, "\n");
+            strcpy(buf, l0_tr_("net_core_cname")); strcat(buf, cname); strcat(buf, "\n");
             screen_console_puts(buf);
             char ipstr[20];
             ipstr[0] = 0; format_ip(ip, ipstr);
             strcpy(buf, "A: "); strcat(buf, ipstr); strcat(buf, "\n");
             screen_console_puts(buf);
         } else {
-            screen_console_puts("CNAME: not a CNAME or resolution failed\n");
+            screen_console_puts(l0_tr_("net_core_cname_not_a_cname_or_resolution_failed"));
         }
         return 0;
     }
@@ -5651,7 +5652,7 @@ int net_cmd_dns(const char *args) {
     cname[0] = 0;
     u32 cname_ip;
     if (net_dns_resolve_cname(name, cname, sizeof(cname), &cname_ip) == 0 && strlen(cname) > 0 && strcmp(cname, name) != 0) {
-        strcpy(buf, "CNAME: "); strcat(buf, cname); strcat(buf, "\n");
+        strcpy(buf, l0_tr_("net_core_cname")); strcat(buf, cname); strcat(buf, "\n");
         screen_console_puts(buf);
         char ipstr[20];
         ipstr[0] = 0; format_ip(cname_ip, ipstr);
@@ -5663,7 +5664,7 @@ int net_cmd_dns(const char *args) {
         strcpy(buf, "A: "); strcat(buf, ipstr); strcat(buf, "\n");
         screen_console_puts(buf);
     } else {
-        screen_console_puts("DNS resolution failed (timeout)\n");
+        screen_console_puts(l0_tr_("net_core_dns_resolution_failed_timeout"));
     }
     return 0;
 }
@@ -5678,7 +5679,7 @@ int net_cmd_dnstest(const char *args) {
      * the exact production path (id / QR / source-port / qname-echo
      * checks); only the wire is virtual. */
     if (args && args[0] && strcmp(args, "poison") == 0) {
-        screen_console_puts("DNS poison self-test (forged responses):\n");
+        screen_console_puts(l0_tr_("net_core_dns_poison_self_test_forged_responses"));
         u16 txid = dns_query_begin("poison.test");
         /* Question section for "poison.test" + a minimal A answer. */
         u8 q[512];
@@ -5738,11 +5739,11 @@ int net_cmd_dnstest(const char *args) {
             strcat(b, "] "); strcat(b, cases[ci].name);
             strcat(b, "\n"); screen_console_puts(b);
         }
-        if (fails == 0) screen_console_puts("DNS poison self-test: PASS\n");
-        else screen_console_puts("DNS poison self-test: FAIL\n");
+        if (fails == 0) screen_console_puts(l0_tr_("net_core_dns_poison_self_test_pass"));
+        else screen_console_puts(l0_tr_("net_core_dns_poison_self_test_fail"));
         return fails ? 1 : 0;
     }
-    screen_console_puts("DNS record-type self-test (live resolver):\n");
+    screen_console_puts(l0_tr_("net_core_dns_record_type_self_test_live_resolver"));
 
     /* A */
     u32 ip = 0;
@@ -5752,7 +5753,7 @@ int net_cmd_dnstest(const char *args) {
         char b[96]; char ipstr[20]; char n2[12];
         ipstr[0] = 0; format_ip(ip, ipstr);
         strcpy(b, "  ["); strcat(b, okA ? "PASS" : "FAIL");
-        strcat(b, "] A    example.com = "); strcat(b, ipstr);
+        strcat(b, l0_tr_("net_core_a_example_com")); strcat(b, ipstr);
         strcat(b, "\n"); screen_console_puts(b);
         (void)n2;
     }
@@ -5764,7 +5765,7 @@ int net_cmd_dnstest(const char *args) {
     {
         char b[64];
         strcpy(b, "  ["); strcat(b, okAAAA ? "PASS" : "FAIL");
-        strcat(b, "] AAAA google.com");
+        strcat(b, l0_tr_("net_core_aaaa_google_com"));
         strcat(b, "\n"); screen_console_puts(b);
     }
 
@@ -5777,7 +5778,7 @@ int net_cmd_dnstest(const char *args) {
     {
         char b[320];
         strcpy(b, "  ["); strcat(b, okMX ? "PASS" : "FAIL");
-        strcat(b, "] MX   gmail.com");
+        strcat(b, l0_tr_("net_core_mx_gmail_com"));
         if (nmx > 0) {
             char n2[8];
             strcat(b, " pref=");
@@ -5795,7 +5796,7 @@ int net_cmd_dnstest(const char *args) {
     {
         char b[560];
         strcpy(b, "  ["); strcat(b, okTXT ? "PASS" : "FAIL");
-        strcat(b, "] TXT  google.com");
+        strcat(b, l0_tr_("net_core_txt_google_com"));
         if (ntxt > 0) { strcat(b, " \""); strcat(b, txt); strcat(b, "\""); }
         strcat(b, "\n"); screen_console_puts(b);
     }
@@ -5807,7 +5808,7 @@ int net_cmd_dnstest(const char *args) {
     {
         char b[320];
         strcpy(b, "  ["); strcat(b, okNS ? "PASS" : "FAIL");
-        strcat(b, "] NS   google.com");
+        strcat(b, l0_tr_("net_core_ns_google_com"));
         if (okNS) { strcat(b, " "); strcat(b, ns); }
         strcat(b, "\n"); screen_console_puts(b);
     }
@@ -5821,7 +5822,7 @@ int net_cmd_dnstest(const char *args) {
     {
         char b[380]; char n2[8];
         strcpy(b, "  ["); strcat(b, okSRV ? "PASS" : "FAIL");
-        strcat(b, "] SRV  _xmpp-server._tcp.jabber.org");
+        strcat(b, l0_tr_("net_core_srv_xmpp_server_tcp_jabber_org"));
         if (okSRV) {
             strcat(b, " port=");
             u64_to_str(port, n2); strcat(b, n2);
@@ -5830,8 +5831,8 @@ int net_cmd_dnstest(const char *args) {
         strcat(b, "\n"); screen_console_puts(b);
     }
 
-    if (fails == 0) screen_console_puts("dnstest: ALL PASS\n");
-    else screen_console_puts("dnstest: FAILURES\n");
+    if (fails == 0) screen_console_puts(l0_tr_("net_core_dnstest_all_pass"));
+    else screen_console_puts(l0_tr_("net_core_dnstest_failures"));
     return fails == 0 ? 0 : 1;
 }
 
@@ -5843,7 +5844,7 @@ int net_cmd_lspci(const char *args) {
 
 int net_cmd_wget(const char *args) {
     if (!args[0]) {
-        screen_console_puts("usage: wget <http://host:port/path> | wget <host> [port] [path]\n");
+        screen_console_puts(l0_tr_("net_core_usage_wget_wget_port_path"));
         return 1;
     }
     /* WP-09: Check for https:// prefix → use TLS */
@@ -5913,14 +5914,14 @@ int net_cmd_wget(const char *args) {
     u32 ip = parse_ip(host);
     if (ip == 0) {
         if (net_dns_resolve(host, &ip) != 0) {
-            screen_console_puts("cannot resolve host\n");
+            screen_console_puts(l0_tr_("net_core_cannot_resolve_host"));
             return 1;
         }
     }
 
     char buf[80]; char ipstr[20];
     ipstr[0] = 0; format_ip(ip, ipstr);
-    strcpy(buf, "Connecting to "); strcat(buf, ipstr);
+    strcpy(buf, l0_tr_("net_core_connecting_to")); strcat(buf, ipstr);
     strcat(buf, ":"); u64_to_str(port, n_tmp); strcat(buf, n_tmp);
     strcat(buf, path); strcat(buf, use_tls ? " (TLS)\n" : "\n");
     screen_console_puts(buf);
@@ -5932,7 +5933,7 @@ int net_cmd_wget(const char *args) {
          * 4 KiB page — larger HTTPS responses were silently truncated. */
         enum { WGET_TLS_BUFSZ = 16384 };
         u8 *resp = (u8 *)(uintptr_t)mem_pmm_alloc_contig(WGET_TLS_BUFSZ / PMM_PAGE_SIZE);
-        if (!resp) { screen_console_puts("out of memory\n"); return 1; }
+        if (!resp) { screen_console_puts(l0_tr_("net_core_out_of_memory")); return 1; }
         int n = net_tls_https_get(ip, (u16)port, host, path, resp, WGET_TLS_BUFSZ);
         if (n > 0) {
             /* Find body (after \r\n\r\n) */
@@ -5950,14 +5951,14 @@ int net_cmd_wget(const char *args) {
                 fs_vfs_close(fd);
                 char b[80];
                 strcpy(b, "Saved "); u64_to_str(body_len, n_tmp); strcat(b, n_tmp);
-                strcat(b, " bytes to /wget_https.html\n");
+                strcat(b, l0_tr_("net_core_bytes_to_wget_https_html"));
                 screen_console_puts(b);
             } else {
                 /* Print to console */
                 for (int k = body_start; k < n; k++) screen_console_putc(resp[k]);
             }
         } else {
-            char b[40]; strcpy(b, "TLS failed (code "); u64_to_str((u64)(-n), n_tmp); strcat(b, n_tmp); strcat(b, ")\n");
+            char b[40]; strcpy(b, l0_tr_("net_core_tls_failed_code")); u64_to_str((u64)(-n), n_tmp); strcat(b, n_tmp); strcat(b, ")\n");
             screen_console_puts(b);
         }
         /* WP-09-FIX BUG-022: free the whole 16 KiB contiguous block. */
@@ -5967,9 +5968,9 @@ int net_cmd_wget(const char *args) {
     }
 
     int sock = net_socket(SOCK_TCP);
-    if (sock < 0) { screen_console_puts("socket failed\n"); return 1; }
+    if (sock < 0) { screen_console_puts(l0_tr_("net_core_socket_failed")); return 1; }
     if (net_connect(sock, ip, (u16)port) < 0) {
-        screen_console_puts("connect failed\n");
+        screen_console_puts(l0_tr_("net_core_connect_failed"));
         net_close(sock);
         return 1;
     }
@@ -5979,7 +5980,7 @@ int net_cmd_wget(const char *args) {
     char request[256];
     strcpy(request, "GET ");
     strcat(request, path);
-    strcat(request, " HTTP/1.0\r\nHost: ");
+    strcat(request, l0_tr_("net_core_http_host"));
     strcat(request, host);
     strcat(request, "\r\n\r\n");
     net_send(sock, request, strlen(request));
@@ -5995,7 +5996,7 @@ int net_cmd_wget(const char *args) {
         while (last[k] && k < 63) { fname[k] = last[k]; k++; }
         fname[k] = 0;
     } else {
-        strcpy(fname, "index.html");
+        strcpy(fname, l0_tr_("net_core_index_html"));
     }
 
     /* Receive response — loop until we get headers + full body.
@@ -6013,7 +6014,7 @@ int net_cmd_wget(const char *args) {
     enum { RBUF_CAP = 4096 };
     char *rbuf = (char *)kmalloc(RBUF_CAP);
     if (!rbuf) {
-        screen_console_puts("wget: out of memory\n");
+        screen_console_puts(l0_tr_("net_core_wget_out_of_memory"));
         net_close(sock);
         return 1;
     }
@@ -6025,7 +6026,7 @@ int net_cmd_wget(const char *args) {
     /* Phase 1: receive until we find \r\n\r\n (end of headers). */
     while (header_end < 0) {
         int n = net_recv(sock, rbuf + total_header, RBUF_CAP - 1 - total_header);
-        if (n <= 0) { screen_console_puts("no response (timeout)\n"); kfree(rbuf); net_close(sock); return 1; }
+        if (n <= 0) { screen_console_puts(l0_tr_("net_core_no_response_timeout")); kfree(rbuf); net_close(sock); return 1; }
         total_header += n;
         rbuf[total_header] = 0;
         /* Search for \r\n\r\n */
@@ -6046,7 +6047,7 @@ int net_cmd_wget(const char *args) {
          * response" right after a SUCCESSFUL match at header_end=200.
          * Only declare malformed when the buffer filled WITHOUT a match. */
         if (header_end < 0 && total_header >= RBUF_CAP - 1) {
-            screen_console_puts("malformed HTTP response\n");
+            screen_console_puts(l0_tr_("net_core_malformed_http_response"));
             kfree(rbuf);
             net_close(sock);
             return 1;
@@ -6081,7 +6082,7 @@ int net_cmd_wget(const char *args) {
     int fd = fs_vfs_open(fpath, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC);
     if (fd < 0) {
         /* If VFS create fails, print to console as fallback. */
-        screen_console_puts("wget: cannot create file, printing to console:\n");
+        screen_console_puts(l0_tr_("net_core_wget_cannot_create_file_printing_to_console"));
         int show = body_received > 500 ? 500 : body_received;
         for (int k = 0; k < show; k++) screen_console_putc(rbuf[body_start + k]);
         screen_console_putc('\n');
@@ -6108,7 +6109,7 @@ int net_cmd_wget(const char *args) {
     /* Report. */
     screen_console_puts("Saved ");
     u64_to_str(total_saved, n_tmp); screen_console_puts(n_tmp);
-    screen_console_puts(" bytes to ");
+    screen_console_puts(l0_tr_("net_core_bytes_to"));
     screen_console_puts(fpath);
     screen_console_putc('\n');
     return 0;
@@ -6182,14 +6183,14 @@ static int net_tcp_cc_sim_test(void) {
         net_tcp_handle_packet(c->remote_ip, seg, 20);
         {
             char db[120];
-            strcpy(db, "    [sim] after dup ACK: fr=");
+            strcpy(db, l0_tr_("net_core_sim_after_dup_ack_fr"));
             char nn[12];
             u64_to_str((u64)c->fr_active, nn); strcat(db, nn);
             strcat(db, " dups=");
             u64_to_str((u64)c->dup_ack_count, nn); strcat(db, nn);
-            strcat(db, " rtx_len=");
+            strcat(db, l0_tr_("net_core_rtx_len"));
             u64_to_str((u64)c->rtx_len, nn); strcat(db, nn);
-            strcat(db, " rtx_re=");
+            strcat(db, l0_tr_("net_core_rtx_re"));
             u64_to_str((u64)c->rtx_retransmitted, nn); strcat(db, nn);
             screen_console_puts(db); screen_console_puts("\n");
         }
@@ -6209,10 +6210,10 @@ static int net_tcp_cc_sim_test(void) {
     c->in_use = 0;
 
     char b[128];
-    strcpy(b, "  fast retransmit + inflation: ");
+    strcpy(b, l0_tr_("net_core_fast_retransmit_inflation"));
     strcat(b, ok_fr ? "PASS" : "FAIL");
     screen_console_puts(b); screen_console_puts("\n");
-    strcpy(b, "  recovery end + deflate + rtx drain: ");
+    strcpy(b, l0_tr_("net_core_recovery_end_deflate_rtx_drain"));
     strcat(b, ok_end ? "PASS" : "FAIL");
     screen_console_puts(b); screen_console_puts("\n");
     return ok_fr && ok_end;
@@ -6225,7 +6226,7 @@ static int net_tcp_cc_sim_test(void) {
 int net_cmd_tcpcc_test(const char *args) {
     (void)args;
     int fails = 0;
-    screen_console_puts("CUBIC (RFC 8312) kernel self-test:\n");
+    screen_console_puts(l0_tr_("net_core_cubic_rfc_kernel_self_test"));
 
     struct { u32 x, want; const char *name; } crts[] = {
         { 0, 0, "cbrt(0)" }, { 8, 2, "cbrt(8)" }, { 1000, 10, "cbrt(1000)" },
@@ -6260,7 +6261,7 @@ int net_cmd_tcpcc_test(const char *args) {
     int ok1 = (m1 >= 96 && m1 <= 99);
     if (!ok1) fails++;
     char b2[96];
-    strcpy(b2, "  cubic t=1s (want 96..99 MSS): got=");
+    strcpy(b2, l0_tr_("net_core_cubic_t_s_want_mss_got"));
     char n2[12]; u64_to_str(m1, n2); strcat(b2, n2);
     strcat(b2, ok1 ? "  PASS" : "  FAIL");
     screen_console_puts(b2); screen_console_puts("\n");
@@ -6276,7 +6277,7 @@ int net_cmd_tcpcc_test(const char *args) {
     int ok10 = (m10 >= 500 && m10 <= 1100);
     if (!ok10) fails++;
     char b3[96];
-    strcpy(b3, "  cubic t=10s (want ~1055 MSS): got=");
+    strcpy(b3, l0_tr_("net_core_cubic_t_s_want_mss_got_2"));
     char n3[12]; u64_to_str(m10, n3); strcat(b3, n3);
     strcat(b3, ok10 ? "  PASS" : "  FAIL");
     screen_console_puts(b3); screen_console_puts("\n");
@@ -6295,8 +6296,8 @@ int net_cmd_tcpcc_test(const char *args) {
     screen_console_puts(okf ? "  fast recovery enter: PASS\n"
                         : "  fast recovery enter: FAIL\n");
 
-    if (fails == 0) screen_console_puts("tcpcc_test: ALL PASS\n");
-    else screen_console_puts("tcpcc_test: FAILURES\n");
+    if (fails == 0) screen_console_puts(l0_tr_("net_core_tcpcc_test_all_pass"));
+    else screen_console_puts(l0_tr_("net_core_tcpcc_test_failures"));
     int sim_ok = net_tcp_cc_sim_test();
     return (fails == 0 && sim_ok) ? 0 : 1;
 }
@@ -6309,7 +6310,7 @@ int net_cmd_nf_test(const char *args) {
     (void)args;
     int fails = 0;
     u32 peer = IP4(198, 51, 100, 7);
-    screen_console_puts("netfilter self-test:\n");
+    screen_console_puts(l0_tr_("net_core_netfilter_self_test"));
 
     /* 1) rule match + hits: INPUT DROP icmp from 198.51.100.7 */
     net_netfilter_reset();
@@ -6398,8 +6399,8 @@ int net_cmd_nf_test(const char *args) {
                         : "  [FAIL] rule removal restores ping\n");
 
     net_netfilter_reset();
-    if (fails == 0) screen_console_puts("nf_test: ALL PASS\n");
-    else screen_console_puts("nf_test: FAILURES\n");
+    if (fails == 0) screen_console_puts(l0_tr_("net_core_nf_test_all_pass"));
+    else screen_console_puts(l0_tr_("net_core_nf_test_failures"));
     return fails == 0 ? 0 : 1;
 }
 
@@ -6421,7 +6422,7 @@ int net_cmd_tcptest(const char *args) {
      * allocate them from the heap (static placement would also push the
      * kernel image past the 0x400000 identity window). */
     net_tcp_conn_t *tmp = (net_tcp_conn_t *)kmalloc(sizeof(net_tcp_conn_t));
-    if (!tmp) { screen_console_puts("tcptest: alloc failed\n"); return 1; }
+    if (!tmp) { screen_console_puts(l0_tr_("net_core_tcptest_alloc_failed")); return 1; }
     memset(tmp, 0, sizeof(*tmp));
     tmp->mss = 1460;
     tmp->win_scale_sent = 7;
@@ -6436,7 +6437,7 @@ int net_cmd_tcptest(const char *args) {
 
     /* 2) PARSER unit check: a synthetic peer SYN option block */
     net_tcp_conn_t *t2 = (net_tcp_conn_t *)kmalloc(sizeof(net_tcp_conn_t));
-    if (!t2) { kfree(tmp); screen_console_puts("tcptest: alloc failed\n"); return 1; }
+    if (!t2) { kfree(tmp); screen_console_puts(l0_tr_("net_core_tcptest_alloc_failed")); return 1; }
     memset(t2, 0, sizeof(*t2));
     t2->mss = 1460;
     u8 synack_opts[24] = {
@@ -6552,17 +6553,17 @@ int net_cmd_tcptest(const char *args) {
     }
 
     char b[200];
-    strcpy(b, "tcptest: ");
+    strcpy(b, l0_tr_("net_core_tcptest"));
     strcat(b, fails == 0 ? "ALL PASS" : "FAILURES");
-    strcat(b, " (syn-opts=");
+    strcat(b, l0_tr_("net_core_syn_opts"));
     strcat(b, ok_syn ? "ok" : "bad");
     strcat(b, " parser=");
     strcat(b, ok_parse ? "ok" : "bad");
-    strcat(b, " synrcvd-recycle=");
+    strcat(b, l0_tr_("net_core_synrcvd_recycle"));
     strcat(b, recycle_skipped ? "skip" : (ok_recycle ? "ok" : "bad"));
-    strcat(b, " sack-map=");
+    strcat(b, l0_tr_("net_core_sack_map"));
     strcat(b, ok_sack ? "ok" : "bad");
-    strcat(b, "; live negotiation covered by HTTPS E2E)");
+    strcat(b, l0_tr_("net_core_live_negotiation_covered_by_https_ee"));
     screen_console_puts(b); screen_console_puts("\n");
     return fails == 0 ? 0 : 1;
 }

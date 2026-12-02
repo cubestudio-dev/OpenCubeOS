@@ -21,6 +21,7 @@
 #include "drv_bus_pci.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- port I/O (self-contained) ---- */
 static inline void acpi_outb(u16 p, u8 v)  { __asm__ volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
@@ -259,7 +260,7 @@ int driver_acpi_init(u64 rsdp_phys_hint) {
     g_available = 1;
     {
         char line[96]; char n[16];
-        strcpy(line, "ACPI: RSDP rev ");
+        strcpy(line, l0_tr_("bus_acpi_acpi_rsdp_rev"));
         u64_to_str((u64)g_rsdp->revision, n); strcat(line, n);
         strcat(line, use_xsdt ? " XSDT " : " RSDT ");
         u64_to_hex(root_phys, n, 8);

@@ -33,6 +33,12 @@ const char *disp_lang_name(void);
  * console output language (no argument = print; "en"|"zh" = set). */
 int disp_cmd_lang(const char *args);
 
+/* WP-i18n-rebase-and-json-tool: the data-driven half of `lang` (list /
+ * rescan / show / any registered code). It defers "en"/"zh" to the
+ * historical disp_cmd_lang() so their persistence behaviour is unchanged,
+ * and handles everything else through the language registry. */
+int disp_cmd_lang_dyn(const char *args);
+
 #ifdef __cplusplus
 }
 #endif

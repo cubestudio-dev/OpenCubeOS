@@ -44,6 +44,16 @@ def c_escape(s):
             out.append("\\n")
         elif ch == "\t":
             out.append("\\t")
+        elif ch == "\r":
+            # A literal CR inside a C string literal is a stray control byte
+            # in the source: the compiler reports "missing terminating \""
+            # and the build stops. The crash banner carries "\r\n", so this
+            # is a real translation, not a hypothetical.
+            out.append("\\r")
+        elif ord(ch) < 0x20:
+            # any other control character: emit the octal escape so the
+            # generated file stays valid C
+            out.append("\\%03o" % ord(ch))
         else:
             out.append(ch)
     return "".join(out)

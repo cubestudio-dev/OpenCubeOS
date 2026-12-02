@@ -45,6 +45,6 @@ int app_main(int argc, char **argv) { (void)argc; (void)argv;
     puts_(tr_("help_wp_test: global listing still sorted: "));
     puts_(sorted ? "PASS" : "FAIL");
     putc_('\n');
-    puts_(tr_("help_wp_test: run 'help' to see the flat A-Z listing\n"));
+    puts_(tr_("hwt_hint"));
     return sorted ? 0 : 1;
 }

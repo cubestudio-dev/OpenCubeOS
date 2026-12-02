@@ -43,6 +43,7 @@
 #include "core_timer.h"
 #include "core_mm_heap.h"
 #include "core_registry.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 static void t_pass(const char *test, const char *what) {
     char line[120];
@@ -62,7 +63,7 @@ static void t_fail(const char *test, const char *what, const char *actual) {
 static void t_skip(const char *test, const char *why) {
     char line[160];
     strcpy(line, "["); strcat(line, test);
-    strcat(line, "] device not present in this environment => SKIPPED (");
+    strcat(line, l0_tr_("audio_cmds_device_not_present_in_this_environment_skipp"));
     strcat(line, why); strcat(line, ")\n");
     screen_console_puts(line);
 }
@@ -100,7 +101,7 @@ static int driver_snd_family_test(driver_snd_type_t type, const char *testname,
     u64_to_str((u64)ms, n); strcat(line, n);
     strcat(line, "ms @ ");
     u64_to_str(rate, n); strcat(line, n);
-    strcat(line, "Hz; expect bytes>0 and irq counters to move");
+    strcat(line, l0_tr_("audio_cmds_hz_expect_bytes_and_irq_counters_to_move"));
     t_info(testname, line);
     screen_console_puts("\n");
 
@@ -109,7 +110,7 @@ static int driver_snd_family_test(driver_snd_type_t type, const char *testname,
     /* 1. capabilities */
     driver_snd_caps_t caps;
     if (driver_snd_get_caps(dev, &caps) == 0) {
-        strcpy(line, "caps: rates=0x");
+        strcpy(line, l0_tr_("audio_cmds_caps_rates_x"));
         u64_to_hex(caps.rates, n, 4); strcat(line, n);
         strcat(line, " ch=");
         u64_to_str(caps.min_channels, n); strcat(line, n);
@@ -147,9 +148,9 @@ static int driver_snd_family_test(driver_snd_type_t type, const char *testname,
         t_fail(testname, "snd_play", line);
         fails++;
     } else {
-        strcpy(line, "dma: ");
+        strcpy(line, l0_tr_("audio_cmds_dma"));
         u64_to_str((u64)played, n); strcat(line, n);
-        strcat(line, " bytes accepted by the driver");
+        strcat(line, l0_tr_("audio_cmds_bytes_accepted_by_the_driver"));
         t_info(testname, line);
         screen_console_puts("\n");
     }
@@ -157,7 +158,7 @@ static int driver_snd_family_test(driver_snd_type_t type, const char *testname,
 
     /* 4. IRQ counters where the driver exposes them */
     if (dev->irqs != before_irqs || dev->irqs > 0) {
-        strcpy(line, "irqs: ");
+        strcpy(line, l0_tr_("audio_cmds_irqs"));
         u64_to_str(dev->irqs, n); strcat(line, n);
         strcat(line, " observed");
         t_info(testname, line);
@@ -216,7 +217,7 @@ int snd_cmd_audio_rw_test(const char *args) {
 
         u8 *pcm = (u8 *)kmalloc(48000);
         if (!pcm) {
-            screen_console_puts("[audio_rw_test] kmalloc(48000) failed => FAIL\n");
+            screen_console_puts(l0_tr_("audio_cmds_audio_rw_test_kmalloc_failed_fail"));
             fails++;
             continue;
         }
@@ -245,11 +246,11 @@ int snd_cmd_audio_rw_test(const char *args) {
     }
 
     if (tested == 0) {
-        screen_console_puts("[audio_rw_test] no sound cards registered => SKIPPED\n");
+        screen_console_puts(l0_tr_("audio_cmds_audio_rw_test_no_sound_cards_registered_skip"));
         return 0;
     }
     if (fails == 0) {
-        screen_console_puts("[audio_rw_test] all registered cards => PASS\n");
+        screen_console_puts(l0_tr_("audio_cmds_audio_rw_test_all_registered_cards_pass"));
     }
     return fails;
 }
@@ -272,9 +273,9 @@ int snd_cmd_sample_rate_test(const char *args) {
         driver_snd_get_caps(dev, &caps);
         char line[200];
         char n[24];
-        strcpy(line, "[sample_rate_test] ");
+        strcpy(line, l0_tr_("audio_cmds_sample_rate_test"));
         strcat(line, dev->name);
-        strcat(line, " caps rates=0x");
+        strcat(line, l0_tr_("audio_cmds_caps_rates_x_2"));
         u64_to_hex(caps.rates, n, 4); strcat(line, n);
         screen_console_puts(line);
         screen_console_puts("\n");
@@ -294,13 +295,13 @@ int snd_cmd_sample_rate_test(const char *args) {
              * programmed rate instead.  This is reported honestly
              * rather than faked. */
             if (dev->type == SND_TYPE_HDA && want == 44100) {
-                strcpy(line, "[sample_rate_test] ");
+                strcpy(line, l0_tr_("audio_cmds_sample_rate_test"));
                 strcat(line, dev->name);
-                strcat(line, " 44100: caps bit ");
+                strcat(line, l0_tr_("audio_cmds_caps_bit"));
                 strcat(line, (caps.rates & bit) ? "present" : "MISSING");
-                strcat(line, " => PASS (live re-program skipped:");
-                strcat(line, " QEMU-10 hda model dead-loops on 44.1k,");
-                strcat(line, " see delivery report)");
+                strcat(line, l0_tr_("audio_cmds_pass_live_re_program_skipped"));
+                strcat(line, l0_tr_("audio_cmds_qemu_hda_model_dead_loops_on_k"));
+                strcat(line, l0_tr_("audio_cmds_see_delivery_report"));
                 screen_console_puts(line);
                 screen_console_puts("\n");
                 if (!(caps.rates & bit)) fails++;
@@ -308,9 +309,9 @@ int snd_cmd_sample_rate_test(const char *args) {
             }
 
             int rc = driver_snd_set_rate(dev, want);
-            strcpy(line, "[sample_rate_test] ");
+            strcpy(line, l0_tr_("audio_cmds_sample_rate_test"));
             strcat(line, dev->name);
-            strcat(line, " set_rate(");
+            strcat(line, l0_tr_("audio_cmds_set_rate"));
             u64_to_str(want, n); strcat(line, n);
             strcat(line, ") rc=");
             u64_to_str((u64)rc, n); strcat(line, n);
@@ -319,7 +320,7 @@ int snd_cmd_sample_rate_test(const char *args) {
             } else if (!(caps.rates & bit)) {
                 /* the hardware cannot do this rate and the driver
                  * correctly rejected it */
-                strcat(line, " (unsupported, correctly rejected) => PASS");
+                strcat(line, l0_tr_("audio_cmds_unsupported_correctly_rejected_pass"));
             } else {
                 strcat(line, " => FAIL");
                 fails++;
@@ -331,7 +332,7 @@ int snd_cmd_sample_rate_test(const char *args) {
     }
 
     if (tested == 0) {
-        screen_console_puts("[sample_rate_test] no sound cards registered => SKIPPED\n");
+        screen_console_puts(l0_tr_("audio_cmds_sample_rate_test_no_sound_cards_registered_s"));
         return 0;
     }
     return fails;
@@ -437,9 +438,9 @@ static driver_snd_device_t *driver_snd_find_by_name_tok(const char *name) {
 static void driver_snd_print_unknown_device(const char *cmd, const char *tok) {
     char line[160];
     strcpy(line, cmd);
-    strcat(line, ": unknown device '");
+    strcat(line, l0_tr_("audio_cmds_unknown_device"));
     strcat(line, tok);
-    strcat(line, "' (available:");
+    strcat(line, l0_tr_("audio_cmds_available"));
     int any = 0;
     for (int i = 0; i < SND_MAX_DEVICES; i++) {
         driver_snd_device_t *d = driver_snd_get_device(i);
@@ -456,7 +457,7 @@ static void driver_snd_print_unknown_device(const char *cmd, const char *tok) {
 int snd_cmd_play(const char *args) {
     int idx = driver_snd_find_first_present();
     if (idx < 0) {
-        screen_console_puts("play: no sound card registered\n");
+        screen_console_puts(l0_tr_("audio_cmds_play_no_sound_card_registered"));
         return -1;
     }
     driver_snd_device_t *dev = driver_snd_get_device(idx);
@@ -470,7 +471,7 @@ int snd_cmd_play(const char *args) {
             driver_snd_device_t *by_name = driver_snd_find_by_name_tok(tok);
             if (!by_name) {
                 driver_snd_print_unknown_device("play", tok);
-                screen_console_puts("usage: play [device] [rate 4000-96000]\n");
+                screen_console_puts(l0_tr_("audio_cmds_usage_play_device_rate"));
                 return -1;
             }
             dev = by_name;
@@ -486,14 +487,14 @@ int snd_cmd_play(const char *args) {
 
     u8 *pcm = (u8 *)kmalloc(192000);
     if (!pcm) {
-        screen_console_puts("play: out of memory\n");
+        screen_console_puts(l0_tr_("audio_cmds_play_out_of_memory"));
         return -1;
     }
     int bytes = driver_snd_make_tone(pcm, 192000, rate, 440,
                               dev->channels, 1000);
     char line[96];
     char n[24];
-    strcpy(line, "play: ");
+    strcpy(line, l0_tr_("audio_cmds_play"));
     strcat(line, dev->name);
     strcat(line, " 440Hz ");
     /* BUG-0243 FIX (A15-17): a card that reports channels == 0 (broken
@@ -517,7 +518,7 @@ int snd_cmd_play(const char *args) {
     int played = driver_snd_play(dev, pcm, bytes);
     kfree(pcm);
     if (played < 0) {
-        screen_console_puts("play: device error\n");
+        screen_console_puts(l0_tr_("audio_cmds_play_device_error"));
         return -1;
     }
     driver_snd_stop(dev);
@@ -527,7 +528,7 @@ int snd_cmd_play(const char *args) {
 int snd_cmd_volume(const char *args) {
     int idx = driver_snd_find_first_present();
     if (idx < 0) {
-        screen_console_puts("volume: no sound card registered\n");
+        screen_console_puts(l0_tr_("audio_cmds_volume_no_sound_card_registered"));
         return -1;
     }
     driver_snd_device_t *dev = driver_snd_get_device(idx);
@@ -542,7 +543,7 @@ int snd_cmd_volume(const char *args) {
             driver_snd_device_t *by_name = driver_snd_find_by_name_tok(tok);
             if (!by_name) {
                 driver_snd_print_unknown_device("volume", tok);
-                screen_console_puts("usage: volume [device] [0-100]\n");
+                screen_console_puts(l0_tr_("audio_cmds_usage_volume_device"));
                 return -1;
             }
             dev = by_name;
@@ -556,7 +557,7 @@ int snd_cmd_volume(const char *args) {
             driver_snd_set_volume(dev, v);
         }
     }
-    strcpy(line, "volume: ");
+    strcpy(line, l0_tr_("audio_cmds_volume"));
     strcat(line, dev->name);
     strcat(line, " = ");
     u64_to_str(dev->volume, n); strcat(line, n);

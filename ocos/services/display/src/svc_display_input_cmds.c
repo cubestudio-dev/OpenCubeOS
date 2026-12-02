@@ -13,12 +13,13 @@
 #include "core_lib_string.h"
 #include "core_console_screen.h"
 #include "drv_input_i2chid.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 int inp_cmd_touchpad(const char *args)   /* v2.0.0: input L1 surface */ {
     (void)args;
     char line[100]; char n[16];
     if (driver_input_i2chid_present()) {
-        strcpy(line, "touchpad: i2c-hid bound, bus ");
+        strcpy(line, l0_tr_("display_input_cmds_touchpad_ic_hid_bound_bus"));
         u64_to_str((u64)driver_input_i2chid_input_bus(), n); strcat(line, n);
         strcat(line, " addr 0x");
         u64_to_hex(driver_input_i2chid_input_addr(), n, 2); strcat(line, n);
@@ -29,12 +30,12 @@ int inp_cmd_touchpad(const char *args)   /* v2.0.0: input L1 surface */ {
         strcat(line, "\n");
         screen_console_puts(line);
     } else {
-        screen_console_puts("touchpad: no i2c-hid device bound\n");
-        screen_console_puts("  (QEMU ships no I2C-HID model; pipeline covered by touchtest)\n");
+        screen_console_puts(l0_tr_("display_input_cmds_touchpad_no_ic_hid_device_bound"));
+        screen_console_puts(l0_tr_("display_input_cmds_qemu_ships_no_ic_hid_model_pipeline_covered"));
     }
-    strcpy(line, "reports decoded: ");
+    strcpy(line, l0_tr_("display_input_cmds_reports_decoded"));
     u64_to_str(driver_input_i2chid_report_count(), n); strcat(line, n);
-    strcat(line, "  events queued total: ");
+    strcat(line, l0_tr_("display_input_cmds_events_queued_total"));
     u64_to_str(driver_input_i2chid_event_count(), n); strcat(line, n);
     strcat(line, "\n");
     screen_console_puts(line);
@@ -42,7 +43,7 @@ int inp_cmd_touchpad(const char *args)   /* v2.0.0: input L1 surface */ {
     int shown = 0;
     touchpad_event_t e;
     while (shown < 8 && driver_input_touchpad_get_event(&e) == 0) {
-        strcpy(line, "  event: ");
+        strcpy(line, l0_tr_("display_input_cmds_event"));
         switch (e.type) {
         case TPE_TAP:    strcat(line, "TAP"); break;
         case TPE_SCROLL: strcat(line, "SCROLL"); break;
@@ -75,20 +76,20 @@ int inp_cmd_touchtest(const char *args)   /* v2.0.0: input L1 surface */ {
     (void)args;
     int mask = driver_input_touchpad_selftest();
     if (mask == 0) {
-        screen_console_puts("touchtest: descriptor parse + TAP/SCROLL/PINCH/SWIPE  PASS\n");
+        screen_console_puts(l0_tr_("display_input_cmds_touchtest_descriptor_parse_tap_scroll_pinch"));
         return 0;
     }
     /* name the failing item(s) - bit0 parse / bit1 tap / bit2 scroll /
      * bit3 pinch / bit4 swipe - so the verdict is actionable. */
-    screen_console_puts("touchtest: FAIL\n");
-    if (mask & (1 << 0)) screen_console_puts("  descriptor parse      FAIL\n");
-    if (mask & (1 << 1)) screen_console_puts("  TAP gesture           FAIL\n");
-    else                 screen_console_puts("  TAP gesture           PASS\n");
-    if (mask & (1 << 2)) screen_console_puts("  SCROLL gesture        FAIL\n");
-    else                 screen_console_puts("  SCROLL gesture        PASS\n");
-    if (mask & (1 << 3)) screen_console_puts("  PINCH gesture         FAIL\n");
-    else                 screen_console_puts("  PINCH gesture         PASS\n");
-    if (mask & (1 << 4)) screen_console_puts("  SWIPE gesture         FAIL\n");
-    else                 screen_console_puts("  SWIPE gesture         PASS\n");
+    screen_console_puts(l0_tr_("display_input_cmds_touchtest_fail"));
+    if (mask & (1 << 0)) screen_console_puts(l0_tr_("display_input_cmds_descriptor_parse_fail"));
+    if (mask & (1 << 1)) screen_console_puts(l0_tr_("display_input_cmds_tap_gesture_fail"));
+    else                 screen_console_puts(l0_tr_("display_input_cmds_tap_gesture_pass"));
+    if (mask & (1 << 2)) screen_console_puts(l0_tr_("display_input_cmds_scroll_gesture_fail"));
+    else                 screen_console_puts(l0_tr_("display_input_cmds_scroll_gesture_pass"));
+    if (mask & (1 << 3)) screen_console_puts(l0_tr_("display_input_cmds_pinch_gesture_fail"));
+    else                 screen_console_puts(l0_tr_("display_input_cmds_pinch_gesture_pass"));
+    if (mask & (1 << 4)) screen_console_puts(l0_tr_("display_input_cmds_swipe_gesture_fail"));
+    else                 screen_console_puts(l0_tr_("display_input_cmds_swipe_gesture_pass"));
     return 1;
 }

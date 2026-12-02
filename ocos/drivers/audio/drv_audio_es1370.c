@@ -44,6 +44,7 @@
 #include "core_sched.h"
 #include "core_timer.h"
 #include "drv_framework.h"
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* registers */
 #define ES1370_REG_CONTROL        0x00
@@ -338,7 +339,7 @@ int driver_snd_es1370_init(driver_pci_dev_t *pdev) {
 
     char line[96];
     char n[8];
-    strcpy(line, "es1370: 1274:");
+    strcpy(line, l0_tr_("audio_es1370_es"));
     u64_to_hex(d->did, n, 4); strcat(line, n);
     strcat(line, " io=0x");
     u64_to_hex(d->io, n, 4); strcat(line, n);
@@ -364,9 +365,9 @@ void driver_snd_es1370_print_state(void) {
     char line[128];
     char n[24];
 
-    screen_console_puts("ES1370: ");
+    screen_console_puts(l0_tr_("audio_es1370_es_2"));
     if (!d->up) {
-        screen_console_puts("not present\n");
+        screen_console_puts(l0_tr_("audio_ac97_not_present"));
         return;
     }
     strcpy(line, "vid=0x");

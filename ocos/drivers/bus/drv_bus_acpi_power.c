@@ -45,6 +45,7 @@
 #include "core_lib_log.h"
 
 #include <stdint.h>
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- port I/O ---- */
 static inline void pw_outb(u16 p, u8 v)  { __asm__ volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
@@ -153,11 +154,11 @@ int driver_acpi_power_init(void) {
     g_ready = 1;
     {
         char line[96]; char n[16];
-        strcpy(line, "ACPI power: SCI IRQ ");
+        strcpy(line, l0_tr_("bus_acpi_power_acpi_power_sci_irq"));
         u64_to_str((u64)(g_sci_irq < 0 ? 0 : g_sci_irq), n); strcat(line, n);
-        strcat(line, " PM1a_CNT 0x");
+        strcat(line, l0_tr_("bus_acpi_power_pma_cnt_x"));
         u64_to_hex(g_pm1a_cnt, n, 4); strcat(line, n);
-        strcat(line, " sleep mask 0x");
+        strcat(line, l0_tr_("bus_acpi_power_sleep_mask_x"));
         u64_to_hex(driver_acpi_power_sleep_mask(), n, 2); strcat(line, n);
         OC_LOG_OK(line);
     }

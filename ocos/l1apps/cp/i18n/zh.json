@@ -2,5 +2,9 @@
   "_hint": "复制文件",
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
   "usage: cp <src> <dst>\n": "用法：cp <源> <目标>\n",
-  "cp: cannot open '": "cp：无法打开 '"
+  "cp: cannot open '": "cp：无法打开 '",
+  "cp_prefix": "cp：'",
+  "cp_sep_and": "' 与 '",
+  "cp_same_file": "' 是同一个文件\n",
+  "cp_usage": "用法：cp <源> <目标>\n"
 }

@@ -12,6 +12,7 @@
 #include "core_kcap.h"
 #include "core_console_screen.h"  /* 3.0.0-WP04 G11a: ssh/sshd command bodies */
 #include "core_lib_string.h"   /* strncpy for the NETCMD bridge */
+#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 typedef int (*net_cmd_fn_t)(const char *);
 
@@ -56,8 +57,8 @@ int net_cmd_ssh(const char *args) {
         }
     }
     if (!host[0]) {
-        screen_console_puts("usage: ssh <ip> [port=2222] [user=oc] [password=oc|-]\n");
-        screen_console_puts("  password \"-\" = publickey auth (needs /etc/ssh_client_key; falls back to password if absent)\n");
+        screen_console_puts(l0_tr_("net_l1_usage_ssh_port_user_oc_password_oc"));
+        screen_console_puts(l0_tr_("net_l1_password_publickey_auth_needs_etc_ssh_client"));
         return 1;
     }
     /* password "-" = use publickey authentication with the client key
@@ -99,13 +100,13 @@ int net_cmd_ssh(const char *args) {
     if (!ok) {
         extern int net_dns_resolve(const char *name, u32 *ip);
         if (net_dns_resolve(host, &ip) != 0) {
-            screen_console_puts("cannot resolve host\n");
+            screen_console_puts(l0_tr_("net_core_cannot_resolve_host"));
             return 1;
         }
     }
     char buf[80];
     extern int net_ssh_connect(u32 ip, u16 port, const char *user, const char *pass);
-    strcpy(buf, "[ssh] connecting to ");
+    strcpy(buf, l0_tr_("net_l1_ssh_connecting_to"));
     /* Big-endian display */
     char num[10];
     u64_to_str((u64)((ip >> 24) & 0xFF), num); strcat(buf, num); strcat(buf, ".");
@@ -121,11 +122,11 @@ int net_cmd_ssh(const char *args) {
     if (rc < 0 && use_pubkey) {
         /* BUG-0075: publickey needs /etc/ssh_client_key; when it is not
          * installed, retry once with the password instead of dying. */
-        screen_console_puts("[ssh] publickey unavailable (no /etc/ssh_client_key), retrying with password\n");
+        screen_console_puts(l0_tr_("net_l1_ssh_publickey_unavailable_no_etc_ssh_client"));
         rc = net_ssh_connect(ip, (u16)port, user, pass[0] ? pass : "oc");
     }
     if (rc == 0) {
-        screen_console_puts("[ssh] authenticated (USERAUTH_SUCCESS)\n");
+        screen_console_puts(l0_tr_("net_l1_ssh_authenticated_userauth_success"));
         /* WP-09: full channel open + exec round trip over the encrypted channel.
          * The command is sent via SSH_MSG_CHANNEL_REQUEST exec; server output
          * is read from CHANNEL_DATA until EOF/CLOSE. */
@@ -134,14 +135,14 @@ int net_cmd_ssh(const char *args) {
         int nn = net_ssh_exec("echo hello-from-OpenCubeOS-kernel-ssh", net_ssh_out, (int)sizeof(net_ssh_out) - 1);
         if (nn > 0) {
             net_ssh_out[nn] = 0;
-            screen_console_puts("[ssh] exec output: ");
+            screen_console_puts(l0_tr_("net_l1_ssh_exec_output"));
             screen_console_puts(net_ssh_out);
             screen_console_puts("\n");
         } else {
-            screen_console_puts("[ssh] exec: no output received\n");
+            screen_console_puts(l0_tr_("net_l1_ssh_exec_no_output_received"));
         }
     } else {
-        char b2[40]; strcpy(b2, "[ssh] failed (code ");
+        char b2[40]; strcpy(b2, l0_tr_("net_l1_ssh_failed_code"));
         char num2[10]; u64_to_str((u64)(-rc), num2);
         strcat(b2, num2); strcat(b2, ")\n");
         screen_console_puts(b2);
@@ -175,11 +176,11 @@ int net_cmd_sshd(const char *args) {
 
     extern int net_sshd_main(u16 port, const char *user, const char *pass);
     char b[80];
-    strcpy(b, "[sshd] starting on port ");
+    strcpy(b, l0_tr_("net_l1_sshd_starting_on_port"));
     char n[10];
     u64_to_str((u64)port, n);
     strcat(b, n);
-    strcat(b, " (one session, then exit; Ctrl+C cancels wait)");
+    strcat(b, l0_tr_("net_l1_one_session_then_exit_ctrl_c_cancels_wait"));
     screen_console_puts(b);
     screen_console_puts("\n");
     return net_sshd_main((u16)port, user, pass);
