@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
-  build: 536,
-  date: "2026-11-29",
-  changes: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-vmware-hardware-compat-and-boot-closure",
+  build: 545,
+  date: "2026-12-02",
+  changes: "3.0.0-WP-vmware-hardware-compat-and-boot-closure release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-vmware-hardware-compat-and-boot-closure release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-vmware-hardware-compat-and-boot-closure release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
       size: 4253696,
       size_h: "4.1 MiB",
-      sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+      sha256: "98f5dc9f015e8a5f9be0602d5d62ac5b685985a3c4e24073b77040f2d57b0e8d",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-      size: 7551992,
-      size_h: "7.2 MiB",
-      sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip",
+      size: 10011617,
+      size_h: "9.5 MiB",
+      sha256: "7036c65c6010d8b2f3d7982c1287095e6847d86600441430fbb7abfc7c35eae2",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-      size: 1439340,
+      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz",
+      size: 1439462,
       size_h: "1.4 MiB",
-      sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+      sha256: "6e41b58a0ee95c67203d0544e6bd5bcefade4b459f2787671654bfb970a2475f",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
-    date: "2026-11-29",
+    version: "3.0.0-WP-vmware-hardware-compat-and-boot-closure",
+    date: "2026-12-02",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
         size: 4253696,
         size_h: "4.1 MiB",
-        sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "98f5dc9f015e8a5f9be0602d5d62ac5b685985a3c4e24073b77040f2d57b0e8d",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
-        size: 5054464,
+        name: "ocse-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
+        size: 5056512,
         size_h: "4.8 MiB",
-        sha256: "ea327d7bfcdadbe93422c16e6bf88e40fe884c9dbf152ccc934254c8d3b2500b",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
+        sha256: "34598197835325e18b3822c64829a50cbcbd5e316aa645a37a5d1f0dc8264c67",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
-        size: 1439340,
+        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz",
+        size: 1439462,
         size_h: "1.4 MiB",
-        sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
+        sha256: "6e41b58a0ee95c67203d0544e6bd5bcefade4b459f2787671654bfb970a2475f",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
-        size: 7551992,
-        size_h: "7.2 MiB",
-        sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
+        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip",
+        size: 10011617,
+        size_h: "9.5 MiB",
+        sha256: "7036c65c6010d8b2f3d7982c1287095e6847d86600441430fbb7abfc7c35eae2",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip"
       }
     }
   },
@@ -86,6 +86,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-vmware-input-fix-and-ocse-sync", date: "2026-11-29",
+      iso_sha: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+      iso_size: 4253696 },
     { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28",
       iso_sha: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
       iso_size: 4251648 },
