@@ -1,0 +1,81 @@
+---
+title: "v3.0.0-WP08-driver-framework — 驱动框架：元数据声明、依赖拓扑排序与热插拔"
+---
+
+# v3.0.0-WP08-driver-framework: 驱动框架：元数据声明、依赖拓扑排序与热插拔
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `v3.0.0-WP08-driver-framework` |
+| **Date** | 2026-11-19 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP08-driver-framework) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 1,061 个 `.c/.h/.S/.asm` 文件 / 287,693 行 |
+| **syscall 面** | 54 个 `SYS_*` |
+| **L1SVC 面** | 20 个类别 / 241 个 `L1SVC_*` 标识 |
+
+## 新增内容
+
+- `OC_DRIVER_INFO_DECL` + `.oc_drvi` 链接段——元数据注册（`core_drv_meta.h`）
+- `oc_devtree_*`——不依赖 ACPI 的设备树：注册/注销/查找/游走（`core_devtree.h`）
+- `oc_pm_notify`——驱动级电源钩子，子先挂起 / 反序唤醒（`core_pm_hook.h`）
+- `oc_hotplug_post/drain/subscribe`——IRQ 安全的事件队列，带投递统计（`core_hotplug.h`）
+- `oc_drv_fail_note/count/at/clear`——失败隔离台账（`core_drv_isolation.h`）
+- `oc_drvfw_boot/bind/unbind/reload`——注册表操作（`core_drv_registry.h`）
+- `svc_diag_drvfw_dispatch`——diag 侧的分发入口（`services/diag`）
+- `l1_diag_drv_cmd/dev_cmd/...`——共享的 ring-3 命令层（`ocos/interface/l1_diag_cmds.h`）
+- **代码规模变化**：相对上一版 `v3.0.0-WP-fix-residual-defects`，文件 +42、行数 +5,840。
+
+## 修复内容
+
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- K-04 `pmmrace` 可致内核 panic（预存在，已定位根因；PMM 的 IRQ 原子性是独立工作包）
+
+## 实机截图
+
+![v3_0_0_WP08_driver_framework 启动画面](./v3_0_0_WP08_driver_framework.png)
+
+*该版本在 QEMU 10.2.1 下的实际启动画面。*
+
+![v3_0_0_WP08_driver_framework-2 命令演示](./v3_0_0_WP08_driver_framework-2.png)
+
+*同一版本执行 `help` 的实际输出。*
+
+## 拓展接口
+
+- **syscall**：54 个 `SYS_*` 定义；上一版 `v3.0.0-WP-fix-residual-defects` 为 54 个。
+- **L1SVC**：20 个 `L1SVC_CAT_*` 类别 / 241 个 `L1SVC_*` 标识；上一版 `v3.0.0-WP-fix-residual-defects` 为 20 类 / 229 个。
+- **本版新增 L1SVC 标识**（相对 `v3.0.0-WP-fix-residual-defects`）：`L1SVC_DIAG_DEV_DEBUG`、`L1SVC_DIAG_DEV_INFO`、`L1SVC_DIAG_DEV_LIST`、`L1SVC_DIAG_DEV_TREE`、`L1SVC_DIAG_DRV_BIND`、`L1SVC_DIAG_DRV_DEBUG`、`L1SVC_DIAG_DRV_FAILED`、`L1SVC_DIAG_DRV_INFO`、`L1SVC_DIAG_DRV_LIST`、`L1SVC_DIAG_DRV_ORDER`、`L1SVC_DIAG_DRV_RELOAD`、`L1SVC_DIAG_DRV_UNBIND`
+
+**L1SVC 类别共 20 个**：`BLOCK`、`CAMERA`、`CRYPTO`、`DIAG`、`DISPLAY`、`FS`、`HEALTH`、`INPUT`、`KLOG`、`L1`、`NET`、`NIC`、`OCIRE`、`OTA`、`POWER`、`SND`、`TIME`、`TUI`、`USB`、`WATCHDOG`
+
+**各前缀下的 op 数量**：`DIAG`=51、`BLK`=23、`NIC`=20、`DISP`=17、`SND`=17、`OTA`=16、`NET`=14、`CAM`=10、`PWR`=9、`TUI`=9、`USB`=9、`FS`=6、`TIME`=4、`HEALTH`=3
+
+**syscall 全量（54 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_L1SVC`
+- `SYS_LINK`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`
+- `SYS_MUNMAP`、`SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`
+- `SYS_NETRECV`、`SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`
+- `SYS_SIGACTION`、`SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`
+- `SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **1,061 文件 / 287,693 行**，相对上一版 `v3.0.0-WP-fix-residual-defects` 净增 5,840 行，构成后续版本的分支基线。
+- 该版确立的 20 类 / 241 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
+
+## 已知技术债务
+
+- **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **300 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **960,408 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
+- K-04 `pmmrace` 可致内核 panic（预存在，已定位根因；PMM 的 IRQ 原子性是独立工作包）
+- K-05 新克隆可能轮换 OCIRE 密钥；锚定密钥对的私钥半随原始构建主机丢失——没有发布资产依赖它，下一次 `gen` 轮换会重新锚定
+
+---
+
+[← 返回历史大区索引](./index)

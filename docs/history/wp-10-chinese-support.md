@@ -1,21 +1,22 @@
 ---
-title: "WP-10-chinese_support — WP-10-chinese_support"
+title: "WP-10-chinese_support — 中文支持进入 L0：字形、输入法与中文 TUI 页面"
 ---
 
-# WP-10-chinese_support: WP-10-chinese_support
+# WP-10-chinese_support: 中文支持进入 L0：字形、输入法与中文 TUI 页面
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-chinese_support` |
 | **Date** | 2026-10-16 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 369 个 `.c/.h/.S/.asm` 文件 / 145,956 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
-
-## Release notes
-
-Chinese support enters L0 (the 21st work package, WP-10 finale).
+## 新增内容
 
 - Embedded GB2312 16x16 bitmap font: 6763 hanzi (zones 16-87, 216,416 B compact) + 682 symbols (zones 1-9, 21,824 B), exact Unifont rectangle rasterization, zone/Unicode index tables both directions.
 - GB2312 + UTF-8 codec: strict RFC 3629 decode (overlong/surrogate/&gt;U+10FFFF/truncated rejected), encode, bulk conversion through the Unicode pivot, heuristic detection.
@@ -23,22 +24,51 @@ Chinese support enters L0 (the 21st work package, WP-10 finale).
 - UTF-8 aware line editing (character boundaries + display-width redraw), serial bridge 8-bit pass-through (+0x100 bias), UTF-8 aware cat.
 - TUI Chinese layer + three Chinese applications (hardware config / wireless / system info on live driver data) + pinyin IME (3755 level-1 chars, 396 syllables).
 - 9 new commands (chinese chinesetest font font-test encoding encoding-test ime ime-test tui-cn), 213 -&gt; 222, additions only; L1 numbering stays closed at 1-138 (34 driver-API interfaces).
+- **代码规模变化**：相对上一版 `WP-10-tui`，文件 +17、行数 +15,297。
 
-Gates: 0 errors 0 warnings; chinesetest 91/91; Chinese E2E 14/14 BIOS + 14/14 UEFI; TUI E2E 32/32 BIOS + 32/32 UEFI; regression 28/28 (baseline 222); dhtest 5/5; SSH E2E 5/5; HTTPS E2E 7/7; host 17/0/2; pixel-verified CJK rendering.
+## 修复内容
 
-ISO sha256 4bddd0bd30b38a87469f8385f26944c2e06d091208bbc3a065ea9be16f783501
-SRC sha256 7d01c38ab7f0fb74f9e7bcc5566051aaa7dce3849b63c39eac3830bc150ed42e
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-Apache 2.0 - Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
+## 实机截图
 
-## 扩展接口
+以下两张均为 `WP-10-chinese_support` 自己的官方发布 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：从该版本 GitHub Release 下载官方发布 ISO，未使用其它版本画面冒充。
 
-该 Release 的原始正文未提及新增扩展接口。
+![WP-10-chinese_support 实机启动画面](./WP_10_chinese_support.png)
 
-## Assets
+*WP-10-chinese_support 实机启动画面。*
 
-- `opencube-WP-10-chinese_support-src.zip` — 3,508,138 B
-- `opencube-WP-10-chinese_support.iso` — 12,122,112 B
+![WP-10-chinese_support help 输出](./WP_10_chinese_support-2.png)
+
+*WP-10-chinese_support 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-tui` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-tui`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **369 文件 / 145,956 行**，相对上一版 `WP-10-tui` 净增 15,297 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

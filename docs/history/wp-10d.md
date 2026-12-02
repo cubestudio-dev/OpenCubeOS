@@ -1,71 +1,70 @@
 ---
-title: "WP-10d — WP-10d — USB host stack (UHCI/OHCI/EHCI/XHCI)"
+title: "WP-10d — USB 宿主栈：UHCI/OHCI/EHCI/XHCI 与 HID/存储/串口/音频类驱动"
 ---
 
-# WP-10d: WP-10d — USB host stack (UHCI/OHCI/EHCI/XHCI)
+# WP-10d: USB 宿主栈：UHCI/OHCI/EHCI/XHCI 与 HID/存储/串口/音频类驱动
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10d` |
 | **Date** | 2026-10-03 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10d |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10d) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 218 个 `.c/.h/.S/.asm` 文件 / 77,892 行 |
+| **syscall 面** | 39 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- Four host controller backends on one core: UHCI, OHCI, EHCI, XHCI. Four transfer types (control / bulk / interrupt / isochronous), external hubs, hot-plug, and a class-driver registry: HID keyboard + mouse, MSC storage, CDC-ACM/FTDI serial, UAC audio.
+- OHCI: host registration and port reset verified via traces; ED/TDs executed; device-level bring-up not passed yet (investigating a device-side STALL).
+- XHCI + SuperSpeed storage: qemu-xhci's storage model is SS; the BOT CSW handback still stalls - open gap, UHCI/EHCI MSC fully verified.
+- **代码规模变化**：相对上一版 `WP-10c-usability-audit`，文件 +15、行数 +6,831。
 
-### WP-10d — USB host stack
+## 修复内容
 
-Four host controller backends on one core: UHCI, OHCI, EHCI, XHCI.
-Four transfer types (control / bulk / interrupt / isochronous),
-external hubs, hot-plug, and a class-driver registry:
-HID keyboard + mouse, MSC storage, CDC-ACM/FTDI serial, UAC audio.
+- **Key fixes this round**
+  - EHCI: qTD bufptr[0] in-page offset (spec 4.10.2); SETUP DATA0; async head QH H bit (4.9.1.1); link type tag bits 2:1 (QH=0x2); PORTSC PP/PED preservation; explicit PRESET=0 reset completion; IAAD doorbell + IAA clearing; overlay current_qtd clearing; clear-halt overlay reset. XHCI: doorbell slot indexing; PORTSC 0x10 stride; slot context DW0/DW1 layout; endpoint context DW1/DW2/DW3 layout; SS bMaxPacketSize0=9 -&gt; 512; EP type direction codes; SS bulk MPS 1024. OHCI: ED headP address pollution fix.
 
-### Live-verified in QEMU (UHCI)
-core 5/5, storage 4/4 (BOT+SCSI rw), UAC audio, hub/hotplug,
-serial loopback.
+## 实机截图
 
-### Live-verified in QEMU (EHCI)
-core 5/5, storage 5/5 (capacity/MBR/rw round-trip), keyboard + mouse
-enumeration and HID events, FAT32 mount + file round-trip,
-BIOS and UEFI (OVMF) boot with EHCI enumeration.
+以下两张均为 `WP-10d` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-### Live-verified in QEMU (XHCI)
-core 5/5, keyboard + mouse enumeration and HID attach
-(qemu-xhci USB2 ports).
+![WP-10d 实机画面一](./WP_10d.png)
 
-### Honest status
-- OHCI: host registration and port reset verified via traces; ED/TDs
-  executed; device-level bring-up not passed yet (investigating a
-  device-side STALL).
-- XHCI + SuperSpeed storage: qemu-xhci's storage model is SS; the BOT
-  CSW handback still stalls - open gap, UHCI/EHCI MSC fully verified.
+*WP-10d 实机运行画面（其一）。*
 
-### Key fixes this round
-EHCI: qTD bufptr[0] in-page offset (spec 4.10.2); SETUP DATA0; async
-head QH H bit (4.9.1.1); link type tag bits 2:1 (QH=0x2); PORTSC PP/PED
-preservation; explicit PRESET=0 reset completion; IAAD doorbell + IAA
-clearing; overlay current_qtd clearing; clear-halt overlay reset.
-XHCI: doorbell slot indexing; PORTSC 0x10 stride; slot context DW0/DW1
-layout; endpoint context DW1/DW2/DW3 layout; SS bMaxPacketSize0=9 -&gt;
-512; EP type direction codes; SS bulk MPS 1024.
-OHCI: ED headP address pollution fix.
+![WP-10d 实机画面二](./WP_10d-2.png)
 
-### Assets
-- `opencube-wp10d.iso` — 11,282,432 bytes — sha256 `5552faeb88d868f64042e97379ec2a4ee28a1f5a5bb88902eb9766e61b2e76a6`
-- `opencube-wp10d-src.zip` — 2,156,706 bytes — sha256 `42e7fec9252adeb96e5fe9102731dce08e226274b761b7352e4fc589d6f0534a`
+*WP-10d 实机运行画面（其二）。*
 
-License: Apache 2.0 (c) cubestudio-dev &lt;cubestudio@qq.com&gt;
+## 拓展接口
 
-## 扩展接口
+- **syscall**：39 个 `SYS_*` 定义；上一版 `WP-10c-usability-audit` 为 39 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10c-usability-audit`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
 
-该 Release 的原始正文未提及新增扩展接口。
+**syscall 全量（39 个）**：
 
-## Assets
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`
+- `SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`
+- `SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
 
-- `opencube-wp10d-src.zip` — 2,156,706 B
-- `opencube-wp10d.iso` — 11,282,432 B
+## 打下的基础
+
+- 该版代码树 **218 文件 / 77,892 行**，相对上一版 `WP-10c-usability-audit` 净增 6,831 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

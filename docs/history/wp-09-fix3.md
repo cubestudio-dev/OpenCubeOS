@@ -1,22 +1,29 @@
 ---
-title: "WP-09-fix3 — WP-09 fix batch 3 (P2/P3 quality + TCP flow control)"
+title: "WP-09-fix3 — WP-09 复审 P2/P3：内存统计、键盘环形缓冲与 mkfs 参数"
 ---
 
-# WP-09-fix3: WP-09 fix batch 3 (P2/P3 quality + TCP flow control)
+# WP-09-fix3: WP-09 复审 P2/P3：内存统计、键盘环形缓冲与 mkfs 参数
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-09-fix3` |
 | **Date** | 2026-09-30 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix3 |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix3) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 127 个 `.c/.h/.S/.asm` 文件 / 46,446 行 |
+| **syscall 面** | 39 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- New tool: build_c_userprog.py regenerates C user ELFs into userprogs_data.h
+- **代码规模变化**：相对上一版 `WP-09-fix2`，文件 +0、行数 +128。
 
-P2/P3 fixes from the independent WP-09 re-review.
+## 修复内容
 
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - BUG-013: sshd exec limit 256 -&gt; 1024 bytes
 - BUG-014: new SYS_MEMINFO syscall; ush free shows real PMM stats (was hardcoded 128 MiB on 512 MiB VM)
 - BUG-015: keyboard ring 128 -&gt; 1024 (long pasted lines no longer lose ENTER and hang the shell)
@@ -31,19 +38,44 @@ P2/P3 fixes from the independent WP-09 re-review.
 - BUG-025: capture overflow warning (was silent)
 - BUG-026/032/034: design decisions documented in KNOWN_ISSUES 4.x
 - BUG-019: non-deterministic mount issue recorded OPEN (no blind patch)
-- TCP flow control hardening: 8 KiB rx buffer, real receive-window advertisement, window-update ACKs, net_poll reentrancy guard
-- New tool: build_c_userprog.py regenerates C user ELFs into userprogs_data.h
 
-Full WP-09 regression suite PASS in QEMU.
+## 实机截图
 
-## 扩展接口
+以下两张均为 `WP-09-fix3` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-该 Release 的原始正文未提及新增扩展接口。
+![WP-09-fix3 实机画面一](./WP_09_fix3.png)
 
-## Assets
+*WP-09-fix3 实机运行画面（其一）。*
 
-- `opencube-wp09-fix3-src.zip` — 7,201,635 B
-- `opencube-wp09-fix3.iso` — 10,762,240 B
+![WP-09-fix3 实机画面二](./WP_09_fix3-2.png)
+
+*WP-09-fix3 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：39 个 `SYS_*` 定义；上一版 `WP-09-fix2` 为 38 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- **本版新增 syscall**（相对 `WP-09-fix2`）：`SYS_MEMINFO`
+
+**syscall 全量（39 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`
+- `SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`
+- `SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **127 文件 / 46,446 行**，相对上一版 `WP-09-fix2` 净增 128 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

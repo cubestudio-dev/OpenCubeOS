@@ -1,40 +1,71 @@
 ---
-title: "WP-10-tui-unified — WP-10-tui-unified"
+title: "WP-10-tui-unified — 统一 TUI 字符桌面：单一入口取代分支式启动器"
 ---
 
-# WP-10-tui-unified: WP-10-tui-unified
+# WP-10-tui-unified: 统一 TUI 字符桌面：单一入口取代分支式启动器
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-tui-unified` |
 | **Date** | 2026-10-18 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui-unified |
-| **Assets** | 4 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui-unified) |
+| **Assets** | 4 个附件 |
+| **源码规模** | 384 个 `.c/.h/.S/.asm` 文件 / 153,253 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
-
-## Release notes
-
-Unified TUI character desktop (parts 1-4).
+## 新增内容
 
 - Single entry: tui (tui-cn removed, 225 -&gt; 224 commands)
 - Dynamic 6-level menu registry + five desktop applications (Files / Processes / Editor / Terminal / System Info) over the real VFS, g_procs, nano and ring-3 ush
 - Command Bridge, Chinese Input pad, Control Panel, Extensions lab; en/zh labels with runtime F2 switch; digit 1-9 quick-open
-- Ring-3 I/O containment: TSS IOPB offset field fixed (0x64 -&gt; 0x66, SDM table 8-2); run priv_test proves out 0x70 from ring 3 raises #GP(0), process killed, kernel continues (BIOS + UEFI)
-- Gates: build 0E0W (-Werror), tui-test 90/90 x2, regression 28/28, chinese E2E 21/21 x2, TUI E2E 37/37 x2
+- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix4`，文件 +8、行数 +2,685。
 
-Assets: ISO (BIOS+UEFI) + sha256 + full source zip + OTA update package (build 228).
+## 修复内容
 
-## 扩展接口
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-该 Release 的原始正文未提及新增扩展接口。
+## 实机截图
 
-## Assets
+以下两张均为 `WP-10-tui-unified` 自己的官方发布 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：从该版本 GitHub Release 下载官方发布 ISO，未使用其它版本画面冒充。
 
-- `opencube-WP-10-tui-unified-update.tar.gz` — 1,017,159 B
-- `OpenCubeOS-src-WP-10-tui-unified-20261018-173140.zip` — 3,661,512 B
-- `OpenCubeOS-WP-10-tui-unified-20261018-173140.iso` — 12,232,704 B
-- `OpenCubeOS-WP-10-tui-unified-20261018-173140.iso.sha256` — 115 B
+![WP-10-tui-unified 实机启动画面](./WP_10_tui_unified.png)
+
+*WP-10-tui-unified 实机启动画面。*
+
+![WP-10-tui-unified help 输出](./WP_10_tui_unified-2.png)
+
+*WP-10-tui-unified 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-chinese_support-fix4` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-chinese_support-fix4`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **384 文件 / 153,253 行**，相对上一版 `WP-10-chinese_support-fix4` 净增 2,685 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

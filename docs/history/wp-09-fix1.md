@@ -1,42 +1,73 @@
 ---
-title: "WP-09-fix1 — WP-09 fix batch 1 (P0 crash/lock/data-loss)"
+title: "WP-09-fix1 — WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失修复"
 ---
 
-# WP-09-fix1: WP-09 fix batch 1 (P0 crash/lock/data-loss)
+# WP-09-fix1: WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失修复
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-09-fix1` |
 | **Date** | 2026-09-30 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix1 |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix1) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 127 个 `.c/.h/.S/.asm` 文件 / 46,233 行 |
+| **syscall 面** | 38 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- 该 Release 的正文未单列新增条目；本版交付内容见版本信息与下方修复章节。
+- **代码规模变化**：相对上一版 `WP-09-batch-14`，文件 +0、行数 +219。
 
-Fixes from the independent WP-09 re-review (33 findings).
+## 修复内容
 
-**P0 fixed:**
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - BUG-001: kfree early-return paths leaked heap_lock (memtest permanently locked the shell)
 - BUG-002: TCP rx-buffer-full silently dropped payload but ACKed it (fake ACK) - wget lost 98.6% of bulk transfer
 - BUG-003: vmtest/cr3test polluted the kernel page tables (shared PDPT) -&gt; pftest afterwards triple-faulted
 - BUG-004: kill of user processes raced the scheduler (ready-queue resurrection -&gt; #DF after ~15 cycles)
-
-**P1 fixed in the same batch:**
 - BUG-007: kill never reaped the g_procs slot nor the user address space (~884KB/kill)
 - BUG-008: no scheduler aging - two equal-priority CPU-bound tasks starved the interactive shell forever
 
-All verified in QEMU (memtest alive, vmtest-&gt;pftest PASS, 13x kill cycles clean, run loop x2 responsive, WP-09 regression suite PASS).
+## 实机截图
 
-## 扩展接口
+以下两张均为 `WP-09-fix1` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-该 Release 的原始正文未提及新增扩展接口。
+![WP-09-fix1 实机画面一](./WP_09_fix1.png)
 
-## Assets
+*WP-09-fix1 实机运行画面（其一）。*
 
-- `opencube-wp09-fix1-src.zip` — 7,194,654 B
-- `opencube-wp09-fix1.iso` — 10,762,240 B
+![WP-09-fix1 实机画面二](./WP_09_fix1-2.png)
+
+*WP-09-fix1 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：38 个 `SYS_*` 定义；上一版 `WP-09-batch-14` 为 38 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-09-batch-14`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（38 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MKDIR`、`SYS_MMAP`
+- `SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`、`SYS_SIGNAL`
+- `SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`
+- `SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **127 文件 / 46,233 行**，相对上一版 `WP-09-batch-14` 净增 219 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

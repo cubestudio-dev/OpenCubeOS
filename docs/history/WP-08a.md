@@ -4,7 +4,7 @@ title: WP-08a — Complete syscall set (process & IPC)
 
 # WP-08a: Complete syscall set (process & IPC)
 
-> **中文**：完整系统调用集（进程与 IPC）—— 项目的第一个公开 Release。
+&gt; **中文**：完整系统调用集（进程与 IPC）—— 项目的第一个公开 Release。
 
 | | |
 |---|---|

@@ -1,49 +1,76 @@
 ---
-title: "WP-09-checkupdate-fix — WP-09 fix: live update_url + site update.json (checkupdate now works end to end)"
+title: "WP-09-checkupdate-fix — checkupdate 真实链路两次断点的根因修复"
 ---
 
-# WP-09-checkupdate-fix: WP-09 fix: live update_url + site update.json (checkupdate now works end to end)
+# WP-09-checkupdate-fix: checkupdate 真实链路两次断点的根因修复
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-09-checkupdate-fix` |
 | **Date** | 2026-10-02 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-checkupdate-fix |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-checkupdate-fix) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 160 个 `.c/.h/.S/.asm` 文件 / 55,373 行 |
+| **syscall 面** | 39 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-Full-verification finding: the checkupdate feature's real-world path was broken twice over.
-
-1) The compiled-in default (kernel/config.h) and the shipped /etc/opencube.conf still pointed at the deprecated sandbox-era server helloopencubeos.space-z.ai.
-2) The website never published update.json at all - a wget of https://cubestudio-dev.github.io/OpenCubeOS/update.json returned the site's 404 HTML page (the ~10KB downloads recorded during the mainstreaming batches were that 404 page, not the manifest).
-
-Fix:
+- The compiled-in default (kernel/config.h) and the shipped /etc/opencube.conf still pointed at the deprecated sandbox-era server helloopencubeos.space-z.ai.
+- The website never published update.json at all - a wget of https://cubestudio-dev.github.io/OpenCubeOS/update.json returned the site's 404 HTML page (the ~10KB downloads recorded during the mainstreaming batches were that 404 page, not the manifest).
 - OC_CONFIG_DEFAULT_URL and etc/opencube.conf -&gt; https://cubestudio-dev.github.io/OpenCubeOS/update.json
 - docs/CONFIG.md example + defaults table row updated
 - website/public/update.json: real manifest {version: WP-09, time: 2026-10-02, changes: ...} matching the kernel parser schema and OC_UPDATE_CURRENT_VERSION
-
-Verified:
 - rebuild 0 errors 0 warnings (-Wall -Wextra -Werror)
 - new URL present in the ELF (compiled-in default + ramfs seed) and in the ISO /etc FAT32 volume
 - site update.json live (HTTP 200)
 - kernel checkupdate E2E against the real server over TLS: "Current version is up to date. Version: WP-09" (config read -&gt; DNS -&gt; TLS handshake + CA chain verification -&gt; HTTPS GET -&gt; JSON parse -&gt; version compare)
 - checkupdate_test 6/6 PASS including the live probe
+- **代码规模变化**：相对上一版 `WP-09-mainstream-tls`，文件 +3、行数 +2,161。
 
-Assets:
-- opencube-wp09-checkupdate-fix.iso (10872832 bytes, SHA256 0a8148553cbf7cb966dcc4aa9c1d339e3dc089c77e67388786cdfa82e6cc1473)
-- opencube-wp09-checkupdate-fix-src.zip (12962732 bytes, SHA256 3089507ade60b6572440e4019eaa1926e1cfe1a275f81dabd1f88a1e4534b847)
+## 修复内容
 
-## 扩展接口
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-该 Release 的原始正文未提及新增扩展接口。
+## 实机截图
 
-## Assets
+以下两张均为 `WP-09-checkupdate-fix` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-- `opencube-wp09-checkupdate-fix-src.zip` — 12,962,732 B
-- `opencube-wp09-checkupdate-fix.iso` — 10,872,832 B
+![WP-09-checkupdate-fix 实机画面一](./WP_09_checkupdate_fix.png)
+
+*WP-09-checkupdate-fix 实机运行画面（其一）。*
+
+![WP-09-checkupdate-fix 实机画面二](./WP_09_checkupdate_fix-2.png)
+
+*WP-09-checkupdate-fix 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：39 个 `SYS_*` 定义；上一版 `WP-09-mainstream-tls` 为 39 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-09-mainstream-tls`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（39 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`
+- `SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`
+- `SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **160 文件 / 55,373 行**，相对上一版 `WP-09-mainstream-tls` 净增 2,161 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

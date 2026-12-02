@@ -1,47 +1,77 @@
 ---
-title: "WP-11-crash_recovery — WP-11-crash_recovery"
+title: "WP-11-crash_recovery — 崩溃恢复：panic 现场、核心转储、崩溃日志与恢复策略"
 ---
 
-# WP-11-crash_recovery: WP-11-crash_recovery
+# WP-11-crash_recovery: 崩溃恢复：panic 现场、核心转储、崩溃日志与恢复策略
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-11-crash_recovery` |
 | **Date** | 2026-10-21 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-11-crash_recovery |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-11-crash_recovery) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 391 个 `.c/.h/.S/.asm` 文件 / 157,901 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-Crash recovery: the kernel no longer just dies.
-
-- **Panic capture**: unified kernel_panic_frame - banner + 16-GPR register snapshot + call traceback, serial AND the red VGA console; L1 panic-handler chain (a handler claiming recovery resumes the frame); OC_ASSERT source.
-- **Core dump**: oc_dump_hdr_t + register block + kernel-stack window; persisted to /var/crash/core.dump (ramfs or FAT32) or hex-dumped on serial with no filesystem; dumpinfo decodes the header.
-- **Crash log**: 32-entry ring (vector/ring/err/rip/rsp/cr2/task/tid/pid + RTC), crashlog command + flush to /var/log/crash.log.
-- **Recovery policy**: HALT safe loop or production REBOOT (8042 + 0xCF9) - QEMU-verified panic -&gt; reset -&gt; second boot.
-- **Watchdog**: 1 s tick, boot-disarmed (documented decision), crashtest wd drives the real tick path.
-- **Kernel-stack overflow**: guard pages on every kthread stack, scheduler rsp bounds check, KERNEL STACK OVERFLOW attribution with the task name (crashtest ovf).
-- **Ring-3 SIGSEGV**: shared delivery primitive - a faulting process with a handler gets a real signal (3-delivery ping-pong guard, reset on exec); run sigsegv_test / stackovf / badapp.
-- **TUI containment**: a real ring-0 fault inside a guarded TUI page longjmps back to the surviving desktop (Control Panel -&gt; Crash test).
+- Panic capture: unified kernel_panic_frame - banner + 16-GPR register snapshot + call traceback, serial AND the red VGA console; L1 panic-handler chain (a handler claiming recovery resumes the frame); OC_ASSERT source.
+- Core dump: oc_dump_hdr_t + register block + kernel-stack window; persisted to /var/crash/core.dump (ramfs or FAT32) or hex-dumped on serial with no filesystem; dumpinfo decodes the header.
+- Crash log: 32-entry ring (vector/ring/err/rip/rsp/cr2/task/tid/pid + RTC), crashlog command + flush to /var/log/crash.log.
+- Recovery policy: HALT safe loop or production REBOOT (8042 + 0xCF9) - QEMU-verified panic -&gt; reset -&gt; second boot.
+- Watchdog: 1 s tick, boot-disarmed (documented decision), crashtest wd drives the real tick path.
+- Kernel-stack overflow: guard pages on every kthread stack, scheduler rsp bounds check, KERNEL STACK OVERFLOW attribution with the task name (crashtest ovf).
+- Ring-3 SIGSEGV: shared delivery primitive - a faulting process with a handler gets a real signal (3-delivery ping-pong guard, reset on exec); run sigsegv_test / stackovf / badapp.
+- TUI containment: a real ring-0 fault inside a guarded TUI page longjmps back to the surviving desktop (Control Panel -&gt; Crash test).
 - Commands: crashtest (panic/exc/pf/assert/wd/ovf/dump/policy) + dumpinfo; crashlog completed (224 -&gt; 226). L1 interfaces 138 -&gt; 146.
+- **代码规模变化**：相对上一版 `WP-10-tui-native`，文件 +6、行数 +2,209。
 
-Acceptance (on this exact ISO): WP-11 E2E 14/14 (tools/wp11_crash_e2e.py), regression 28/28, dhtest, cryptotest, SSH E2E 5/5, HTTPS E2E 7/7, BIOS + UEFI boots, 0 errors / 0 warnings. Boundary stated honestly in KNOWN_ISSUES 15.13 (#DF path records no dump/log entry - destroyed-stack context).
+## 修复内容
 
-ISO sha256 032dd175cc28b67d82bb5edf8623437d9202012e6191f86f6ce3bf4d77cf5890 (12,294,144 bytes)
-SRC sha256 40a32924e4689c7f5e8694fd6a4cc2e0c283cdc572b674191a77de515411d9a4 (3,754,846 bytes)
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-## 扩展接口
+## 实机截图
 
-该 Release 的原始正文中提到了以下接口相关内容：
+以下两张均为 `WP-11-crash_recovery` 自己的官方发布 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：从该版本 GitHub Release 下载官方发布 ISO，未使用其它版本画面冒充。
 
-- Commands: crashtest (panic/exc/pf/assert/wd/ovf/dump/policy) + dumpinfo; crashlog completed (224 -&gt; 226). L1 interfaces 138 -&gt; 146.
+![WP-11-crash_recovery 实机启动画面](./WP_11_crash_recovery.png)
 
-## Assets
+*WP-11-crash_recovery 实机启动画面。*
 
-- `opencube-WP-11-crash_recovery-src.zip` — 3,754,846 B
-- `opencube-WP-11-crash_recovery.iso` — 12,294,144 B
+![WP-11-crash_recovery help 输出](./WP_11_crash_recovery-2.png)
+
+*WP-11-crash_recovery 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-tui-native` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-tui-native`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **391 文件 / 157,901 行**，相对上一版 `WP-10-tui-native` 净增 2,209 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

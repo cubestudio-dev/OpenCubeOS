@@ -1,0 +1,71 @@
+---
+title: "wp-audit-01-p1fix2 — P1 审计修复第二批：第 32..62 项"
+---
+
+# wp-audit-01-p1fix2: P1 审计修复第二批：第 32..62 项
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `wp-audit-01-p1fix2` |
+| **Date** | 2026-10-06 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix2) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 232 个 `.c/.h/.S/.asm` 文件 / 86,769 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- SSH：TOFU `known_hosts` 锚定、每安装唯一的主机密钥（移除内嵌的通用 RSA 密钥）
+- TLS：按密码套件设定密钥长度（ChaCha20/AES-256-GCM 为 32B）、CertificateEntry 扩展跳过、32KiB transcript、ServerHello 边界、零长度记录 stall 上限、KeyUpdate 循环
+- Shell：捕获栈、相对通配符、edit/cp 完整性、有界路径拼接
+- ush：`unalias` 守卫、`O_TRUNC`、重定向 fd 生命周期（控制台 fd dup + `sys_read(0)` 行模式）
+- L1：控制台钩子抑制、真正的注册与注销
+- **代码规模变化**：相对上一版 `wp-audit-01-p1fix1`，文件 +3、行数 +2,023。
+
+## 修复内容
+
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
+
+## 实机截图
+
+![wp_audit_01_p1fix2 启动画面](./wp_audit_01_p1fix2.png)
+
+*该版本在 QEMU 10.2.1 下的实际启动画面（由该 tag 源码构建）。*
+
+![wp_audit_01_p1fix2 命令演示](./wp_audit_01_p1fix2-2.png)
+
+*同一版本执行 `help` 的实际输出。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `wp-audit-01-p1fix1` 为 46 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `wp-audit-01-p1fix1`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **232 文件 / 86,769 行**，相对上一版 `wp-audit-01-p1fix1` 净增 2,023 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)

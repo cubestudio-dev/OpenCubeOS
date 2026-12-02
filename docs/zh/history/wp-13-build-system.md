@@ -1,0 +1,68 @@
+---
+title: "WP-13-build_system — 工程化构建：一条命令出镜像与可复现构建"
+---
+
+# WP-13-build_system: 工程化构建：一条命令出镜像与可复现构建
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `WP-13-build_system` |
+| **Date** | 2026-10-22 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-13-build_system) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 407 个 `.c/.h/.S/.asm` 文件 / 161,062 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- 工程构建体系：一条命令构建（Linux `build.sh` / Windows `build.ps1` / `make all`）、可复现构建（净构建之间 ELF 字节一致、确定性 SRC zip）、ARM64 与 RISC-V 交叉编译并现场验证 bring-up 壳、内容寻址编译缓存（3.2 倍）、多配置构建（`.config` / menuconfig / `CONFIG_TUI=n` 时启动 216 条命令）、CI 流水线与 `BUILD.md` 指南。本 ISO 上的门禁：0 错 0 警、WP-12 E2E 14/14、回归 28/28、dhtest + cryptotest、SSH E2E 5/5、HTTPS E2E 7/7、BIOS + UEFI（233 条命令）。
+- **代码规模变化**：相对上一版 `WP-12-watchdog_logging`，文件 +4、行数 +341。
+
+## 修复内容
+
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
+
+## 实机截图
+
+![WP_13_build_system 启动画面](./WP_13_build_system.png)
+
+*该版本在 QEMU 10.2.1 下的实际启动画面。*
+
+![WP_13_build_system-2 命令演示](./WP_13_build_system-2.png)
+
+*同一版本执行 `help` 的实际输出。*
+
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-12-watchdog_logging` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-12-watchdog_logging`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **407 文件 / 161,062 行**，相对上一版 `WP-12-watchdog_logging` 净增 341 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)

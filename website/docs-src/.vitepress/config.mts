@@ -163,14 +163,14 @@ export default defineConfig({
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
               items: [
-                { text: "WP-01 — Boot, framebuffer, text", link: '/history/WP-01' },
-                { text: "WP-02 — Interrupts, timer, keyboard", link: '/history/WP-02' },
-                { text: "WP-03 — PMM, VMM, kernel heap", link: '/history/WP-03' },
-                { text: "WP-04 — Scheduler, sync, ring 3", link: '/history/WP-04' },
-                { text: "WP-05 — ATA, FAT32, VFS, ramfs", link: '/history/WP-05' },
-                { text: "WP-06 — Network stack, PCI", link: '/history/WP-06' },
-                { text: "WP-07 — Block cache, exFAT, ext4, NVMe", link: '/history/WP-07' },
                 { text: 'WP-08a — Complete syscall set (first public release)', link: '/history/WP-08a' }
+              ]
+            },
+            {
+              text: "December 2026 (1)",
+              collapsed: false,
+              items: [
+                { text: "v3.0.0-WP-vmware-hardware-compat-and-boot-closure — VMware hardware compatibility and boot closure", link: '/history/3-0-0-wp-vmware-hardware-compat-and-boot-closure' }
               ]
             },
             {
@@ -286,18 +286,8 @@ export default defineConfig({
                 { text: "WP-08-p1-2", link: '/history/wp-08-p1-2' },
                 { text: "WP-08-p1-1", link: '/history/wp-08-p1-1' },
                 { text: "WP-08-p0", link: '/history/wp-08-p0' },
-                { text: "WP-08b", link: '/history/wp-08b' },
-                { text: "WP-08a — Complete syscall set (first pu...", link: '/history/WP-08a' },
-                { text: "WP-07 — Block cache, exFAT, ext4, NVMe", link: '/history/WP-07' },
-                { text: "WP-06 — Network stack, PCI", link: '/history/WP-06' },
-                { text: "WP-05 — ATA, FAT32, VFS, ramfs", link: '/history/WP-05' },
-                { text: "WP-04 — Scheduler, sync, ring 3", link: '/history/WP-04' },
-                { text: "WP-03 — PMM, VMM, kernel heap", link: '/history/WP-03' },
-                { text: "WP-02 — Interrupts, timer, keyboard", link: '/history/WP-02' },
-                { text: "WP-01 — Boot, framebuffer, text", link: '/history/WP-01' }
-              ]
-            },
-          ]
+                { text: "WP-08b", link: '/history/wp-08b' }]
+            }]
         },
         {
           text: 'User manual',
@@ -465,6 +455,146 @@ export default defineConfig({
 
       '/zh/': [
         { text: '总览', link: '/zh/' },
+        /* 中文路由补齐：/docs/zh/history/ 此前 404，因为 docs/zh/ 下没有
+         * history 目录。此处挂载中文历史大区索引。 */
+        {
+          text: '历史',
+          collapsed: false,
+          items: [
+            { text: '完整版本档案', link: '/zh/history/' },
+            {
+              text: '2026 年 12 月（1）',
+              collapsed: false,
+              items: [
+                { text: 'v3.0.0-WP-vmware-hardware-compat-and-boot-closure — VMware 硬件兼容与引导闭环', link: '/zh/history/3-0-0-wp-vmware-hardware-compat-and-boot-closure' }
+              ]
+            },
+            {
+              text: '2026 年 11 月（20）',
+              collapsed: true,
+              items: [
+                { text: 'v3.0.0-WP-regression-bisect-and-syste...', link: '/zh/history/3-0-0-wp-regression-bisect-and-system-stability-fix' },
+                { text: 'v3.0.0-WP-severe-fix-and-closure — 兼容...', link: '/zh/history/3-0-0-wp-severe-fix-and-closure' },
+                { text: 'v3.0.0-WP-boot-stack-vmware-and-nak-r...', link: '/zh/history/3-0-0-wp-boot-stack-vmware-and-nak-rebase' },
+                { text: 'v3.0.0-WP-runtime-hardening-and-exper...', link: '/zh/history/3-0-0-wp-runtime-hardening-and-experience-rebase' },
+                { text: 'v3.0.0-WP-tui-input-encoding-hardenin...', link: '/zh/history/3-0-0-wp-tui-input-encoding-hardening' },
+                { text: 'v3.0.0-WP08-driver-framework — 驱动框架：元...', link: '/zh/history/3-0-0-wp08-driver-framework' },
+                { text: 'v3.0.0-WP-fix-residual-defects — 残余缺陷...', link: '/zh/history/3-0-0-wp-fix-residual-defects' },
+                { text: 'v3.0.0-WP-l1apps-merge — 应用合并：200+ 分散...', link: '/zh/history/3-0-0-wp-l1apps-merge' },
+                { text: 'v3.0.0-WP-07-ocire-loop-perfect — OCI...', link: '/zh/history/3-0-0-wp-07-ocire-loop-perfect' },
+                { text: 'v3.0.0-WP-fix-p2-p3-cleanup — P2 清理批次...', link: '/zh/history/3-0-0-wp-fix-p2-p3-cleanup' },
+                { text: 'v3.0.0-NAK — NAK 架构重排：代码物理重组而行为逐字节不变', link: '/zh/history/3-0-0-nak' },
+                { text: 'v3.0.0-WP-fix-critical-security — 安全与...', link: '/zh/history/3-0-0-wp-fix-critical-security' },
+                { text: 'wp-02-ocbl — OCBL 手写引导器与双固件可引导 ISO', link: '/zh/history/wp-02-ocbl' },
+                { text: 'nak-01-tree — NAK-01-tree：构建骨架与可引导内核骨架', link: '/zh/history/nak-01-tree' },
+                { text: 'v3.0.0-WP06g3 — 真机修复批次：WP06g2 现场七项事故根因处理', link: '/zh/history/3-0-0-wp06g3' },
+                { text: 'v3.0.0-WP06g2 — L1 本地化与系统输入法', link: '/zh/history/3-0-0-wp06g2' },
+                { text: 'v3.0.0-WP06g1 — 中文编码修复批次', link: '/zh/history/3-0-0-wp06g1' },
+                { text: 'v3.0.0-WP06f — 系统修复五项：安装器闪烁、RAM 双缓冲与行...', link: '/zh/history/3-0-0-wp06f' },
+                { text: 'v3.0.0-WP-07a — 引导状态监视：OCBL 状态区与看门狗中继...', link: '/zh/history/3-0-0-wp-07a' },
+                { text: 'v3.0.0-WP-06c — 3.0.0 WP-06c：GUI 安装器', link: '/zh/history/3-0-0-wp-06c' }
+              ]
+            },
+            {
+              text: '2026 年 10 月（59）',
+              collapsed: true,
+              items: [
+                { text: 'v3.0.0-WP-04 — 3.0.0 WP-04：L1 迁移——每条命...', link: '/zh/history/3-0-0-wp-04' },
+                { text: 'v3.0.0-WP-01 — 3.0.0 WP-01：独立的 OCIRE ...', link: '/zh/history/3-0-0-wp-01' },
+                { text: 'v2.2.0 — 2.2.0：内核栈 #DF 与 wait4 僵尸竞态的根因修复', link: '/zh/history/2-2-0' },
+                { text: 'v2.1.0 — 2.1.0：2.0.0 复审 17 项全修，CI 首次成为硬门', link: '/zh/history/2-1-0' },
+                { text: 'v2.0.0 — 2.0.0：启动即入 ring 3，命令迁入 133 个...', link: '/zh/history/2-0-0' },
+                { text: 'v1.0.0: 首个公开版本 —— L0 完成，140,672 行原创代码', link: '/zh/history/1-0-0' },
+                { text: 'WP-14-docs_release — 文档与发版体系收口', link: '/zh/history/wp-14-docs-release' },
+                { text: 'WP-13-build_system — 工程化构建：一条命令出镜像与可复现构建', link: '/zh/history/wp-13-build-system' },
+                { text: 'WP-12-watchdog_logging — 看门狗、统一日志与健康监控', link: '/zh/history/wp-12-watchdog-logging' },
+                { text: 'WP-11-crash_recovery — 崩溃恢复：panic 现场、...', link: '/zh/history/wp-11-crash-recovery' },
+                { text: 'WP-10-tui-native — TUI 原生应用补全与简体中文本地化', link: '/zh/history/wp-10-tui-native' },
+                { text: 'WP-10-tui-qa — 统一 TUI 桌面全量 QA：22 项修复覆...', link: '/zh/history/wp-10-tui-qa' },
+                { text: 'WP-10-tui-unified — 统一 TUI 字符桌面：单一入口取...', link: '/zh/history/wp-10-tui-unified' },
+                { text: 'WP-10-chinese_support-fix4 — 中文支持第四批修复', link: '/zh/history/wp-10-chinese-support-fix4' },
+                { text: 'WP-10-chinese_support-fix3 — 截图驱动修复：逐...', link: '/zh/history/wp-10-chinese-support-fix3' },
+                { text: 'WP-10-chinese_support-fix2 — 中文支持第二批修...', link: '/zh/history/wp-10-chinese-support-fix2' },
+                { text: 'WP-10-chinese_support-fix1 — 中文支持第一批修...', link: '/zh/history/wp-10-chinese-support-fix1' },
+                { text: 'WP-10-chinese_support — 中文支持进入 L0：字形、...', link: '/zh/history/wp-10-chinese-support' },
+                { text: 'WP-10-tui — TUI 进入 L0：双渲染后端、窗口系统与三个全屏应用', link: '/zh/history/wp-10-tui' },
+                { text: 'WP-10-camera_misc — 摄像与杂项五域：UVC/SCSI/...', link: '/zh/history/wp-10-camera-misc' },
+                { text: 'WP-10-wireless_bluetooth — 802.11 无线七...', link: '/zh/history/wp-10-wireless-bluetooth' },
+                { text: 'WP-10-timer_rtc — 时间源四域：CMOS RTC、HPET...', link: '/zh/history/wp-10-timer-rtc' },
+                { text: 'WP-10-input_chipset — 输入与芯片组：触摸板、I2C/...', link: '/zh/history/wp-10-input-chipset' },
+                { text: 'WP-10-AUDIT_P2-fix4 — P2 审计第四批：55 项分八...', link: '/zh/history/wp-10-audit-p2-fix4' },
+                { text: 'WP-10-AUDIT_P2-fix3 — P2 审计第三批：53 项分九...', link: '/zh/history/wp-10-audit-p2-fix3' },
+                { text: 'WP-10-AUDIT_P2-fix2b — P2 第二批补丁：嵌入链修复...', link: '/zh/history/wp-10-audit-p2-fix2b' },
+                { text: 'WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步', link: '/zh/history/wp-10-audit-p2-fix2' },
+                { text: 'wp-audit-01-p1fix4 — 验收后热修：P1 修复批次 3 ...', link: '/zh/history/wp-audit-01-p1fix4' },
+                { text: 'WP-10-AUDIT_P2-fix1 — P2 审计第一批：53 项修复...', link: '/zh/history/wp-10-audit-p2-fix1' },
+                { text: 'wp-audit-01-p1fix3 — P1 审计收尾：剩余 31 项修复', link: '/zh/history/wp-audit-01-p1fix3' },
+                { text: 'wp-audit-01-p1fix2 — P1 审计修复第二批：第 32....', link: '/zh/history/wp-audit-01-p1fix2' },
+                { text: 'wp-audit-01-p1fix1 — P1 审计修复 1-31 项：F...', link: '/zh/history/wp-audit-01-p1fix1' },
+                { text: 'wp-audit-01-p0fix1 — 全量审计前 20 项 P0 修复...', link: '/zh/history/wp-audit-01-p0fix1' },
+                { text: 'wp10d-fix2: 电源命令与帮助重写 —— 7 个新 L1 接口与按...', link: '/zh/history/wp10d-fix2' },
+                { text: 'wp10d-fix1: 清单字段名修复 —— 让每一代内核都能读到长变更日志', link: '/zh/history/wp10d-fix1' },
+                { text: 'WP-10d: USB 主机栈 —— 四种控制器后端加 HID / MSC...', link: '/zh/history/wp10d' },
+                { text: 'wp10-wp08-shell-and-tools-completion-...', link: '/zh/history/wp10-wp08-shell-and-tools-completion-fix1-r2' },
+                { text: 'wp10-wp08-shell-and-tools-completion-...', link: '/zh/history/wp10-wp08-shell-and-tools-completion-fix1' },
+                { text: 'wp10-project-restructure-fix1: 结构重构 —...', link: '/zh/history/wp10-project-restructure-fix1' },
+                { text: 'WP-10d — USB 宿主栈：UHCI/OHCI/EHCI/XHCI ...', link: '/zh/history/wp-10d' },
+                { text: 'WP-10c-usability-audit — 全系统可用性审计：rul...', link: '/zh/history/wp-10c-usability-audit' },
+                { text: 'WP-10c-update-compat-fix — 双清单兼容与 302...', link: '/zh/history/wp-10c-update-compat-fix' },
+                { text: 'WP-10c-selfhost — 自举安装：从 oc> 创建 A/B 盘...', link: '/zh/history/wp-10c-selfhost' },
+                { text: 'WP-10u — 系统内更新：A/B 分区、签名校验与流式下载', link: '/zh/history/wp-10u' },
+                { text: 'WP-10c — 声卡驱动：HDA/AC97/SB16/ES1370/vi...', link: '/zh/history/wp-10c' },
+                { text: 'WP-10b — 网卡驱动家族：e1000e/igb/ixgbe 与 Re...', link: '/zh/history/wp-10b' },
+                { text: 'WP-10a-checkupdate-fix — 更新清单字符串长度兼容性...', link: '/zh/history/wp-10a-checkupdate-fix' },
+                { text: 'WP-10a — 裸金属存储驱动：AHCI/NVMe/ATA-DMA/vi...', link: '/zh/history/wp-10a' },
+                { text: 'WP-09-mainstream-final — WP-09 主流化收官：...', link: '/zh/history/wp-09-mainstream-final' },
+                { text: 'WP-09-docs-comments — 注释专项：内核头注释与实现对齐', link: '/zh/history/wp-09-docs-comments' },
+                { text: 'WP-09-checkupdate-fix — checkupdate 真...', link: '/zh/history/wp-09-checkupdate-fix' },
+                { text: 'WP-09-mainstream-tls — 现代 TLS 客户端：TLS...', link: '/zh/history/wp-09-mainstream-tls' },
+                { text: 'WP-09-mainstream-tcpopt — TCP 选项收尾：时间...', link: '/zh/history/wp-09-mainstream-tcpopt' },
+                { text: 'WP-09-mainstream-tcp — TCP 可靠性：CUBIC ...', link: '/zh/history/wp-09-mainstream-tcp' },
+                { text: 'WP-09-mainstream-ssh — SSH 主流化：curve2...', link: '/zh/history/wp-09-mainstream-ssh' },
+                { text: 'WP-09-mainstream-nf — 完整 netfilter：链/...', link: '/zh/history/wp-09-mainstream-nf' },
+                { text: 'WP-09-mainstream-dns — DNS 全记录类型：MX/T...', link: '/zh/history/wp-09-mainstream-dns' },
+                { text: 'WP-09-fix5 — 系统配置文件 /etc/opencube.con...', link: '/zh/history/wp-09-fix5' },
+                { text: 'WP-09-fix4 — wget 100 KB 传输端到端打通与 SEE...', link: '/zh/history/wp-09-fix4' }
+              ]
+            },
+            {
+              text: '2026 年 9 月（27）',
+              collapsed: true,
+              items: [
+                { text: 'WP-09-fix3 — WP-09 复审 P2/P3：内存统计、键盘环形...', link: '/zh/history/wp-09-fix3' },
+                { text: 'WP-09-fix2 — WP-09 复审 P1：引号参数、文件截断与 F...', link: '/zh/history/wp-09-fix2' },
+                { text: 'WP-09-fix1 — WP-09 复审第一批：P0 崩溃/锁泄漏/数据...', link: '/zh/history/wp-09-fix1' },
+                { text: 'WP-09-batch-14 — SSH 密钥协商失配根因修复，内核首次具...', link: '/zh/history/wp-09-batch-14' },
+                { text: 'WP-09 — WP-09 正式发布：SSH 客户端与服务端、TLS 1....', link: '/zh/history/wp-09' },
+                { text: 'WP-09-progress — WP-09 中期进度：TCP/TLS/加...', link: '/zh/history/wp-09-progress' },
+                { text: 'WP-08-p7 — 堆锁泄漏根因修复：heaptest 挂死与管道竞态的...', link: '/zh/history/wp-08-p7' },
+                { text: 'WP-08-p6 — 三处文档缺陷：execve BSS、管道写数据保全与...', link: '/zh/history/wp-08-p6' },
+                { text: 'WP-08-p5 — 四处用户报障：相对路径、重定向、管道时序与 uname', link: '/zh/history/wp-08-p5' },
+                { text: 'WP-08-p4 — P3 第二批：审计剩余项的收口修复', link: '/zh/history/wp-08-p4' },
+                { text: 'WP-08-p3 — P3 批次：15 项安全/内存/系统调用审计缺陷修复', link: '/zh/history/wp-08-p3' },
+                { text: 'WP-08-p2-2 — P2 补充三：后台执行、VFS 写入校验与长文件名复核', link: '/zh/history/wp-08-p2-2' },
+                { text: 'WP-08-p2-1 — P2 补充：长文件名验证、统计口径统一与 REA...', link: '/zh/history/wp-08-p2-1' },
+                { text: 'WP-08-final — WP-08 收尾：92+ 缺陷全清，12 项回...', link: '/zh/history/wp-08-final' },
+                { text: 'WP-08-p2 — P2 批次：三份独立审计的 25+ 项质量缺陷修复', link: '/zh/history/wp-08-p2' },
+                { text: 'WP-08-p1-2 — P1 收尾：l1test 命令与 job_cre...', link: '/zh/history/wp-08-p1-2' },
+                { text: 'WP-08-p1-1 — P1 第一批：exFAT 写入、wget 存盘、...', link: '/zh/history/wp-08-p1-1' },
+                { text: 'WP-08-p0 — P0 批次：管道计数、地址空间与任务槽的三处安全修复', link: '/zh/history/wp-08-p0' },
+                { text: 'WP-08b — 第六批：47 项审计缺陷全清，系统获得 in-tree ...', link: '/zh/history/wp-08b' },
+                { text: 'WP-08a：完整系统调用集（进程与 IPC）', link: '/zh/history/WP-08a' },
+                { text: '3.0.0-WP-07：块缓存、exFAT、ext4、NVMe 与分区表', link: '/zh/history/WP-07' },
+                { text: '3.0.0-WP-06：网络栈与 PCI 枚举', link: '/zh/history/WP-06' },
+                { text: '3.0.0-WP-05：ATA、FAT32、VFS 与 ramfs', link: '/zh/history/WP-05' },
+                { text: '3.0.0-WP-04：抢占式调度器、同步原语与 ring-3 用户态', link: '/zh/history/WP-04' },
+                { text: '3.0.0-WP-03：物理内存、虚拟内存与内核堆', link: '/zh/history/WP-03' },
+                { text: '3.0.0-WP-02：中断、定时器与键盘', link: '/zh/history/WP-02' },
+                { text: '3.0.0-WP-01：启动、帧缓冲与文本渲染', link: '/zh/history/WP-01' }
+              ]
+            },
+          ]
+        },
         {
           text: '用户手册',
           collapsed: false,

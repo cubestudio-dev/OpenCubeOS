@@ -1,98 +1,71 @@
 ---
-title: "WP-14-docs_release — WP-14-docs_release"
+title: "WP-14-docs_release — 文档与发版体系收口"
 ---
 
-# WP-14-docs_release: WP-14-docs_release
+# WP-14-docs_release: 文档与发版体系收口
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-14-docs_release` |
 | **Date** | 2026-10-23 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-14-docs_release |
-| **Assets** | 3 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-14-docs_release) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 407 个 `.c/.h/.S/.asm` 文件 / 161,078 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- None - WP-14 is documentation and release engineering only. The command surface stays 233; L1 stays 162; syscalls stay 53. This is a docs release: the kernel binary is unchanged from WP-13-build_system (ELF byte-identical build, same boot banners).
+- **代码规模变化**：相对上一版 `WP-13-build_system`，文件 +0、行数 +16。
 
-### WP-14-docs_release
+## 修复内容
 
-Documentation and release system: the complete documentation set, the
-website rewrite, the GitHub wiki, and the release engineering process,
-built strictly from the current code (nothing inherited from old docs).
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-### What changed
+## 实机截图
 
-- **Root documentation set, rewritten from scratch (7 files)**: README,
-  BUILDING, INTERFACES (every one of the 162 L1 interfaces and the 233
-  shell commands), ARCHITECTURE, FAQ, CONTRIBUTING, LICENSE (Apache-2.0).
-- **docs/ knowledge base, 365 pages**: user manual (244 pages including
-  a page for every shell command), developer handbook (10), architecture
-  deep dives (13), L1 extension guide (12), driver family manuals (15),
-  troubleshooting (6), subsystem internals (7), release engineering (5),
-  plus the generated data/ (commands.json, interfaces.json, stats.json)
-  and the historical archive (44).
-- **Website rewritten**: the facade is pure HTML/CSS/JS (no framework);
-  the docs center is VitePress over the repository docs/ tree (322
-  rendered pages with full-text local search). Responsive from 390px
-  phones to desktop - verified in a real browser at both widths.
-- **GitHub Wiki**: 76 curated pages mapped from docs/ and synced by
-  tools/sync_wiki.sh (single source of truth: the docs/ tree).
-- **Release engineering**: the SOP (docs/release/process.md) with gates
-  at every step; tools/build_release.sh (one-command gated release
-  build), tools/update_website.sh (release data -&gt; website), and
-  tools/gen_api_docs.py (real-data extractor: 278 interface declarations
-  parsed from 13 surface headers, 233-command table from a live
-  `help -a` capture, per-directory line stats).
-- **SPDX headers** across the tooling; versioning and release-note
-  conventions documented (docs/release/versioning.md).
+以下两张均为 `WP-14-docs_release` 自己的 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：本地构建该 tag 的源码并打包为 BIOS ISO，未使用其它版本画面冒充。
 
-### New interfaces
+![WP-14-docs_release 实机启动画面](./WP_14_docs_release.png)
 
-None - WP-14 is documentation and release engineering only. The
-command surface stays 233; L1 stays 162; syscalls stay 53. This is a
-docs release: the kernel binary is unchanged from WP-13-build_system
-(ELF byte-identical build, same boot banners).
+*WP-14-docs_release 实机启动画面。*
 
-### Known issues
+![WP-14-docs_release help 输出](./WP_14_docs_release-2.png)
 
-- The OTA package embeds the build date (UTC day granularity): it is
-  reproducible within a day, not across days.
-- The Windows build path (build.ps1) forwards to WSL2/MSYS2 and is
-  statically verified only - no native Windows host was available.
-- TUI=n / CHINESE=n builds ship 216 commands (17 Chinese/TUI commands
-  compiled out) - documented in BUILDING.md.
+*WP-14-docs_release 执行 help 后的输出。*
 
-### Verification (this release, on the release ISO)
+## 拓展接口
 
-Reproducible build PASS (ELF byte-identical across two clean builds) |
-BIOS + UEFI boot gates PASS (233 commands, oc&gt; ready) | regression
-28/28 | watchdog/logging/health E2E 14/14 (TCO and WDAT real resets) |
-dhtest 5/5 | SSH E2E 5/5 | HTTPS E2E 7/7 | website verified in a real
-browser (desktop + 390px, zero console errors, search works, downloads
-HTTP 200 with matching SHA256).
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-13-build_system` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-13-build_system`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
 
-### Assets
+**syscall 全量（53 个）**：
 
-| File | Size | SHA256 |
-|------|------|--------|
-| opencube-WP-14-docs_release.iso | 12,326,912 | `3f876901db0af0b5b1779207e9faef77dc9f00cdb7731a7f47339e1ac0e00328` |
-| opencube-WP-14-docs_release-src.zip | 3,976,264 | `91169570191b1d5a348169b602ee70b2bc4a7e7a5de82a79b4f047acdf7fb1c3` |
-| opencube-WP-14-docs_release-update.tar.gz | 1,058,345 | `0873224deff05a6838aa80ea1bc26a7648f64ac3b1273a0746d4345d076c5117` |
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
 
-Build 274. Apache-2.0, (c) cubestudio-dev &lt;cubestudio@qq.com&gt;.
+## 打下的基础
 
-## 扩展接口
+- 该版代码树 **407 文件 / 161,078 行**，相对上一版 `WP-13-build_system` 净增 16 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
-该 Release 的原始正文中提到了以下接口相关内容：
+## 已知技术债务
 
-- BUILDING, INTERFACES (every one of the 162 L1 interfaces and the 233
-
-## Assets
-
-- `opencube-WP-14-docs_release-src.zip` — 3,976,264 B
-- `opencube-WP-14-docs_release-update.tar.gz` — 1,058,345 B
-- `opencube-WP-14-docs_release.iso` — 12,326,912 B
+- The OTA package embeds the build date (UTC day granularity): it is reproducible within a day, not across days.
+- The Windows build path (build.ps1) forwards to WSL2/MSYS2 and is statically verified only - no native Windows host was available.
+- TUI=n / CHINESE=n builds ship 216 commands (17 Chinese/TUI commands compiled out) - documented in BUILDING.md.
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

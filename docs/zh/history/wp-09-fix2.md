@@ -1,0 +1,73 @@
+---
+title: "WP-09-fix2 — WP-09 复审 P1：引号参数、文件截断与 FAT32 目录操作"
+---
+
+# WP-09-fix2: WP-09 复审 P1：引号参数、文件截断与 FAT32 目录操作
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `WP-09-fix2` |
+| **Date** | 2026-09-30 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix2) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 127 个 `.c/.h/.S/.asm` 文件 / 46,318 行 |
+| **syscall 面** | 38 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- 该 Release 的正文未单列新增条目；本版交付内容见版本信息与下方修复章节。
+- **代码规模变化**：相对上一版 `WP-09-fix1`，文件 +0、行数 +85。
+
+## 修复内容
+
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- BUG-005：带引号的 shell 参数静默消失（`echo quoted-a-b` 只打印 c）；引号现在如 README 承诺的那样工作
+- BUG-006：`write` 命令与 `wget`(HTTP) 不截断既有文件（留下 XY23456789ABCDEF 残渣）；两者现在用 `O_TRUNC`
+- BUG-009：FAT32 的 `rm` 留下孤儿 LFN 槽（后续 `mkdir` 显示 d1file1），且陈旧 VFS 缓存让 `cat` 返回已删除数据；两者已修
+- BUG-010：FAT32 缺 `dir_ops-create`（`mkdir`+打补丁在 `mv` 失败时留下目录项）；新增真正的 create，并修复 `fat32_lookup` 的 LFN 累积 bug（它让每隔一次的长文件名创建失败）
+- BUG-011：文档更新（`KNOWN_ISSUES` 1.1、`STATUS` 的 memtest 行）
+
+## 实机截图
+
+以下两张均为 `WP-09-fix2` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
+
+![WP-09-fix2 实机画面一](./WP_09_fix2.png)
+
+*WP-09-fix2 实机运行画面（其一）。*
+
+![WP-09-fix2 实机画面二](./WP_09_fix2-2.png)
+
+*WP-09-fix2 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：38 个 `SYS_*` 定义；上一版 `WP-09-fix1` 为 38 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-09-fix1`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（38 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MKDIR`、`SYS_MMAP`
+- `SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`、`SYS_SIGNAL`
+- `SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`
+- `SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **127 文件 / 46,318 行**，相对上一版 `WP-09-fix1` 净增 85 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)

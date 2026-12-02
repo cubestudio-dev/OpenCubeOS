@@ -1,0 +1,69 @@
+---
+title: "wp-audit-01-p0fix1 — 全量审计前 20 项 P0 修复（BUG-0001..0020）"
+---
+
+# wp-audit-01-p0fix1: 全量审计前 20 项 P0 修复（BUG-0001..0020）
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `wp-audit-01-p0fix1` |
+| **Date** | 2026-10-05 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p0fix1) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 226 个 `.c/.h/.S/.asm` 文件 / 82,667 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- 资产：`opencube-wp-audit-01-p0fix1.iso` sha256 `7427ccda...`、`opencube-wp-audit-01-p0fix1-src.zip` sha256 `c3086997...`
+- **代码规模变化**：相对上一版 `WP-10d`，文件 +8、行数 +4,775。
+
+## 修复内容
+
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- WP-AUDIT-01-p0fix1：修复 WP-AUDIT-01 全量审计中首批 20 项 P0 发现（BUG-0001..BUG-0020，按报告顺序）。
+- 已修复：VFS 挂载消息栈溢出；挂载点的 `rmdir`/`unlink`/`umount` 保护（`KNOWN_ISSUES` BUG-019 根因）；ext4 组大小为 0 的 #DE 停机；FAT32 的 BPB + 簇边界；`tcptest` 33KB 启动栈溢出（RUN-01，100% 崩溃）；kthread 栈 1 → 4 页；SSH 客户端预认证溢出（包长度上限、banner、名称列表、负长度、交换哈希、加密接收）；sshd 预认证溢出（接收页、`e_len`、名称列表、哈希输入、四缓冲守卫、USERAUTH 负例、CHANNEL_OPEN_FAILURE 缓冲）。
+
+## 实机截图
+
+![wp_audit_01_p0fix1 启动画面](./wp_audit_01_p0fix1.png)
+
+*该版本在 QEMU 10.2.1 下的实际启动画面。*
+
+![wp_audit_01_p0fix1-2 命令演示](./wp_audit_01_p0fix1-2.png)
+
+*同一版本执行 `help` 的实际输出。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `WP-10d` 为 39 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- **本版新增 syscall**（相对 `WP-10d`）：`SYS_CHMOD`、`SYS_CHOWN`、`SYS_LINK`、`SYS_NETCMD`、`SYS_PS`、`SYS_READLINK`、`SYS_SYMLINK`
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **226 文件 / 82,667 行**，相对上一版 `WP-10d` 净增 4,775 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)

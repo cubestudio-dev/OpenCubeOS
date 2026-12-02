@@ -1,39 +1,69 @@
 ---
-title: "WP-10-AUDIT_P2-fix2b — WP-10-AUDIT_P2-fix2b"
+title: "WP-10-AUDIT_P2-fix2b — P2 第二批补丁：嵌入链修复与全量载荷复核"
 ---
 
-# WP-10-AUDIT_P2-fix2b: WP-10-AUDIT_P2-fix2b
+# WP-10-AUDIT_P2-fix2b: P2 第二批补丁：嵌入链修复与全量载荷复核
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-AUDIT_P2-fix2b` |
 | **Date** | 2026-10-09 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2b |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2b) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 235 个 `.c/.h/.S/.asm` 文件 / 94,306 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-WP-10-AUDIT_P2-fix2b — embed-chain repair + full fix2 payload verification (mirrors private cf0e5f0..96f02fa).
-
-- make userprogs reproduced the reported ERROR on the fix2 tree (userprog_libfoo block not found, Makefile:257 Error 1); the fix2 embed-chain claim did not hold.
 - Three defects fixed: (1) libfoo.c routed through a dedicated solib leg (new tools/build_solib.py, -Wl,-soname,libfoo.so + DT_SONAME verification, regenerates l1/solib_data.h); (2) the six dynamic-link programs (dyn_hello/so_test/dlsym_test/pie_test/reloc_test/main_dyn) build as ET_DYN/PIE via new pie/pie-foo modes in build_c_userprog.py with hard e_type/PT_INTERP anti-downgrade gates; (3) libs/ld_so.c joined USERPROG_SRCS (the ld_so Makefile case was dead code); main_dyn embedded and mapped in both exec tables.
-- Verified: make userprogs EXIT=0; QEMU six dyn progs PASS (main_dyn prints "main: foo_add(2,3)=5"); 21-command regression green (dhtest 10/10, cryptotest SHA-256+AES-128+HMAC, fstest p2 ALL PASS); SSH E2E 5/5; HTTPS E2E + CLOSE_NOTIFY_ASSERT PASS + eof no-hang; mkfs confirm gate dual-sided; banner WP-10-AUDIT_P2-fix2b; help Total: 176 commands; 101,150 lines.
+- **代码规模变化**：相对上一版 `WP-10-AUDIT_P2-fix2`，文件 +0、行数 +920。
+
+## 修复内容
+
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - fix2 payload re-verified against the tree: 53/53 P2 items (BUG-0189..0241) + 4/4 findings + net_ssh.c header + command recount.
 
-Assets (sha256):
-- opencube-WP-10-AUDIT_P2-fix2b.iso: 6f5d7c2c63394dc261d5a2125d01aaccdfbf23b1f726869ac7001dc815d8a656
-- opencube-WP-10-AUDIT_P2-fix2b-src.zip: bc2f00700fac9579e10b2188d3aed07d84ad30e4c969f574e9ccbe6bb54b9344
+## 实机截图
 
-## 扩展接口
+以下两张均为 `WP-10-AUDIT_P2-fix2b` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-该 Release 的原始正文未提及新增扩展接口。
+![WP-10-AUDIT_P2-fix2b 实机画面一](./WP_10_AUDIT_P2_fix2b.png)
 
-## Assets
+*WP-10-AUDIT_P2-fix2b 实机运行画面（其一）。*
 
-- `opencube-WP-10-AUDIT_P2-fix2b-src.zip` — 2,537,869 B
-- `opencube-WP-10-AUDIT_P2-fix2b.iso` — 11,433,984 B
+![WP-10-AUDIT_P2-fix2b 实机画面二](./WP_10_AUDIT_P2_fix2b-2.png)
+
+*WP-10-AUDIT_P2-fix2b 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `WP-10-AUDIT_P2-fix2` 为 46 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-AUDIT_P2-fix2`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **235 文件 / 94,306 行**，相对上一版 `WP-10-AUDIT_P2-fix2` 净增 920 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

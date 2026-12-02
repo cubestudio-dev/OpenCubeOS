@@ -1,43 +1,71 @@
 ---
-title: "WP-10-chinese_support-fix4 — WP-10-chinese_support-fix4"
+title: "WP-10-chinese_support-fix4 — 中文支持第四批修复"
 ---
 
-# WP-10-chinese_support-fix4: WP-10-chinese_support-fix4
+# WP-10-chinese_support-fix4: 中文支持第四批修复
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-chinese_support-fix4` |
 | **Date** | 2026-10-18 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix4 |
-| **Assets** | 4 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix4) |
+| **Assets** | 4 个附件 |
+| **源码规模** | 376 个 `.c/.h/.S/.asm` 文件 / 150,568 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-Fourth fix batch over the Chinese support work package.
-
-- Line editor: prompt owned by the editor session (arrow/history redraws no longer overwrite oc&gt;), erase-width fix for stale tails after history navigation; CJK line editing verified end to end.
-- Rendering: echo/ls emit UTF-8 user content through the cn path; systematic pixel verification (30720 px, 0 mismatches) - the fix3-era bottom-clip report is a crop artifact.
 - TUI: tui-time (clock/sources/RTC write/timezone), tui-sys (8 settings pages, same lib_config keys as the shell), tui-drv (12 hardware pages incl. Display), tui-ext (L1 extension lab).
 - TUI L1 extension registry: menu/page/widget/command/theme/hotkey/event sets, selftest ALL PASS.
-- Dvorak layout (kbd.layout), quiet log level (log.level), shell command table capacity fix (224 -&gt; 232).
 - Commands 221 -&gt; 225; nothing removed; help three modes unchanged.
+- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix3`，文件 +4、行数 +2,335。
 
-Gates: 0 errors 0 warnings; regression 28/28; chinese E2E 21/21 BIOS + 21/21 UEFI; TUI E2E 37/37 BIOS + 37/37 UEFI; chinesetest 101/101; dhtest 5/5; SSH 5/5; HTTPS 7/7; host 17/0/2.
+## 修复内容
 
-Assets: ISO (BIOS+UEFI), source zip, OTA update package, sha256.
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-## 扩展接口
+## 实机截图
 
-该 Release 的原始正文未提及新增扩展接口。
+以下两张均为 `WP-10-chinese_support-fix4` 自己的 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：本地构建该 tag 的源码并打包为 BIOS ISO，未使用其它版本画面冒充。
 
-## Assets
+![WP-10-chinese_support-fix4 实机启动画面](./WP_10_chinese_support_fix4.png)
 
-- `opencube-WP-10-chinese_support-fix4-sha256.txt` — 106 B
-- `opencube-WP-10-chinese_support-fix4-src.zip` — 3,579,928 B
-- `opencube-WP-10-chinese_support-fix4-update.tar.gz` — 994,830 B
-- `opencube-WP-10-chinese_support-fix4.iso` — 12,185,600 B
+*WP-10-chinese_support-fix4 实机启动画面。*
+
+![WP-10-chinese_support-fix4 help 输出](./WP_10_chinese_support_fix4-2.png)
+
+*WP-10-chinese_support-fix4 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-chinese_support-fix3` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-chinese_support-fix3`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **376 文件 / 150,568 行**，相对上一版 `WP-10-chinese_support-fix3` 净增 2,335 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

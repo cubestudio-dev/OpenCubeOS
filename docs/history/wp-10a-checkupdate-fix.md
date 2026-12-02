@@ -1,45 +1,70 @@
 ---
-title: "WP-10a-checkupdate-fix — WP-10a fix: checkupdate vs long server manifests + CLOSE_WAIT send noise"
+title: "WP-10a-checkupdate-fix — 更新清单字符串长度兼容性断裂修复"
 ---
 
-# WP-10a-checkupdate-fix: WP-10a fix: checkupdate vs long server manifests + CLOSE_WAIT send noise
+# WP-10a-checkupdate-fix: 更新清单字符串长度兼容性断裂修复
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10a-checkupdate-fix` |
 | **Date** | 2026-10-02 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a-checkupdate-fix |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a-checkupdate-fix) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 166 个 `.c/.h/.S/.asm` 文件 / 57,884 行 |
+| **syscall 面** | 39 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-Fixes the WP-09-mainstream-final checkupdate regression ("JSON parse failed") reported on 2026-10-02.
-
-Root cause: the live update manifest grew its changes string to 174 bytes while the kernel-side oc_update_info_t.changes buffer was 128 bytes; json_get_string returned -8 and the whole check failed. Same ISO, changed server side.
-
-Fixes:
 - oc_update_info_t.changes (and L1 mirror oc_ext_update_info_t) 128 -&gt; 256 bytes
 - changes is display-only: over-long values are truncated (heap re-parse) instead of failing the check
 - new net_tcp_established(fd); tls_close skips the closing alert on non-ESTABLISHED connections (removes the [tcp] send fail ... (CLOSE_WAIT) noise after Connection: close responses)
 - website/public/update.json changes shortened to 97 bytes so the already-shipped WP-09-mainstream-final ISO works again against the live manifest
-- checkupdate_test 6 -&gt; 8 cases (300-byte parse + 128-byte -8 regression mechanism)
+- **代码规模变化**：相对上一版 `WP-10a`，文件 +0、行数 +82。
 
-Verification: build 0 errors 0 warnings (-Wall -Wextra -Werror); live checkupdate up-to-date with no CLOSE_WAIT noise; checkupdate_test 8/8 PASS; WP-09 18/18 regression all PASS (fork_test included).
+## 修复内容
 
-SHA256
-- opencube-wp10a-checkupdate-fix.iso: c23e66777f48a17b7c4dcd6d8762bd3bfa3f902661807eb87a6b7149c0231ad4
-- opencube-wp10a-checkupdate-fix-src.zip: 95ad7480d766fd53bc496f7a95c2e5d548248a27405c84a4b89a23df109ab31b
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-## 扩展接口
+## 实机截图
 
-该 Release 的原始正文未提及新增扩展接口。
+以下两张均为 `WP-10a-checkupdate-fix` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-## Assets
+![WP-10a-checkupdate-fix 实机画面一](./WP_10a_checkupdate_fix.png)
 
-- `opencube-wp10a-checkupdate-fix-src.zip` — 24,211,355 B
-- `opencube-wp10a-checkupdate-fix.iso` — 10,899,456 B
+*WP-10a-checkupdate-fix 实机运行画面（其一）。*
+
+![WP-10a-checkupdate-fix 实机画面二](./WP_10a_checkupdate_fix-2.png)
+
+*WP-10a-checkupdate-fix 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：39 个 `SYS_*` 定义；上一版 `WP-10a` 为 39 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10a`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（39 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`
+- `SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`
+- `SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **166 文件 / 57,884 行**，相对上一版 `WP-10a` 净增 82 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

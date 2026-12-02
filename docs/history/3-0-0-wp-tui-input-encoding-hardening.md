@@ -1,87 +1,80 @@
 ---
-title: "v3.0.0-WP-tui-input-encoding-hardening — v3.0.0-WP-tui-input-encoding-hardening"
+title: "v3.0.0-WP-tui-input-encoding-hardening — TUI 输入与编码加固"
 ---
 
-# v3.0.0-WP-tui-input-encoding-hardening: v3.0.0-WP-tui-input-encoding-hardening
+# v3.0.0-WP-tui-input-encoding-hardening: TUI 输入与编码加固
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `v3.0.0-WP-tui-input-encoding-hardening` |
 | **Date** | 2026-11-20 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-tui-input-encoding-hardening |
-| **Assets** | 3 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-tui-input-encoding-hardening) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 1,068 个 `.c/.h/.S/.asm` 文件 / 288,480 行 |
+| **syscall 面** | 54 个 `SYS_*` |
+| **L1SVC 面** | 20 个类别 / 241 个 `L1SVC_*` 标识 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
-
-## Release notes
-
-### TUI input and encoding hardening
-
-The input/encoding/display hardening batch: five user-reported defects driven to root cause with reproduction evidence on every one, plus the full three-chain sweep behind them. Every fix follows the "standard discipline, no per-platform special-casing" rule.
-
-### 1. TUI entry hiding (registered, unlisted)
-The eight legacy TUI sub-launchers (`tui-test`, `tui-hw`, `tui-net`, `tui-sysinfo`, `tui-time`, `tui-drv`, `tui-sys`, `tui-ext`) stay registered and directly executable - only their LISTING is gone: `help` / `help -a` no longer show them, the desktop tree lost the Extensions lab mirror node. Reconciled calibers: 311 registered / 292 listed / 8 hidden (the presentation gates assert both). No code path was removed; the single fact source is the `k_hidden[]` table in `l1_tui_entry_filter.c`.
-
-### 2. The OCIRE space capture
-`lang zh` typed as `LANGZH`, every spaced command broken: the PS/2 scan-code decoder indexed a table one entry past its end - the space bar's make code (0x39) fell off and read adjacent memory as the ASCII mapping. Fixed at the table; the six-path matrix (OCIRE and OCOS x serial, PS/2, UEFI) is all green, `LANG ZH`, `LANG EN` and every spaced command included.
-
-### 3. The cross-write UTF-8 TTY
-The ush line editor echoed each key event as a one-byte write; a pasted or IME-committed CJK glyph arrives as 3-4 such writes and the console decoded each independently. The TTY now reassembles multi-byte sequences across writes (`core_tty_utf8.c`): receive and echo are byte-exact, `cat` of a UTF-8 file returns the exact sequence, backspace deletes a WHOLE character (the 2-cell wipe on the wire), the 80-cell wrap never splits a glyph, and advance is per-CHARACTER. VLM-read VGA screendumps + raw-byte hexdumps in the evidence. Not in scope (unchanged by design): input methods, a locale system, filename normalization.
-
-### 4. Serial encoding direction (verdict, no code change)
-Raw-byte captures of both serial paths: the kernel output is uniformly valid UTF-8, OCBL emits pure ASCII + standard ANSI CSI (the same sequences GRUB's serial menu emits), and the built-in `serial_encoding=gbk` tee converts correctly in both directions. The reported "COM1 garbled output" is the host terminal decoding - the reporter's Windows host runs codepage windows-936 (GBK) reading a UTF-8 stream. Registered, not a code defect.
-
-### 5. The VMware triple-fault fix (five findings, four code fixes)
-The delivered `vmware.log` (15 `Triple fault.` events, ~1.24 s per cycle) and boot serial were driven to a full reasoning chain (the verbatim quotes, the crash-phase mapping and the hypothesis matrix are in `evidence/.../vmware/vmware-reasoning.md`):
-
-- **H1** - the OCBL 64-bit core never loaded an IDT: it inherited the firmware's real-mode IVT state, which misdecodes any vectoring in long mode. OCBL now builds its own 256-gate table; the real-mode trampoline swaps the vectoring discipline at every mode boundary. Proven deterministically without VMware: an NMI latched at a breakpoint in pure 64-bit OCBL code kills the pre-fix build and is absorbed by the fixed one.
-- **H2** - the El Torito boot drive number is firmware-chosen (the reporter's VMware passes 0x9F, not 0xE0+): the scan never saw the boot CD. Gated on the El Torito flavor now.
-- **H3** - the state monitor's EBDA guard read I/O ports instead of the BDA memory word, so it never fired. Fixed by reading the BDA in memory.
-- **H4** - the page-table relocation for low-EBDA machines targeted the trampoline's own address and the return path hardcoded CR3. Relocation target moved with a single-source-of-truth publish; the forced-build matrix proves old vs new.
+## 新增内容
+- The eight legacy TUI sub-launchers (`tui-test`, `tui-hw`, `tui-net`, `tui-sysinfo`, `tui-time`, `tui-drv`, `tui-sys`, `tui-ext`) stay registered and directly executable - only their LISTING is gone: `help` / `help -a` no longer show them, the desktop tree lost the Extensions lab mirror node. Reconciled calibers: 311 registered / 292 listed / 8 hidden (the presentation gates assert both). No code path was removed; the single fact source is the `k_hidden[]` table in `l1_tui_entry_filter.c`.
+- The ush line editor echoed each key event as a one-byte write; a pasted or IME-committed CJK glyph arrives as 3-4 such writes and the console decoded each independently. The TTY now reassembles multi-byte sequences across writes (`core_tty_utf8.c`): receive and echo are byte-exact, `cat` of a UTF-8 file returns the exact sequence, backspace deletes a WHOLE character (the 2-cell wipe on the wire), the 80-cell wrap never splits a glyph, and advance is per-CHARACTER. VLM-read VGA screendumps + raw-byte hexdumps in the evidence. Not in scope (unchanged by design): input methods, a locale system, filename normalization.
+- H2 - the El Torito boot drive number is firmware-chosen (the reporter's VMware passes 0x9F, not 0xE0+): the scan never saw the boot CD. Gated on the El Torito flavor now.
+- H4 - the page-table relocation for low-EBDA machines targeted the trampoline's own address and the return path hardcoded CR3. Relocation target moved with a single-source-of-truth publish; the forced-build matrix proves old vs new.
 - Plus: CMOS register selects keep the NMI mask set, and the UEFI getkey accepts the CSI-arrow tails OVMF's ConIn can steal.
-
-### 6. The extended sweep
-Re-audit of the input/encoding/display chains on the final tree. The BIOS menu's serial keying was dead (the int 14h route never delivers under SeaBIOS) - now reading the 16550 directly, verified live. A regression of this very batch (installing our IDT under UEFI kills OVMF's interrupt-driven drivers) was caught and fixed before shipping - the IDT install is BIOS-flavor only. The OVMF menu input starvation is registered as K-06 with workarounds.
-
-### Assets (SHA256)
-| Asset | Size | SHA256 |
-|-------|------|--------|
-| opencube-3.0.0-WP-tui-input-encoding-hardening.iso | 4399104 | 9f24aaf3ba81ed59d32947ec15836b9143454410d56f8a462bba39c6808754e3 |
-| opencube-3.0.0-WP-tui-input-encoding-hardening-src.zip | 7390174 | 4d973125083499c0155886dc8a4b21d326c1a6fe22b78f66f75c49fd83c9b803 |
-| opencube-3.0.0-WP-tui-input-encoding-hardening-update.tar.gz | 1514237 | 60d5f7a359f62ff898f782dce8dc3e508783bc544c566f3f3eb0174a22d7fb66 |
-
-The src zip is cut from the tagged tree (the exact source of the shipped binaries); the OTA container carries build-time stamps so its container bytes differ per cut while the payload (kernel ELF, byte-identical to the ISO's) and the manifest digest are stable.
-
-### Test evidence (all on the release build)
-- `make all`: 0 errors, 0 compile warnings (1 documented ld RWX note); reproducible-check PASS
-- Regression 31/31 (command-count floor 292 - the listed caliber after the hiding); WP-08 gate: 43/43
-- dhtest 5/5 + determinism; SSH E2E ALL PASS; HTTPS E2E 8/8
 - verify_presentation: ALL CHECKS PASS (dictionary 311/292 calibers, fact source, privacy, exemptions)
-- BIOS + UEFI boots of the shipped ISO: banner `3.0.0-WP-tui-input-encoding-hardening` build 478 + ring-3 `ush>` + boot complete
 - The space matrix (six paths) and the UTF-8 chain (7/7) re-run green on the final tree
-- Evidence: `evidence/wp-tui-input-encoding-hardening/` in the repo
+- **代码规模变化**：相对上一版 `v3.0.0-WP08-driver-framework`，文件 +7、行数 +787。
+## 修复内容
+- **TUI input and encoding hardening**
+  - The input/encoding/display hardening batch: five user-reported defects driven to root cause with reproduction evidence on every one, plus the full three-chain sweep behind them. Every fix follows the "standard discipline, no per-platform special-casing" rule.
+- **5. The VMware triple-fault fix (five findings, four code fixes)**
+  - H1 - the OCBL 64-bit core never loaded an IDT: it inherited the firmware's real-mode IVT state, which misdecodes any vectoring in long mode. OCBL now builds its own 256-gate table; the real-mode trampoline swaps the vectoring discipline at every mode boundary. Proven deterministically without VMware: an NMI latched at a breakpoint in pure 64-bit OCBL code kills the pre-fix build and is absorbed by the fixed one.
+  - H3 - the state monitor's EBDA guard read I/O ports instead of the BDA memory word, so it never fired. Fixed by reading the BDA in memory.
+## 实机截图
 
-### Known issues
-- **K-06** the OCBL menu cannot be driven from the keyboard under OVMF while boot services are live (no input source delivers; the menu auto-boots the default entry after the 10 s countdown). The BIOS flavor's menu is fully keyable. Candidate future fix: a WaitForEvent-based menu loop.
+以下两张均为 `v3.0.0-WP-tui-input-encoding-hardening` 自己的官方发布 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：从该版本 GitHub Release 下载官方发布 ISO，未使用其它版本画面冒充。
+
+![v3.0.0-WP-tui-input-encoding-hardening 实机启动画面](./v3_0_0_WP_tui_input_encoding_hardening.png)
+
+*v3.0.0-WP-tui-input-encoding-hardening 实机启动画面。*
+
+![v3.0.0-WP-tui-input-encoding-hardening help 输出](./v3_0_0_WP_tui_input_encoding_hardening-2.png)
+
+*v3.0.0-WP-tui-input-encoding-hardening 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：54 个 `SYS_*` 定义；上一版 `v3.0.0-WP08-driver-framework` 为 54 个。
+- **L1SVC**：20 个 `L1SVC_CAT_*` 类别 / 241 个 `L1SVC_*` 标识；上一版 `v3.0.0-WP08-driver-framework` 为 20 类 / 241 个。
+- 相对 `v3.0.0-WP08-driver-framework`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**L1SVC 类别共 20 个**：`BLOCK`、`CAMERA`、`CRYPTO`、`DIAG`、`DISPLAY`、`FS`、`HEALTH`、`INPUT`、`KLOG`、`L1`、`NET`、`NIC`、`OCIRE`、`OTA`、`POWER`、`SND`、`TIME`、`TUI`、`USB`、`WATCHDOG`
+
+**各前缀下的 op 数量**：`DIAG`=51、`BLK`=23、`NIC`=20、`DISP`=17、`SND`=17、`OTA`=16、`NET`=14、`CAM`=10、`PWR`=9、`TUI`=9、`USB`=9、`FS`=6、`TIME`=4、`HEALTH`=3
+
+**syscall 全量（54 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_L1SVC`
+- `SYS_LINK`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`
+- `SYS_MUNMAP`、`SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`
+- `SYS_NETRECV`、`SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`
+- `SYS_SIGACTION`、`SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`
+- `SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **1,068 文件 / 288,480 行**，相对上一版 `v3.0.0-WP08-driver-framework` 净增 787 行，构成后续版本的分支基线。
+- 该版确立的 20 类 / 241 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
+
+## 已知技术债务
+
+- **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **300 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **960,408 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
+- K-06 the OCBL menu cannot be driven from the keyboard under OVMF while boot services are live (no input source delivers; the menu auto-boots the default entry after the 10 s countdown). The BIOS flavor's menu is fully keyable. Candidate future fix: a WaitForEvent-based menu loop.
 - K-01/K-02/K-03/K-05 carry over unchanged (see KNOWN_ISSUES).
-
-### Quick start
-```
-qemu-system-x86_64 -m 512M -cdrom opencube-3.0.0-WP-tui-input-encoding-hardening.iso -boot d \
-  -display none -serial stdio
-ush> lang zh
-ush> cat /etc/motd
-```
-
-## 扩展接口
-
-该 Release 的原始正文未提及新增扩展接口。
-
-## Assets
-
-- `opencube-3.0.0-WP-tui-input-encoding-hardening-src.zip` — 7,390,174 B
-- `opencube-3.0.0-WP-tui-input-encoding-hardening-update.tar.gz` — 1,514,237 B
-- `opencube-3.0.0-WP-tui-input-encoding-hardening.iso` — 4,399,104 B
 
 ---
 

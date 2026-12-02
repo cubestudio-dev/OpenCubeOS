@@ -1,37 +1,69 @@
 ---
-title: "WP-10-AUDIT_P2-fix3 — WP-10-AUDIT_P2-fix3"
+title: "WP-10-AUDIT_P2-fix3 — P2 审计第三批：53 项分九组修复完成"
 ---
 
-# WP-10-AUDIT_P2-fix3: WP-10-AUDIT_P2-fix3
+# WP-10-AUDIT_P2-fix3: P2 审计第三批：53 项分九组修复完成
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-AUDIT_P2-fix3` |
 | **Date** | 2026-10-10 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix3 |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix3) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 245 个 `.c/.h/.S/.asm` 文件 / 97,746 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- ISO sha256 (rebuilt): f1f3fe85820b4e4f04e82e02f4c4f915735bf58bf9ccbf3af9defd76f0fb4686 (11,446,272 bytes) SRC sha256 (rebuilt): 60fc5de5e3e3d492e468762af72f9f21dc54e52e6bcf1cd28aedd26e09019199 (2,893,669 bytes)
+- **代码规模变化**：相对上一版 `WP-10-AUDIT_P2-fix2b`，文件 +10、行数 +3,440。
 
-P2 third batch COMPLETE: all 53 items (audit items 107..159, BUG-0242..0294) fixed in 9 groups (G1..G9) + the kernel #UD root-cause fix (sys_fork never set the child rsp0; TSS kept the parent stack top and the two kernel stacks crossed).
+## 修复内容
 
-**ISO/SRC REBUILT AFTER THE TAG (2026-10-11)**: the previously shipped assets were built BEFORE this tag was created, so `uname` showed the stale string fix2b-24-g6ee810b. The rebuilt assets are byte-different but functionally identical code (same 68eb624 tree); uname now shows WP-10-AUDIT_P2-fix3 (verified on QEMU SeaBIOS and OVMF).
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- P2 third batch COMPLETE: all 53 items (audit items 107..159, BUG-0242..0294) fixed in 9 groups (G1..G9) + the kernel #UD root-cause fix (sys_fork never set the child rsp0; TSS kept the parent stack top and the two kernel stacks crossed).
 
-ISO sha256 (rebuilt): f1f3fe85820b4e4f04e82e02f4c4f915735bf58bf9ccbf3af9defd76f0fb4686 (11,446,272 bytes)
-SRC sha256 (rebuilt): 60fc5de5e3e3d492e468762af72f9f21dc54e52e6bcf1cd28aedd26e09019199 (2,893,669 bytes)
+## 实机截图
 
-Apache 2.0. cubestudio-dev &lt;cubestudio@qq.com&gt;
+以下两张均为 `WP-10-AUDIT_P2-fix3` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
 
-## 扩展接口
+![WP-10-AUDIT_P2-fix3 实机画面一](./WP_10_AUDIT_P2_fix3.png)
 
-该 Release 的原始正文未提及新增扩展接口。
+*WP-10-AUDIT_P2-fix3 实机运行画面（其一）。*
 
-## Assets
+![WP-10-AUDIT_P2-fix3 实机画面二](./WP_10_AUDIT_P2_fix3-2.png)
 
-- `opencube-WP-10-AUDIT_P2-fix3-src.zip` — 2,893,669 B
-- `opencube-WP-10-AUDIT_P2-fix3.iso` — 11,446,272 B
+*WP-10-AUDIT_P2-fix3 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `WP-10-AUDIT_P2-fix2b` 为 46 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-AUDIT_P2-fix2b`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **245 文件 / 97,746 行**，相对上一版 `WP-10-AUDIT_P2-fix2b` 净增 3,440 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

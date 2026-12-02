@@ -1,0 +1,74 @@
+---
+title: "WP-09-fix1 — WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失修复"
+---
+
+# WP-09-fix1: WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失修复
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `WP-09-fix1` |
+| **Date** | 2026-09-30 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix1) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 127 个 `.c/.h/.S/.asm` 文件 / 46,233 行 |
+| **syscall 面** | 38 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- 该 Release 的正文未单列新增条目；本版交付内容见版本信息与下方修复章节。
+- **代码规模变化**：相对上一版 `WP-09-batch-14`，文件 +0、行数 +219。
+
+## 修复内容
+
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- BUG-001：`kfree` 的提前返回路径泄漏 `heap_lock`（memtest 把 shell 永久锁死）
+- BUG-002：TCP 接收缓冲满时静默丢 payload 但仍 ACK（假 ACK）——wget 丢失 98.6% 的批量传输
+- BUG-003：vmtest/cr3test 污染内核页表（共享 PDPT）→ 其后的 pftest 三重故障
+- BUG-004：杀用户进程与调度器竞态（就绪队列复活 → 约 15 轮后 #DF）
+- BUG-007：`kill` 从不回收 `g_procs` 槽与用户地址空间（每次 kill 约 884KB）
+- BUG-008：调度器无老化——两个同优先级 CPU 密集任务把交互式 shell 永久饿死
+
+## 实机截图
+
+以下两张均为 `WP-09-fix1` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
+
+![WP-09-fix1 实机画面一](./WP_09_fix1.png)
+
+*WP-09-fix1 实机运行画面（其一）。*
+
+![WP-09-fix1 实机画面二](./WP_09_fix1-2.png)
+
+*WP-09-fix1 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：38 个 `SYS_*` 定义；上一版 `WP-09-batch-14` 为 38 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-09-batch-14`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（38 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CLOSE`、`SYS_DUP`、`SYS_DUP2`、`SYS_EXECVE`
+- `SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`、`SYS_GETCWD`、`SYS_GETPID`
+- `SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_MAP_SOLIB`、`SYS_MKDIR`、`SYS_MMAP`
+- `SYS_MPROTECT`、`SYS_MUNMAP`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`、`SYS_SIGNAL`
+- `SYS_SIGRETURN`、`SYS_STAT`、`SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`
+- `SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **127 文件 / 46,233 行**，相对上一版 `WP-09-batch-14` 净增 219 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)

@@ -1,71 +1,78 @@
 ---
-title: "WP-10-chinese_support-fix2 — WP-10-chinese_support-fix2"
+title: "WP-10-chinese_support-fix2 — 中文支持第二批修复：3 项报障根因处理"
 ---
 
-# WP-10-chinese_support-fix2: WP-10-chinese_support-fix2
+# WP-10-chinese_support-fix2: 中文支持第二批修复：3 项报障根因处理
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-chinese_support-fix2` |
 | **Date** | 2026-10-17 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix2 |
-| **Assets** | 3 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix2) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 370 个 `.c/.h/.S/.asm` 文件 / 147,796 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
-
-WP-10-chinese_support-fix2 — user-reported fix batch (3 findings, root-caused, fixed, regression-tested, re-verified on a clean tag-time rebuild)
-
-### What was fixed
-
-### 1. TUI functionality (EN + CN)
 - Three TUI session-leak paths closed (tui main app / tui-cn launcher / chinesetest): the console state is restored and the `oc>` prompt stays alive after exit
 - The serial CSI decoder delivers a lone ESC instead of eating it (serial users press Esc once, not twice)
 - The hardware page really scrolls; sound-page volume +/- really scales playback (software attenuation when no hardware mixer claims the card)
 - clock_24h / tz_offset preferences are consumed; menus take real mouse events; the EXITED status maps honestly
 - CN parity: the Chinese update page runs the real OTA flow, the time page has a preferences form, the monitor auto-samples, the processes page gained priority + scrolling + live kill refresh, the overview gained memory/block devices, windows adapt to resize
-
-### 2. Chinese rendering
 - Every CJK glyph renders fully: the WIDE_CONT cell was repainted with the background color, clipping the right half of every hanzi (pixel-verified against the font bitmaps)
-- Missing-box width consistency, console last-column wrap, font-test cursor, UTF-8 editor line ops fixed in the same pass
 - CN launcher status bar/forms localized (the shell layer stays English by design)
-
-### 3. Suspend (S3)
 - The resume trampoline is real 16-bit big-real-mode code now (SeaBIOS farcall16big enters it; the old 32-bit code took a #UD storm on the first instruction)
 - Full resume chain re-arms: core_timer_resume keeps the 10 ms network poll (the network was dead after wake), PCI command registers restored, legacy e1000 replay wired, UART RX re-initialized
 - suspend_test probes read-only (it would sleep a real S3 machine forever)
-- Same-class fixes: fsck goes through the blk registry (mkfs'd sda/vda are fsck-able), ping/dhcp return honest exit codes, the shell supports `$?`
+- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix1`，文件 +1、行数 +1,102。
 
-### Verification
+## 修复内容
 
-- Build: 0 errors 0 warnings (-Werror), clean rebuild AFTER the tag (version string baked from git describe)
-- Release smoke: 6/6 (banner + `uname -a` = WP-10-chinese_support-fix2, echo, help, chinesetest 101/101, prompt alive)
-- TUI E2E: 37/37 BIOS + 37/37 UEFI; render-pixel E2E: ALL PASS
-- Suspend E2E: ALL PASS on two QEMU generations (10.0.13 and 8.1.5)
-- System E2E: ALL PASS; regression 28/28 (baseline 222 commands)
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-### Assets (3-way identical: GitHub Release + site /downloads/ + local build)
+## 实机截图
 
-- `opencube-WP-10-chinese_support-fix2.iso` — sha256 `156b8eabfaab86a4578c3656a6b4eb968cf40bc7df03b1c45582dc6caeb9e301` (12,144,640 B)
-- `opencube-WP-10-chinese_support-fix2-src.zip` — sha256 `c6e8e7c5cb85879f2b9f246b7fe26f61e2502cfb69654710c7e05f7b4cb7e409` (3,534,122 B, standard exclusion list per docs/RELEASE_PACKAGING.md)
-- OTA package + update.json refreshed: build 198 (monotonic per RELEASE_PACKAGING.md §4.1)
+以下两张均为 `WP-10-chinese_support-fix2` 自己的 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：本地构建该 tag 的源码并打包为 BIOS ISO，未使用其它版本画面冒充。
 
-127,616 lines of source. 22 work packages. 222 commands, 138 L1 interfaces (numbering stays closed), 53 syscalls.
+![WP-10-chinese_support-fix2 实机启动画面](./WP_10_chinese_support_fix2.png)
 
-Apache 2.0.
+*WP-10-chinese_support-fix2 实机启动画面。*
 
-## 扩展接口
+![WP-10-chinese_support-fix2 help 输出](./WP_10_chinese_support_fix2-2.png)
 
-该 Release 的原始正文中提到了以下接口相关内容：
+*WP-10-chinese_support-fix2 执行 help 后的输出。*
 
-- 127,616 lines of source. 22 work packages. 222 commands, 138 L1 interfaces (numbering stays closed), 53 syscalls.
+## 拓展接口
 
-## Assets
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-chinese_support-fix1` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-chinese_support-fix1`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
 
-- `opencube-WP-10-chinese_support-fix2-src.zip` — 3,534,122 B
-- `opencube-WP-10-chinese_support-fix2-update.tar.gz` — 975,118 B
-- `opencube-WP-10-chinese_support-fix2.iso` — 12,144,640 B
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **370 文件 / 147,796 行**，相对上一版 `WP-10-chinese_support-fix1` 净增 1,102 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

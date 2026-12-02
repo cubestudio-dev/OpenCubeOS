@@ -1,30 +1,67 @@
 ---
-title: "wp-audit-01-p1fix1 — WP-AUDIT-01-p1fix1"
+title: "wp-audit-01-p1fix1 — P1 审计修复 1-31 项：FPU 上下文、PMM 原子性与缺页语义"
 ---
 
-# wp-audit-01-p1fix1: WP-AUDIT-01-p1fix1
+# wp-audit-01-p1fix1: P1 审计修复 1-31 项：FPU 上下文、PMM 原子性与缺页语义
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `wp-audit-01-p1fix1` |
 | **Date** | 2026-10-06 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix1 |
-| **Assets** | 2 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix1) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 229 个 `.c/.h/.S/.asm` 文件 / 84,746 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- 该 Release 的正文未单列新增条目；本版交付内容见版本信息与下方修复章节。
+- **代码规模变化**：相对上一版 `wp-audit-01-p0fix1`，文件 +3、行数 +2,079。
 
-P1 audit fixes 1-31 (BUG-0042..0072): FPU/SSE context, PMM atomicity, page-fault semantics, XHCI/EHCI/OHCI/MSC/CDC-ACM, FAT32/exFAT/ext4 bounds, e1000, ld_so, net stack hardening. ISO sha256 0d966a0d, SRC sha256 f284305f.
+## 修复内容
 
-## 扩展接口
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- P1 audit fixes 1-31 (BUG-0042..0072): FPU/SSE context, PMM atomicity, page-fault semantics, XHCI/EHCI/OHCI/MSC/CDC-ACM, FAT32/exFAT/ext4 bounds, e1000, ld_so, net stack hardening. ISO sha256 0d966a0d, SRC sha256 f284305f.
 
-该 Release 的原始正文未提及新增扩展接口。
+## 实机截图
 
-## Assets
+![wp_audit_01_p1fix1 启动画面](./wp_audit_01_p1fix1.png)
 
-- `opencube-wp-audit-01-p1fix1-src.zip` — 2,647,642 B
-- `opencube-wp-audit-01-p1fix1.iso` — 11,350,016 B
+*该版本在 QEMU 10.2.1 下的实际启动画面（由该 tag 源码构建）。*
+
+![wp_audit_01_p1fix1 命令演示](./wp_audit_01_p1fix1-2.png)
+
+*同一版本执行 `help` 的实际输出。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `wp-audit-01-p0fix1` 为 46 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `wp-audit-01-p0fix1`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **229 文件 / 84,746 行**，相对上一版 `wp-audit-01-p0fix1` 净增 2,079 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

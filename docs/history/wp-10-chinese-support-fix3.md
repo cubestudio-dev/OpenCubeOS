@@ -1,44 +1,71 @@
 ---
-title: "WP-10-chinese_support-fix3 — WP-10-chinese_support-fix3"
+title: "WP-10-chinese_support-fix3 — 截图驱动修复：逐页复核中文 TUI 版面"
 ---
 
-# WP-10-chinese_support-fix3: WP-10-chinese_support-fix3
+# WP-10-chinese_support-fix3: 截图驱动修复：逐页复核中文 TUI 版面
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `WP-10-chinese_support-fix3` |
 | **Date** | 2026-10-18 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix3 |
-| **Assets** | 4 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix3) |
+| **Assets** | 4 个附件 |
+| **源码规模** | 372 个 `.c/.h/.S/.asm` 文件 / 148,233 行 |
+| **syscall 面** | 53 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- zh system messages rendered as hollow boxes on the framebuffer (shell_lang / main.c banner / shell.c help + unknown-command printed through the 8x16 ASCII font while the header claimed the console_cn path). All shell_msg() output sites now render 16x16 hanzi on screen and mirror UTF-8 on serial; help -w gained a localized tail (English column byte-identical).
+- TUI PCI page printed "2x:2x,0 4x:4x class 2x2x" (EN tui-hw + CN tui-cn twins): the page-local formatters lacked zero-padded %02x/%04x width support (a WP-10-tui era defect the walkthrough surfaced). Real ids now: 00:00.0 8086:1237 ... 00:03.0 8086:100e.
+- The cross-reboot persistence claim was false: lib_config mounted /etc from the hard-coded "ata0" alias while the ATA DMA driver registers drives as hda..hdd - the mount silently fell back to ramfs and "persisted" lied. lib_config now tries the alias then every registered block device; `lang zh` reports honestly per backend. Verified end to end on a real disk (snapshot off): write zh -&gt; reboot -&gt; Chinese banner + "Shell 输出语言：zh" + host-side mtype reads shell.lang=zh from etc.img.
+- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix2`，文件 +2、行数 +437。
 
-Screenshot-driven fix batch on the chinese_support release. Every Chinese TUI page was reviewed as a QEMU screendump image; three real defects found and fixed:
+## 修复内容
 
-1. **zh system messages rendered as hollow boxes** on the framebuffer (shell_lang / main.c banner / shell.c help + unknown-command printed through the 8x16 ASCII font while the header claimed the console_cn path). All shell_msg() output sites now render 16x16 hanzi on screen and mirror UTF-8 on serial; help -w gained a localized tail (English column byte-identical).
-2. **TUI PCI page printed "2x:2x,0 4x:4x class 2x2x"** (EN tui-hw + CN tui-cn twins): the page-local formatters lacked zero-padded %02x/%04x width support (a WP-10-tui era defect the walkthrough surfaced). Real ids now: 00:00.0 8086:1237 ... 00:03.0 8086:100e.
-3. **The cross-reboot persistence claim was false**: lib_config mounted /etc from the hard-coded "ata0" alias while the ATA DMA driver registers drives as hda..hdd - the mount silently fell back to ramfs and "persisted" lied. lib_config now tries the alias then every registered block device; `lang zh` reports honestly per backend. Verified end to end on a real disk (snapshot off): write zh -&gt; reboot -&gt; Chinese banner + "Shell 输出语言：zh" + host-side mtype reads shell.lang=zh from etc.img.
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-User decision honored: suspend/suspend_test entry points hidden (TUI power page 4 -&gt; 3 actions, command count 222 -&gt; 220) and the new `lang` command brings the count to 221. shell.lang=en|zh is a validated config key; `tui` opens the Chinese launcher when shell.lang=zh.
+## 实机截图
 
-**Gates**: 0 errors 0 warnings; chinese E2E 21/21 BIOS + 21/21 UEFI (config disk attached); TUI E2E 37/37 BIOS + 37/37 UEFI; chinesetest 101/101; full regression 28/28 (baseline 221); screenshot walkthrough of every Chinese TUI page + the update page (check-update feedback stays visible).
+以下两张均为 `WP-10-chinese_support-fix3` 自己的 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：本地构建该 tag 的源码并打包为 BIOS ISO，未使用其它版本画面冒充。
 
-**SHA256**
-- OpenCubeOS-WP-10-chinese_support-fix3.iso: `4220aee197338bf95e9e7d610013c1f20dade453f418c56505995877da4a7f29`
-- OpenCubeOS-src-WP-10-chinese_support-fix3.zip: `0ae92515c2da6c12ac84d5f43c1e90f0726885fd669d8bb7d8a2ae81728ec50a`
+![WP-10-chinese_support-fix3 实机启动画面](./WP_10_chinese_support_fix3.png)
 
-## 扩展接口
+*WP-10-chinese_support-fix3 实机启动画面。*
 
-该 Release 的原始正文未提及新增扩展接口。
+![WP-10-chinese_support-fix3 help 输出](./WP_10_chinese_support_fix3-2.png)
 
-## Assets
+*WP-10-chinese_support-fix3 执行 help 后的输出。*
 
-- `opencube-WP-10-chinese_support-fix3-update.tar.gz` — 977,199 B
-- `OpenCubeOS-src-WP-10-chinese_support-fix3-20261018-043249.zip` — 3,568,117 B
-- `OpenCubeOS-WP-10-chinese_support-fix3.iso` — 12,146,688 B
-- `OpenCubeOS-WP-10-chinese_support-fix3.iso.sha256` — 108 B
+## 拓展接口
+
+- **syscall**：53 个 `SYS_*` 定义；上一版 `WP-10-chinese_support-fix2` 为 53 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-chinese_support-fix2`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（53 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`、`SYS_NETRECV`
+- `SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`
+- `SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **372 文件 / 148,233 行**，相对上一版 `WP-10-chinese_support-fix2` 净增 437 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

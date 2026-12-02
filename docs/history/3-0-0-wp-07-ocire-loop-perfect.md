@@ -1,118 +1,82 @@
 ---
-title: "v3.0.0-WP-07-ocire-loop-perfect — 3.0.0-WP-07-ocire-loop-perfect"
+title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复链路打通"
 ---
 
-# v3.0.0-WP-07-ocire-loop-perfect: 3.0.0-WP-07-ocire-loop-perfect
+# v3.0.0-WP-07-ocire-loop-perfect: OCIRE 闭环：双向自举与恢复链路打通
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `v3.0.0-WP-07-ocire-loop-perfect` |
 | **Date** | 2026-11-15 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07-ocire-loop-perfect |
-| **Assets** | 4 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07-ocire-loop-perfect) |
+| **Assets** | 4 个附件 |
+| **源码规模** | 1,019 个 `.c/.h/.S/.asm` 文件 / 281,789 行 |
+| **syscall 面** | 54 个 `SYS_*` |
+| **L1SVC 面** | 20 个类别 / 229 个 `L1SVC_*` 标识 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- Dual independent partitions (anti-brick by physical isolation) The recovery disk carries OCIRE-A (p1, LBA 2048) and OCIRE-B (p2, LBA 133120) as two REAL 64 MiB FAT32 partitions, each holding a full recovery environment. OCBL boots from the recovery disk itself and picks the slot from the OCIREAB1 flags sector at LBA 1024; a try-slot that fails to load falls back to the other slot in the same boot.
+- Secure OTA (strictly manual) The new OCIRE `update` command reads `\EFI\OpenCube\ocire-update.bin` + `.sig` from the real GPT ESP, verifies the package against the built-in Ed25519 public key (independent kernel-side implementation), refuses anything forged, flashes the INACTIVE slot, SHA-256-verifies the read-back and arms it. No network, no timers - it happens only because you typed it. Host tooling: `tools/gen_ocire_ed25519.py` (keygen + sign, RFC 8032 reference arithmetic cross-checked against OpenSSL).
+- Boot-failure takeover Two CONSECUTIVE judged boot failures (the 0x9B000 boot record's counter) auto-boot OCIRE with the blocking menu
+- [R] Rollback to the previous OCOS version [C] Continue and try booting OCOS again
+- Proven live with /HANGAT=3 + the i6300ESB watchdog: the kernel really hangs, the hardware really resets, OCBL really judges twice.
+- S3/S0ix wake-failure takeover `power suspend` (new L1 surface) brackets the real ACPI S3 with the SLEEP_ARMED flag. A reboot that finds the flag still set records WAKE_FAILED and raises
+- [W] Wake from sleep failed. [R] Rollback to the previous OCOS version [C] Try to boot OCOS normally
+- Proven live: suspend, corrupt the 0x8000 wake trampoline, wake - the machine resets with SLEEP_ARMED surviving, exactly the dead-wake scenario.
+- New shell surface: `update`, `ls [slotA:|slotB:]`, `slots` (EN+zh help).
+- **代码规模变化**：相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup`，文件 +47、行数 +8,074。
 
-Open Cube OS 3.0.0-WP-07-ocire-loop-perfect
-============================================
+## 修复内容
 
-The OCIRE recovery kernel now owns a complete lifecycle loop:
-dual independent partitions, verified ESP updates, crash takeover
-with interactive rollback, and S3 wake-failure handling.
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
 
-### What is in this release
+## 实机截图
 
-**Dual independent partitions (anti-brick by physical isolation)**
-The recovery disk carries OCIRE-A (p1, LBA 2048) and OCIRE-B (p2,
-LBA 133120) as two REAL 64 MiB FAT32 partitions, each holding a full
-recovery environment. OCBL boots from the recovery disk itself and
-picks the slot from the OCIREAB1 flags sector at LBA 1024; a try-slot
-that fails to load falls back to the other slot in the same boot.
+以下两张均为 `v3.0.0-WP-07-ocire-loop-perfect` 自己的 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：本地构建该 tag 的源码并打包为 BIOS ISO，未使用其它版本画面冒充。
 
-**Secure OTA (strictly manual)**
-The new OCIRE `update` command reads
-`\EFI\OpenCube\ocire-update.bin` + `.sig` from the real GPT ESP,
-verifies the package against the built-in Ed25519 public key
-(independent kernel-side implementation), refuses anything forged,
-flashes the INACTIVE slot, SHA-256-verifies the read-back and arms
-it. No network, no timers - it happens only because you typed it.
-Host tooling: `tools/gen_ocire_ed25519.py` (keygen + sign, RFC 8032
-reference arithmetic cross-checked against OpenSSL).
+![v3.0.0-WP-07-ocire-loop-perfect 实机启动画面](./v3_0_0_WP_07_ocire_loop_perfect.png)
 
-**Boot-failure takeover**
-Two CONSECUTIVE judged boot failures (the 0x9B000 boot record's
-counter) auto-boot OCIRE with the blocking menu:
+*v3.0.0-WP-07-ocire-loop-perfect 实机启动画面。*
 
-    [R] Rollback to the previous OCOS version
-    [C] Continue and try booting OCOS again
+![v3.0.0-WP-07-ocire-loop-perfect help 输出](./v3_0_0_WP_07_ocire_loop_perfect-2.png)
 
-Proven live with /HANGAT=3 + the i6300ESB watchdog: the kernel
-really hangs, the hardware really resets, OCBL really judges twice.
+*v3.0.0-WP-07-ocire-loop-perfect 执行 help 后的输出。*
 
-**S3/S0ix wake-failure takeover**
-`power suspend` (new L1 surface) brackets the real ACPI S3 with the
-SLEEP_ARMED flag. A reboot that finds the flag still set records
-WAKE_FAILED and raises:
+## 拓展接口
 
-    [W] Wake from sleep failed.
-    [R] Rollback to the previous OCOS version
-    [C] Try to boot OCOS normally
+- **syscall**：54 个 `SYS_*` 定义；上一版 `v3.0.0-WP-fix-p2-p3-cleanup` 为 54 个。
+- **L1SVC**：20 个 `L1SVC_CAT_*` 类别 / 229 个 `L1SVC_*` 标识；上一版 `v3.0.0-WP-fix-p2-p3-cleanup` 为 20 类 / 228 个。
+- **本版新增 L1SVC 标识**（相对 `v3.0.0-WP-fix-p2-p3-cleanup`）：`L1SVC_PWR_SUSPEND`
 
-Proven live: suspend, corrupt the 0x8000 wake trampoline, wake - the
-machine resets with SLEEP_ARMED surviving, exactly the dead-wake
-scenario.
+**L1SVC 类别共 20 个**：`BLOCK`、`CAMERA`、`CRYPTO`、`DIAG`、`DISPLAY`、`FS`、`HEALTH`、`INPUT`、`KLOG`、`L1`、`NET`、`NIC`、`OCIRE`、`OTA`、`POWER`、`SND`、`TIME`、`TUI`、`USB`、`WATCHDOG`
 
-**New shell surface**: `update`, `ls [slotA:|slotB:]`, `slots`
-(EN+zh help).
+**各前缀下的 op 数量**：`DIAG`=39、`BLK`=23、`NIC`=20、`DISP`=17、`SND`=17、`OTA`=16、`NET`=14、`CAM`=10、`PWR`=9、`TUI`=9、`USB`=9、`FS`=6、`TIME`=4、`HEALTH`=3
 
-### Downloads
+**syscall 全量（54 个）**：
 
-| Asset | SHA-256 |
-|---|---|
-| OpenCubeOS-src-3.0.0-WP-07-ocire-loop-perfect.zip | `68df092ddf1d791ee1aa52079380d7df1a32fc7adf04669e06c6bc6479bac7d8` |
-| OpenCubeOS-v3.0.0-WP-07.iso | `7f305232f9a0924c6189063fea6709c8443a7f558125301e75c9d0b608e62eb8` |
-| OpenCubeOS-recovery-dualslot-v3.0.0-WP-07.img | `f4ceea8194b856c6238341c399e35c9a17113dd4b4171fc010be2109e6918de1` |
-| wp07-evidence.zip | `3331281ce9f5a00c7672e812954df4047754b6d3634442e7ea3a9541a280b2c1` |
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_L1SVC`
+- `SYS_LINK`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`
+- `SYS_MUNMAP`、`SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`
+- `SYS_NETRECV`、`SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`
+- `SYS_SIGACTION`、`SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`
+- `SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
 
-The recovery image boots as-is in QEMU:
+## 打下的基础
 
-    qemu-system-x86_64 -m 512 -drive file=OpenCubeOS-recovery-dualslot-v3.0.0-WP-07.img,if=ide,index=0,media=disk,format=raw -serial stdio
+- 该版代码树 **1,019 文件 / 281,789 行**，相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup` 净增 8,074 行，构成后续版本的分支基线。
+- 该版确立的 20 类 / 229 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
-### Verification matrix (all live, transcripts in wp07-evidence.zip)
+## 已知技术债务
 
-- `make all` - 0 errors, 0 warnings
-- WP-07 E2E battery - 6/6 (FAT32 ESP mount, forged-signature
-  refusal, dual-slot flash + read-back, dead-B fallback, two-failure
-  [R]/[C] takeover, real-S3 [W]/[R]/[C] wake menu)
-- Regression battery - 31/31
-- SSH E2E - ALL PASS; HTTPS E2E - 8/8; dhtest - 5/5
-- WP07a boot-state battery S1-S8 - PASS (updated to the two-failure
-  routing semantics)
-- OCIRE ISO battery - 14/14; dual-boot + isolation - 11/11
-- Host Ed25519 vectors (RFC 8032 + tamper cases) - ALL PASS
-
-### Known, declared
-
-- The `make test` host harnesses build-fail on this sandbox since the
-  tree restructure (baseline 8a0acc1 identical - stale path remaps in
-  `tools/run_host_tests.py`, not a WP-07 regression).
-- git smart-HTTP push still GnuTLS-resets here; releases ship through
-  the api.github.com commit-replay channel (tree SHAs verified).
-
-Apache 2.0. (c) 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
-
-## 扩展接口
-
-该 Release 的原始正文未提及新增扩展接口。
-
-## Assets
-
-- `OpenCubeOS-recovery-dualslot-v3.0.0-WP-07.img` — 135,266,304 B
-- `OpenCubeOS-src-3.0.0-WP-07-ocire-loop-perfect.zip` — 7,038,138 B
-- `OpenCubeOS-v3.0.0-WP-07.iso` — 4,294,656 B
-- `wp07-evidence.zip` — 123,803 B
+- **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **284 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **883,576 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
+- The `make test` host harnesses build-fail on this sandbox since the tree restructure (baseline 8a0acc1 identical - stale path remaps in `tools/run_host_tests.py`, not a WP-07 regression).
+- git smart-HTTP push still GnuTLS-resets here; releases ship through the api.github.com commit-replay channel (tree SHAs verified).
 
 ---
 

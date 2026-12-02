@@ -1,41 +1,70 @@
 ---
-title: "wp-audit-01-p0fix1 — WP-AUDIT-01-p0fix1 — first 20 P0 audit fixes"
+title: "wp-audit-01-p0fix1 — 全量审计前 20 项 P0 修复（BUG-0001..0020）"
 ---
 
-# wp-audit-01-p0fix1: WP-AUDIT-01-p0fix1 — first 20 P0 audit fixes
+# wp-audit-01-p0fix1: 全量审计前 20 项 P0 修复（BUG-0001..0020）
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `wp-audit-01-p0fix1` |
 | **Date** | 2026-10-05 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p0fix1 |
-| **Assets** | 3 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p0fix1) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 226 个 `.c/.h/.S/.asm` 文件 / 82,667 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+## 新增内容
 
-## Release notes
+- Assets: - opencube-wp-audit-01-p0fix1.iso sha256 7427ccda1e2c0ee0197030be461efdfa317ef43238cef5d0550ea1b7317076cb - opencube-wp-audit-01-p0fix1-src.zip sha256 c3086997f984c0cae2e9ab8ecd1d9a03559e3af55045c5fe86f3ceeb10336250
+- **代码规模变化**：相对上一版 `WP-10d`，文件 +8、行数 +4,775。
 
-WP-AUDIT-01-p0fix1: fixes the first 20 P0 findings of the WP-AUDIT-01 full audit (BUG-0001..BUG-0020, in report order).
+## 修复内容
 
-Fixed: VFS mount-message stack overflow; mount-point rmdir/unlink/umount protection (KNOWN_ISSUES BUG-019 root cause); ext4 zero group-size #DE halt; FAT32 BPB + cluster bounds; tcptest 33KB boot-stack overflow (RUN-01, 100% crash); kthread stacks 1-&gt;4 pages; SSH client pre-auth overflows (packet cap, banner, name-list, negative lengths, exchange hash, encrypted receive); sshd pre-auth overflows (receive page, e_len, name-list, hash input, four-buffer guard, USERAUTH negatives, CHANNEL_OPEN_FAILURE buffer).
+&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+- WP-AUDIT-01-p0fix1: fixes the first 20 P0 findings of the WP-AUDIT-01 full audit (BUG-0001..BUG-0020, in report order).
+- Fixed: VFS mount-message stack overflow; mount-point rmdir/unlink/umount protection (KNOWN_ISSUES BUG-019 root cause); ext4 zero group-size #DE halt; FAT32 BPB + cluster bounds; tcptest 33KB boot-stack overflow (RUN-01, 100% crash); kthread stacks 1-&gt;4 pages; SSH client pre-auth overflows (packet cap, banner, name-list, negative lengths, exchange hash, encrypted receive); sshd pre-auth overflows (receive page, e_len, name-list, hash input, four-buffer guard, USERAUTH negatives, CHANNEL_OPEN_FAILURE buffer).
 
-Verified: build 0 errors / 0 warnings (-Wall -Wextra -Werror); BIOS + UEFI boot; per-fix reproduction tests 20/20 (FAIL before, PASS after); regression: userprog set 18/18, dhtest 5/5, cryptotest 3/3, SSH both directions, live checkupdate OTA; 168 command names unchanged; help 3 modes unchanged.
+## 实机截图
 
-Assets:
-- opencube-wp-audit-01-p0fix1.iso  sha256 7427ccda1e2c0ee0197030be461efdfa317ef43238cef5d0550ea1b7317076cb
-- opencube-wp-audit-01-p0fix1-src.zip  sha256 c3086997f984c0cae2e9ab8ecd1d9a03559e3af55045c5fe86f3ceeb10336250
+以下两张均为 `wp-audit-01-p0fix1` 自己的官方发布 ISO 在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。来源：从该版本 GitHub Release 下载官方发布 ISO，未使用其它版本画面冒充。
 
-Apache-2.0. Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
+![wp-audit-01-p0fix1 实机启动画面](./wp_audit_01_p0fix1.png)
 
-## 扩展接口
+*wp-audit-01-p0fix1 实机启动画面。*
 
-该 Release 的原始正文未提及新增扩展接口。
+![wp-audit-01-p0fix1 help 输出](./wp_audit_01_p0fix1-2.png)
 
-## Assets
+*wp-audit-01-p0fix1 执行 help 后的输出。*
 
-- `opencube-wp-audit-01-p0fix1-src.zip` — 2,323,002 B
-- `opencube-wp-audit-01-p0fix1-update.tar.gz` — 533,627 B
-- `opencube-wp-audit-01-p0fix1.iso` — 11,337,728 B
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `WP-10d` 为 39 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- **本版新增 syscall**（相对 `WP-10d`）：`SYS_CHMOD`、`SYS_CHOWN`、`SYS_LINK`、`SYS_NETCMD`、`SYS_PS`、`SYS_READLINK`、`SYS_SYMLINK`
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **226 文件 / 82,667 行**，相对上一版 `WP-10d` 净增 4,775 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
 
 ---
 

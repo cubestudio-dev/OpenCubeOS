@@ -1,66 +1,78 @@
 ---
-title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 3.0.0-WP-boot-stack-vmware-and-nak-rebase"
+title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容与 NAK 重基"
 ---
 
-# v3.0.0-WP-boot-stack-vmware-and-nak-rebase: 3.0.0-WP-boot-stack-vmware-and-nak-rebase
+# v3.0.0-WP-boot-stack-vmware-and-nak-rebase: 引导栈 VMware 兼容与 NAK 重基
+
+## 版本信息
 
 | | |
 |---|---|
 | **Version** | `v3.0.0-WP-boot-stack-vmware-and-nak-rebase` |
 | **Date** | 2026-11-23 |
-| **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-boot-stack-vmware-and-nak-rebase |
-| **Assets** | 3 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-boot-stack-vmware-and-nak-rebase) |
+| **Assets** | 3 个附件 |
+| **源码规模** | 1,080 个 `.c/.h/.S/.asm` 文件 / 291,405 行 |
+| **syscall 面** | 54 个 `SYS_*` |
+| **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
-
-## Release notes
-
-### Boot-stack VMware & NAK rebase (all gates green on build 511)
-
-### 4.1 The handoff compare report
-Three-version archaeology (A = last GRUB, B = first OCBL, C = current main) with the register/hardware handoff comparison report in-tree (`evidence/wp-boot-stack-vmware-and-nak-rebase/handoff-compare-report.md`): what GRUB implicitly set up that OCBL/OCRMECL did not.
-
-### 4.2 The VMware triple-fault structural fixes (F1-F4, no patches, no special-casing)
-- F1: serial polling timeouts across the whole chain (OCRMECL stage1/core, OCBL stage1, ocbl serial) - a stuck THR-empty bit no longer hangs the boot
+## 新增内容
+- Three-version archaeology (A = last GRUB, B = first OCBL, C = current main) with the register/hardware handoff comparison report in-tree (`evidence/wp-boot-stack-vmware-and-nak-rebase/handoff-compare-report.md`): what GRUB implicitly set up that OCBL/OCRMECL did not.
 - F2: COM1 SCR probe (dual-pattern write/read-back) - VMware's serial differences tolerated
 - F3: VGA progress marks (R/B/F/A/G/P/I/L/M/S) on text row 24 - a dead point shows on the panel
-- F4: IA32_EFER explicitly normalized at handoff (with the rcx-clobber bug fixed)
-Three live-caught bugs found and fixed during the work (the EFER rcx clobber, the vga_mark ES/flat-cache break, the vga_mark bh residue).
+- 13 files renamed per [category]_[class/role]_[role] in ocrmecl/ + ocbl/ (pure renames, zero business logic; Makefiles, link scripts and docs re-referenced; the boot_handoff.h contract unchanged).
+- **代码规模变化**：相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase`，文件 +0、行数 +173。
+## 修复内容
+- **4.2 The VMware triple-fault structural fixes (F1-F4, no patches, no special-casing)**
+  - F1: serial polling timeouts across the whole chain (OCRMECL stage1/core, OCBL stage1, ocbl serial) - a stuck THR-empty bit no longer hangs the boot
+- **4.4 Strict matrix + regression + release**
+  - `make test-strict` (`-cpu qemu64,enforce -machine vmport=off -boot strict=on`) BIOS + UEFI BOTH GREEN on the final release bytes; 31/31 regression + WP-08 gate 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + reproducible-check PASS + 0-warning build; release-engineering live-caught fixes declared (monitor_screendump PPM race, qemu_shot_vnc firmware paths, the build-511 pinning discipline).
+## 实机截图
 
-### 4.3 The NAK naming rebase of the boot chain
-13 files renamed per [category]_[class/role]_[role] in ocrmecl/ + ocbl/ (pure renames, zero business logic; Makefiles, link scripts and docs re-referenced; the boot_handoff.h contract unchanged).
+以下两张均为 `v3.0.0-WP-boot-stack-vmware-and-nak-rebase` 自己的**官方发布 ISO**（从该版本 GitHub Release 下载，字节数与 Release 声明一致）在 QEMU 下的真实截屏（第一张为启动完成画面，第二张为执行 `help` 后的输出）。未使用其它版本画面冒充。
 
-### 4.4 Strict matrix + regression + release
-`make test-strict` (`-cpu qemu64,enforce -machine vmport=off -boot strict=on`) BIOS + UEFI BOTH GREEN on the final release bytes; 31/31 regression + WP-08 gate 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + reproducible-check PASS + 0-warning build; release-engineering live-caught fixes declared (monitor_screendump PPM race, qemu_shot_vnc firmware paths, the build-511 pinning discipline).
+![v3.0.0-WP-boot-stack-vmware-and-nak-rebase 实机启动画面](./v3_0_0_WP_boot_stack_vmware_and_nak_rebase.png)
 
-### Assets (SHA256)
-| Asset | SHA256 |
-|---|---|
-| opencube-...-nak-rebase.iso | fb8965f42885088fb9e760a04084ddccba982bc18376480d3d34d5e4df4491a8 |
-| opencube-...-nak-rebase-src.zip | 00fbbe86610d065bd8cda26ce3d05a1d23f2050727789776aabeb85389604675 |
-| opencube-...-nak-rebase-update.tar.gz | 24bc7c1d8593c25dbcfa79cac7d55ac897efb0a873247e47372ec5a068d98692 |
+*v3.0.0-WP-boot-stack-vmware-and-nak-rebase 实机启动画面（banner `3.0.0-WP-boot-stack-vmware-and-nak-rebas`，停在 `ush>`）。*
 
-### Quick start
-```
-qemu-system-x86_64 -m 512M -cdrom opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase.iso -boot d -display none -serial stdio
-ush> uname
-```
+![v3.0.0-WP-boot-stack-vmware-and-nak-rebase help 输出](./v3_0_0_WP_boot_stack_vmware_and_nak_rebase-2.png)
 
-### Known issues
+*v3.0.0-WP-boot-stack-vmware-and-nak-rebase 执行 help 后的输出。*
+
+## 拓展接口
+
+- **syscall**：54 个 `SYS_*` 定义；上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase` 为 54 个。
+- **L1SVC**：20 个 `L1SVC_CAT_*` 类别 / 243 个 `L1SVC_*` 标识；上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase` 为 20 类 / 243 个。
+- 相对 `v3.0.0-WP-runtime-hardening-and-experience-rebase`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**L1SVC 类别共 20 个**：`BLOCK`、`CAMERA`、`CRYPTO`、`DIAG`、`DISPLAY`、`FS`、`HEALTH`、`INPUT`、`KLOG`、`L1`、`NET`、`NIC`、`OCIRE`、`OTA`、`POWER`、`SND`、`TIME`、`TUI`、`USB`、`WATCHDOG`
+
+**各前缀下的 op 数量**：`DIAG`=51、`BLK`=23、`NIC`=20、`DISP`=19、`SND`=17、`OTA`=16、`NET`=14、`CAM`=10、`PWR`=9、`TUI`=9、`USB`=9、`FS`=6、`TIME`=4、`HEALTH`=3
+
+**syscall 全量（54 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_L1SVC`
+- `SYS_LINK`、`SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`
+- `SYS_MUNMAP`、`SYS_NETACCEPT`、`SYS_NETBIND`、`SYS_NETCLOSE`、`SYS_NETCMD`、`SYS_NETCONNECT`
+- `SYS_NETRECV`、`SYS_NETSEND`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`
+- `SYS_READ`、`SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`
+- `SYS_SIGACTION`、`SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_SOCKET`、`SYS_STAT`、`SYS_SYMLINK`
+- `SYS_UNLINK`、`SYS_UPTIME`、`SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **1,080 文件 / 291,405 行**，相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase` 净增 173 行，构成后续版本的分支基线。
+- 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
+
+## 已知技术债务
+
+- **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **292 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **957,776 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
 - K-08 (this package): the sandbox cannot run VMware - F1-F4 are structural fixes proven by the strict matrix; the user-side VMware re-test is the standing acceptance item (the VGA row-24 mark chain exposes any residual dead point on the panel)
 - The 2.x GRUB-track FAT32-registration dead point under VMware is kernel device-probing work (future package)
 - EFI ld RWX warnings (wp06g1 era) and `make test` host-unit K-01 carry over declared
 - K-01/K-02/K-03/K-05/K-06/K-07 carry over (see KNOWN_ISSUES)
-
-## 扩展接口
-
-该 Release 的原始正文未提及新增扩展接口。
-
-## Assets
-
-- `opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase-src.zip` — 7,466,216 B
-- `opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase-update.tar.gz` — 1,409,400 B
-- `opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase.iso` — 4,196,352 B
 
 ---
 

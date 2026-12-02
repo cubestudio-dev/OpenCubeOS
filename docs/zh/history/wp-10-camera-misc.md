@@ -1,0 +1,72 @@
+---
+title: "WP-10-camera_misc — 摄像与杂项五域：UVC/SCSI/gameport/并口/红外"
+---
+
+# WP-10-camera_misc: 摄像与杂项五域：UVC/SCSI/gameport/并口/红外
+
+## 版本信息
+
+| | |
+|---|---|
+| **Version** | `WP-10-camera_misc` |
+| **Date** | 2026-10-14 |
+| **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-camera_misc) |
+| **Assets** | 2 个附件 |
+| **源码规模** | 337 个 `.c/.h/.S/.asm` 文件 / 126,672 行 |
+| **syscall 面** | 46 个 `SYS_*` |
+| **L1SVC 面** | 尚无（0 个） |
+
+## 新增内容
+
+- IEEE 1284 并口：SPP 正向/反向、EPP 1.7/1.9 地址/数据周期、ECP 模式+FIFO、LPT1-LPT3（`0x378`/`0x278`/`0x3BC`）。SPP 字节经 `-parallel file:` chardev 验证。
+- 游戏端口：`0x200`/`0x201` 的 RC 计时轴测量并校准、4 个按键（QEMU 中诚实地不存在）。
+- 红外：ACPI 上的 CIR、次级 16550 上的 SIR（真实环回）、NEC/RC-5/RC-6/SIRC 编解码器带已知答案向量。
+- SCSI：SAM 风格命令核心（INQUIRY/READ CAPACITY 10+16/READ 10+16/WRITE 10+16/REQUEST SENSE/MODE SENSE/SYNCHRONIZE CACHE 的 CDB 构造器、响应解析器、每设备队列、透明的 UNIT ATTENTION 重试），外加由 mini-SCRIPTS 程序驱动的 LSI 53C895A HBA 后端，含真实介质 I/O 的异步 disconnect/reselect 协议。直接访问目标以 sda.. 形式进入块层并经过 MBR/GPT 解析。
+- **代码规模变化**：相对上一版 `WP-10-wireless_bluetooth`，文件 +28、行数 +8,563。
+
+## 修复内容
+
+该 Release 正文**未单独列出修复项**——它是功能/结构批次，不声称修复任何缺陷。
+
+## 实机截图
+
+以下两张均为 `WP-10-camera_misc` 版本在 QEMU 下的真实截屏——不是模拟图，也不是用新版本冒充。
+
+![WP-10-camera_misc 实机画面一](./WP_10_camera_misc.png)
+
+*WP-10-camera_misc 实机运行画面（其一）。*
+
+![WP-10-camera_misc 实机画面二](./WP_10_camera_misc-2.png)
+
+*WP-10-camera_misc 实机运行画面（其二）。*
+
+## 拓展接口
+
+- **syscall**：46 个 `SYS_*` 定义；上一版 `WP-10-wireless_bluetooth` 为 46 个。
+- **L1SVC**：该版本树中不存在 `L1SVC_*` 定义——这一层在 v2.0.0 才引入。
+- 相对 `WP-10-wireless_bluetooth`，syscall 与 L1SVC 面**无增减**——本版改的是行为与实现，不动 ABI。
+
+**syscall 全量（46 个）**：
+
+- `SYS_BRK`、`SYS_CHDIR`、`SYS_CHMOD`、`SYS_CHOWN`、`SYS_CLOSE`、`SYS_DUP`
+- `SYS_DUP2`、`SYS_EXECVE`、`SYS_EXIT`、`SYS_EXIT2`、`SYS_FORK`、`SYS_GETCH`
+- `SYS_GETCWD`、`SYS_GETPID`、`SYS_GETPPID`、`SYS_IOCTL`、`SYS_KILL`、`SYS_LINK`
+- `SYS_MAP_SOLIB`、`SYS_MEMINFO`、`SYS_MKDIR`、`SYS_MMAP`、`SYS_MPROTECT`、`SYS_MUNMAP`
+- `SYS_NETCMD`、`SYS_OPEN`、`SYS_PIPE`、`SYS_POLL`、`SYS_PS`、`SYS_READ`
+- `SYS_READDIR`、`SYS_READLINE`、`SYS_READLINK`、`SYS_RMDIR`、`SYS_SELECT`、`SYS_SIGACTION`
+- `SYS_SIGNAL`、`SYS_SIGRETURN`、`SYS_STAT`、`SYS_SYMLINK`、`SYS_UNLINK`、`SYS_UPTIME`
+- `SYS_WAIT4`、`SYS_WRITE`、`SYS_WRITE2`、`SYS_WRITE_AND_EXIT`
+
+## 打下的基础
+
+- 该版代码树 **337 文件 / 126,672 行**，相对上一版 `WP-10-wireless_bluetooth` 净增 8,563 行，构成后续版本的分支基线。
+- 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
+
+## 已知技术债务
+
+- 该 Release 正文未显式登记遗留问题；按当时的验收记录，本版视为已闭合。
+- **结构债**：用户态接口仍是裸 `SYS_*`，没有带类别/编号的服务面；接口一多，syscall 编号表本身就是维护负担。
+
+---
+
+[← 返回历史大区索引](./index)
