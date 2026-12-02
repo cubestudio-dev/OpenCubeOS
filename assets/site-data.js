@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-vmware-hardware-compat-and-boot-closure",
-  build: 544,
-  date: "2026-12-02",
-  changes: "This release stops the OCBL double fault seen on VMware. The boot loader used to write the legacy VGA text plane at 0xB8000 directly; on a hypervisor whose E820 map marks that range reserved the store is rejected, the page-fault handler faults again and the machine dies in a #DF before the menu is drawn. OCBL now asks the firmware which video mode is current (int 10h AH=0Fh) and only takes the direct-store path for the 80x25 text modes, falling back to BIOS video calls otherwise. Adds make test-vmware-sim, a bench shaped after the field .vmx (q35, IDE, HPET, 1 vCPU, 256 MB, e1000, no KVM). Still open and awaiting real-hardware confirmation: the ATA DMA retry storm and the i8042 spurious-scancode issue.",
+  version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+  build: 536,
+  date: "2026-11-29",
+  changes: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
   description: {
-    en: "This release stops the OCBL double fault seen on VMware. The boot loader used to write the legacy VGA text plane at 0xB8000 directly; on a hypervisor whose E820 map marks that range reserved the store is rejected, the page-fault handler faults again and the machine dies in a #DF before the menu is drawn. OCBL now asks the firmware which video mode is current (int 10h AH=0Fh) and only takes the direct-store path for the 80x25 text modes, falling back to BIOS video calls otherwise. Adds make test-vmware-sim, a bench shaped after the field .vmx (q35, IDE, HPET, 1 vCPU, 256 MB, e1000, no KVM). Still open and awaiting real-hardware confirmation: the ATA DMA retry storm and the i8042 spurious-scancode issue.",
-    zh: "本版本修复 VMware 下的 OCBL 双故障死机。引导加载器原先直接写 0xB8000 旧式 VGA 文本平面；在 E820 把该区间标为保留的虚拟机上，这次写入被拒绝，页错误处理自身再次故障，于是在菜单绘制之前就死于 #DF。OCBL 现在先向固件查询当前视频模式（int 10h AH=0Fh），只有 80x25 文本模式才走直写路径，否则降级到 BIOS 视频调用。新增 make test-vmware-sim，按现场 .vmx 构造（q35、IDE、HPET、单 vCPU、256MB、e1000、无 KVM）。仍未修复、待实机确认：ATA DMA 重试风暴与 i8042 幽灵扫描码。"
+    en: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-vmware-input-fix-and-ocse-sync release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
       size: 4253696,
       size_h: "4.1 MiB",
-      sha256: "98f5dc9f015e8a5f9be0602d5d62ac5b685985a3c4e24073b77040f2d57b0e8d",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
+      sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip",
-      size: 10011617,
-      size_h: "9.5 MiB",
-      sha256: "7036c65c6010d8b2f3d7982c1287095e6847d86600441430fbb7abfc7c35eae2",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip"
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
+      size: 7551992,
+      size_h: "7.2 MiB",
+      sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz",
-      size: 1439462,
+      name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
+      size: 1439340,
       size_h: "1.4 MiB",
-      sha256: "6e41b58a0ee95c67203d0544e6bd5bcefade4b459f2787671654bfb970a2475f",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz"
+      sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-vmware-hardware-compat-and-boot-closure",
-    date: "2026-12-02",
+    version: "3.0.0-WP-vmware-input-fix-and-ocse-sync",
+    date: "2026-11-29",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
         size: 4253696,
         size_h: "4.1 MiB",
-        sha256: "98f5dc9f015e8a5f9be0602d5d62ac5b685985a3c4e24073b77040f2d57b0e8d",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
+        sha256: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
-        size: 5056512,
+        name: "ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso",
+        size: 5054464,
         size_h: "4.8 MiB",
-        sha256: "34598197835325e18b3822c64829a50cbcbd5e316aa645a37a5d1f0dc8264c67",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso"
+        sha256: "ea327d7bfcdadbe93422c16e6bf88e40fe884c9dbf152ccc934254c8d3b2500b",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vmware-input-fix-and-ocse-sync.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz",
-        size: 1439462,
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz",
+        size: 1439340,
         size_h: "1.4 MiB",
-        sha256: "6e41b58a0ee95c67203d0544e6bd5bcefade4b459f2787671654bfb970a2475f",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz"
+        sha256: "68a574ade00527064173e2b8c1e97f55a7dd1bedec52fac5ffed6a317ce9cf8b",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip",
-        size: 10011617,
-        size_h: "9.5 MiB",
-        sha256: "7036c65c6010d8b2f3d7982c1287095e6847d86600441430fbb7abfc7c35eae2",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip"
+        name: "opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip",
+        size: 7551992,
+        size_h: "7.2 MiB",
+        sha256: "2e867db27b0e056542116e145dc45a1e15e231ae54600d3fa18b4e004ceec988",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vmware-input-fix-and-ocse-sync-src.zip"
       }
     }
   },
@@ -83,15 +83,15 @@ window.SITE_DATA = {
     commands: 314,
     interfaces: 223,
     syscalls: 54,
-    lines: "167,901"
+    lines: "167,803"
   },
   history: [
-    { version: "3.0.0-WP-regression-bisect-and-system-stability-fix", date: "2026-11-29",
-      iso_sha: "40bac5d0164cf693fc7738c35e46b4ceef5f0842cb73069e9e9c7e9653059d95",
-      iso_size: 4255744 },
     { version: "3.0.0-WP-severe-fix-and-closure", date: "2026-11-28",
       iso_sha: "f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767",
       iso_size: 4251648 },
+    { version: "3.0.0-WP-compat-and-security-hardening", date: "2026-11-25",
+      iso_sha: "040a60ad47680b2d8e17b1eaff1e9b8b227ec6add5b577d4d6ef3dd7d0c01e20",
+      iso_size: 4212736 },
     { version: "3.0.0-WP-boot-stack-vmware-and-nak-rebase", date: "2026-11-23",
       iso_sha: "fb8965f42885088fb9e760a04084ddccba982bc18376480d3d34d5e4df4491a8",
       iso_size: 4196352 },

@@ -271,15 +271,9 @@
         }
         for (var h = 0; h < (d.history || []).length; h++) {
           var e = d.history[h];
-          /* B-fix (audit B-4): only link an ISO we actually archive. The
-             old fallback synthesised downloads/opencube-<version>.iso for
-             every row without an iso_url - 17 of the history rows - and
-             those files were never uploaded, so every one of them 404'd.
-             No iso_url now means no link (the size/sha columns are "-"
-             for the same rows). */
           var isoRef = e.iso_url
             ? "<a href='" + e.iso_url + "'>iso</a>"
-            : "-";
+            : "<a href='downloads/opencube-" + e.version + ".iso'>iso</a>";
           html += "<tr><td class='v'>" + e.version + "</td><td>" + e.date +
                   "</td><td>" + isoRef + "</td><td>" + fmt(e.iso_size) +
                   "</td><td class='sha'>" + e.iso_sha + "</td></tr>";
