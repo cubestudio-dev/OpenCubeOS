@@ -307,7 +307,13 @@ static void pager_render_status(int top, int end) {
     v = g_pager_count, k = 0;
     if (v == 0) n[k++] = '0';
     while (v > 0 && k < 10) { n[k++] = '0' + (v % 10); v /= 10; }
-    for (int i = k - 1; i >= 0 && o < 96; i++) bar[o++] = n[i];
+    /* The digits were built backwards, so they are emitted backwards too.
+     * This loop used to count UP from k-1, which is false immediately
+     * (i >= 0 holds for every positive int), so it read past the end of
+     * n[] and copied stack garbage into the status bar for the remaining
+     * ~90 bytes. On VGA that garbage paints as solid blocks - the row of
+     * squares under "[-- lines 1-23/..." that the field report shows. */
+    for (int i = k - 1; i >= 0 && o < 96; i--) bar[o++] = n[i];
     const char post[] = "  PgDn:next PgUp:prev q:quit --]";
     for (int i = 0; post[i] && o < 98; i++) bar[o++] = post[i];
     bar[o] = 0;

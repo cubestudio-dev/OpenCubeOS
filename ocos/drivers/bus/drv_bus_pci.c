@@ -183,6 +183,28 @@ u32 driver_pci_read_bar(u8 bus, u8 dev, u8 func, int bar_index) {
     }
 }
 
+/* PCI Local Bus Specification 3.0, 6.2.5.1: the type of a BAR is encoded
+ * in the register itself - bit 0 distinguishes I/O from memory, and for
+ * memory BARs bits 2:1 give the decoding width (00 = 32-bit, 10 = 64-bit
+ * using the adjacent BAR for the upper half). Those bits are masked away
+ * by driver_pci_read_bar(), which is why a separate accessor is needed:
+ * a driver that wants to decide between in/out and a memory store must
+ * read the hardware's own answer, not assume one. */
+u32 driver_pci_bar_raw(u8 bus, u8 dev, u8 func, int bar_index) {
+    if (bar_index < 0 || bar_index > 5) return 0;
+    return driver_pci_read_config(bus, dev, func, (u8)(0x10 + bar_index * 4));
+}
+
+int driver_pci_bar_kind(u8 bus, u8 dev, u8 func, int bar_index) {
+    u32 bar = driver_pci_bar_raw(bus, dev, func, bar_index);
+    if (bar_index < 0 || bar_index > 5) return -1;
+    if (bar & 0x1u)
+        return DRV_PCI_BAR_IO;
+    if (((bar >> 1) & 0x3u) == 0x2u)
+        return DRV_PCI_BAR_MEM64;
+    return DRV_PCI_BAR_MEM32;
+}
+
 void driver_pci_init(void) {
     /* Nothing to init, PCI config space is always accessible. */
 }

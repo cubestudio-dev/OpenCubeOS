@@ -615,7 +615,19 @@ static int e1000_init(void) {
     g_e1000_dev = dev;
     g_e1000_func = func;
 
-    /* Read BAR0 for MMIO base. */
+    /* Read BAR0 for MMIO base.
+     *
+     * PCI Local Bus Spec 3.0, 6.2.5.1: the register itself says whether the
+     * window is I/O or memory. This used to take driver_pci_read_bar()'s
+     * masked address and assume memory unconditionally - correct for the
+     * emulated NICs that happened to decode BAR0 as memory, wrong for any
+     * device that decodes it as an I/O window, and silently an MMIO store
+     * into whatever lives at that port number. Ask the hardware. */
+    int bar_kind = driver_pci_bar_kind(bus, dev, func, 0);
+    if (bar_kind == DRV_PCI_BAR_IO) {
+        screen_console_puts("e1000: BAR0 is I/O space, this driver needs MMIO\n");
+        return -1;
+    }
     u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
     if (bar0 == 0) {
         screen_console_puts("e1000: BAR0 is zero\n");

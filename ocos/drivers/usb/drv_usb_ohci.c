@@ -766,6 +766,9 @@ static int driver_usb_ohci_probe_one(u8 bus, u8 dev, u8 func) {
     driver_usb_ohci_state_t *o = &g_ohci[g_n_ohci];
     memset(o, 0, sizeof(*o));
 
+    /* PCI Local Bus Spec 3.0, 6.2.5.1: OHCI registers are a MEMORY BAR;
+     * refuse an I/O-decoded BAR0 instead of MMIO-ing a port number. */
+    if (driver_pci_read_config(bus, dev, func, 0x10) & 0x1) return -1;
     u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
     if (bar0 & 1) {
         driver_usb_ohci_log("ohci: BAR0 is I/O, expected MMIO\n");

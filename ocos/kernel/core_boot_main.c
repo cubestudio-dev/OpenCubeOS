@@ -411,7 +411,13 @@ void kmain(u64 magic, u64 mbi_phys) {
     driver_input_keyboard_init();
     OC_LOG_OK2("PS/2 keyboard (scancode set 1 -> ASCII)");
     screen_serial_in_init();
-    OC_LOG_OK2("COM1 serial RX -> keyboard queue");
+    /* Supplement 4.1: the serial line is an OPTIONAL second input source.
+     * Without a UART the console and the PS/2 keyboard stay fully
+     * functional; report which way it went instead of pretending. */
+    if (screen_serial_present())
+        OC_LOG_OK2("COM1 serial RX -> keyboard queue");
+    else
+        OC_LOG_OK2("no UART at 0x3F8 - serial RX disabled (PS/2 only)");
     screen_console_in_init();
     OC_LOG_OK2("console input line editor");
 

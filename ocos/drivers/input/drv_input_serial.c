@@ -45,14 +45,82 @@ static u8  g_csi_len;
 /* forward: the per-byte decoder (defined below the drain) */
 static void serial_in_feed(u8 b);
 
+/* WP-vmware-hardware-compat-and-boot-closure-Supplement 4.1: is there a
+ * 16550-compatible UART at COM1 at all?
+ *
+ * The field report is unambiguous about the symptom - with no serial port
+ * attached, ush> fills with solid blocks and the shell spams
+ * "command not found:" - and equally unambiguous about the trigger: with
+ * the port present, nothing happens. The only thing that changes between
+ * those two runs is whether the I/O port window answers.
+ *
+ * On an ISA/PCI machine with no UART decoded at 0x3F8, reads from that
+ * window return all-ones (the classic floating-bus value). The receive
+ * path below used to trust LSR bit 0 alone, so a floating 0xFF read as
+ * "data ready" and every 10 ms tick pushed up to 32 garbage bytes into the
+ * keyboard ring. Those bytes become characters; the VGA glyph for 0xFF is
+ * a solid block; the line editor submits them and the shell reports the
+ * command as not found. That is the whole phenomenon - it needs no clearing
+ * of the screen and no dropping of input to explain.
+ *
+ * The probe follows the NS16550D data sheet: the Scratch register (offset
+ * 7) is read/write and holds whatever is written. Two distinct patterns are
+ * used, because a single pattern can coincide with a floating bus value or
+ * with a leftover. A device that fails both is not a UART and its receive
+ * path must never be armed. This is a real detection, not a heuristic:
+ * the register is part of the chip, not of the surrounding chipset.
+ *
+ * Note the probe deliberately does NOT rely on the LSR error bits: a
+ * floating bus reports FE/PE/BI set as well, so "ignore bytes with errors"
+ * would silently swallow a genuine UART's break condition. Presence is a
+ * property of the device, so it is tested against the device. */
+static int g_serial_present = -1;   /* -1 = not probed yet */
+
+#define UART_SCR 0x07               /* NS16550D: Scratch register */
+#define UART_LSR 0x05               /* Line Status register */
+#define UART_LSR_DR   0x01          /* data ready */
+#define UART_LSR_OE   0x02          /* overrun error */
+#define UART_LSR_PE   0x04          /* parity error */
+#define UART_LSR_FE   0x08          /* framing error */
+#define UART_LSR_BI   0x10          /* break interrupt */
+#define UART_LSR_ERR  0x1E          /* OR of the four error bits above */
+
+int screen_serial_present(void) {
+    if (g_serial_present >= 0)
+        return g_serial_present;
+
+    u8 save = inb(COM1 + UART_SCR);
+
+    outb(COM1 + UART_SCR, 0x5A);
+    u8 r1 = inb(COM1 + UART_SCR);
+    outb(COM1 + UART_SCR, 0xA5);
+    u8 r2 = inb(COM1 + UART_SCR);
+
+    /* Put back whatever was there so a real chip is left as we found it. */
+    outb(COM1 + UART_SCR, save);
+
+    /* A 16550 must echo both patterns. 0xFF/0x00 are what a floating bus
+     * and a stuck-low window give back, so they are rejected by the
+     * pattern comparison itself rather than by a special case. */
+    g_serial_present = (r1 == 0x5A && r2 == 0xA5) ? 1 : 0;
+    return g_serial_present;
+}
+
 void screen_serial_in_init(void) {
+    g_csi_state = 0;
+    g_csi_len = 0;
+
+    /* No UART: leave IRQ4 and the tick hook unarmed. The console and the
+     * PS/2 keyboard are initialised independently (see core_boot_main.c),
+     * so the machine keeps a working interactive shell - the serial line
+     * was only ever one of two input sources. */
+    if (!screen_serial_present())
+        return;                     /* caller reports it; see the header */
+
     /* Enable FIFO + trigger at 1 byte. */
     outb(COM1 + 2, 0xC7);
     /* Enable received-data-available IRQ (bit 0 of IER). */
     outb(COM1 + 1, 0x01);
-    /* 3.0.0-WP04-fix1: CSI decoder starts idle. */
-    g_csi_state = 0;
-    g_csi_len = 0;
     /* IRQ4 will now fire on each byte received. */
     arch_irq_register_handler(4, screen_serial_in_irq_handler, NULL);
     /* K-09 (WP-severe-fix-and-closure): the 10 ms tick backstop for the
@@ -141,13 +209,44 @@ static void serial_in_drain(void) {
     /* Check IIR: bit 0 = 0 means interrupt pending. An IIR with no
      * interrupt pending can still be called with LSR DR=1 (the tick
      * poll's precondition) - exactly the level-held state an edge loss
-     * strands - so the drain walks the DR bit, not the IIR. */
-    if (inb(COM1 + 5) & 0x01) {
-        int drained = 0;
-        while (drained < 32 && (inb(COM1 + 5) & 0x01)) {
-            drained++;
-            serial_in_feed(inb(COM1));
+     * strands - so the drain walks the DR bit, not the IIR.
+     *
+     * Supplement 4.1: the presence probe above stops the no-UART case,
+     * but the drain still must not trust a single status bit - a UART can
+     * sit on a shared/floating window during early bring-up, and the PS/2
+     * side already learned this the hard way (driver_input_keyboard.c
+     * drops the i8042's 0xFF "no data" byte and re-drains on a run of
+     * spurious interrupts). The same two guards apply here:
+     *
+     *   1. Only consume when DR is set AND the four line-error bits are
+     *      clear. A read that reports FE/PE/BI/OE is not a character.
+     *   2. Drop 0xFF explicitly. With the LSR read back as all-ones it is
+     *      indistinguishable from a floating window, and it is never a
+     *      legitimate character in a text console, so it can only ever
+     *      become the solid-block glyph the field report shows.
+     *
+     * A guard that is never needed on real hardware costs one compare;
+     * a guard that is missing costs the console. */
+    u8 lsr = inb(COM1 + UART_LSR);
+    if ((lsr & UART_LSR_DR) == 0)
+        return;
+
+    int drained = 0;
+    while (drained < 32) {
+        lsr = inb(COM1 + UART_LSR);
+        if ((lsr & UART_LSR_DR) == 0)
+            break;
+        drained++;
+        /* A window that answers 0xFF everywhere reports every error bit
+         * at once; skip the data read entirely in that case. */
+        if (lsr & UART_LSR_ERR) {
+            (void)inb(COM1);        /* consume the flagged byte */
+            continue;
         }
+        u8 b = inb(COM1);
+        if (b == 0xFF)
+            continue;               /* never a console character */
+        serial_in_feed(b);
     }
 }
 
@@ -173,7 +272,11 @@ void screen_serial_in_irq_handler(void *ctx, arch_irq_frame_t *f) {
  * sees what the IRQ path failed to collect. */
 void screen_serial_in_poll(void *ctx) {
     (void)ctx;
-    if (inb(COM1 + 5) & 0x01)
+    if (!screen_serial_present())
+        return;
+    /* Same guard as the IRQ path: DR set and no line error. */
+    u8 lsr = inb(COM1 + UART_LSR);
+    if ((lsr & UART_LSR_DR) && !(lsr & UART_LSR_ERR))
         serial_in_drain();
 }
 /* The per-byte decoder (CSI/SS3 pre-decode + legacy mapping).

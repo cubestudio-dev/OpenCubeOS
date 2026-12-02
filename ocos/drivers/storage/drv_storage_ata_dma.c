@@ -591,6 +591,15 @@ static int driver_block_ata_dma_init_ctrl(u8 bus, u8 dev, u8 func) {
         return -1;
     }
     driver_pci_enable_device(bus, dev, func);
+    /* BAR4 is the Bus Master IDE I/O window - it MUST be I/O space (PCI
+     * IDE controller spec 1.1, 2.2: BAR4 is the primary/secondary bus
+     * master register block, accessed with port I/O). read_bar() masks the
+     * type bit, so verify it is I/O before using it as a port base; a
+     * memory-decoded BAR4 would send in/out to an address instead. */
+    if ((driver_pci_read_config(bus, dev, func, 0x10 + 4 * 4) & 0x1) == 0) {
+        screen_console_puts("ata: BAR4 is not I/O space, DMA unavailable\n");
+        return -1;
+    }
     u32 bar4 = driver_pci_read_bar(bus, dev, func, 4);
     if (bar4 == 0) {
         dlog_bdf("ata_dma: IDE controller at ", bus, dev, func,

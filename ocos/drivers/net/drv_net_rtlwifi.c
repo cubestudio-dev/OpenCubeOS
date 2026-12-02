@@ -457,6 +457,7 @@ static int rtl_attach(wl_device_t *dev)
         cmd = driver_pci_read_config(bus, d, fn, 0x04);
         cmd |= 0x0007;
         driver_pci_write_config(bus, d, fn, 0x04, cmd);
+        if (driver_pci_read_config(bus, d, fn, 0x10) & 0x1) return -1;
         bar0 = driver_pci_read_bar(bus, d, fn, 0);
         if (bar0 & 1) { kfree(p); dev->family_priv = 0; return -3; }
         p->mmio = (volatile u32 *)(uintptr_t)bar0;

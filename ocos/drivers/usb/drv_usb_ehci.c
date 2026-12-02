@@ -787,6 +787,10 @@ static int driver_usb_ehci_probe_one(u8 bus, u8 dev, u8 func) {
     driver_usb_ehci_state_t *e = &g_ehci[g_n_ehci];
     memset(e, 0, sizeof(*e));
 
+    /* PCI Local Bus Spec 3.0, 6.2.5.1: EHCI operational registers live in
+     * a MEMORY BAR. read_bar() masks the type bits away, so test the raw
+     * register before dereferencing it as memory. */
+    if (driver_pci_read_config(bus, dev, func, 0x10) & 0x1) return -1;
     u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
     if (bar0 & 1) {
         driver_usb_ehci_log("ehci: BAR0 is I/O, expected MMIO\n");

@@ -225,6 +225,12 @@ void driver_block_virtio_blk_init(void) {
     driver_pci_enable_device(bus, dev, func);
 
     /* BAR0 = I/O base. */
+    /* Legacy virtio-blk exposes its register window as I/O space (virtio
+     * 1.0 legacy interface, 4.1.2.1: BAR0 for the legacy layout). */
+    if ((driver_pci_read_config(bus, dev, func, 0x10) & 0x1) == 0) {
+        screen_console_puts("virtio-blk: BAR0 is not I/O space\n");
+        return -1;
+    }
     u32 io_base = driver_pci_read_bar(bus, dev, func, 0);
     if (io_base == 0) {
         driver_block_virtio_blk_log("virtio-blk: BAR0 invalid\n");

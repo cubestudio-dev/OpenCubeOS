@@ -16,6 +16,13 @@
 
 void screen_serial_in_init(void);
 
+/* WP-vmware-hardware-compat-and-boot-closure-Supplement 4.1: 1 when a
+ * 16550-compatible UART answered the Scratch-register probe at COM1.
+ * Results are latched; callers may ask before or after init. The receive
+ * path is only armed when this returns 1, so a machine with no serial port
+ * keeps a clean console and a working PS/2 keyboard. */
+int screen_serial_present(void);
+
 /* IRQ4 handler (called from arch_irq_dispatch). */
 void screen_serial_in_irq_handler(void *ctx, arch_irq_frame_t *f);
 

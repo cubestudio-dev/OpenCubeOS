@@ -11,6 +11,7 @@
 #include "ocbl_platform.h"
 #include "ocbl_vga.h"
 #include "ocbl_bios.h"
+#include "ocbl_serial.h"
 
 /* ---- clock: the PIT channel 0 read directly -----------------------
  * WP-runtime-hardening: OCRMECL flattens the machine with every PIC
@@ -125,10 +126,125 @@ u32 ocbl_plat_ms(void)
     return g_ms;
 }
 
-/* ---- keyboard: int 16h (PS/2) + int 14h (serial line) ----
- * Both sources collapse to the same three-key contract. */
+/* ---- keyboard: i8042 bring-up + int 16h (PS/2) + direct 0x3F8 ----
+ *
+ * WP-vmware-hardware-compat-and-boot-closure-Supplement 4.2: why the menu
+ * ignored the keyboard on the field machine.
+ *
+ * OCRMECL remaps the 8259A pair and then masks EVERY line (see
+ * ocrmecl/bios/ocrmecl_bios_core.asm: "OCW1: mask everything", 0xFF to
+ * both IMRs). That is deliberate - the compatibility layer takes the
+ * machine over and wants no interrupts arriving while it relocates OCBL -
+ * but nothing ever unmaskes IRQ1 again, and the firmware's int 16h
+ * keyboard service depends on IRQ1 to move bytes from the i8042 into the
+ * BIOS data area keyboard buffer (40:1A). With IRQ1 masked the buffer is
+ * never appended to, so int 16h AH=01h reports "no key" forever.
+ *
+ * QEMU hides this: SeaBIOS' int 16h also drains the controller by polling
+ * 0x64 on each call, so the menu still works there. VMware's firmware
+ * relies on the interrupt, so the menu is stone deaf. That is exactly the
+ * "QEMU is forgiving, the field machine is not" gap this package exists to
+ * close - and it is fixable without touching the firmware: unmask IRQ1
+ * ourselves before the first getkey, and additionally drain the i8042
+ * directly so the path does not depend on the firmware at all.
+ *
+ * Order matters: enable the keyboard interface in the controller first,
+ * flush whatever stale byte the masked period left behind, then open the
+ * PIC line. Interrupts stay disabled (IF=0) in the loader, so the unmask
+ * alone cannot deliver anything asynchronously - the drain below is what
+ * actually collects the scancodes, which keeps this deterministic. */
+#define I8042_DATA   0x60
+#define I8042_STAT   0x64
+#define I8042_ST_OBF 0x01
+#define I8042_ST_AUX 0x20
+#define PIC1_DATA    0x21
+
+static int g_kbd_brought_up;
+
+static void ocbl_kbd_bring_up(void)
+{
+    if (g_kbd_brought_up)
+        return;
+    g_kbd_brought_up = 1;
+
+    /* Controller self-test is not needed and costs ~100 ms; just make
+     * sure the first PS/2 port is enabled (command 0xAE). Wait for the
+     * input buffer to drain first, bounded - a firmware that never
+     * clears IBF must not hang the loader. */
+    for (int i = 0; i < 100000; i++) {
+        u8 st;
+        __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+        if ((st & 0x02) == 0) break;
+    }
+    {
+        u8 cmd = 0xAE;                      /* enable first PS/2 port */
+        __asm__ volatile("outb %0, %1" :: "a"(cmd), "dN"((u16)I8042_STAT));
+    }
+
+    /* Flush the output buffer: with IRQ1 masked for the whole OCRMECL
+     * handoff, a byte can be sitting in 0x60 unread. Draining it now
+     * means the first real key is not preceded by stale data. Bounded
+     * (VMware reports 0xFF forever on a machine with no keyboard). */
+    for (int i = 0; i < 32; i++) {
+        u8 st, dat;
+        __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+        if ((st & I8042_ST_OBF) == 0) break;
+        __asm__ volatile("inb %1, %0" : "=a"(dat) : "dN"((u16)I8042_DATA));
+        (void)dat;
+    }
+
+    /* Unmask IRQ1 on the master PIC. Read-modify-write: IRQ0 (timer) and
+     * IRQ2 (cascade) may already be unmasked by a caller and must keep
+     * their state; only bit 1 is cleared. */
+    u8 imr;
+    __asm__ volatile("inb %1, %0" : "=a"(imr) : "dN"((u16)PIC1_DATA));
+    imr = (u8)(imr & (u8)~0x02);
+    __asm__ volatile("outb %0, %1" :: "a"(imr), "dN"((u16)PIC1_DATA));
+}
+
+/* Direct i8042 scancode poll - the firmware-independent lane.
+ *
+ * Returns 1 and fills *sc when a scancode was consumed. Deliberately does
+ * NOT consult the BIOS data area: on the field machine that area is empty
+ * precisely because IRQ1 was masked, and re-deriving the gate from it is
+ * what made this fail in the first place. 0xFF is dropped for the same
+ * reason the kernel's PS/2 driver drops it (driver_input_keyboard.c):
+ * it is the controller's "no data / error" byte, never a scancode. */
+static int ocbl_kbd_poll_raw(u8 *sc)
+{
+    u8 st, dat;
+    __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+    if ((st & I8042_ST_OBF) == 0)
+        return 0;
+    if (st & I8042_ST_AUX)
+        return 0;                    /* mouse byte: not ours */
+    __asm__ volatile("inb %1, %0" : "=a"(dat) : "dN"((u16)I8042_DATA));
+    if (dat == 0xFF)
+        return 0;                    /* no data / error marker */
+    *sc = dat;
+    return 1;
+}
+
 int ocbl_plat_getkey(void)
 {
+    /* Supplement 4.2: bring the controller and IRQ1 up once, then take
+     * the firmware-independent lane FIRST. int 16h is tried afterwards as
+     * a fallback for machines whose controller is not accessible (and for
+     * the serial path below). */
+    ocbl_kbd_bring_up();
+
+    u8 raw;
+    if (ocbl_kbd_poll_raw(&raw)) {
+        /* Extended (0xE0-prefixed) keys arrive as 0xE0 then the code; the
+         * menu only cares about three keys, and none of them are extended,
+         * so a lone 0xE0 is simply consumed and ignored. */
+        if (raw == OCBL_KEY_UP || raw == OCBL_KEY_DOWN ||
+            raw == OCBL_KEY_ENTER)
+            return raw;
+        if (raw != 0xE0)
+            return -1;                  /* registered: ignore */
+    }
+
     ocbl_bios_regs_t r = {0};
     r.eax = 0x0100;                     /* AH=01: peek, ZF=0 if ready */
     ocbl_bios_int(0x16, &r);

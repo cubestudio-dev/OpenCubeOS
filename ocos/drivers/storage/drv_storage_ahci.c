@@ -587,6 +587,15 @@ static int driver_block_ahci_init_ctrl(u8 bus, u8 dev, u8 func) {
     }
 
     driver_pci_enable_device(bus, dev, func);
+    /* PCI Local Bus Spec 3.0, 6.2.5.1: BAR5 must decode as memory for an
+     * AHCI controller (ABAR is a memory window). driver_pci_read_bar()
+     * returns a masked address, so the space bit has to be read from the
+     * raw register - otherwise an I/O-decoded BAR would be dereferenced as
+     * MMIO. */
+    if (driver_pci_read_config(bus, dev, func, 0x10 + 5 * 4) & 0x1) {
+        screen_console_puts("ahci: BAR5 is I/O space, ABAR must be memory\n");
+        return -1;
+    }
     u64 bar = (u64)driver_pci_read_bar(bus, dev, func, 5);
     if (bar == 0) {
         driver_block_ahci_log("ahci: BAR5 invalid\n");

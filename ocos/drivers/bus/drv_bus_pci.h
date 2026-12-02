@@ -54,6 +54,28 @@ int driver_pci_find_class_mask(u32 class_code, u32 mask, int nth,
 /* Read a BAR (base address register) and return the base address. */
 u32 driver_pci_read_bar(u8 bus, u8 dev, u8 func, int bar_index);
 
+/* BAR space kind, from the RAW register value (PCI Local Bus Spec 3.0,
+ * 6.2.5.1 "Base Address Registers": bit 0 selects I/O vs memory).
+ *
+ * driver_pci_read_bar() returns an ADDRESS - it has already masked the
+ * type bits off, so a caller cannot tell from that value whether it must
+ * use port I/O or memory-mapped access. Drivers that guessed "memory"
+ * unconditionally wrote MMIO into what the device had decoded as an I/O
+ * window; QEMU maps most of these windows as memory regardless, so the
+ * bug only shows on stricter firmware/hypervisors.
+ *
+ * These two entry points expose the raw register so the decision can be
+ * made from the hardware's own encoding instead of an assumption. */
+#define DRV_PCI_BAR_IO       0   /* I/O space (port I/O, in/out) */
+#define DRV_PCI_BAR_MEM32    1   /* 32-bit memory mapped */
+#define DRV_PCI_BAR_MEM64    2   /* 64-bit memory mapped (uses two BARs) */
+/* Returns one of the DRV_PCI_BAR_* values, or -1 when the index is invalid. */
+int driver_pci_bar_kind(u8 bus, u8 dev, u8 func, int bar_index);
+
+/* Raw (unmasked) BAR register contents, useful for size probing and for
+ * 64-bit high halves. Returns 0 for an invalid index. */
+u32 driver_pci_bar_raw(u8 bus, u8 dev, u8 func, int bar_index);
+
 /* Initialize PCI subsystem (just prints a banner). */
 void driver_pci_init(void);
 

@@ -135,6 +135,8 @@ static int b43_attach(wl_device_t *dev)
         driver_pci_write_config(bus, d, fn, 0x04, cmd);
     }
     {
+        /* PCI Local Bus Spec 3.0, 6.2.5.1: memory BAR required. */
+        if (driver_pci_read_config(bus, d, fn, 0x10) & 0x1) continue;
         u32 bar0 = driver_pci_read_bar(bus, d, fn, 0);
         if (bar0 & 1) { kfree(p); dev->family_priv = 0; return -4; }
         p->mmio = (volatile u32 *)(uintptr_t)bar0;

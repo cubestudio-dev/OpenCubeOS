@@ -252,6 +252,9 @@ static int iwl_attach(wl_device_t *dev)
         cmd |= 0x0007;                /* IO|MEM|BUSMASTER                  */
         driver_pci_write_config(bus, d, fn, 0x04, cmd);
     }
+    /* PCI Local Bus Spec 3.0, 6.2.5.1: the WiFi registers are a MEMORY
+     * BAR; an I/O-decoded BAR0 must not be dereferenced as memory. */
+    if (driver_pci_read_config(bus, d, fn, 0x10) & 0x1) return -1;
     bar0 = driver_pci_read_bar(bus, d, fn, 0);
     if (bar0 & 1) { kfree(p); dev->family_priv = 0; return -4; }
     p->mmio = (volatile u32 *)(uintptr_t)bar0;   /* identity < 4 GiB     */

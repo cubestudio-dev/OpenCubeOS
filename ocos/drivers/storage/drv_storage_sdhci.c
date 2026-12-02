@@ -300,6 +300,9 @@ int driver_sdhci_init(void)
             cmd |= 0x0007;
             driver_pci_write_config(bus, d, fn, 0x04, cmd);
         }
+        /* PCI Local Bus Spec 3.0, 6.2.5.1: SDHCI registers are a MEMORY
+         * BAR; skip an I/O-decoded BAR0 instead of MMIO-ing a port. */
+        if (driver_pci_read_config(bus, d, fn, 0x10) & 0x1) continue;
         bar0 = driver_pci_read_bar(bus, d, fn, 0);
         if (bar0 & 1) { idx++; continue; }     /* IO BAR: skip honestly  */
         h->mmio = (volatile u32 *)(uintptr_t)bar0;

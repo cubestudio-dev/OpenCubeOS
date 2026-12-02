@@ -421,6 +421,13 @@ int driver_block_nvme_init(driver_pci_dev_t *pdev) {
 
     driver_pci_enable_device(bus, dev, func);
 
+    /* PCI Local Bus Spec 3.0, 6.2.5.1: the NVMe controller registers are
+     * a memory BAR; refuse an I/O-decoded BAR0 rather than dereferencing a
+     * port number as an address. */
+    if (driver_pci_read_config(bus, dev, func, 0x10) & 0x1) {
+        screen_console_puts("nvme: BAR0 is I/O space, registers must be memory\n");
+        return -1;
+    }
     u64 mmio_base = (u64)driver_pci_read_bar(bus, dev, func, 0);
     if (mmio_base == 0) {
         driver_block_nvme_log("nvme: BAR0 invalid\n");
