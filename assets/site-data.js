@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-i18n-rebase-and-json-tool",
-  build: 551,
+  version: "3.0.0-WP-gpfault-language-switch-fix",
+  build: 552,
   date: "2026-12-03",
-  changes: "Internationalisation rebase: a complete RFC 8259 JSON parser, a dynamic language registry, and full L0/L1 text extraction. The JSON parser (l1_json.h, exposed to L1 as the json-tool app) handles nested objects and arrays, all six value types, every escape including \uXXXX with UTF-16 surrogate pairs, and reports honest per-category errors with byte offsets; numbers are represented as exact integers because the L1 build disables SSE and GCC will not pass a double through registers. The kernel now scans /etc/lang for language packs and registers each one, so adding ru.json makes Russian selectable with no rebuild - verified live: 'lang list' shows 'ru - Русский (1008 strings)', and after 'lang ru' the network statistics print in Russian. L0 text extraction covers 1008 keys with complete Chinese, and the scanner reports zero remaining user-visible literals; L1 covers 271 apps and 810 keys with no gaps. This release also fixed two live defects: l0_tr_ resolved through the dynamic registry before the active locale, which made 'lang zh' answer in English, and the language file read buffer truncated a 75 KiB pack into 'invalid JSON'.",
+  changes: "The #GP that crashed the kernel on 'lang en' then 'cat' then any keypress was not an interrupt-frame bug. qemu-system-x86_64 -d int proved the timer tick was landing INSIDE core_sched_switch_to(), immediately after g_current and CR3 had been published for the incoming task while the CPU was still physically running on the outgoing task's stack (RFL=0x206, IF=1). The re-entered scheduler saved the outgoing context into the incoming task's task_t - overwriting ush's saved rsp with a boot-stack address - and re-entered arch_context_switch() mid-flight; ush resumed on the boot stack and the stub's iretq popped non-frame slots, raising #GP with a data selector (err=0x5320). FIX: core_sched_switch_to() now saves RFLAGS and cli's before republishing g_current, and restores the caller's IF after arch_context_switch() returns; pending ticks stay in the PIC and are delivered the instant the incoming task's own RFLAGS re-enable IF, so nothing is lost or delayed beyond the register save/restore. A/B causality proof: removing exactly that one cli gives 5/5 PANIC, keeping it gives 90/90 clean. Gates: make all 0 errors 0 warnings; cat+keypress stress 90/90 zero #GP; strict matrix BIOS+UEFI GREEN; dhtest 5/5 + all fixed vectors PASS; boot banners all build 552.",
   description: {
-    en: "Internationalisation rebase: a complete RFC 8259 JSON parser, a dynamic language registry, and full L0/L1 text extraction. The JSON parser (l1_json.h, exposed to L1 as the json-tool app) handles nested objects and arrays, all six value types, every escape including \uXXXX with UTF-16 surrogate pairs, and reports honest per-category errors with byte offsets; numbers are represented as exact integers because the L1 build disables SSE and GCC will not pass a double through registers. The kernel now scans /etc/lang for language packs and registers each one, so adding ru.json makes Russian selectable with no rebuild - verified live: 'lang list' shows 'ru - Русский (1008 strings)', and after 'lang ru' the network statistics print in Russian. L0 text extraction covers 1008 keys with complete Chinese, and the scanner reports zero remaining user-visible literals; L1 covers 271 apps and 810 keys with no gaps. This release also fixed two live defects: l0_tr_ resolved through the dynamic registry before the active locale, which made 'lang zh' answer in English, and the language file read buffer truncated a 75 KiB pack into 'invalid JSON'.",
-    zh: "国际化重构：完整 RFC 8259 JSON 解析器、动态语言注册表、L0/L1 全量文本抽取。JSON 解析器（l1_json.h，以 json-tool 应用暴露给 L1）支持嵌套对象与数组、全部六种值类型、全部转义含 \uXXXX 与 UTF-16 代理对，并提供带字节偏移的按类别错误；数字采用精确整数表示，因为 L1 构建禁用 SSE 且 GCC 不会通过寄存器传递 double。内核现在扫描 /etc/lang 注册语言包，放入 ru.json 即可选择俄语无需重编——已实测：'lang list' 显示 'ru - Русский (1008 strings)'，执行 'lang ru' 后网络统计以俄文输出。L0 抽取覆盖 1008 个键且中文完整，扫描器报告用户可见残留为 0；L1 覆盖 271 个应用、810 个键，无缺失。本版还修复两个实测缺陷：l0_tr_ 先走动态注册表导致 'lang zh' 仍输出英文；语言文件读取缓冲区把 75 KiB 语言包截断为 'invalid JSON'。"
+    en: "The #GP that crashed the kernel on 'lang en' then 'cat' then any keypress was not an interrupt-frame bug. qemu-system-x86_64 -d int proved the timer tick was landing INSIDE core_sched_switch_to(), immediately after g_current and CR3 had been published for the incoming task while the CPU was still physically running on the outgoing task's stack (RFL=0x206, IF=1). The re-entered scheduler saved the outgoing context into the incoming task's task_t - overwriting ush's saved rsp with a boot-stack address - and re-entered arch_context_switch() mid-flight; ush resumed on the boot stack and the stub's iretq popped non-frame slots, raising #GP with a data selector (err=0x5320). FIX: core_sched_switch_to() now saves RFLAGS and cli's before republishing g_current, and restores the caller's IF after arch_context_switch() returns; pending ticks stay in the PIC and are delivered the instant the incoming task's own RFLAGS re-enable IF, so nothing is lost or delayed beyond the register save/restore. A/B causality proof: removing exactly that one cli gives 5/5 PANIC, keeping it gives 90/90 clean. Gates: make all 0 errors 0 warnings; cat+keypress stress 90/90 zero #GP; strict matrix BIOS+UEFI GREEN; dhtest 5/5 + all fixed vectors PASS; boot banners all build 552.",
+    zh: "'lang en' 后接 'cat' 再按任意键触发的 #GP 并非中断帧缺陷。qemu-system-x86_64 -d int 证明定时器 tick 落在 core_sched_switch_to() 内部：g_current 与 CR3 已为切入任务发布，而 CPU 物理上仍运行在切出任务的栈上（RFL=0x206，IF=1）。重入的调度器把切出上下文保存进切入任务的 task_t，用启动栈地址覆盖了 ush 保存的 rsp，并在外层调用未完成时再次进入 arch_context_switch()；ush 恢复后运行在启动栈上，入口桩的 iretq 弹出非帧栈槽，抛出 #GP，选择子为数据段值（err=0x5320）。修复：core_sched_switch_to() 现在在重新发布 g_current 之前保存 RFLAGS 并 cli，在 arch_context_switch() 返回后恢复调用者的 IF；挂起的 tick 留在 PIC 中，在切入任务自身 RFLAGS 重新置起 IF 的瞬间投递，不丢失、也不额外延时。A/B 因果验证：只删掉这一条 cli 则 5/5 崩溃，保留则 90/90 全部通过。门槛：make all 0 错 0 警；cat+按键 压力 90/90 零 #GP；严格矩阵 BIOS+UEFI 全绿；dhtest 5/5 及全部固定向量 PASS；启动横幅均为 build 552。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool.iso",
+      name: "opencube-3.0.0-WP-gpfault-language-switch-fix.iso",
       size: 4397056,
       size_h: "4.2 MiB",
-      sha256: "2a63d68b7f4cc0aefbfa164b706083700dabea6df0e6dfc55267a9b24c1e4a43",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool.iso"
+      sha256: "6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool-src.zip",
-      size: 14923285,
+      name: "opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip",
+      size: 14941750,
       size_h: "14.2 MiB",
-      sha256: "2d81b2002f9e9a958b4ef9c95b3a34f5011b0b924ba94f94039fff72973ece56",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool-src.zip"
+      sha256: "c30b5f5a70d6443d5f2b1ea0dd2e32e0a6ff92b12d98286ab482fa175085ce07",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool-update.tar.gz",
-      size: 1505233,
+      name: "opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz",
+      size: 1505231,
       size_h: "1.4 MiB",
-      sha256: "3226478c207b6a8314650791dbfcd4c746f3de81b5c337af2ef61ebacde1f353",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool-update.tar.gz"
+      sha256: "de4c09d636d65b9988ec4fb12a940c930eb51ab8f6df85a566e568ab19e5dfbd",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-i18n-rebase-and-json-tool",
+    version: "3.0.0-WP-gpfault-language-switch-fix",
     date: "2026-12-03",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool.iso",
+        name: "opencube-3.0.0-WP-gpfault-language-switch-fix.iso",
         size: 4397056,
         size_h: "4.2 MiB",
-        sha256: "2a63d68b7f4cc0aefbfa164b706083700dabea6df0e6dfc55267a9b24c1e4a43",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool.iso"
+        sha256: "6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-i18n-rebase-and-json-tool.iso",
+        name: "ocse-3.0.0-WP-gpfault-language-switch-fix.iso",
         size: 5201920,
         size_h: "5.0 MiB",
-        sha256: "7956c8f51a1583b140d4733b176c18cffc72245c55cf3278bf27e01a930b5ad7",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-i18n-rebase-and-json-tool.iso"
+        sha256: "15705f5e718184da59ceb879fcc1a794d300b72fd3fc0f63385f33037e7fc7e4",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-gpfault-language-switch-fix.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool-update.tar.gz",
-        size: 1505233,
+        name: "opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz",
+        size: 1505231,
         size_h: "1.4 MiB",
-        sha256: "3226478c207b6a8314650791dbfcd4c746f3de81b5c337af2ef61ebacde1f353",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool-update.tar.gz"
+        sha256: "de4c09d636d65b9988ec4fb12a940c930eb51ab8f6df85a566e568ab19e5dfbd",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-i18n-rebase-and-json-tool-src.zip",
-        size: 14923285,
+        name: "opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip",
+        size: 14941750,
         size_h: "14.2 MiB",
-        sha256: "2d81b2002f9e9a958b4ef9c95b3a34f5011b0b924ba94f94039fff72973ece56",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-i18n-rebase-and-json-tool-src.zip"
+        sha256: "c30b5f5a70d6443d5f2b1ea0dd2e32e0a6ff92b12d98286ab482fa175085ce07",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip"
       }
     }
   },
@@ -86,6 +86,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-i18n-rebase-and-json-tool", date: "2026-12-03",
+      iso_sha: "2a63d68b7f4cc0aefbfa164b706083700dabea6df0e6dfc55267a9b24c1e4a43",
+      iso_size: 4397056 },
     { version: "3.0.0-WP-vmware-input-fix-and-ocse-sync", date: "2026-11-29",
       iso_sha: "1f444ce40c0e176081ca645ccc2ce8c03e5b27547fb4214f05ddb7033afc1d57",
       iso_size: 4253696 },
