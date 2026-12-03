@@ -1,0 +1,21 @@
+=== WP-09a PCI driver-strip verification ===
+Fri Dec  4 01:30:10 CST 2026
+
+--- RULE 1: no driver may touch PCI config ports 0xCF8/0xCFC ---
+scope: ocos/drivers/**, ocos/services/**, excluding the bus layer itself
+violations: 0
+
+--- RULE 2: no driver may enumerate the bus itself ---
+bus-walk loops outside bus layer: 0
+
+--- RULE 3: exactly ONE implementation of each mechanism ---
+files with the 0x80000000 CF8 latch: 1
+files with ECAM index arithmetic ((u64)bus << 20): 1
+
+--- RULE 4: drivers reach config only via the bus API ---
+bus_pci_* config call sites: 64
+
+--- RULE 5: the two legacy adapters are forwarders only ---
+drv_bus_pci.c lines: 166
+drv_bus_pcie.c lines: 156
+(previously 283 and 380 - each was a full standalone implementation)

@@ -9,9 +9,19 @@
 
 #include "types.h"
 
-/* PCI config address port and data port. */
-#define PCI_CONFIG_ADDR  0xCF8
-#define PCI_CONFIG_DATA  0xCFC
+/* WP-09a: the 0xCF8/0xCFC port pair is NO LONGER published here.
+ *
+ * These two constants used to be the driver-visible definition of PCI
+ * configuration space, which is how drivers ended up with their own copy
+ * of the config protocol. Configuration access belongs to the bus layer
+ * (bus_pci_read_config / bus_pci_write_config in drivers/bus/interface/
+ * bus_pci.h), and that header deliberately exposes a MECHANISM-NEUTRAL
+ * API so a driver cannot even tell whether ECAM or port I/O answered.
+ *
+ * Anything that still needs the raw width semantics of a config cycle
+ * (the i6300ESB watchdog lock register) uses
+ * bus_pci_write_config_width(), which the bus layer implements against
+ * whichever mechanism the platform provides. */
 
 /* WP-10a: minimal PCI device handle passed to driver init entry points
  * (driver_block_ahci_init / driver_block_nvme_init / driver_block_ata_dma_init).  It identifies one function of

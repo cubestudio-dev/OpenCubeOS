@@ -28,6 +28,7 @@
 #include "core_mm_heap.h"
 #include "svc_sysapi_l1svc.h"
 #include "arch_multiboot2.h"   /* the injected agent module            */
+#include "bus_pci.h"
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ---- protocol constants (verbatim from ocire/ocire_disk.h + _recover.c) */
@@ -238,18 +239,26 @@ static inline void esb_outl_io(u16 port, u32 val) {
  * the model's enable logic - the watchdog timer keeps running (found
  * live: the disarmed watchdog still fired its stage-1 expiry at 60 s
  * in the supervised_wdt case).  Mirrors ocire's own pci_write8. */
+/* WP-09a: byte-granular config access now goes through the unified bus
+ * layer, which owns the 0xCF8/0xCFC latch and can emit a TRUE 1-byte
+ * data cycle (bus_pci_write_config_width). That capability is what this
+ * code needed in the first place: the i6300esb model decodes its LOCK
+ * register (0x68) by CYCLE LENGTH, so only a genuine 8-bit write reaches
+ * its enable logic - a dword write carrying the same low byte falls
+ * through to pci_default_write_config and the watchdog keeps running.
+ *
+ * Keeping a private copy of the port sequence here is exactly the
+ * "drivers have their own PCI logic" shape WP-09a removes, and it is the
+ * reason the two used to drift: this file's idea of a config write had
+ * to stay in sync with the bus layer's. */
 static void esb_pci_write8(u8 bus, u8 dev, u8 fn, u8 offset, u8 val) {
-    u32 addr = ((u32)bus << 16) | ((u32)dev << 11) | ((u32)fn << 8)
-               | ((u32)offset & 0xFCu) | 0x80000000u;
-    esb_outl_io(0xCF8, addr);
-    esb_outb_io((u16)(0xCFC + (offset & 3)), val);
+    (void)bus_pci_write_config_width(bus, dev, fn, offset, 1, val);
 }
 
 static u8 esb_pci_read8(u8 bus, u8 dev, u8 fn, u8 offset) {
-    u32 addr = ((u32)bus << 16) | ((u32)dev << 11) | ((u32)fn << 8)
-               | ((u32)offset & 0xFCu) | 0x80000000u;
-    esb_outl_io(0xCF8, addr);
-    return esb_inb_io((u16)(0xCFC + (offset & 3)));
+    u32 v = 0xFFu;
+    (void)bus_pci_read_config_width(bus, dev, fn, offset, 1, &v);
+    return (u8)v;
 }
 
 static int esb_disarm(void) {

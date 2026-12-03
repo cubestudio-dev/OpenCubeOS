@@ -133,6 +133,7 @@ void net_wl_fw_provider_install(void); /* 3.0.0-WP03 G2: wl firmware provider (s
 #include "drv_bus_acpi.h"               /* WP-10-input_chipset: ACPI core */
 #include "drv_bus_acpi_aml.h"           /* WP-10-input_chipset: AML interpreter */
 #include "drv_bus_acpi_power.h"         /* WP-10-input_chipset: S3/S4/S5 + SCI */
+#include "bus_pci.h"                  /* WP-09a: unified PCI/PCIe bus layer */
 #include "drv_bus_pcie.h"               /* WP-10-input_chipset: PCIe/MSI layer */
 #include "drv_bus_i801.h"           /* WP-10-input_chipset: i801/PIIX4 I2C */
 #include "drv_bus_smbus.h"              /* WP-10-input_chipset: SMBus protocol */
@@ -523,7 +524,27 @@ void kmain(u64 magic, u64 mbi_phys) {
     } else {
         OC_LOG_FAIL2("ACPI: RSDP not found (no ACPI power paths)");
     }
-    (void)driver_pcie_scan();
+    /* WP-09a: the unified PCI/PCIe bus layer. It picks its own access
+     * mechanism (ECAM when the platform advertised an MCFG window, else
+     * the legacy port pair), enumerates the topology depth-first through
+     * bridges, sizes and maps the BARs, and publishes every device into
+     * the WP-08 device tree. The old driver_pcie_scan() call is gone:
+     * there is one enumerator, not two. */
+    {
+        int pci_n = bus_pci_init();
+        if (pci_n >= 0) {
+            char line[96]; char n[16];
+            strcpy(line, "PCI/PCIe bus (");
+            strcat(line, bus_pci_mechanism_name());
+            strcat(line, "): ");
+            u64_to_str((u64)pci_n, n); strcat(line, n);
+            strcat(line, " function(s)");
+            OC_LOG_OK2(line);
+            bus_pci_dump();
+        } else {
+            OC_LOG_FAIL2("PCI/PCIe bus enumeration");
+        }
+    }
     (void)driver_pcie_assign_bars();
     watchdog_init();   /* WP-12: WDAT/TCO probe + soft slots + 1s tick */
     if (watchdog_hw_present()) OC_LOG_OK2("hardware watchdog (TCO/WDAT probe)");

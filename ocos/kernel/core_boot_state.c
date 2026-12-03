@@ -55,10 +55,30 @@ static void bs_putdec(u32 v)
         bs_outb(BS_COM1, (u8)b[--i]);
 }
 
-/* ---- the 6300ESB watchdog (raw PCI cycles, mirroring the OCBL and
- * OCIRE drivers: config 0x60 latches on 16-bit writes, the lock
- * register 0x68 only on 8-bit writes, RELOAD needs the 0x80/0x86
- * unlock dance) ------------------------------------------------------ */
+/* ---- the 6300ESB watchdog: raw PCI cycles ---------------------------
+ *
+ * WP-09a NAK/AUDIT NOTE (deliberate, documented exception):
+ * This is the ONE place outside ocos/drivers/bus/src/bus_pci_core.c that
+ * still touches 0xCF8/0xCFC, and it is not an oversight - it is a
+ * scheduling constraint.
+ *
+ * boot_state_early_init() runs at OCST_STAGE_KM_AIN_ENTERED, which is
+ * BEFORE the ACPI tables are parsed and therefore before bus_pci_init()
+ * can exist: the bus layer's whole point is to pick a mechanism from the
+ * platform's MCFG, and no MCFG has been read yet at this stage. This code
+ * also has to take over the watchdog that OCBL handed across the boot
+ * boundary - if it waits for the bus layer, the timer expires and the
+ * machine resets. There is no ordering in which delegation is possible.
+ *
+ * Everything ABOVE this stage goes through bus_pci_*. When a later work
+ * package moves bus_pci_init() ahead of the boot-state monitor (it needs
+ * an early MCFG scan to do so), this block becomes delegable and should
+ * be removed - the interface already exposes the true-width write it
+ * needs (bus_pci_write_config_width).
+ *
+ * The device's own quirks are unchanged: config 0x60 latches on 16-bit
+ * writes, the lock register 0x68 only on 8-bit writes, and RELOAD needs
+ * the 0x80/0x86 unlock dance. */
 #define WDT_PCI_ADDR 0xCF8u
 #define WDT_PCI_DATA 0xCFCu
 

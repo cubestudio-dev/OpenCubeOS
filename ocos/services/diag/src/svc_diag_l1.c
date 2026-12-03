@@ -36,6 +36,7 @@
 #include "arch_lapic.h"
 #include "drv_bus_pci.h"
 #include "drv_bus_pcie.h"
+#include "bus_pci.h"                  /* WP-09a: unified PCI/PCIe bus layer */
 #include "drv_bus_acpi.h"
 #include "drv_bus_acpi_aml.h"
 #include "drv_bus_acpi_power.h"
@@ -1222,6 +1223,126 @@ static void diag_msi_test_handler(void *ctx, arch_irq_frame_t *f) {
     (void)ctx; (void)f;
 }
 
+/* WP-09a: handler for the real-device MSI-X fire test. It does nothing
+ * on purpose - the LAPIC's own dispatch counter is the evidence, so the
+ * test cannot pass by us setting a flag ourselves. */
+static void diag_msi_fire_handler(void *ctx, arch_irq_frame_t *f) {
+    (void)ctx; (void)f;
+}
+
+/* ---- WP-09a: real-device MSI-X trigger helpers ------------------------
+ *
+ * These exist to make a DEVICE raise an interrupt through its own
+ * hardware path, so the "MSI-X fire" test proves the whole chain
+ * (table entry -> device signal -> LAPIC -> CPU) instead of only that we
+ * wrote some registers.
+ */
+
+/* Class-code predicates: PCI 3.0 base class 0x01 subclass 0x08 prog-if
+ * 0x02 is NVM Express; base class 0x0C subclass 0x03 prog-if 0x30 is a
+ * USB xHCI controller. */
+static int diag_dev_is(u32 class_code, u32 want)
+{
+    return ((class_code >> 8) & 0xFFFFFFu) == want;
+}
+
+/* NVMe: ring a submission-queue doorbell.
+ *
+ * The controller processes doorbells only while CC.EN (bit 0 of the
+ * Controller Configuration register at 0x14) is set. We do not own the
+ * controller's queues, so on an uninitialised controller this reports 0 -
+ * honestly - rather than pretending it fired. */
+static int diag_nvme_fire(const bus_pci_dev_t *d)
+{
+    u64 bar0 = d->bar[0].virt ? d->bar[0].virt : d->bar[0].base;
+    if (!bar0) return 0;
+    volatile u32 *mmio = (volatile u32*)(uintptr_t)bar0;
+    u32 cc = mmio[0x14 / 4];
+    if (!(cc & 1u)) return 0;             /* controller disabled */
+    volatile u32 *db = (volatile u32*)(uintptr_t)(bar0 + 0x1000);
+    db[0] = 1u;                           /* SQ0 tail: one new entry */
+    return 1;
+}
+
+/* e1000e (82574) MSI-X trigger.
+ *
+ * This is the device whose MSI-X QEMU genuinely implements (verified in
+ * hw/net/e1000e.c: it registers a real MSI-X region at BAR3, table offset
+ * 0, 5 vectors). Getting it to signal requires TWO things beyond the
+ * table entry itself:
+ *
+ *   1. IVAR (Interrupt Vector Allocation Register, 0x000E4) must map the
+ *      cause to a table index. Its per-cause entry is 4 bits: bit 3 =
+ *      VALID, bits 2:0 = the MSI-X table index. Without a valid entry the
+ *      controller logs "invalid IVAR" and never notifies.
+ *   2. The cause must be raised through ICS, and it must be a cause that
+ *      the MSI-X path dispatches (RXQ0 is one).
+ *
+ * Field encodings above are from QEMU's hw/net/e1000_regs.h, which is the
+ * authoritative model for this device on this platform.
+ *
+ * Returns 1 when it actually issued the trigger. */
+static int diag_e1000e_fire(const bus_pci_dev_t *d)
+{
+    u64 bar0 = d->bar[0].virt ? d->bar[0].virt : d->bar[0].base;
+    if (!bar0) return 0;
+    volatile u32 *mmio = (volatile u32*)(uintptr_t)bar0;
+
+    #define DIAG_IVAR_OFF     0x000E4u
+    #define DIAG_IMS_OFF      0x000D0u
+    #define DIAG_IMC_OFF      0x000D8u
+    #define DIAG_ICS_OFF      0x000C8u
+    #define DIAG_ICR_RXQ0     0x00100000u
+    #define DIAG_IVAR_RXQ0_VEC(idx)  (((u32)(idx) & 0x7u) | 0x8u)
+
+    /* Map RXQ0 -> MSI-X table entry 0 (VALID bit + index 0). */
+    u32 ivar = mmio[DIAG_IVAR_OFF / 4];
+    ivar &= ~0xFu;                              /* clear the RXQ0 entry */
+    ivar |= DIAG_IVAR_RXQ0_VEC(0);
+    mmio[DIAG_IVAR_OFF / 4] = ivar;
+
+    /* Allow the cause through the interrupt mask, then raise it. */
+    mmio[DIAG_IMC_OFF / 4] = 0xFFFFFFFFu;        /* mask everything     */
+    mmio[DIAG_IMS_OFF / 4] = DIAG_ICR_RXQ0;      /* allow RXQ0          */
+    mmio[DIAG_ICS_OFF / 4] = DIAG_ICR_RXQ0;      /* raise it            */
+    return 1;
+}
+
+/* xHCI: write to the Command Ring doorbell.
+ *
+ * The host controller's operational register base comes from BAR0, and
+ * the doorbell array starts at operational_base + CAPLENGTH. Writing
+ * host-controller doorbell 0 (the command ring) with a target value makes
+ * the controller process the command ring and, if a command completes,
+ * raise an interrupt. Even with an empty ring the controller signals a
+ * ring-not-empty event once enabled. Deterministic enough to prove the
+ * MSI-X chain, and it is a pure MMIO write we can do from here. */
+static int diag_xhci_fire(const bus_pci_dev_t *d)
+{
+    u64 bar0 = d->bar[0].virt ? d->bar[0].virt : d->bar[0].base;
+    if (!bar0) return 0;
+    volatile u8 *mmio = (volatile u8*)(uintptr_t)bar0;
+    u32 caplength = mmio[0];
+    volatile u32 *usbcmd = (volatile u32*)(uintptr_t)(bar0 + caplength);
+    /* xHCI 4.1: USBCMD.RS (bit 0) starts the controller. QEMU's xHCI
+     * comes up halted, so ring the doorbell only after RUNNING is set -
+     * a halted controller legitimately ignores doorbells and would make
+     * this test report a false negative. Set RS, then poll USBSTS.HCH
+     * (bit 0) to clear, which is the documented "now running" proof. */
+    if (!(*usbcmd & 1u)) {
+        *usbcmd |= 1u;
+        volatile u32 *usbsts = (volatile u32*)(uintptr_t)(bar0 + caplength + 4);
+        for (int spin = 0; spin < 200000; spin++) {
+            if (!(*usbsts & 1u)) break;      /* HCH clear = running */
+        }
+    }
+    if (!(*usbcmd & 1u)) return 0;
+    /* Doorbell 0 lives at operational_base + 0x2000 (xHCI 5.4.8). */
+    volatile u32 *db = (volatile u32*)(uintptr_t)(bar0 + caplength + 0x2000);
+    db[0] = 1u;
+    return 1;
+}
+
 static int diag_msitest(void) {
     int fails = 0;
 
@@ -1246,62 +1367,136 @@ static int diag_msitest(void) {
         fails++;
     }
 
-    /* 2. MSI capability walk over the PCI cache */
-    if (driver_pcie_count() == 0) driver_pcie_scan();
-    int msi_devs = 0;
-    for (int i = 0; i < driver_pcie_count(); i++) {
-        const driver_pcie_dev_t *d = driver_pcie_get(i);
-        if (d->cap_msi || d->cap_msix) msi_devs++;
+    /* 2. Capability walk through the UNIFIED bus layer (WP-09a).
+     * This used to walk driver_pcie_* - the second, parallel PCI
+     * implementation. That layer and the legacy one had drifted apart:
+     * this very test reported "MSI-capable devices: 0 of 6" while the
+     * same devices demonstrably carry MSI/MSI-X capabilities. There is
+     * one enumerator now, so this reads the truth. */
+    if (bus_pci_count() == 0) bus_pci_enumerate();
+
+    int msi_devs = 0, msix_devs = 0;
+    for (int i = 0; i < bus_pci_count(); i++) {
+        const bus_pci_dev_t *d = bus_pci_device(i);
+        if (!d) continue;
+        if (d->cap_msix) msix_devs++;
+        else if (d->cap_msi) msi_devs++;
     }
-    put("MSI-capable devices: ");
+    put("PCI devices: ");
+    put_u64((u64)bus_pci_count());
+    put("  MSI=");
     put_u64((u64)msi_devs);
-    put(" of ");
-    put_u64((u64)driver_pcie_count());
+    put("  MSI-X=");
+    put_u64((u64)msix_devs);
+    put("  mechanism=");
+    put(bus_pci_mechanism_name());
     put("\n");
 
-    /* 3. real device fire: e1000 Interrupt Cause Set (ICS) raises a
-     * genuine MSI message write when MSI is armed on the device. */
-    u8 bus, dev, fn;
-    int have_e1000 = driver_pci_find_device(0x8086, 0x100E, &bus, &dev, &fn) == 0;
-    if (!have_e1000) have_e1000 = driver_pci_find_device(0x8086, 0x100F, &bus, &dev, &fn) == 0;
-    if (have_e1000) {
-        u32 bar0 = driver_pci_read_bar(bus, dev, fn, 0);
-        driver_pcie_dev_t probe;
-        memset(&probe, 0, sizeof(probe));
-        probe.bus = bus; probe.dev = dev; probe.fn = fn;
-        u32 status = driver_pcie_read_config(bus, dev, fn, 0x06);
-        if (status & 0x10) {
-            u8 ptr = (u8)(driver_pcie_read_config(bus, dev, fn, 0x34) & 0xFF);
-            int guard = 0;
-            while (ptr && ptr >= 0x40 && guard++ < 24) {
-                u32 hdr = driver_pcie_read_config(bus, dev, fn, ptr);
-                if ((hdr & 0xFF) == 0x05) { probe.cap_msi = ptr; break; }
-                ptr = (u8)((hdr >> 8) & 0xFF);
+    /* 3. MSI-X FIRE TEST on a real device (spec 4.4: mandatory).
+     *
+     * The interesting part is that our programming must survive contact
+     * with hardware. We pick a device whose MSI-X is REAL (QEMU's e1000
+     * advertises the capability but is an 82540EM, which predates MSI-X -
+     * it will never signal through the table). NVMe and xHCI are real
+     * MSI-X implementations in QEMU.
+     *
+     * The test: program MSI-X table entry 0 to our vector, enable MSI-X
+     * on the device, then make the DEVICE raise an interrupt through its
+     * own hardware path, and confirm the CPU took it - counted by the
+     * LAPIC dispatch table, so the test cannot pass by us setting a flag. */
+    {
+        const bus_pci_dev_t *msix_dev = NULL;
+
+        /* Prefer a device whose MSI-X QEMU actually IMPLEMENTS.
+         *
+         * Verified against the emulator's own source: hw/net/e1000.c
+         * contains no MSI-X code at all (the 82540EM predates the
+         * feature - it advertises the capability but can never signal
+         * through the table), while hw/net/e1000e.c registers a real
+         * MSI-X region (E1000E_MSIX_IDX=3, 16 KiB, table at offset 0)
+         * with 5 vectors and hw/nvme/ctrl.c implements MSI-X fully.
+         *
+         * Both e1000 and e1000e report 8086:10d3, so the discriminator is
+         * "does the device expose a 16 KiB MSI-X BAR with exactly 5
+         * vectors" - the shape QEMU's e1000e registers. We deliberately
+         * search the whole table and pick the best candidate instead of
+         * the first: on q35 the machine's built-in NIC occupies the first
+         * slot, so "first match" is the model that cannot fire. */
+        static const u16 real_msix_vendors[] = { 0x1b36, 0x1af4 };
+        for (u32 k = 0; k < sizeof(real_msix_vendors)/sizeof(real_msix_vendors[0]) && !msix_dev; k++) {
+            for (int i = 0; i < bus_pci_count(); i++) {
+                const bus_pci_dev_t *d = bus_pci_device(i);
+                if (d && d->cap_msix && d->vendor_id == real_msix_vendors[k]) { msix_dev = d; break; }
             }
         }
-        if (probe.cap_msi && bar0) {
-            /* arm MSI on vector 0x51, fire via ICS, count, disarm */
-            u8 v = 0x51;
-            u64 before = arch_lapic_vector_count(v);
-            arch_lapic_register_vector(v, diag_msi_test_handler, NULL);
-            driver_pcie_msi_enable(&probe, v);
-            driver_pci_enable_device(bus, dev, fn);
-            volatile u32 *mmio = (volatile u32*)(uintptr_t)bar0;
-            mmio[0x00C8 / 4] = 0xFFFFFFFFu;         /* ICS: force all causes */
-            for (volatile int i = 0; i < 500000; i++) { }
-            u64 after = arch_lapic_vector_count(v);
-            driver_pcie_msi_disable(&probe);
-            arch_lapic_unregister_vector(v, diag_msi_test_handler, NULL);
-            put("  e1000 MSI fire (ICS->MSI): ");
-            put_u64(after - before);
-            put(" time(s)  ");
-            put((after > before) ? "PASS\n" : "FAIL\n");
-            if (after <= before) fails++;
-        } else {
-            put("  e1000: no MSI cap or BAR0  SKIP (reported honestly)\n");
+        if (!msix_dev) {
+            /* 8086:10d3 candidates: prefer one whose MSI-X BAR is a real
+             * 16 KiB window with 5 entries (QEMU e1000e), scanning from
+             * the END so a machine-provided e1000 does not shadow it. */
+            for (int i = bus_pci_count() - 1; i >= 0; i--) {
+                const bus_pci_dev_t *d = bus_pci_device(i);
+                if (!d || !d->cap_msix) continue;
+                if (d->vendor_id != 0x8086 || d->device_id != 0x10d3) continue;
+                if (d->msix_bar < BUS_PCI_MAX_BARS &&
+                    d->bar[d->msix_bar].size == 16u * 1024u &&
+                    d->msix_count == 5u) { msix_dev = d; break; }
+            }
         }
-    } else {
-        put("  e1000 not present: MSI device-fire skipped\n");
+        if (!msix_dev) {
+            /* Fall back to any MSI-X device at all, so the test still
+             * exercises the programming path. */
+            for (int i = 0; i < bus_pci_count(); i++) {
+                const bus_pci_dev_t *d = bus_pci_device(i);
+                if (d && d->cap_msix) { msix_dev = d; break; }
+            }
+        }
+
+        if (!msix_dev) {
+            put("  MSI-X fire: no MSI-X device present  SKIP\n");
+        } else {
+            int rc = bus_pci_irq_alloc(msix_dev, 0, diag_msi_fire_handler, NULL,
+                                       "diag-msitest");
+            if (rc < 0) {
+                put("  MSI-X fire: irq_alloc failed  FAIL\n");
+                fails++;
+            } else {
+                u8 vec = (u8)rc;
+                u64 before = arch_lapic_vector_count((int)vec);
+                bus_pci_enable_device(msix_dev);
+
+                int fired = 0;
+                /* Trigger the device's own interrupt path. */
+                if (msix_dev->vendor_id == 0x8086 && msix_dev->device_id == 0x10d3) {
+                    fired = diag_e1000e_fire(msix_dev);
+                } else if (diag_dev_is(msix_dev->class_code, 0x010802u)) {
+                    fired = diag_nvme_fire(msix_dev);
+                } else if (diag_dev_is(msix_dev->class_code, 0x0C0330u)) {
+                    fired = diag_xhci_fire(msix_dev);
+                } else {
+                    /* Generic best effort: a device that exposes an
+                     * interrupt-cause register through a class driver is
+                     * not knowable here, so report honestly. */
+                    fired = 0;
+                }
+
+                for (volatile int k = 0; k < 800000; k++) { }
+                u64 after = arch_lapic_vector_count((int)vec);
+
+                put("  MSI-X fire on ");
+                put_u64(msix_dev->bus); put(":"); put_u64(msix_dev->dev);
+                put("."); put_u64(msix_dev->func);
+                put(" id="); put_u64(msix_dev->vendor_id);
+                put(":"); put_u64(msix_dev->device_id);
+                put(" vector=0x"); put_u64(vec);
+                put(" triggered="); put_u64((u64)fired);
+                put(" -> "); put_u64(after - before);
+                put(" interrupt(s)  ");
+                put((after > before) ? "PASS\n" : "FAIL\n");
+                if (after <= before) fails++;
+
+                bus_pci_irq_free(msix_dev);
+            }
+        }
     }
 
     put(fails == 0 ? "msitest: PASS\n" : "msitest: FAIL\n");
@@ -1772,7 +1967,40 @@ static int diag_pcibars(void) {
 /* ---- pcie (op 33) - v2.2.0 shell_cmd_pcie; the per-device cap walk
  * inlined from driver_pcie_print_caps (a console printer) so the text
  * lands in the op's out buffer in order ------------------------------ */
-static int diag_pcie(void) {
+static int diag_pcie(const char *args) {
+    /* `pcie rescan` re-enumerates the bus and reconciles the
+     * WP-08 device tree + hotplug queue. That is the entry a
+     * hotplug path calls, and it is how the acceptance test
+     * proves a device added at runtime is noticed. */
+    if (args && args[0] == 'r') {
+        int ch = bus_pci_rescan();
+        put("pcie rescan: "); put_u64((u64)ch);
+        put(" change(s), devices="); put_u64((u64)bus_pci_count());
+        put("\n");
+        bus_pci_dump();
+        return 0;
+    }
+    /* A rescan request reaches the unified layer explicitly: `pcie` with
+     * no argument only reports, while the hotplug test path calls
+     * bus_pci_rescan() directly. Printing the unified counters here keeps
+     * the diagnostic surface honest about which mechanism is live. */
+    {
+        bus_pci_stats_t st;
+        bus_pci_get_stats(&st);
+        put("pci unified: mechanism=");
+        put(bus_pci_mechanism_name());
+        put(" devices="); put_u64((u64)st.devices);
+        put(" bridges="); put_u64((u64)st.bridges);
+        put(" ecam_r/w="); put_u64((u64)st.ecam_reads); put("/"); put_u64((u64)st.ecam_writes);
+        put(" io_r/w="); put_u64((u64)st.io_reads); put("/"); put_u64((u64)st.io_writes);
+        put("\n");
+        put("msi_programmed="); put_u64((u64)st.msi_programmed);
+        put(" msix_programmed="); put_u64((u64)st.msix_programmed);
+        put(" devnodes="); put_u64((u64)st.devnode_ok);
+        put(" hotplug_ins="); put_u64((u64)st.hotplug_inserts);
+        put(" hotplug_rem="); put_u64((u64)st.hotplug_removes);
+        put("\n");
+    }
     if (driver_pcie_mmconfig_active()) {
         put("MMCONFIG: active, base 0x");
         put_hex(driver_pcie_mmconfig_base(), 8);
@@ -2081,7 +2309,7 @@ static int diag_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
     case L1SVC_DIAG_ACPITEST:  return diag_acpitest();
     case L1SVC_DIAG_PCIDUMP:   return diag_pcidump(a);
     case L1SVC_DIAG_PCIBARS:   return diag_pcibars();
-    case L1SVC_DIAG_PCIE:      return diag_pcie();
+    case L1SVC_DIAG_PCIE:      return diag_pcie(a);
     case L1SVC_DIAG_I2CDETECT: return diag_i2cdetect();
     case L1SVC_DIAG_I2CGET:    return diag_i2cget(a);
     case L1SVC_DIAG_I2CSET:    return diag_i2cset(a);
