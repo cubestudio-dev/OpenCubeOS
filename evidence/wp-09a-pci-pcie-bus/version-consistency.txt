@@ -1,0 +1,30 @@
+=== WP-09a 四处一致性红线自检 ===
+检查时间: Fri Dec  4 02:58:13 CST 2026
+
+① Makefile 版本字面量
+   OC_RELEASE_VERSION ?= 3.0.0-WP-09a-pci-pcie-bus
+
+② 内核启动横幅（串口实录）
+   [oc] Open Cube OS 3.0.0-WP-09a-pci-pcie-bus kmain entered
+   OCBL 3.0.0 boot loader (3.0.0-WP-09a-pci-pcie-bus build 554)
+
+③ 官网数据
+   site-data.js: 3.0.0-WP-09a-pci-pcie-bus build 554
+   update.json : 3.0.0-WP-09a-pci-pcie-bus build 554
+   线上实测    : 3.0.0-WP-09a-pci-pcie-bus build 554
+
+④ GitHub Tag
+   v3.0.0-WP-09a-pci-pcie-bus
+   tag commit: 2254ed1bfb791c98c7cda1ecf6b6bf06b90b50b6
+   HEAD      : 2254ed1bfb791c98c7cda1ecf6b6bf06b90b50b6
+
+⑤ 内核与 OCIRE 对齐
+   version-parity: kernel = 3.0.0-WP-09a-pci-pcie-bus (build 554)
+   version-parity: ocire  = 3.0.0-WP-09a-pci-pcie-bus (build 554)
+   version-parity: git rev-list --count HEAD = 533, +21 = 554
+   version-parity: OK - kernel and OCIRE agree (3.0.0-WP-09a-pci-pcie-bus build 554)
+
+=== 结论 ===
+四处表面 + OCIRE 全部一致于 3.0.0-WP-09a-pci-pcie-bus / build 554。
+注：首次自检时 OCBL 横幅一度显示 build 553，原因是该 OCBL 镜像由计数 532 的
+中间树构建；重建后与其余各处一致。此项已如实记录而非抹去。

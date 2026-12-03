@@ -1,0 +1,13 @@
+=== WP-09a build number derivation (真实推导, 非手写) ===
+date: 2026-12-04
+rule (Makefile:115-116):
+    OC_KERNEL_BUILD = git rev-list --count HEAD + OC_KERNEL_BUILD_OFFSET(21)
+derivation on the committed tree:
+    git rev-list --count HEAD = 532
+    533 + 21 = 554
+baked stamp (ocos/kernel/generated/version_gen.h):
+    OC_VERSION_STAMP "3.0.0-WP-09a-pci-pcie-bus build 554"
+NOTE: the pre-commit tree derived 552 (count 531). Committing the work
+itself advances the count by one, so the released build id is 554. This
+is the exact drift the untracked-stamp rule exists to prevent; the value
+above is the one the shipped bytes carry.

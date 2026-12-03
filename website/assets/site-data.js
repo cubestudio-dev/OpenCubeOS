@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-gpfault-language-switch-fix",
-  build: 552,
-  date: "2026-12-03",
-  changes: "The #GP that crashed the kernel on 'lang en' then 'cat' then any keypress was not an interrupt-frame bug. qemu-system-x86_64 -d int proved the timer tick was landing INSIDE core_sched_switch_to(), immediately after g_current and CR3 had been published for the incoming task while the CPU was still physically running on the outgoing task's stack (RFL=0x206, IF=1). The re-entered scheduler saved the outgoing context into the incoming task's task_t - overwriting ush's saved rsp with a boot-stack address - and re-entered arch_context_switch() mid-flight; ush resumed on the boot stack and the stub's iretq popped non-frame slots, raising #GP with a data selector (err=0x5320). FIX: core_sched_switch_to() now saves RFLAGS and cli's before republishing g_current, and restores the caller's IF after arch_context_switch() returns; pending ticks stay in the PIC and are delivered the instant the incoming task's own RFLAGS re-enable IF, so nothing is lost or delayed beyond the register save/restore. A/B causality proof: removing exactly that one cli gives 5/5 PANIC, keeping it gives 90/90 clean. Gates: make all 0 errors 0 warnings; cat+keypress stress 90/90 zero #GP; strict matrix BIOS+UEFI GREEN; dhtest 5/5 + all fixed vectors PASS; boot banners all build 552.",
+  version: "3.0.0-WP-09a-pci-pcie-bus",
+  build: 554,
+  date: "2026-12-04",
+  changes: "One PCI/PCIe bus replacing two drifting implementations. Configuration space is reached through a single mechanism-neutral API: ECAM (MMIO) is taken from the ACPI MCFG table - validated page-aligned, inside the identity window and actually answering - and used when present, with the legacy 0xCF8/0xCFC port pair as automatic fallback. No ECAM address is hardcoded anywhere; the base is whatever the firmware advertised. Enumeration is depth-first through PCI-to-PCI bridges with the multi-function flag honoured; BARs are decoded per PCI 3.0 6.2.5.1 including the 64-bit form that consumes the adjacent register, sized with the save/write-ones/read-mask/restore dance. MSI and MSI-X routing walks the capability chain, builds the xAPIC message address for the local APIC, resolves the MSI-X table through its BIR and supports per-entry masking. Proven by triggering a real device interrupt: QEMUs e1000 advertises MSI-X but its source has no MSI-X code (82540EM predates it), so the test targets e1000e, which registers a real 16 KiB MSI-X region with 5 vectors; mapping RXQ0 through IVAR and raising it via ICS yields 'triggered=1 -> 2 interrupts PASS', counted by the LAPIC dispatch table rather than a flag the test sets itself. Drivers are stripped: 0 configuration-port accesses and 0 bus walks outside the bus layer, and the two legacy API surfaces are now name-translating forwarders onto the one implementation (166+156 lines, from 283+380). Six defects surfaced while making it real - Header Type read as a dword (so multi-function devices never expanded), MSI/MSI-X Message Control read as a dword (every device reported one MSI-X entry), BAR size complemented in 64 bits on a 32-bit mask (sizes near 2^64, defeating the table bounds check), the MSI-X mask written into the data dword instead of Vector Control (entries permanently masked), PCI nodes overflowing the device trees 8-child root, and a rescan that republished everything and reported 7 changes on an idle scan. Gates: make all 0 errors 0 warnings; strict matrix BIOS+UEFI GREEN; dhtest 5/5; enumeration 6 functions over ECAM with recursive bridge descent verified.",
   description: {
-    en: "The #GP that crashed the kernel on 'lang en' then 'cat' then any keypress was not an interrupt-frame bug. qemu-system-x86_64 -d int proved the timer tick was landing INSIDE core_sched_switch_to(), immediately after g_current and CR3 had been published for the incoming task while the CPU was still physically running on the outgoing task's stack (RFL=0x206, IF=1). The re-entered scheduler saved the outgoing context into the incoming task's task_t - overwriting ush's saved rsp with a boot-stack address - and re-entered arch_context_switch() mid-flight; ush resumed on the boot stack and the stub's iretq popped non-frame slots, raising #GP with a data selector (err=0x5320). FIX: core_sched_switch_to() now saves RFLAGS and cli's before republishing g_current, and restores the caller's IF after arch_context_switch() returns; pending ticks stay in the PIC and are delivered the instant the incoming task's own RFLAGS re-enable IF, so nothing is lost or delayed beyond the register save/restore. A/B causality proof: removing exactly that one cli gives 5/5 PANIC, keeping it gives 90/90 clean. Gates: make all 0 errors 0 warnings; cat+keypress stress 90/90 zero #GP; strict matrix BIOS+UEFI GREEN; dhtest 5/5 + all fixed vectors PASS; boot banners all build 552.",
-    zh: "'lang en' 后接 'cat' 再按任意键触发的 #GP 并非中断帧缺陷。qemu-system-x86_64 -d int 证明定时器 tick 落在 core_sched_switch_to() 内部：g_current 与 CR3 已为切入任务发布，而 CPU 物理上仍运行在切出任务的栈上（RFL=0x206，IF=1）。重入的调度器把切出上下文保存进切入任务的 task_t，用启动栈地址覆盖了 ush 保存的 rsp，并在外层调用未完成时再次进入 arch_context_switch()；ush 恢复后运行在启动栈上，入口桩的 iretq 弹出非帧栈槽，抛出 #GP，选择子为数据段值（err=0x5320）。修复：core_sched_switch_to() 现在在重新发布 g_current 之前保存 RFLAGS 并 cli，在 arch_context_switch() 返回后恢复调用者的 IF；挂起的 tick 留在 PIC 中，在切入任务自身 RFLAGS 重新置起 IF 的瞬间投递，不丢失、也不额外延时。A/B 因果验证：只删掉这一条 cli 则 5/5 崩溃，保留则 90/90 全部通过。门槛：make all 0 错 0 警；cat+按键 压力 90/90 零 #GP；严格矩阵 BIOS+UEFI 全绿；dhtest 5/5 及全部固定向量 PASS；启动横幅均为 build 552。"
+    en: "One PCI/PCIe bus replacing two drifting implementations. Configuration space is reached through a single mechanism-neutral API: ECAM (MMIO) is taken from the ACPI MCFG table - validated page-aligned, inside the identity window and actually answering - and used when present, with the legacy 0xCF8/0xCFC port pair as automatic fallback. No ECAM address is hardcoded anywhere; the base is whatever the firmware advertised. Enumeration is depth-first through PCI-to-PCI bridges with the multi-function flag honoured; BARs are decoded per PCI 3.0 6.2.5.1 including the 64-bit form that consumes the adjacent register, sized with the save/write-ones/read-mask/restore dance. MSI and MSI-X routing walks the capability chain, builds the xAPIC message address for the local APIC, resolves the MSI-X table through its BIR and supports per-entry masking. Proven by triggering a real device interrupt: QEMUs e1000 advertises MSI-X but its source has no MSI-X code (82540EM predates it), so the test targets e1000e, which registers a real 16 KiB MSI-X region with 5 vectors; mapping RXQ0 through IVAR and raising it via ICS yields 'triggered=1 -> 2 interrupts PASS', counted by the LAPIC dispatch table rather than a flag the test sets itself. Drivers are stripped: 0 configuration-port accesses and 0 bus walks outside the bus layer, and the two legacy API surfaces are now name-translating forwarders onto the one implementation (166+156 lines, from 283+380). Six defects surfaced while making it real - Header Type read as a dword (so multi-function devices never expanded), MSI/MSI-X Message Control read as a dword (every device reported one MSI-X entry), BAR size complemented in 64 bits on a 32-bit mask (sizes near 2^64, defeating the table bounds check), the MSI-X mask written into the data dword instead of Vector Control (entries permanently masked), PCI nodes overflowing the device trees 8-child root, and a rescan that republished everything and reported 7 changes on an idle scan. Gates: make all 0 errors 0 warnings; strict matrix BIOS+UEFI GREEN; dhtest 5/5; enumeration 6 functions over ECAM with recursive bridge descent verified.",
+    zh: "以单一 PCI/PCIe 总线取代两套各自漂移的实现。配置空间通过唯一机制中立的 API 访问：ECAM（MMIO）基址取自 ACPI MCFG 表——经页对齐、位于恒等映射窗口内且实际有应答三项校验——存在时优先使用，否则自动回退到传统 0xCF8/0xCFC 端口对。源码中没有任何写死的 ECAM 地址，基址完全来自固件声明。枚举采用深度优先并递归穿越 PCI-to-PCI 桥，正确处理多功能标志；BAR 按 PCI 3.0 6.2.5.1 解码，含占用相邻寄存器的 64 位形式，并以“保存-写全1-读掩码-恢复”方式精确测大小。MSI/MSI-X 路由遍历能力链表、构造本地 APIC 的 xAPIC 消息地址、经 BIR 解析 MSI-X 表并支持逐项屏蔽。以真实设备中断触发证明：QEMU 的 e1000 虽声明 MSI-X，但其源码并无 MSI-X 实现（82540EM 早于该特性），故测试选用真正注册了 16 KiB MSI-X 区与 5 个向量的 e1000e——经 IVAR 将 RXQ0 映射到表项并用 ICS 触发，得到“triggered=1 -> 2 次中断 PASS”，且计数来自 LAPIC 分派表而非测试自己置的标志。驱动已完成剥离：总线层之外配置端口访问 0 处、自行遍历总线 0 处，两套旧 API 现为纯名称转发（166+156 行，原为 283+380 行）。落地过程中发现并修复六个真实缺陷：Header Type 按双字读取（多功能设备永不展开）、MSI/MSI-X 的 Message Control 按双字读取（所有设备都报 1 个 MSI-X 表项）、32 位掩码却按 64 位取反求 BAR 大小（尺寸接近 2^64，使表边界检查失效）、MSI-X 屏蔽位写进了数据双字而非 Vector Control（表项永久屏蔽）、PCI 节点压爆设备树根节点 8 子节点上限、以及 rescan 每次全部重发布导致空扫描也报 7 处变更。门槛：make all 0 错 0 警；严格矩阵 BIOS+UEFI 全绿；dhtest 5/5；ECAM 下枚举 6 个功能且递归桥下降已验证。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-gpfault-language-switch-fix.iso",
-      size: 4397056,
+      name: "opencube-3.0.0-WP-09a-pci-pcie-bus.iso",
+      size: 4413440,
       size_h: "4.2 MiB",
-      sha256: "6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix.iso"
+      sha256: "c12a556f7d996dd7a0af73c94e850734ccd8934d635a7dfb56a835546efcff25",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip",
-      size: 14941750,
-      size_h: "14.2 MiB",
-      sha256: "c30b5f5a70d6443d5f2b1ea0dd2e32e0a6ff92b12d98286ab482fa175085ce07",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip"
+      name: "opencube-3.0.0-WP-09a-pci-pcie-bus-src.zip",
+      size: 14975391,
+      size_h: "14.3 MiB",
+      sha256: "383ed898320a8b346cfcf56cee92d951d831d6a905544960ccfc8bf0a4ffffc3",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz",
-      size: 1505231,
+      name: "opencube-3.0.0-WP-09a-pci-pcie-bus-update.tar.gz",
+      size: 1511376,
       size_h: "1.4 MiB",
-      sha256: "de4c09d636d65b9988ec4fb12a940c930eb51ab8f6df85a566e568ab19e5dfbd",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz"
+      sha256: "e3bc898004d5477b65fcbc3c8d1adee348dec221a968b820bd1fd618df260484",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-gpfault-language-switch-fix",
-    date: "2026-12-03",
+    version: "3.0.0-WP-09a-pci-pcie-bus",
+    date: "2026-12-04",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-gpfault-language-switch-fix.iso",
-        size: 4397056,
+        name: "opencube-3.0.0-WP-09a-pci-pcie-bus.iso",
+        size: 4413440,
         size_h: "4.2 MiB",
-        sha256: "6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix.iso"
+        sha256: "c12a556f7d996dd7a0af73c94e850734ccd8934d635a7dfb56a835546efcff25",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-gpfault-language-switch-fix.iso",
-        size: 5201920,
+        name: "ocse-3.0.0-WP-09a-pci-pcie-bus.iso",
+        size: 5216256,
         size_h: "5.0 MiB",
-        sha256: "15705f5e718184da59ceb879fcc1a794d300b72fd3fc0f63385f33037e7fc7e4",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-gpfault-language-switch-fix.iso"
+        sha256: "cb0c13b33248be75191b88bea530d19aefbf889d0383ad98085e654f78144242",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-09a-pci-pcie-bus.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz",
-        size: 1505231,
+        name: "opencube-3.0.0-WP-09a-pci-pcie-bus-update.tar.gz",
+        size: 1511376,
         size_h: "1.4 MiB",
-        sha256: "de4c09d636d65b9988ec4fb12a940c930eb51ab8f6df85a566e568ab19e5dfbd",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz"
+        sha256: "e3bc898004d5477b65fcbc3c8d1adee348dec221a968b820bd1fd618df260484",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip",
-        size: 14941750,
-        size_h: "14.2 MiB",
-        sha256: "c30b5f5a70d6443d5f2b1ea0dd2e32e0a6ff92b12d98286ab482fa175085ce07",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip"
+        name: "opencube-3.0.0-WP-09a-pci-pcie-bus-src.zip",
+        size: 14975391,
+        size_h: "14.3 MiB",
+        sha256: "383ed898320a8b346cfcf56cee92d951d831d6a905544960ccfc8bf0a4ffffc3",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09a-pci-pcie-bus-src.zip"
       }
     }
   },
@@ -86,6 +86,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-gpfault-language-switch-fix", date: "2026-12-03",
+      iso_sha: "6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d",
+      iso_size: 4397056 },
     { version: "3.0.0-WP-i18n-rebase-and-json-tool", date: "2026-12-03",
       iso_sha: "2a63d68b7f4cc0aefbfa164b706083700dabea6df0e6dfc55267a9b24c1e4a43",
       iso_size: 4397056 },
