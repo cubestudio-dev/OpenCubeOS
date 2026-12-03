@@ -635,9 +635,66 @@ int core_sched_task_info_get(core_sched_task_info_t *out, int max) {
     return n;
 }
 
+/* WP-gpfault-language-switch-fix: THE ROOT CAUSE.
+ *
+ * core_sched_switch_to() used to run its ENTIRE commit sequence - publish
+ * g_current, switch CR3, update TSS.rsp0, then arch_context_switch() - with
+ * interrupts in whatever state the caller happened to leave them. The
+ * scheduler's own call sites (core_sched_yield, core_kthread_block) are
+ * reachable from task context with IF=1, so the timer tick could fire in the
+ * MIDDLE of the commit.
+ *
+ * Proven with `qemu-system-x86_64 -d int` on this tree (trace index 169429),
+ * the tick landed at core_sched_switch_to+0xd8, i.e. immediately AFTER
+ *     mov %rbx, g_current      ; g_current = next   (committed)
+ *     mov %rax, %cr3           ; CR3      = next   (committed)
+ * but BEFORE arch_context_switch() had saved the outgoing task:
+ *     RBX=0x33fd30 (&g_tasks[3], "ush")   RCX=0x33f3a0 (&g_tasks[0], "idle")
+ *     RSP=0x00000000003F0CC0 (boot stack)  RFL=0x206 -> IF=1
+ * The tick therefore saw g_current == the INCOMING task while the CPU was
+ * still physically running on the OUTGOING task's stack. Its handler ->
+ * core_sched_tick -> core_sched_switch_to ran a NESTED switch that saved the
+ * outgoing context into the *incoming* task's task_t (clobbering ush's saved
+ * rsp with a boot-stack address) and then re-entered arch_context_switch
+ * while the outer one was still mid-flight.
+ *
+ * That is precisely the "language switch + cat" crash: `cat` with no args
+ * blocks in sys_read(0) on `sti; hlt`, so the shell sleeps and the CPU is
+ * almost always at an interruptible point in the scheduler - the window gets
+ * hit, ush resumes with a boot-stack rsp, the stub's iretq pops non-frame
+ * slots, and the CPU raises #GP with a data-segment value as the selector
+ * (live: err=0x5320, rip at arch_isr_common's iretq).
+ *
+ * The commit sequence must be atomic with respect to interrupts: from the
+ * moment g_current is republished until arch_context_switch has restored the
+ * incoming task's registers there is no consistent state for an interrupt to
+ * observe. cli here (restoring the caller's IF via the incoming task's own
+ * saved RFLAGS, which arch_context_switch reloads) closes the window by
+ * construction. This is NOT a delay and NOT a functional restriction: the
+ * tick is simply deferred by the length of the register save/restore, and no
+ * interrupt is lost - the PIC keeps it pending and it is delivered to the
+ * incoming task as soon as its saved RFLAGS re-enables IF. */
 static void core_sched_switch_to(task_t *next) {
     task_t *old = g_current;
     if (old == next) return;
+
+    /* Close the non-atomic commit window (see the block comment above).
+     *
+     * `flags` is a LOCAL on the outgoing task's kernel stack, and this
+     * function's own frame stays reachable across the switch (the saved RIP
+     * of `old` is the return address right after arch_context_switch), so
+     * the value survives the round trip. It is therefore the caller's TRUE
+     * interrupt state, untainted by the cli: arch_context_switch will save
+     * old->rflags with IF already clear, and the restoration happens below,
+     * after the switch has completed - never inside the commit window.
+     *
+     * Interrupts are consequently disabled from here until the incoming
+     * task's continuation runs; a timer tick that arrives meanwhile stays
+     * pending in the PIC and is delivered the moment the target task's own
+     * RFLAGS/IRET path re-enables IF. No interrupt is lost or delayed
+     * beyond the register save/restore itself. */
+    u64 flags;
+    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
 
     /* WP-11-crash_recovery 4.4: KERNEL STACK BOUNDS CHECK. The next
      * task's saved RSP is about to be loaded by arch_context_switch;
@@ -740,6 +797,15 @@ static void core_sched_switch_to(task_t *next) {
     }
 
     arch_context_switch(old, next);
+
+    /* Back on THIS task, some time later: arch_context_switch saved our
+     * RFLAGS with IF=0 (we cli'd before it ran), so we were resumed with
+     * interrupts masked. Restore the caller's true state here - AFTER the
+     * commit window - so a task that yielded with IF=1 keeps getting ticks
+     * and one that yielded inside a cli critical section stays quiet.
+     * `flags` lives in this frame, which the saved RIP returns into, so it
+     * is still the pre-cli value. */
+    if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
 }
 
 void core_sched_tick(void) {
