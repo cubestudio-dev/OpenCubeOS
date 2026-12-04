@@ -194,6 +194,29 @@
     var qv = document.querySelectorAll(".qsver, #qs-ver");
     for (var i = 0; i < qv.length; i++) qv[i].textContent = d.version;
 
+    /* Any element marked .oc-ver shows the current version. The pages used
+       to hardcode the milestone name in a dozen places (title, hero,
+       terminal animation, screenshot captions, download filenames), so
+       every release left the site advertising the previous one. Marking
+       them and filling from site-data.js means a release cannot drift from
+       what the pages say. */
+    var ov = document.querySelectorAll(".oc-ver");
+    for (var i = 0; i < ov.length; i++) ov[i].textContent = d.version;
+    /* .oc-filever is the version as it appears inside an asset filename. */
+    var fv = document.querySelectorAll(".oc-filever");
+    for (var i = 0; i < fv.length; i++) fv[i].textContent = d.version;
+    /* The document title and the release link follow the same source. */
+    if (document.title.indexOf("Open Cube OS") === 0) {
+      document.title = "Open Cube OS " + d.version +
+        " - a from-scratch x86_64 kernel that boots into ring 3";
+    }
+    var rl = $("dl-release-link");
+    if (rl) {
+      var relBase = (d.links && d.links.releases) ||
+        "https://github.com/cubestudio-dev/OpenCubeOS/releases";
+      rl.setAttribute("href", relBase + "/tag/v" + d.version);
+    }
+
     /* download page */
     if ($("dl-version")) {
       /* P2D3C (spec 4.9): the defensive fallback for every download

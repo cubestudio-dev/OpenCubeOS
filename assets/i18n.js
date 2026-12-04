@@ -45,14 +45,14 @@
       "foot.update": "Update manifest (JSON)",
       "foot.wiki": "GitHub Wiki",
       /* ---- index: hero ---- */
-      "title.index": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase - a from-scratch x86_64 kernel that boots into ring 3",
+      "title.index": "Open Cube OS 3.0.0 - a from-scratch x86_64 kernel that boots into ring 3",
       "hero.h1a": "A from-scratch",
       "hero.h1b": "x86_64 kernel.",
       "hero.h1c": "Boots into ring 3.",
-      "hero.tagline": "<b>Open Cube OS</b> 3.0.0-WP-all-drivers-datasheet-rebase boots through its own bootloader and kernel (L0), then hands the machine to the default ring-3 application &mdash; the <b><code>ush</code></b> user shell with <b id=\"stat-cmds\">304</b> listed commands (313 registered; 8 hidden legacy TUI sub-launchers stay directly executable) riding the SYS_L1SVC service surface. L0 is a pure service kernel: no shell, no commands, no TUI. Not a Linux fork: <b id=\"stat-lines2\">167,195</b> lines of original code, Apache&nbsp;2.0.",
+      "hero.tagline": "<b>Open Cube OS</b> <span class=\"oc-ver\">3.0.0</span> boots through its own bootloader and kernel (L0), then hands the machine to the default ring-3 application &mdash; the <b><code>ush</code></b> user shell with <b id=\"stat-cmds\">304</b> listed commands (313 registered; 8 hidden legacy TUI sub-launchers stay directly executable) riding the SYS_L1SVC service surface. L0 is a pure service kernel: no shell, no commands, no TUI. Not a Linux fork: <b id=\"stat-lines2\">167,195</b> lines of original code, Apache&nbsp;2.0.",
       "hero.download": "\u2b07\ufe0f Download the ISO",
       "hero.docs": "Documentation \u2192",
-      "hero.term.title": "qemu — Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase",
+      "hero.term.title": "qemu — Open Cube OS 3.0.0",
 
       /* ---- index: stats ---- */
       "stats.commands": "commands",
@@ -124,11 +124,11 @@
 
       /* ---- index: screenshots ---- */
       "shots.h2": "It really runs",
-      "shots.sub": "Captured from the 3.0.0-WP-all-drivers-datasheet-rebase release ISO in QEMU - the BIOS and the UEFI boot path, through OCBL to the ring-3 ush prompt.",
-      "shots.bios": "Legacy BIOS boot - 3.0.0-WP-all-drivers-datasheet-rebase",
-      "shots.uefi": "UEFI boot (OVMF) - 3.0.0-WP-all-drivers-datasheet-rebase",
-      "shots.bios.alt": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase booted in QEMU via legacy BIOS: the OCBL handoff, the L0 boot log ending at L0 ready waiting for L1, and the ush shell prompt",
-      "shots.uefi.alt": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase booted in QEMU via UEFI (OVMF): the same L0 boot log and the ring-3 ush shell prompt",
+      "shots.sub": "Captured from the 3.0.0 release ISO in QEMU - the BIOS and the UEFI boot path, through OCBL to the ring-3 ush prompt.",
+      "shots.bios": "Legacy BIOS boot - 3.0.0",
+      "shots.uefi": "UEFI boot (OVMF) - 3.0.0",
+      "shots.bios.alt": "Open Cube OS 3.0.0 booted in QEMU via legacy BIOS: the OCBL handoff, the L0 boot log ending at L0 ready waiting for L1, and the ush shell prompt",
+      "shots.uefi.alt": "Open Cube OS 3.0.0 booted in QEMU via UEFI (OVMF): the same L0 boot log and the ring-3 ush shell prompt",
 
       /* ---- index: layered ---- */
       "layer.h2": "The two-layer idea",
@@ -143,7 +143,7 @@
       /* ---- architecture page ---- */
       "title.architecture": "Architecture - Open Cube OS",
       "arch.h1": "Architecture",
-      "arch.sub": "How the machine is put together at 3.0.0-WP-all-drivers-datasheet-rebase: the L0/L1 split, the OCBL boot flow, every L0 subsystem, the 269-program L1 world, and the 20-service SYS_L1SVC surface. Everything below is read straight from the tree.",
+      "arch.sub": "How the machine is put together at <span class=\"oc-ver\">3.0.0</span>: the L0/L1 split, the OCBL boot flow, every L0 subsystem, the 269-program L1 world, and the 20-service SYS_L1SVC surface. Everything below is read straight from the tree.",
       "arch.layers.h": "Two layers by design",
       "arch.layers.sub": "L0 is a pure service kernel: kernel + drivers + root services + the numbered interface, and nothing else - no shell, no commands, no TUI, no input method (the 2.x recovery shell was removed in WP-03). L1 is the whole user world in ring 3, and 3.0.0 ships both in one tree under ocos/ and ocos/l1apps/.",
       "arch.layers.l0.h": "L0 - the pure service kernel",
@@ -244,8 +244,8 @@
       "dl.ota.btn": "\u2b07\ufe0f Download package",
       "dl.tab.dev": "Development preview",
       "dl.tab.stable": "Stable release",
-      "dl.dev.h2": "3.0.0-WP-all-drivers-datasheet-rebase - the severe-fix release line",
-      "dl.dev.sub": "当前发布 3.0.0-WP-all-drivers-datasheet-rebase：VMware 下的键盘中断风暴与 rsp=0 Panic 按根因修复（补齐 i8042 控制器初始化、IRQ1 状态端口检查与 0xFF 过滤）；开机默认恢复为带时间戳的完整日志，并新增 <code>boot-ui</code> 命令供用户自行切换并持久化；启动字符画修正为标准 figlet；OCSE 安装介质接入 OCRMECL + OCBL 引导链。ISO 在 QEMU 里 <code>-cdrom</code> 启动或写入 U 盘。详见 <a href=\"https://github.com/cubestudio-dev/OpenCubeOS/releases\" rel=\"noopener\">发布页</a>。",
+      "dl.dev.h2": "3.0.0 - the severe-fix release line",
+      "dl.dev.sub": "当前发布 <span class=\"oc-ver\">3.0.0</span>：VMware 下的键盘中断风暴与 rsp=0 Panic 按根因修复（补齐 i8042 控制器初始化、IRQ1 状态端口检查与 0xFF 过滤）；开机默认恢复为带时间戳的完整日志，并新增 <code>boot-ui</code> 命令供用户自行切换并持久化；启动字符画修正为标准 figlet；OCSE 安装介质接入 OCRMECL + OCBL 引导链。ISO 在 QEMU 里 <code>-cdrom</code> 启动或写入 U 盘。详见 <a href=\"https://github.com/cubestudio-dev/OpenCubeOS/releases\" rel=\"noopener\">发布页</a>。",
       "dl.dev.oc.type": "Bootable ISO - the OS",
       "dl.dev.oc.desc": "Hybrid BIOS + UEFI image (4.2 MiB). Boots through OCBL into the ring-3 ush shell - the 3.0.0 release line (the severe-fix milestone).",
       "dl.dev.oc.btn": "⬇️ Download ISO",
@@ -345,14 +345,14 @@
       "foot.update": "更新清单（JSON）",
       "foot.wiki": "GitHub Wiki",
       /* ---- 首页：首屏 ---- */
-      "title.index": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase—— 从零编写、直接启动进 Ring 3 的 x86_64 内核",
+      "title.index": "Open Cube OS 3.0.0—— 从零编写、直接启动进 Ring 3 的 x86_64 内核",
       "hero.h1a": "从零写起的",
       "hero.h1b": "x86_64 内核。",
       "hero.h1c": "直上 Ring 3。",
-      "hero.tagline": "<b>Open Cube OS</b> 3.0.0-WP-all-drivers-datasheet-rebase经由自研引导器和内核（L0）启动，然后把整机交给默认的 Ring 3 应用 —— 带有 <b id=\"stat-cmds\">304</b> 条已列出命令（共注册 313 条，8 条隐藏的传统 TUI 子启动器仍可直接执行）、运行在 SYS_L1SVC 服务面上的 <b><code>ush</code></b> 用户 Shell。L0 是纯服务内核：无 Shell、无命令、无 TUI。不是 Linux 分支：<b id=\"stat-lines2\">167,195</b> 行原创代码，Apache&nbsp;2.0。",
+      "hero.tagline": "<b>Open Cube OS</b> <span class=\"oc-ver\">3.0.0</span>经由自研引导器和内核（L0）启动，然后把整机交给默认的 Ring 3 应用 —— 带有 <b id=\"stat-cmds\">304</b> 条已列出命令（共注册 313 条，8 条隐藏的传统 TUI 子启动器仍可直接执行）、运行在 SYS_L1SVC 服务面上的 <b><code>ush</code></b> 用户 Shell。L0 是纯服务内核：无 Shell、无命令、无 TUI。不是 Linux 分支：<b id=\"stat-lines2\">167,195</b> 行原创代码，Apache&nbsp;2.0。",
       "hero.download": "\u2b07\ufe0f 下载 ISO",
       "hero.docs": "查阅文档 \u2192",
-      "hero.term.title": "qemu — Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase",
+      "hero.term.title": "qemu — Open Cube OS 3.0.0",
 
       /* ---- 首页：统计 ---- */
       "stats.commands": "条命令",
@@ -424,11 +424,11 @@
 
       /* ---- 首页：截图 ---- */
       "shots.h2": "它真的能跑",
-      "shots.sub": "从 3.0.0-WP-all-drivers-datasheet-rebase 发布版 ISO 在 QEMU 里截取 —— BIOS 与 UEFI 两条启动路径，经 OCBL 到 Ring 3 的 ush 提示符。",
-      "shots.bios": "传统 BIOS 启动 —— 3.0.0-WP-all-drivers-datasheet-rebase",
-      "shots.uefi": "UEFI 启动（OVMF）—— 3.0.0-WP-all-drivers-datasheet-rebase",
-      "shots.bios.alt": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase 在 QEMU 中以传统 BIOS 启动：OCBL 交接、以 L0 ready waiting for L1 结尾的 L0 启动日志，以及 ush Shell 提示符",
-      "shots.uefi.alt": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase 在 QEMU 中以 UEFI（OVMF）启动：同样的 L0 启动日志和 Ring 3 的 ush Shell 提示符",
+      "shots.sub": "从 3.0.0 发布版 ISO 在 QEMU 里截取 —— BIOS 与 UEFI 两条启动路径，经 OCBL 到 Ring 3 的 ush 提示符。",
+      "shots.bios": "传统 BIOS 启动 —— 3.0.0",
+      "shots.uefi": "UEFI 启动（OVMF）—— 3.0.0",
+      "shots.bios.alt": "Open Cube OS 3.0.0 在 QEMU 中以传统 BIOS 启动：OCBL 交接、以 L0 ready waiting for L1 结尾的 L0 启动日志，以及 ush Shell 提示符",
+      "shots.uefi.alt": "Open Cube OS 3.0.0 在 QEMU 中以 UEFI（OVMF）启动：同样的 L0 启动日志和 Ring 3 的 ush Shell 提示符",
 
       /* ---- 首页：分层理念 ---- */
       "layer.h2": "两层设计",
@@ -443,7 +443,7 @@
       /* ---- 架构页 ---- */
       "title.architecture": "架构 - Open Cube OS",
       "arch.h1": "架构",
-      "arch.sub": "3.0.0-WP-all-drivers-datasheet-rebase 时点的整机结构：L0/L1 分层、OCBL 启动流程、每个 L0 子系统、269 个程序的 L1 世界、20 服务的 SYS_L1SVC 面。以下全部读自真实代码树。",
+      "arch.sub": "<span class=\"oc-ver\">3.0.0</span> 时点的整机结构：L0/L1 分层、OCBL 启动流程、每个 L0 子系统、269 个程序的 L1 世界、20 服务的 SYS_L1SVC 面。以下全部读自真实代码树。",
       "arch.layers.h": "两层设计",
       "arch.layers.sub": "L0 是纯服务内核：内核 + 驱动 + 根服务 + 编号接口，仅此而已 —— 无 Shell、无命令、无 TUI、无输入法（2.x 恢复 Shell 已在 WP-03 删除）。L1 是 Ring 3 里的全部用户世界，3.0.0 把两者放在同一棵树里：ocos/ 与 ocos/l1apps/。",
       "arch.layers.l0.h": "L0 —— 纯服务内核",
@@ -544,8 +544,8 @@
       "dl.ota.btn": "\u2b07\ufe0f 下载更新包",
       "dl.tab.dev": "3.0.0 发布线",
       "dl.tab.stable": "正式版",
-      "dl.dev.h2": "3.0.0-WP-all-drivers-datasheet-rebase —— 严重修复发布线",
-      "dl.dev.sub": "当前发布 3.0.0-WP-all-drivers-datasheet-rebase：VMware 下的键盘中断风暴与 rsp=0 Panic 按根因修复（补齐 i8042 控制器初始化、IRQ1 状态端口检查与 0xFF 过滤）；开机默认恢复为带时间戳的完整日志，并新增 <code>boot-ui</code> 命令供用户自行切换并持久化；启动字符画修正为标准 figlet；OCSE 安装介质接入 OCRMECL + OCBL 引导链。ISO 在 QEMU 里 <code>-cdrom</code> 启动或写入 U 盘。详见 <a href=\"https://github.com/cubestudio-dev/OpenCubeOS/releases\" rel=\"noopener\">发布页</a>。",
+      "dl.dev.h2": "3.0.0 —— 严重修复发布线",
+      "dl.dev.sub": "当前发布 <span class=\"oc-ver\">3.0.0</span>：VMware 下的键盘中断风暴与 rsp=0 Panic 按根因修复（补齐 i8042 控制器初始化、IRQ1 状态端口检查与 0xFF 过滤）；开机默认恢复为带时间戳的完整日志，并新增 <code>boot-ui</code> 命令供用户自行切换并持久化；启动字符画修正为标准 figlet；OCSE 安装介质接入 OCRMECL + OCBL 引导链。ISO 在 QEMU 里 <code>-cdrom</code> 启动或写入 U 盘。详见 <a href=\"https://github.com/cubestudio-dev/OpenCubeOS/releases\" rel=\"noopener\">发布页</a>。",
       "dl.dev.oc.type": "可启动 ISO —— 操作系统",
       "dl.dev.oc.desc": "BIOS + UEFI 混合镜像（4.2 MiB）。经 OCBL 启动进 Ring 3 的 ush Shell —— 3.0.0 发布线（严重修复里程碑）。",
       "dl.dev.oc.btn": "⬇️ 下载 ISO",
