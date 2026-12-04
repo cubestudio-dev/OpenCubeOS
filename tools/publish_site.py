@@ -171,8 +171,16 @@ def main():
     print('tree batches:', len(batches), flush=True)
     cur_tree = base_tree
     for bi, batch in enumerate(batches, 1):
-        r = gh('POST', API + '/git/trees',
-               {'base_tree': cur_tree, 'tree': batch})
+        # Tree creation intermittently returns a bare Server Error under load;
+        # retry with backoff before giving up.
+        for attempt in range(6):
+            r = gh('POST', API + '/git/trees',
+                   {'base_tree': cur_tree, 'tree': batch})
+            if 'sha' in r:
+                break
+            print('  batch %d retry %d: %s'
+                  % (bi, attempt + 1, r.get('message')), flush=True)
+            time.sleep(3 + attempt * 4)
         if 'sha' not in r:
             raise RuntimeError('tree batch %d failed: %s' % (bi, r))
         cur_tree = r['sha']
