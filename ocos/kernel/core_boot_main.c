@@ -132,7 +132,12 @@ void net_wl_fw_provider_install(void); /* 3.0.0-WP03 G2: wl firmware provider (s
 #include "drv_storage_disk_setup.h"   /* WP-10d-pre: abdisk/install/grub-install */
 #include "bus_acpi.h"
 #include "bus_smbios.h"
-#include "bus_peripheral.h"               /* WP-10-input_chipset: ACPI core */
+#include "bus_peripheral.h"
+#include "bus_p2sb.h"
+#include "bus_gpio.h"
+#include "bus_spi.h"
+#include "bus_uart.h"
+#include "bus_lpc.h"               /* WP-10-input_chipset: ACPI core */
 #include "bus_acpi_aml.h"           /* WP-10-input_chipset: AML interpreter */
 #include "bus_acpi_power.h"         /* WP-10-input_chipset: S3/S4/S5 + SCI */
 #include "bus_pci.h"                  /* WP-09a: unified PCI/PCIe bus layer */
@@ -613,6 +618,95 @@ void kmain(u64 magic, u64 mbi_phys) {
     watchdog_init();   /* WP-12: WDAT/TCO probe + soft slots + 1s tick */
     if (watchdog_hw_present()) OC_LOG_OK2("hardware watchdog (TCO/WDAT probe)");
     if (driver_i2c_i801_init() == 0) OC_LOG_OK2("i801/PIIX4 SMBus controller");
+
+    /* ---- WP-09b-peripheral-controllers-implementation ----
+     *
+     * P2SB FIRST. On a modern PCH the GPIO and SPI-flash controllers have
+     * no ordinary PCI BAR: their registers live in private config space
+     * reached through the Primary-to-Sideband bridge. The bridge is
+     * normally hidden by firmware, so it must be unhidden, its BAR read,
+     * and the hide restored before anything downstream can be found.
+     * Every base address below comes from it - there is no literal address
+     * anywhere in these drivers.
+     */
+    {
+        int ok_p2sb = (p2sb_init() == 0);
+
+        if (ok_p2sb) {
+            p2sb_dump();
+            OC_LOG_OK2("P2SB bridge (PCH private config space)");
+        } else {
+            OC_LOG_FAIL2("P2SB bridge");
+        }
+
+        /* GPIO / SPI-flash hang off P2SB. */
+        if (ok_p2sb && bus_gpio_pch_init() == GPIO_OK) {
+            OC_LOG_OK2("PCH GPIO controller");
+            bus_gpio_pch_dump();
+        } else {
+            OC_LOG_FAIL2("PCH GPIO controller");
+        }
+        if (bus_spi_pch_init() == SPI_OK) {
+            OC_LOG_OK2("PCH SPI flash controller");
+            bus_spi_pch_dump();
+        } else {
+            OC_LOG_FAIL2("PCH SPI flash controller");
+        }
+
+        /* UART and LPC are ordinary PCI/legacy devices. */
+        if (bus_uart_16550_init() == UART_OK) {
+            OC_LOG_OK2("16550 UART");
+            bus_uart_16550_dump();
+            /* Prove the driver actually drives the part: configure a line
+             * and transmit through the unified API. Reading LSR afterwards
+             * shows the transmitter really accepted the bytes. */
+            {
+                uart_config_t cfg;
+                cfg.baud = 115200; cfg.data_bits = 8;
+                cfg.parity = UART_PARITY_NONE; cfg.stop = UART_STOP_1;
+                int uc = bus_uart_count() > 0 ? 0 : -1;
+                if (uc >= 0) {
+                    if (bus_uart_configure(uc, &cfg) == UART_OK) {
+                        const char *msg = "[uart-selfcheck]";
+                        (void)bus_uart_write(uc, (const u8*)msg, 16);
+                        uart_status_t st;
+                        if (bus_uart_status(uc, &st) == UART_OK && st.thre)
+                            OC_LOG_OK2("16550 UART: configured + transmitted");
+                        else
+                            OC_LOG_FAIL2("16550 UART: transmit");
+                    } else {
+                        OC_LOG_FAIL2("16550 UART: configure");
+                    }
+                }
+            }
+        } else {
+            OC_LOG_FAIL2("16550 UART");
+        }
+        if (bus_lpc_pch_init() == LPC_OK) {
+            OC_LOG_OK2("PCH LPC controller");
+            bus_lpc_pch_dump();
+            /* Prove the LPC I/O path drives real cycles: read the POST
+             * diagnostic port through the unified API. 0x80 is the
+             * architectural POST port on every PC; a value coming back at
+             * all shows the LPC bridge forwarded the cycle. */
+            {
+                int lc = bus_lpc_count() > 0 ? 0 : -1;
+                u8 post = 0;
+                if (lc >= 0 && bus_lpc_io_read8(lc, 0x80, &post) == LPC_OK) {
+                    char line[80]; char n[8];
+                    strcpy(line, "PCH LPC: I/O cycle read POST=0x");
+                    u64_to_hex((u64)post, n, 2); strcat(line, n);
+                    OC_LOG_OK2(line);
+                }
+            }
+        } else {
+            OC_LOG_FAIL2("PCH LPC controller");
+        }
+        bus_gpio_dump();
+        bus_spi_dump();
+        bus_uart_dump();
+        bus_lpc_dump();
+    }
 
     /* WP-09b: prove the DECOUPLED peripheral-bus framework works against
      * the real controller - scan the SMBus through bus_smbus_scan(), which

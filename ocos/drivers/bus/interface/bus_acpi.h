@@ -273,6 +273,48 @@ int  acpi_ssdt_count(void);
 const acpi_hpet_t *acpi_hpet(void);
 const acpi_madt_t *acpi_madt(void);
 
+/* SPCR - Serial Port Console Redirection (ACPI 6.5 5.2.20).
+ *
+ * This is the firmware's own statement of where the console UART lives.
+ * It is the correct source for a UART base address: a machine may put its
+ * console anywhere, so an OS that assumes the legacy 0x3F8 is guessing.
+ * The table's base is a GAS; for a UART it is normally system I/O space
+ * with a 1-byte register width.
+ *
+ * Layout (5.2.20, Table 5-45): header(36), interface_type(1),
+ * reserved(3), base_address GAS(12), interrupt_type(1), irq(1),
+ * global_system_interrupt(4), baud_rate(1), parity(1), stop_bits(1),
+ * flow_control(1), terminal_type(1), language(1), pci_device_id(2),
+ * pci_vendor_id(2), pci_bus(1), pci_device(1), pci_function(1),
+ * pci_flags(1), pci_segment(1), uart_clk(4), precise_baud_rate(4). */
+typedef struct {
+    acpi_sdt_t hdr;                  /* 36                                */
+    u8  interface_type;              /* 36  0=16550 1=16450 2=...         */
+    u8  reserved[3];                 /* 37                                */
+    acpi_gas_t base;                 /* 40  base address GAS              */
+    u8  interrupt_type;              /* 52                                */
+    u8  irq;                         /* 53                                */
+    u32 global_system_interrupt;     /* 54                                */
+    u8  baud_rate;                   /* 58                                */
+    u8  parity;                      /* 59                                */
+    u8  stop_bits;                   /* 60                                */
+    u8  flow_control;                /* 61                                */
+    u8  terminal_type;               /* 62                                */
+    u8  language;                    /* 63                                */
+    u16 pci_device_id;               /* 64                                */
+    u16 pci_vendor_id;               /* 66                                */
+    u8  pci_bus;                     /* 68                                */
+    u8  pci_device;                  /* 69                                */
+    u8  pci_function;                /* 70                                */
+    u8  pci_flags;                   /* 71                                */
+    u8  pci_segment;                 /* 72                                */
+    u32 uart_clk;                    /* 73  reference clock, Hz           */
+    u32 precise_baud_rate;           /* 77                                */
+} __attribute__((packed)) acpi_spcr_t;
+
+/* The SPCR table, or NULL when firmware did not publish one. */
+const acpi_spcr_t *acpi_spcr(void);
+
 /* FACS (5.2.10): reached through FADT.firmware_ctrl / X_FIRMWARE_CTRL,
  * not through the root table list. Returns 0 when absent. */
 u64 acpi_facs_phys(void);

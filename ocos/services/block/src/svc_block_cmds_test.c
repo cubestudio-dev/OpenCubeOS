@@ -370,10 +370,21 @@ int blk_cmd_partition_test(const char *args) {
         return 1;
     }
 
-    /* Save LBA 0..33 (MBR + GPT area). */
-    static u8 saved[34 * 512];
+    /* Save LBA 0..33 (MBR + GPT area).
+     *
+     * Heap, not .bss: 17 KiB of static scratch pushed the kernel image past
+     * the 0x400000 identity-window boundary. The heap is up long before a
+     * test command can run, and this file's other tests already allocate
+     * their scratch the same way. */
+    u8 *gpt_last = NULL;
+    u8 *saved = (u8*)kmalloc(34 * 512);
+    if (!saved) {
+        t_fail("partition_test", "alloc save buffer", "out of memory");
+        return 1;
+    }
     if (driver_block_read_sectors_raw(idx, 0, 34, saved) != 0) {
         t_fail("partition_test", "save LBA0..33", "io error");
+        kfree(saved);
         return 1;
     }
 
@@ -413,8 +424,11 @@ int blk_cmd_partition_test(const char *args) {
 
     /* --- GPT fixture: protective MBR + header @1 + 2 entries @2. --- */
     {
-        static u8 gpt[34 * 512];   /* 17 KiB - too large for the kernel stack */
-        memset(gpt, 0, sizeof(gpt));
+        gpt_last = (u8*)kmalloc(34 * 512);   /* 17 KiB: heap, not .bss */
+        u8 *gpt = gpt_last;
+        if (!gpt) { t_fail("partition_test", "alloc gpt buffer", "oom");
+                    kfree(saved); return 1; }
+        memset(gpt, 0, 34 * 512);
         /* Protective MBR. */
         gpt[446 + 4] = 0xEE;
         *(u32 *)(gpt + 446 + 8)  = 1;
@@ -481,6 +495,8 @@ int blk_cmd_partition_test(const char *args) {
     /* Restore. */
     driver_block_write_sectors_raw(idx, 0, 34, saved);
     driver_block_flush(driver_block_get_device(idx));
+    kfree(gpt_last);
+    kfree(saved);
     return fails ? 1 : 0;
 }
 

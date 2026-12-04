@@ -1,0 +1,17 @@
+=== WP-09b-peripheral-controllers-implementation 验收证据 ===
+Fri Dec  4 19:49:15 CST 2026
+
+--- ① 接口分离验证：bus_peripheral.h 中无 SPI/GPIO/UART/LPC ---
+  bus_peripheral.h 命中数: 0
+  bus_peripheral.h 保留的总线种类:
+    BUS_KIND_NONE = 0,
+    BUS_KIND_I2C,
+    BUS_KIND_SMBUS,
+} bus_kind_t;
+
+--- ② 四个独立接口头文件 ---
+  ocos/drivers/bus/interface/bus_gpio.h 5200B
+  ocos/drivers/bus/interface/bus_lpc.h 5403B
+  ocos/drivers/bus/interface/bus_p2sb.h 3607B
+  ocos/drivers/bus/interface/bus_spi.h 4224B
+  ocos/drivers/bus/interface/bus_uart.h 4891B

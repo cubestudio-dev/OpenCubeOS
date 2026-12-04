@@ -1372,7 +1372,12 @@ void _start(void) {
                             (long)"-r", (long)rel, (long)sizeof(rel));
         int rl = 0;
         if (rc == 0) {
-            while (rel[rl] && rel[rl] != '\n' && rl < 40) rl++;
+            /* 40 was too short for the current version scheme:
+             * "3.0.0-WP-09b-acpi-smbios-and-peripheral-buses" is 47
+             * characters, so the banner showed a truncated
+             * "...peripheral-" with no way to tell it was cut. The
+             * buffer is 64; use it. */
+            while (rel[rl] && rel[rl] != '\n' && rl < (int)sizeof(rel) - 1) rl++;
             rel[rl] = 0;
         }
         puts_("\nOpen Cube OS User-space Shell (");

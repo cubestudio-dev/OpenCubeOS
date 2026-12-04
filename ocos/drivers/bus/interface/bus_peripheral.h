@@ -71,9 +71,6 @@ typedef enum {
     BUS_KIND_NONE = 0,
     BUS_KIND_I2C,
     BUS_KIND_SMBUS,
-    BUS_KIND_SPI,
-    BUS_KIND_GPIO,
-    BUS_KIND_UART,
 } bus_kind_t;
 
 /* A registered controller. `id` is the handle every call takes; it is
@@ -172,93 +169,6 @@ int bus_smbus_block_write(int ctrl, u8 addr, u8 cmd, const u8 *buf, int len);
 /* Scan 0x08..0x77 for acknowledging devices (SMBus 3.2 5.1 reserved
  * addresses). Fills `found`, returns the count. */
 int bus_smbus_scan(int ctrl, u8 *found, int cap);
-
-/* ------------------------------------------------------------------ */
-/* SPI                                                                */
-/* ------------------------------------------------------------------ */
-
-/* Mode = (CPOL << 1) | CPHA, the de-facto 0..3 encoding. */
-typedef enum {
-    SPI_MODE_0 = 0,   /* CPOL=0 CPHA=0 */
-    SPI_MODE_1 = 1,
-    SPI_MODE_2 = 2,
-    SPI_MODE_3 = 3,
-} spi_mode_t;
-
-typedef struct {
-    int (*transfer)(void *priv, int cs, const u8 *tx, u8 *rx, int len);
-    int (*set_mode)(void *priv, int cs, spi_mode_t mode, u32 hz);
-    void *priv;
-} bus_spi_ops_t;
-
-int bus_spi_register(const char *name, const bus_spi_ops_t *ops);
-int bus_spi_count(void);
-/* Full-duplex transfer on chip-select `cs`; tx/rx are `len` bytes
- * (either may be NULL: NULL tx sends 0xFF, NULL rx discards). */
-int bus_spi_transfer(int ctrl, int cs, const u8 *tx, u8 *rx, int len);
-int bus_spi_configure(int ctrl, int cs, spi_mode_t mode, u32 hz);
-
-/* ------------------------------------------------------------------ */
-/* GPIO                                                               */
-/* ------------------------------------------------------------------ */
-
-typedef enum {
-    GPIO_DIR_IN  = 0,
-    GPIO_DIR_OUT = 1,
-} gpio_dir_t;
-
-typedef enum {
-    GPIO_PULL_NONE = 0,
-    GPIO_PULL_UP,
-    GPIO_PULL_DOWN,
-} gpio_pull_t;
-
-/* A pin is (bank, pin) - controllers with one bank use bank 0. */
-typedef struct {
-    int (*set_dir)(void *priv, int bank, int pin, gpio_dir_t dir);
-    int (*set)(void *priv, int bank, int pin, int value);
-    int (*get)(void *priv, int bank, int pin);
-    int (*set_pull)(void *priv, int bank, int pin, gpio_pull_t pull);
-    void *priv;
-} bus_gpio_ops_t;
-
-int bus_gpio_register(const char *name, const bus_gpio_ops_t *ops);
-int bus_gpio_count(void);
-int bus_gpio_set_dir(int ctrl, int bank, int pin, gpio_dir_t dir);
-int bus_gpio_set(int ctrl, int bank, int pin, int value);
-int bus_gpio_get(int ctrl, int bank, int pin);           /* 0/1 or bus_err_t */
-int bus_gpio_set_pull(int ctrl, int bank, int pin, gpio_pull_t pull);
-/* Convenience: configure as output and drive one level. */
-int bus_gpio_output(int ctrl, int bank, int pin, int value);
-
-/* ------------------------------------------------------------------ */
-/* UART                                                               */
-/* ------------------------------------------------------------------ */
-
-/* 16550-compatible configuration vocabulary. The controller may be any
- * UART; only these knobs are shared. */
-typedef struct {
-    u32 baud;
-    u8  data_bits;    /* 5..8 */
-    u8  parity;       /* 0=none 1=odd 2=even */
-    u8  stop_bits;    /* 1 or 2 */
-} uart_config_t;
-
-typedef struct {
-    int (*configure)(void *priv, const uart_config_t *cfg);
-    int (*putc)(void *priv, u8 c);
-    int (*getc)(void *priv, u8 *out);      /* BUS_ERR_TIMEOUT when empty */
-    int (*poll)(void *priv);               /* 1 when a byte is ready    */
-    void *priv;
-} bus_uart_ops_t;
-
-int bus_uart_register(const char *name, const bus_uart_ops_t *ops);
-int bus_uart_count(void);
-int bus_uart_configure(int ctrl, const uart_config_t *cfg);
-int bus_uart_putc(int ctrl, u8 c);
-int bus_uart_getc(int ctrl, u8 *out);
-int bus_uart_write(int ctrl, const u8 *buf, int len);
-int bus_uart_poll(int ctrl);
 
 /* ------------------------------------------------------------------ */
 /* Diagnostics                                                        */

@@ -34,9 +34,6 @@ typedef struct {
     union {
         bus_i2c_ops_t  i2c;
         bus_smbus_ops_t smbus;
-        bus_spi_ops_t  spi;
-        bus_gpio_ops_t gpio;
-        bus_uart_ops_t uart;
     } ops;
     u32 transfers;
     u32 errors;
@@ -47,9 +44,6 @@ typedef struct {
 #define BUS_MAX_PER_KIND 4
 static bus_ctrl_t g_i2c[BUS_MAX_PER_KIND];
 static bus_ctrl_t g_smbus[BUS_MAX_PER_KIND];
-static bus_ctrl_t g_spi[BUS_MAX_PER_KIND];
-static bus_ctrl_t g_gpio[BUS_MAX_PER_KIND];
-static bus_ctrl_t g_uart[BUS_MAX_PER_KIND];
 
 static spinlock_t g_bus_lock;
 
@@ -57,9 +51,6 @@ static bus_ctrl_t *table_for(bus_kind_t kind) {
     switch (kind) {
     case BUS_KIND_I2C:   return g_i2c;
     case BUS_KIND_SMBUS: return g_smbus;
-    case BUS_KIND_SPI:   return g_spi;
-    case BUS_KIND_GPIO:  return g_gpio;
-    case BUS_KIND_UART:  return g_uart;
     default: return NULL;
     }
 }
@@ -102,9 +93,6 @@ const char *bus_kind_name(bus_kind_t kind) {
     switch (kind) {
     case BUS_KIND_I2C:   return "i2c";
     case BUS_KIND_SMBUS: return "smbus";
-    case BUS_KIND_SPI:   return "spi";
-    case BUS_KIND_GPIO:  return "gpio";
-    case BUS_KIND_UART:  return "uart";
     default: return "none";
     }
 }
@@ -121,7 +109,7 @@ int bus_enumerate(bus_handle_t *out, int cap) {
     if (!out || cap <= 0) return 0;
     int n = 0;
     static const bus_kind_t kinds[] = {
-        BUS_KIND_I2C, BUS_KIND_SMBUS, BUS_KIND_SPI, BUS_KIND_GPIO, BUS_KIND_UART
+        BUS_KIND_I2C, BUS_KIND_SMBUS
     };
     for (u32 k = 0; k < sizeof(kinds)/sizeof(kinds[0]) && n < cap; k++) {
         bus_ctrl_t *t = table_for(kinds[k]);
@@ -308,143 +296,6 @@ int bus_smbus_scan(int ctrl, u8 *found, int cap) {
     return n;
 }
 
-/* ------------------------------------------------------------------ */
-/* SPI                                                                */
-/* ------------------------------------------------------------------ */
-
-int bus_spi_register(const char *name, const bus_spi_ops_t *ops) {
-    if (!ops || !ops->transfer) return BUS_ERR_ARG;
-    int id = registry_add(BUS_KIND_SPI, name, ops->priv);
-    if (id < 0) return id;
-    g_spi[id].ops.spi = *ops;
-    return id;
-}
-
-int bus_spi_count(void) { return bus_count_kind(BUS_KIND_SPI); }
-
-int bus_spi_transfer(int ctrl, int cs, const u8 *tx, u8 *rx, int len) {
-    bus_ctrl_t *t = lookup(BUS_KIND_SPI, ctrl);
-    if (!t || !t->ops.spi.transfer) return BUS_ERR_ARG;
-    if (len < 0) return BUS_ERR_ARG;
-    int rc = t->ops.spi.transfer(t->priv, cs, tx, rx, len);
-    t->transfers++;
-    if (rc != BUS_OK) t->errors++;
-    return rc;
-}
-
-int bus_spi_configure(int ctrl, int cs, spi_mode_t mode, u32 hz) {
-    bus_ctrl_t *t = lookup(BUS_KIND_SPI, ctrl);
-    if (!t || !t->ops.spi.set_mode) return BUS_ERR_UNSUPPORTED;
-    return t->ops.spi.set_mode(t->priv, cs, mode, hz);
-}
-
-/* ------------------------------------------------------------------ */
-/* GPIO                                                               */
-/* ------------------------------------------------------------------ */
-
-int bus_gpio_register(const char *name, const bus_gpio_ops_t *ops) {
-    if (!ops || !ops->set || !ops->get) return BUS_ERR_ARG;
-    int id = registry_add(BUS_KIND_GPIO, name, ops->priv);
-    if (id < 0) return id;
-    g_gpio[id].ops.gpio = *ops;
-    return id;
-}
-
-int bus_gpio_count(void) { return bus_count_kind(BUS_KIND_GPIO); }
-
-int bus_gpio_set_dir(int ctrl, int bank, int pin, gpio_dir_t dir) {
-    bus_ctrl_t *t = lookup(BUS_KIND_GPIO, ctrl);
-    if (!t || !t->ops.gpio.set_dir) return BUS_ERR_UNSUPPORTED;
-    int rc = t->ops.gpio.set_dir(t->priv, bank, pin, dir);
-    if (rc != BUS_OK) t->errors++;
-    return rc;
-}
-
-int bus_gpio_set(int ctrl, int bank, int pin, int value) {
-    bus_ctrl_t *t = lookup(BUS_KIND_GPIO, ctrl);
-    if (!t || !t->ops.gpio.set) return BUS_ERR_ARG;
-    int rc = t->ops.gpio.set(t->priv, bank, pin, value);
-    t->transfers++;
-    if (rc != BUS_OK) t->errors++;
-    return rc;
-}
-
-int bus_gpio_get(int ctrl, int bank, int pin) {
-    bus_ctrl_t *t = lookup(BUS_KIND_GPIO, ctrl);
-    if (!t || !t->ops.gpio.get) return BUS_ERR_ARG;
-    int rc = t->ops.gpio.get(t->priv, bank, pin);
-    t->transfers++;
-    if (rc < 0) t->errors++;
-    return rc;
-}
-
-int bus_gpio_set_pull(int ctrl, int bank, int pin, gpio_pull_t pull) {
-    bus_ctrl_t *t = lookup(BUS_KIND_GPIO, ctrl);
-    if (!t || !t->ops.gpio.set_pull) return BUS_ERR_UNSUPPORTED;
-    return t->ops.gpio.set_pull(t->priv, bank, pin, pull);
-}
-
-int bus_gpio_output(int ctrl, int bank, int pin, int value) {
-    int rc = bus_gpio_set_dir(ctrl, bank, pin, GPIO_DIR_OUT);
-    if (rc != BUS_OK) return rc;
-    return bus_gpio_set(ctrl, bank, pin, value);
-}
-
-/* ------------------------------------------------------------------ */
-/* UART                                                               */
-/* ------------------------------------------------------------------ */
-
-int bus_uart_register(const char *name, const bus_uart_ops_t *ops) {
-    if (!ops || !ops->putc) return BUS_ERR_ARG;
-    int id = registry_add(BUS_KIND_UART, name, ops->priv);
-    if (id < 0) return id;
-    g_uart[id].ops.uart = *ops;
-    return id;
-}
-
-int bus_uart_count(void) { return bus_count_kind(BUS_KIND_UART); }
-
-int bus_uart_configure(int ctrl, const uart_config_t *cfg) {
-    bus_ctrl_t *t = lookup(BUS_KIND_UART, ctrl);
-    if (!t || !t->ops.uart.configure) return BUS_ERR_UNSUPPORTED;
-    if (!cfg) return BUS_ERR_ARG;
-    if (cfg->data_bits < 5 || cfg->data_bits > 8) return BUS_ERR_ARG;
-    if (cfg->stop_bits < 1 || cfg->stop_bits > 2) return BUS_ERR_ARG;
-    return t->ops.uart.configure(t->priv, cfg);
-}
-
-int bus_uart_putc(int ctrl, u8 c) {
-    bus_ctrl_t *t = lookup(BUS_KIND_UART, ctrl);
-    if (!t || !t->ops.uart.putc) return BUS_ERR_ARG;
-    int rc = t->ops.uart.putc(t->priv, c);
-    t->transfers++;
-    if (rc != BUS_OK) t->errors++;
-    return rc;
-}
-
-int bus_uart_getc(int ctrl, u8 *out) {
-    bus_ctrl_t *t = lookup(BUS_KIND_UART, ctrl);
-    if (!t || !t->ops.uart.getc || !out) return BUS_ERR_ARG;
-    int rc = t->ops.uart.getc(t->priv, out);
-    t->transfers++;
-    if (rc != BUS_OK) t->errors++;
-    return rc;
-}
-
-int bus_uart_write(int ctrl, const u8 *buf, int len) {
-    if (!buf || len < 0) return BUS_ERR_ARG;
-    for (int i = 0; i < len; i++) {
-        int rc = bus_uart_putc(ctrl, buf[i]);
-        if (rc != BUS_OK) return rc;
-    }
-    return BUS_OK;
-}
-
-int bus_uart_poll(int ctrl) {
-    bus_ctrl_t *t = lookup(BUS_KIND_UART, ctrl);
-    if (!t || !t->ops.uart.poll) return 0;
-    return t->ops.uart.poll(t->priv);
-}
 
 /* ------------------------------------------------------------------ */
 /* Diagnostics                                                        */
@@ -453,7 +304,7 @@ int bus_uart_poll(int ctrl) {
 void bus_peripheral_dump(void) {
     char line[96]; char n[20];
     static const bus_kind_t kinds[] = {
-        BUS_KIND_I2C, BUS_KIND_SMBUS, BUS_KIND_SPI, BUS_KIND_GPIO, BUS_KIND_UART
+        BUS_KIND_I2C, BUS_KIND_SMBUS
     };
 
     strcpy(line, "peripheral buses:");

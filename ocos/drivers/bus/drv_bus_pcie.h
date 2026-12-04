@@ -44,7 +44,16 @@ typedef struct driver_pcie_dev {
  * appears automatically once MCFG is parsed). */
 int  driver_pcie_scan(void);
 
-/* Cache access. Returns the entry or NULL. */
+/* Decode one device by index. Returns the entry, or NULL when out of
+ * range.
+ *
+ * LIFETIME: the returned pointer refers to a single shared decode buffer
+ * and is valid only until the next driver_pcie_get() call. Every caller in
+ * this tree reads the fields it needs immediately inside its loop, which
+ * is the intended usage; holding the pointer across another call would
+ * return someone else's device. (The alternative - a private copy of the
+ * whole PCI table - cost 5.8 KiB of .bss and is what pushed the kernel
+ * image past the identity-window boundary.) */
 const driver_pcie_dev_t* driver_pcie_get(int index);
 int  driver_pcie_count(void);
 

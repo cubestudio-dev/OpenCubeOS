@@ -343,6 +343,21 @@ const acpi_hpet_t *acpi_hpet(void)             { return g_hpet; }
 const acpi_madt_t *acpi_madt(void)             { return g_madt; }
 
 /* ------------------------------------------------------------------ */
+/* SPCR (5.2.20) - where firmware says the console UART is              */
+/* ------------------------------------------------------------------ */
+
+/* Found by signature like every other table, and validated the same way
+ * (length must cover the structure we are about to read). A machine
+ * without SPCR returns NULL, which the UART driver treats as "fall back to
+ * probing the legacy ports" - not as an error. */
+const acpi_spcr_t *acpi_spcr(void) {
+    const acpi_sdt_t *h = acpi_find_table("SPCR", 0);
+    if (!h) return NULL;
+    if (h->length < sizeof(acpi_spcr_t)) return NULL;
+    return (const acpi_spcr_t*)h;
+}
+
+/* ------------------------------------------------------------------ */
 /* FACS (5.2.10)                                                       */
 /* ------------------------------------------------------------------ */
 

@@ -10,6 +10,7 @@
 #include "bus_acpi.h"
 #include "arch_irq.h"
 #include "core_timer.h"
+#include "core_mm_vmm.h"
 
 #include <stdint.h>
 
@@ -53,6 +54,26 @@ int driver_hpet_init(void) {
     if (t->base_address.address_space != 0) return -1;
     u64 base = t->base_address.address;
     if (base == 0 || base >= 0x100000000ull) return -1;
+
+    /* The address being in range does NOT mean it is mapped. HPET MMIO
+     * normally sits around 0xFED00000, which a kernel that identity-maps
+     * only RAM does not cover - and dereferencing it faults. Check the
+     * page and map it explicitly when missing; refusing to map would mean
+     * silently losing the HPET on machines whose firmware put it there. */
+    {
+        extern int mem_vmm_is_mapped(mem_vmm_as_t as, u64 vaddr, u64 *paddr_out);
+        extern int mem_vmm_map_page(mem_vmm_as_t as, u64 vaddr, u64 paddr, u64 flags);
+        extern mem_vmm_as_t mem_vmm_kernel_as(void);
+        mem_vmm_as_t as = mem_vmm_kernel_as();
+        u64 page = base & ~0xFFFull;
+        u64 probe = 0;
+        if (!mem_vmm_is_mapped(as, page, &probe)) {
+            if (mem_vmm_map_page(as, page, page,
+                                 VMM_FLAG_PRESENT | VMM_FLAG_WRITE) != 0)
+                return -1;
+        }
+    }
+
     g_table_block_id = t->event_timer_block_id;
     u64 gcap = ((u64)mmio_r32(base + HPET_GCAP + 4) << 32)
              | (u64)mmio_r32(base + HPET_GCAP);

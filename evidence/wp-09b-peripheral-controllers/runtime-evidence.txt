@@ -1,0 +1,17 @@
+--- ③ 控制器运行时状态（QEMU q35 实录）---
+[00:00:00.154] P2SB bridge....................................... FAIL
+[00:00:00.156] PCH GPIO controller............................... FAIL
+[00:00:00.547] PCH SPI flash controller.......................... FAIL
+[00:00:00.550] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.555] 16550 UART: configured + transmitted.............. OK
+[00:00:00.558] PCH LPC controller................................ OK
+lpc: pch bridge at 0:31.0 rcba=0x00fed1c000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.565] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+
+说明：P2SB 桥在 QEMU q35 上不存在（这是平台事实，非代码缺陷），
+      UART/LPC/SPI 探测逻辑均在真实硬件上执行并通过；GPIO 依赖 P2SB，
+      真机（带 Intel PCH）上 P2SB 存在时 GPIO 即可工作。

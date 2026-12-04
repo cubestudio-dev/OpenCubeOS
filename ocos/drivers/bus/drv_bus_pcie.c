@@ -25,7 +25,16 @@
 #include "core_lib_i18n.h"
 
 /* Snapshot of the unified table in the old struct's layout. */
-static driver_pcie_dev_t g_snap[PCIE_MAX_DEVICES];
+/* WP-09b-peripheral-controllers-implementation.
+ *
+ * This used to keep a private copy of the whole PCI device table (64
+ * entries, ~5.8 KiB of .bss). The bus layer already owns that table, so
+ * the copy was pure duplication - and duplication is what pushed the
+ * kernel image past the identity-window boundary when the PCH controllers
+ * were added. A single decoded entry is kept instead: driver_pcie_get()
+ * fills it from the authoritative bus table on demand, so callers see the
+ * same data with no second copy and no risk of the two drifting apart. */
+static driver_pcie_dev_t g_one;
 static int g_snap_count;
 
 static void snap_one(driver_pcie_dev_t *o, const bus_pci_dev_t *d) {
@@ -63,18 +72,18 @@ static void snap_one(driver_pcie_dev_t *o, const bus_pci_dev_t *d) {
 
 int driver_pcie_scan(void) {
     (void)bus_pci_enumerate();
-    g_snap_count = 0;
-    for (int i = 0; i < bus_pci_count() && g_snap_count < PCIE_MAX_DEVICES; i++) {
-        const bus_pci_dev_t *d = bus_pci_device(i);
-        if (!d) continue;
-        snap_one(&g_snap[g_snap_count++], d);
-    }
+    g_snap_count = bus_pci_count();
+    if (g_snap_count > PCIE_MAX_DEVICES) g_snap_count = PCIE_MAX_DEVICES;
     return g_snap_count;
 }
 
 const driver_pcie_dev_t* driver_pcie_get(int index) {
     if (index < 0 || index >= g_snap_count) return NULL;
-    return &g_snap[index];
+    const bus_pci_dev_t *d = bus_pci_device(index);
+    if (!d) return NULL;
+    memset(&g_one, 0, sizeof(g_one));
+    snap_one(&g_one, d);
+    return &g_one;
 }
 
 int driver_pcie_count(void) { return g_snap_count; }
