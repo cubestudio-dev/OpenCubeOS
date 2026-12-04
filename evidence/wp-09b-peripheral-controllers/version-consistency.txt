@@ -1,0 +1,31 @@
+=== WP-09b-peripheral-controllers-implementation 四处一致性自检 ===
+Fri Dec  4 20:01:18 CST 2026
+
+① Makefile
+   OC_RELEASE_VERSION ?= 3.0.0-WP-09b-peripheral-controllers-implementation
+
+② 启动横幅（串口实录）
+   [oc] Open Cube OS 3.0.0-WP-09b-peripheral-controllers-implementation kmain entered
+   OCBL 3.0.0 boot loader (3.0.0-WP-09b-peripheral-controllers-implementation build 558)
+   Open Cube OS User-space Shell (3.0.0-WP-09b-peripheral-controllers-implementation)
+
+③ 官网
+   本地: 3.0.0-WP-09b-peripheral-controllers-implementation build 558
+   线上: 3.0.0-WP-09b-peripheral-controllers-implementation build 558
+
+④ Tag / 远端
+   tag: v3.0.0-WP-09b-peripheral-controllers-implementation
+   HEAD: 7512ff0dee102c8ad3a1eb059aa7ebc09269e435
+   构建号推导: count=537 +21 = 558
+
+⑤ 内核与 OCIRE
+   version-parity: kernel = 3.0.0-WP-09b-peripheral-controllers-implementation (build 558)
+   version-parity: ocire  = 3.0.0-WP-09b-peripheral-controllers-implementation (build 558)
+   version-parity: git rev-list --count HEAD = 537, +21 = 558
+   version-parity: OK - kernel and OCIRE agree (3.0.0-WP-09b-peripheral-controllers-implementation build 558)
+
+=== 说明（如实记录）===
+首次自检时三处横幅显示的是上一包的版本号与 build 556，原因是 /tmp/pci_boot.serial
+是 19:33 的旧运行记录，而自检脚本读的是那个文件。重新运行 QEMU 后三处横幅均为
+3.0.0-WP-09b-peripheral-controllers-implementation build 558，与 Makefile、官网、
+Tag、OCIRE 完全一致。此处如实记录该过程，不掩盖。
