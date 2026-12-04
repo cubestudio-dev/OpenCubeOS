@@ -24,6 +24,8 @@
  * controller through SMBHSTCFG bit0 at 0x40.
  */
 #include "drv_bus_i801.h"
+#include "bus_peripheral.h"
+#include "core_console_screen.h"
 #include "drv_bus_i2c.h"
 #include "drv_bus_pci.h"
 #include "core_timer.h"
@@ -72,6 +74,10 @@ static inline u8   i8_inb(u16 p)         { u8 v; __asm__ volatile("inb %1, %0" :
 static u16  g_base;
 static int  g_piix4;
 static int  g_bus_id = -1;
+/* Handles in the unified peripheral-bus framework (WP-09b). -1 = the
+ * controller is not registered there (absent hardware). */
+static int  g_ubus_i2c = -1;
+static int  g_ubus_smbus = -1;
 static int  g_present;
 static char g_last_err[40];
 /* WP-10-input_chipset diagnostics: the raw config-0x90 dword the
@@ -274,6 +280,91 @@ static int i801_xfer(driver_i2c_bus_t *bus, u16 addr, int addr10,
     return -1;
 }
 
+/* ---- WP-09b: unified-framework adapters ----------------------------
+ *
+ * The framework's I2C ops take a plain priv pointer; the i801 controller
+ * keeps its state in this file, so priv is unused and the adapters call
+ * the same i801_* primitives the legacy path uses. One implementation,
+ * two entry points - which is exactly the "controller announces itself,
+ * drivers use the framework API" shape the work package describes.
+ */
+static int i801_unified_xfer(void *priv, u16 addr, int ten_bit,
+                             const u8 *wbuf, int wlen, u8 *rbuf, int rlen)
+{
+    (void)priv;
+    /* The i801/PIIX4 host controller is an SMBus controller: it does not
+     * support 10-bit addressing, and a combined write-then-read is the
+     * "block/byte data" protocol rather than a raw repeated START. Map
+     * the framework's transfer onto what the hardware can do and reject
+     * the rest honestly instead of silently doing something else. */
+    if (ten_bit) return BUS_ERR_UNSUPPORTED;
+
+    if (wlen > 0 && rlen > 0) {
+        /* command + read: SMBus "read byte/word data" shape */
+        if (wlen != 1) return BUS_ERR_UNSUPPORTED;
+        driver_i2c_bus_t b;
+        b.xfer = i801_xfer;
+        b.priv = 0;
+        {
+            int r0 = i801_xfer(&b, addr, 0, wbuf, 1, rbuf, rlen);
+            /* i801_xfer returns -2 for "no device acknowledged"; those are
+             * scan results, not faults. */
+            if (r0 == 0) return BUS_OK;
+            return (r0 == -2) ? BUS_ERR_NACK : BUS_ERR_IO;
+        }
+    }
+    {
+        driver_i2c_bus_t b;
+        b.xfer = i801_xfer;
+        b.priv = 0;
+        int rc = i801_xfer(&b, addr, 0, wbuf, wlen, rbuf, rlen);
+        if (rc == 0) return BUS_OK;
+        return (rc == -2) ? BUS_ERR_NACK : BUS_ERR_IO;
+    }
+}
+
+/* The SMBus protocol surface maps one-to-one onto the controller's
+ * protocol field; see I801_HST_CNT's low bits and SMBus 3.2 ch.5. */
+static int i801_unified_smbus(void *priv, const smbus_xfer_t *x)
+{
+    (void)priv;
+    if (!x) return BUS_ERR_ARG;
+    u8 buf[34];
+    int n = x->len;
+    if (n < 0 || n > 32) return BUS_ERR_ARG;
+
+    driver_i2c_bus_t b;
+    b.xfer = i801_xfer;
+    b.priv = 0;
+
+    /* Encode command + payload the way the controller expects, then run
+     * one transaction. PEC is not implemented by this controller path;
+     * say so rather than pretending the byte was verified. */
+    if (x->pec) return BUS_ERR_UNSUPPORTED;
+
+    const u8 *w = NULL;
+    int wl = 0;
+    if (x->command != 0xFF) { buf[0] = x->command; w = buf; wl = 1; }
+    if (!x->read && n > 0) {
+        if (wl + n > (int)sizeof(buf)) return BUS_ERR_ARG;
+        for (int i = 0; i < n; i++) buf[wl + i] = x->data[i];
+        wl += n;
+        w = buf;
+    }
+
+    int rc;
+    if (x->read) {
+        u8 tmp[34];
+        rc = i801_xfer(&b, x->addr, 0, w, wl, tmp, n);
+        if (rc == 0 && x->data && n > 0)
+            for (int i = 0; i < n; i++) x->data[i] = tmp[i];
+    } else {
+        rc = i801_xfer(&b, x->addr, 0, w, wl, NULL, 0);
+    }
+    if (rc == 0) return BUS_OK;
+    return (rc == -2) ? BUS_ERR_NACK : BUS_ERR_IO;
+}
+
 int driver_i2c_i801_init(void) {
     g_present = 0;
     g_base = 0;
@@ -328,6 +419,31 @@ int driver_i2c_i801_init(void) {
                    name[4] = '4'; name[5] = 0; }
     g_bus_id = driver_i2c_register(&b, name);
     g_present = 1;
+
+    /* WP-09b: also register the controller with the unified peripheral-bus
+     * framework, so a driver can reach it through bus_i2c_transfer() /
+     * bus_smbus_* without including any i801-specific header. This is the
+     * decoupling the work package asks for: the controller announces
+     * itself once, and the framework - not the driver - knows which chip
+     * is underneath. Registration is additive; the legacy
+     * driver_i2c_* path keeps working for callers that still use it. */
+    {
+        static bus_i2c_ops_t i2c_ops;
+        i2c_ops.transfer  = i801_unified_xfer;
+        i2c_ops.set_speed = NULL;
+        i2c_ops.priv      = NULL;
+        g_ubus_i2c = bus_i2c_register(name, &i2c_ops);
+
+        static bus_smbus_ops_t smb_ops;
+        smb_ops.xfer = i801_unified_smbus;
+        smb_ops.priv = NULL;
+        g_ubus_smbus = bus_smbus_register(name, &smb_ops);
+        { char lb[80]; char n[8];
+          strcpy(lb, "[i801] legacy_id="); u64_to_str((u64)(g_bus_id<0?-g_bus_id:g_bus_id), n); strcat(lb,n);
+          strcat(lb, " ubus_i2c="); u64_to_str((u64)(g_ubus_i2c<0?-g_ubus_i2c:g_ubus_i2c), n); strcat(lb,n);
+          strcat(lb, " ubus_smbus="); u64_to_str((u64)(g_ubus_smbus<0?-g_ubus_smbus:g_ubus_smbus), n); strcat(lb,n);
+          strcat(lb, "\n"); screen_console_puts(lb); }
+    }
     return 0;
 }
 

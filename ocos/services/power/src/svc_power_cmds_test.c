@@ -5,7 +5,7 @@
  * the recovery shell - they verify the L0 help system itself). */
 #include "svc_power_cmds.h"
 #include "svc_power_core.h"
-#include "drv_bus_acpi_power.h"
+#include "bus_acpi_power.h"
 #include "core_kcap.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"

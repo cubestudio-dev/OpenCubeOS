@@ -55,58 +55,28 @@ static void bs_putdec(u32 v)
         bs_outb(BS_COM1, (u8)b[--i]);
 }
 
-/* ---- the 6300ESB watchdog: raw PCI cycles ---------------------------
+/* ---- the 6300ESB watchdog -------------------------------------------
  *
- * WP-09a NAK/AUDIT NOTE (deliberate, documented exception):
- * This is the ONE place outside ocos/drivers/bus/src/bus_pci_core.c that
- * still touches 0xCF8/0xCFC, and it is not an oversight - it is a
- * scheduling constraint.
+ * WP-09b: THIS FILE NO LONGER TOUCHES PCI CONFIGURATION SPACE DIRECTLY.
  *
- * boot_state_early_init() runs at OCST_STAGE_KM_AIN_ENTERED, which is
- * BEFORE the ACPI tables are parsed and therefore before bus_pci_init()
- * can exist: the bus layer's whole point is to pick a mechanism from the
- * platform's MCFG, and no MCFG has been read yet at this stage. This code
- * also has to take over the watchdog that OCBL handed across the boot
- * boundary - if it waits for the bus layer, the timer expires and the
- * machine resets. There is no ordering in which delegation is possible.
+ * Until this work package the watchdog probe and programming reached for
+ * the 0xCF8/0xCFC port pair by hand. That was documented as a *timing*
+ * exception, not an oversight: the boot-state monitor runs before ACPI
+ * was parsed, so the bus layer could not yet exist. WP-09b moves ACPI
+ * table parsing ahead of this code (see core_boot_main.c step 1a), which
+ * removes the reason for the exception - so the exception is gone.
  *
- * Everything ABOVE this stage goes through bus_pci_*. When a later work
- * package moves bus_pci_init() ahead of the boot-state monitor (it needs
- * an early MCFG scan to do so), this block becomes delegable and should
- * be removed - the interface already exposes the true-width write it
- * needs (bus_pci_write_config_width).
+ * Every config access below goes through bus_pci_*, which chooses ECAM or
+ * the legacy port pair per platform and owns the locking. The device is
+ * also found through the bus enumerator rather than by an ad-hoc scan.
  *
- * The device's own quirks are unchanged: config 0x60 latches on 16-bit
- * writes, the lock register 0x68 only on 8-bit writes, and RELOAD needs
- * the 0x80/0x86 unlock dance. */
-#define WDT_PCI_ADDR 0xCF8u
-#define WDT_PCI_DATA 0xCFCu
-
-static void wdt_pci_addr(u8 bus, u8 dev, u8 fn, u8 off)
-{
-    u32 a = 0x80000000u | ((u32)bus << 16) | ((u32)dev << 11) |
-            ((u32)fn << 8) | (off & 0xFCu);
-    __asm__ volatile("outl %0, %1" : : "a"(a), "dN"((u16)WDT_PCI_ADDR));
-}
-static u32 wdt_pci_read32(u8 bus, u8 dev, u8 fn, u8 off)
-{
-    u32 v;
-    wdt_pci_addr(bus, dev, fn, off);
-    __asm__ volatile("inl %1, %0" : "=a"(v) : "dN"((u16)WDT_PCI_DATA));
-    return v;
-}
-static void wdt_pci_write16(u8 bus, u8 dev, u8 fn, u8 off, u16 val)
-{
-    wdt_pci_addr(bus, dev, fn, off);
-    __asm__ volatile("outw %0, %1" : : "a"(val),
-                     "dN"((u16)(WDT_PCI_DATA + (off & 3))));
-}
-static void wdt_pci_write8(u8 bus, u8 dev, u8 fn, u8 off, u8 val)
-{
-    wdt_pci_addr(bus, dev, fn, off);
-    __asm__ volatile("outb %0, %1" : : "a"(val),
-                     "dN"((u16)(WDT_PCI_DATA + (off & 3))));
-}
+ * The device's own quirks are unchanged and documented where they matter:
+ *   - the watchdog's config register 0x60 latches on 16-bit writes
+ *   - the LOCK/ENABLE register 0x68 only takes effect on a TRUE 8-bit
+ *     write (hence bus_pci_write_config_width with an explicit width)
+ *   - RELOAD needs the 0x80/0x86 unlock dance on the I/O window
+ */
+#include "bus_pci.h"
 
 static u8  g_wdt_bus, g_wdt_dev, g_wdt_fn;
 static u16 g_wdt_io;           /* BAR0 I/O base (bit0 = 1) */
@@ -137,37 +107,31 @@ static void wdt_unlock(void)
     wdt_outw(0x0C, 0x86);
 }
 
-/* probe the PCI bus for 8086:25AB and resolve BAR0 */
+/* Find the 6300ESB through the bus enumerator (no ad-hoc scan here) and
+ * resolve its BAR0. The b/d/f triple is recorded so later writes go
+ * through the same bus API. */
 static void wdt_probe(void)
 {
     g_wdt_found = 0;
-    for (u16 bus = 0; bus < 2 && !g_wdt_found; bus++) {
-        for (u8 dev = 0; dev < 32 && !g_wdt_found; dev++) {
-            for (u8 fn = 0; fn < 8; fn++) {
-                u32 id = wdt_pci_read32((u8)bus, dev, fn, 0);
-                if (id == 0xFFFFFFFFu)
-                    continue;
-                if ((id & 0xFFFFu) != 0x8086u ||
-                    ((id >> 16) & 0xFFFFu) != 0x25ABu)
-                    continue;
-                u32 bar = wdt_pci_read32((u8)bus, dev, fn, 0x10);
-                if (!bar)
-                    continue;
-                g_wdt_bus = (u8)bus;
-                g_wdt_dev = dev;
-                g_wdt_fn = fn;
-                if (bar & 1u) {
-                    g_wdt_io = (u16)(bar & ~0x3u);
-                    g_wdt_mem = 0;
-                } else {
-                    g_wdt_io = 0;
-                    g_wdt_mem = bar & ~0xFu;
-                }
-                g_wdt_found = 1;
-                break;
-            }
-        }
+    if (bus_pci_count() == 0) return;
+
+    const bus_pci_dev_t *d = bus_pci_find_id(0x8086, 0x25AB, 0);
+    if (!d) return;
+
+    const bus_pci_bar_t *bar = &d->bar[0];
+    if (bar->kind == BUS_PCI_BAR_NONE || bar->base == 0) return;
+
+    g_wdt_bus = d->bus;
+    g_wdt_dev = d->dev;
+    g_wdt_fn  = d->func;
+    if (bar->kind == BUS_PCI_BAR_IO) {
+        g_wdt_io = (u16)(bar->base & 0xFFFFu);
+        g_wdt_mem = 0;
+    } else {
+        g_wdt_io = 0;
+        g_wdt_mem = (u32)bar->base;
     }
+    g_wdt_found = 1;
 }
 
 /* arm both stages with `seconds` (1..2046; each stage counts
@@ -177,14 +141,14 @@ static void wdt_arm(u32 seconds)
     if (!g_wdt_found || seconds < 1 || seconds > 2046)
         return;
     u32 t = seconds << 9;
-    wdt_pci_write16(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x60, 0x0000);
+    (void)bus_pci_write_config_width(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x60, 2, 0x0000);
     wdt_unlock();
     wdt_outl(0x00, t);                    /* TIMER1 */
     wdt_unlock();
     wdt_outl(0x04, t);                    /* TIMER2 */
     wdt_unlock();
     wdt_outw(0x0C, 0x100);                /* RELOAD now */
-    wdt_pci_write8(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x68, 0x02);
+    (void)bus_pci_write_config_width(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x68, 1, 0x02);
 }
 
 static void wdt_pet(void)
@@ -201,7 +165,7 @@ static void wdt_disarm(void)
         return;
     wdt_unlock();
     wdt_outw(0x0C, 0x100);
-    wdt_pci_write8(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x68, 0x00);
+    (void)bus_pci_write_config_width(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x68, 1, 0x00);
 }
 
 /* ---- the kernel-local monitor state (never read back from the

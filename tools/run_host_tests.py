@@ -74,8 +74,10 @@ SRC_MAP = {
     "kernel/cache.c": "ocos/drivers/storage/drv_storage_cache.c",
     "kernel/part.c": "ocos/drivers/storage/drv_storage_part.c",
     "kernel/disk_setup.c": "ocos/drivers/storage/drv_storage_disk_setup.h",
-    "kernel/acpi.c": "ocos/drivers/bus/drv_bus_acpi.c",
-    "kernel/aml.c": "ocos/drivers/bus/drv_bus_acpi_aml.c",
+    # WP-09b: the ACPI/AML implementation was rewritten under
+    # drivers/bus/src/ with its contract in drivers/bus/interface/.
+    "kernel/acpi.c": "ocos/drivers/bus/src/bus_acpi_core.c",
+    "kernel/aml.c": "ocos/drivers/bus/src/bus_acpi_aml.c",
     "kernel/hpet.c": "ocos/drivers/time/drv_time_hpet.c",
     "kernel/pmtimer.c": "ocos/drivers/time/drv_time_pmtimer.c",
     "kernel/tsc.c": "ocos/drivers/time/drv_time_tsc.c",
@@ -214,6 +216,9 @@ SAFE_INCS = ["-Iocos", "-Iocos/kernel", "-Iocos/kernel/lib",
              "-Iocos/drivers/storage", "-Iocos/drivers/net",
              "-Iocos/drivers/audio", "-Iocos/drivers/usb",
              "-Iocos/drivers/input", "-Iocos/drivers/bus",
+             # WP-09b: the ACPI/AML/peripheral-bus contracts live in
+             # drivers/bus/interface/ and their code in drivers/bus/src/.
+             "-Iocos/drivers/bus/interface", "-Iocos/drivers/bus/src",
              "-Iocos/drivers/i2c", "-Iocos/drivers/misc",
              "-Iocos/drivers/time", "-Iocos/drivers/display",
              "-Iocos/services",

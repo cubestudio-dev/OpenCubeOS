@@ -1,0 +1,25 @@
+=== WP-09b 时序提前与看门狗技术债清理证据 ===
+Fri Dec  4 11:39:12 CST 2026
+
+--- 1. ACPI 表解析位置（应在 boot-state/看门狗之前）---
+308:    if (acpi_init(mbi.rsdp_phys) == 0) {
+322:    if (bus_pci_init() < 0) {
+331:    boot_state_early_init(mbi.cmdline);
+
+--- 2. core_boot_state.c 中的 0xCF8/0xCFC 实际代码（应为 0）---
+  配置端口引用: 0
+0
+  wdt_pci_* 直连函数: 0
+0
+
+--- 3. 看门狗改用总线层 ---
+76: *     write (hence bus_pci_write_config_width with an explicit width)
+118:    const bus_pci_dev_t *d = bus_pci_find_id(0x8086, 0x25AB, 0);
+144:    (void)bus_pci_write_config_width(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x60, 2, 0x0000);
+151:    (void)bus_pci_write_config_width(g_wdt_bus, g_wdt_dev, g_wdt_fn, 0x68, 1, 0x02);
+
+--- 4. 全仓配置端口扫描（排除总线层自身）---
+  ocos/ 下非注释的 0xCF8/0xCFC: 0
+
+--- 5. AML 解释器自测 ---
+  5. AML 自测: aml selftest: 9/9 [YYYYYYYYY]

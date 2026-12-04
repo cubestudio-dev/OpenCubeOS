@@ -15,8 +15,8 @@
  */
 #include "drv_input_i2chid.h"
 #include "drv_bus_i2c.h"
-#include "drv_bus_acpi.h"
-#include "drv_bus_acpi_aml.h"
+#include "bus_acpi.h"
+#include "bus_acpi_aml.h"
 #include "core_timer.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
@@ -509,15 +509,15 @@ int driver_input_i2chid_init(void) {
     g_tp_bus = -1;
     g_tp_addr = 0;
 
-    if (driver_acpi_aml_loaded() <= 0 && !driver_acpi_aml_loaded()) {
+    if (aml_loaded() <= 0 && !aml_loaded()) {
         /* namespace not loaded: nothing to discover */
         return 0;
     }
 
-    int ndev = driver_acpi_aml_device_count();
+    int ndev = aml_device_count();
     for (int i = 0; i < ndev && !g_present_tp; i++) {
         acpi_aml_dev_info_t info;
-        if (driver_acpi_aml_device_info(i, &info) != 0) continue;
+        if (aml_device_info(i, &info) != 0) continue;
         if (!info.is_device) continue;
         int hid_ok = strcmp(info.hid, "PNP0C50") == 0;
         int cid_ok = strcmp(info.cid, "PNP0C50") == 0;
@@ -528,7 +528,7 @@ int driver_input_i2chid_init(void) {
         char path[100];
         strcpy(path, "\\");
         strcat(path, info.path);
-        if (driver_acpi_aml_eval_buffer(path, crs, sizeof(crs), &crs_len) != 0)
+        if (aml_eval_buffer(path, crs, sizeof(crs), &crs_len) != 0)
             continue;
         u16 slave = 0; int a10 = 0;
         if (parse_i2c_serialbus(crs, crs_len, &slave, &a10) != 0) continue;

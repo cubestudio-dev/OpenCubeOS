@@ -37,9 +37,9 @@
 #include "drv_bus_pci.h"
 #include "drv_bus_pcie.h"
 #include "bus_pci.h"                  /* WP-09a: unified PCI/PCIe bus layer */
-#include "drv_bus_acpi.h"
-#include "drv_bus_acpi_aml.h"
-#include "drv_bus_acpi_power.h"
+#include "bus_acpi.h"
+#include "bus_acpi_aml.h"
+#include "bus_acpi_power.h"
 #include "drv_bus_i2c.h"
 #include "drv_bus_i801.h"
 #include "drv_bus_i2c_dw.h"
@@ -1720,47 +1720,46 @@ static int parse_pci_loc(const char *s, u8 *bus, u8 *dev, u8 *fn) {
 
 /* ---- acpi (op 27) - v2.2.0 shell_cmd_acpi, verbatim ---------------- */
 static int diag_acpi(void) {
-    if (!driver_acpi_available()) {
+    if (!acpi_available()) {
         put("acpi: ACPI not available (no valid RSDP)\n");
         return 1;
     }
-    put("RSDP: 0x"); put_hex(driver_acpi_rsdp_phys(), 8);
-    put(" rev "); put_u64((u64)driver_acpi_rsdp_revision());
-    put(" OEM "); put(driver_acpi_oem_id());
+    put("RSDP: 0x"); put_hex(acpi_rsdp_phys(), 8);
+    put(" rev "); put_u64((u64)acpi_rsdp_revision());
+    put(" OEM "); put(acpi_oem_id());
     put("\n");
 
-    put("tables: "); put_u64((u64)driver_acpi_table_count()); put("\n");
-    for (int i = 0; i < driver_acpi_table_count(); i++) {
-        char sig[5]; u32 len; u8 rev; u64 phys;
-        if (driver_acpi_table_info(i, sig, &len, &rev, &phys) != 0) break;
+    put("tables: "); put_u64((u64)acpi_table_count()); put("\n");
+    for (int i = 0; i < acpi_table_count(); i++) {
+        char sig[5]; u32 len; u64 phys;
+        if (acpi_table_info(i, sig, &phys, &len) != 0) break;
         put("  "); put(sig);
-        put(" rev="); put_u64(rev);
         put(" len="); put_u64(len);
         put(" @0x"); put_hex(phys, 8);
         put("\n");
     }
 
-    const acpi_fadt_t *f = driver_acpi_fadt();
+    const acpi_fadt_t *f = acpi_fadt();
     if (f) {
-        int ext = driver_acpi_fadt_is_extended();
+        int ext = acpi_fadt_is_extended();
         put("FADT: rev "); put_u64(f->hdr.revision);
         put(" SCI=IRQ"); put_u64(f->sci_int);
         put(" PM1a_CNT=0x");
-        put_hex((ext && f->x_pm1a_cnt.address)
-                   ? (f->x_pm1a_cnt.address & 0xFFFF) : f->pm1a_cnt_blk, 4);
+        put_hex((ext && f->x_pm1a_cnt_blk.address)
+                   ? (f->x_pm1a_cnt_blk.address & 0xFFFF) : f->pm1a_cnt_blk, 4);
         put(" GPE0=0x");
         put_hex((ext && f->x_gpe0_blk.address)
                    ? (f->x_gpe0_blk.address & 0xFFFF) : f->gpe0_blk, 4);
         put(" GPE0len="); put_u64(f->gpe0_blk_len);
         put("\n");
     }
-    put("DSDT @0x"); put_hex(driver_acpi_dsdt_phys(), 8);
-    put(" SSDTs="); put_u64((u64)driver_acpi_ssdt_count());
-    put(" FACS @0x"); put_hex(driver_acpi_facs_phys(), 8);
+    put("DSDT @0x"); put_hex(acpi_dsdt_phys(), 8);
+    put(" SSDTs="); put_u64((u64)acpi_ssdt_count());
+    put(" FACS @0x"); put_hex(acpi_facs_phys(), 8);
     put("\n");
-    if (driver_acpi_mcfg_present()) {
+    if (acpi_mcfg_present()) {
         put("MCFG: MMCONFIG base 0x");
-        put_hex(driver_acpi_mmconfig_base(0), 8);
+        put_hex(acpi_mmconfig_base(0), 8);
         put("\n");
     } else {
         put("MCFG: not present (legacy CF8/CFC only)\n");
@@ -1770,19 +1769,19 @@ static int diag_acpi(void) {
 
 /* ---- acpidev (op 28) - v2.2.0 shell_cmd_acpidev, verbatim ----------- */
 static int diag_acpidev(void) {
-    if (!driver_acpi_aml_loaded()) {
+    if (!aml_loaded()) {
         put("acpidev: AML namespace not loaded\n");
         return 1;
     }
-    int total = driver_acpi_aml_device_count();
-    put("AML namespace: nodes="); put_u64(driver_acpi_aml_node_count());
-    put(" methods="); put_u64(driver_acpi_aml_method_count());
+    int total = aml_device_count();
+    put("AML namespace: nodes="); put_u64(aml_node_count());
+    put(" methods="); put_u64(aml_method_count());
     put(" devices="); put_u64((u64)total);
     put("\n");
 
     for (int i = 0; i < total; i++) {
         acpi_aml_dev_info_t d;
-        if (driver_acpi_aml_device_info(i, &d) != 0) break;
+        if (aml_device_info(i, &d) != 0) break;
         put("  "); put(d.path);
         if (d.hid[0]) { put(" HID="); put(d.hid); }
         if (d.cid[0]) { put(" CID="); put(d.cid); }
@@ -1806,8 +1805,8 @@ static int diag_acpitest(void) {
     int fails = 0;
     put("acpitest: AML interpreter self-test\n");
 
-    u32 st = driver_acpi_aml_selftest_result();
-    if (driver_acpi_aml_loaded() && st == 0)
+    u32 st = aml_selftest_result();
+    if (aml_loaded() && st == 0)
         put("  fixture table eval:        PASS\n");
     else if (st != 0) {
         put("  fixture table eval:        FAIL\n");
@@ -1816,10 +1815,10 @@ static int diag_acpitest(void) {
         put("  fixture table eval:        SKIP (not run at boot)\n");
     }
 
-    if (driver_acpi_aml_loaded()) {
+    if (aml_loaded()) {
         u64 v = 0;
-        if (driver_acpi_aml_package_elements("\\_S5", NULL) == 0 &&
-            driver_acpi_aml_eval_package_integer("\\_S5", 0, &v) == 0) {
+        if (aml_package_elements("\\_S5", NULL) == 0 &&
+            aml_eval_package_int("\\_S5", 0, &v) == 0) {
             put("  \\_S5 SLP_TYP resolved: 0x");
             put_hex(v, 2);
             put("      PASS\n");
@@ -1827,7 +1826,7 @@ static int diag_acpitest(void) {
             put("  \\_S5 package eval:         FAIL\n");
             fails++;
         }
-        int ndev = driver_acpi_aml_device_count();
+        int ndev = aml_device_count();
         put("  namespace device walk: "); put_u64((u64)ndev);
         put(ndev > 0 ? "        PASS\n" : "        FAIL\n");
         if (ndev <= 0) fails++;
@@ -1842,7 +1841,7 @@ static int diag_acpitest(void) {
 
 /* ---- acpipow (op 29) - v2.2.0 shell_cmd_acpipow, verbatim ------------ */
 static int diag_acpipow(void) {
-    if (!driver_acpi_available()) {
+    if (!acpi_available()) {
         put("acpipow: ACPI not available\n");
         return 1;
     }
@@ -1872,7 +1871,7 @@ static int diag_acpipow(void) {
     put(" pwrbtn=");
     put_u64(driver_acpi_power_pwrbtn_count());
     put("\n");
-    const acpi_facs_t *facs = driver_acpi_facs();
+    const acpi_facs_t *facs = acpi_facs();
     if (facs) {
         put("FACS: waking_vector=0x");
         put_hex(facs->firmware_waking_vector, 8);
@@ -2028,7 +2027,7 @@ static int diag_pcie(const char *args) {
         /* ext caps via MMCONFIG (verbatim print_caps walk) */
         {
             u8 start, end;
-            int covers = (driver_acpi_mmconfig_bus_range(0, &start, &end) == 0 &&
+            int covers = (acpi_mmconfig_bus_range(0, &start, &end) == 0 &&
                           d->bus >= start && d->bus <= end);
             if (driver_pcie_mmconfig_active() && covers && d->cap_pcie) {
                 u32 off = 0x100;

@@ -25,8 +25,8 @@
  */
 #include "svc_power_core.h"
 #include "svc_block_drivers.h"
-#include "drv_bus_acpi.h"
-#include "drv_bus_acpi_power.h"
+#include "bus_acpi.h"
+#include "bus_acpi_power.h"
 #include "core_console_screen.h"
 #include "core_timer.h"
 #include "core_sched.h"
@@ -126,7 +126,7 @@ int core_power_shutdown(void) {
     /* WP-10-input_chipset: real ACPI S5 through the FADT + \_S5 package
      * when the platform provides it (the mainstream path); the legacy
      * ports below remain as fallback for ACPI-less platforms. */
-    if (driver_acpi_available() && driver_acpi_power_slp_typ(5) >= 0) {
+    if (acpi_available() && driver_acpi_power_slp_typ(5) >= 0) {
         if (driver_acpi_power_enter_s5() == 0) return 0;   /* unreachable */
     }
 
@@ -158,7 +158,7 @@ int core_power_suspend(void) {
      * returns.  A reboot that still sees the flag = the wake vector
      * died; OCBL records WAKE_FAILED and OCIRE offers the rollback
      * menu. */
-    if (driver_acpi_available() && driver_acpi_power_slp_typ(3) >= 0) {
+    if (acpi_available() && driver_acpi_power_slp_typ(3) >= 0) {
         extern void boot_state_sleep_arm(void);
         extern void boot_state_sleep_disarm(void);
         screen_console_puts(l0_tr_("power_core_entering_s_suspend_to_ram"));

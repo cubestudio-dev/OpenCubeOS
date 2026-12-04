@@ -47,7 +47,7 @@
 #include "core_usermode.h"     /* #11: user_process_kill_by_tid (KILL reaper path) */
 #include "svc_crash_core.h"        /* kernel_panic (policy PANIC)         */
 #include "drv_bus_pci.h"
-#include "drv_bus_acpi.h"
+#include "bus_acpi.h"
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* ================================================================== *
@@ -123,12 +123,12 @@ static void wdat_exec(const wdat_entry_t *e, u32 value) {
     u32 v = value;
     if (e->mask) v = (v & e->mask) | (e->value & ~e->mask);
     if (e->instruction == 1) {           /* WRITE_REGISTER */
-        driver_acpi_gas_write(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4, v);
+        acpi_gas_write(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4, v);
     } else if (e->instruction == 3) {    /* WRITE_REGISTER_PRESERVE */
-        u64 cur = driver_acpi_gas_read(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4);
+        u64 cur = acpi_gas_read(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4);
         u32 merged = (u32)cur & ~e->mask;
         merged |= (value & e->mask);
-        driver_acpi_gas_write(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4, merged);
+        acpi_gas_write(&e->reg, e->reg.bit_width ? e->reg.bit_width / 8 : 4, merged);
         klog_write(KLOG_DEBUG, "watchdog",
                    "wdat rmw action=%d space=%d addr=0x%x: cur=0x%x -> 0x%x",
                    e->action, e->reg.address_space,
@@ -140,16 +140,12 @@ static void wdat_exec(const wdat_entry_t *e, u32 value) {
  * hardware probe
  * ================================================================== */
 static void hw_probe_wdat(void) {
-    u64 phys = driver_acpi_find_table("WDAT", 0);
+    u64 phys = acpi_find_table_phys("WDAT", 0);
     if (!phys) return;
 
-    /* map-free read: the ACPI tables are in the low identity window,
-     * covered by driver_acpi's cached copies; read via the phys map
-     * the ACPI core validates.  Fallback: direct phys read is not
-     * available pre-VMM - use the cache the driver keeps. */
-    extern int driver_acpi_table_info(int index, char sig_out[5],
-                                      u32 *length_out, u8 *revision_out,
-                                      u64 *phys_out);
+    /* map-free read: the ACPI tables are in the low identity window and
+     * the rewritten core already validated this table's header, length
+     * and checksum before handing the physical address back. */
     /* The find_table() above already validated the header; read the
      * body through the same low-memory window (RSDT region is inside
      * the 0x400000-0x600000 ACPI mapping on QEMU; phys < 4 GiB and
@@ -185,7 +181,7 @@ static void hw_probe_wdat(void) {
         e.reg.address_space = p[4];
         e.reg.bit_width = p[5];
         e.reg.bit_offset = p[6];
-        e.reg.access_size = p[7];
+        e.reg.access_width = p[7];
         e.reg.address = 0;
         for (int b = 0; b < 8; b++) e.reg.address |= (u64)p[8 + b] << (8 * b);
         /* entry layout: action(1) instr(1) reserved(2) gas(12) value(4)

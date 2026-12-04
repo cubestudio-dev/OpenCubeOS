@@ -8,7 +8,7 @@
  *          extension, PIT comparison calibration.
  */
 #include "drv_time_pmtimer.h"
-#include "drv_bus_acpi.h"
+#include "bus_acpi.h"
 #include "core_timer.h"
 #include "core_sched.h"
 #include "core_lib_config.h"
@@ -29,18 +29,18 @@ static u32        g_cal_c0 = 0, g_cal_c1 = 0;
 
 int driver_pmtimer_init(void) {
     g_present = 0;
-    const acpi_fadt_t *fadt = driver_acpi_fadt();
+    const acpi_fadt_t *fadt = acpi_fadt();
     if (!fadt) return -1;
-    if (driver_acpi_fadt_is_extended() &&
-        fadt->x_pm_tmr.address != 0) {
-        g_gas = fadt->x_pm_tmr;
+    if (acpi_fadt_is_extended() &&
+        fadt->x_pm_tmr_blk.address != 0) {
+        g_gas = fadt->x_pm_tmr_blk;
         g_extended = 1;
     } else {
         if (fadt->pm_tmr_blk == 0) return -1;
         g_gas.address_space = 1;            /* SystemIO */
         g_gas.bit_width     = (u8)(fadt->pm_tmr_len ? fadt->pm_tmr_len * 8 : 32);
         g_gas.bit_offset    = 0;
-        g_gas.access_size   = 0;
+        g_gas.access_width   = 0;
         g_gas.address       = fadt->pm_tmr_blk;
         g_extended = 0;
     }
@@ -71,7 +71,7 @@ u32  driver_pmtimer_mask(void)       { return g_mask; }
 int  driver_pmtimer_config_width(void) { return g_cfg_width; }
 
 u32 driver_pmtimer_read(void) {
-    return (u32)driver_acpi_gas_read(&g_gas, 4);
+    return (u32)acpi_gas_read(&g_gas, 4);
 }
 
 /* ---- wrap arithmetic ---------------------------------------------------- */

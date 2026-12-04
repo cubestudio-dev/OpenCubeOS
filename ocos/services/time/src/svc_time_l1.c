@@ -19,7 +19,7 @@
 #include "drv_time_hpet.h"
 #include "drv_time_pmtimer.h"
 #include "drv_time_tsc.h"
-#include "drv_bus_acpi.h"
+#include "bus_acpi.h"
 #include "svc_time_rtc.h"
 #include "core_lib_string.h"
 

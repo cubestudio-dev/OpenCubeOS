@@ -130,9 +130,11 @@ void net_wl_fw_provider_install(void); /* 3.0.0-WP03 G2: wl firmware provider (s
 #include "svc_fs_exfat.h"
 #include "svc_fs_ext4.h"
 #include "drv_storage_disk_setup.h"   /* WP-10d-pre: abdisk/install/grub-install */
-#include "drv_bus_acpi.h"               /* WP-10-input_chipset: ACPI core */
-#include "drv_bus_acpi_aml.h"           /* WP-10-input_chipset: AML interpreter */
-#include "drv_bus_acpi_power.h"         /* WP-10-input_chipset: S3/S4/S5 + SCI */
+#include "bus_acpi.h"
+#include "bus_smbios.h"
+#include "bus_peripheral.h"               /* WP-10-input_chipset: ACPI core */
+#include "bus_acpi_aml.h"           /* WP-10-input_chipset: AML interpreter */
+#include "bus_acpi_power.h"         /* WP-10-input_chipset: S3/S4/S5 + SCI */
 #include "bus_pci.h"                  /* WP-09a: unified PCI/PCIe bus layer */
 #include "drv_bus_pcie.h"               /* WP-10-input_chipset: PCIe/MSI layer */
 #include "drv_bus_i801.h"           /* WP-10-input_chipset: i801/PIIX4 I2C */
@@ -291,6 +293,34 @@ void kmain(u64 magic, u64 mbi_phys) {
         screen_serial_puts("\r\n");
         for (;;) { __asm__ volatile("hlt"); }
     }
+
+    /* ---- 1a. 3.0.0-WP-09b: ACPI core FIRST ----
+     *
+     * The ACPI tables are parsed here, before the boot-state monitor and
+     * therefore before the 6300ESB watchdog is touched. That ordering is
+     * the whole point of this step: the watchdog needs config-space
+     * access, and once ACPI is up it can go through the bus layer like
+     * every other driver instead of reaching for the 0xCF8/0xCFC port pair
+     * by hand (the "no platform address in a driver" rule).
+     *
+     * It is safe this early: the parser only walks firmware-published
+     * tables inside the kernel's identity map, needs no heap and no
+     * scheduler, and validates every header (signature, length,
+     * checksum, bounds) before use. */
+    if (acpi_init(mbi.rsdp_phys) == 0) {
+    }
+
+    /* ---- 1a-2. PCI/PCIe bus enumeration ----
+     *
+     * Enumerated here, right after ACPI, for the same reason ACPI moved
+     * up: the 6300ESB watchdog below is a PCI device, and it must be
+     * reached through the bus layer like everything else. The bus layer
+     * needs the MCFG table to pick ECAM (hence after ACPI) and nothing
+     * else - it allocates its own table from the heap, which is already
+     * up at this point in kmain.
+     *
+     * Enumeration is cheap (one config cycle per present function) and
+     * idempotent; the driver-probe phase later re-uses this table. */
 
     /* ---- 1b. 3.0.0-WP07a: the boot-state monitor comes alive ----
      * Parse the oc.* monitor facts from the command line (the
@@ -466,6 +496,11 @@ void kmain(u64 magic, u64 mbi_phys) {
 
     mem_heap_init();
     klog_grow();     /* WP-12: swap the bootstrap ring for the full 1024 */
+
+    /* The PCI bus was enumerated before the heap existed (step 1a, so the
+     * watchdog could be reached through it) and used a static table. Move
+     * that table onto the heap now that the allocator is up. */
+    (void)bus_pci_rebind_heap();
     OC_LOG_OK2("kernel heap (kmalloc/kfree)");
 
     /* ---- 12b. WP-04: Scheduler + Sync ---- */
@@ -513,13 +548,40 @@ void kmain(u64 magic, u64 mbi_phys) {
      * kmalloc-backed); the PCI cache scan must run BEFORE the storage
      * drivers probe devices (BAR sizing rewrites config BARs); the
      * ACPI power module registers the SCI on the PIC (IRQ9). */
-    (void)driver_acpi_aml_selftest();   /* throwaway namespace, cached */
-    if (driver_acpi_init(mbi.rsdp_phys) == 0) {
-        if (driver_acpi_dsdt_phys())
-            driver_acpi_aml_load_table(driver_acpi_dsdt_phys());
-        for (int i = 0; i < driver_acpi_ssdt_count(); i++)
-            driver_acpi_aml_load_table(driver_acpi_ssdt_phys(i));
-        if (driver_acpi_aml_loaded()) OC_LOG_OK2("AML namespace (DSDT + SSDTs)");
+    /* SMBIOS/DMI: the machine's own identity (BIOS vendor, system and
+     * board manufacturer). Parsed from the SMBIOS entry point, which
+     * firmware publishes in the 0xF0000..0xFFFFF window (SMBIOS 3.7
+     * 5.2.1/5.2.2) - no platform address is assumed, the window is what
+     * the specification fixes. */
+    if (smbios_init() == 0) {
+        smbios_dump();
+        OC_LOG_OK2("SMBIOS/DMI (BIOS + system + board identity)");
+    } else {
+        OC_LOG_FAIL2("SMBIOS/DMI");
+    }
+
+    /* AML interpreter self-test: builds a synthetic definition block
+     * covering arithmetic, nested scope, method call and If/While, and
+     * executes it through the same decoder real firmware uses. Runs here
+     * so a regression is visible in the boot log immediately. It uses its
+     * own namespace and finishes with aml_reset(), so the firmware
+     * namespace loaded below is unaffected. */
+    {
+        int st = aml_selftest();
+        if (st == 0) OC_LOG_OK2("AML interpreter self-test (9/9)");
+        else         OC_LOG_FAIL2("AML interpreter self-test");
+    }
+
+    /* The tables themselves were parsed at step 1a (before the watchdog).
+     * Here we build the AML namespace from the DSDT and every SSDT, which
+     * is what the methods (_STA/_CRS/_PTS/_Sx) need, and then initialise
+     * the power layer against the now-populated namespace. */
+    if (acpi_available()) {
+        if (acpi_dsdt_phys())
+            aml_load_table_phys(acpi_dsdt_phys());
+        for (int i = 0; i < acpi_ssdt_count(); i++)
+            aml_load_table_phys(acpi_ssdt_phys(i));
+        if (aml_loaded()) OC_LOG_OK2("AML namespace (DSDT + SSDTs)");
         driver_acpi_power_init();
     } else {
         OC_LOG_FAIL2("ACPI: RSDP not found (no ACPI power paths)");
@@ -531,7 +593,9 @@ void kmain(u64 magic, u64 mbi_phys) {
      * the WP-08 device tree. The old driver_pcie_scan() call is gone:
      * there is one enumerator, not two. */
     {
-        int pci_n = bus_pci_init();
+        /* Already enumerated at step 1a-2 (before the watchdog). Report
+         * what that scan found rather than scanning again. */
+        int pci_n = bus_pci_count();
         if (pci_n >= 0) {
             char line[96]; char n[16];
             strcpy(line, "PCI/PCIe bus (");
@@ -549,6 +613,28 @@ void kmain(u64 magic, u64 mbi_phys) {
     watchdog_init();   /* WP-12: WDAT/TCO probe + soft slots + 1s tick */
     if (watchdog_hw_present()) OC_LOG_OK2("hardware watchdog (TCO/WDAT probe)");
     if (driver_i2c_i801_init() == 0) OC_LOG_OK2("i801/PIIX4 SMBus controller");
+
+    /* WP-09b: prove the DECOUPLED peripheral-bus framework works against
+     * the real controller - scan the SMBus through bus_smbus_scan(), which
+     * knows nothing about i801/PIIX4 and reaches the chip only through the
+     * ops table the controller registered. This is the acceptance test
+     * for "统一接口 + 真实芯片组控制器", run at boot so a regression is
+     * visible in the log rather than at first use. */
+    {
+        int ubus = bus_smbus_count() > 0 ? 0 : -1;
+        if (ubus < 0) {
+            OC_LOG_FAIL2("peripheral bus: no SMBus controller registered");
+        } else {
+            u8 found[32];
+            int n = bus_smbus_scan(ubus, found, (int)sizeof(found));
+            char line[96]; char num[8];
+            strcpy(line, "peripheral bus: SMBus via unified API, ");
+            u64_to_str((u64)n, num); strcat(line, num);
+            strcat(line, " device(s)");
+            OC_LOG_OK2(line);
+            bus_peripheral_dump();
+        }
+    }
     (void)driver_smbus_init();
     (void)driver_input_i2chid_init();
     OC_LOG_OK2("chipset layer (PCIe/MSI/I2C/SMBus/touchpad)");

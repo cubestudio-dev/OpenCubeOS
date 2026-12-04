@@ -26,7 +26,7 @@
 #include "svc_net_drivers.h"
 #include "svc_block_drivers.h"
 #include "svc_audio_drivers.h"
-#include "drv_bus_acpi_power.h"
+#include "bus_acpi_power.h"
 #include "drv_bus_pcie.h"
 #include "drv_net_wireless.h"
 #include "drv_misc_bt.h"

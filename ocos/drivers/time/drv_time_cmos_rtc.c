@@ -22,7 +22,7 @@
  * state and never leaves an IRQ8 handler dangling.
  */
 #include "drv_time_cmos_rtc.h"
-#include "drv_bus_acpi.h"
+#include "bus_acpi.h"
 #include "arch_irq.h"
 #include "core_timer.h"
 #include "core_sched.h"
@@ -62,7 +62,7 @@ int driver_cmos_rtc_init(void) {
     g_vrt = (regd & 0x80) ? 1 : 0;
     /* FADT century register (QEMU reports 0x32).  Values outside the
      * plausible CMOS index range are reported as "none". */
-    const acpi_fadt_t *fadt = driver_acpi_fadt();
+    const acpi_fadt_t *fadt = acpi_fadt();
     g_fadt_century = (fadt && fadt->century >= 0x10 && fadt->century <= 0x5F)
                          ? fadt->century : 0;
     g_present = 1;

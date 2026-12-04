@@ -73,7 +73,38 @@ static spinlock_t g_cfg_lock;
  * linker comment's own advice is "move large buffers to kmalloc" - which
  * is exactly what this is. */
 static bus_pci_dev_t *g_devices;
+
+/* Early-boot storage for the device table.
+ *
+ * The bus layer is initialised from kmain step 1a (before the watchdog),
+ * which is BEFORE mem_heap_init(). kzalloc() cannot work there, so the
+ * first enumeration uses this static backing store and the table is moved
+ * to the heap once the allocator is up (see bus_pci_rebind_heap()). The
+ * static array is what the kernel image budget allows: 256 entries would
+ * be 64 KiB, so it is sized for the machines this kernel targets and the
+ * heap takes over for the full capacity. */
+#define BUS_PCI_EARLY_DEVICES 32
+static bus_pci_dev_t g_early_devices[BUS_PCI_EARLY_DEVICES];
+static int g_devices_are_early;
 static int g_dev_count;
+
+/* Move the device table from the static backing store to the heap, if the
+ * allocator is available. Safe to call repeatedly; a no-op once done. */
+int bus_pci_rebind_heap(void) {
+    if (g_devices && !g_devices_are_early) return 0;   /* already on heap */
+
+    bus_pci_dev_t *heap = kzalloc(sizeof(bus_pci_dev_t) * BUS_PCI_MAX_DEVICES);
+    if (!heap) return -1;
+
+    if (g_devices && g_dev_count > 0) {
+        int n = g_dev_count;
+        if (n > BUS_PCI_MAX_DEVICES) n = BUS_PCI_MAX_DEVICES;
+        for (int i = 0; i < n; i++) heap[i] = g_devices[i];
+    }
+    g_devices = heap;
+    g_devices_are_early = 0;
+    return 0;
+}
 
 /* The PCI devices hang off a dedicated bus node rather than the tree
  * root: the framework caps every node at OC_DEV_CHILD_MAX (8) children
@@ -121,17 +152,18 @@ static pci_vec_slot_t g_vectors[BUS_PCI_MSI_VEC_COUNT];
  * non-zero, 4-KiB-aligned base below the 4 GiB identity window the
  * kernel actually maps. */
 static int ecam_probe(void) {
-    extern int driver_acpi_mcfg_present(void);
-    extern u64 driver_acpi_mmconfig_base(u16 segment);
-    extern int driver_acpi_mmconfig_bus_range(u16 segment, u8 *start, u8 *end);
+    extern int acpi_mcfg_present(void);
+    extern u64 acpi_mmconfig_base(u16 segment);
+    extern int acpi_mmconfig_bus_range(u16 segment, u8 *start, u8 *end);
 
     g_ecam_base = 0;
     g_ecam_bus_start = 0;
     g_ecam_bus_end = 0;
+    if (!acpi_mcfg_present()) {
+        return -1;
+    }
 
-    if (!driver_acpi_mcfg_present()) return -1;
-
-    u64 base = driver_acpi_mmconfig_base(0);
+    u64 base = acpi_mmconfig_base(0);
     if (base == 0) return -1;
     if (base & 0xFFFu) return -1;                 /* must be page aligned */
     /* The kernel identity-maps the first 4 GiB (core_mm_vmm.h). An ECAM
@@ -140,7 +172,7 @@ static int ecam_probe(void) {
     if (base >= 0x100000000ull) return -1;
 
     u8 start = 0, end = 0;
-    if (driver_acpi_mmconfig_bus_range(0, &start, &end) != 0) return -1;
+    if (acpi_mmconfig_bus_range(0, &start, &end) != 0) return -1;
     if (end < start) return -1;
 
     /* Probe the window once: bus 0 / dev 0 / func 0 must not read as all
@@ -447,7 +479,8 @@ static void walk_caps(bus_pci_dev_t *d) {
 
 static void record_device(u8 bus, u8 dev, u8 func) {
     if (!g_devices) return;
-    if (g_dev_count >= BUS_PCI_MAX_DEVICES) return;
+    int cap = g_devices_are_early ? BUS_PCI_EARLY_DEVICES : BUS_PCI_MAX_DEVICES;
+    if (g_dev_count >= cap) return;
 
     bus_pci_dev_t *d = &g_devices[g_dev_count];
     memset(d, 0, sizeof(*d));
@@ -697,7 +730,10 @@ static int scan_bus(u8 bus, int depth) {
 int bus_pci_enumerate(void) {
     g_dev_count = 0;
     if (!g_devices) return 0;
-    memset(g_devices, 0, sizeof(bus_pci_dev_t) * BUS_PCI_MAX_DEVICES);
+    if (g_devices_are_early)
+        memset(g_devices, 0, sizeof(bus_pci_dev_t) * BUS_PCI_EARLY_DEVICES);
+    else
+        memset(g_devices, 0, sizeof(bus_pci_dev_t) * BUS_PCI_MAX_DEVICES);
 
     /* The walk populates g_devices; its return value is the same count
      * this function reports, so it is deliberately not kept. */
@@ -1130,9 +1166,18 @@ int bus_pci_init(void) {
 
     /* The device table lives on the heap (see the g_devices comment).
      * Allocate it once; a second init() reuses it. */
+    /* Prefer the heap; fall back to the static store when the allocator
+     * is not up yet (the early boot path). bus_pci_rebind_heap() promotes
+     * the static table to the heap later. */
     if (!g_devices) {
         g_devices = kzalloc(sizeof(bus_pci_dev_t) * BUS_PCI_MAX_DEVICES);
-        if (!g_devices) return -1;
+        if (g_devices) {
+            g_devices_are_early = 0;
+        } else {
+            memset(g_early_devices, 0, sizeof(g_early_devices));
+            g_devices = g_early_devices;
+            g_devices_are_early = 1;
+        }
     }
 
     /* Mechanism selection: ECAM if the platform advertises ONE, else the

@@ -1,0 +1,7 @@
+=== WP-09b SMBIOS 解析证据 ===
+Fri Dec  4 12:25:34 CST 2026
+
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
+  System  : QEMU Standard PC (Q35 + ICH9, 2009) (pc-q35-10.2)
+  Chassis : QEMU

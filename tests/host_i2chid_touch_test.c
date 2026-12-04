@@ -23,9 +23,18 @@ void kfree(void *p) { free(p); }
 void lib_log_stage(const char *m, const char *s) { (void)m; (void)s; }
 
 
-/* ACPI discovery path (never taken on the host): report honestly empty */
-int  driver_acpi_aml_loaded(void)        { return 0; }
-int  driver_acpi_aml_device_count(void)  { return 0; }
+/* ACPI/AML discovery path (never taken on the host): report honestly
+ * empty. WP-09b: the AML API was renamed when the interpreter was
+ * rewritten (bus_acpi_aml.h); the stubs follow the new contract. */
+#include "bus_acpi_aml.h"
+int  aml_loaded(void)                          { return 0; }
+int  aml_device_count(void)                    { return 0; }
+int  aml_device_info(int idx, acpi_aml_dev_info_t *out) {
+    (void)idx; (void)out; return -1;
+}
+int  aml_eval_buffer(const char *p, u8 *o, int c, int *l) {
+    (void)p; (void)o; (void)c; (void)l; return -1;
+}
 
 /* I2C core (only used by the transport path, not the decoder tests) */
 int  driver_i2c_count(void) { return 0; }

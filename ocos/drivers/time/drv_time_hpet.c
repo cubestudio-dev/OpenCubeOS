@@ -7,7 +7,7 @@
  *          comparators on timer1 via legacy routing (IRQ8).
  */
 #include "drv_time_hpet.h"
-#include "drv_bus_acpi.h"
+#include "bus_acpi.h"
 #include "arch_irq.h"
 #include "core_timer.h"
 
@@ -47,7 +47,7 @@ static u64 g_irq_count = 0;
 
 int driver_hpet_init(void) {
     g_present = 0;
-    const acpi_hpet_t *t = driver_acpi_hpet();
+    const acpi_hpet_t *t = acpi_hpet();
     if (!t) return -1;
     /* Only SystemMemory GAS is usable (identity-mapped < 4 GiB). */
     if (t->base_address.address_space != 0) return -1;

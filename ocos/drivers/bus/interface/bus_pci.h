@@ -380,6 +380,12 @@ bus_pci_irq_mode_t bus_pci_irq_mode(const bus_pci_dev_t *dev);
  * for each. Safe to call once at boot; returns the device count. */
 int bus_pci_init(void);
 
+/* Promote the device table from the early static store to the heap. Call
+ * once the kernel allocator is available (the bus is initialised before
+ * mem_heap_init so the watchdog can be reached through it). Returns 0 when
+ * the table is on the heap, -1 when the allocation failed. */
+int bus_pci_rebind_heap(void);
+
 /* Re-scan and reconcile against the WP-08 device tree + hotplug queue:
  * posts INSERT for new devices and REMOVE for vanished ones. This is
  * the entry a hotplug path (or a test) calls. Returns the number of

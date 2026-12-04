@@ -1,0 +1,13 @@
+=== WP-09b 外设总线框架验收证据 ===
+Fri Dec  4 12:25:34 CST 2026
+
+--- 统一接口注册的控制器 ---
+peripheral buses: i2c=1 smbus=1 spi=0 gpio=0 uart=0
+  i2c[0] i801-smbus transfers=0 errors=0
+  smbus[0] i801-smbus transfers=112 errors=0
+
+--- 通过统一 API 扫描到真实设备 ---
+[00:00:00.171] peripheral bus: SMBus via unified API, 8 device(s). OK
+
+--- 传统路径仍工作（对照）---
+[00:00:00.180] SMBus: 8 device(s) at scan........................ OK

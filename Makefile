@@ -99,7 +99,7 @@ SEABIOS_DIR  ?= $(OC_TOOLS)/share/seabios
 # release builds ran with the WP-04 default still set, so the shipped
 # ISO banners say 3.0.0-WP04 - a build-parameter miss, fixed here for
 # every future build (the released artifacts themselves stay as-is).
-OC_RELEASE_VERSION ?= 3.0.0-WP-09a-pci-pcie-bus
+OC_RELEASE_VERSION ?= 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses
 # BUG-0347 (RUNTIME): monotonic build id baked into the kernel and
 # published by the server-side version.json - makes the update check a
 # numeric comparison instead of a string equality (see svc_selfhost_update.h).
@@ -427,13 +427,12 @@ $(BUILD)/ocos/drivers/misc/drv_misc_camera_uvc.o: $(OC_ROOT)/ocos/drivers/misc/d
 	$(OC_CC) $(filter-out -O2,$(CFLAGS)) -Os -c $< -o $@
 
 # WP-10-input_chipset: the AML interpreter is compiled at -O0. It runs
-# once at boot; the -O2 codegen of this file interacted badly with the
-# interpreter's pointer-heavy value model (boot crash in kfree with a
-# wild pointer, codegen-sensitive across builds) while -O0 parses the
-# same tables cleanly (verified against the live QEMU DSDT).
-$(BUILD)/ocos/drivers/bus/drv_bus_acpi_aml.o: $(OC_ROOT)/ocos/drivers/bus/drv_bus_acpi_aml.c | $(BUILD)
-	@mkdir -p $(dir $@)
-	$(OC_CC) $(filter-out -O2,$(CFLAGS)) -O0 -c $< -o $@
+# WP-09b: the ACPI/AML implementation was rewritten from the spec, so the
+# old -O0 workaround for the previous interpreter (which crashed in kfree
+# under -O2) no longer applies to those files. The new interpreter is
+# compiled with the tree's normal flags; if a codegen problem shows up it
+# is a real bug in the new code and must be fixed as one, not hidden by
+# lowering the optimisation level again.
 
 # WP-runtime-hardening 4.7: the TUI plane (services/tui/src, compiled
 # only under CONFIG_TUI=y/h) compiles at -Os so the y/h configurations
