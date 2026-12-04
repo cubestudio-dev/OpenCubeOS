@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-09b-acpi-smbios-and-peripheral-buses",
-  build: 556,
+  version: "3.0.0-WP-09b-peripheral-controllers-implementation",
+  build: 558,
   date: "2026-12-04",
-  changes: "The ACPI core was deleted outright (3364 lines, no compatibility layer) and rebuilt from ACPI 6.5: every table header is now validated for signature, length, checksum and bounds before caching, and everything is found by signature from the RSDP down. The centre of the work is a real AML interpreter - a stack machine executing byte code per chapter 19: PkgLength and NameString decoding, integer prefixes, arithmetic and logic, namespace construction, method invocation with argument frames, and If/Else/While control flow. Every encoding was checked against Intel's iasl compiler rather than written from memory, which caught three real defects: no integer-prefix decoding at all, PkgLength including its own bytes (so every package over-ran by 1-4 bytes), and NameSeg underscore padding stripped on store but not on lookup. A further class of bug conflated 'run this block' with 'read one operand'. The self-test encodes nine constructs by hand and runs them through the same decoder firmware uses: 9/9. SMBIOS 3.7 parsing reports the machine's real identity. A peripheral bus framework puts I2C, SMBus 3.2, SPI, GPIO and UART behind one mechanism-neutral API, with the i801/PIIX4 controller registered and exercised through it (8 real devices). Timing moved ahead of the watchdog so the 6300ESB now reaches config space through the bus layer - the last direct 0xCF8/0xCFC access in the tree is gone. Gates: make all 0/0; AML self-test 9/9; strict matrix BIOS+UEFI GREEN; dhtest 5/5; host regression 13 passed with the same 7 pre-existing ARM64 inline-asm failures as the baseline; SMBus 8 devices via the unified API with 0 false errors.",
+  changes: "The previous package shipped framework interfaces for SPI, GPIO, UART and LPC with no controller code, arguing the QEMU/VMware matrix had no matching chipset. That was wrong: code exists so a user can test it on real hardware. This release supplies the controllers. Interfaces are split too - bus_peripheral.h now holds only I2C and SMBus, with GPIO, SPI, UART and LPC in their own headers, registries and dispatch. P2SB comes first: on a modern PCH the GPIO and SPI-flash controllers have no ordinary PCI BAR, so the bridge is unhidden, its BAR0 (SBREG) read, the hide restored, and registers addressed as (port_id << 16) | offset - every downstream base comes from there with no hardcoded address. GPIO implements PADCFG0/PADCFG1 (PMODE, TXDIS/RXDIS, TXSTATE, TERM+TERM_UP) with read-modify-write; SPI implements the HSFSTS_CTL cycle engine with FDONE polling and FCERR/AEL checks; UART implements the PC16550D map with DLAB divisors and an ACPI SPCR base; LPC finds the PCI-to-ISA bridge, reads RCBA, and provides Super I/O config access. Real defects were fixed: the SPI probe had claimed the IDE controller was a flash controller and read a JEDEC id of 00:00:00 (it now identifies by class, requires a working RDID, and withdraws its registration when unusable); driver_hpet_init never checked that its MMIO was mapped and faulted once the map changed; drv_bus_pcie.c duplicated the PCI table; and the ush banner truncated the version mid-word. Gates: make all 0/0; strict matrix BIOS+UEFI GREEN; dhtest 5/5; host regression 13 passed with the same 7 pre-existing ARM64 inline-asm failures; 16550 transmit and LPC POST-port I/O verified live. QEMU q35 has no P2SB, so P2SB/GPIO/SPI correctly report absent there; the PCH GPIO and SPI-flash paths need an Intel PCH machine.",
   description: {
-    en: "The ACPI core was deleted outright (3364 lines, no compatibility layer) and rebuilt from ACPI 6.5: every table header is now validated for signature, length, checksum and bounds before caching, and everything is found by signature from the RSDP down. The centre of the work is a real AML interpreter - a stack machine executing byte code per chapter 19: PkgLength and NameString decoding, integer prefixes, arithmetic and logic, namespace construction, method invocation with argument frames, and If/Else/While control flow. Every encoding was checked against Intel's iasl compiler rather than written from memory, which caught three real defects: no integer-prefix decoding at all, PkgLength including its own bytes (so every package over-ran by 1-4 bytes), and NameSeg underscore padding stripped on store but not on lookup. A further class of bug conflated 'run this block' with 'read one operand'. The self-test encodes nine constructs by hand and runs them through the same decoder firmware uses: 9/9. SMBIOS 3.7 parsing reports the machine's real identity. A peripheral bus framework puts I2C, SMBus 3.2, SPI, GPIO and UART behind one mechanism-neutral API, with the i801/PIIX4 controller registered and exercised through it (8 real devices). Timing moved ahead of the watchdog so the 6300ESB now reaches config space through the bus layer - the last direct 0xCF8/0xCFC access in the tree is gone. Gates: make all 0/0; AML self-test 9/9; strict matrix BIOS+UEFI GREEN; dhtest 5/5; host regression 13 passed with the same 7 pre-existing ARM64 inline-asm failures as the baseline; SMBus 8 devices via the unified API with 0 false errors.",
-    zh: "ACPI 核心整体删除（3364 行，不留兼容层）并按 ACPI 6.5 重写：每个表头先验证签名、长度、校验和与边界再缓存，一切都从 RSDP 向下按签名查找。核心是一个真正的 AML 解释器——按第 19 章执行字节码的栈式虚拟机，含 PkgLength 与 NameString 解码、整数前缀、算术与逻辑、命名空间构建、带参数帧的方法调用、If/Else/While 控制流。每一处编码都用 Intel 的 iasl 编译器核对而非凭记忆，抓出三个真缺陷：完全没有整数前缀解码、PkgLength 包含自身字节导致每个包越过 1~4 字节、NameSeg 的填充只在存储侧剥离。另一类缺陷把「执行整个块」与「读一个操作数」混为一谈。自测手工编码九个构造并走与真实固件相同的解码路径：9/9。SMBIOS 3.7 解析读出机器真实身份。外设总线框架把 I2C、SMBus 3.2、SPI、GPIO、UART 收在同一套机制中立的 API 之后，i801/PIIX4 控制器已注册并经它实测（8 个真实设备）。时序提前到看门狗之前，6300ESB 现经总线层访问配置空间——整棵树最后一处直接操作配置端口的代码已消失。门槛：make all 0 错 0 警；AML 自测 9/9；严格矩阵双绿；dhtest 5/5；主机回归 13 通过（7 个既有 ARM64 内联汇编失败，与基线一致）；统一 API 扫描 SMBus 得 8 设备且 0 误报。"
+    en: "The previous package shipped framework interfaces for SPI, GPIO, UART and LPC with no controller code, arguing the QEMU/VMware matrix had no matching chipset. That was wrong: code exists so a user can test it on real hardware. This release supplies the controllers. Interfaces are split too - bus_peripheral.h now holds only I2C and SMBus, with GPIO, SPI, UART and LPC in their own headers, registries and dispatch. P2SB comes first: on a modern PCH the GPIO and SPI-flash controllers have no ordinary PCI BAR, so the bridge is unhidden, its BAR0 (SBREG) read, the hide restored, and registers addressed as (port_id << 16) | offset - every downstream base comes from there with no hardcoded address. GPIO implements PADCFG0/PADCFG1 (PMODE, TXDIS/RXDIS, TXSTATE, TERM+TERM_UP) with read-modify-write; SPI implements the HSFSTS_CTL cycle engine with FDONE polling and FCERR/AEL checks; UART implements the PC16550D map with DLAB divisors and an ACPI SPCR base; LPC finds the PCI-to-ISA bridge, reads RCBA, and provides Super I/O config access. Real defects were fixed: the SPI probe had claimed the IDE controller was a flash controller and read a JEDEC id of 00:00:00 (it now identifies by class, requires a working RDID, and withdraws its registration when unusable); driver_hpet_init never checked that its MMIO was mapped and faulted once the map changed; drv_bus_pcie.c duplicated the PCI table; and the ush banner truncated the version mid-word. Gates: make all 0/0; strict matrix BIOS+UEFI GREEN; dhtest 5/5; host regression 13 passed with the same 7 pre-existing ARM64 inline-asm failures; 16550 transmit and LPC POST-port I/O verified live. QEMU q35 has no P2SB, so P2SB/GPIO/SPI correctly report absent there; the PCH GPIO and SPI-flash paths need an Intel PCH machine.",
+    zh: "上一包只交付了 SPI、GPIO、UART、LPC 的框架接口而无控制器代码，理由是 QEMU/VMware 矩阵里没有可验证芯片组。这个理由不成立：代码存在是为了让用户能在真机上验证。本版补齐全部控制器。接口也已拆分——bus_peripheral.h 现在只保留 I2C 与 SMBus，GPIO、SPI、UART、LPC 各有独立头文件、注册表与分发。P2SB 必须先行：现代 PCH 的 GPIO 与 SPI Flash 控制器没有普通 PCI BAR，因此先解除桥的隐藏、读 BAR0（SBREG）、写回隐藏位，再按 (port_id << 16) | offset 寻址，所有下游基址都从这里来，无任何硬编码地址。GPIO 实现 PADCFG0/PADCFG1（PMODE、TXDIS/RXDIS、TXSTATE、TERM+TERM_UP）并全程读-改-写；SPI 实现 HSFSTS_CTL 周期引擎，轮询 FDONE 并检查 FCERR/AEL；UART 实现 PC16550D 寄存器表与 DLAB 除数字，基址取 ACPI SPCR；LPC 找 PCI-to-ISA 桥、读 RCBA 并提供 Super I/O 配置访问。实测修复的真实缺陷：SPI 探测曾把 IDE 控制器认成 Flash 控制器并「读出」JEDEC id 00:00:00（现按 class 识别、要求 RDID 成功、不可用则撤销注册）；driver_hpet_init 从不检查 MMIO 是否已映射，映射一变即 #PF；drv_bus_pcie.c 复制了整张 PCI 表；ush 横幅把版本号从词中间截断。门槛：make all 0 错 0 警；严格矩阵 BIOS+UEFI 全绿；dhtest 5/5；主机回归 13 通过（7 个既有 ARM64 内联汇编失败）；16550 实际发送与 LPC POST 端口 I/O 已实测通过。QEMU q35 没有 P2SB，故 P2SB/GPIO/SPI 在本机如实报告不存在；PCH GPIO 与 SPI Flash 需带 Intel PCH 的机器验证。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso",
-      size: 4415488,
+      name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation.iso",
+      size: 4435968,
       size_h: "4.2 MiB",
-      sha256: "1afc15b3e9507e7acf817dab34a53b3e97a526af904649f9cd859880f18d4f49",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso"
+      sha256: "2f700ca548cf5707144787c372226faebd75cc6fec92166a292efd565283b0ed",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-src.zip",
-      size: 15009532,
-      size_h: "14.3 MiB",
-      sha256: "21b30eb778bb19b8e782cda1ad5f168ac54d6e1fe208767d0151165ce2ae5ee0",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-src.zip"
+      name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-src.zip",
+      size: 15061777,
+      size_h: "14.4 MiB",
+      sha256: "ac1490df5f74514bf14b4d7ae909869cb4cf769addb244c7eb694937272ddef0",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-update.tar.gz",
-      size: 1514947,
-      size_h: "1.4 MiB",
-      sha256: "d9e84e8ebd40fb90fa3ff791f010b28a292db0c2ca7f397bfad9690a722a78a7",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-update.tar.gz"
+      name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-update.tar.gz",
+      size: 1523471,
+      size_h: "1.5 MiB",
+      sha256: "14705b57c34376b55e57bb64e2e6e27f5cd95505116b01a100b742351ccf5270",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-09b-acpi-smbios-and-peripheral-buses",
+    version: "3.0.0-WP-09b-peripheral-controllers-implementation",
     date: "2026-12-04",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso",
-        size: 4415488,
+        name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation.iso",
+        size: 4435968,
         size_h: "4.2 MiB",
-        sha256: "1afc15b3e9507e7acf817dab34a53b3e97a526af904649f9cd859880f18d4f49",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso"
+        sha256: "2f700ca548cf5707144787c372226faebd75cc6fec92166a292efd565283b0ed",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso",
-        size: 5218304,
+        name: "ocse-3.0.0-WP-09b-peripheral-controllers-implementation.iso",
+        size: 5238784,
         size_h: "5.0 MiB",
-        sha256: "abeef50fa263ae5043151505b3c75cd720f2ef5059f1fcbf6f585a95bd37ee69",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso"
+        sha256: "d884ff5867bae99a0a961ae99e086f8c8c8de74b1e705d3d1afa4c77f2f8fe5c",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-09b-peripheral-controllers-implementation.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-update.tar.gz",
-        size: 1514947,
-        size_h: "1.4 MiB",
-        sha256: "d9e84e8ebd40fb90fa3ff791f010b28a292db0c2ca7f397bfad9690a722a78a7",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-update.tar.gz"
+        name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-update.tar.gz",
+        size: 1523471,
+        size_h: "1.5 MiB",
+        sha256: "14705b57c34376b55e57bb64e2e6e27f5cd95505116b01a100b742351ccf5270",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-src.zip",
-        size: 15009532,
-        size_h: "14.3 MiB",
-        sha256: "21b30eb778bb19b8e782cda1ad5f168ac54d6e1fe208767d0151165ce2ae5ee0",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-src.zip"
+        name: "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-src.zip",
+        size: 15061777,
+        size_h: "14.4 MiB",
+        sha256: "ac1490df5f74514bf14b4d7ae909869cb4cf769addb244c7eb694937272ddef0",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-09b-peripheral-controllers-implementation-src.zip"
       }
     }
   },
@@ -86,6 +86,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-09b-acpi-smbios-and-peripheral-buses", date: "2026-12-04",
+      iso_sha: "1afc15b3e9507e7acf817dab34a53b3e97a526af904649f9cd859880f18d4f49",
+      iso_size: 4415488 },
     { version: "3.0.0-WP-09a-pci-pcie-bus", date: "2026-12-04",
       iso_sha: "c12a556f7d996dd7a0af73c94e850734ccd8934d635a7dfb56a835546efcff25",
       iso_size: 4413440 },
