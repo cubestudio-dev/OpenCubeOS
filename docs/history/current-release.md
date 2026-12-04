@@ -4,7 +4,14 @@ title: 3.0.0-WP-regression-bisect-and-system-stability-fix
 
 # 3.0.0-WP-regression-bisect-and-system-stability-fix
 
-> **中文**：回归二分溯源与系统稳定性修复 —— 当前发布版本。
+> **中文**：回归二分溯源与系统稳定性修复。
+>
+> **这不是当前版本。** 本页记录的是该里程碑本身；当前发布版本请见
+> [3.0.0-WP-09b-peripheral-controllers-implementation](/history/3-0-0-wp-09b-peripheral-controllers-implementation)。
+>
+> **Not the current release.** This page records that milestone only. For the
+> current release see
+> [3.0.0-WP-09b-peripheral-controllers-implementation](/history/3-0-0-wp-09b-peripheral-controllers-implementation).
 
 | | |
 |---|---|
