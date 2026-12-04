@@ -1,0 +1,31 @@
+=== WP-09b 四处一致性红线自检 ===
+检查时间: Fri Dec  4 13:10:23 CST 2026
+
+① Makefile
+   OC_RELEASE_VERSION ?= 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses
+
+② 内核/OCBL 启动横幅（串口实录）
+   [oc] Open Cube OS 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses kmain entered
+   OCBL 3.0.0 boot loader (3.0.0-WP-09b-acpi-smbios-and-peripheral-buses build 556)
+
+③ 官网数据
+   本地 site-data: 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses build 556
+   本地 update.json: 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses build 556
+   线上实测: 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses build 556
+
+④ GitHub Tag
+   v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses
+   tag commit: 0a9c97fa74e55b644aaa8cbbf23a3ca8bbc11f1e
+   HEAD      : 0a9c97fa74e55b644aaa8cbbf23a3ca8bbc11f1e
+
+⑤ 内核与 OCIRE 对齐
+   version-parity: kernel = 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses (build 556)
+   version-parity: ocire  = 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses (build 556)
+   version-parity: git rev-list --count HEAD = 535, +21 = 556
+   version-parity: OK - kernel and OCIRE agree (3.0.0-WP-09b-acpi-smbios-and-peripheral-buses build 556)
+
+=== 结论 ===
+四处表面 + OCIRE 全部一致于 3.0.0-WP-09b-acpi-smbios-and-peripheral-buses / build 556。
+注：首次自检时 OCBL 横幅一度显示 build 554，原因是该 OCBL 镜像由较早的中间树构建、
+make 未因版本变更重建它；清除 OCBL 构建戳重建后一致，且 ISO 哈希与已发布资产完全相同
+（1afc15b3...），证明只是缓存陈旧而非产物不同。此项如实记录。
