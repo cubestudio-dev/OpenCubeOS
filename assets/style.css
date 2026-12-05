@@ -820,3 +820,103 @@ pre, .cmd, .tbl-scroll, .hist-scroll { max-width: 100%; }
   font-weight: 600;
   cursor: default;
 }
+
+/* ==================================================================
+ * WP-happy-new-year-2027 - festive layer
+ *
+ * Deliberately isolated: everything here is namespaced .ny2027* and the
+ * decorative layers are pointer-events:none, so page content, layout,
+ * navigation and the keyboard behave exactly as they did before this
+ * package.  Colours come from the existing theme variables, so the effect
+ * follows light/dark automatically.
+ * ================================================================== */
+.ny2027 {
+    /* the wrapper itself paints nothing: it only groups the badge */
+    pointer-events: none;   /* never intercepts clicks or focus */
+}
+/* the decorative layer inside the hero: absolute within the hero box, painted
+ * BELOW the hero content because it comes first in DOM order and the content
+ * is lifted to z-index 1 */
+.ny2027-layer.ny2027-inhero {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.hero { position: relative; }
+.hero .wrap { position: relative; z-index: 1; }
+
+.ny2027-aurora {
+    position: absolute;
+    inset: -10% -10% auto -10%;
+    height: 62vh;
+    background:
+        radial-gradient(46% 60% at 18% 0%, var(--accent-soft), transparent 70%),
+        radial-gradient(40% 52% at 82% 6%, rgba(255, 209, 102, 0.16), transparent 72%),
+        radial-gradient(36% 44% at 50% 0%, rgba(110, 243, 156, 0.12), transparent 74%);
+    filter: blur(6px);
+    opacity: 0.9;
+    animation: ny2027-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ny2027-drift {
+    from { transform: translate3d(-2%, 0, 0) scale(1); }
+    to   { transform: translate3d(2%, 1.5%, 0) scale(1.06); }
+}
+
+.ny2027-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* soft enough to read as a background flourish, never as an overlay */
+    opacity: 0.62;
+}
+
+/* the badge: a small, readable marker that this is a festive release */
+.ny2027-badge {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 18px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    line-height: 1.25;
+}
+.ny2027-title {
+    font: 700 22px/1 "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+}
+.ny2027-sub {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--text);
+}
+.ny2027-countdown {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+/* accessibility: with reduced motion the decoration is a single static
+ * frame and the aurora stops drifting */
+.ny2027.reduced .ny2027-aurora { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .ny2027-aurora { animation: none; }
+}
+
+/* small screens: keep the badge compact so it never pushes the hero copy */
+@media (max-width: 640px) {
+    .ny2027-badge { padding: 8px 12px; margin-bottom: 14px; }
+    .ny2027-title { font-size: 18px; }
+    .ny2027-sub { font-size: 12px; }
+    .ny2027-countdown { font-size: 11px; }
+}
