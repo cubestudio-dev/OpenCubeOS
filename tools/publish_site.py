@@ -192,13 +192,38 @@ def main():
     # SAFETY: refuse to publish a tree that lost files. A deploy must only
     # ever replace content, never delete pages - the previous attempt dropped
     # ~2600 blobs and this check would have caught it before the commit.
-    verify = gh('GET', API + '/git/trees/' + tree['sha'] + '?recursive=1')
+    # GitHub occasionally answers a large recursive tree query with an error
+    # body (or a transient 5xx) instead of the tree; retry a few times before
+    # giving up rather than dying on a missing 'tree' key.
+    verify = None
+    for attempt in range(6):
+        try:
+            verify = gh('GET', API + '/git/trees/' + tree['sha'] + '?recursive=1')
+        except Exception as e:
+            verify = None
+        if isinstance(verify, dict) and 'tree' in verify:
+            break
+        wait = 3 * (attempt + 1)
+        print('  verify retry %d/6 (waiting %ds)' % (attempt + 1, wait), flush=True)
+        time.sleep(wait)
+    if not isinstance(verify, dict) or 'tree' not in verify:
+        raise RuntimeError('tree verification failed after retries: %r' % (verify,))
     if verify.get('truncated'):
         raise RuntimeError('verification tree truncated - refusing to publish')
     new_blobs = set(e['path'] for e in verify['tree'] if e['type'] == 'blob')
-    old_blobs = set(e['path'] for e in gh(
-        'GET', API + '/git/trees/' + parent_tree_seen + '?recursive=1')['tree']
-        if e['type'] == 'blob')
+    old_verify = None
+    for attempt in range(6):
+        try:
+            old_verify = gh('GET', API + '/git/trees/' + parent_tree_seen +
+                            '?recursive=1')
+        except Exception:
+            old_verify = None
+        if isinstance(old_verify, dict) and 'tree' in old_verify:
+            break
+        time.sleep(3 * (attempt + 1))
+    if not isinstance(old_verify, dict) or 'tree' not in old_verify:
+        raise RuntimeError('parent tree verification failed after retries')
+    old_blobs = set(e['path'] for e in old_verify['tree'] if e['type'] == 'blob')
     lost = old_blobs - new_blobs
     if lost:
         raise RuntimeError('refusing to publish: tree would drop %d files, e.g. %s'
