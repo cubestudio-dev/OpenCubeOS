@@ -158,7 +158,7 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-happy-new-year-2027', link: '/history/3-0-0-wp-happy-new-year-2027' },
+            { text: 'CURRENT — 3.0.0-WP-lapic-and-iso9660-fix', link: '/history/3-0-0-wp-lapic-and-iso9660-fix' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
@@ -167,9 +167,10 @@ export default defineConfig({
               ]
             },
             {
-              text: "December 2026 (5)",
+              text: "December 2026 (6)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-lapic-and-iso9660-fix — K-11 eradicated, ISO9660 support", link: '/history/3-0-0-wp-lapic-and-iso9660-fix' },
                 { text: "v3.0.0-WP-happy-new-year-2027 — The time machine: real historical kernels, executed", link: '/history/3-0-0-wp-happy-new-year-2027' },
                 { text: "v3.0.0-WP-09b-peripheral-controllers-implementation — Real PCH controllers behind the P2SB bridge", link: '/history/3-0-0-wp-09b-peripheral-controllers-implementation' },
                 { text: "v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses — ACPI rewrite, AML interpreter, SMBIOS", link: '/history/3-0-0-wp-09b-acpi-smbios-and-peripheral-buses' },
