@@ -158,7 +158,7 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-09b-peripheral-controllers-implementation', link: '/history/3-0-0-wp-09b-peripheral-controllers-implementation' },
+            { text: 'CURRENT — 3.0.0-WP-happy-new-year-2027', link: '/history/3-0-0-wp-happy-new-year-2027' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
@@ -167,9 +167,10 @@ export default defineConfig({
               ]
             },
             {
-              text: "December 2026 (4)",
+              text: "December 2026 (5)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-happy-new-year-2027 — The time machine: real historical kernels, executed", link: '/history/3-0-0-wp-happy-new-year-2027' },
                 { text: "v3.0.0-WP-09b-peripheral-controllers-implementation — Real PCH controllers behind the P2SB bridge", link: '/history/3-0-0-wp-09b-peripheral-controllers-implementation' },
                 { text: "v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses — ACPI rewrite, AML interpreter, SMBIOS", link: '/history/3-0-0-wp-09b-acpi-smbios-and-peripheral-buses' },
                 { text: "v3.0.0-WP-09a-pci-pcie-bus — Unified PCI/PCIe bus layer", link: '/history/3-0-0-wp-09a-pci-pcie-bus' },

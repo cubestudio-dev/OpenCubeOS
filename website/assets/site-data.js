@@ -10,7 +10,7 @@
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
   version: "3.0.0-WP-happy-new-year-2027",
-  build: 562,
+  build: 564,
   date: "2026-12-05",
   changes: "A festive release whose centrepiece is the Time Machine (tm-vm): a ring-3 application that loads a REAL historical Open Cube OS kernel binary and interprets its x86-64 instructions, translating every hardware access it makes into the current L1 surface. Nothing is replayed - the boot log you see was produced by that historic kernel's own code. Six releases ship as assets, each extracted verbatim from its published ISO and sha256-verified before execution: WP-01, WP-02, WP-04, WP-06, WP-09 and v1.0.0. All six really boot. Hardware is intercepted, not faked: a guest write to COM1 0x3F8 becomes SYS_WRITE on the host console; a real host key becomes an i8042 scancode and a real IRQ1 delivered through the GUEST's own IDT, so the guest's own keyboard driver decodes and echoes it (type `help` at WP-02's prompt and WP-02's own command parser answers); the VBE framebuffer, PIT, CMOS and e1000 register window are modelled, and the multiboot2 handoff carries a real memory map and an 800x600x32 surface - the mode these kernels were written for. Guest faults are delivered through the guest's own IDT, which is why the historic exception self-tests genuinely pass, and only escalate to a clean VM exit when no gate exists, so a hostile guest can never take the host down (verified: infinite loop, wild pointer, divide error, undecodable opcode, bare ret - all contained, host alive). The circuit breaker works while the guest is idle AND while it is busy: Esc / Ctrl+Q / Ctrl+C aborts at any instruction boundary and returns to the shell. Assets live on a data disk (dist/tmvm-data.img, /lib/tmvm/*.bin) rather than in the kernel image, because the kernel must stay below the 0x400000 identity-window guard and its .rodata headroom is ~24 KiB against 4.2 MiB of payloads - spec 4.1.1 explicitly allows the historical binaries to be stored on disk. The homepage also gains a 2027 celebration layer: a badge with a live countdown, a canvas fireworks burst and a soft aurora, all theme-aware, pointer-events-transparent, confined to the hero's empty band and honouring prefers-reduced-motion. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both GREEN under -cpu qemu64,enforce -machine vmport=off -boot strict=on; dhtest 5/5 with determinism IDENTICAL; tm-vm acceptance battery 17/17. Known issue K-11 records an intermittent early-boot LAPIC LVT page fault that predates this package and is deliberately not fixed here.",
   description: {
@@ -20,23 +20,23 @@ window.SITE_DATA = {
   assets: {
     iso: {
       name: "opencube-3.0.0-WP-happy-new-year-2027.iso",
-      size: 4456448,
-      size_h: "4.2 MiB",
-      sha256: "6863dafb8dd2041daa1c6c6bcade421592021869a05f4c31e492b994e26202b0",
+      size: 8820736,
+      size_h: "8.4 MiB",
+      sha256: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027.iso"
     },
     src: {
       name: "opencube-3.0.0-WP-happy-new-year-2027-src.zip",
-      size: 17488579,
+      size: 17488576,
       size_h: "16.7 MiB",
-      sha256: "3c197e8b85ea02afef44a76cc7f181549e753f7630a411aec2e0bcd4cb977dc3",
+      sha256: "af9a74d05af225471c18ade16b78889f53baae019fee8535fe8852f531144e1d",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-src.zip"
     },
     ota: {
       name: "opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz",
-      size: 1545447,
+      size: 1545438,
       size_h: "1.5 MiB",
-      sha256: "2d8e3417931726fede22adf09ebee0ff54e37b0d8d6aac5fd67c02add5fb52b9",
+      sha256: "83743024b41e0b6ca956e888ee42e5d91cc731b14f48ade6a73a902fc04170a3",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz"
     }
   },
@@ -51,9 +51,9 @@ window.SITE_DATA = {
     assets: {
       opencube: {
         name: "opencube-3.0.0-WP-happy-new-year-2027.iso",
-        size: 4456448,
-        size_h: "4.2 MiB",
-        sha256: "6863dafb8dd2041daa1c6c6bcade421592021869a05f4c31e492b994e26202b0",
+        size: 8820736,
+        size_h: "8.4 MiB",
+        sha256: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027.iso"
       },
       ocse: {
@@ -65,17 +65,24 @@ window.SITE_DATA = {
       },
       ota: {
         name: "opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz",
-        size: 1545447,
+        size: 1545438,
         size_h: "1.5 MiB",
-        sha256: "2d8e3417931726fede22adf09ebee0ff54e37b0d8d6aac5fd67c02add5fb52b9",
+        sha256: "83743024b41e0b6ca956e888ee42e5d91cc731b14f48ade6a73a902fc04170a3",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz"
       },
       src: {
         name: "opencube-3.0.0-WP-happy-new-year-2027-src.zip",
-        size: 17488579,
+        size: 17488576,
         size_h: "16.7 MiB",
-        sha256: "3c197e8b85ea02afef44a76cc7f181549e753f7630a411aec2e0bcd4cb977dc3",
+        sha256: "af9a74d05af225471c18ade16b78889f53baae019fee8535fe8852f531144e1d",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-src.zip"
+      },
+      tmvm_data: {
+        name: "tmvm-data-3.0.0-WP-happy-new-year-2027.img",
+        size: 17825792,
+        size_h: "17.0 MiB",
+        sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-happy-new-year-2027.img"
       }
     }
   },

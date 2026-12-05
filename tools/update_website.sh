@@ -100,6 +100,16 @@ if [ "$(readlink -f "$OCSE_SRC" 2>/dev/null || echo x)" != "$(readlink -f "$OCSE
     echo "update_website: $OCSE_SRC -> $OCSE (canonical name)"
 fi
 
+# ---- WP-happy-new-year-2027: the TM-VM data disk ---------------------
+# The time machine executes real historical kernels that live on a FAT32
+# data disk (the OS mounts FAT32/exFAT/ext4 - a CD-ROM's ISO9660 is not
+# mountable, so the copies inside the ISO are a convenience for desktop
+# inspection, not the usable path).  The disk is therefore a first-class
+# download.  It is OPTIONAL: a release without tm-vm simply omits it.
+TMVM_DISK="$DIST/tmvm-data-${VER}.img"
+if [ ! -f "$TMVM_DISK" ] && [ -f "$DIST/tmvm-data.img" ]; then
+    cp -f "$DIST/tmvm-data.img" "$TMVM_DISK"
+fi
 sha() { sha256sum "$1" | awk '{print $1}'; }
 sz()  { stat -c%s "$1"; }
 szh() {
@@ -112,6 +122,12 @@ OTA_SHA=$(sha "$OTA"); OTA_SZ=$(sz "$OTA"); OTA_H=$(szh "$OTA")
 OCSE_SHA=$(sha "$OCSE"); OCSE_SZ=$(sz "$OCSE"); OCSE_H=$(szh "$OCSE")
 OCSE_NAME="$(basename "$OCSE")"
 
+if [ -f "$TMVM_DISK" ]; then
+    TMVM_SHA=$(sha "$TMVM_DISK"); TMVM_SZ=$(sz "$TMVM_DISK")
+    TMVM_H=$(szh "$TMVM_DISK")
+    TMVM_NAME="$(basename "$TMVM_DISK")"
+fi
+
 echo "update_website: $VER build $BUILD ($DATE)"
 echo "  iso  $ISO_SZ  $ISO_SHA"
 echo "  src  $SRC_SZ  $SRC_SHA"
@@ -122,12 +138,14 @@ echo "  ocse $OCSE_SZ  $OCSE_SHA  ($OCSE_NAME, dev channel)"
 python3 - "$VER" "$BUILD" "$DATE" \
     "$ISO_SHA" "$ISO_SZ" "$ISO_H" "$SRC_SHA" "$SRC_SZ" "$SRC_H" \
     "$OTA_SHA" "$OTA_SZ" "$OTA_H" "$CHANGES" "$CHANGES_ZH" \
-    "$OCSE_NAME" "$OCSE_SHA" "$OCSE_SZ" "$OCSE_H" "$BASE_URL" <<'PYEOF'
+    "$OCSE_NAME" "$OCSE_SHA" "$OCSE_SZ" "$OCSE_H" "$BASE_URL" \
+    "${TMVM_NAME:-}" "${TMVM_SHA:-}" "${TMVM_SZ:-0}" "${TMVM_H:-}" <<'PYEOF'
 import json, re, sys
 
 (ver, build, date, iso_sha, iso_sz, iso_h, src_sha, src_sz, src_h,
  ota_sha, ota_sz, ota_h, changes, changes_zh,
- ocse_name, ocse_sha, ocse_sz, ocse_h, base_url) = sys.argv[1:20]
+ ocse_name, ocse_sha, ocse_sz, ocse_h, base_url,
+ tmvm_name, tmvm_sha, tmvm_sz, tmvm_h) = sys.argv[1:24]
 changes = changes or ("%s release - see the GitHub release note for "
                       "the change list" % ver)
 # P2D3C (spec 4.6): description.en mirrors the changes text verbatim;
@@ -287,7 +305,7 @@ window.SITE_DATA = {
         size_h: "%(src_h)s",
         sha256: "%(src_sha)s",
         url: "%(base)s/downloads/opencube-%(ver)s-src.zip"
-      }
+      }%(tmvm_block)s
     }
   },
   %(stats)s,
@@ -303,6 +321,17 @@ window.SITE_DATA = {
        "ota_sha": ota_sha, "ota_sz": int(ota_sz), "ota_h": ota_h,
        "ocse_name": ocse_name, "ocse_sha": ocse_sha,
        "ocse_sz": int(ocse_sz), "ocse_h": ocse_h,
+       "tmvm_block": ("" if not tmvm_name else
+           (',\n      tmvm_data: {\n        name: "' + tmvm_name +
+            '",\n        size: ' + str(int(tmvm_sz)) +
+            ',\n        size_h: "' + tmvm_h +
+            '",\n        sha256: "' + tmvm_sha +
+            '",\n        url: "' + base_url + '/downloads/' + tmvm_name +
+            '"\n      }')),
+       "tmvm_name": tmvm_name,
+       "tmvm_sz": int(tmvm_sz or 0),
+       "tmvm_h": tmvm_h,
+       "tmvm_sha": tmvm_sha,
        "stats": stats.rstrip().rstrip(","), "hist": hist_lines,
        "links": links.rstrip().rstrip(","), "base": base_url}
 

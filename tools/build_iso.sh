@@ -88,6 +88,31 @@ if [ "${OC_ISO_NOSPLASH:-0}" = "1" ]; then
     echo "[build_iso] OC_ISO_NOSPLASH=1: staged /NOSPLASH.TXT (oc.splash=0)"
 fi
 
+# --- 2c. WP-happy-new-year-2027: the TM-VM historical kernels ride the
+#          release medium under /lib/tmvm/.
+#
+#          The time machine executes REAL historical kernel binaries; they
+#          cannot live in the kernel image (the 0x400000 identity-window
+#          guard leaves ~24 KiB of .rodata while the six payloads total
+#          4.2 MiB), so spec 4.1.1 puts them on disk.  Shipping them on the
+#          ISO is what makes "boot the release medium, mount it, run tm-vm"
+#          work out of the box.
+#
+#          Each file is copied verbatim; tm-vm re-hashes it against the
+#          metadata before executing, so a corrupted medium is refused
+#          rather than silently running the wrong bytes.
+TM_ASSETS="$OC_ROOT/ocos/l1apps/tm-vm/assets"
+if [ -d "$TM_ASSETS" ]; then
+    mkdir -p "$ISO_STAGE/lib/tmvm"
+    cp "$TM_ASSETS"/*.bin "$ISO_STAGE/lib/tmvm/"
+    cp "$TM_ASSETS"/*.json "$ISO_STAGE/lib/tmvm/" 2>/dev/null || true
+    TM_N=$(ls -1 "$ISO_STAGE/lib/tmvm"/*.bin 2>/dev/null | wc -l)
+    echo "[build_iso] staged $TM_N TM-VM historical kernel(s) under /lib/tmvm"
+else
+    echo "[build_iso] WARNING: $TM_ASSETS missing - the ISO will not carry" \
+         "the TM-VM historical kernels" >&2
+fi
+
 # --- 3. assemble: BIOS El Torito (the OCRMECL composite) + UEFI El
 #        Torito (1 MiB ESP FAT with /EFI/BOOT/BOOTX64.EFI = OCRMECL),
 #        G13 seals and all, through the same OCBL packer ---
