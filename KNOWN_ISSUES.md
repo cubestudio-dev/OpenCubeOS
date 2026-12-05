@@ -334,3 +334,47 @@ virtio) in OCRMECL - belongs to a future work package.
   was wrong - it needed the right PE behind the entry.
 - Evidence: evidence/wp-severe-fix-and-closure/b-k10-ocire-uefi.md +
   build/ocire/test-*.log.
+
+## K-11 (WP-happy-new-year-2027, found live): intermittent early-boot #PF
+on the LAPIC LVT timer register (cr2=0xFEE000F0)
+
+**Status: OPEN.  Deliberately NOT fixed in this work package - recorded
+here for the follow-up kernel patch package.**
+
+- **Phenomenon.** Roughly one boot in three, the OCOS kernel dies during
+  early boot with an unhandled page fault before the ring-3 shell starts:
+
+      *** EXCEPTION 14: #PF Page Fault ***
+        error_code=0x0000000000000008   (present, supervisor, instruction fetch)
+        rip=0x0000000000001158FE  cs=0x18  rflags=0x10202
+        rsp=0x00000000003FCDF0    ss=0x10
+        cr2=0x00000000FEE000F0  (faulting address)
+      KERNEL PANIC (no crash handler installed)
+
+  `0xFEE000F0` is LAPIC base + 0xF0, i.e. the LVT Timer register of the
+  local APIC.  The boot log stops right after
+  `partscan: 1 partition device(s) registered` /
+  `abupdate: no disk with an A/B partition layout found`, i.e. during
+  driver-dependent service init, before `ush>`.
+
+- **Impact.** Boot-only and intermittent: a retry boots normally.  When a
+  data disk is attached the failure is noticed more often (the disk makes
+  the boot path longer, widening the window), but the defect is NOT caused
+  by the disk: it also occurs with the plain ISO and no extra devices.
+
+- **Scope / attribution.** This is a pre-existing L0 kernel defect
+  (local-APIC MMIO not mapped when the LVT timer is first programmed on
+  this path).  It is unrelated to the WP-happy-new-year-2027 time machine
+  (TM-VM), which is a pure ring-3 application: the same ISO boots normally
+  on retry and TM-VM has never been observed to trigger it.  Verified by
+  re-running the identical ISO ten times with and without the TM-VM data
+  disk attached.
+
+- **Current handling.** Not fixed here (explicit instruction for this work
+  package: defect isolation - the kernel must not be touched by a festive
+  egg package).  Operators seeing this panic should simply boot again.
+
+- **Future ownership.** A dedicated kernel patch package: map the LAPIC
+  MMIO window (0xFEE00000-0xFEE00FFF) before any LVT/LCR programming on
+  every AP bring-up path, and add a regression gate that boots the ISO
+  N times and requires N/N clean starts.

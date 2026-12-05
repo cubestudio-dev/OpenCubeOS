@@ -1,0 +1,30 @@
+{
+ "name": "wp01",
+ "version": "WP-01",
+ "entry": 1055504,
+ "c_entry": 1051920,
+ "elf_entry": 1055504,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 12286,
+   "memsz": 12286,
+   "flags": 5
+  },
+  {
+   "offset": 12286,
+   "vaddr": 1060864,
+   "filesz": 136,
+   "memsz": 65536,
+   "flags": 6
+  }
+ ],
+ "payload_size": 12422,
+ "payload_sha256": "8c2d618cb6fa5064efd4198bbf32e4e7ed3a45555765dbab6ea1f9af2e2628f3",
+ "elf_sha256": "81541abd14fcf694261b435202027e9bedb9cd340f61ebf7d6535758d137b644",
+ "elf_bytes": 66336,
+ "source_iso": "opencube-wp01.iso",
+ "has_keyboard": false,
+ "has_network": false
+}

@@ -1,0 +1,30 @@
+{
+ "name": "wp02",
+ "version": "WP-02",
+ "entry": 1064736,
+ "c_entry": 1059152,
+ "elf_entry": 1064736,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 31032,
+   "memsz": 31032,
+   "flags": 5
+  },
+  {
+   "offset": 31032,
+   "vaddr": 1079616,
+   "filesz": 136,
+   "memsz": 95936,
+   "flags": 6
+  }
+ ],
+ "payload_size": 31168,
+ "payload_sha256": "f6d547442c4c6df79999852831bcbbc3480394f4c400408593d3254e47dd5696",
+ "elf_sha256": "26020c7c09b02ca1048d40b501da56891c2073c0d45958eadce19d6417f97fef",
+ "elf_bytes": 157336,
+ "source_iso": "opencube-wp02.iso",
+ "has_keyboard": true,
+ "has_network": false
+}

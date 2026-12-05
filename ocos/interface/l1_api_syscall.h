@@ -44,6 +44,8 @@
 #define SYS_LINK     98
 #define SYS_CHMOD    99
 #define SYS_CHOWN   100
+#define SYS_MMAP     30
+#define SYS_MUNMAP   31
 #define SYS_NETCMD  101
 #define SYS_PS      102
 #define SYS_L1SVC   110
@@ -157,6 +159,18 @@ static inline long sys_chmod(const char *path, long mode) {
 static inline long sys_chown(const char *path, long uid, long gid) {
     return syscall3(SYS_CHOWN, (long)path, uid, gid);
 }
+/* SYS_MMAP(30) / SYS_MUNMAP(31): anonymous mappings.
+ * addr==0 lets the kernel pick inside the per-process mmap window; prot is
+ * READ|WRITE|EXEC bits.  The TM-VM uses this for its guest RAM so the 32 MiB
+ * does not inflate the program's .bss (which would overlap the kernel's brk
+ * region at 0x500000). */
+static inline long sys_mmap_(void *addr, long len, long prot) {
+    return syscall3(SYS_MMAP, (long)addr, len, prot);
+}
+static inline long sys_munmap_(void *addr, long len) {
+    return syscall2(SYS_MUNMAP, (long)addr, len);
+}
+
 static inline long sys_netcmd(long op, const void *arg, void *out, long cap) {
     return syscall4(SYS_NETCMD, op, (long)arg, (long)out, cap);
 }

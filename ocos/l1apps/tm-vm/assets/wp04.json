@@ -1,0 +1,30 @@
+{
+ "name": "wp04",
+ "version": "3.0.0-WP04",
+ "entry": 2070928,
+ "c_entry": 2066928,
+ "elf_entry": 2070928,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 1860520,
+   "memsz": 1860520,
+   "flags": 5
+  },
+  {
+   "offset": 1860520,
+   "vaddr": 2909120,
+   "filesz": 1672,
+   "memsz": 1158208,
+   "flags": 6
+  }
+ ],
+ "payload_size": 1862192,
+ "payload_sha256": "493d82b71b43e46e4ab2a37b9b7fac21a63222697c8c6ffbbba8cd7c92f1016c",
+ "elf_sha256": "31c7c8844ae33d91a4e8dba5653aeb21024f4a626244eddcbab984b7c75125bf",
+ "elf_bytes": 2077472,
+ "source_iso": "opencube-3.0.0-WP-04.iso",
+ "has_keyboard": true,
+ "has_network": true
+}

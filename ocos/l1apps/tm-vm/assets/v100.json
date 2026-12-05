@@ -1,0 +1,30 @@
+{
+ "name": "v100",
+ "version": "1.0.0",
+ "entry": 2001216,
+ "c_entry": 1221920,
+ "elf_entry": 2001216,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 1870368,
+   "memsz": 1870368,
+   "flags": 5
+  },
+  {
+   "offset": 1870368,
+   "vaddr": 2918944,
+   "filesz": 1664,
+   "memsz": 1226208,
+   "flags": 6
+  }
+ ],
+ "payload_size": 1872032,
+ "payload_sha256": "86248d480a116e3a2230ac7d9afb1cc842682b23b4f4ef127801601170c56f33",
+ "elf_sha256": "27bf440c1a4d4a302499e948eabdabff844524d087273c4eb1f2dee45981caa7",
+ "elf_bytes": 2052224,
+ "source_iso": "opencube-1.0.0.iso",
+ "has_keyboard": true,
+ "has_network": true
+}

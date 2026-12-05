@@ -1,0 +1,30 @@
+{
+ "name": "wp09",
+ "version": "WP-09",
+ "entry": 1268032,
+ "c_entry": 1142624,
+ "elf_entry": 1268032,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 456824,
+   "memsz": 456824,
+   "flags": 5
+  },
+  {
+   "offset": 456824,
+   "vaddr": 1505408,
+   "filesz": 424,
+   "memsz": 1202048,
+   "flags": 6
+  }
+ ],
+ "payload_size": 457248,
+ "payload_sha256": "03ac6193e2d59184981e015cd793aef43d277bdbe75005467f95e2e03d7b4dc3",
+ "elf_sha256": "0b330b6915653705bcb079afb83acdfadf8c9150065f95542d26dfe846a17b12",
+ "elf_bytes": 510808,
+ "source_iso": "opencube-wp09.iso",
+ "has_keyboard": true,
+ "has_network": true
+}

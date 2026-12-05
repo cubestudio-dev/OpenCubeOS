@@ -1,0 +1,30 @@
+{
+ "name": "wp06",
+ "version": "WP-06",
+ "entry": 1119520,
+ "c_entry": 1074832,
+ "elf_entry": 1119520,
+ "segments": [
+  {
+   "offset": 0,
+   "vaddr": 1048576,
+   "filesz": 106256,
+   "memsz": 106256,
+   "flags": 5
+  },
+  {
+   "offset": 106256,
+   "vaddr": 1154848,
+   "filesz": 420,
+   "memsz": 401632,
+   "flags": 6
+  }
+ ],
+ "payload_size": 106676,
+ "payload_sha256": "1464b8792fde772a3733a05bdeaaba8a978567fe0b7470c90f5e1e28edc0ad83",
+ "elf_sha256": "3cb27fe057176d6f77dd85c5b2c5c5b5190207f5da977a096e7ce59dd42fa9e6",
+ "elf_bytes": 140696,
+ "source_iso": "opencube-wp06.iso",
+ "has_keyboard": true,
+ "has_network": true
+}
