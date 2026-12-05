@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-happy-new-year-2027",
-  build: 564,
-  date: "2026-12-05",
-  changes: "A festive release whose centrepiece is the Time Machine (tm-vm): a ring-3 application that loads a REAL historical Open Cube OS kernel binary and interprets its x86-64 instructions, translating every hardware access it makes into the current L1 surface. Nothing is replayed - the boot log you see was produced by that historic kernel's own code. Six releases ship as assets, each extracted verbatim from its published ISO and sha256-verified before execution: WP-01, WP-02, WP-04, WP-06, WP-09 and v1.0.0. All six really boot. Hardware is intercepted, not faked: a guest write to COM1 0x3F8 becomes SYS_WRITE on the host console; a real host key becomes an i8042 scancode and a real IRQ1 delivered through the GUEST's own IDT, so the guest's own keyboard driver decodes and echoes it (type `help` at WP-02's prompt and WP-02's own command parser answers); the VBE framebuffer, PIT, CMOS and e1000 register window are modelled, and the multiboot2 handoff carries a real memory map and an 800x600x32 surface - the mode these kernels were written for. Guest faults are delivered through the guest's own IDT, which is why the historic exception self-tests genuinely pass, and only escalate to a clean VM exit when no gate exists, so a hostile guest can never take the host down (verified: infinite loop, wild pointer, divide error, undecodable opcode, bare ret - all contained, host alive). The circuit breaker works while the guest is idle AND while it is busy: Esc / Ctrl+Q / Ctrl+C aborts at any instruction boundary and returns to the shell. Assets live on a data disk (dist/tmvm-data.img, /lib/tmvm/*.bin) rather than in the kernel image, because the kernel must stay below the 0x400000 identity-window guard and its .rodata headroom is ~24 KiB against 4.2 MiB of payloads - spec 4.1.1 explicitly allows the historical binaries to be stored on disk. The homepage also gains a 2027 celebration layer: a badge with a live countdown, a canvas fireworks burst and a soft aurora, all theme-aware, pointer-events-transparent, confined to the hero's empty band and honouring prefers-reduced-motion. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both GREEN under -cpu qemu64,enforce -machine vmport=off -boot strict=on; dhtest 5/5 with determinism IDENTICAL; tm-vm acceptance battery 17/17. Known issue K-11 records an intermittent early-boot LAPIC LVT page fault that predates this package and is deliberately not fixed here.",
+  version: "3.0.0-WP-lapic-and-iso9660-fix",
+  build: 567,
+  date: "2026-12-06",
+  changes: "A pure patch release with two targets: eradicate the intermittent LAPIC boot crash (K-11), and make the kernel able to read ISO9660 - the filesystem every optical disc carries. K-11 was not a timing bug but an unchecked assumption in three places: the kernel dereferenced physical MMIO windows without ever verifying they were in the page tables. The LAPIC register file at 0xFEE00000, the built-in e1000 driver's register file at bar0+0x5400, and the e1000e driver's MAC read all assigned a firmware-reported physical address to a pointer and read it immediately. Measured with temporary in-kernel diagnostics: on a healthy boot pde[503] was 0xFEE00083, a 2 MiB page covering the LAPIC; on a failing boot it was a kernel data pointer with P=0 and PS=1, so the next access raised #PF with error_code=0x8. The repair verifies the whole PML4 -> PDPT -> PD -> PT chain before every LAPIC access and requires the mapping to actually cover the register page, rebuilding it only when the check fails; the same check was added to both e1000 drivers before their first register read. No interrupt masking, no LAPIC disabling, no skipped initialisation. Also: the PMM now refuses any frame inside the kernel image (boot page tables live there and a caller's memset would zero one), and the boot stack doubled to 32 KiB paid for entirely by 16 KiB that the boot page tables declared but never used. ISO9660 is a new read-only driver implementing ECMA-119: primary volume descriptor at sector 16, both-endian fields, directory records with the zero-length-means-next-sector rule, Joliet UCD-2 names, Rock Ridge alternate names, READ CAPACITY and READ(10). Optical drives had to come up first - ATAPI is now implemented (PACKET with a 12-byte CDB) and drives register as cd0/cd1 by optical index, so `mount cd0 /mnt` finds the disc the machine booted from. Verified live by mounting the OS's own release ISO: `ls /mnt/boot` lists OPENCUBE.ELF and OCIRE.ELF, and `cat /mnt/boot/opencube.elf` streams the real ELF image off the disc. Gates: make all 0 errors 0 warnings; 20 consecutive boots with zero LAPIC crashes; regression 31/31; strict matrix BIOS+UEFI both GREEN; dhtest 5/5 with determinism IDENTICAL.",
   description: {
-    en: "A festive release whose centrepiece is the Time Machine (tm-vm): a ring-3 application that loads a REAL historical Open Cube OS kernel binary and interprets its x86-64 instructions, translating every hardware access it makes into the current L1 surface. Nothing is replayed - the boot log you see was produced by that historic kernel's own code. Six releases ship as assets, each extracted verbatim from its published ISO and sha256-verified before execution: WP-01, WP-02, WP-04, WP-06, WP-09 and v1.0.0. All six really boot. Hardware is intercepted, not faked: a guest write to COM1 0x3F8 becomes SYS_WRITE on the host console; a real host key becomes an i8042 scancode and a real IRQ1 delivered through the GUEST's own IDT, so the guest's own keyboard driver decodes and echoes it (type `help` at WP-02's prompt and WP-02's own command parser answers); the VBE framebuffer, PIT, CMOS and e1000 register window are modelled, and the multiboot2 handoff carries a real memory map and an 800x600x32 surface - the mode these kernels were written for. Guest faults are delivered through the guest's own IDT, which is why the historic exception self-tests genuinely pass, and only escalate to a clean VM exit when no gate exists, so a hostile guest can never take the host down (verified: infinite loop, wild pointer, divide error, undecodable opcode, bare ret - all contained, host alive). The circuit breaker works while the guest is idle AND while it is busy: Esc / Ctrl+Q / Ctrl+C aborts at any instruction boundary and returns to the shell. Assets live on a data disk (dist/tmvm-data.img, /lib/tmvm/*.bin) rather than in the kernel image, because the kernel must stay below the 0x400000 identity-window guard and its .rodata headroom is ~24 KiB against 4.2 MiB of payloads - spec 4.1.1 explicitly allows the historical binaries to be stored on disk. The homepage also gains a 2027 celebration layer: a badge with a live countdown, a canvas fireworks burst and a soft aurora, all theme-aware, pointer-events-transparent, confined to the hero's empty band and honouring prefers-reduced-motion. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both GREEN under -cpu qemu64,enforce -machine vmport=off -boot strict=on; dhtest 5/5 with determinism IDENTICAL; tm-vm acceptance battery 17/17. Known issue K-11 records an intermittent early-boot LAPIC LVT page fault that predates this package and is deliberately not fixed here.",
-    zh: "本次节日版的灵魂是时光机（tm-vm）：一个 Ring 3 应用，真实加载历史版本的 Open Cube OS 内核二进制，逐条解释执行其 x86-64 指令，并把它对硬件的每一次访问翻译成当前的 L1 接口。没有任何回放——你看到的启动日志，是那个历史内核自己的代码打印出来的。随包提供六个版本，逐个从各自已发布的 ISO 中原样提取，并在执行前用 sha256 校验：WP-01、WP-02、WP-04、WP-06、WP-09 与 v1.0.0，六个全部真实启动。硬件是被拦截的，不是伪造的：客户机写 COM1 0x3F8 会变成宿主控制台的 SYS_WRITE；一次真实按键会变成 i8042 扫描码，并由客户机自己的 IDT 投递真实 IRQ1，于是客户机自己的键盘驱动完成解码与回显（在 WP-02 的提示符下输入 help，回答你的是 WP-02 自己的命令解析器）；VBE 帧缓冲、PIT、CMOS 与 e1000 寄存器窗口都被建模，multiboot2 交接携带真实的内存映射与 800x600x32 画面——正是这些内核当年针对的模式。客户机故障经由它自己的 IDT 投递，所以历史版本的异常自检是真的通过，只有在其未安装处理门时才升级为一次干净的虚拟机退出，因此恶意客户机永远拖不垮宿主（已验证：死循环、野指针、除零、无法解码的指令、裸 ret——全部被隔离，宿主存活）。熔断在客户机空闲时与忙碌时都有效：Esc / Ctrl+Q / Ctrl+C 在任意指令边界中止并返回命令行。资产放在数据盘（dist/tmvm-data.img，/lib/tmvm/*.bin）而不是内核镜像里，因为内核必须留在 0x400000 身份窗口之下，而它的 .rodata 余量只有约 24 KiB，载荷却有 4.2 MiB——规约 4.1.1 明确允许历史二进制存放在磁盘上。官网首页同时新增跨年庆祝层：带实时倒数的 2027 徽章、canvas 烟花与柔和极光，随主题自适应、不拦截指针事件、只出现在 hero 的空白区域，并尊重 prefers-reduced-motion。质量门：make all 0 错误 0 警告；回归 31/31；严格矩阵 BIOS+UEFI 在 -cpu qemu64,enforce -machine vmport=off -boot strict=on 下双绿；dhtest 5/5 且确定性 IDENTICAL；tm-vm 验收电池 17/17。已知问题 K-11 记录了早于本包存在的启动期偶发 LAPIC LVT 页错误，本包按规定不修复。"
+    en: "A pure patch release with two targets: eradicate the intermittent LAPIC boot crash (K-11), and make the kernel able to read ISO9660 - the filesystem every optical disc carries. K-11 was not a timing bug but an unchecked assumption in three places: the kernel dereferenced physical MMIO windows without ever verifying they were in the page tables. The LAPIC register file at 0xFEE00000, the built-in e1000 driver's register file at bar0+0x5400, and the e1000e driver's MAC read all assigned a firmware-reported physical address to a pointer and read it immediately. Measured with temporary in-kernel diagnostics: on a healthy boot pde[503] was 0xFEE00083, a 2 MiB page covering the LAPIC; on a failing boot it was a kernel data pointer with P=0 and PS=1, so the next access raised #PF with error_code=0x8. The repair verifies the whole PML4 -> PDPT -> PD -> PT chain before every LAPIC access and requires the mapping to actually cover the register page, rebuilding it only when the check fails; the same check was added to both e1000 drivers before their first register read. No interrupt masking, no LAPIC disabling, no skipped initialisation. Also: the PMM now refuses any frame inside the kernel image (boot page tables live there and a caller's memset would zero one), and the boot stack doubled to 32 KiB paid for entirely by 16 KiB that the boot page tables declared but never used. ISO9660 is a new read-only driver implementing ECMA-119: primary volume descriptor at sector 16, both-endian fields, directory records with the zero-length-means-next-sector rule, Joliet UCD-2 names, Rock Ridge alternate names, READ CAPACITY and READ(10). Optical drives had to come up first - ATAPI is now implemented (PACKET with a 12-byte CDB) and drives register as cd0/cd1 by optical index, so `mount cd0 /mnt` finds the disc the machine booted from. Verified live by mounting the OS's own release ISO: `ls /mnt/boot` lists OPENCUBE.ELF and OCIRE.ELF, and `cat /mnt/boot/opencube.elf` streams the real ELF image off the disc. Gates: make all 0 errors 0 warnings; 20 consecutive boots with zero LAPIC crashes; regression 31/31; strict matrix BIOS+UEFI both GREEN; dhtest 5/5 with determinism IDENTICAL.",
+    zh: "纯补丁包，两个目标：根除偶发的 LAPIC 启动崩溃（K-11），以及让内核能够读取 ISO9660——每一张光盘都携带的文件系统。K-11 不是时序缺陷，而是三处「未校验的假设」：内核把固件上报的物理 MMIO 地址直接当作指针解引用，却从未验证该窗口已在页表中。0xFEE00000 的 LAPIC 寄存器组、内置 e1000 驱动在 bar0+0x5400 的寄存器组、以及 e1000e 驱动读取 MAC 的地方，都是把地址赋给指针后立即读取。用临时内核诊断实测：正常启动时 pde[503] 是 0xFEE00083，一张覆盖 LAPIC 的 2 MiB 页；崩溃启动时它是一个 P=0、PS=1 的内核数据指针，于是下一次访问触发 error_code=0x8 的 #PF。修复方式是在每次 LAPIC 访问前校验完整的 PML4 → PDPT → PD → PT 链路，并要求该映射确实覆盖寄存器所在页，仅在校验失败时重建；两个 e1000 驱动也在首次读寄存器前加上了同样的校验。全程未屏蔽中断、未禁用 LAPIC、未跳过初始化。此外：PMM 现在拒绝交出任何位于内核镜像内的帧（启动页表就在其中，调用者的 memset 会清零一张页表）；启动栈翻倍至 32 KiB，其空间完全来自启动页表声明了却从未使用的 16 KiB。ISO9660 是新的只读驱动，实现 ECMA-119：第 16 扇区的主卷描述符、双端序字段、带「零长度即跳至下一扇区」规则的目录记录、Joliet 的 UCS-2 名称、Rock Ridge 备用名、READ CAPACITY 与 READ(10)。光驱必须先能工作——现已实现 ATAPI（PACKET 加 12 字节 CDB），设备按光驱序号注册为 cd0/cd1，因此 `mount cd0 /mnt` 能找到机器启动时所用的那张盘。已实机验证：挂载本系统自己的发行版 ISO，`ls /mnt/boot` 列出 OPENCUBE.ELF 与 OCIRE.ELF，`cat /mnt/boot/opencube.elf` 从光盘读出真实的 ELF 镜像。质量门：make all 0 错误 0 警告；连续 20 次启动零 LAPIC 崩溃；回归 31/31；严格矩阵 BIOS+UEFI 双绿；dhtest 5/5 且确定性 IDENTICAL。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-happy-new-year-2027.iso",
-      size: 8820736,
+      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix.iso",
+      size: 8828928,
       size_h: "8.4 MiB",
-      sha256: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027.iso"
+      sha256: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-happy-new-year-2027-src.zip",
-      size: 17488576,
+      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip",
+      size: 17506903,
       size_h: "16.7 MiB",
-      sha256: "af9a74d05af225471c18ade16b78889f53baae019fee8535fe8852f531144e1d",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-src.zip"
+      sha256: "e334512999732c2585b6b262d23cde7d9db5c6000c6117bcb3beef17b45f5d13",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz",
-      size: 1545438,
+      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz",
+      size: 1549599,
       size_h: "1.5 MiB",
-      sha256: "83743024b41e0b6ca956e888ee42e5d91cc731b14f48ade6a73a902fc04170a3",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz"
+      sha256: "09511b5b66e3f5556e57c10bad745059e73bf5964973794ddfe3afcd0c290d86",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-happy-new-year-2027",
-    date: "2026-12-05",
+    version: "3.0.0-WP-lapic-and-iso9660-fix",
+    date: "2026-12-06",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-happy-new-year-2027.iso",
-        size: 8820736,
+        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix.iso",
+        size: 8828928,
         size_h: "8.4 MiB",
-        sha256: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027.iso"
+        sha256: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-happy-new-year-2027.iso",
+        name: "ocse-3.0.0-WP-lapic-and-iso9660-fix.iso",
         size: 5261312,
         size_h: "5.0 MiB",
         sha256: "96fe50f432a6dfd94983d9fc01ca441b5fa9fe41c09311030331ef3aa15f7d80",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-happy-new-year-2027.iso"
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-lapic-and-iso9660-fix.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz",
-        size: 1545438,
+        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz",
+        size: 1549599,
         size_h: "1.5 MiB",
-        sha256: "83743024b41e0b6ca956e888ee42e5d91cc731b14f48ade6a73a902fc04170a3",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz"
+        sha256: "09511b5b66e3f5556e57c10bad745059e73bf5964973794ddfe3afcd0c290d86",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-happy-new-year-2027-src.zip",
-        size: 17488576,
+        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip",
+        size: 17506903,
         size_h: "16.7 MiB",
-        sha256: "af9a74d05af225471c18ade16b78889f53baae019fee8535fe8852f531144e1d",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-happy-new-year-2027-src.zip"
+        sha256: "e334512999732c2585b6b262d23cde7d9db5c6000c6117bcb3beef17b45f5d13",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-happy-new-year-2027.img",
+        name: "tmvm-data-3.0.0-WP-lapic-and-iso9660-fix.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-happy-new-year-2027.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-lapic-and-iso9660-fix.img"
       }
     }
   },
@@ -93,6 +93,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-happy-new-year-2027", date: "2026-12-05",
+      iso_sha: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
+      iso_size: 8820736 },
     { version: "3.0.0-WP-09b-peripheral-controllers-implementation", date: "2026-12-04",
       iso_sha: "2f700ca548cf5707144787c372226faebd75cc6fec92166a292efd565283b0ed",
       iso_size: 4435968 },
