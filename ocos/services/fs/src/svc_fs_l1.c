@@ -203,7 +203,7 @@ static int l1_fs_mount(const char *args) {
             return 1;
         }
         fs_vfs_mkdir(path);
-        static const char *probe[] = { "fat32", "exfat", "ext4", 0 };
+        static const char *probe[] = { "fat32", "exfat", "ext4", "iso9660", 0 };
         for (int t = 0; probe[t]; t++) {
             if (fs_vfs_mount(probe[t], path, dev) == 0) {
                 put("mounted ");
@@ -216,12 +216,12 @@ static int l1_fs_mount(const char *args) {
         }
         put("mount: no recognizable filesystem on ");
         put(dev);
-        put(" (tried fat32, exfat, ext4)\n");
+        put(" (tried fat32, exfat, ext4, iso9660)\n");
         return 1;
     }
     if (ntok != 3) {
         put("usage: mount <type> <device> <path>\n");
-        put("       mount <device> <path>   (auto-probe: fat32/exfat/ext4)\n");
+        put("       mount <device> <path>   (auto-probe: fat32/exfat/ext4/iso9660)\n");
         return 1;
     }
     char *type = tok[0], *dev = tok[1], *path = tok[2];

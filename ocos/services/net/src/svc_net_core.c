@@ -10,6 +10,7 @@
  *
  * Uses polling mode (no IRQ). net_poll() must be called periodically.
  */
+#include "core_mm_vmm.h"
 #include "svc_net_core.h"
 #include "drv_bus_pci.h"
 #include "svc_net_drivers.h"   /* WP-10b: NIC driver framework (e1000e/igb/rtl8139/...) */
@@ -662,6 +663,23 @@ static int e1000_init(void) {
     pci_cmd_only = 0x0107;  /* IO + MEM + BM + SERR# */
     driver_pci_write_config(bus, dev, func, 0x04, stat_only | pci_cmd_only);
 
+    /* WP-lapic-and-iso9660-fix: the BAR is a physical MMIO window and is NOT
+     * necessarily present in the page tables. Measured failure without this:
+     *     #PF cr2=0xFEB85400 error_code=0x0  at net_init
+     * on "mov 0x5400(%rcx),%eax" - the very first read of the e1000 register
+     * file. Same latent assumption that produced K-11 on the LAPIC window.
+     * Map the whole register window before touching it. */
+    {
+        extern int mem_vmm_map_page(u64, u64, u64, u64);
+        extern u64 mem_vmm_kernel_as(void);
+        u64 base_page = (u64)bar0 & ~0xFFFULL;
+        u64 end_page  = ((u64)bar0 + 0x20000ULL) & ~0xFFFULL;  /* e1000 MMIO is 128 KiB */
+        u64 pg;
+        for (pg = base_page; pg < end_page; pg += 0x1000ULL) {
+            (void)mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg,
+                                   VMM_FLAG_PRESENT | VMM_FLAG_WRITE);
+        }
+    }
     g_e1000_mmio = (volatile u32 *)(uintptr_t)bar0;
 
     /* Read MAC address from EEPROM (RA register array). */

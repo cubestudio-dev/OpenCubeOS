@@ -12,9 +12,17 @@
 #include "core_lib_string.h"
 #include "arch_multiboot2.h"
 
-/* Bitmap: 1 bit per page. Max 4 GiB / 4 KiB = 1M pages = 128 KiB bitmap. */
-#define PMM_MAX_PAGES (1024 * 1024)  /* 4 GiB / 4 KiB */
-#define PMM_BITMAP_SIZE (PMM_MAX_PAGES / 8)  /* 128 KiB */
+/* Bitmap: 1 bit per page.
+ *
+ * WP-lapic-and-iso9660-fix: the ceiling is 3 GiB (768K pages, 96 KiB of
+ * bitmap) instead of 4 GiB (1M pages, 128 KiB). The static bitmap is the
+ * single largest object in .bss, and .bss sits directly under the 0x400000
+ * kernel-image ceiling the linker enforces - 32 KiB of it was the difference
+ * between shipping a filesystem driver and not. 3 GiB is far above every
+ * machine in the supported matrix (the QEMU gates use 512 MiB); the PMM
+ * already caps the map at this value when firmware reports more. */
+#define PMM_MAX_PAGES (768 * 1024)   /* 3 GiB / 4 KiB */
+#define PMM_BITMAP_SIZE (PMM_MAX_PAGES / 8)  /* 96 KiB */
 
 static u8  g_bitmap[PMM_BITMAP_SIZE] __attribute__((aligned(4096)));
 static u64 g_total_pages = 0;

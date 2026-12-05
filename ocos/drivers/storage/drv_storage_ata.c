@@ -58,6 +58,22 @@ static inline void io_wait(void)      { outb(0x80, 0); }
 #define ATA_CMD_READ_PIO    0x20
 #define ATA_CMD_WRITE_PIO   0x30
 #define ATA_CMD_IDENTIFY    0xEC
+/* WP-lapic-and-iso9660-fix: ATAPI (packet interface). An optical drive
+ * answers the reset signature with LBA_MID=0x14 / LBA_HI=0xEB, which the
+ * ATA-only probe treats as "not a device" - so before this the kernel could
+ * not see a CD/DVD at all and an ISO9660 volume had nothing to be mounted
+ * from. */
+#define ATA_CMD_PACKET      0xA0
+#define ATAPI_SIG_MID       0x14
+#define ATAPI_SIG_HI        0xEB
+#define ATAPI_BLOCK_SIZE    2048   /* user block of an optical volume */
+#define ATA_SR_DRDY         0x40
+
+/* ---- WP-lapic-and-iso9660-fix: ATAPI entry points (defined below) ---- */
+int  driver_block_atapi_detect(int drive);
+int  driver_block_atapi_capacity(int drive, u32 *sectors_out);
+int  driver_block_atapi_read(int drive, u64 lba, int count, void *buf);
+void driver_block_atapi_register_blk(void);
 
 /* Channel bases. */
 static const u16 g_chan_base[4]    = { 0x1F0, 0x1F0, 0x170, 0x170 };
@@ -328,6 +344,247 @@ int driver_block_ata_identify_capacity(int drive, u32 *sectors_out) {
 /* ---- v2.0.0 file-local driver identity (collected at boot) ---- */
 static int blk_probe_ata(void) { driver_block_ata_init();
     driver_block_ata_register_blk();   /* PIO registration (BMDMA-first skip) */
+    /* WP-lapic-and-iso9660-fix: optical drives are ATAPI, so the ATA pass
+     * above never sees them; register them so their ISO9660 volumes can be
+     * mounted. */
+    driver_block_atapi_register_blk();
     return 0; }
 static const blk_drv_ops_t g_blk_probe_ata = { blk_probe_ata };
 OC_DRIVER_DECL("block", "ata", &g_blk_probe_ata, "ATA/ATAPI PIO (legacy ISA IDE)");
+
+/* ==================================================================
+ * WP-lapic-and-iso9660-fix: ATAPI (optical) support
+ *
+ * A CD/DVD drive is an ATAPI device, not an ATA one:
+ *   - the reset signature is LBA_MID=0x14 / LBA_HI=0xEB (ATA drives answer
+ *     0x00/0x00), so driver_block_ata_detect() rejects it;
+ *   - it is read with PACKET (0xA0) plus a 12-byte SCSI CDB;
+ *   - its geometry comes from READ CAPACITY(10), not IDENTIFY DEVICE.
+ *
+ * Without this the kernel registers no block device for the optical drive,
+ * so the ISO9660 driver has nothing to mount.
+ * ================================================================== */
+
+int driver_block_atapi_detect(int drive) {
+    u16 base, ctrl;
+    u8 mid, hi;
+
+    if (drive < 0 || drive > 3) return 0;
+    base = g_chan_base[drive];
+    ctrl = g_chan_ctrl[drive];
+
+    outb(base + ATA_REG_DRIVE, driver_block_ata_drive_select(drive));
+    io_wait();
+    outb(ctrl + ATA_REG_CONTROL, 0x04);   /* SRST */
+    io_wait();
+    outb(ctrl + ATA_REG_CONTROL, 0x00);   /* clear SRST + nIEN */
+    io_wait();
+
+    if (driver_block_ata_wait_bsy(base) < 0) return 0;
+
+    mid = inb(base + ATA_REG_LBA_MID);
+    hi  = inb(base + ATA_REG_LBA_HI);
+    return (mid == ATAPI_SIG_MID && hi == ATAPI_SIG_HI) ? 1 : 0;
+}
+
+/* PACKET command carrying a 12-byte CDB, transferring exactly `read_bytes`
+ * of data phase into `read_buf` (0 = no data phase).
+ *
+ * The ATAPI byte-count limit MUST be programmed before the PACKET command and
+ * must equal the transfer size: with it left at zero the drive expects an
+ * unbounded transfer and READ CAPACITY(10)'s 8-byte reply fails. */
+static int atapi_packet_bytes(int drive, const u8 cdb[12], void *read_buf,
+                              u32 read_bytes) {
+    u16 base = g_chan_base[drive];
+    u8  st = 0;
+    int i, tries;
+
+    outb(base + ATA_REG_DRIVE, driver_block_ata_drive_select(drive));
+    for (i = 0; i < 4; i++) io_wait();
+
+    (void)inb(base + ATA_REG_STATUS);
+    outb(base + ATA_REG_FEATURES, 0x00);        /* PIO, no DMA */
+    {
+        u32 limit = read_bytes ? read_bytes : 0xFFFEu;
+        if (limit > 0xFFFEu) limit = 0xFFFEu;
+        outb(base + ATA_REG_LBA_MID, (u8)(limit & 0xFF));
+        outb(base + ATA_REG_LBA_HI,  (u8)((limit >> 8) & 0xFF));
+    }
+    outb(base + ATA_REG_COUNT, 0x00);
+
+    /* Wait until the device accepts a command (BSY clear). */
+    for (tries = 0; tries < 100000; tries++) {
+        st = inb(base + ATA_REG_STATUS);
+        if (!(st & ATA_SR_BSY)) break;
+    }
+    if (tries >= 100000) return -1;
+
+    outb(base + ATA_REG_COMMAND, ATA_CMD_PACKET);
+    for (i = 0; i < 4; i++) io_wait();
+
+    /* The device asserts DRQ to request the CDB. */
+    for (tries = 0; tries < 100000; tries++) {
+        st = inb(base + ATA_REG_STATUS);
+        if (st & ATA_SR_ERR) return -1;
+        if (!(st & ATA_SR_BSY) && (st & ATA_SR_DRQ)) break;
+    }
+    if (tries >= 100000) return -1;
+
+    for (i = 0; i < 6; i++) {                   /* 12-byte CDB as 6 words */
+        u16 w = (u16)cdb[i * 2] | ((u16)cdb[i * 2 + 1] << 8);
+        outw(base + ATA_REG_DATA, w);
+    }
+    for (i = 0; i < 4; i++) io_wait();
+
+    if (!read_buf || read_bytes == 0) {
+        for (tries = 0; tries < 100000; tries++) {
+            st = inb(base + ATA_REG_STATUS);
+            if (!(st & ATA_SR_BSY)) return 0;
+        }
+        return -1;
+    }
+
+    {
+        u8 *out = (u8*)read_buf;
+        u32 left = read_bytes;
+        while (left) {
+            u32 chunk = (left >= ATAPI_BLOCK_SIZE) ? ATAPI_BLOCK_SIZE : left;
+            u32 words = (chunk + 1) / 2;
+            for (tries = 0; tries < 100000; tries++) {
+                st = inb(base + ATA_REG_STATUS);
+                if (st & ATA_SR_ERR) return -1;
+                if (!(st & ATA_SR_BSY) && (st & ATA_SR_DRQ)) break;
+            }
+            if (tries >= 100000) return -1;
+            for (i = 0; i < (int)words; i++) {
+                u16 w = inw(base + ATA_REG_DATA);
+                if ((u32)(i * 2) < chunk)     out[i * 2] = (u8)(w & 0xFF);
+                if ((u32)(i * 2 + 1) < chunk) out[i * 2 + 1] = (u8)(w >> 8);
+            }
+            out  += chunk;
+            left -= chunk;
+            for (i = 0; i < 2; i++) io_wait();
+        }
+    }
+    return 0;
+}
+
+/* Capacity without re-probing: the caller has already established that
+ * `drive` is ATAPI (re-detecting issues a second SRST, which can disturb the
+ * device immediately after the first probe). */
+static int atapi_capacity_noprobe(int drive, u32 *sectors_out) {
+    u8 cdb[12], buf[8];
+    u32 last;
+
+    if (!sectors_out) return -1;
+    memset(cdb, 0, sizeof(cdb));
+    cdb[0] = 0x25;                        /* READ CAPACITY(10) */
+    if (atapi_packet_bytes(drive, cdb, buf, 8) != 0) return -1;
+
+    /* READ CAPACITY(10) returns the LAST logical block (big-endian 32)
+     * followed by the block length; the count is last + 1. */
+    last = ((u32)buf[0] << 24) | ((u32)buf[1] << 16) |
+           ((u32)buf[2] << 8)  | (u32)buf[3];
+    if (last == 0) return -1;
+    *sectors_out = last + 1;
+    return 0;
+}
+
+int driver_block_atapi_capacity(int drive, u32 *sectors_out) {
+    if (!driver_block_atapi_detect(drive)) return -1;
+    return atapi_capacity_noprobe(drive, sectors_out);
+}
+
+int driver_block_atapi_read(int drive, u64 lba, int count, void *buf) {
+    u8 cdb[12];
+    if (count <= 0) return 0;
+    if (lba > 0xFFFFFFFFull) return -1;
+    memset(cdb, 0, sizeof(cdb));
+    cdb[0] = 0x28;                        /* READ(10) */
+    cdb[2] = (u8)((lba >> 24) & 0xFF);
+    cdb[3] = (u8)((lba >> 16) & 0xFF);
+    cdb[4] = (u8)((lba >> 8) & 0xFF);
+    cdb[5] = (u8)(lba & 0xFF);
+    cdb[7] = (u8)((count >> 8) & 0xFF);
+    cdb[8] = (u8)(count & 0xFF);
+    return atapi_packet_bytes(drive, cdb, buf,
+                              (u32)count * ATAPI_BLOCK_SIZE) == 0 ? 0 : -1;
+}
+
+/* The block layer addresses 512-byte sectors; an optical drive transfers
+ * 2048-byte blocks. 2048 = 4 x 512, so translate by reading the containing
+ * block and copying the requested window out. */
+static int atapi_blk_read(driver_block_device_t *dev, u64 lba, u32 count,
+                          void *buf) {
+    int drive;
+    u8 *out = (u8*)buf;
+    u64 block;
+    u32 skip, need, nblk;
+    u8 bounce[ATAPI_BLOCK_SIZE];
+
+    if (!dev || !dev->priv || count == 0) return -1;
+    drive = (int)(uintptr_t)dev->priv - 1;
+
+    block = lba / 4;
+    skip  = (u32)(lba % 4) * 512u;
+    need  = skip + count * 512u;
+    nblk  = (need + ATAPI_BLOCK_SIZE - 1) / ATAPI_BLOCK_SIZE;
+
+    if (nblk == 1) {
+        if (driver_block_atapi_read(drive, block, 1, bounce) != 0) return -1;
+        memcpy(out, bounce + skip, count * 512u);
+        return 0;
+    }
+    while (count) {
+        u32 in_blk = ATAPI_BLOCK_SIZE - skip;
+        u32 take   = count * 512u;
+        if (take > in_blk) take = in_blk;
+        if (driver_block_atapi_read(drive, block, 1, bounce) != 0) return -1;
+        memcpy(out, bounce + skip, take);
+        out   += take;
+        count -= take / 512u;
+        skip   = 0;
+        block++;
+    }
+    return 0;
+}
+
+/* Optical media is read-only: refuse a write instead of dropping it. */
+static int atapi_blk_write(driver_block_device_t *dev, u64 lba, u32 count,
+                           const void *buf) {
+    (void)dev; (void)lba; (void)count; (void)buf;
+    return -1;
+}
+
+static const driver_block_ops_t g_atapi_blk_ops = {
+    .read  = atapi_blk_read,
+    .write = atapi_blk_write
+};
+
+void driver_block_atapi_register_blk(void) {
+    int optical_no = 0;      /* optical devices are numbered cd0, cd1, ... */
+    for (int drive = 0; drive < 4; drive++) {
+        char name[8];
+        u32 blocks = 0;
+
+        /* Detect ONCE and reuse the answer: detect() issues a SRST, and a
+         * second immediate call can miss the signature. */
+        if (!driver_block_atapi_detect(drive)) continue;
+
+        /* Number optical devices sequentially, NOT by IDE drive index: a CD
+         * on the secondary channel is IDE drive 2, but it is the FIRST optical
+         * device and both the bootloader and the user call it "cd0". Using the
+         * drive index produced "cd2", so `mount cd0` could never find the
+         * drive the bootloader had just booted from. */
+        name[0] = 'c'; name[1] = 'd';
+        name[2] = (char)('0' + optical_no); name[3] = 0;
+        optical_no++;
+        if (driver_block_find_device(name) >= 0) continue;
+
+        if (atapi_capacity_noprobe(drive, &blocks) != 0) continue;
+
+        /* Capacity is reported in 512-byte sectors, the block layer's unit. */
+        blk_dev_add(name, BLK_TYPE_ATA, (u64)blocks * 4ull, 512,
+                    &g_atapi_blk_ops, (void*)(uintptr_t)(drive + 1));
+    }
+}

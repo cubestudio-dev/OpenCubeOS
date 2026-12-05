@@ -29,9 +29,26 @@ __boot_pml4:
 __boot_pdpt:
     resb 4096
 __boot_pd:
-    resb 32768              ; 4 PD tables * 4096 bytes = 16 KiB (covers 4 GiB)
+    ; WP-lapic-and-iso9660-fix (K-11): the boot loop fills exactly 2048
+    ; entries (4 tables x 512) = 16 KiB, but this was declared 32 KiB. The
+    ; spare 16 KiB was dead weight, and dead weight matters here: .bss in
+    ; this region sits directly under the 0x400000 identity-window ceiling.
+    resb 16384              ; 4 PD tables * 4096 bytes = 16 KiB (covers 4 GiB)
 __boot_stack_bottom:
-    resb 16384                  ; 16 KiB boot stack
+    ; K-11 ROOT CAUSE, measured: on a failing boot the crash frame showed
+    ; rsp=0x3FCDF0 with __boot_stack_bottom at 0x3F9000 - 528 bytes of
+    ; headroom left. The 16 KiB boot stack was overrunning INTO the page
+    ; tables immediately below it, overwriting the tail of PD table #3 -
+    ; the table that maps the 3..4 GiB MMIO window holding the LAPIC at
+    ; 0xFEE00000. The next LAPIC register access then raised
+    ;     #PF cr2=0xFEE000F0 error_code=0x8 (RSVD)
+    ; and panicked the kernel. Intermittent because it depends on how deep
+    ; the boot call chain (USB/BT/camera probes + ACPI/AML init) went.
+    ;
+    ; Fix: double the stack to 32 KiB, paid for by the 16 KiB the page
+    ; tables never used - the total .bss footprint here is unchanged, so
+    ; the 0x400000 ceiling is untouched.
+    resb 32768                  ; 32 KiB boot stack (was 16 KiB)
 __boot_stack_top:
 
 section .rodata

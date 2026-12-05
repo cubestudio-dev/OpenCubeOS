@@ -1006,5 +1006,13 @@
   "health_lbl_written": "written",
   "health_unit_bytes": "bytes",
   "health_lbl_tx": "tx",
-  "health_lbl_rx": "rx"
+  "health_lbl_rx": "rx",
+  "fs_iso9660_ext_invalid_device_string": "iso9660: invalid device string",
+  "fs_iso9660_ext_drive_not_present": "iso9660: drive not present",
+  "fs_iso9660_ext_no_free_mount_slot": "iso9660: no free mount slot",
+  "fs_iso9660_ext_read_descriptor_failed": "iso9660: cannot read the volume descriptor",
+  "fs_iso9660_ext_not_an_iso9660_volume_no_pvd": "iso9660: not an ISO9660 volume (no primary volume descriptor)",
+  "fs_iso9660_ext_unsupported_logical_block_size": "iso9660: unsupported logical block size (expected 2048)",
+  "fs_iso9660_ext_volume_space_size_is_zero": "iso9660: volume space size is zero",
+  "fs_iso9660_ext_root_directory_unreadable": "iso9660: the root directory is unreadable"
 }

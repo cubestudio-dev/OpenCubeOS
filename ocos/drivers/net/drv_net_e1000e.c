@@ -22,6 +22,7 @@
  *   - Polling mode: interrupts are masked, net.c polls driver_nic_recv().
  *   - DMA buffers come from the identity-mapped PMM region.
  */
+#include "core_mm_vmm.h"
 #include "drv_net_api.h"
 #include "drv_net_api.h"
 #include "core_console_screen.h"
@@ -222,6 +223,25 @@ static int driver_nic_e1000e_setup(driver_nic_e1000e_dev_t *d, u8 bus, u8 dev, u
     if (driver_pci_read_config(bus, dev, func, 0x10) & 0x1) return -1;
 
     driver_nic_e1000e_pci_enable(d);
+
+    /* K-11/lapic-and-iso9660-fix: the BAR is a physical MMIO window and is
+     * NOT necessarily mapped. Measured failure without this check:
+     *     #PF cr2=0xFEB85400 error_code=0x0  inside net_init
+     * because the kernel dereferenced the e1000 register file through an
+     * identity mapping that did not exist for that page - the same class of
+     * latent assumption that produced K-11 on the LAPIC window. Map every
+     * page the register file occupies before the first access. */
+    {
+        extern int mem_vmm_map_page(u64, u64, u64, u64);
+        extern u64 mem_vmm_kernel_as(void);
+        u64 base_page = (u64)bar0 & ~0xFFFULL;
+        u64 end_page  = ((u64)bar0 + 0x20000ULL) & ~0xFFFULL;   /* e1000 MMIO is 128 KiB */
+        u64 pg;
+        for (pg = base_page; pg < end_page; pg += 0x1000ULL) {
+            (void)mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg,
+                                   VMM_FLAG_PRESENT | VMM_FLAG_WRITE);
+        }
+    }
     d->mmio = (volatile u32 *)(uintptr_t)bar0;
 
     driver_nic_e1000e_read_mac(d);
