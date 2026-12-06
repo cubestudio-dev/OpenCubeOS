@@ -158,7 +158,7 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-lapic-and-iso9660-fix', link: '/history/3-0-0-wp-lapic-and-iso9660-fix' },
+            { text: 'CURRENT — 3.0.0-WP-vfs-real-root-and-l1-elf-loading', link: '/history/3-0-0-wp-vfs-real-root-and-l1-elf-loading' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
@@ -167,9 +167,10 @@ export default defineConfig({
               ]
             },
             {
-              text: "December 2026 (6)",
+              text: "December 2026 (7)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-vfs-real-root-and-l1-elf-loading — The real VFS root, and L1 apps loaded from disk", link: '/history/3-0-0-wp-vfs-real-root-and-l1-elf-loading' },
                 { text: "v3.0.0-WP-lapic-and-iso9660-fix — K-11 eradicated, ISO9660 support", link: '/history/3-0-0-wp-lapic-and-iso9660-fix' },
                 { text: "v3.0.0-WP-happy-new-year-2027 — The time machine: real historical kernels, executed", link: '/history/3-0-0-wp-happy-new-year-2027' },
                 { text: "v3.0.0-WP-09b-peripheral-controllers-implementation — Real PCH controllers behind the P2SB bridge", link: '/history/3-0-0-wp-09b-peripheral-controllers-implementation' },

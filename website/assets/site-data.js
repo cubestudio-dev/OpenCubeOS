@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-lapic-and-iso9660-fix",
-  build: 567,
+  version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading",
+  build: 572,
   date: "2026-12-06",
-  changes: "A pure patch release with two targets: eradicate the intermittent LAPIC boot crash (K-11), and make the kernel able to read ISO9660 - the filesystem every optical disc carries. K-11 was not a timing bug but an unchecked assumption in three places: the kernel dereferenced physical MMIO windows without ever verifying they were in the page tables. The LAPIC register file at 0xFEE00000, the built-in e1000 driver's register file at bar0+0x5400, and the e1000e driver's MAC read all assigned a firmware-reported physical address to a pointer and read it immediately. Measured with temporary in-kernel diagnostics: on a healthy boot pde[503] was 0xFEE00083, a 2 MiB page covering the LAPIC; on a failing boot it was a kernel data pointer with P=0 and PS=1, so the next access raised #PF with error_code=0x8. The repair verifies the whole PML4 -> PDPT -> PD -> PT chain before every LAPIC access and requires the mapping to actually cover the register page, rebuilding it only when the check fails; the same check was added to both e1000 drivers before their first register read. No interrupt masking, no LAPIC disabling, no skipped initialisation. Also: the PMM now refuses any frame inside the kernel image (boot page tables live there and a caller's memset would zero one), and the boot stack doubled to 32 KiB paid for entirely by 16 KiB that the boot page tables declared but never used. ISO9660 is a new read-only driver implementing ECMA-119: primary volume descriptor at sector 16, both-endian fields, directory records with the zero-length-means-next-sector rule, Joliet UCD-2 names, Rock Ridge alternate names, READ CAPACITY and READ(10). Optical drives had to come up first - ATAPI is now implemented (PACKET with a 12-byte CDB) and drives register as cd0/cd1 by optical index, so `mount cd0 /mnt` finds the disc the machine booted from. Verified live by mounting the OS's own release ISO: `ls /mnt/boot` lists OPENCUBE.ELF and OCIRE.ELF, and `cat /mnt/boot/opencube.elf` streams the real ELF image off the disc. Gates: make all 0 errors 0 warnings; 20 consecutive boots with zero LAPIC crashes; regression 31/31; strict matrix BIOS+UEFI both GREEN; dhtest 5/5 with determinism IDENTICAL.",
+  changes: "The VFS root was a lie and L1 applications were welded into the kernel; this release fixes both. Until now the kernel mounted a ramfs at / and seeded it with /etc /tmp /dev /bin plus an /etc/motd, so `ls /` listed an in-memory fabrication no matter what medium the machine had booted from - the disk's real tree was invisible unless the user guessed a mount command, and the fabricated /etc held a motd that existed nowhere on disk. A new root service walks the block devices the driver layer discovered and mounts the first one carrying a recognised file system AT /, through the ordinary mount path so the mount table, node cache and case-sensitivity rules are the same ones every other mount uses. Writable media are tried before the optical one because the L1 directory must be editable at runtime; a read-only real ISO still beats an in-memory fabrication when the release medium is all that is attached, and a machine with no readable medium gets an honest, empty ramfs plus a logged reason. Verified on the release ISO: `root: mounted iso9660 from cd0 at /` and `ls /` returns exactly what xorriso reports for the image; on a FAT32 root disk, `root: mounted fat32 from hda at /`. Three latent ordering bugs surfaced once the root became real and are fixed with it: the config store and the kernel log file both came up before any medium existed, and the config backend aborted bring-up when it could not write a read-only medium - both now run after the root mount, and a read-only medium falls back to the compiled defaults and reports non-persistence honestly. Second: every L1 program used to be compiled into the kernel as a gzip stream (439 KiB, 30028 lines of generated header) and resolved through a generated table, so adding a command meant rebuilding the kernel and deleting one was impossible. Only ush stays embedded - it is the default boot entry and must exist before any file system does - while the other 296 ship as standalone ELF files under /l1apps and are read through the VFS. The program set is now a file-system fact: `ls /l1apps` IS the command list. Verified end to end: delete /l1apps/uname.elf and `uname` reports command not found; copy it back and it runs, with no rebuild. Moving the programs out also returned the identity window's headroom - the kernel now ends at 0x39F000 with 384 KiB to spare where it had 24 KiB. Four load-bearing defects were found and fixed on the way: the ISO9660 driver padded the System Use area for ODD identifier lengths where ECMA-119 9.1.12 mandates EVEN, so Rock Ridge was never detected and /l1apps files read back as AB_PARTI.ELF; the loader's .elf suffix test was case-sensitive, and a FAT32 volume exposing uppercase 8.3 names yielded 100 commands out of 298 and lost `ls` itself; the ISO packer was not passing -R; and the interpreter lookup still reached for an embedded ld.so that no longer existed, breaking all five dynamically linked programs until it read the interpreter from disk too. fstest no longer assumes the root is a writable ramfs - it mounts its own scratch ramfs and stops leaking three file descriptors that made its own cleanup report FAIL. Decoupling: the root probe reuses the block devices and each driver's own superblock validation instead of re-implementing format knowledge, and the loader reads files only through VFS. The PCI MSI message address was a second copy of the LAPIC page constant and now asks the LAPIC. NAK naming: l1_tui_entry_filter.c had no svc_ prefix and is now svc_l1_tui_entry_filter.c with all four references updated. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both green; dhtest 5/5 with determinism IDENTICAL.",
   description: {
-    en: "A pure patch release with two targets: eradicate the intermittent LAPIC boot crash (K-11), and make the kernel able to read ISO9660 - the filesystem every optical disc carries. K-11 was not a timing bug but an unchecked assumption in three places: the kernel dereferenced physical MMIO windows without ever verifying they were in the page tables. The LAPIC register file at 0xFEE00000, the built-in e1000 driver's register file at bar0+0x5400, and the e1000e driver's MAC read all assigned a firmware-reported physical address to a pointer and read it immediately. Measured with temporary in-kernel diagnostics: on a healthy boot pde[503] was 0xFEE00083, a 2 MiB page covering the LAPIC; on a failing boot it was a kernel data pointer with P=0 and PS=1, so the next access raised #PF with error_code=0x8. The repair verifies the whole PML4 -> PDPT -> PD -> PT chain before every LAPIC access and requires the mapping to actually cover the register page, rebuilding it only when the check fails; the same check was added to both e1000 drivers before their first register read. No interrupt masking, no LAPIC disabling, no skipped initialisation. Also: the PMM now refuses any frame inside the kernel image (boot page tables live there and a caller's memset would zero one), and the boot stack doubled to 32 KiB paid for entirely by 16 KiB that the boot page tables declared but never used. ISO9660 is a new read-only driver implementing ECMA-119: primary volume descriptor at sector 16, both-endian fields, directory records with the zero-length-means-next-sector rule, Joliet UCD-2 names, Rock Ridge alternate names, READ CAPACITY and READ(10). Optical drives had to come up first - ATAPI is now implemented (PACKET with a 12-byte CDB) and drives register as cd0/cd1 by optical index, so `mount cd0 /mnt` finds the disc the machine booted from. Verified live by mounting the OS's own release ISO: `ls /mnt/boot` lists OPENCUBE.ELF and OCIRE.ELF, and `cat /mnt/boot/opencube.elf` streams the real ELF image off the disc. Gates: make all 0 errors 0 warnings; 20 consecutive boots with zero LAPIC crashes; regression 31/31; strict matrix BIOS+UEFI both GREEN; dhtest 5/5 with determinism IDENTICAL.",
-    zh: "纯补丁包，两个目标：根除偶发的 LAPIC 启动崩溃（K-11），以及让内核能够读取 ISO9660——每一张光盘都携带的文件系统。K-11 不是时序缺陷，而是三处「未校验的假设」：内核把固件上报的物理 MMIO 地址直接当作指针解引用，却从未验证该窗口已在页表中。0xFEE00000 的 LAPIC 寄存器组、内置 e1000 驱动在 bar0+0x5400 的寄存器组、以及 e1000e 驱动读取 MAC 的地方，都是把地址赋给指针后立即读取。用临时内核诊断实测：正常启动时 pde[503] 是 0xFEE00083，一张覆盖 LAPIC 的 2 MiB 页；崩溃启动时它是一个 P=0、PS=1 的内核数据指针，于是下一次访问触发 error_code=0x8 的 #PF。修复方式是在每次 LAPIC 访问前校验完整的 PML4 → PDPT → PD → PT 链路，并要求该映射确实覆盖寄存器所在页，仅在校验失败时重建；两个 e1000 驱动也在首次读寄存器前加上了同样的校验。全程未屏蔽中断、未禁用 LAPIC、未跳过初始化。此外：PMM 现在拒绝交出任何位于内核镜像内的帧（启动页表就在其中，调用者的 memset 会清零一张页表）；启动栈翻倍至 32 KiB，其空间完全来自启动页表声明了却从未使用的 16 KiB。ISO9660 是新的只读驱动，实现 ECMA-119：第 16 扇区的主卷描述符、双端序字段、带「零长度即跳至下一扇区」规则的目录记录、Joliet 的 UCS-2 名称、Rock Ridge 备用名、READ CAPACITY 与 READ(10)。光驱必须先能工作——现已实现 ATAPI（PACKET 加 12 字节 CDB），设备按光驱序号注册为 cd0/cd1，因此 `mount cd0 /mnt` 能找到机器启动时所用的那张盘。已实机验证：挂载本系统自己的发行版 ISO，`ls /mnt/boot` 列出 OPENCUBE.ELF 与 OCIRE.ELF，`cat /mnt/boot/opencube.elf` 从光盘读出真实的 ELF 镜像。质量门：make all 0 错误 0 警告；连续 20 次启动零 LAPIC 崩溃；回归 31/31；严格矩阵 BIOS+UEFI 双绿；dhtest 5/5 且确定性 IDENTICAL。"
+    en: "The VFS root was a lie and L1 applications were welded into the kernel; this release fixes both. Until now the kernel mounted a ramfs at / and seeded it with /etc /tmp /dev /bin plus an /etc/motd, so `ls /` listed an in-memory fabrication no matter what medium the machine had booted from - the disk's real tree was invisible unless the user guessed a mount command, and the fabricated /etc held a motd that existed nowhere on disk. A new root service walks the block devices the driver layer discovered and mounts the first one carrying a recognised file system AT /, through the ordinary mount path so the mount table, node cache and case-sensitivity rules are the same ones every other mount uses. Writable media are tried before the optical one because the L1 directory must be editable at runtime; a read-only real ISO still beats an in-memory fabrication when the release medium is all that is attached, and a machine with no readable medium gets an honest, empty ramfs plus a logged reason. Verified on the release ISO: `root: mounted iso9660 from cd0 at /` and `ls /` returns exactly what xorriso reports for the image; on a FAT32 root disk, `root: mounted fat32 from hda at /`. Three latent ordering bugs surfaced once the root became real and are fixed with it: the config store and the kernel log file both came up before any medium existed, and the config backend aborted bring-up when it could not write a read-only medium - both now run after the root mount, and a read-only medium falls back to the compiled defaults and reports non-persistence honestly. Second: every L1 program used to be compiled into the kernel as a gzip stream (439 KiB, 30028 lines of generated header) and resolved through a generated table, so adding a command meant rebuilding the kernel and deleting one was impossible. Only ush stays embedded - it is the default boot entry and must exist before any file system does - while the other 296 ship as standalone ELF files under /l1apps and are read through the VFS. The program set is now a file-system fact: `ls /l1apps` IS the command list. Verified end to end: delete /l1apps/uname.elf and `uname` reports command not found; copy it back and it runs, with no rebuild. Moving the programs out also returned the identity window's headroom - the kernel now ends at 0x39F000 with 384 KiB to spare where it had 24 KiB. Four load-bearing defects were found and fixed on the way: the ISO9660 driver padded the System Use area for ODD identifier lengths where ECMA-119 9.1.12 mandates EVEN, so Rock Ridge was never detected and /l1apps files read back as AB_PARTI.ELF; the loader's .elf suffix test was case-sensitive, and a FAT32 volume exposing uppercase 8.3 names yielded 100 commands out of 298 and lost `ls` itself; the ISO packer was not passing -R; and the interpreter lookup still reached for an embedded ld.so that no longer existed, breaking all five dynamically linked programs until it read the interpreter from disk too. fstest no longer assumes the root is a writable ramfs - it mounts its own scratch ramfs and stops leaking three file descriptors that made its own cleanup report FAIL. Decoupling: the root probe reuses the block devices and each driver's own superblock validation instead of re-implementing format knowledge, and the loader reads files only through VFS. The PCI MSI message address was a second copy of the LAPIC page constant and now asks the LAPIC. NAK naming: l1_tui_entry_filter.c had no svc_ prefix and is now svc_l1_tui_entry_filter.c with all four references updated. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both green; dhtest 5/5 with determinism IDENTICAL.",
+    zh: "VFS 的根目录一直是假的，而 L1 应用被焊死在内核里；本次发布同时解决这两件事。此前内核把一个 ramfs 挂到 /，并塞入 /etc /tmp /dev /bin 和一个人造 /etc/motd，于是无论机器从什么介质启动，`ls /` 列出的都是内存里凭空造出来的树——磁盘上真实的目录结构根本不可见，除非用户自己猜到要执行挂载命令；那个伪造的 /etc 里还放着一个磁盘上根本不存在的 motd。新增的根挂载服务会枚举驱动层发现的块设备，把第一个带有可识别文件系统的设备挂载到 /，走的仍是普通挂载通路，因此挂载表、节点缓存与大小写规则与其他挂载完全一致。可写介质优先于光介质，因为 L1 目录必须能在运行时被增删；但当机器上只有发布介质时，一个只读的真实 ISO 仍胜过内存伪造；而完全没有可读介质时，会挂载空 ramfs 并如实记录原因。已在发布 ISO 上验证：`root: mounted iso9660 from cd0 at /`，且 `ls /` 的结果与 xorriso 直接读出的镜像内容完全一致；在 FAT32 根盘上是 `root: mounted fat32 from hda at /`。根变真实之后暴露出三个潜在的顺序缺陷，一并修复：配置存储与内核日志文件都先于任何介质就绪而启动，且配置后端在无法写入只读介质时会中止整个 bring-up——两者现在都移到根挂载之后，只读介质则回退到编译内置默认值并如实报告不可持久化。第二：每个 L1 程序过去都以 gzip 形式编译进内核（439 KiB，生成的头部 30028 行）并通过生成的表解析，于是「加一条命令」意味着重编内核，而「删一条命令」根本做不到。现在只有 ush 保留内嵌——它是默认启动项，必须先于任何文件系统存在——其余 296 个都作为独立 ELF 放在 /l1apps 下、经 VFS 读取。程序集合现在是文件系统的事实：`ls /l1apps` 本身就是命令清单。已端到端验证：删除 /l1apps/uname.elf，`uname` 报找不到命令；放回去，它立刻又能运行，全程无需重编。把程序搬出去也把身份窗口的余量还了回来——内核末端现在是 0x39F000，剩 384 KiB，而改造前只剩 24 KiB。过程中发现并修复了四个关键缺陷：ISO9660 驱动对「奇数」标识符长度填充 System Use 区，而 ECMA-119 9.1.12 规定的是「偶数」，导致 Rock Ridge 从未被识别，/l1apps 下的文件读回来是 AB_PARTI.ELF；加载器的 .elf 后缀判断区分大小写，一个暴露大写 8.3 名的 FAT32 卷因此把 298 个文件识别成 100 条命令，连 `ls` 自己都丢了；ISO 打包器没有传 -R；以及解释器查找仍在伸手要一个已经不存在的内嵌 ld.so，直到它也改为从磁盘读取，五个动态链接程序才恢复正常。fstest 不再假设根是可写的 ramfs——它自己挂载一块临时 ramfs，并修掉了会让它自己的清理步骤报 FAIL 的三处 fd 泄漏。解耦方面：根探测复用块设备与各驱动自身的超级块校验，而不是重新实现格式知识；加载器只通过 VFS 读文件。PCI 的 MSI 消息地址本是 LAPIC 页常量的第二份拷贝，现在改为向 LAPIC 索取。NAK 命名方面：l1_tui_entry_filter.c 缺少 svc_ 前缀，已改为 svc_l1_tui_entry_filter.c 并同步更新全部四处引用。质量门：make all 0 错误 0 警告；回归 31/31；严格矩阵 BIOS+UEFI 双绿；dhtest 5/5 且确定性 IDENTICAL。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix.iso",
-      size: 8828928,
-      size_h: "8.4 MiB",
-      sha256: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix.iso"
+      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+      size: 9861120,
+      size_h: "9.4 MiB",
+      sha256: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip",
-      size: 17506903,
-      size_h: "16.7 MiB",
-      sha256: "e334512999732c2585b6b262d23cde7d9db5c6000c6117bcb3beef17b45f5d13",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip"
+      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip",
+      size: 16795941,
+      size_h: "16.0 MiB",
+      sha256: "61b48bc3af0cdd955da67c7b30d3b90962dfbc286c484d8f2eadc04322676b0f",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz",
-      size: 1549599,
-      size_h: "1.5 MiB",
-      sha256: "09511b5b66e3f5556e57c10bad745059e73bf5964973794ddfe3afcd0c290d86",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz"
+      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz",
+      size: 1100401,
+      size_h: "1.0 MiB",
+      sha256: "b1ed87cf8ac2ab44005a97ba80cafa21c20d02d3a069c0d3b55d1b8de18d37e1",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-lapic-and-iso9660-fix",
+    version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading",
     date: "2026-12-06",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix.iso",
-        size: 8828928,
-        size_h: "8.4 MiB",
-        sha256: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix.iso"
+        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+        size: 9861120,
+        size_h: "9.4 MiB",
+        sha256: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-lapic-and-iso9660-fix.iso",
-        size: 5261312,
-        size_h: "5.0 MiB",
-        sha256: "96fe50f432a6dfd94983d9fc01ca441b5fa9fe41c09311030331ef3aa15f7d80",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-lapic-and-iso9660-fix.iso"
+        name: "ocse-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+        size: 4775936,
+        size_h: "4.6 MiB",
+        sha256: "c5ac0debdecb0e5fe919c2d33332429a8134e9437c324a1a62ee97c59f532cad",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz",
-        size: 1549599,
-        size_h: "1.5 MiB",
-        sha256: "09511b5b66e3f5556e57c10bad745059e73bf5964973794ddfe3afcd0c290d86",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz"
+        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz",
+        size: 1100401,
+        size_h: "1.0 MiB",
+        sha256: "b1ed87cf8ac2ab44005a97ba80cafa21c20d02d3a069c0d3b55d1b8de18d37e1",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip",
-        size: 17506903,
-        size_h: "16.7 MiB",
-        sha256: "e334512999732c2585b6b262d23cde7d9db5c6000c6117bcb3beef17b45f5d13",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip"
+        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip",
+        size: 16795941,
+        size_h: "16.0 MiB",
+        sha256: "61b48bc3af0cdd955da67c7b30d3b90962dfbc286c484d8f2eadc04322676b0f",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-lapic-and-iso9660-fix.img",
+        name: "tmvm-data-3.0.0-WP-vfs-real-root-and-l1-elf-loading.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-lapic-and-iso9660-fix.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-vfs-real-root-and-l1-elf-loading.img"
       }
     }
   },
@@ -93,6 +93,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-lapic-and-iso9660-fix", date: "2026-12-06",
+      iso_sha: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
+      iso_size: 8828928 },
     { version: "3.0.0-WP-happy-new-year-2027", date: "2026-12-05",
       iso_sha: "1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b",
       iso_size: 8820736 },
