@@ -1022,5 +1022,6 @@
   "fs_root_mounted_tail": " 到 /（物理介质）\n",
   "fs_root_no_medium": "没有任何块设备带有本内核可读取的文件系统",
   "fs_root_fallback_ramfs": "root：无可用介质 - 已在 / 挂载空 ramfs（仅内存，磁盘上任何内容都不可见）\n",
-  "fs_root_failed": "root：致命错误 - 无可用介质且 ramfs 挂载失败，VFS 根仍是空占位节点\n"
+  "fs_root_failed": "root：致命错误 - 无可用介质且 ramfs 挂载失败，VFS 根仍是空占位节点\n",
+  "fs_root_bootmedia": "root：启动介质已挂载到 /bootmedia（携带 /l1apps）\n"
 }

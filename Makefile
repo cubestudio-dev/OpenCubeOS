@@ -550,7 +550,27 @@ $(ETC_IMG): $(OC_ROOT)/etc/opencube.conf $(ETC_LANG_SRC) | $(BUILD)
 	truncate -s 32M $(ETC_IMG)
 	printf 'drive e: file="%s"\n' "$(abspath $(ETC_IMG))" > $(BUILD)/mtoolsrc
 	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mformat -F -v OCS_ETC e:
-	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(OC_ROOT)/etc/opencube.conf e:opencube.conf
+	@# WP-legacy-tech-debt-cleanup: /etc is a DIRECTORY ON the volume
+	@# (the guest's config backend and sshd read /etc/opencube.conf and
+	@# /etc/ssh_host_key).  The image used to drop both files at the
+	@# VOLUME ROOT (e:opencube.conf), so once the real-root work package
+	@# made this volume "/" the guest looked in /etc, found nothing, and
+	@# silently created a fresh default config - and sshd fell back to
+	@# in-guest RSA generation.  Lay the directory out the way the guest
+	@# reads it.
+	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mmd e:etc 2>/dev/null || true
+	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(OC_ROOT)/etc/opencube.conf e:etc/opencube.conf
+	@# WP-legacy-tech-debt-cleanup / K-09: ship a READY SSH host key.
+	@# svc_net_sshd.c generates one in-guest when /etc/ssh_host_key is
+	@# missing, but that Miller-Rabin loop takes >900 s under QEMU TCG
+	@# (measured), so every test run stalled before listen() and the
+	@# inbound-SSH gate could never pass.  The key is deterministic
+	@# (fixed project seed) so two clean builds still produce identical
+	@# ISOs; the guest's load path verifies it with the same m^d^e==m
+	@# check before trusting it, and a real install still regenerates by
+	@# deleting this file.
+	python3 $(OC_ROOT)/tools/gen_ssh_host_key.py $(BUILD)/ssh_host_key.bin
+	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(BUILD)/ssh_host_key.bin e:etc/ssh_host_key
 	@if [ -n "$(ETC_LANG_SRC)" ]; then \
 	   IMG=$(abspath $(ETC_IMG)); \
 	   PATH=$(MT_STAGE)$$PATH mmd -i $$IMG ::lang 2>/dev/null || true; \

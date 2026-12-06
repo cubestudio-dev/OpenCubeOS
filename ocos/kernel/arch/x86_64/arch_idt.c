@@ -53,28 +53,46 @@ typedef struct arch_gdt_entry {
 
 typedef struct arch_tss {
     u32 reserved0;
-    u32 rsp0_low;
-    u32 rsp0_high;
-    u32 rsp1_low;
-    u32 rsp1_high;
-    u32 rsp2_low;
-    u32 rsp2_high;
+    /* WP-legacy-tech-debt-cleanup: RSP0/RSP1/RSP2 and IST1..IST7 are
+     * FULL 64-bit fields in the 64-bit TSS (Intel SDM Vol 3C Table 8-2:
+     * RSP0 at offset 0x04, RSP1 0x0C, RSP2 0x14, IST1 0x24, IST2 0x2C,
+     * IST3 0x34, IST4 0x3C, IST5 0x44, IST6 0x4C, IST7 0x54).
+     *
+     * They used to be declared as a u32 "low"/"high" PAIR, which is the
+     * 16-bit/legacy mental model.  The layout happens to keep the SAME
+     * 4-byte grid, so the offsets of the later fields still lined up and
+     * nothing crashed at init - but every writer split the address as
+     * "low = value & 0xFFFFFFFF; high = value >> 32", which lands the low
+     * half in the FIRST 4 bytes of the u64 and the high half in the
+     * SECOND.  For a kernel address below 4 GiB that means:
+     *
+     *     rsp0 = (real_address << 32) | 0        <-- completely bogus
+     *
+     * Measured live (QEMU monitor `xp /16gx 0x2ec000`):
+     *     0x2ec000: 0x007ce00000000000 ...
+     * i.e. TSS.RSP0 read back as 0x007ce00000000000 for a stack at
+     * 0x7ce000.  Consequences, all reproduced:
+     *   - a ring-3 -> ring-0 interrupt loaded RSP0 into RSP, so the
+     *     kernel ran on the bogus address and the #UD/#PF that followed
+     *     reported `ss=0x0` in the panic frame (SS had never been
+     *     re-loaded from the TSS frame because RSP was already invalid);
+     *   - the panic report's rsp/ss lines were garbage exactly as the
+     *     old "arch_irq_frame_t mismatch" debt note claimed - but the
+     *     frame was fine, the TSS was not.
+     * Declaring the fields as u64 fixes the layout AND the semantics in
+     * one move; the writers below now assign plain values. */
+    u64 rsp0;
+    u64 rsp1;
+    u64 rsp2;
     u32 reserved1;
     u32 reserved2;
-    u32 ist1_low;
-    u32 ist1_high;
-    u32 ist2_low;
-    u32 ist2_high;
-    u32 ist3_low;
-    u32 ist3_high;
-    u32 ist4_low;
-    u32 ist4_high;
-    u32 ist5_low;
-    u32 ist5_high;
-    u32 ist6_low;
-    u32 ist6_high;
-    u32 ist7_low;
-    u32 ist7_high;
+    u64 ist1;
+    u64 ist2;
+    u64 ist3;
+    u64 ist4;
+    u64 ist5;
+    u64 ist6;
+    u64 ist7;
     u32 reserved3;
     u32 reserved4;
     u16 reserved5;                        /* SDM table 8-2: 0x64-0x65 */
@@ -165,12 +183,10 @@ static void tss_init(void) {
     memset(&g_tss, 0, sizeof(g_tss));
     /* IST1 = panic stack (for #DF / #MC). */
     u64 p1 = (u64)(uintptr_t)(g_panic_stack + sizeof(g_panic_stack));
-    g_tss.ist1_low  = p1 & 0xFFFFFFFF;
-    g_tss.ist1_high = (p1 >> 32) & 0xFFFFFFFF;
+    g_tss.ist1 = p1;
     /* IST2 = debug stack. */
     u64 p2 = (u64)(uintptr_t)(g_debug_stack + sizeof(g_debug_stack));
-    g_tss.ist2_low  = p2 & 0xFFFFFFFF;
-    g_tss.ist2_high = (p2 >> 32) & 0xFFFFFFFF;
+    g_tss.ist2 = p2;
     /* rsp0 = kernel stack (the boot stack). Set by long_mode_init; we leave
      * it zero here, which means the CPU uses the current RSP on int->kernel
      * transitions. That's fine because we already run at ring 0. */
@@ -204,8 +220,7 @@ static void arch_gdt_init(void) {
 
 /* Set TSS RSP0 (the kernel stack used on int/syscall from ring 3). */
 void arch_set_tss_rsp0(u64 rsp0) {
-    g_tss.rsp0_low  = rsp0 & 0xFFFFFFFF;
-    g_tss.rsp0_high = (rsp0 >> 32) & 0xFFFFFFFF;
+    g_tss.rsp0 = rsp0;
 }
 
 void arch_idt_set_gate(int vector, void (*handler)(void), u8 flags, u8 ist) {

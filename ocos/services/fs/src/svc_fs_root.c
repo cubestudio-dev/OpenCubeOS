@@ -88,6 +88,50 @@ static int root_try(const char *fs_type, const char *device) {
     return 0;
 }
 
+/* Mount the BOOT MEDIUM at /bootmedia when the root came from a
+ * different device.
+ *
+ * The L1 loader searches /l1apps and then /bootmedia/l1apps
+ * (services/l1/svc_l1_disk.c).  The second path was documented but
+ * never actually created by anyone: nothing mounted a boot medium at
+ * /bootmedia, so on a machine whose real root is a small writable disk
+ * (the common `-cdrom release.iso -drive etc.img` layout) the /l1apps
+ * directory exists only on the optical disc and the loader found zero
+ * programs - live-caught running the K-09 SSH gate, where `sshd` came
+ * back "command not found" on an ISO that demonstrably carries
+ * /l1apps/sshd.elf.
+ *
+ * Picks the first device that is readable, carries a file system this
+ * kernel knows, and is NOT the device the root already came from.
+ * Best-effort by design: a machine with a single medium needs nothing
+ * here (its /l1apps is already at /l1apps), so failure is silent.
+ * Returns 1 when something was mounted. */
+static int root_mount_bootmedia(void) {
+    int n = driver_block_num_devices();
+    for (int i = 0; i < n; i++) {
+        driver_block_device_t *d = driver_block_get_device(i);
+        if (!d || !d->present || !d->name[0]) continue;
+        /* Skip the device the root came from - its /l1apps is already
+         * reachable at /l1apps. */
+        if (g_root_status.device[0] &&
+            strcmp(d->name, g_root_status.device) == 0) continue;
+        for (int f = 0; f < FS_ROOT_ORDER_N; f++) {
+            fs_vfs_stat_t st;
+            if (fs_vfs_mount(g_root_fs_order[f], BOOT_MEDIA_DIR, d->name) != 0)
+                continue;
+            /* Only keep it if it actually carries /l1apps - otherwise
+             * unmount and try the next candidate so a stray data disk
+             * cannot shadow the boot medium. */
+            if (fs_vfs_stat(BOOT_MEDIA_DIR "/l1apps", &st) == 0 &&
+                st.type == VFS_TYPE_DIR) {
+                return 1;
+            }
+            (void)fs_vfs_umount(BOOT_MEDIA_DIR);
+        }
+    }
+    return 0;
+}
+
 int fs_root_mount(void) {
     int n;
     int i;
@@ -126,6 +170,12 @@ int fs_root_mount(void) {
                     strcat(line, l0_tr_("fs_root_mounted_tail"));
                     screen_console_puts(line);
                 }
+                /* The L1 programs may live on a DIFFERENT medium than
+                 * the root (release ISO + small data disk): make that
+                 * medium reachable at /bootmedia so the loader's second
+                 * search path actually exists. */
+                if (root_mount_bootmedia())
+                    screen_console_puts(l0_tr_("fs_root_bootmedia"));
                 return 0;
             }
         }

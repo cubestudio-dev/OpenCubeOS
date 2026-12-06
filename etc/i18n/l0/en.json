@@ -1022,5 +1022,6 @@
   "fs_root_mounted_tail": " at / (physical medium)\n",
   "fs_root_no_medium": "no block device carries a file system this kernel can read",
   "fs_root_fallback_ramfs": "root: NO MEDIUM - mounted empty ramfs at / (in-memory, nothing on disk is visible)\n",
-  "fs_root_failed": "root: FATAL - no medium and ramfs mount failed, the VFS root stays an empty placeholder\n"
+  "fs_root_failed": "root: FATAL - no medium and ramfs mount failed, the VFS root stays an empty placeholder\n",
+  "fs_root_bootmedia": "root: boot medium mounted at /bootmedia (carries /l1apps)\n"
 }

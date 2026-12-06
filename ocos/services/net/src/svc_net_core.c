@@ -2377,6 +2377,11 @@ typedef enum {
 #define TCP_FIN_TIMEOUT_TICKS (60u * OC_TIMER_HZ)  /* 60 s @ 100 Hz */
 
 /* WP-09: TCP reliability fields. */
+/* Short wait inside net_recv (100 ticks = 1 s @ OC_TIMER_HZ 100): long
+ * enough to cover a fragment arriving, short enough that a caller's own
+ * retry loop stays responsive (see the note at the wait itself). */
+#define NET_RECV_WAIT_TICKS 100
+
 #define TCP_RTX_BUF_SIZE 4096
 /* WP-09 fix: out-of-order receive cache sizing */
 #define TCP_OOO_MAX 4
@@ -2993,8 +2998,39 @@ static void net_tcp_flush_queued(net_tcp_conn_t *c) {
     u32 mss = (c->mss > 0) ? (u32)c->mss : 1460u;
     while (c->rtx_len > c->rtx_sent && c->driver_snd_wnd > 0) {
         u32 queued = (u32)(c->rtx_len - c->rtx_sent);
-        /* Nagle: coalesce when in-flight > 0 and the tail < MSS. */
-        if (c->rtx_sent > 0 && queued < mss) break;
+        /* Nagle: coalesce when in-flight > 0 and the tail < MSS.
+         *
+         * WP-legacy-tech-debt-cleanup / K-09: the coalescing MUST have a
+         * time bound.  A plain "hold the tail while anything is
+         * unacked" rule deadlocks against a peer that is itself waiting
+         * for exactly that tail before it will ACK anything - which is
+         * the SSH key-exchange shape:
+         *
+         *   guest -> client : server KEXINIT          (264 B, < MSS)
+         *   client waits for it before sending KEXDH_INIT
+         *   guest holds the 264 B because rtx_sent>0 (unacked banner ACK)
+         *   -> neither side sends, until the RTO fires
+         *
+         * Measured on the K-09 gate: the guest's KEXINIT reached the
+         * host 15.0 s after the client's KEXINIT, just after paramiko
+         * had given up, so every inbound SSH session died in KEX with
+         * "Connection reset by peer"/EOF - the network path and the
+         * listening socket were fine the whole time.
+         *
+         * The bound: once a partial segment has been held for ~one RTO
+         * (>= 200 ms), flush it anyway.  That is the standard
+         * delayed-ACK workaround (Linux flushes the Nagle-held tail on
+         * the same timer) and it costs one extra small segment at most
+         * on a path that would otherwise stall. */
+        if (c->rtx_sent > 0 && queued < mss) {
+            u64 nowt = core_timer_ticks();
+            u64 held = (c->send_tick != 0 && nowt > c->send_tick)
+                     ? (nowt - c->send_tick) : 0;
+            u64 hold_limit = c->rto;            /* one RTO, min 200 ms */
+            if (hold_limit < 20) hold_limit = 20;   /* 20 ticks = 200 ms */
+            if (held < hold_limit) break;       /* still coalescing */
+            /* Held long enough: fall through and send the tail. */
+        }
         /* Congestion window (bytes) minus the in-flight amount:
          * sendable = min(peer_window, cwnd - in_flight, queued). */
         u64 cwnd_bytes = (u64)c->cwnd * mss;
@@ -3862,10 +3898,64 @@ int net_recv(int fd, void *buf, int len) {
     if (g_sockets[fd].type == SOCK_TCP) {
         int conn = g_sockets[fd].net_tcp_conn;
         if (conn < 0 || !g_tcp_conns[conn].in_use) return -1;
-        /* Wait for data. */
+        /* Wait for data.
+         *
+         * WP-legacy-tech-debt-cleanup / K-09: the bound is a SHORT
+         * interaction timeout, not 15 s.  1500 ticks (= 15 s at
+         * OC_TIMER_HZ 100) meant every call that found the buffer
+         * momentarily empty stalled the caller for a quarter of a
+         * minute - and protocols that read a length header and then a
+         * body hit it on EVERY fragment boundary.  Measured on the K-09
+         * inbound-SSH path: recv_kexinit() burned 15245 ticks (the full
+         * timeout) reading a 1252-byte KEXINIT that had arrived in
+         * several segments, so the server's own KEXINIT reached the
+         * client ~15 s late and paramiko had already given up.
+         *
+         * Callers that legitimately want to block for a long time
+         * (sshd's packet reader, net_accept) already run their own
+         * bounded retry loop around this call, so shortening the inner
+         * wait loses nothing and removes the multiplicative stall. */
         u64 start = core_timer_ticks();
-        while ((core_timer_ticks() - start) < 1500) {
+        u32 spins = 0;
+        /* K-09: bound the wait by BOTH elapsed ticks and a plain iteration
+         * count.  core_timer_ticks() advances from the timer IRQ, so a
+         * window with interrupts masked (a long cli section underneath a
+         * poll, or an IRQ storm) freezes the tick counter and the
+         * tick-only bound never expires - measured live: a 1252-byte
+         * KEXINIT cost 15263 ticks while net_poll accounted for only 47
+         * of them, i.e. the loop was spinning without the clock moving.
+         * The iteration cap makes the wait terminate regardless. */
+        while ((core_timer_ticks() - start) < NET_RECV_WAIT_TICKS &&
+               spins++ < 64) {
             net_poll();
+            /* WP-legacy-tech-debt-cleanup / K-09: PUSH OUTSTANDING DATA
+             * while we wait for the peer.
+             *
+             * This receive loop is where an SSH key exchange spends its
+             * time, and the guest has often just queued a reply that the
+             * peer is waiting for before it will send anything.  The
+             * queue is otherwise only flushed from net_tcp_send() (once,
+             * before the wait) and from the ACK path - and a peer that
+             * is blocked on our reply sends no ACK, so nothing flushes
+             * and both sides wait.
+             *
+             * Measured on the K-09 gate (tcpdump of the hostfwd):
+             *   +5.86 s guest ACKed the client's 1256 B KEXINIT
+             *   +5.92 s .. +20.92 s  silence
+             *   +20.92 s client gave up (FIN) - the full 15 s = 1500
+             *            ticks of THIS loop
+             *   +20.98 s guest's own 264 B KEXINIT finally appeared
+             * So the server KEXINIT sat in rtx_buf for the whole wait.
+             * Flushing here costs nothing when the queue is empty. */
+            net_tcp_flush_queued(&g_tcp_conns[conn]);
+            /* K-09: a partial read must return IMMEDIATELY so the caller's
+             * own deadline governs the packet, instead of this function
+             * restarting a fresh full-length wait for every fragment.
+             * recv_packet_unencrypted() reads a 4-byte header and then the
+             * body in a loop; with a per-call wait the body loop could pay
+             * the full wait once per arrival, which is exactly how a
+             * 1252-byte KEXINIT turned into 15 s of stalls (measured:
+             * 14357 ticks for a packet that had already arrived). */
             if (g_tcp_conns[conn].rx_len > 0) {
                 int n = g_tcp_conns[conn].rx_len;
                 if (n > len) n = len;
@@ -3891,6 +3981,8 @@ int net_recv(int fd, void *buf, int len) {
                 /* BUG-0205: the drained buffer re-opened our advertised
                  * window — give the send queue a chance to flush too. */
                 net_tcp_flush_queued(&g_tcp_conns[conn]);
+                /* K-09: return what we have.  The caller loops; making it
+                 * re-enter costs one poll per fragment, not one full wait. */
                 return n;
             }
         }

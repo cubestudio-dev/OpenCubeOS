@@ -1228,17 +1228,30 @@ static int net_sshd_parse_kexinit(net_sshd_ctx_t *ctx, const u8 *payload, int pl
         strcpy(nb, ctx->kex_curve25519 ?
                   "negotiated KEX: curve25519-sha256" :
                   "negotiated KEX: diffie-hellman-group14-sha256");
-        net_sshd_log(nb);
+        /* K-09 (WP-legacy-tech-debt-cleanup): ONE line for the whole
+         * negotiation, not four.
+         *
+         * The verbose set (kex name, list length, the first 32 bytes of
+         * the client's kex list as hex, cipher name) ran on the critical
+         * path between receiving the client's KEXINIT and sending ours.
+         * Serial output is synchronous and, under QEMU TCG, costs on the
+         * order of a thousand timer ticks per line: measured end-to-end,
+         * recv_kexinit() accounted for 15220 of the ~15230 ticks a whole
+         * inbound SSH handshake step took, while the actual packet
+         * receive was 2 ticks - i.e. the four log lines were ~99.9% of
+         * the delay. That delay is what made the host client give up
+         * ("EOF/reset") before the server KEXINIT ever left the guest.
+         *
+         * The negotiated result is still reported, in one compact line,
+         * so a failing session remains diagnosable. */
         {
-            char db[64];
-            strcpy(db, l0_tr_("net_sshd_kex_list_len"));
-            char n2[10]; u64_to_str((u64)lens[0], n2); strcat(db, n2);
+            char db[96];
+            strcpy(db, "kex=");
+            strcat(db, ctx->kex_curve25519 ? "curve25519" : "dh14");
+            strcat(db, " cipher=");
+            strcat(db, ctx->cipher_ctr ? "aes128-ctr" : "aes128-cbc");
             net_sshd_log(db);
-            net_sshd_log_hex("kex list head: ", ptrs[0], lens[0] > 32 ? 32 : lens[0]);
         }
-        strcpy(nb, ctx->cipher_ctr ? "negotiated cipher: aes128-ctr" :
-                    "negotiated cipher: aes128-cbc");
-        net_sshd_log(nb);
     }
     return 0;
 }

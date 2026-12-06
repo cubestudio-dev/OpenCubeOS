@@ -32,6 +32,12 @@
  * root still beats an in-memory lie. */
 #define FS_ROOT_PROBE_MAX 5
 
+/* Where the boot medium is mounted when it is NOT the root.  The L1
+ * loader searches <root>/l1apps first and <this>/l1apps second, so this
+ * path must actually be mounted for the second search to find anything
+ * (see root_mount_bootmedia in svc_fs_root.c). */
+#define BOOT_MEDIA_DIR "/bootmedia"
+
 typedef struct {
     int  mounted;                       /* 1 = "/" is a physical medium */
     char fs_type[16];                   /* "fat32" / "iso9660" / ...   */
