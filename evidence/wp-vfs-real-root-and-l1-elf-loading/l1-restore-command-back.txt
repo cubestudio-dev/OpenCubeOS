@@ -1,423 +1,416 @@
-[runner] extra args: ['-drive', 'if=ide,format=raw,file=/tmp/newpkg/dyn_test.img']
-[runner] starting QEMU: opencube.iso
-[runner] will run 2 command(s): ['uname', 'uname -a']
-OCRMECL stage1 ok
-OCRMECL core: flatten start
-OCRMECL: A20 on
-OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
-OCRMECL: 8259A remapped+masked
-OCRMECL: IOAPIC masked (24 rte)
-OCRMECL: leftovers flattened (eoi ps2 dma)
-OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
-OCBL stage1 ok
-
-OCBL 3.0.0 boot loader (3.0.0-WP-lapic-and-iso9660-fix build 570)
-long mode 64-bit C entry OK
-flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
-cpu: QEMU Virtual CPU version 2.5+
-stack at 0x0008D490
-OCBL B1 chain verified
-[b2a] trampoline installed at 0x40000
-[b2a] E820 entries: 7
-  [0] base=0x00000000 len=0x0009FC00 type=1
-  [1] base=0x0009FC00 len=0x00000400 type=2
-  [2] base=0x000F0000 len=0x00010000 type=2
-  [3] base=0x00100000 len=0x1FEE0000 type=1
-  [4] base=0x1FFE0000 len=0x00020000 type=2
-  [5] base=0xFFFC0000 len=0x00040000 type=2
-  [6] base=0x00000000 len=0x00000000 type=2
-[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
-[b2a] scanning BIOS drives (boot=0xE0)
-  drive 0x80: 196608 sectors x 512 B
-  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
-  PVD: 'CD001' type=1
-  boot image first bytes: 80 00 AB 08 00 00 00 00
-[state] fresh boot - state area initialized
-[state] boot attempt seq 1
-[scan] entries: 2
-  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1983440
-  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
-[0;1HOpen Cube OS Boot Loader (3.0.0-WP-lapic-and-iso9660-fix build 570)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (cd0)[0m[5;1HOCIRE recovery (cd0)[6;1HShutdown[2;1HBooting Open Cube OS (cd0) in 10s                                             [2;1HBooting Open Cube OS (cd0) in 9s                                              [2;1HBooting Open Cube OS (cd0) in 8s                                              [2;1HBooting Open Cube OS (cd0) in 7s                                              [2;1HBooting Open Cube OS (cd0) in 6s                                              [2;1HBooting Open Cube OS (cd0) in 5s                                              [2;1HBooting Open Cube OS (cd0) in 4s                                              [2;1HBooting Open Cube OS (cd0) in 3s                                              [2;1HBooting Open Cube OS (cd0) in 2s                                              [2;1HBooting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 53
-[menu] selected: Open Cube OS (cd0)
-[menu] B4 will load this payload (mb2 handoff)
-[boot] VBE 800x600x32 ok
-[boot] kernel loaded: entry=0x00204270 size=1983440
-[boot] mbi built: 408 bytes at 0x50000
-[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
-
-[oc] Open Cube OS 3.0.0-WP-lapic-and-iso9660-fix kmain entered
-[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
-[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
-[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
-  Open Cube OS  [3.0.0-WP-lapic-and-iso9660-fix]    Open Cube OS - L0 kernel (3.0.0-WP-lapic-and-iso9660-fix)
-    Apache 2.0 licensed. See LICENSE.
-
-[00:00:00.000] multiboot2 handshake.............................. OK
-[00:00:00.000] long mode entry................................... OK
-[00:00:00.000] framebuffer 800x600x32............................ OK
-    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
-[00:00:00.000] console grid...................................... OK
-[00:00:00.000] default 8x16 font engine.......................... OK
-[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
-[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
-[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
-[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
-[00:00:00.031] TSC calibrated @ 959 MHz (rtc) - I/O waits are wall-clock bounded
-. OK
-[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
-[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
-[00:00:00.037] console input line editor......................... OK
-[00:00:00.039] interrupts enabled (sti).......................... OK
-@    WP-01 ext self-test: 4/4 points reachable
-[00:00:00.042] WP-01 extension self-test......................... OK
-    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
-[00:00:00.046] exception self-test............................... OK
-[00:00:00.054] PMM (physical memory manager)..................... OK
-[00:00:00.055] VMM (virtual memory manager)...................... OK
-[00:00:00.062] kernel heap (kmalloc/kfree)....................... OK
-[00:00:00.065] scheduler (preemptive, priority + round-robin).... OK
-[00:00:00.069] sync primitives (spinlock/sem/mutex/cond)......... OK
-[00:00:00.072] userspace (ring 3, syscalls, ELF loader).......... OK
-    drivers: file-local OC_DRIVER_DECL collection ready
-    services: file-local OC_SERVICE_DECL collection ready
-    registry: file-local declarations collected
-    registry: drv=38 svc=19 app=1
-    drvfw: isolated vtest-cyc-b: cycle (isolated)
-    drvfw: isolated vtest-cyc-a: cycle (isolated)
-    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
-    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
-    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
-    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
-    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
-smbios: version 2.8 structures=8
-  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
-  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
-  Chassis : QEMU
-[00:00:00.110] SMBIOS/DMI (BIOS + system + board identity)....... OK
-[t5b] found=1 type=5 argc=0
-aml selftest: 9/9 [YYYYYYYYY]
-[00:00:00.126] AML interpreter self-test (9/9)................... OK
-[00:00:00.135] AML namespace (DSDT + SSDTs)...................... OK
-[00:00:00.137] PCI/PCIe bus (IO): 0 function(s).................. OK
-pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
-[0.149] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
-[0.151] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
-[0.155] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
-[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
-[00:00:00.161] i801/PIIX4 SMBus controller....................... OK
-[00:00:00.164] P2SB bridge....................................... FAIL
-[00:00:00.166] PCH GPIO controller............................... FAIL
-[00:00:00.521] PCH SPI flash controller.......................... FAIL
-[00:00:00.524] 16550 UART........................................ OK
-uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
-[uart-selfcheck][00:00:00.531] 16550 UART: configured + transmitted.............. OK
-[00:00:00.534] PCH LPC controller................................ OK
-lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
-lpc: no super i/o answered 0x2E/0x4E
-[00:00:00.541] PCH LPC: I/O cycle read POST=0xff................. OK
-  uart[0] 16550-uart tx=16 rx=0 errors=0
-  lpc[0] pch-lpc io=1 errors=0
-[00:00:00.547] peripheral bus: SMBus via unified API, 8 device(s). OK
-peripheral buses: i2c=1 smbus=1
-  i2c[0] piix4 transfers=0 errors=0
-  smbus[0] piix4 transfers=112 errors=0
-[00:00:00.557] SMBus: 8 device(s) at scan........................ OK
-[00:00:00.563] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
-[00:00:00.565] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
-[00:00:00.568] HPET (ACPI table + MMIO caps)..................... OK
-[00:00:00.571] boot chain 2/4: drivers + driver-free services.... OK
-[ocst] stage 2/6: SCHED_READY (budget 10s)
-[00:00:00.575] VFS (virtual file system)......................... OK
-[00:00:00.577] ramfs (registered; used only when no medium is attached). OK
-ata_dma: IDE controller at 00:01.1 BAR4=0xc040
-ata_dma: drive hda registered (DMA, 196608 sectors)
-ata: primary master present
-virtio-blk: no legacy PCI device found (modern-only devices not supported)
-ahci: no controller found
-nvme: no controller found
-[00:00:00.599] ATA/IDE PIO driver (LBA28)........................ OK
-[00:00:00.602] virtio-blk + AHCI + NVMe drivers.................. OK
-usb: class driver collected: btusb
-usb: class driver collected: uvc
-usb: class driver collected: usb-audio
-usb: class driver collected: hid-mouse
-usb: class driver collected: hid-kbd
-usb: class driver collected: usb-msc
-usb: class driver collected: ftdi-serial
-usb: class driver collected: cdc-acm
-[00:00:00.613] USB hosts up: 0................................... OK
-[00:00:00.617] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
-[00:00:00.624] boot chain 3/4: driver-dependent services......... OK
-[ocst] stage 3/6: DRIVERS_READY (budget 10s)
-fat32: registered (read/write)
-exfat: registered (read/write)
-ext4: registered (read-only)
-[00:00:00.639] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
-[00:00:00.643] ACPI PM timer (FADT PM_TMR_BLK)................... OK
-    partscan: 1 partition device(s) registered
-    abupdate: no disk with an A/B partition layout found
-root: probing 3 block device(s) for a real file system
-[vfs] mounting hda -> / (fat32)
-[vfs] mounted hda -> / in 32 ms
-vfs: mounted fat32 at /
-root: mounted fat32 from hda at / (physical medium)
-[00:00:00.714] root: / is a real fat32 medium.................... OK
-[00:00:01.345] L1 apps: 296 program(s) on disk at /l1apps........ OK
-[00:00:01.350] system config (/etc/opencube.conf, fat32/ramfs)... OK
-[00:00:01.394] LAPIC (local APIC)................................ OK
-virtio-net: no device found
- dev=3 func=0 cmd=0x0103
- wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
-[00:00:01.417] network stack (e1000 + TCP/IP + socket API)....... OK
-[1.421] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
-[1.423] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
-[1.429] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
-[00:00:01.432] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
-[00:00:01.472] sound: no sound card present (probe OK)........... OK
-    block devices: 3 registered
-    disk cache: 64 slots, LRU write-back
-[00:00:01.479] disk subsystem (block dev + cache + partition + FS). OK
-    pmm: 131040 pages, 128650 free
-[00:00:01.488] kmalloc/kfree self-test........................... OK
-ext_wp8cd: self-test start
-  tool_register+tool_list: PASS
-  job_list (empty): PASS (active=0)
-  job_control(invalid): PASS (correctly rejected)
-  job_control(valid action, no job): PASS (correctly rejected)
-  job_create(bad names): PASS (NULL/empty/unknown rejected)
-ext_wp8cd: self-test done
-    i18n: no external language packs (built-in en/zh only)
-
-[00:00:01.510] boot complete..................................... OK
-[00:00:01.513] boot chain 4/4: interfaces ready.................. OK
-[ocst] stage 4/6: SERVICES_READY (budget 10s)
-[00:00:01.515] crash recovery armed (panic + dump + crashlog).... OK
-[00:00:01.522] L0 ready, waiting for L1.......................... OK
-    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
-[ocst] stage 6/6: L1_READY (budget 15s)
-[perf] ata_dma: port_io=9832 polls=9832 xfers=4916 retries=0 drops=0 wait_ms=17
-[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
-
-Open Cube OS User-space Shell (3.0.0-WP-happy-new-year-2027)
-Type 'help' for built-in commands.
-
-ush> [runner] boot complete (11748 chars)
+[runner] extra args: ['-drive', 'if=ide,format=raw,file=/tmp/newpkg/dyn_pub.img']
+[runner] starting QEMU: pub.iso
+[runner] will run 1 command(s): ['uname']
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-vfs-real-root-and-l1-elf-loading build 572)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D490
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
+[b2a] scanning BIOS drives (boot=0xE0)
+  drive 0x80: 196608 sectors x 512 B
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 80 00 AC 08 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1985312
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
+[0;1HOpen Cube OS Boot Loader (3.0.0-WP-vfs-real-root-and-l1-elf-loading build 572)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (cd0)[0m[5;1HOCIRE recovery (cd0)[6;1HShutdown[2;1HBooting Open Cube OS (cd0) in 10s                                             [2;1HBooting Open Cube OS (cd0) in 9s                                              [2;1HBooting Open Cube OS (cd0) in 8s                                              [2;1HBooting Open Cube OS (cd0) in 7s                                              [2;1HBooting Open Cube OS (cd0) in 6s                                              [2;1HBooting Open Cube OS (cd0) in 5s                                              [2;1HBooting Open Cube OS (cd0) in 4s                                              [2;1HBooting Open Cube OS (cd0) in 3s                                              [2;1HBooting Open Cube OS (cd0) in 2s                                              [2;1HBooting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 54
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x00204810 size=1985312
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-vfs-real-root-and-l1-elf-loading kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-vfs-real-root-and-l1-elf-loading]    Open Cube OS - L0 kernel (3.0.0-WP-vfs-real-root-and-l1-elf-loading)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 928 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.037] console input line editor......................... OK
+[00:00:00.038] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.041] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.044] exception self-test............................... OK
+[00:00:00.050] PMM (physical memory manager)..................... OK
+[00:00:00.052] VMM (virtual memory manager)...................... OK
+[00:00:00.058] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.061] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.065] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.067] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=38 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
+  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
+  Chassis : QEMU
+[00:00:00.105] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.120] AML interpreter self-test (9/9)................... OK
+[00:00:00.127] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.130] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.140] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.143] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.146] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.151] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.154] P2SB bridge....................................... FAIL
+[00:00:00.156] PCH GPIO controller............................... FAIL
+[00:00:00.465] PCH SPI flash controller.......................... FAIL
+[00:00:00.468] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.473] 16550 UART: configured + transmitted.............. OK
+[00:00:00.476] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.483] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.490] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.500] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.505] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.507] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.510] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.512] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.516] VFS (virtual file system)......................... OK
+[00:00:00.519] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc040
+ata_dma: drive hda registered (DMA, 196608 sectors)
+ata: primary master present
+virtio-blk: no legacy PCI device found (modern-only devices not supported)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.541] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.542] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.557] USB hosts up: 0................................... OK
+[00:00:00.561] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.566] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.575] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
+[00:00:00.577] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 3 block device(s) for a real file system
+[vfs] mounting hda -> / (fat32)
+[vfs] mounted hda -> / in 27 ms
+vfs: mounted fat32 at /
+root: mounted fat32 from hda at / (physical medium)
+[00:00:00.626] root: / is a real fat32 medium.................... OK
+[00:00:01.065] L1 apps: 296 program(s) on disk at /l1apps........ OK
+[00:00:01.070] system config (/etc/opencube.conf, fat32/ramfs)... OK
+[00:00:01.104] LAPIC (local APIC)................................ OK
+virtio-net: no device found
+ dev=3 func=0 cmd=0x0103
+ wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
+[00:00:01.125] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.129] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.131] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.135] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.138] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.177] sound: no sound card present (probe OK)........... OK
+    block devices: 3 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.184] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128650 free
+[00:00:01.193] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.215] boot complete..................................... OK
+[00:00:01.218] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.221] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.226] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=46878 polls=46878 xfers=4909 retries=1 drops=0 wait_ms=1015
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-vfs-real-root-and-l1-elf-loading)
+Type 'help' for built-in commands.
+
+ush> [runner] boot complete (11820 chars)
 [runner] sending: uname
-uname
-Open Cube OS
+uname
+Open Cube OS
 ush> [runner] got 15 chars for 'uname'
-[runner] sending: uname -a
-uname -a
-Open Cube OS 3.0.0-WP-happy-new-year-2027 x86_64
-ush> [runner] got 51 chars for 'uname -a'
 
 ============================================================
 OUTPUT SUMMARY
 ============================================================
 
 --- [BOOT] ---
-OCRMECL stage1 ok
-OCRMECL core: flatten start
-OCRMECL: A20 on
-OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
-OCRMECL: 8259A remapped+masked
-OCRMECL: IOAPIC masked (24 rte)
-OCRMECL: leftovers flattened (eoi ps2 dma)
-OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
-OCBL stage1 ok
-
-OCBL 3.0.0 boot loader (3.0.0-WP-lapic-and-iso9660-fix build 570)
-long mode 64-bit C entry OK
-flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
-cpu: QEMU Virtual CPU version 2.5+
-stack at 0x0008D490
-OCBL B1 chain verified
-[b2a] trampoline installed at 0x40000
-[b2a] E820 entries: 7
-  [0] base=0x00000000 len=0x0009FC00 type=1
-  [1] base=0x0009FC00 len=0x00000400 type=2
-  [2] base=0x000F0000 len=0x00010000 type=2
-  [3] base=0x00100000 len=0x1FEE0000 type=1
-  [4] base=0x1FFE0000 len=0x00020000 type=2
-  [5] base=0xFFFC0000 len=0x00040000 type=2
-  [6] base=0x00000000 len=0x00000000 type=2
-[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
-[b2a] scanning BIOS drives (boot=0xE0)
-  drive 0x80: 196608 sectors x 512 B
-  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
-  PVD: 'CD001' type=1
-  boot image first bytes: 80 00 AB 08 00 00 00 00
-[state] fresh boot - state area initialized
-[state] boot attempt seq 1
-[scan] entries: 2
-  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1983440
-  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
-Open Cube OS Boot Loader (3.0.0-WP-lapic-and-iso9660-fix build 570)Up/Down to select, Enter to boot.Open Cube OS (cd0)OCIRE recovery (cd0)ShutdownBooting Open Cube OS (cd0) in 10s                                             Booting Open Cube OS (cd0) in 9s                                              Booting Open Cube OS (cd0) in 8s                                              Booting Open Cube OS (cd0) in 7s                                              Booting Open Cube OS (cd0) in 6s                                              Booting Open Cube OS (cd0) in 5s                                              Booting Open Cube OS (cd0) in 4s                                              Booting Open Cube OS (cd0) in 3s                                              Booting Open Cube OS (cd0) in 2s                                              Booting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 53
-[menu] selected: Open Cube OS (cd0)
-[menu] B4 will load this payload (mb2 handoff)
-[boot] VBE 800x600x32 ok
-[boot] kernel loaded: entry=0x00204270 size=1983440
-[boot] mbi built: 408 bytes at 0x50000
-[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
-
-[oc] Open Cube OS 3.0.0-WP-lapic-and-iso9660-fix kmain entered
-[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
-[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
-[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
-  Open Cube OS  [3.0.0-WP-lapic-and-iso9660-fix]    Open Cube OS - L0 kernel (3.0.0-WP-lapic-and-iso9660-fix)
-    Apache 2.0 licensed. See LICENSE.
-
-[00:00:00.000] multiboot2 handshake.............................. OK
-[00:00:00.000] long mode entry................................... OK
-[00:00:00.000] framebuffer 800x600x32............................ OK
-    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
-[00:00:00.000] console grid...................................... OK
-[00:00:00.000] default 8x16 font engine.......................... OK
-[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
-[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
-[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
-[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
-[00:00:00.031] TSC calibrated @ 959 MHz (rtc) - I/O waits are wall-clock bounded
-. OK
-[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
-[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
-[00:00:00.037] console input line editor......................... OK
-[00:00:00.039] interrupts enabled (sti).......................... OK
-@    WP-01 ext self-test: 4/4 points reachable
-[00:00:00.042] WP-01 extension self-test......................... OK
-    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
-[00:00:00.046] exception self-test............................... OK
-[00:00:00.054] PMM (physical memory manager)..................... OK
-[00:00:00.055] VMM (virtual memory manager)...................... OK
-[00:00:00.062] kernel heap (kmalloc/kfree)....................... OK
-[00:00:00.065] scheduler (preemptive, priority + round-robin).... OK
-[00:00:00.069] sync primitives (spinlock/sem/mutex/cond)......... OK
-[00:00:00.072] userspace (ring 3, syscalls, ELF loader).......... OK
-    drivers: file-local OC_DRIVER_DECL collection ready
-    services: file-local OC_SERVICE_DECL collection ready
-    registry: file-local declarations collected
-    registry: drv=38 svc=19 app=1
-    drvfw: isolated vtest-cyc-b: cycle (isolated)
-    drvfw: isolated vtest-cyc-a: cycle (isolated)
-    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
-    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
-    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
-    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
-    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
-smbios: version 2.8 structures=8
-  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
-  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
-  Chassis : QEMU
-[00:00:00.110] SMBIOS/DMI (BIOS + system + board identity)....... OK
-[t5b] found=1 type=5 argc=0
-aml selftest: 9/9 [YYYYYYYYY]
-[00:00:00.126] AML interpreter self-test (9/9)................... OK
-[00:00:00.135] AML namespace (DSDT + SSDTs)...................... OK
-[00:00:00.137] PCI/PCIe bus (IO): 0 function(s).................. OK
-pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
-[0.149] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
-[0.151] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
-[0.155] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
-[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
-[00:00:00.161] i801/PIIX4 SMBus controller....................... OK
-[00:00:00.164] P2SB bridge....................................... FAIL
-[00:00:00.166] PCH GPIO controller............................... FAIL
-[00:00:00.521] PCH SPI flash controller.......................... FAIL
-[00:00:00.524] 16550 UART........................................ OK
-uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
-[uart-selfcheck][00:00:00.531] 16550 UART: configured + transmitted.............. OK
-[00:00:00.534] PCH LPC controller................................ OK
-lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
-lpc: no super i/o answered 0x2E/0x4E
-[00:00:00.541] PCH LPC: I/O cycle read POST=0xff................. OK
-  uart[0] 16550-uart tx=16 rx=0 errors=0
-  lpc[0] pch-lpc io=1 errors=0
-[00:00:00.547] peripheral bus: SMBus via unified API, 8 device(s). OK
-peripheral buses: i2c=1 smbus=1
-  i2c[0] piix4 transfers=0 errors=0
-  smbus[0] piix4 transfers=112 errors=0
-[00:00:00.557] SMBus: 8 device(s) at scan........................ OK
-[00:00:00.563] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
-[00:00:00.565] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
-[00:00:00.568] HPET (ACPI table + MMIO caps)..................... OK
-[00:00:00.571] boot chain 2/4: drivers + driver-free services.... OK
-[ocst] stage 2/6: SCHED_READY (budget 10s)
-[00:00:00.575] VFS (virtual file system)......................... OK
-[00:00:00.577] ramfs (registered; used only when no medium is attached). OK
-ata_dma: IDE controller at 00:01.1 BAR4=0xc040
-ata_dma: drive hda registered (DMA, 196608 sectors)
-ata: primary master present
-virtio-blk: no legacy PCI device found (modern-only devices not supported)
-ahci: no controller found
-nvme: no controller found
-[00:00:00.599] ATA/IDE PIO driver (LBA28)........................ OK
-[00:00:00.602] virtio-blk + AHCI + NVMe drivers.................. OK
-usb: class driver collected: btusb
-usb: class driver collected: uvc
-usb: class driver collected: usb-audio
-usb: class driver collected: hid-mouse
-usb: class driver collected: hid-kbd
-usb: class driver collected: usb-msc
-usb: class driver collected: ftdi-serial
-usb: class driver collected: cdc-acm
-[00:00:00.613] USB hosts up: 0................................... OK
-[00:00:00.617] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
-[00:00:00.624] boot chain 3/4: driver-dependent services......... OK
-[ocst] stage 3/6: DRIVERS_READY (budget 10s)
-fat32: registered (read/write)
-exfat: registered (read/write)
-ext4: registered (read-only)
-[00:00:00.639] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
-[00:00:00.643] ACPI PM timer (FADT PM_TMR_BLK)................... OK
-    partscan: 1 partition device(s) registered
-    abupdate: no disk with an A/B partition layout found
-root: probing 3 block device(s) for a real file system
-[vfs] mounting hda -> / (fat32)
-[vfs] mounted hda -> / in 32 ms
-vfs: mounted fat32 at /
-root: mounted fat32 from hda at / (physical medium)
-[00:00:00.714] root: / is a real fat32 medium.................... OK
-[00:00:01.345] L1 apps: 296 program(s) on disk at /l1apps........ OK
-[00:00:01.350] system config (/etc/opencube.conf, fat32/ramfs)... OK
-[00:00:01.394] LAPIC (local APIC)................................ OK
-virtio-net: no device found
- dev=3 func=0 cmd=0x0103
- wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
-[00:00:01.417] network stack (e1000 + TCP/IP + socket API)....... OK
-[1.421] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
-[1.423] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
-[1.429] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
-[00:00:01.432] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
-[00:00:01.472] sound: no sound card present (probe OK)........... OK
-    block devices: 3 registered
-    disk cache: 64 slots, LRU write-back
-[00:00:01.479] disk subsystem (block dev + cache + partition + FS). OK
-    pmm: 131040 pages, 128650 free
-[00:00:01.488] kmalloc/kfree self-test........................... OK
-ext_wp8cd: self-test start
-  tool_register+tool_list: PASS
-  job_list (empty): PASS (active=0)
-  job_control(invalid): PASS (correctly rejected)
-  job_control(valid action, no job): PASS (correctly rejected)
-  job_create(bad names): PASS (NULL/empty/unknown rejected)
-ext_wp8cd: self-test done
-    i18n: no external language packs (built-in en/zh only)
-
-[00:00:01.510] boot complete..................................... OK
-[00:00:01.513] boot chain 4/4: interfaces ready.................. OK
-[ocst] stage 4/6: SERVICES_READY (budget 10s)
-[00:00:01.515] crash recovery armed (panic + dump + crashlog).... OK
-[00:00:01.522] L0 ready, waiting for L1.......................... OK
-    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
-[ocst] stage 6/6: L1_READY (budget 15s)
-[perf] ata_dma: port_io=9832 polls=9832 xfers=4916 retries=0 drops=0 wait_ms=17
-[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
-
-Open Cube OS User-space Shell (3.0.0-WP-happy-new-year-2027)
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-vfs-real-root-and-l1-elf-loading build 572)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D490
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
+[b2a] scanning BIOS drives (boot=0xE0)
+  drive 0x80: 196608 sectors x 512 B
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 80 00 AC 08 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1985312
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
+Open Cube OS Boot Loader (3.0.0-WP-vfs-real-root-and-l1-elf-loading build 572)Up/Down to select, Enter to boot.Open Cube OS (cd0)OCIRE recovery (cd0)ShutdownBooting Open Cube OS (cd0) in 10s                                             Booting Open Cube OS (cd0) in 9s                                              Booting Open Cube OS (cd0) in 8s                                              Booting Open Cube OS (cd0) in 7s                                              Booting Open Cube OS (cd0) in 6s                                              Booting Open Cube OS (cd0) in 5s                                              Booting Open Cube OS (cd0) in 4s                                              Booting Open Cube OS (cd0) in 3s                                              Booting Open Cube OS (cd0) in 2s                                              Booting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 54
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x00204810 size=1985312
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-vfs-real-root-and-l1-elf-loading kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-vfs-real-root-and-l1-elf-loading]    Open Cube OS - L0 kernel (3.0.0-WP-vfs-real-root-and-l1-elf-loading)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 928 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.037] console input line editor......................... OK
+[00:00:00.038] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.041] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.044] exception self-test............................... OK
+[00:00:00.050] PMM (physical memory manager)..................... OK
+[00:00:00.052] VMM (virtual memory manager)...................... OK
+[00:00:00.058] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.061] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.065] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.067] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=38 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
+  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
+  Chassis : QEMU
+[00:00:00.105] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.120] AML interpreter self-test (9/9)................... OK
+[00:00:00.127] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.130] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.140] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.143] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.146] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.151] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.154] P2SB bridge....................................... FAIL
+[00:00:00.156] PCH GPIO controller............................... FAIL
+[00:00:00.465] PCH SPI flash controller.......................... FAIL
+[00:00:00.468] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.473] 16550 UART: configured + transmitted.............. OK
+[00:00:00.476] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.483] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.490] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.500] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.505] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.507] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.510] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.512] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.516] VFS (virtual file system)......................... OK
+[00:00:00.519] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc040
+ata_dma: drive hda registered (DMA, 196608 sectors)
+ata: primary master present
+virtio-blk: no legacy PCI device found (modern-only devices not supported)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.541] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.542] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.557] USB hosts up: 0................................... OK
+[00:00:00.561] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.566] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.575] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
+[00:00:00.577] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 3 block device(s) for a real file system
+[vfs] mounting hda -> / (fat32)
+[vfs] mounted hda -> / in 27 ms
+vfs: mounted fat32 at /
+root: mounted fat32 from hda at / (physical medium)
+[00:00:00.626] root: / is a real fat32 medium.................... OK
+[00:00:01.065] L1 apps: 296 program(s) on disk at /l1apps........ OK
+[00:00:01.070] system config (/etc/opencube.conf, fat32/ramfs)... OK
+[00:00:01.104] LAPIC (local APIC)................................ OK
+virtio-net: no device found
+ dev=3 func=0 cmd=0x0103
+ wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
+[00:00:01.125] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.129] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.131] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.135] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.138] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.177] sound: no sound card present (probe OK)........... OK
+    block devices: 3 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.184] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128650 free
+[00:00:01.193] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.215] boot complete..................................... OK
+[00:00:01.218] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.221] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.226] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=46878 polls=46878 xfers=4909 retries=1 drops=0 wait_ms=1015
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-vfs-real-root-and-l1-elf-loading)
 Type 'help' for built-in commands.
 
 --- [uname] ---
 Open Cube OS
-
---- [uname -a] ---
-Open Cube OS 3.0.0-WP-happy-new-year-2027 x86_64
