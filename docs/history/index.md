@@ -4,7 +4,7 @@ title: History — the complete version archive
 
 # History: the complete version archive
 
-&gt; **版本历史大区**：从 WP-01 到当前发布的**每一个版本**，一版一页，共 **117 页**。
+&gt; **版本历史大区**：从 WP-01 到当前发布的**每一个版本**，一版一页，共 **118 页**。
 
 ## Where the data comes from
 
@@ -14,7 +14,7 @@ title: History — the complete version archive
 | **WP-08a** (2026-09-26) | GitHub Releases API + the `WP-08a` tag here | ISO rebuilt from the tag and booted; two real screenshots |
 | **2026-09-27 → 2026-11-29** (99 releases) | GitHub Releases API, `per_page=100` pages 1..2 | 每页一个小节都由该 tag 的**真实数据**重建，而非 dump Release 正文（见下） |
 
-### 页面构成（117 页）
+### 页面构成（118 页）
 
 | 类别 | 页数 | 说明 |
 |---|---|---|
@@ -31,11 +31,12 @@ title: History — the complete version archive
 &gt; **截图纪律不变**：有真实截图的页放图；没有的页**如实写"没有"**并说明是
 &gt; 截图采集空缺还是该版本在当前工具链不可编译 —— **绝不用新版本画面冒充，也不放占位图**。
 
-## All 117 versions
+## All 118 versions
 
 | Date | Version | Page |
 |---|---|---|
-| 2026-12-06 | **3.0.0-WP-vfs-real-root-and-l1-elf-loading (CURRENT)** | [打开](./3-0-0-wp-vfs-real-root-and-l1-elf-loading) |
+| 2026-12-06 | **3.0.0-WP-legacy-tech-debt-cleanup (CURRENT)** | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) |
+| 2026-12-06 | v3.0.0-WP-vfs-real-root-and-l1-elf-loading | [打开](./3-0-0-wp-vfs-real-root-and-l1-elf-loading) |
 | 2026-12-06 | v3.0.0-WP-lapic-and-iso9660-fix | [打开](./3-0-0-wp-lapic-and-iso9660-fix) |
 | 2026-12-05 | v3.0.0-WP-happy-new-year-2027 | [打开](./3-0-0-wp-happy-new-year-2027) |
 | 2026-12-04 | v3.0.0-WP-09b-peripheral-controllers-implementation | [打开](./3-0-0-wp-09b-peripheral-controllers-implementation) |
@@ -154,7 +155,7 @@ title: History — the complete version archive
 
 ## 中文说明
 
-本大区为**每一个版本**建立独立页面，共 **117 页**。
+本大区为**每一个版本**建立独立页面，共 **118 页**。
 
 - **WP-01 至 WP-07 与 WP-08a（8 页）**：考古深度页，含实机截图、打下的基础、
   扩展接口与技术债。

@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading",
-  build: 572,
+  version: "3.0.0-WP-legacy-tech-debt-cleanup",
+  build: 560,
   date: "2026-12-06",
-  changes: "The VFS root was a lie and L1 applications were welded into the kernel; this release fixes both. Until now the kernel mounted a ramfs at / and seeded it with /etc /tmp /dev /bin plus an /etc/motd, so `ls /` listed an in-memory fabrication no matter what medium the machine had booted from - the disk's real tree was invisible unless the user guessed a mount command, and the fabricated /etc held a motd that existed nowhere on disk. A new root service walks the block devices the driver layer discovered and mounts the first one carrying a recognised file system AT /, through the ordinary mount path so the mount table, node cache and case-sensitivity rules are the same ones every other mount uses. Writable media are tried before the optical one because the L1 directory must be editable at runtime; a read-only real ISO still beats an in-memory fabrication when the release medium is all that is attached, and a machine with no readable medium gets an honest, empty ramfs plus a logged reason. Verified on the release ISO: `root: mounted iso9660 from cd0 at /` and `ls /` returns exactly what xorriso reports for the image; on a FAT32 root disk, `root: mounted fat32 from hda at /`. Three latent ordering bugs surfaced once the root became real and are fixed with it: the config store and the kernel log file both came up before any medium existed, and the config backend aborted bring-up when it could not write a read-only medium - both now run after the root mount, and a read-only medium falls back to the compiled defaults and reports non-persistence honestly. Second: every L1 program used to be compiled into the kernel as a gzip stream (439 KiB, 30028 lines of generated header) and resolved through a generated table, so adding a command meant rebuilding the kernel and deleting one was impossible. Only ush stays embedded - it is the default boot entry and must exist before any file system does - while the other 296 ship as standalone ELF files under /l1apps and are read through the VFS. The program set is now a file-system fact: `ls /l1apps` IS the command list. Verified end to end: delete /l1apps/uname.elf and `uname` reports command not found; copy it back and it runs, with no rebuild. Moving the programs out also returned the identity window's headroom - the kernel now ends at 0x39F000 with 384 KiB to spare where it had 24 KiB. Four load-bearing defects were found and fixed on the way: the ISO9660 driver padded the System Use area for ODD identifier lengths where ECMA-119 9.1.12 mandates EVEN, so Rock Ridge was never detected and /l1apps files read back as AB_PARTI.ELF; the loader's .elf suffix test was case-sensitive, and a FAT32 volume exposing uppercase 8.3 names yielded 100 commands out of 298 and lost `ls` itself; the ISO packer was not passing -R; and the interpreter lookup still reached for an embedded ld.so that no longer existed, breaking all five dynamically linked programs until it read the interpreter from disk too. fstest no longer assumes the root is a writable ramfs - it mounts its own scratch ramfs and stops leaking three file descriptors that made its own cleanup report FAIL. Decoupling: the root probe reuses the block devices and each driver's own superblock validation instead of re-implementing format knowledge, and the loader reads files only through VFS. The PCI MSI message address was a second copy of the LAPIC page constant and now asks the LAPIC. NAK naming: l1_tui_entry_filter.c had no svc_ prefix and is now svc_l1_tui_entry_filter.c with all four references updated. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both green; dhtest 5/5 with determinism IDENTICAL.",
+  changes: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list",
   description: {
-    en: "The VFS root was a lie and L1 applications were welded into the kernel; this release fixes both. Until now the kernel mounted a ramfs at / and seeded it with /etc /tmp /dev /bin plus an /etc/motd, so `ls /` listed an in-memory fabrication no matter what medium the machine had booted from - the disk's real tree was invisible unless the user guessed a mount command, and the fabricated /etc held a motd that existed nowhere on disk. A new root service walks the block devices the driver layer discovered and mounts the first one carrying a recognised file system AT /, through the ordinary mount path so the mount table, node cache and case-sensitivity rules are the same ones every other mount uses. Writable media are tried before the optical one because the L1 directory must be editable at runtime; a read-only real ISO still beats an in-memory fabrication when the release medium is all that is attached, and a machine with no readable medium gets an honest, empty ramfs plus a logged reason. Verified on the release ISO: `root: mounted iso9660 from cd0 at /` and `ls /` returns exactly what xorriso reports for the image; on a FAT32 root disk, `root: mounted fat32 from hda at /`. Three latent ordering bugs surfaced once the root became real and are fixed with it: the config store and the kernel log file both came up before any medium existed, and the config backend aborted bring-up when it could not write a read-only medium - both now run after the root mount, and a read-only medium falls back to the compiled defaults and reports non-persistence honestly. Second: every L1 program used to be compiled into the kernel as a gzip stream (439 KiB, 30028 lines of generated header) and resolved through a generated table, so adding a command meant rebuilding the kernel and deleting one was impossible. Only ush stays embedded - it is the default boot entry and must exist before any file system does - while the other 296 ship as standalone ELF files under /l1apps and are read through the VFS. The program set is now a file-system fact: `ls /l1apps` IS the command list. Verified end to end: delete /l1apps/uname.elf and `uname` reports command not found; copy it back and it runs, with no rebuild. Moving the programs out also returned the identity window's headroom - the kernel now ends at 0x39F000 with 384 KiB to spare where it had 24 KiB. Four load-bearing defects were found and fixed on the way: the ISO9660 driver padded the System Use area for ODD identifier lengths where ECMA-119 9.1.12 mandates EVEN, so Rock Ridge was never detected and /l1apps files read back as AB_PARTI.ELF; the loader's .elf suffix test was case-sensitive, and a FAT32 volume exposing uppercase 8.3 names yielded 100 commands out of 298 and lost `ls` itself; the ISO packer was not passing -R; and the interpreter lookup still reached for an embedded ld.so that no longer existed, breaking all five dynamically linked programs until it read the interpreter from disk too. fstest no longer assumes the root is a writable ramfs - it mounts its own scratch ramfs and stops leaking three file descriptors that made its own cleanup report FAIL. Decoupling: the root probe reuses the block devices and each driver's own superblock validation instead of re-implementing format knowledge, and the loader reads files only through VFS. The PCI MSI message address was a second copy of the LAPIC page constant and now asks the LAPIC. NAK naming: l1_tui_entry_filter.c had no svc_ prefix and is now svc_l1_tui_entry_filter.c with all four references updated. Gates: make all 0 errors 0 warnings; regression 31/31; strict matrix BIOS+UEFI both green; dhtest 5/5 with determinism IDENTICAL.",
-    zh: "VFS 的根目录一直是假的，而 L1 应用被焊死在内核里；本次发布同时解决这两件事。此前内核把一个 ramfs 挂到 /，并塞入 /etc /tmp /dev /bin 和一个人造 /etc/motd，于是无论机器从什么介质启动，`ls /` 列出的都是内存里凭空造出来的树——磁盘上真实的目录结构根本不可见，除非用户自己猜到要执行挂载命令；那个伪造的 /etc 里还放着一个磁盘上根本不存在的 motd。新增的根挂载服务会枚举驱动层发现的块设备，把第一个带有可识别文件系统的设备挂载到 /，走的仍是普通挂载通路，因此挂载表、节点缓存与大小写规则与其他挂载完全一致。可写介质优先于光介质，因为 L1 目录必须能在运行时被增删；但当机器上只有发布介质时，一个只读的真实 ISO 仍胜过内存伪造；而完全没有可读介质时，会挂载空 ramfs 并如实记录原因。已在发布 ISO 上验证：`root: mounted iso9660 from cd0 at /`，且 `ls /` 的结果与 xorriso 直接读出的镜像内容完全一致；在 FAT32 根盘上是 `root: mounted fat32 from hda at /`。根变真实之后暴露出三个潜在的顺序缺陷，一并修复：配置存储与内核日志文件都先于任何介质就绪而启动，且配置后端在无法写入只读介质时会中止整个 bring-up——两者现在都移到根挂载之后，只读介质则回退到编译内置默认值并如实报告不可持久化。第二：每个 L1 程序过去都以 gzip 形式编译进内核（439 KiB，生成的头部 30028 行）并通过生成的表解析，于是「加一条命令」意味着重编内核，而「删一条命令」根本做不到。现在只有 ush 保留内嵌——它是默认启动项，必须先于任何文件系统存在——其余 296 个都作为独立 ELF 放在 /l1apps 下、经 VFS 读取。程序集合现在是文件系统的事实：`ls /l1apps` 本身就是命令清单。已端到端验证：删除 /l1apps/uname.elf，`uname` 报找不到命令；放回去，它立刻又能运行，全程无需重编。把程序搬出去也把身份窗口的余量还了回来——内核末端现在是 0x39F000，剩 384 KiB，而改造前只剩 24 KiB。过程中发现并修复了四个关键缺陷：ISO9660 驱动对「奇数」标识符长度填充 System Use 区，而 ECMA-119 9.1.12 规定的是「偶数」，导致 Rock Ridge 从未被识别，/l1apps 下的文件读回来是 AB_PARTI.ELF；加载器的 .elf 后缀判断区分大小写，一个暴露大写 8.3 名的 FAT32 卷因此把 298 个文件识别成 100 条命令，连 `ls` 自己都丢了；ISO 打包器没有传 -R；以及解释器查找仍在伸手要一个已经不存在的内嵌 ld.so，直到它也改为从磁盘读取，五个动态链接程序才恢复正常。fstest 不再假设根是可写的 ramfs——它自己挂载一块临时 ramfs，并修掉了会让它自己的清理步骤报 FAIL 的三处 fd 泄漏。解耦方面：根探测复用块设备与各驱动自身的超级块校验，而不是重新实现格式知识；加载器只通过 VFS 读文件。PCI 的 MSI 消息地址本是 LAPIC 页常量的第二份拷贝，现在改为向 LAPIC 索取。NAK 命名方面：l1_tui_entry_filter.c 缺少 svc_ 前缀，已改为 svc_l1_tui_entry_filter.c 并同步更新全部四处引用。质量门：make all 0 错误 0 警告；回归 31/31；严格矩阵 BIOS+UEFI 双绿；dhtest 5/5 且确定性 IDENTICAL。"
+    en: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso",
       size: 9861120,
       size_h: "9.4 MiB",
-      sha256: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
+      sha256: "313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip",
-      size: 16795941,
+      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip",
+      size: 16806929,
       size_h: "16.0 MiB",
-      sha256: "61b48bc3af0cdd955da67c7b30d3b90962dfbc286c484d8f2eadc04322676b0f",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip"
+      sha256: "868f593049ef395e84dedb8760aa8033e6951a921e9e9cbb621e222cf702cce3",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz",
-      size: 1100401,
-      size_h: "1.0 MiB",
-      sha256: "b1ed87cf8ac2ab44005a97ba80cafa21c20d02d3a069c0d3b55d1b8de18d37e1",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz"
+      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
+      size: 1101265,
+      size_h: "1.1 MiB",
+      sha256: "2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading",
+    version: "3.0.0-WP-legacy-tech-debt-cleanup",
     date: "2026-12-06",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso",
         size: 9861120,
         size_h: "9.4 MiB",
-        sha256: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
+        sha256: "313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
-        size: 4775936,
+        name: "ocse-3.0.0-WP-legacy-tech-debt-cleanup.iso",
+        size: 4777984,
         size_h: "4.6 MiB",
-        sha256: "c5ac0debdecb0e5fe919c2d33332429a8134e9437c324a1a62ee97c59f532cad",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso"
+        sha256: "0c7e8243b191ecf5e54389a7d6325a184939b6a06d6cd85f7eb8262adaa836a5",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-legacy-tech-debt-cleanup.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz",
-        size: 1100401,
-        size_h: "1.0 MiB",
-        sha256: "b1ed87cf8ac2ab44005a97ba80cafa21c20d02d3a069c0d3b55d1b8de18d37e1",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz"
+        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
+        size: 1101265,
+        size_h: "1.1 MiB",
+        sha256: "2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip",
-        size: 16795941,
+        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip",
+        size: 16806929,
         size_h: "16.0 MiB",
-        sha256: "61b48bc3af0cdd955da67c7b30d3b90962dfbc286c484d8f2eadc04322676b0f",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip"
+        sha256: "868f593049ef395e84dedb8760aa8033e6951a921e9e9cbb621e222cf702cce3",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-vfs-real-root-and-l1-elf-loading.img",
+        name: "tmvm-data-3.0.0-WP-legacy-tech-debt-cleanup.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-vfs-real-root-and-l1-elf-loading.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-legacy-tech-debt-cleanup.img"
       }
     }
   },
@@ -93,6 +93,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading", date: "2026-12-06",
+      iso_sha: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
+      iso_size: 9861120 },
     { version: "3.0.0-WP-lapic-and-iso9660-fix", date: "2026-12-06",
       iso_sha: "6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088",
       iso_size: 8828928 },
