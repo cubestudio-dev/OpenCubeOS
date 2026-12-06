@@ -1,0 +1,8 @@
+远端分支列表（GitHub API, 4 个）:
+  - fix/wp-auditfix01
+  - gh-pages
+  - main
+  - speed-test-w23
+
+release-final 存在: False
+main 存在: True
