@@ -76,16 +76,16 @@ tramp_pm32:
     ; restore the pre-sleep control registers: paging tables first
     ; (CR3), then CR4 (PAE), then EFER.LME|NXE, then CR0.PG, which
     ; activates long mode.  Mirrors the WP-10-input_chipset sequence.
-    mov esp, [TRAMP+0x200]      ; low half; upper zeroed (stack < 4 GiB)
-    mov eax, [TRAMP+0x208]      ; CR3
+    mov esp, [abs TRAMP+0x200]      ; low half; upper zeroed (stack < 4 GiB)
+    mov eax, [abs TRAMP+0x208]      ; CR3
     mov cr3, eax
-    mov eax, [TRAMP+0x20C]      ; CR4 (PAE)
+    mov eax, [abs TRAMP+0x20C]      ; CR4 (PAE)
     mov cr4, eax
     mov ecx, 0xC0000080         ; EFER
     rdmsr
     or eax, 0x900               ; LME | NXE
     wrmsr
-    mov eax, [TRAMP+0x210]      ; CR0 (PG set -> long mode active)
+    mov eax, [abs TRAMP+0x210]      ; CR0 (PG set -> long mode active)
     or eax, 0x80000000
     mov cr0, eax
 
@@ -107,21 +107,29 @@ tramp_pm64:
     ; descriptor lives in the RAM-resident GDT and was busy when the
     ; machine slept).  LTR on a busy TSS descriptor raises #TS, so
     ; clear the busy bit in the descriptor first (type 0x8B -> 0x89).
-    mov eax, [TRAMP+0x216]      ; saved GDT base (< 4 GiB)
+    ;
+    ; `abs` (WP-vfs-real-root-and-l1-elf-loading): TRAMP is a numeric
+    ; constant, so [TRAMP+0x216] is an ABSOLUTE displacement rather than
+    ; a RIP-relative one.  NASM 2.16+ warns "implicit DEFAULT ABS is
+    ; deprecated" for the implicit form; stating `abs` says the same
+    ; thing explicitly and keeps the build at zero warnings (the
+    ; acceptance gate is 0 errors AND 0 warnings).  Semantics are
+    ; unchanged - the encoding is exactly what the implicit form picked.
+    mov eax, [abs TRAMP+0x216]  ; saved GDT base (< 4 GiB)
     and byte [rax+0x20+5], 0xFD ; clear TSS-descriptor busy bit (0x02)
     mov ax, 0x20                ; TSS selector (kernel GDT layout)
     ltr ax
 
     ; restore the kernel IDT
-    lidt [TRAMP+0x21C]
+    lidt [abs TRAMP+0x21C]
 
     ; tell the C caller the resume path ran
-    mov dword [TRAMP+0x228], 0x52334B4F   ; "R3KO" (TRAMP_RESUME_MAGIC)
+    mov dword [abs TRAMP+0x228], 0x52334B4F   ; "R3KO" (TRAMP_RESUME_MAGIC)
 
     ; restore the saved RSP, pop the six callee-saved registers the
     ; fire stub pushed, and RET into driver_acpi_power.c exactly as if
     ; the sleep write had returned.
-    mov rsp, [TRAMP+0x200]      ; full saved u64 RSP
+    mov rsp, [abs TRAMP+0x200]      ; full saved u64 RSP
     pop r15
     pop r14
     pop r13
