@@ -1014,5 +1014,13 @@
   "fs_iso9660_ext_not_an_iso9660_volume_no_pvd": "iso9660: 不是 ISO9660 卷（缺少主卷描述符）",
   "fs_iso9660_ext_unsupported_logical_block_size": "iso9660: 不支持的逻辑块大小（应为 2048）",
   "fs_iso9660_ext_volume_space_size_is_zero": "iso9660: 卷空间大小为 0",
-  "fs_iso9660_ext_root_directory_unreadable": "iso9660: 根目录不可读"
+  "fs_iso9660_ext_root_directory_unreadable": "iso9660: 根目录不可读",
+  "fs_root_probing": "root：正在探测 ",
+  "fs_root_probing_tail": " 个块设备以寻找真实文件系统\n",
+  "fs_root_mounted": "root：已挂载 ",
+  "fs_root_mounted_dev": "，来自 ",
+  "fs_root_mounted_tail": " 到 /（物理介质）\n",
+  "fs_root_no_medium": "没有任何块设备带有本内核可读取的文件系统",
+  "fs_root_fallback_ramfs": "root：无可用介质 - 已在 / 挂载空 ramfs（仅内存，磁盘上任何内容都不可见）\n",
+  "fs_root_failed": "root：致命错误 - 无可用介质且 ramfs 挂载失败，VFS 根仍是空占位节点\n"
 }

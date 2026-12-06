@@ -34,6 +34,19 @@ int  arch_lapic_present(void);
 /* LAPIC ID (physical, xAPIC 8-bit form). */
 u32  arch_lapic_id(void);
 
+/* xAPIC MSI message ADDRESS for this CPU (Intel SDM Vol 3C 10.11
+ * "Message Signaled Interrupts"): the local APIC's MMIO page
+ * 0xFEE00000 with the destination APIC id in bits 19:12.
+ *
+ * Exposed as an accessor so the PCI layer does NOT spell the 0xFEE00000
+ * page out again.  That value is an architectural constant rather than
+ * a device address, but it is still the LAPIC's address, and the LAPIC
+ * is the component that owns it: a second copy in the PCI code is the
+ * "re-invented wheel" the decoupling standard forbids - and it would go
+ * stale the day the LAPIC base moves (x2APIC mode, an MRR-discovered
+ * base).  Returns the address the platform actually uses. */
+u32  arch_lapic_msi_addr(void);
+
 /* End-of-interrupt for MSI vectors (and self-IPIs). */
 void arch_lapic_eoi(void);
 

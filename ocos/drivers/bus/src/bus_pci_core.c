@@ -791,13 +791,13 @@ const bus_pci_dev_t *bus_pci_find_class(u32 class_code, u32 mask, int nth) {
 /* ------------------------------------------------------------------ */
 
 /* xAPIC MSI message address (Intel SDM Vol 3, 10.11 "Message Signaled
- * Interrupts"): 0xFEE00000 | (dest_apic_id << 12). Physical destination
- * mode, no redirection hint. This address is fixed BY THE ARCHITECTURE
- * (it is the local APIC's MMIO page), not a device address, so it is a
- * constant of the platform rather than a hardcoded config address. */
+ * Interrupts").  The LAPIC owns this page, so the PCI layer asks the
+ * LAPIC for it (arch_lapic_msi_addr) instead of spelling 0xFEE00000 out
+ * here a second time - the decoupling standard's "do not reinvent the
+ * wheel" rule.  One owner means the value cannot drift between the two
+ * call sites. */
 static u32 msi_msg_addr(void) {
-    u32 dest = arch_lapic_present() ? (arch_lapic_id() & 0xFFu) : 0u;
-    return 0xFEE00000u | (dest << 12);
+    return arch_lapic_msi_addr();
 }
 
 static int vec_slot(u8 vector) {

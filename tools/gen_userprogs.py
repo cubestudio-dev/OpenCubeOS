@@ -677,6 +677,16 @@ def emit(progs, blobs):
     lines.append("")
     lines.append('#include "types.h"')
     lines.append("")
+    # WP-vfs-real-root-and-l1-elf-loading 4.2: ONLY the default boot entry
+    # is embedded.  Every other program ships as a standalone ELF under
+    # /l1apps on the medium and is loaded from there by
+    # services/l1/svc_l1_disk.c, so the kernel no longer carries an
+    # executable table of the L1 set.
+    #
+    # Why ush stays embedded: the launcher starts it at the end of kmain,
+    # and on a machine whose medium is unreadable there would otherwise
+    # be no way to reach a shell at all.  One program is the minimum that
+    # keeps the machine recoverable; the other 297 are file-system facts.
     for (name, kind, cs, asms, *rest) in progs:
         data = blobs[name]
         sym = ident(name)
@@ -691,25 +701,28 @@ def emit(progs, blobs):
             lines.append(f"const u64 userprog_{sym}_size = {len(data)};")
             lines.append("")
             continue
-        gz = gzip.compress(data, 9, mtime=0)
-        lines.append(f"const u8 userprog_gz_{sym}[] = {{")
-        for i in range(0, len(gz), 16):
-            chunk = gz[i:i + 16]
-            hex_vals = ", ".join(f"0x{b:02x}" for b in chunk)
-            comma = "," if i + 16 < len(gz) else ""
-            lines.append(f"    {hex_vals}{comma}")
-        lines.append("};")
-        lines.append(f"const u64 userprog_gz_{sym}_len = {len(gz)};")
-        lines.append(f"const u64 userprog_{sym}_raw_size = {len(data)};")
+        # WP-vfs-real-root-and-l1-elf-loading 4.2: NO embedded bytes for
+        # this program.  Its ELF is written to ocos/apps/<name>.elf by
+        # compile_c()/compile_asm() above and shipped on the medium under
+        # /l1apps; the loader reads it from the file system.  Emitting a
+        # gzip stream here would keep the whole L1 set in the kernel image
+        # (439 KiB) and would also resurrect a deleted program.
+        lines.append(f"/* {name}: shipped as /l1apps/{name}.elf ({len(data)} bytes) - not embedded */")
         lines.append("")
-    # the registry
-    lines.append("/* The execve name registry: name -> (gz stream | raw).")
-    lines.append(" * Generated mechanically from src/L1/ discovery;")
-    lines.append(" * consumed by core_userprog_lookup() + the per-app")
-    lines.append(" * inflate cache in core_usermode.c.  The hint_en/")
-    lines.append(" * hint_zh pair (WP06g2) comes from each program's")
-    lines.append(" * i18n/en.json + i18n/zh.json \"_hint\" key; the")
-    lines.append(" * help -a renderer picks by the active locale. */")
+    # the registry: DISPLAY METADATA ONLY
+    lines.append("/* The L1 name table - DISPLAY METADATA ONLY.")
+    lines.append(" *")
+    lines.append(" * WP-vfs-real-root-and-l1-elf-loading 4.2: this is no longer")
+    lines.append(" * an executable table.  A program's bytes live on the medium")
+    lines.append(" * under /l1apps/<name>.elf and are read by")
+    lines.append(" * services/l1/svc_l1_disk.c; this array carries only what the")
+    lines.append(" * help renderers need (the work-package tag and the bilingual")
+    lines.append(" * hint) plus the one embedded entry (ush) the launcher needs")
+    lines.append(" * before any file system exists.")
+    lines.append(" *")
+    lines.append(" * Deleting /l1apps/ls.elf removes the `ls` command even though")
+    lines.append(" * \"ls\" still appears here: this table lists NAMES for")
+    lines.append(" * presentation, and lookup consults the medium first. */")
     lines.append("const struct oc_userprog_decl OC_USERPROGS[] = {")
     hints = {n: (en.get("_hint", ""), zh.get("_hint", ""))
              for (n, en, zh) in I18N_APPS}
@@ -722,8 +735,8 @@ def emit(progs, blobs):
                          f"0, {len(blobs[name])}, \"{wp}\", "
                          f"\"{c_str_escape(hint_en)}\", \"{c_str_escape(hint_zh)}\" }},")
         else:
-            lines.append(f"    {{ \"{name}\", userprog_gz_{sym}, (const u8 *)0, "
-                         f"userprog_gz_{sym}_len, userprog_{sym}_raw_size, \"{wp}\", "
+            lines.append(f"    {{ \"{name}\", (const u8 *)0, (const u8 *)0, "
+                         f"0, 0, \"{wp}\", "
                          f"\"{c_str_escape(hint_en)}\", \"{c_str_escape(hint_zh)}\" }},")
     lines.append("};")
     lines.append(f"const u64 OC_USERPROGS_COUNT = {len(progs)};")

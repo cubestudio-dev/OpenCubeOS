@@ -9,15 +9,17 @@
  * store their children in the fs_vfs_node_t's first_child/next_sibling list, so
  * ramfs does not need a separate directory data structure.
  *
- * The fs is mounted at "/" during fs_ramfs_init() and creates a small default
- * tree (/etc, /tmp, /dev) so the shell has something to list.
+ * WP-vfs-real-root-and-l1-elf-loading 4.1: ramfs is NO LONGER the root.
+ * It used to mount at "/" during fs_ramfs_init() and fabricate /etc /tmp
+ * /dev /bin so the shell had something to list - an in-memory tree that
+ * shadowed the physical medium.  The root is now the real file system
+ * (svc_fs_root.c); ramfs is a scratch file system a caller mounts
+ * wherever it needs writable memory-backed storage.
  */
 #include "svc_fs_ramfs.h"
 #include "svc_fs_vfs.h"
-#include "core_console_screen.h"
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
-#include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 
 /* Private per-node data. For directories, data/capacity are 0.
  * WP-10-wp08fix1: `nlink` counts hard links sharing this inode (created
@@ -383,23 +385,18 @@ static fs_vfs_node_t *fs_ramfs_mount(const char *device) {
     (void)device;  /* ramfs has no backing device */
     fs_vfs_node_t *root = fs_ramfs_new_node("", VFS_TYPE_DIR);
     if (!root) return NULL;
-    /* Create a small default tree. */
-    static const char *default_dirs[] = { "etc", "tmp", "dev", "bin" };
-    for (int i = 0; i < (int)(sizeof(default_dirs) / sizeof(default_dirs[0])); i++) {
-        fs_vfs_node_t *d = fs_ramfs_new_node(default_dirs[i], VFS_TYPE_DIR);
-        if (d) fs_vfs_attach_child(root, d);
-    }
-    /* Create a tiny /etc/motd so `cat` has something to read. */
-    fs_vfs_node_t *etc = fs_ramfs_lookup(root, "etc");
-    if (etc) {
-        fs_vfs_node_t *motd = fs_ramfs_new_node("motd", VFS_TYPE_FILE);
-        if (motd) {
-            fs_vfs_attach_child(etc, motd);
-            const char *text = "Open Cube OS - WP-05 ramfs ready\n";
-            int len = (int)strlen(text);
-            fs_ramfs_write(motd, 0, text, len);
-        }
-    }
+    /* WP-vfs-real-root-and-l1-elf-loading 4.1: NO SEEDED TREE.
+     *
+     * This mount used to fabricate /etc /tmp /dev /bin plus an /etc/motd
+     * inside every fresh ramfs root, and the boot mounted that ramfs at
+     * "/" - so `ls /` listed an in-memory lie that had no relation to the
+     * physical medium.  The real root is now the physical file system
+     * (services/fs/svc_fs_root.c) and nothing may be seeded into a
+     * mounted directory: what the user lists is what the medium holds.
+     *
+     * An empty root is also the honest state for a ramfs used as a
+     * scratch mount - the caller creates the directories it actually
+     * wants (fstest does exactly that on its own mount now). */
     return root;
 }
 
@@ -461,12 +458,18 @@ void fs_ramfs_init(void) {
 
     fs_vfs_register_fs("ramfs", &g_ramfs_fs_ops, &g_ramfs_file_ops, &g_ramfs_dir_ops);
 
-    int rc = fs_vfs_mount("ramfs", "/", NULL);
-    if (rc < 0) {
-        screen_console_puts(l0_tr_("fs_ramfs_ramfs_mount_at_failed"));
-        return;
-    }
-    screen_console_puts(l0_tr_("fs_ramfs_ramfs_mounted_at"));
+    /* WP-vfs-real-root-and-l1-elf-loading 4.1: REGISTER ONLY - do not
+     * mount here.  The old code mounted ramfs at "/" unconditionally,
+     * which is exactly what made the root a lie: every boot listed an
+     * in-memory tree whether or not a disk was attached, and the real
+     * medium was only reachable through manually mounted paths.
+     *
+     * services/fs/svc_fs_root.c now owns the root decision: it mounts
+     * the physical file system at "/" and only falls back to ramfs when
+     * the machine has no usable medium at all (where an empty,
+     * honestly-labelled in-memory root is better than no root).
+     * ramfs stays registered so that fallback and the scratch mounts
+     * (fstest and other self-tests) can use it. */
 }
 
 void fs_ramfs_get_stats(int *total_nodes, int *total_size) {

@@ -113,6 +113,36 @@ else
          "the TM-VM historical kernels" >&2
 fi
 
+# --- 2d. WP-vfs-real-root-and-l1-elf-loading 4.2: the L1 applications
+#          ride the medium under /l1apps as INDEPENDENT ELF files.
+#
+#          This is what makes the L1 set a file-system fact instead of a
+#          kernel build fact: the loader lists /l1apps and runs what it
+#          finds, so a user can delete /l1apps/ls.elf and the `ls`
+#          command disappears, or copy a new ELF in and run it - no
+#          kernel rebuild.  The files come from ocos/apps/, which
+#          tools/gen_userprogs.py already emits as one standalone ELF
+#          per application (298 of them).
+#
+#          Names are preserved exactly (lowercase, underscores) because
+#          the ISO is packed with Rock Ridge (see the -R below), so the
+#          medium carries /l1apps/update_check_test.elf rather than an
+#          8.3 mangling of it.
+L1APP_SRC="$OC_ROOT/ocos/apps"
+if [ -d "$L1APP_SRC" ]; then
+    mkdir -p "$ISO_STAGE/l1apps"
+    L1_N=0
+    for f in "$L1APP_SRC"/*.elf; do
+        [ -e "$f" ] || continue
+        cp "$f" "$ISO_STAGE/l1apps/"
+        L1_N=$((L1_N + 1))
+    done
+    echo "[build_iso] staged $L1_N L1 application ELF(s) under /l1apps"
+else
+    echo "[build_iso] WARNING: $L1APP_SRC missing - the medium will carry" \
+         "no /l1apps and the L1 set falls back to the embedded registry" >&2
+fi
+
 # --- 3. assemble: BIOS El Torito (the OCRMECL composite) + UEFI El
 #        Torito (1 MiB ESP FAT with /EFI/BOOT/BOOTX64.EFI = OCRMECL),
 #        G13 seals and all, through the same OCBL packer ---

@@ -1014,5 +1014,13 @@
   "fs_iso9660_ext_not_an_iso9660_volume_no_pvd": "iso9660: not an ISO9660 volume (no primary volume descriptor)",
   "fs_iso9660_ext_unsupported_logical_block_size": "iso9660: unsupported logical block size (expected 2048)",
   "fs_iso9660_ext_volume_space_size_is_zero": "iso9660: volume space size is zero",
-  "fs_iso9660_ext_root_directory_unreadable": "iso9660: the root directory is unreadable"
+  "fs_iso9660_ext_root_directory_unreadable": "iso9660: the root directory is unreadable",
+  "fs_root_probing": "root: probing ",
+  "fs_root_probing_tail": " block device(s) for a real file system\n",
+  "fs_root_mounted": "root: mounted ",
+  "fs_root_mounted_dev": " from ",
+  "fs_root_mounted_tail": " at / (physical medium)\n",
+  "fs_root_no_medium": "no block device carries a file system this kernel can read",
+  "fs_root_fallback_ramfs": "root: NO MEDIUM - mounted empty ramfs at / (in-memory, nothing on disk is visible)\n",
+  "fs_root_failed": "root: FATAL - no medium and ramfs mount failed, the VFS root stays an empty placeholder\n"
 }

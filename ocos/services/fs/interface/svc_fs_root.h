@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
+/* Open Cube OS - WP-vfs-real-root-and-l1-elf-loading 4.1
+ * File: fs/interface/svc_fs_root.h
+ * Purpose: the REAL root mount - the boot-time interface that puts a
+ *          physical medium at "/".
+ *
+ * The VFS root used to be a ramfs the kernel created in memory and
+ * seeded with /etc /tmp /dev /bin, so `ls /` showed a tree that had no
+ * relation to the disk the machine booted from.  This service is the
+ * replacement owner of that decision: it walks the block devices the
+ * driver layer discovered, mounts the first one that carries a
+ * recognised file system at "/", and reports honestly when the machine
+ * carries no usable medium.
+ *
+ * Ordering: mount at "/" happens through the ordinary
+ * fs_vfs_mount("fat32"|"exfat"|"ext4"|"iso9660", "/", dev) path, so the
+ * VFS mount table, node cache and case-sensitivity rules are the same
+ * ones every other mount uses - there is no second, privileged mount
+ * mechanism to keep in sync.
+ */
+#ifndef OC_FS_ROOT_H
+#define OC_FS_ROOT_H
+
+#include "types.h"
+
+/* File systems the root probe tries, in order, and the VFS type name
+ * each maps to.  Read/write media win over read-only ones: a FAT32 or
+ * ext4 disk can hold /l1apps and let the user add or delete a program,
+ * which an optical ISO cannot.  ISO9660 stays last because the release
+ * medium is frequently the only thing attached, and a read-only real
+ * root still beats an in-memory lie. */
+#define FS_ROOT_PROBE_MAX 5
+
+typedef struct {
+    int  mounted;                       /* 1 = "/" is a physical medium */
+    char fs_type[16];                   /* "fat32" / "iso9660" / ...   */
+    char device[32];                    /* block device the root came from */
+    char fallback_reason[128];          /* why no medium could be used (i18n text) */
+} fs_root_status_t;
+
+/* Mount the real root.  Called once by the boot path after the block
+ * drivers and the file system drivers are up.  Returns 0 when "/" is a
+ * physical file system, 1 when it had to fall back to ramfs (a
+ * machine with no readable medium), negative on a hard error.
+ *
+ * Idempotent: a second call reports the state without remounting. */
+int fs_root_mount(void);
+
+/* The status of the root decision (never NULL). */
+const fs_root_status_t *fs_root_get_status(void);
+
+/* 1 when "/" is a physical medium rather than the no-medium fallback. */
+int fs_root_is_real(void);
+
+#endif /* OC_FS_ROOT_H */

@@ -219,9 +219,36 @@ static const u8 *interp_lookup(const char *path, u64 path_len, u64 *out_size) {
              * inflate cache (see g_interp_table).  The walk stays in
              * core - core_userprog_lookup() lives in services/sysapi
              * and core must not depend on services. */
+            /* WP-vfs-real-root-and-l1-elf-loading 4.2: the interpreter
+             * is now a DISK program like every other L1 entry (it is
+             * shipped as /l1apps/ld_so.elf), so it is loaded through the
+             * same file-system loader.  The old path inflated an
+             * embedded gzip stream from the registry; that stream is
+             * gone, and reading the registry here would have returned a
+             * NULL gz pointer and broken every dynamically linked
+             * program (the regression battery caught exactly that:
+             * dyn_hello/so_test/dlsym_test/pie_test/reloc_test all
+             * failed with "unknown program").
+             *
+             * Order: disk first (authoritative - a replaced ld.so must
+             * be what runs), then the embedded registry as the
+             * no-medium fallback (ush is the only embedded entry, so
+             * this normally reports not-found on a diskless box, which
+             * is the honest answer: there is no interpreter to load). */
+            {
+                extern const u8 *l1_disk_load(const char *name, u64 *size_out);
+                extern int l1_disk_available(void);
+                if (l1_disk_available()) {
+                    u64 dsize = 0;
+                    const u8 *delf = l1_disk_load(g_interp_table[i].prog_name,
+                                                  &dsize);
+                    if (delf && dsize > 0) { *out_size = dsize; return delf; }
+                }
+            }
             for (u64 k = 0; k < OC_USERPROGS_COUNT; k++) {
                 if (strcmp(g_interp_table[i].prog_name,
                            OC_USERPROGS[k].name) == 0) {
+                    if (!OC_USERPROGS[k].gz && !OC_USERPROGS[k].raw) return NULL;
                     const u8 *elf = core_userprog_inflate(k);
                     if (!elf) return NULL;
                     *out_size = OC_USERPROGS[k].raw_size;

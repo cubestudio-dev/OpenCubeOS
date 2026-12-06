@@ -2,7 +2,7 @@
 /* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
 /* Open Cube OS - WP-tui-input-encoding-hardening 4.1
  * WP-runtime-hardening-and-experience-rebase 4.7 (CONFIG_TUI tri-state)
- * File: ocos/services/l1/src/l1_tui_entry_filter.c
+ * File: ocos/services/l1/src/svc_l1_tui_entry_filter.c
  * Purpose: the hidden-entry set for the registry presentation
  *          surfaces (see interface/svc_l1_entry_filter.h).
  *

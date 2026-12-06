@@ -300,7 +300,22 @@ static int iso_parse_dirent(fs_iso_ctx_t *ctx, const u8 *rec, u32 avail,
                     sizeof(out->name));
 
     su_off = 33 + id_len;
-    if (!ctx->has_joliet && (id_len & 1)) su_off++;   /* ECMA-119 9.1.12 */
+    if (!ctx->has_joliet && !(id_len & 1)) su_off++;   /* ECMA-119 9.1.12 */
+
+    /* ECMA-119 9.1.12: the file identifier is followed by ONE padding
+     * byte when - and only when - the identifier length is EVEN, so the
+     * record's fields keep their byte alignment.
+     *
+     * This test was inverted (it padded ODD lengths), which silently
+     * missed every System Use area: measured on an xorriso -R image,
+     * id_len=1 puts "PX" at 34 (=33+1, no pad) and id_len=6 puts it at
+     * 40 (=33+6+1, one pad byte).  The consequence was invisible until
+     * this work package needed it: no SUSP entry was ever found, so
+     * has_rockridge stayed 0 for every record and the driver fell back
+     * to the 8.3 identifier - /l1apps files read back as
+     * "AB_PARTI.ELF;1" instead of "ab_partition_test.elf", and the L1
+     * loader (which needs the real name to build a command name) found
+     * zero programs on a medium that carried 296 of them. */
     if (su_off < rec_len) {
         su_len = rec_len - su_off;
         if (ctx->has_rockridge) {
@@ -514,7 +529,10 @@ static fs_vfs_node_t *fs_iso_mount(const char *device) {
             u32 rl = rec[0];
             if (rl >= ISO_DIRREC_MIN && rl <= ISO_SECTOR) {
                 u32 idlen = rec[32];
-                u32 su = 33 + idlen + (idlen & 1);
+                /* ECMA-119 9.1.12: pad after an EVEN identifier length
+                 * (same rule as iso_parse_dirent - see the long note
+                 * there; the duplicated test had the same inversion). */
+                u32 su = 33 + idlen + ((idlen & 1) ? 0 : 1);
                 if (su + 7 < rl && rec[su] == 'S' && rec[su + 1] == 'P') {
                     ctx->has_rockridge = 1;
                 }

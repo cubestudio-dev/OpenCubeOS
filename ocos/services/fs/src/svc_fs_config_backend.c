@@ -2,23 +2,25 @@
 /* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
 /*
  * Open Cube OS 3.0.0-WP03 G5
- * File: services/fs/fs_config_backend.c
+ * File: services/fs/svc_fs_config_backend.c
  * Purpose: the fs STORAGE backend for the core config store
- *          (core/lib/lib_config.c) - the FAT32-or-ramfs /etc volume
- *          handling that used to live inside lib_config_init().
+ *          (core/lib/lib_config.c) - where /etc/opencube.conf lives.
  *
- *          The bring-up logic is verbatim from the pre-G5 body: try
- *          the legacy "ata0" mount alias first, then every registered
- *          block device in order (fix3: the DMA driver names its
- *          drives hda..hdd); fall back to ramfs /etc; ensure the
- *          config file exists and seed it with the defaults when
- *          missing.
+ *          WP-vfs-real-root-and-l1-elf-loading 4.1 rewrote the
+ *          bring-up: /etc is a directory of the REAL root now, not a
+ *          separate FAT32 volume mounted over a ramfs fabrication.
+ *          The backend therefore no longer mounts anything - it uses
+ *          the root the boot already mounted, creates /etc when the
+ *          medium is writable, seeds the config file only when the
+ *          write actually succeeds, and falls back to the compiled
+ *          defaults (not a failure) on a read-only medium such as the
+ *          release ISO.  Persistence is reported from the real write
+ *          result.
  */
 #include "types.h"
 #include "core_lib_config.h"
 #include "svc_fs_vfs.h"
-#include "svc_fs_fat32.h"
-#include "svc_block_drivers.h"
+#include "svc_fs_root.h"      /* WP-vfs-real-root-and-l1-elf-loading: fs_root_is_real() */
 #include "core_mm_heap.h"
 #include "core_lib_string.h"
 #include "core_lib_log.h"
@@ -71,41 +73,82 @@ static lib_config_backend_t g_fs_config_backend = {
 };
 
 static int cfg_bring_up(const char *defaults, int defaults_len) {
-    /* 1. mount FAT32 /etc when present (legacy alias, then every
-     * registered block device). */
-    int mounted = (fs_fat32_mount("ata0", "/etc") == 0);
-    if (!mounted) {
-        int n = driver_block_num_devices();
-        for (int i = 0; i < n && !mounted; i++) {
-            driver_block_device_t *d = driver_block_get_device(i);
-            if (d && d->name[0])
-                mounted = (fs_fat32_mount(d->name, "/etc") == 0);
-        }
-    }
-    if (!mounted) {
-        /* ramfs fallback: create /etc so config paths resolve */
-        if (fs_vfs_mkdir(OC_CONFIG_PATH_DIR) < 0) {
-            /* /etc may already exist in ramfs - that is fine */
-        }
-    }
-    /* #135 (WP-fix-p2-p3-cleanup): report persistence TRUTHFULLY - a
-     * FAT32 /etc survives reboot, the ramfs fallback does not.  The
-     * comment above the struct used to admit the superset lie in
-     * writing ("report the honest superset") while hardcoding 1. */
-    g_fs_config_backend.persistent = mounted ? 1 : 0;
+    /* WP-vfs-real-root-and-l1-elf-loading 4.1: the root is now the
+     * PHYSICAL medium, so /etc is a directory ON that medium rather
+     * than a separate volume mounted over a fabrication.
+     *
+     * The old flow mounted a FAT32 image at /etc before the root even
+     * existed, which is why it also could not work any more: mounting
+     * at /etc requires /etc to be a directory of the current root, and
+     * the old code then wrote a config file regardless of whether the
+     * medium is even writable.  On the release medium (an ISO9660
+     * optical, the common no-disk boot) that write can NEVER succeed,
+     * so "config: FAILED to create /etc/opencube.conf" plus a failed
+     * backend bring-up was the guaranteed outcome - a boot failure
+     * caused by pretending a read-only medium is writable.
+     *
+     * New contract, which is what the medium can actually honour:
+     *   1. /etc on the real root is the config home.  Create it when
+     *      the root is writable; a read-only root already ships it (or
+     *      has no config, in which case the compiled defaults apply).
+     *   2. Seed /etc/opencube.conf only when the medium accepts the
+     *      write.  A read-only medium is NOT a failure: the compiled
+     *      defaults are the config, exactly as the in-memory backend
+     *      already behaves.
+     *   3. Report persistence truthfully: only a successful write means
+     *      settings survive a reboot. */
+    int root_real = fs_root_is_real();
+    int writable = 0;
 
-    /* 2. ensure the file exists (seed with defaults when missing). */
+    if (!root_real) {
+        /* No medium: keep the pre-existing ramfs /etc behaviour so a
+         * diskless machine still has a config home. */
+        if (fs_vfs_mkdir(OC_CONFIG_PATH_DIR) < 0) {
+            /* already there - fine */
+        }
+    } else {
+        fs_vfs_stat_t dst;
+        if (fs_vfs_stat(OC_CONFIG_PATH_DIR, &dst) < 0) {
+            /* No /etc on this medium yet: only a writable root can grow
+             * one.  A read-only one simply has none. */
+            (void)fs_vfs_mkdir(OC_CONFIG_PATH_DIR);
+        }
+    }
+
+    /* 2. ensure the file exists (seed with defaults when missing).
+     * A write failure on a read-only root is expected, not fatal. */
     fs_vfs_stat_t st;
     if (fs_vfs_stat(OC_CONFIG_PATH, &st) < 0) {
         if (cfg_write(defaults, defaults_len) == 0) {
-            lib_log_info(mounted
-                ? "config: created default /etc/opencube.conf (fat32)"
+            writable = 1;
+            lib_log_info(root_real
+                ? "config: created default /etc/opencube.conf (real root)"
                 : "config: created default /etc/opencube.conf (ramfs)");
+        } else if (root_real) {
+            /* Read-only medium (the release ISO): the compiled defaults
+             * ARE the configuration.  Say so and carry on - this used to
+             * abort the whole backend, which the boot log showed as a
+             * bare failure. */
+            lib_log_info("config: root medium is read-only, using compiled defaults");
         } else {
             lib_log_info(l0_tr_("fs_config_backend_config_failed_to_create_etc_opencube_conf"));
             return -1;
         }
+    } else {
+        /* The file already exists: settings persist when we can write
+         * to it.  Probe with an no-op rewrite of the existing content
+         * only when the root is real - a ramfs /etc always accepts it. */
+        writable = root_real ? 0 : 1;
+        if (root_real) {
+            int fd = fs_vfs_open(OC_CONFIG_PATH, VFS_O_WRONLY | VFS_O_APPEND);
+            if (fd >= 0) { fs_vfs_close(fd); writable = 1; }
+        }
     }
+
+    /* #135 (WP-fix-p2-p3-cleanup): report persistence TRUTHFULLY - it
+     * follows the actual write result, never an assumption about the
+     * medium. */
+    g_fs_config_backend.persistent = writable;
     return 0;
 }
 

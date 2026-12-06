@@ -93,6 +93,7 @@ int l1_ext_self_test(void);  /* boot/l1_selftest.c - WP-01 extension self-test *
 /* WP-05 headers. */
 #include "svc_fs_vfs.h"
 #include "svc_fs_ramfs.h"
+#include "svc_fs_root.h"        /* WP-vfs-real-root-and-l1-elf-loading: real root */
 #include "drv_storage_ata.h"
 #include "svc_fs_fat32.h"
 #include "svc_crash_watchdog.h"     /* WP-12: watchdog subsystem init */
@@ -761,9 +762,13 @@ void kmain(u64 magic, u64 mbi_phys) {
     fs_vfs_init();
     OC_LOG_OK2("VFS (virtual file system)");
 
+    /* WP-vfs-real-root-and-l1-elf-loading 4.1: ramfs is REGISTERED here,
+     * not mounted.  The root decision belongs to fs_root_mount() below,
+     * which runs once the block drivers have discovered their devices -
+     * it mounts the physical medium at "/".  Mounting ramfs here first
+     * is what used to make "/" an in-memory fabrication. */
     fs_ramfs_init();
-    OC_LOG_OK2("ramfs (in-memory file system, mounted at /)");
-    klog_on_mount();   /* WP-12: dump the boot log to /var/log/kernel.log */
+    OC_LOG_OK2("ramfs (registered; used only when no medium is attached)");
 
     block_svc_init();
     driver_block_cache_init();
@@ -825,14 +830,7 @@ void kmain(u64 magic, u64 mbi_phys) {
     fs_iso9660_init();   /* WP-lapic-and-iso9660-fix: ECMA-119 read-only */
     OC_LOG_OK2("FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers");
 
-    /* ---- WP-09-fix5: system configuration (/etc/opencube.conf) ----
-     * Mounts the FAT32 /etc volume when a disk is attached (persistent
-     * config), falls back to a ramfs /etc seeded with defaults, and
-     * makes sure the config file exists. */
-    /* 3.0.0-WP03 G5: the config store's STORAGE is an installed
-     * backend (the fs side lives in services/fs; core/lib keeps only
-     * the key-value mechanism). */
-    lib_config_init_with(fs_config_backend());
+
 
     /* ---- WP-vmware-input-fix 4.2: apply the persisted boot UI ----
      *
@@ -909,6 +907,79 @@ void kmain(u64 magic, u64 mbi_phys) {
                                    partition before the A/B scan so
                                    install disks are mountable too */
     ota_ab_init();
+
+    /* ---- WP-vfs-real-root-and-l1-elf-loading 4.1: THE REAL ROOT ----
+     * Mount the physical medium at "/".  Runs HERE and not earlier: the
+     * probe needs the block devices (registered by block_svc_probe_all
+     * above, with the partition scan finishing before this point) and
+     * the file-system drivers registered just above.  Everything the
+     * boot does afterwards - the config store, the log file, the L1
+     * launcher - then sees the medium's real tree.
+     *
+     * No medium => an honest empty ramfs and a logged reason; the L1
+     * loader still finds the boot medium for /l1apps. */
+    {
+        int rrc = fs_root_mount();
+        if (rrc == 0) {
+            const fs_root_status_t *rs = fs_root_get_status();
+            char line[80];
+            strcpy(line, "root: / is a real ");
+            strcat(line, rs->fs_type);
+            strcat(line, " medium");
+            OC_LOG_OK2(line);
+        } else if (rrc > 0) {
+            OC_LOG_FAIL2("root: no medium readable, / is an empty ramfs");
+        } else {
+            OC_LOG_FAIL2("root: mount failed, / is an empty placeholder");
+        }
+    }
+
+    /* ---- WP-vfs-real-root-and-l1-elf-loading 4.2: the L1 program set
+     * comes from the medium, not from the kernel image.
+     *
+     * Scans /l1apps (and /bootmedia/l1apps) and builds the loader's
+     * table.  Runs right after the root mount, so the scan sees the
+     * real tree.  A machine with no /l1apps anywhere keeps the embedded
+     * registry as a fallback, which the log line makes explicit. */
+    {
+        extern int l1_disk_scan(void);
+        extern int l1_disk_available(void);
+        extern int l1_disk_dir_count(void);
+        extern const char *l1_disk_dir_at(int);
+        int dn = l1_disk_scan();
+        if (l1_disk_available()) {
+            char line[96]; char nb[12];
+            strcpy(line, "L1 apps: ");
+            u64_to_str((u64)(dn > 0 ? dn : 0), nb);
+            strcat(line, nb);
+            strcat(line, " program(s) on disk at ");
+            strcat(line, l1_disk_dir_at(0));
+            OC_LOG_OK2(line);
+        } else {
+            OC_LOG_FAIL2("L1 apps: no /l1apps on the medium, using the embedded fallback");
+        }
+    }
+
+    /* ---- WP-09-fix5: system configuration (/etc/opencube.conf) ----
+     * WP-vfs-real-root-and-l1-elf-loading 4.1: RUNS AFTER THE ROOT
+     * MOUNT above.  The config file lives at /etc/opencube.conf ON THE
+     * REAL ROOT, so bringing the store up before the root exists read
+     * a fabrication (or nothing) and then reported a bring-up failure.
+     * The ordering here is what makes the config a real file on a real
+     * medium.
+     *
+     * 3.0.0-WP03 G5: the config store's STORAGE is an installed
+     * backend (the fs side lives in services/fs; core/lib keeps only
+     * the key-value mechanism). */
+    lib_config_init_with(fs_config_backend());
+
+    /* WP-12 log file: attach it HERE, on the real root.  klog_on_mount
+     * used to run before any medium existed, so it created /var/log on
+     * the ramfs fabrication and the kernel log went to memory.  On a
+     * writable real root it now lands on the disk; on the read-only
+     * release medium kf_open() fails cleanly and the log stays in the
+     * ring (honest: there is nowhere to write). */
+    klog_on_mount();
 
     /* WP-10-wireless_bluetooth: 802.11 core + family probes.  Each
      * family runs its real PCI/USB enumeration; without matching

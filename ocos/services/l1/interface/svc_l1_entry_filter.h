@@ -20,7 +20,7 @@
  *                  all (discovery skips the folders), nothing to hide.
  *
  * The k_hidden[] table in the implementation
- * (ocos/services/l1/src/l1_tui_entry_filter.c) is the single fact
+ * (ocos/services/l1/src/svc_l1_tui_entry_filter.c) is the single fact
  * source for the audit tooling - keep it a flat quoted C string list.
  */
 #ifndef SVC_L1_ENTRY_FILTER_H

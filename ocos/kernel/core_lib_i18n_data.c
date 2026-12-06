@@ -353,8 +353,24 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "fs_fat32_fat_read_boot_sector_failed_rc", "fat32: read boot sector failed rc=" },
     { "fs_fat32_fat_registered_read_write", "fat32: registered (read/write)\n" },
     { "fs_fat32_fat_volume_has_no_data_clusters", "fat32: volume has no data clusters\n" },
+    { "fs_iso9660_ext_drive_not_present", "iso9660: drive not present" },
+    { "fs_iso9660_ext_invalid_device_string", "iso9660: invalid device string" },
+    { "fs_iso9660_ext_no_free_mount_slot", "iso9660: no free mount slot" },
+    { "fs_iso9660_ext_not_an_iso9660_volume_no_pvd", "iso9660: not an ISO9660 volume (no primary volume descriptor)" },
+    { "fs_iso9660_ext_read_descriptor_failed", "iso9660: cannot read the volume descriptor" },
+    { "fs_iso9660_ext_root_directory_unreadable", "iso9660: the root directory is unreadable" },
+    { "fs_iso9660_ext_unsupported_logical_block_size", "iso9660: unsupported logical block size (expected 2048)" },
+    { "fs_iso9660_ext_volume_space_size_is_zero", "iso9660: volume space size is zero" },
     { "fs_ramfs_ramfs_mount_at_failed", "ramfs: mount at / failed\n" },
     { "fs_ramfs_ramfs_mounted_at", "ramfs: mounted at /\n" },
+    { "fs_root_failed", "root: FATAL - no medium and ramfs mount failed, the VFS root stays an empty placeholder\n" },
+    { "fs_root_fallback_ramfs", "root: NO MEDIUM - mounted empty ramfs at / (in-memory, nothing on disk is visible)\n" },
+    { "fs_root_mounted", "root: mounted " },
+    { "fs_root_mounted_dev", " from " },
+    { "fs_root_mounted_tail", " at / (physical medium)\n" },
+    { "fs_root_no_medium", "no block device carries a file system this kernel can read" },
+    { "fs_root_probing", "root: probing " },
+    { "fs_root_probing_tail", " block device(s) for a real file system\n" },
     { "fs_vfs_no_dev", "(no dev)" },
     { "fs_vfs_open_file_s", " open file(s))\n" },
     { "fs_vfs_vfs_cannot_unmount_the_root_filesystem", "vfs: cannot unmount the root filesystem\n" },
@@ -1015,7 +1031,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "wp_ush", "shell service commands (former ush SVC rows)" },
     { "wp_watchdog", "watchdog service" }
 };
-const int L0_I18N_EN_N = 1008;
+const int L0_I18N_EN_N = 1024;
 const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "audio_ac97_ac", "ac97: 8086:" },
     { "audio_ac97_ac_2", "AC'97: " },
@@ -1364,8 +1380,24 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "fs_fat32_fat_read_boot_sector_failed_rc", "fat32: 读取引导扇区失败 rc=" },
     { "fs_fat32_fat_registered_read_write", "fat32: 已注册 (可读写)\n" },
     { "fs_fat32_fat_volume_has_no_data_clusters", "fat32: 卷中没有数据簇\n" },
+    { "fs_iso9660_ext_drive_not_present", "iso9660: 驱动器不存在" },
+    { "fs_iso9660_ext_invalid_device_string", "iso9660: 设备字符串无效" },
+    { "fs_iso9660_ext_no_free_mount_slot", "iso9660: 无空闲挂载槽" },
+    { "fs_iso9660_ext_not_an_iso9660_volume_no_pvd", "iso9660: 不是 ISO9660 卷（缺少主卷描述符）" },
+    { "fs_iso9660_ext_read_descriptor_failed", "iso9660: 无法读取卷描述符" },
+    { "fs_iso9660_ext_root_directory_unreadable", "iso9660: 根目录不可读" },
+    { "fs_iso9660_ext_unsupported_logical_block_size", "iso9660: 不支持的逻辑块大小（应为 2048）" },
+    { "fs_iso9660_ext_volume_space_size_is_zero", "iso9660: 卷空间大小为 0" },
     { "fs_ramfs_ramfs_mount_at_failed", "ramfs: 挂载到 / 失败\n" },
     { "fs_ramfs_ramfs_mounted_at", "ramfs: 已挂载到 /\n" },
+    { "fs_root_failed", "root：致命错误 - 无可用介质且 ramfs 挂载失败，VFS 根仍是空占位节点\n" },
+    { "fs_root_fallback_ramfs", "root：无可用介质 - 已在 / 挂载空 ramfs（仅内存，磁盘上任何内容都不可见）\n" },
+    { "fs_root_mounted", "root：已挂载 " },
+    { "fs_root_mounted_dev", "，来自 " },
+    { "fs_root_mounted_tail", " 到 /（物理介质）\n" },
+    { "fs_root_no_medium", "没有任何块设备带有本内核可读取的文件系统" },
+    { "fs_root_probing", "root：正在探测 " },
+    { "fs_root_probing_tail", " 个块设备以寻找真实文件系统\n" },
     { "fs_vfs_no_dev", "(无设备)" },
     { "fs_vfs_open_file_s", " 个已打开的文件)\n" },
     { "fs_vfs_vfs_cannot_unmount_the_root_filesystem", "vfs: 无法卸载根文件系统\n" },
@@ -2026,4 +2058,4 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "wp_ush", "shell 服务命令（原 ush SVC 行）" },
     { "wp_watchdog", "看门狗服务" }
 };
-const int L0_I18N_ZH_N = 1008;
+const int L0_I18N_ZH_N = 1024;

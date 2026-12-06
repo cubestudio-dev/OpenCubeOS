@@ -1,0 +1,1015 @@
+[runner] extra args: ['-drive', 'if=ide,format=raw,file=/tmp/newpkg/dyn_test.img']
+[runner] starting QEMU: opencube.iso
+[runner] will run 2 command(s): ['uname', 'ls /l1apps']
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-lapic-and-iso9660-fix build 570)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D490
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
+[b2a] scanning BIOS drives (boot=0xE0)
+  drive 0x80: 196608 sectors x 512 B
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 80 00 AB 08 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1983440
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
+[0;1HOpen Cube OS Boot Loader (3.0.0-WP-lapic-and-iso9660-fix build 570)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (cd0)[0m[5;1HOCIRE recovery (cd0)[6;1HShutdown[2;1HBooting Open Cube OS (cd0) in 10s                                             [2;1HBooting Open Cube OS (cd0) in 9s                                              [2;1HBooting Open Cube OS (cd0) in 8s                                              [2;1HBooting Open Cube OS (cd0) in 7s                                              [2;1HBooting Open Cube OS (cd0) in 6s                                              [2;1HBooting Open Cube OS (cd0) in 5s                                              [2;1HBooting Open Cube OS (cd0) in 4s                                              [2;1HBooting Open Cube OS (cd0) in 3s                                              [2;1HBooting Open Cube OS (cd0) in 2s                                              [2;1HBooting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 53
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x00204270 size=1983440
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-lapic-and-iso9660-fix kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-lapic-and-iso9660-fix]    Open Cube OS - L0 kernel (3.0.0-WP-lapic-and-iso9660-fix)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 929 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.037] console input line editor......................... OK
+[00:00:00.039] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.041] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.045] exception self-test............................... OK
+[00:00:00.052] PMM (physical memory manager)..................... OK
+[00:00:00.054] VMM (virtual memory manager)...................... OK
+[00:00:00.060] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.063] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.068] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.071] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=38 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
+  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
+  Chassis : QEMU
+[00:00:00.111] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.125] AML interpreter self-test (9/9)................... OK
+[00:00:00.132] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.135] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.147] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.149] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.152] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.157] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.160] P2SB bridge....................................... FAIL
+[00:00:00.163] PCH GPIO controller............................... FAIL
+[00:00:00.499] PCH SPI flash controller.......................... FAIL
+[00:00:00.501] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.506] 16550 UART: configured + transmitted.............. OK
+[00:00:00.509] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.515] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.523] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.533] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.539] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.541] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.543] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.545] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.549] VFS (virtual file system)......................... OK
+[00:00:00.551] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc040
+ata_dma: drive hda registered (DMA, 196608 sectors)
+ata: primary master present
+virtio-blk: no legacy PCI device found (modern-only devices not supported)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.574] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.577] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.591] USB hosts up: 0................................... OK
+[00:00:00.594] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.601] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.614] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
+[00:00:00.621] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 3 block device(s) for a real file system
+[vfs] mounting hda -> / (fat32)
+[vfs] mounted hda -> / in 27 ms
+vfs: mounted fat32 at /
+root: mounted fat32 from hda at / (physical medium)
+[00:00:00.674] root: / is a real fat32 medium.................... OK
+[00:00:01.117] L1 apps: 295 program(s) on disk at /l1apps........ OK
+[00:00:01.120] system config (/etc/opencube.conf, fat32/ramfs)... OK
+[00:00:01.155] LAPIC (local APIC)................................ OK
+virtio-net: no device found
+ dev=3 func=0 cmd=0x0103
+ wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
+[00:00:01.177] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.181] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.183] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.186] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.190] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.229] sound: no sound card present (probe OK)........... OK
+    block devices: 3 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.236] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128650 free
+[00:00:01.244] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.266] boot complete..................................... OK
+[00:00:01.269] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.272] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.277] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=9786 polls=9786 xfers=4893 retries=0 drops=0 wait_ms=14
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-happy-new-year-2027)
+Type 'help' for built-in commands.
+
+ush> [runner] boot complete (11748 chars)
+[runner] sending: uname
+uname
+ush: command not found: uname
+ush> [runner] got 32 chars for 'uname'
+[runner] sending: ls /l1apps
+ls /l1apps
+d .
+d ..
+- ab_partition_test.elf
+- ABCFG.ELF
+- ABDISK.ELF
+- AC97.ELF
+- ac97_test.elf
+- ACPI.ELF
+- ACPIDEV.ELF
+- ACPIPOW.ELF
+- ACPITEST.ELF
+- AHCI.ELF
+- ahci_test.elf
+- ARP.ELF
+- ATA.ELF
+- ata_dma_test.elf
+- audio_rw_test.elf
+- AWK.ELF
+- BADAPP.ELF
+- BCM57XX.ELF
+- bcm57xx_test.elf
+- BOOT-UI.ELF
+- BT.ELF
+- CAT.ELF
+- checkupdate.elf
+- checkupdate_test.elf
+- CHINESE.ELF
+- chinesetest.elf
+- CHMOD.ELF
+- CHOWN.ELF
+- CLEAR.ELF
+- CONFIG.ELF
+- config_test.elf
+- CP.ELF
+- CR3TEST.ELF
+- CRASHLOG.ELF
+- crashtest.elf
+- cryptotest.elf
+- DATE.ELF
+- DEV.ELF
+- dev_debug.elf
+- DEV_HELP.ELF
+- DEV_INFO.ELF
+- DEV_LIST.ELF
+- DEV_TREE.ELF
+- DF.ELF
+- DHCP.ELF
+- DHTEST.ELF
+- disk-tool.elf
+- disk_rw_test.elf
+- dlsym_test.elf
+- DMESG.ELF
+- DNS.ELF
+- DNSTEST.ELF
+- DRV.ELF
+- DRV_BIND.ELF
+- drv_debug.elf
+- drv_failed.elf
+- DRV_HELP.ELF
+- DRV_INFO.ELF
+- DRV_LIST.ELF
+- drv_order.elf
+- drv_reload.elf
+- drv_unbind.elf
+- DSKSTAT.ELF
+- DU.ELF
+- DUMPINFO.ELF
+- dyn_hello.elf
+- E1000E.ELF
+- e1000e_test.elf
+- ECHO.ELF
+- EDIT.ELF
+- encoding-test.elf
+- ENCODING.ELF
+- ES1370.ELF
+- es1370_test.elf
+- EXC.ELF
+- exec_test.elf
+- FATMOUNT.ELF
+- FATSTAT.ELF
+- fdref_test.elf
+- FILES.ELF
+- FIREWALL.ELF
+- font-test.elf
+- FONT.ELF
+- fork_test.elf
+- FRAG.ELF
+- FREE.ELF
+- fs_mount_test.elf
+- FSCK.ELF
+- FSTEST.ELF
+- g6_exec_a.elf
+- g6_exec_b.elf
+- G6_OOM.ELF
+- G6_TEST.ELF
+- G7MMAP.ELF
+- GAMEPORT.ELF
+- gameporttest.elf
+- GREP.ELF
+- grub-install.elf
+- HALT.ELF
+- halt_test.elf
+- HDA.ELF
+- HDA_TEST.ELF
+- HEAD.ELF
+- HEALTH.ELF
+- HEAP.ELF
+- heapbounds.elf
+- HEAPTEST.ELF
+- HELLO.ELF
+- HELP.ELF
+- help_a_test.elf
+- help_default_test.elf
+- help_wp_test.elf
+- HPET.ELF
+- HWINFO.ELF
+- i2cdetect.elf
+- I2CGET.ELF
+- I2CSET.ELF
+- I2CTEST.ELF
+- IFCONFIG.ELF
+- IGB.ELF
+- IGB_TEST.ELF
+- IME-TEST.ELF
+- IME.ELF
+- INSTALL.ELF
+- int3_user.elf
+- IP.ELF
+- IR.ELF
+- irqabitest.elf
+- IRTEST.ELF
+- IXGBE.ELF
+- ixgbe_test.elf
+- json_tool.elf
+- KILL.ELF
+- L1TEST.ELF
+- LANG.ELF
+- LD_SO.ELF
+- LDD.ELF
+- LN.ELF
+- LOGCAT.ELF
+- LOGCTL.ELF
+- LOOP.ELF
+- LS.ELF
+- LSBLK.ELF
+- LSPCI.ELF
+- MAIN_DYN.ELF
+- MEM.ELF
+- MEMTEST.ELF
+- MKDIR.ELF
+- mkfs.exfat.elf
+- mkfs.ext4.elf
+- mkfs.fat.elf
+- mkfs.fat32.elf
+- mmap_multi.elf
+- mmap_test.elf
+- MOUNT.ELF
+- MOUNTS.ELF
+- mprotect_test.elf
+- MSITEST.ELF
+- MULTI.ELF
+- MV.ELF
+- NANO.ELF
+- NET-TOOL.ELF
+- NETSTAT.ELF
+- NF_TEST.ELF
+- nic_rw_test.elf
+- NICE.ELF
+- NVME.ELF
+- nvme_test.elf
+- other_nic_test.elf
+- P0LEAK.ELF
+- P2TEST.ELF
+- P3_TEST.ELF
+- PARALLEL.ELF
+- paralleltest.elf
+- PARTED.ELF
+- partition_test.elf
+- PCIBARS.ELF
+- PCIDUMP.ELF
+- PCIE.ELF
+- PF_TEST.ELF
+- PFTEST.ELF
+- PIE_TEST.ELF
+- PING.ELF
+- pipe_test.elf
+- PLAY.ELF
+- PMMRACE.ELF
+- PMTIMER.ELF
+- POWER.ELF
+- POWEROFF.ELF
+- poweroff_test.elf
+- priv_test.elf
+- PS.ELF
+- PWD.ELF
+- real_hw_test.elf
+- real_update_test.elf
+- REBOOT.ELF
+- reboot_test.elf
+- reloc_test.elf
+- RM.ELF
+- RMDIR.ELF
+- ROLLBACK.ELF
+- ROUTE.ELF
+- RTC.ELF
+- RTL810X.ELF
+- rtl810x_test.elf
+- RTL8125.ELF
+- rtl8125_test.elf
+- RTL8139.ELF
+- rtl8139_test.elf
+- RTL8168.ELF
+- rtl8168_test.elf
+- RUN.ELF
+- sample_rate_test.elf
+- SB16.ELF
+- sb16_test.elf
+- SCHED.ELF
+- SCSI.ELF
+- SCSITEST.ELF
+- SED.ELF
+- select_test.elf
+- select_zero_test.elf
+- serial-probe.elf
+- serial_encoding.elf
+- SHUTDOWN.ELF
+- signal_test.elf
+- sigsegv_test.elf
+- SLEEP.ELF
+- SMBUS.ELF
+- smbustest.elf
+- SO_TEST.ELF
+- SORT.ELF
+- sound-tool.elf
+- SOUND.ELF
+- SPAWN.ELF
+- SSE_TEST.ELF
+- SSH.ELF
+- SSHD.ELF
+- STACKOVF.ELF
+- STAT.ELF
+- STATS.ELF
+- suspend_test.elf
+- SYNC.ELF
+- SYNCSTAT.ELF
+- SYNCTEST.ELF
+- SYSDIAG.ELF
+- TAIL.ELF
+- tcpcc_test.elf
+- TCPSTATS.ELF
+- TCPTEST.ELF
+- TIMER.ELF
+- TM-VM.ELF
+- TOP.ELF
+- TOUCH.ELF
+- TOUCHPAD.ELF
+- touchtest.elf
+- TREE.ELF
+- TSC.ELF
+- UMOUNT.ELF
+- UNIQ.ELF
+- UPDATE.ELF
+- update_check_test.elf
+- update_download_test.elf
+- update_install_test.elf
+- update_local_test.elf
+- update_pkg_test.elf
+- update_rollback_test.elf
+- update_status_test.elf
+- update_verify_test.elf
+- USB.ELF
+- usb_audio_test.elf
+- usb_core_test.elf
+- usb_hotplug_test.elf
+- usb_hub_test.elf
+- usb_kbd_test.elf
+- usb_mouse_test.elf
+- usb_serial_test.elf
+- usb_storage_test.elf
+- USBAUDIO.ELF
+- USBDEV.ELF
+- USH.ELF
+- UVC.ELF
+- UVCTEST.ELF
+- VI.ELF
+- virtio_blk_test.elf
+- virtio_snd_test.elf
+- virtiosnd.elf
+- vmkernelpt.elf
+- VMMAP.ELF
+- VMTEST.ELF
+- VOLUME.ELF
+- WATCHDOG.ELF
+- WC.ELF
+- WGET.ELF
+- WIFI.ELF
+- WRITE.ELF
+ush> [runner] got 4901 chars for 'ls /l1apps'
+
+============================================================
+OUTPUT SUMMARY
+============================================================
+
+--- [BOOT] ---
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 45056 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-lapic-and-iso9660-fix build 570)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D490
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] hd 0x80 LBA0:EB58904D544F4F34 sig=AA55
+[b2a] scanning BIOS drives (boot=0xE0)
+  drive 0x80: 196608 sectors x 512 B
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 80 00 AB 08 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=1983440
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=388056
+Open Cube OS Boot Loader (3.0.0-WP-lapic-and-iso9660-fix build 570)Up/Down to select, Enter to boot.Open Cube OS (cd0)OCIRE recovery (cd0)ShutdownBooting Open Cube OS (cd0) in 10s                                             Booting Open Cube OS (cd0) in 9s                                              Booting Open Cube OS (cd0) in 8s                                              Booting Open Cube OS (cd0) in 7s                                              Booting Open Cube OS (cd0) in 6s                                              Booting Open Cube OS (cd0) in 5s                                              Booting Open Cube OS (cd0) in 4s                                              Booting Open Cube OS (cd0) in 3s                                              Booting Open Cube OS (cd0) in 2s                                              Booting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 53
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x00204270 size=1983440
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-lapic-and-iso9660-fix kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-lapic-and-iso9660-fix]    Open Cube OS - L0 kernel (3.0.0-WP-lapic-and-iso9660-fix)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 929 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.034] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.036] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.037] console input line editor......................... OK
+[00:00:00.039] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.041] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.045] exception self-test............................... OK
+[00:00:00.052] PMM (physical memory manager)..................... OK
+[00:00:00.054] VMM (virtual memory manager)...................... OK
+[00:00:00.060] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.063] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.068] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.071] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=38 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.17.0-debian-1.17.0-1ubuntu1 (04/01/2014)
+  System  : QEMU Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
+  Chassis : QEMU
+[00:00:00.111] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.125] AML interpreter self-test (9/9)................... OK
+[00:00:00.132] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.135] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.147] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.149] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.152] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.157] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.160] P2SB bridge....................................... FAIL
+[00:00:00.163] PCH GPIO controller............................... FAIL
+[00:00:00.499] PCH SPI flash controller.......................... FAIL
+[00:00:00.501] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.506] 16550 UART: configured + transmitted.............. OK
+[00:00:00.509] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.515] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.523] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.533] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.539] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.541] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.543] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.545] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.549] VFS (virtual file system)......................... OK
+[00:00:00.551] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc040
+ata_dma: drive hda registered (DMA, 196608 sectors)
+ata: primary master present
+virtio-blk: no legacy PCI device found (modern-only devices not supported)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.574] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.577] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.591] USB hosts up: 0................................... OK
+[00:00:00.594] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.601] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.614] FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers..... OK
+[00:00:00.621] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 3 block device(s) for a real file system
+[vfs] mounting hda -> / (fat32)
+[vfs] mounted hda -> / in 27 ms
+vfs: mounted fat32 at /
+root: mounted fat32 from hda at / (physical medium)
+[00:00:00.674] root: / is a real fat32 medium.................... OK
+[00:00:01.117] L1 apps: 295 program(s) on disk at /l1apps........ OK
+[00:00:01.120] system config (/etc/opencube.conf, fat32/ramfs)... OK
+[00:00:01.155] LAPIC (local APIC)................................ OK
+virtio-net: no device found
+ dev=3 func=0 cmd=0x0103
+ wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
+[00:00:01.177] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.181] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.183] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.186] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.190] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.229] sound: no sound card present (probe OK)........... OK
+    block devices: 3 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.236] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128650 free
+[00:00:01.244] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.266] boot complete..................................... OK
+[00:00:01.269] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.272] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.277] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 27944 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=9786 polls=9786 xfers=4893 retries=0 drops=0 wait_ms=14
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-happy-new-year-2027)
+Type 'help' for built-in commands.
+
+--- [uname] ---
+ush: command not found: uname
+
+--- [ls /l1apps] ---
+d .
+d ..
+- ab_partition_test.elf
+- ABCFG.ELF
+- ABDISK.ELF
+- AC97.ELF
+- ac97_test.elf
+- ACPI.ELF
+- ACPIDEV.ELF
+- ACPIPOW.ELF
+- ACPITEST.ELF
+- AHCI.ELF
+- ahci_test.elf
+- ARP.ELF
+- ATA.ELF
+- ata_dma_test.elf
+- audio_rw_test.elf
+- AWK.ELF
+- BADAPP.ELF
+- BCM57XX.ELF
+- bcm57xx_test.elf
+- BOOT-UI.ELF
+- BT.ELF
+- CAT.ELF
+- checkupdate.elf
+- checkupdate_test.elf
+- CHINESE.ELF
+- chinesetest.elf
+- CHMOD.ELF
+- CHOWN.ELF
+- CLEAR.ELF
+- CONFIG.ELF
+- config_test.elf
+- CP.ELF
+- CR3TEST.ELF
+- CRASHLOG.ELF
+- crashtest.elf
+- cryptotest.elf
+- DATE.ELF
+- DEV.ELF
+- dev_debug.elf
+- DEV_HELP.ELF
+- DEV_INFO.ELF
+- DEV_LIST.ELF
+- DEV_TREE.ELF
+- DF.ELF
+- DHCP.ELF
+- DHTEST.ELF
+- disk-tool.elf
+- disk_rw_test.elf
+- dlsym_test.elf
+- DMESG.ELF
+- DNS.ELF
+- DNSTEST.ELF
+- DRV.ELF
+- DRV_BIND.ELF
+- drv_debug.elf
+- drv_failed.elf
+- DRV_HELP.ELF
+- DRV_INFO.ELF
+- DRV_LIST.ELF
+- drv_order.elf
+- drv_reload.elf
+- drv_unbind.elf
+- DSKSTAT.ELF
+- DU.ELF
+- DUMPINFO.ELF
+- dyn_hello.elf
+- E1000E.ELF
+- e1000e_test.elf
+- ECHO.ELF
+- EDIT.ELF
+- encoding-test.elf
+- ENCODING.ELF
+- ES1370.ELF
+- es1370_test.elf
+- EXC.ELF
+- exec_test.elf
+- FATMOUNT.ELF
+- FATSTAT.ELF
+- fdref_test.elf
+- FILES.ELF
+- FIREWALL.ELF
+- font-test.elf
+- FONT.ELF
+- fork_test.elf
+- FRAG.ELF
+- FREE.ELF
+- fs_mount_test.elf
+- FSCK.ELF
+- FSTEST.ELF
+- g6_exec_a.elf
+- g6_exec_b.elf
+- G6_OOM.ELF
+- G6_TEST.ELF
+- G7MMAP.ELF
+- GAMEPORT.ELF
+- gameporttest.elf
+- GREP.ELF
+- grub-install.elf
+- HALT.ELF
+- halt_test.elf
+- HDA.ELF
+- HDA_TEST.ELF
+- HEAD.ELF
+- HEALTH.ELF
+- HEAP.ELF
+- heapbounds.elf
+- HEAPTEST.ELF
+- HELLO.ELF
+- HELP.ELF
+- help_a_test.elf
+- help_default_test.elf
+- help_wp_test.elf
+- HPET.ELF
+- HWINFO.ELF
+- i2cdetect.elf
+- I2CGET.ELF
+- I2CSET.ELF
+- I2CTEST.ELF
+- IFCONFIG.ELF
+- IGB.ELF
+- IGB_TEST.ELF
+- IME-TEST.ELF
+- IME.ELF
+- INSTALL.ELF
+- int3_user.elf
+- IP.ELF
+- IR.ELF
+- irqabitest.elf
+- IRTEST.ELF
+- IXGBE.ELF
+- ixgbe_test.elf
+- json_tool.elf
+- KILL.ELF
+- L1TEST.ELF
+- LANG.ELF
+- LD_SO.ELF
+- LDD.ELF
+- LN.ELF
+- LOGCAT.ELF
+- LOGCTL.ELF
+- LOOP.ELF
+- LS.ELF
+- LSBLK.ELF
+- LSPCI.ELF
+- MAIN_DYN.ELF
+- MEM.ELF
+- MEMTEST.ELF
+- MKDIR.ELF
+- mkfs.exfat.elf
+- mkfs.ext4.elf
+- mkfs.fat.elf
+- mkfs.fat32.elf
+- mmap_multi.elf
+- mmap_test.elf
+- MOUNT.ELF
+- MOUNTS.ELF
+- mprotect_test.elf
+- MSITEST.ELF
+- MULTI.ELF
+- MV.ELF
+- NANO.ELF
+- NET-TOOL.ELF
+- NETSTAT.ELF
+- NF_TEST.ELF
+- nic_rw_test.elf
+- NICE.ELF
+- NVME.ELF
+- nvme_test.elf
+- other_nic_test.elf
+- P0LEAK.ELF
+- P2TEST.ELF
+- P3_TEST.ELF
+- PARALLEL.ELF
+- paralleltest.elf
+- PARTED.ELF
+- partition_test.elf
+- PCIBARS.ELF
+- PCIDUMP.ELF
+- PCIE.ELF
+- PF_TEST.ELF
+- PFTEST.ELF
+- PIE_TEST.ELF
+- PING.ELF
+- pipe_test.elf
+- PLAY.ELF
+- PMMRACE.ELF
+- PMTIMER.ELF
+- POWER.ELF
+- POWEROFF.ELF
+- poweroff_test.elf
+- priv_test.elf
+- PS.ELF
+- PWD.ELF
+- real_hw_test.elf
+- real_update_test.elf
+- REBOOT.ELF
+- reboot_test.elf
+- reloc_test.elf
+- RM.ELF
+- RMDIR.ELF
+- ROLLBACK.ELF
+- ROUTE.ELF
+- RTC.ELF
+- RTL810X.ELF
+- rtl810x_test.elf
+- RTL8125.ELF
+- rtl8125_test.elf
+- RTL8139.ELF
+- rtl8139_test.elf
+- RTL8168.ELF
+- rtl8168_test.elf
+- RUN.ELF
+- sample_rate_test.elf
+- SB16.ELF
+- sb16_test.elf
+- SCHED.ELF
+- SCSI.ELF
+- SCSITEST.ELF
+- SED.ELF
+- select_test.elf
+- select_zero_test.elf
+- serial-probe.elf
+- serial_encoding.elf
+- SHUTDOWN.ELF
+- signal_test.elf
+- sigsegv_test.elf
+- SLEEP.ELF
+- SMBUS.ELF
+- smbustest.elf
+- SO_TEST.ELF
+- SORT.ELF
+- sound-tool.elf
+- SOUND.ELF
+- SPAWN.ELF
+- SSE_TEST.ELF
+- SSH.ELF
+- SSHD.ELF
+- STACKOVF.ELF
+- STAT.ELF
+- STATS.ELF
+- suspend_test.elf
+- SYNC.ELF
+- SYNCSTAT.ELF
+- SYNCTEST.ELF
+- SYSDIAG.ELF
+- TAIL.ELF
+- tcpcc_test.elf
+- TCPSTATS.ELF
+- TCPTEST.ELF
+- TIMER.ELF
+- TM-VM.ELF
+- TOP.ELF
+- TOUCH.ELF
+- TOUCHPAD.ELF
+- touchtest.elf
+- TREE.ELF
+- TSC.ELF
+- UMOUNT.ELF
+- UNIQ.ELF
+- UPDATE.ELF
+- update_check_test.elf
+- update_download_test.elf
+- update_install_test.elf
+- update_local_test.elf
+- update_pkg_test.elf
+- update_rollback_test.elf
+- update_status_test.elf
+- update_verify_test.elf
+- USB.ELF
+- usb_audio_test.elf
+- usb_core_test.elf
+- usb_hotplug_test.elf
+- usb_hub_test.elf
+- usb_kbd_test.elf
+- usb_mouse_test.elf
+- usb_serial_test.elf
+- usb_storage_test.elf
+- USBAUDIO.ELF
+- USBDEV.ELF
+- USH.ELF
+- UVC.ELF
+- UVCTEST.ELF
+- VI.ELF
+- virtio_blk_test.elf
+- virtio_snd_test.elf
+- virtiosnd.elf
+- vmkernelpt.elf
+- VMMAP.ELF
+- VMTEST.ELF
+- VOLUME.ELF
+- WATCHDOG.ELF
+- WC.ELF
+- WGET.ELF
+- WIFI.ELF
+- WRITE.ELF

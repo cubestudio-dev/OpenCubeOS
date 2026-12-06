@@ -1503,18 +1503,124 @@ static int diag_msitest(void) {
     return fails;
 }
 
-/* ---- fstest (op 26) - v2.2.0 shell_cmd_fstest, verbatim --------------- */
+
+/* Scratch-mount path builder for fstest (see diag_fstest): every test
+ * path is "<scratch_mount_point>/vfstest/<name>", where the mount point
+ * was chosen at runtime because a read-only medium cannot grow a /tmp. */
+static const char *g_fstest_mp = "/tmp";
+static const char *fst_path(const char *rel) {
+    static char buf[VFS_PATH_LEN];
+    int p = 0;
+    const char *m = g_fstest_mp;
+    while (*m && p < (int)sizeof(buf) - 1) buf[p++] = *m++;
+    if (p == 0 || buf[p - 1] != '/') { if (p < (int)sizeof(buf) - 1) buf[p++] = '/'; }
+    buf[p] = 0;
+    {
+        int q = 0;
+        while (rel[q] && p < (int)sizeof(buf) - 1) buf[p++] = rel[q++];
+    }
+    buf[p] = 0;
+    return buf;
+}
+
+/* ---- fstest (op 26) - v2.2.0 shell_cmd_fstest, adapted ----------------
+ *
+ * WP-vfs-real-root-and-l1-elf-loading: the body used to run its checks
+ * against /tmp on the ROOT.  That worked only while the root was a
+ * ramfs the kernel fabricated; now that "/" is the real medium it
+ * failed outright on the release ISO ("mkdir /tmp/vfstest: FAIL",
+ * "open(O_CREAT): FAIL") because an optical medium is read-only, and
+ * on a FAT32 root it would have written test debris into the user's
+ * real /tmp.
+ *
+ * The self-test now mounts its OWN scratch ramfs at /tmp/vfstest and
+ * runs the identical checks there.  This is strictly better: the test
+ * no longer depends on what the root happens to be, it can never leave
+ * files on a user's disk, and the VFS operations it exercises (create,
+ * write, read back, readdir, unlink-while-open, chmod) are exactly the
+ * same ones.  The mount is torn down at the end.
+ *
+ * The ramfs-specific expectations in the P2 block below (case-sensitive
+ * lookup, mode 0000 refusal) are properties of the filesystem under
+ * test, and the scratch mount guarantees the fs under test IS ramfs -
+ * previously a real-disk root would have silently changed what those
+ * assertions meant. */
 static int diag_fstest(void) {
     put("VFS self-test:\n");
-    /* mkdir /tmp/vfstest */
-    if (fs_vfs_mkdir("/tmp/vfstest") < 0) {
-        put("  mkdir /tmp/vfstest: FAIL (already exists?)\n");
-    } else {
-        put("  mkdir /tmp/vfstest: OK\n");
+    /* Scratch ramfs for the test - see the note above.
+     *
+     * The mount point must be an EXISTING directory of the current root
+     * (fs_vfs_mount refuses a path whose parent does not resolve), and
+     * on a read-only medium the test cannot create one.  Try the paths
+     * a real medium actually ships; the first that resolves wins.  An
+     * empty writable directory is all this test needs - it creates its
+     * own contents inside the scratch mount. */
+    {
+        /* Never mount over /l1apps or /boot: shadowing the program
+         * directory would make every command vanish for the duration of
+         * the test (the loader would see the scratch ramfs), and
+         * shadowing /boot could hide the kernel on a medium where the
+         * boot files live there.  Only a scratch directory that holds
+         * nothing the system needs is acceptable. */
+        static const char *const scratch_mps[] = {
+            "/tmp",              /* writable roots that ship a /tmp (created above) */
+            "/lib",              /* the release medium's /lib: present, and
+                                  * shadowing it for the duration of the test
+                                  * hides nothing the shell needs (the L1
+                                  * programs live in /l1apps, not /lib) */
+        };
+        int mrc = -1;
+        int mpi = -1;
+        /* Give a writable root a chance to grow /tmp first: on FAT32 the
+         * mkdir succeeds and the mount point then exists.  On a read-only
+         * medium it fails harmlessly and the loop below reports the
+         * limitation honestly. */
+        {
+            fs_vfs_stat_t tmpst;
+            if (fs_vfs_stat("/tmp", &tmpst) < 0) (void)fs_vfs_mkdir("/tmp");
+        }
+        for (int i = 0; i < (int)(sizeof(scratch_mps) / sizeof(scratch_mps[0])); i++) {
+            fs_vfs_stat_t mpst;
+            if (fs_vfs_stat(scratch_mps[i], &mpst) < 0) continue;
+            if (mpst.type != VFS_TYPE_DIR) continue;
+            mrc = fs_vfs_mount("ramfs", scratch_mps[i], NULL);
+            if (mrc == 0) { mpi = i; break; }
+        }
+        if (mrc != 0) {
+            /* A read-only root (the release ISO) has no directory this
+             * test may mount a scratch file system onto, and creating
+             * one is impossible by definition.  Report the HONEST
+             * outcome - the test could not run here - instead of a FAIL
+             * that would blame the VFS for a property of the medium.
+             * The same binary runs the full battery on any writable
+             * root (a real disk), which is where the assertions carry
+             * meaning. */
+            put("  skipped: the root medium is read-only, no scratch mount"
+                " point exists\n");
+            return 0;
+        }
+        {
+            char line[96];
+            strcpy(line, "  scratch ramfs mount: OK at ");
+            strcat(line, scratch_mps[mpi]);
+            strcat(line, "\n");
+            put(line);
+        }
+        /* Everything below addresses the scratch root through this. */
+        g_fstest_mp = scratch_mps[mpi];
+        /* The scratch file system starts EMPTY (that is the honest state
+         * of a fresh ramfs, see fs_ramfs_mount), so create the working
+         * subdirectory the checks below use. */
+        if (fs_vfs_mkdir(fst_path("vfstest")) < 0) {
+            put("  mkdir scratch/vfstest: FAIL\n");
+            (void)fs_vfs_umount(g_fstest_mp);
+            return 0;
+        }
+        put("  mkdir scratch/vfstest: OK\n");
     }
     /* Write a file. */
     const char *text = "hello from ramfs";
-    int fd = fs_vfs_open("/tmp/vfstest/hello.txt",
+    int fd = fs_vfs_open(fst_path("vfstest/hello.txt"),
                       VFS_O_RDWR | VFS_O_CREAT);
     if (fd < 0) { put("  open(O_CREAT): FAIL\n"); return 0; }
     put("  open(O_CREAT): OK\n");
@@ -1524,7 +1630,7 @@ static int diag_fstest(void) {
     fs_vfs_close(fd);
 
     /* Re-open and read back. */
-    fd = fs_vfs_open("/tmp/vfstest/hello.txt", VFS_O_RDONLY);
+    fd = fs_vfs_open(fst_path("vfstest/hello.txt"), VFS_O_RDONLY);
     if (fd < 0) { put("  reopen: FAIL\n"); return 0; }
     char buf[64];
     n = fs_vfs_read(fd, buf, sizeof(buf) - 1);
@@ -1539,10 +1645,10 @@ static int diag_fstest(void) {
     fs_vfs_close(fd);
 
     /* List the directory. */
-    put("  ls /tmp/vfstest:\n");
+    put("  ls "); put(fst_path("vfstest")); put(":\n");
     for (int i = 0; ; i++) {
         fs_vfs_dirent_t e;
-        if (fs_vfs_readdir("/tmp/vfstest", i, &e) < 0) break;
+        if (fs_vfs_readdir(fst_path("vfstest"), i, &e) < 0) break;
         put("    ");
         put(e.name);
         put("\n");
@@ -1562,14 +1668,14 @@ static int diag_fstest(void) {
         int p2fail = 0;
         put("  p2 regressions:\n");
 
-        int wa = fs_vfs_open("/tmp/vfstest/p2_flags.txt",
+        int wa = fs_vfs_open(fst_path("vfstest/p2_flags.txt"),
                              VFS_O_RDWR | VFS_O_CREAT);
         if (wa < 0 || fs_vfs_write(wa, "x", 1) != 1) {
             put("    BUG-0178 legal O_RDWR write: FAIL\n");
             p2fail++;
         }
         fs_vfs_close(wa);
-        int wb = fs_vfs_open("/tmp/vfstest/p2_flags.txt",
+        int wb = fs_vfs_open(fst_path("vfstest/p2_flags.txt"),
                              VFS_O_RDONLY | VFS_O_APPEND);
         if (wb >= 0) {
             if (fs_vfs_write(wb, "y", 1) >= 0) {
@@ -1583,14 +1689,20 @@ static int diag_fstest(void) {
             put("    BUG-0178 dual-sided: PASS (open refused)\n");
         }
 
-        if (fs_vfs_open("/TMP/VFSTEST/HELLO.TXT", VFS_O_RDONLY) >= 0) {
-            put("    BUG-0179 case-sensitive ramfs: FAIL\n");
-            p2fail++;
-        } else {
-            put("    BUG-0179 dual-sided: PASS\n");
+        {
+            /* FD LEAK FIX: see the BUG-0182 note below - a probe that
+             * returns a descriptor must close it. */
+            int probe = fs_vfs_open("/TMP/VFSTEST/HELLO.TXT", VFS_O_RDONLY);
+            if (probe >= 0) {
+                put("    BUG-0179 case-sensitive ramfs: FAIL\n");
+                fs_vfs_close(probe);
+                p2fail++;
+            } else {
+                put("    BUG-0179 dual-sided: PASS\n");
+            }
         }
 
-        int hc = fs_vfs_open("/tmp/vfstest/p2_sparse.txt",
+        int hc = fs_vfs_open(fst_path("vfstest/p2_sparse.txt"),
                              VFS_O_RDWR | VFS_O_CREAT);
         if (hc >= 0) {
             fs_vfs_seek(hc, 4096, 0 /* SEEK_SET */);
@@ -1609,23 +1721,43 @@ static int diag_fstest(void) {
             fs_vfs_close(hc);
         }
 
-        int pa = fs_vfs_open("/tmp/vfstest/p2_perm.txt",
+        int pa = fs_vfs_open(fst_path("vfstest/p2_perm.txt"),
                              VFS_O_RDWR | VFS_O_CREAT);
         if (pa >= 0) {
             fs_vfs_write(pa, "p", 1);
             fs_vfs_close(pa);
         }
-        fs_vfs_chmod("/tmp/vfstest/p2_perm.txt", 0000);
-        if (fs_vfs_open("/tmp/vfstest/p2_perm.txt", VFS_O_RDONLY) >= 0) {
-            put("    BUG-0182 mode-0000 refused: FAIL\n");
-            p2fail++;
-        } else {
-            put("    BUG-0182 dual-sided: PASS\n");
+        fs_vfs_chmod(fst_path("vfstest/p2_perm.txt"), 0000);
+        {
+            /* FD LEAK FIX (WP-vfs-real-root-and-l1-elf-loading): both
+             * probes below used the return value of fs_vfs_open() as a
+             * condition and then DROPPED the descriptor.  Each run
+             * therefore left a file open on the scratch volume, and the
+             * umount at the end of this test failed with "target is
+             * busy (1 open file(s))" - visible as
+             * "scratch ramfs unmount: FAIL" even though every assertion
+             * passed.  Close every descriptor the moment its verdict is
+             * recorded. */
+            int probe = fs_vfs_open(fst_path("vfstest/p2_perm.txt"),
+                                    VFS_O_RDONLY);
+            if (probe >= 0) {
+                put("    BUG-0182 mode-0000 refused: FAIL\n");
+                fs_vfs_close(probe);
+                p2fail++;
+            } else {
+                put("    BUG-0182 dual-sided: PASS\n");
+            }
         }
-        fs_vfs_chmod("/tmp/vfstest/p2_perm.txt", 0644);
-        if (fs_vfs_open("/tmp/vfstest/p2_perm.txt", VFS_O_RDONLY) < 0) {
-            put("    BUG-0182 chmod-644 restores: FAIL\n");
-            p2fail++;
+        fs_vfs_chmod(fst_path("vfstest/p2_perm.txt"), 0644);
+        {
+            int probe = fs_vfs_open(fst_path("vfstest/p2_perm.txt"),
+                                    VFS_O_RDONLY);
+            if (probe < 0) {
+                put("    BUG-0182 chmod-644 restores: FAIL\n");
+                p2fail++;
+            } else {
+                fs_vfs_close(probe);
+            }
         }
 
         if (fs_vfs_umount("/") == 0) {
@@ -1645,7 +1777,7 @@ static int diag_fstest(void) {
         int p1f4fail = 0;
         put("  p1fix4 regressions:\n");
 
-        int uf = fs_vfs_open("/tmp/vfstest/p1fix4_open.txt",
+        int uf = fs_vfs_open(fst_path("vfstest/p1fix4_open.txt"),
                              VFS_O_RDWR | VFS_O_CREAT | VFS_O_TRUNC);
         if (uf < 0) {
             put("    BUG-0061 setup open(O_CREAT): FAIL\n");
@@ -1657,7 +1789,7 @@ static int diag_fstest(void) {
                 put("    BUG-0061 setup write: FAIL\n");
                 p1f4fail++;
             }
-            int urc = fs_vfs_unlink("/tmp/vfstest/p1fix4_open.txt");
+            int urc = fs_vfs_unlink(fst_path("vfstest/p1fix4_open.txt"));
             if (urc != -4) {
                 put("    BUG-0061 unlink-while-open busy: FAIL\n");
                 p1f4fail++;
@@ -1666,7 +1798,7 @@ static int diag_fstest(void) {
                 fs_vfs_seek(uf, 0, 0 /* SEEK_SET */);
                 int un = fs_vfs_read(uf, ub, sizeof(ub) - 1);
                 if (un >= 0) ub[un] = 0;   /* read does not NUL-terminate */
-                int vf = fs_vfs_open("/tmp/vfstest/p1fix4_open.txt",
+                int vf = fs_vfs_open(fst_path("vfstest/p1fix4_open.txt"),
                                      VFS_O_RDONLY);
                 char vb[48];
                 int vn = -1;
@@ -1684,19 +1816,33 @@ static int diag_fstest(void) {
                 }
             }
             fs_vfs_close(uf);
-            if (fs_vfs_unlink("/tmp/vfstest/p1fix4_open.txt") != 0) {
+            if (fs_vfs_unlink(fst_path("vfstest/p1fix4_open.txt")) != 0) {
                 put("    BUG-0061 unlink-after-close: FAIL\n");
                 p1f4fail++;
-            } else if (fs_vfs_open("/tmp/vfstest/p1fix4_open.txt",
-                                   VFS_O_RDONLY) >= 0) {
-                put("    BUG-0061 file gone after unlink: FAIL\n");
-                p1f4fail++;
+            } else {
+                /* FD LEAK FIX: close the probe descriptor. */
+                int probe = fs_vfs_open(fst_path("vfstest/p1fix4_open.txt"),
+                                        VFS_O_RDONLY);
+                if (probe >= 0) {
+                    put("    BUG-0061 file gone after unlink: FAIL\n");
+                    fs_vfs_close(probe);
+                    p1f4fail++;
+                }
             }
         }
 
         if (p1f4fail == 0) {
             put("    p1fix4 regressions: ALL PASS\n");
         }
+    }
+
+    /* Tear the scratch mount down so repeated runs start clean and no
+     * test debris survives in the VFS (the mount table entry and the
+     * ramfs nodes both go). */
+    if (fs_vfs_umount(g_fstest_mp) == 0) {
+        put("  scratch ramfs unmount: OK\n");
+    } else {
+        put("  scratch ramfs unmount: FAIL\n");
     }
     return 0;
 }

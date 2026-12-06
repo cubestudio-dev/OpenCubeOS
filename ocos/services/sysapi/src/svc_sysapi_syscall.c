@@ -1722,11 +1722,21 @@ static void sys_execve_write_user(mem_vmm_as_t as, u64 va, const void *data, u64
  * name resolves to. Returns the ELF pointer and stores its size in
  * *size_out (when size_out != 0), or NULL for an unknown name.
  *
- * 3.0.0-WP04: the hardcoded name chain is gone; the walk covers the
- * generated OC_USERPROGS[] registry (tools/gen_userprogs.py discovers
- * every src/L1/<name>/ app folder and every legacy flat program - no
- * name is registered by hand).  The "usershell" alias and the WP-08cd
- * tool-table fallback stay (l1_wp8cd_tool_find). */
+ * WP-vfs-real-root-and-l1-elf-loading 4.2: the DISK is the program
+ * source now.  services/l1/svc_l1_disk.c lists /l1apps on the real
+ * medium and reads the ELF through the VFS, so a program exists
+ * exactly when its file exists - deleting /l1apps/ls.elf makes `ls`
+ * report "command not found" without a rebuild, and copying it back
+ * makes it run again.  That is the whole point of the work package,
+ * and it is why this function no longer walks an embedded byte table:
+ * an in-kernel table would keep a deleted program alive.
+ *
+ * The embedded registry still answers for the entries the kernel must
+ * have before a file system exists (the DEFAULT boot entry, ush) and
+ * as a fallback on a machine whose medium carries no /l1apps - the
+ * fallback is what keeps a diskless boot useful, and it is logged so
+ * nobody mistakes it for disk-loaded execution.
+ */
 const u8 *core_userprog_lookup(const char *name, u64 *size_out) {
     if (!name)
         return NULL;
@@ -1745,6 +1755,28 @@ const u8 *core_userprog_lookup(const char *name, u64 *size_out) {
     if (l1_entry_hidden(name))
         return NULL;
 #endif
+    /* 1. THE DISK FIRST (work package 4.2).  A file on the real
+     * medium is authoritative: if the user deleted it, the command is
+     * gone even when an embedded copy exists.  This is what makes the
+     * "delete it and it stops working / put it back and it runs"
+     * acceptance test true rather than cosmetic. */
+    {
+        extern const u8 *l1_disk_load(const char *name, u64 *size_out);
+        extern int l1_disk_available(void);
+        if (l1_disk_available()) {
+            u64 dsize = 0;
+            const u8 *delf = l1_disk_load(name, &dsize);
+            if (delf && dsize > 0) {
+                if (size_out) *size_out = dsize;
+                return delf;
+            }
+            /* /l1apps exists but does NOT carry this program: it was
+             * deleted (or never shipped).  Report not-found instead of
+             * resurrecting an embedded copy - otherwise deleting a
+             * program would appear to do nothing. */
+            return NULL;
+        }
+    }
     for (u64 i = 0; i < OC_USERPROGS_COUNT; i++) {
         if (strcmp(name, OC_USERPROGS[i].name) == 0) {
             /* 3.0.0-WP04 G11c: entries are gzip'd (ush is raw); the

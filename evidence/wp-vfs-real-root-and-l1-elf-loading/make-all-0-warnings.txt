@@ -1,0 +1,56 @@
+userprogs: ocos/kernel/userprogs_data.h up to date
+src-zip: cutting from tag v3.0.0-WP-lapic-and-iso9660-fix (009a4c0ec1d70036e9b5aa31cbd81ba9bc35b92f)
+version-parity: kernel = 3.0.0-WP-lapic-and-iso9660-fix (build 570)
+version-parity: ocire  = 3.0.0-WP-lapic-and-iso9660-fix (build 570)
+version-parity: git rev-list --count HEAD = 549, +21 = 570
+version-parity: OK - kernel and OCIRE agree (3.0.0-WP-lapic-and-iso9660-fix build 570)
+mkdir -p /root/ocwork/work/build
+BUILD="/root/ocwork/work/build" bash /root/ocwork/work/tools/build_iso.sh
+[build_iso] staging in /root/ocwork/work/build/iso-stage
+[build_iso] staged 6 TM-VM historical kernel(s) under /lib/tmvm
+[build_iso] staged 296 L1 application ELF(s) under /l1apps
+fat_zero_dates: scrubbed /root/ocwork/work/build/iso-stage/efi.img (bps=512 spc=1 root@0x1a00 data@0x3600)
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:/root/ocwork/work/build/opencube.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 6833m free
+Added to ISO image: directory '/'='/root/ocwork/work/build/iso-stage'
+xorriso : UPDATE :     318 files added in 1 seconds
+xorriso : UPDATE :     318 files added in 1 seconds
+xorriso : WARNING : EFI boot equipment is provided but no directory /EFI/BOOT
+xorriso : WARNING : will emerge in the ISO filesystem. A popular method to
+xorriso : WARNING : prepare a USB stick on MS-Windows relies on having in the
+xorriso : WARNING : ISO filesystem a copy of the EFI System Partition tree.
+xorriso : UPDATE : Thank you for being patient. Working since 0 seconds.
+ISO image produced: 4815 sectors
+Written to medium : 4815 sectors at LBA 0
+Writing to 'stdio:/root/ocwork/work/build/opencube.iso' completed successfully.
+
+iso_zero_ctime: 658 TF ctime stamp(s) zeroed (root extent lba=19 size=2048)
+[build_test_iso] boot image 47104 B = 92 load sectors
+[build_test_iso] ESP: BOOTX64.EFI (40676 B)
+[build_test_iso] ISO: /root/ocwork/work/build/opencube.iso (9861120 B)
+[build_test_iso] RR TF ctime zeroed (deterministic ISO)
+[build_test_iso] El Torito catalog  : 46  1
+[build_test_iso] El Torito cat path : /boot.catalog
+[build_test_iso] El Torito images   :   N  Pltf  B   Emul  Ld_seg  Hdpt  Ldsiz         LBA
+[build_test_iso] El Torito boot img :   1  BIOS  y   none  0x0000  0x00     92         559
+[build_test_iso] El Torito boot img :   2  UEFI  y   none  0x0000  0x00   2048          47
+[build_test_iso] El Torito img path :   1  /OCRMECL.BIN
+[build_test_iso] El Torito img path :   2  /efi.img
+[build_iso] ISO: /root/ocwork/work/build/opencube.iso
+-rw-r--r-- 1 root root 9861120 Dec  6 11:30 /root/ocwork/work/build/opencube.iso
+bash /root/ocwork/work/tools/make_update_pkg.sh "3.0.0-WP-lapic-and-iso9660-fix" "/root/ocwork/work/build/opencube.elf" "/root/ocwork/work/dist/OpenCubeOS-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz"
+[make_update_pkg] package: /root/ocwork/work/dist/OpenCubeOS-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz
+[make_update_pkg] payload sha256 (manifest): 1ae6256f58d3d7c8e1b33b20cd445edec3fe4000ef398476971c0a083d1debc6
+[make_update_pkg] package sha256 (.tar.gz): 9294ee4a2a5d2afce259462f948686b27a3e9c5164350257ac4da8b471538af9
+[make_update_pkg] package size: 1100637
+ota: /root/ocwork/work/dist/OpenCubeOS-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz
+src-zip: /root/ocwork/work/dist/OpenCubeOS-src-3.0.0-WP-lapic-and-iso9660-fix.zip (17505502 bytes, normalized)
+make all: full pipeline done
+  kernel : /root/ocwork/work/build/opencube.elf
+  ISO    : /root/ocwork/work/build/opencube.iso
+  SRC    : /root/ocwork/work/dist/OpenCubeOS-src-3.0.0-WP-lapic-and-iso9660-fix.zip
+  OTA    : /root/ocwork/work/dist/OpenCubeOS-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz

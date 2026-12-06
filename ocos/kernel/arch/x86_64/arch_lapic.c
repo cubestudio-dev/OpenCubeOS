@@ -180,6 +180,17 @@ u32 arch_lapic_id(void) {
     return (lapic_read(LAPIC_REG_ID) >> 24) & 0xFF;
 }
 
+/* xAPIC MSI message address: LAPIC MMIO base | (dest id << 12).
+ * Single source of truth for the PCI/MSI layer (see the header note).
+ * Uses LAPIC_BASE_DEFAULT because the xAPIC MSI address format is
+ * defined against the LAPIC page; when the base is overridden from the
+ * MSR the architectural message address stays this page, which is why
+ * the constant is correct here even though the ACCESS path may move. */
+u32 arch_lapic_msi_addr(void) {
+    u32 dest = g_present ? (arch_lapic_id() & 0xFFu) : 0u;
+    return (u32)(LAPIC_BASE_DEFAULT & 0xFFFFF000ULL) | (dest << 12);
+}
+
 void arch_lapic_eoi(void) {
     if (!g_present) return;
     lapic_write(LAPIC_REG_EOI, 0);

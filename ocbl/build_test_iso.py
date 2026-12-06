@@ -63,6 +63,16 @@ def main():
     cmd = [
         'xorriso', '-as', 'mkisofs',
         '-graft-points',
+        # WP-vfs-real-root-and-l1-elf-loading 4.2: Rock Ridge ON.
+        # Without it the ISO9660 tree is 8.3-only, so /l1apps/ls.elf is
+        # stored as /L1APPS/LS.ELF;1 and the exact-path contract of the
+        # work package ("ush> /l1apps/ls.elf") could not be met, and a
+        # program named update_check_test would be mangled beyond
+        # recognition.  -R emits the ECMA-119 8.3 record PLUS the SUSP
+        # NM alternate name, which is exactly what the driver's
+        # Rock Ridge reader (svc_fs_iso9660.c iso_rockridge_name) wants.
+        # The kernel already reads NM - only the producer was missing.
+        '-R',
         '-o', out,
         '-b', boot,
         '-no-emul-boot',

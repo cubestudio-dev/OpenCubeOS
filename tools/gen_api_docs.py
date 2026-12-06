@@ -184,13 +184,13 @@ def extract_commands_from_capture(path):
 
 def parse_hidden_entries(root=None):
     """WP-tui-input-encoding-hardening 4.1: parse the k_hidden[]
-    table out of ocos/services/l1/src/l1_tui_entry_filter.c - the
+    table out of ocos/services/l1/src/svc_l1_tui_entry_filter.c - the
     single fact source for the hidden-entry caliber (registered and
     directly executable, but not listed by help / help -a / help -w
     nor present as a desktop-tree node)."""
     base = root or ROOT
     path = os.path.join(base, "ocos", "services", "l1", "src",
-                        "l1_tui_entry_filter.c")
+                        "svc_l1_tui_entry_filter.c")
     try:
         text = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
