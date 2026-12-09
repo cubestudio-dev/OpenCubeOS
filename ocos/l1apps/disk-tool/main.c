@@ -63,6 +63,10 @@ static const struct wiz_op g_ops[] = {
     {"abcfg",          L1SVC_CAT_BLOCK, L1SVC_BLK_ABCFG},
     {"ahci_status",    L1SVC_CAT_BLOCK, L1SVC_BLK_AHCI_STATUS},
     {"ahci_stress",    L1SVC_CAT_BLOCK, L1SVC_BLK_AHCI_STRESS},
+    {"nvme_status",    L1SVC_CAT_BLOCK, L1SVC_BLK_NVME_STATUS},
+    {"nvme_stress",    L1SVC_CAT_BLOCK, L1SVC_BLK_NVME_STRESS},
+    {"nvme_conc",      L1SVC_CAT_BLOCK, L1SVC_BLK_NVME_CONC},
+    {"nvme_fault",     L1SVC_CAT_BLOCK, L1SVC_BLK_NVME_FAULT},
     /* fs service */
     {"mount",          L1SVC_CAT_FS, L1SVC_FS_MOUNT},
     {"mounts",         L1SVC_CAT_FS, L1SVC_FS_MOUNTS},

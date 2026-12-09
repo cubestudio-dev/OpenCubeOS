@@ -30,6 +30,11 @@ int blk_cmd_ahci_test(const char *args);
 /* WP-10a: AHCI status query + throughput/interrupt-closure stress. */
 int blk_cmd_ahci_status(const char *args);
 int blk_cmd_ahci_stress(const char *args);
+/* WP-10b: NVMe status query + PRP/multi-queue stress. */
+int blk_cmd_nvme_status(const char *args);
+int blk_cmd_nvme_stress(const char *args);
+int blk_cmd_nvme_conc(const char *args);
+int blk_cmd_nvme_fault(const char *args);
 int blk_cmd_nvme_test(const char *args);
 int blk_cmd_ata_dma_test(const char *args);
 int blk_cmd_virtio_blk_test(const char *args);

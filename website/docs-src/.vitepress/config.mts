@@ -158,7 +158,7 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-10a-storage-ata-ahci', link: '/history/3-0-0-wp-10a-storage-ata-ahci' },
+            { text: 'CURRENT — 3.0.0-WP-10b-storage-nvme', link: '/history/3-0-0-wp-10b-storage-nvme' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
@@ -167,9 +167,10 @@ export default defineConfig({
               ]
             },
             {
-              text: "December 2026 (9)",
+              text: "December 2026 (10)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-10b-storage-nvme — Full PRP List, multi-queue concurrency and per-queue MSI-X", link: '/history/3-0-0-wp-10b-storage-nvme' },
                 { text: "v3.0.0-WP-10a-storage-ata-ahci — AHCI DMA, MSI interrupts and the ATAPI optical drive", link: '/history/3-0-0-wp-10a-storage-ata-ahci' },
                 { text: "v3.0.0-WP-legacy-tech-debt-cleanup — Legacy debt cleared, and the debt note that was wrong", link: '/history/3-0-0-wp-legacy-tech-debt-cleanup' },
                 { text: "v3.0.0-WP-vfs-real-root-and-l1-elf-loading — The real VFS root, and L1 apps loaded from disk", link: '/history/3-0-0-wp-vfs-real-root-and-l1-elf-loading' },

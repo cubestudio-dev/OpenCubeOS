@@ -123,6 +123,10 @@
 #define L1SVC_BLK_ABCFG        23   /* abcfg                   */
 #define L1SVC_BLK_AHCI_STATUS  24   /* ahci_status             */
 #define L1SVC_BLK_AHCI_STRESS  25   /* ahci_stress [mb] [kb]   */
+#define L1SVC_BLK_NVME_STATUS  26   /* nvme_status             */
+#define L1SVC_BLK_NVME_STRESS  27   /* nvme_stress [mb] [kb]   */
+#define L1SVC_BLK_NVME_CONC    28   /* nvme_conc [mb] [kb]     */
+#define L1SVC_BLK_NVME_FAULT   29   /* nvme_fault              */
 
 /* ---- nic operations (services/nic) ---------------------------------
  * Mirrors the v1 oc> NIC commands (18; bodies in services/nic/

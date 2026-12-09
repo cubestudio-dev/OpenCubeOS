@@ -114,7 +114,7 @@
 
 /* dhtest: shipped as /l1apps/dhtest.elf (2248 bytes) - not embedded */
 
-/* disk-tool: shipped as /l1apps/disk-tool.elf (18528 bytes) - not embedded */
+/* disk-tool: shipped as /l1apps/disk-tool.elf (18664 bytes) - not embedded */
 
 /* disk_rw_test: shipped as /l1apps/disk_rw_test.elf (2240 bytes) - not embedded */
 
@@ -355,6 +355,14 @@
 /* nice: shipped as /l1apps/nice.elf (2232 bytes) - not embedded */
 
 /* nvme: shipped as /l1apps/nvme.elf (2248 bytes) - not embedded */
+
+/* nvme_conc: shipped as /l1apps/nvme_conc.elf (2272 bytes) - not embedded */
+
+/* nvme_fault: shipped as /l1apps/nvme_fault.elf (2264 bytes) - not embedded */
+
+/* nvme_status: shipped as /l1apps/nvme_status.elf (2256 bytes) - not embedded */
+
+/* nvme_stress: shipped as /l1apps/nvme_stress.elf (2272 bytes) - not embedded */
 
 /* nvme_test: shipped as /l1apps/nvme_test.elf (2248 bytes) - not embedded */
 
@@ -2546,6 +2554,10 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "nic_rw_test", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "NIC loopback test", "网卡回环测试" },
     { "nice", (const u8 *)0, (const u8 *)0, 0, 0, "core", "priority demo", "优先级演示" },
     { "nvme", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe controller status", "NVMe 控制器状态" },
+    { "nvme_conc", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe multi-queue concurrency test", "NVMe 多队列并发测试" },
+    { "nvme_fault", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe out-of-range fault injection", "NVMe 越界故障注入" },
+    { "nvme_status", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe controller/queue status", "NVMe 控制器/队列状态" },
+    { "nvme_stress", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe PRP-List large-block stress", "NVMe PRP List 大块压测" },
     { "nvme_test", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe namespace test", "NVMe 命名空间测试" },
     { "other_nic_test", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "other NIC driver test", "其他网卡驱动测试" },
     { "p0leak", (const u8 *)0, (const u8 *)0, 0, 0, "core", "user-pointer validation fence test (P0 regression)", "user-pointer validation fence test (P0 regression)" },
@@ -2676,5 +2688,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 298;
-#define OC_USERPROGS_COUNT_LITERAL 298
+const u64 OC_USERPROGS_COUNT = 302;
+#define OC_USERPROGS_COUNT_LITERAL 302

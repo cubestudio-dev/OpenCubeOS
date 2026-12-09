@@ -757,3 +757,146 @@ int blk_cmd_ahci_stress(const char *args) {
     }
     return driver_block_ahci_stress(idx, mb * 1024u * 1024u, chunk_kb);
 }
+
+
+/* ---- WP-10b: nvme_status -------------------------------------------
+ *
+ * One field per token so a script can assert on it.  The counters are the
+ * ones that make the work package's claims checkable: prp_list_used proves
+ * the PRP List path ran, max_single_xfer proves a command carried more than
+ * one page, and irq_total proves completion came from the hardware. */
+int blk_cmd_nvme_status(const char *args) {
+    (void)args;
+    nvme_ctrl_status_t cs;
+    if (driver_block_nvme_get_status(&cs) != 0) {
+        screen_console_puts("nvme_status: no NVMe controller online\n");
+        return 1;
+    }
+    char b[170]; char n[24];
+    strcpy(b, "nvme_status: mmio=0x");
+    u64_to_hex(cs.mmio_base, n, 0); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " mqes=");
+    u64_to_str((u64)cs.mqes, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " dstrd=");
+    u64_to_str((u64)cs.dstrd, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " mdts=");
+    u64_to_str((u64)cs.mdts, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    strcpy(b, "nvme_status: sector_size=");
+    u64_to_str((u64)cs.sector_size, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " sectors=");
+    u64_to_str(cs.sectors, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " max_xfer=");
+    u64_to_str(cs.max_xfer_bytes, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " prp_reach=");
+    u64_to_str(cs.prp_reach_bytes, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    strcpy(b, "nvme_status: queues=");
+    u64_to_str((u64)cs.ioq_count, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " prp_list_pages=");
+    u64_to_str((u64)cs.prp_list_pages, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    strcpy(b, "nvme_status: reads=");
+    u64_to_str(cs.reads, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " writes=");
+    u64_to_str(cs.writes, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " flushes=");
+    u64_to_str(cs.flushes, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    strcpy(b, "nvme_status: prp_list_used=");
+    u64_to_str(cs.prp_list_used, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " max_single_xfer=");
+    u64_to_str(cs.max_single_xfer, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " irq_total=");
+    u64_to_str(cs.irq_total, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    strcpy(b, "nvme_status: errors=");
+    u64_to_str(cs.errors, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), " timeouts=");
+    u64_to_str(cs.timeouts, n); strcpy(b + strlen(b), n);
+    strcpy(b + strlen(b), "\n");
+    screen_console_puts(b);
+
+    for (u32 i = 0; i < cs.ioq_count; i++) {
+        nvme_queue_status_t qs;
+        if (driver_block_nvme_get_queue_status((int)i, &qs) != 0) continue;
+        strcpy(b, "nvme_status:   qid=");
+        u64_to_str((u64)qs.qid, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " size=");
+        u64_to_str((u64)qs.qsize, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " irq_mode=");
+        u64_to_str((u64)qs.irq_mode, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " vector=");
+        u64_to_str((u64)(qs.irq_vector < 0 ? 0 : qs.irq_vector), n);
+        strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " irqs=");
+        u64_to_str((u64)qs.irq_count, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " done=");
+        u64_to_str((u64)qs.completions, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), "\n");
+        screen_console_puts(b);
+    }
+    return 0;
+}
+
+/* Parse "<mb> [kb]" from the argument line. */
+static void nvme_parse_args(const char *args, u32 *mb, u32 *kb) {
+    *mb = 0; *kb = 0;
+    if (!args) return;
+    while (*args == ' ') args++;
+    if (*args >= '0' && *args <= '9') {
+        u32 v = 0;
+        while (*args >= '0' && *args <= '9') { v = v * 10u + (u32)(*args - '0'); args++; }
+        *mb = v;
+    }
+    while (*args == ' ') args++;
+    if (*args >= '0' && *args <= '9') {
+        u32 v = 0;
+        while (*args >= '0' && *args <= '9') { v = v * 10u + (u32)(*args - '0'); args++; }
+        *kb = v;
+    }
+}
+
+/* ---- WP-10b: nvme_stress [MB] [chunkKB] ---------------------------
+ *
+ * Walks the device writing a pattern and verifying it byte-for-byte.  A
+ * chunk larger than 4 KiB forces the PRP List path; larger than 8 KiB
+ * forces more than two pages per command. */
+int blk_cmd_nvme_stress(const char *args) {
+    u32 mb = 0, kb = 0;
+    nvme_parse_args(args, &mb, &kb);
+    if (mb == 0u) mb = 4u;
+    if (kb == 0u) kb = 512u;
+    return driver_block_nvme_stress(kb, mb);
+}
+
+/* ---- WP-10b: nvme_conc [MB] [chunkKB] -----------------------------
+ *
+ * Issues work on every queue without draining in between, so several
+ * commands are in flight on different queues simultaneously. */
+int blk_cmd_nvme_conc(const char *args) {
+    u32 mb = 0, kb = 0;
+    nvme_parse_args(args, &mb, &kb);
+    if (mb == 0u) mb = 2u;
+    if (kb == 0u) kb = 64u;
+    return driver_block_nvme_concurrency_test(kb, mb);
+}
+
+/* ---- WP-10b: nvme_fault -------------------------------------------
+ *
+ * Drives the out-of-range and degenerate-request paths.  Nothing here writes
+ * outside the namespace: the driver refuses before issuing anything. */
+int blk_cmd_nvme_fault(const char *args) {
+    (void)args;
+    return driver_block_nvme_fault_test();
+}

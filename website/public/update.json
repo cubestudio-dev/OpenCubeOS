@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-10a-storage-ata-ahci",
-    "build": 581,
+    "version": "3.0.0-WP-10b-storage-nvme",
+    "build": 582,
     "time": "2026-12-09",
-    "changes": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "changes": "3.0.0-WP-10b-storage-nvme release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues."
+        "en": "3.0.0-WP-10b-storage-nvme release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-10b-storage-nvme release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz",
-    "package_sha256": "a0529fbbdd191a6af69dc41b635b2151088950e46138bbb11d7dce60704081f3",
-    "package_size": 1106663
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz",
+    "package_sha256": "20219fda002efd395cf6f2dec81d61a1a78f1e5851ad3cdef37fc61cb2e01d06",
+    "package_size": 1112480
 }
