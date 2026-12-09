@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-legacy-tech-debt-cleanup",
-    "build": 560,
-    "time": "2026-12-06",
-    "changes": "3.0.0-WP-legacy-tech-debt-cleanup release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "version": "3.0.0-WP-10a-storage-ata-ahci",
+    "build": 581,
+    "time": "2026-12-09",
+    "changes": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-legacy-tech-debt-cleanup release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-legacy-tech-debt-cleanup release. See the GitHub release note for the full change list, new interfaces and known issues."
+        "en": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-10a-storage-ata-ahci release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
-    "package_sha256": "2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b",
-    "package_size": 1101265
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz",
+    "package_sha256": "a0529fbbdd191a6af69dc41b635b2151088950e46138bbb11d7dce60704081f3",
+    "package_size": 1106663
 }

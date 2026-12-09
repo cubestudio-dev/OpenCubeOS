@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-legacy-tech-debt-cleanup",
-  build: 560,
-  date: "2026-12-06",
-  changes: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-10a-storage-ata-ahci",
+  build: 581,
+  date: "2026-12-09",
+  changes: "3.0.0-WP-10a-storage-ata-ahci release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-legacy-tech-debt-cleanup release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-10a-storage-ata-ahci release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-10a-storage-ata-ahci release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso",
-      size: 9861120,
+      name: "opencube-3.0.0-WP-10a-storage-ata-ahci.iso",
+      size: 9879552,
       size_h: "9.4 MiB",
-      sha256: "313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso"
+      sha256: "e87eb682d0c97523213be8244c02a26c30c4e7be14a36903595ce0b5d3c790fc",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip",
-      size: 16806929,
+      name: "opencube-3.0.0-WP-10a-storage-ata-ahci-src.zip",
+      size: 16811456,
       size_h: "16.0 MiB",
-      sha256: "868f593049ef395e84dedb8760aa8033e6951a921e9e9cbb621e222cf702cce3",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip"
+      sha256: "6573418af9cd201353ec71cebcfdc68e09ff870d5057d8579fdec24bd305913c",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
-      size: 1101265,
+      name: "opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz",
+      size: 1106663,
       size_h: "1.1 MiB",
-      sha256: "2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz"
+      sha256: "a0529fbbdd191a6af69dc41b635b2151088950e46138bbb11d7dce60704081f3",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-legacy-tech-debt-cleanup",
-    date: "2026-12-06",
+    version: "3.0.0-WP-10a-storage-ata-ahci",
+    date: "2026-12-09",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso",
-        size: 9861120,
+        name: "opencube-3.0.0-WP-10a-storage-ata-ahci.iso",
+        size: 9879552,
         size_h: "9.4 MiB",
-        sha256: "313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso"
+        sha256: "e87eb682d0c97523213be8244c02a26c30c4e7be14a36903595ce0b5d3c790fc",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-legacy-tech-debt-cleanup.iso",
-        size: 4777984,
+        name: "ocse-3.0.0-WP-10a-storage-ata-ahci.iso",
+        size: 4786176,
         size_h: "4.6 MiB",
-        sha256: "0c7e8243b191ecf5e54389a7d6325a184939b6a06d6cd85f7eb8262adaa836a5",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-legacy-tech-debt-cleanup.iso"
+        sha256: "9d52268cbf8d5fd02df3e47062647742b99ed58e46b32cf724b08ab8393034eb",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10a-storage-ata-ahci.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
-        size: 1101265,
+        name: "opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz",
+        size: 1106663,
         size_h: "1.1 MiB",
-        sha256: "2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz"
+        sha256: "a0529fbbdd191a6af69dc41b635b2151088950e46138bbb11d7dce60704081f3",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip",
-        size: 16806929,
+        name: "opencube-3.0.0-WP-10a-storage-ata-ahci-src.zip",
+        size: 16811456,
         size_h: "16.0 MiB",
-        sha256: "868f593049ef395e84dedb8760aa8033e6951a921e9e9cbb621e222cf702cce3",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip"
+        sha256: "6573418af9cd201353ec71cebcfdc68e09ff870d5057d8579fdec24bd305913c",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10a-storage-ata-ahci-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-legacy-tech-debt-cleanup.img",
+        name: "tmvm-data-3.0.0-WP-10a-storage-ata-ahci.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-legacy-tech-debt-cleanup.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-10a-storage-ata-ahci.img"
       }
     }
   },
@@ -93,6 +93,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-legacy-tech-debt-cleanup", date: "2026-12-06",
+      iso_sha: "313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699",
+      iso_size: 9861120 },
     { version: "3.0.0-WP-vfs-real-root-and-l1-elf-loading", date: "2026-12-06",
       iso_sha: "e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13",
       iso_size: 9861120 },
