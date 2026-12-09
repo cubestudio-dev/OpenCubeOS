@@ -61,6 +61,8 @@ static const struct wiz_op g_ops[] = {
     {"install",        L1SVC_CAT_BLOCK, L1SVC_BLK_INSTALL},
     {"grub-install",   L1SVC_CAT_BLOCK, L1SVC_BLK_GRUB_INSTALL},
     {"abcfg",          L1SVC_CAT_BLOCK, L1SVC_BLK_ABCFG},
+    {"ahci_status",    L1SVC_CAT_BLOCK, L1SVC_BLK_AHCI_STATUS},
+    {"ahci_stress",    L1SVC_CAT_BLOCK, L1SVC_BLK_AHCI_STRESS},
     /* fs service */
     {"mount",          L1SVC_CAT_FS, L1SVC_FS_MOUNT},
     {"mounts",         L1SVC_CAT_FS, L1SVC_FS_MOUNTS},

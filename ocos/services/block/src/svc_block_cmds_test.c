@@ -657,3 +657,103 @@ int blk_cmd_real_hw_test(const char *args) {
 
 
 /* ---- v2.0.0 file-local command declarations (collected at boot; see core_registry.h) ---- */
+
+/* ---- WP-10a: ahci_status -------------------------------------------
+ *
+ * Machine-readable dump of the AHCI controller/port state.  Complements
+ * the human-oriented `ahci` command: this one prints one field per token
+ * so a script can assert on it, and it reports the interrupt counter that
+ * proves completion is interrupt-driven. */
+int blk_cmd_ahci_status(const char *args) {
+    (void)args;
+    int nctrl = driver_block_ahci_num_ctrls();
+    if (nctrl <= 0) {
+        screen_console_puts("ahci_status: no AHCI controller\n");
+        return 1;
+    }
+    for (int ci = 0; ci < nctrl; ci++) {
+        ahci_ctrl_status_t cs;
+        if (driver_block_ahci_get_ctrl_status(ci, &cs) != 0) continue;
+        char b[160]; char n[24];
+        strcpy(b, "ahci_status: ctrl=");
+        u64_to_str((u64)ci, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " pci=");
+        u64_to_hex((u64)cs.bus, n, 2); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), ":");
+        u64_to_hex((u64)cs.dev, n, 2); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), ".");
+        u64_to_hex((u64)cs.func, n, 1); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " cap=0x");
+        u64_to_hex(cs.cap, n, 0); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " pi=0x");
+        u64_to_hex(cs.pi, n, 0); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " ports=");
+        u64_to_str((u64)cs.ports_implemented, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), "\n");
+        screen_console_puts(b);
+
+        strcpy(b, "ahci_status:   irq_mode=");
+        u64_to_str((u64)cs.irq_mode, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " irq_vector=");
+        u64_to_str((u64)(cs.irq_vector < 0 ? 0 : cs.irq_vector), n);
+        strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " irq_count=");
+        u64_to_str((u64)cs.irq_count, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " drives=");
+        u64_to_str((u64)cs.drives_registered, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), "\n");
+        screen_console_puts(b);
+
+        for (int pi = 0; pi < (int)cs.ports_implemented; pi++) {
+            ahci_port_status_t ps;
+            if (driver_block_ahci_get_port_status(ci, pi, &ps) != 0) continue;
+            if (!ps.present) continue;
+            strcpy(b, "ahci_status:   port=");
+            u64_to_str((u64)pi, n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), ps.is_atapi ? " atapi=1" : " atapi=0");
+            strcpy(b + strlen(b), " det=");
+            u64_to_str((u64)(ps.ssts & 0xFu), n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), " tfd=0x");
+            u64_to_hex(ps.tfd, n, 0); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), " serr=0x");
+            u64_to_hex(ps.serr, n, 0); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), " blk=");
+            u64_to_str((u64)ps.block_size, n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), " sectors=");
+            u64_to_str(ps.sectors, n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), " irqs=");
+            u64_to_str((u64)ps.irq_count, n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), "\n");
+            screen_console_puts(b);
+        }
+    }
+    return 0;
+}
+
+/* ---- WP-10a: ahci_stress [megabytes] [chunk_kb] --------------------
+ *
+ * Runs the throughput + interrupt-closure test.  Defaults to 100 MiB in
+ * 64 KiB chunks, matching the acceptance criterion in the work package.
+ * Deliberately writes from LBA 0 upward, so it is meant for the scratch
+ * SATA disk the test harness attaches - never for the root medium. */
+int blk_cmd_ahci_stress(const char *args) {
+    int idx = first_dev_of_type(BLK_TYPE_AHCI);
+    if (idx < 0) {
+        screen_console_puts("ahci_stress: no AHCI drive registered\n");
+        return 1;
+    }
+    u64 mb = 100;          /* acceptance default */
+    u32 chunk_kb = 64;
+    if (args && args[0]) {
+        u64 v = 0; int got = 0;
+        while (*args >= '0' && *args <= '9') { v = v * 10u + (u64)(*args - '0'); args++; got = 1; }
+        if (got) mb = v;
+        while (*args == ' ') args++;
+        if (*args) {
+            u64 c = 0; got = 0;
+            while (*args >= '0' && *args <= '9') { c = c * 10u + (u64)(*args - '0'); args++; got = 1; }
+            if (got) chunk_kb = (u32)c;
+        }
+    }
+    return driver_block_ahci_stress(idx, mb * 1024u * 1024u, chunk_kb);
+}

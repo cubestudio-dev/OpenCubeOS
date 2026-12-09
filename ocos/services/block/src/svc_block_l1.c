@@ -44,6 +44,8 @@ static int block_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_BLK_INSTALL:       fn = blk_cmd_install; break;
         case L1SVC_BLK_GRUB_INSTALL:  fn = blk_cmd_grubinstall; break;
         case L1SVC_BLK_ABCFG:         fn = blk_cmd_abcfg_show; break;
+        case L1SVC_BLK_AHCI_STATUS:   fn = blk_cmd_ahci_status; break;
+        case L1SVC_BLK_AHCI_STRESS:   fn = blk_cmd_ahci_stress; break;
         default: return -1;
     }
     return core_kcap_run_fn(fn, arg, out, cap) == 0 ? 0 : -1;

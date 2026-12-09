@@ -27,6 +27,9 @@ int blk_cmd_sync(const char *args);
 
 /* blk_cmds_test.c (from recovery/shell_cmds_disk_test.c) */
 int blk_cmd_ahci_test(const char *args);
+/* WP-10a: AHCI status query + throughput/interrupt-closure stress. */
+int blk_cmd_ahci_status(const char *args);
+int blk_cmd_ahci_stress(const char *args);
 int blk_cmd_nvme_test(const char *args);
 int blk_cmd_ata_dma_test(const char *args);
 int blk_cmd_virtio_blk_test(const char *args);

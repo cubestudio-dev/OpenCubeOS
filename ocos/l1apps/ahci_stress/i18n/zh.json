@@ -1,0 +1,4 @@
+{
+  "_hint": "AHCI DMA 吞吐与中断压测",
+  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+}

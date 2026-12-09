@@ -243,6 +243,8 @@ H = {
  "reloc_test": ("relocation test", "重定位测试"),
  # ---- storage / driver tests ----
  "ahci_test": ("AHCI port test", "AHCI 端口测试"),
+ "ahci_status": ("AHCI controller/port status", "AHCI 控制器/端口状态"),
+ "ahci_stress": ("AHCI DMA throughput and interrupt stress", "AHCI DMA 吞吐与中断压测"),
  "nvme_test": ("NVMe namespace test", "NVMe 命名空间测试"),
  "ata_dma_test": ("ATA DMA test", "ATA DMA 测试"),
  "disk_rw_test": ("disk read/write test", "磁盘读写测试"),

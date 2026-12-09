@@ -61,6 +61,8 @@
 #define L1SVC_BLK_INSTALL      21   /* install <dev>           */
 #define L1SVC_BLK_GRUB_INSTALL 22   /* grub-install <dev>      */
 #define L1SVC_BLK_ABCFG        23   /* abcfg                   */
+#define L1SVC_BLK_AHCI_STATUS  24   /* ahci_status             */
+#define L1SVC_BLK_AHCI_STRESS  25   /* ahci_stress [mb] [kb]   */
 #define L1SVC_NIC_E1000E        1   /* e1000e                  */
 #define L1SVC_NIC_IGB           2   /* igb                     */
 #define L1SVC_NIC_IXGBE         3   /* ixgbe                   */

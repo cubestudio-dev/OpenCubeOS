@@ -38,6 +38,10 @@
 
 /* ahci: shipped as /l1apps/ahci.elf (2248 bytes) - not embedded */
 
+/* ahci_status: shipped as /l1apps/ahci_status.elf (2256 bytes) - not embedded */
+
+/* ahci_stress: shipped as /l1apps/ahci_stress.elf (2288 bytes) - not embedded */
+
 /* ahci_test: shipped as /l1apps/ahci_test.elf (2232 bytes) - not embedded */
 
 /* arp: shipped as /l1apps/arp.elf (2216 bytes) - not embedded */
@@ -110,7 +114,7 @@
 
 /* dhtest: shipped as /l1apps/dhtest.elf (2248 bytes) - not embedded */
 
-/* disk-tool: shipped as /l1apps/disk-tool.elf (18440 bytes) - not embedded */
+/* disk-tool: shipped as /l1apps/disk-tool.elf (18528 bytes) - not embedded */
 
 /* disk_rw_test: shipped as /l1apps/disk_rw_test.elf (2240 bytes) - not embedded */
 
@@ -2383,6 +2387,8 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "acpipow", (const u8 *)0, (const u8 *)0, 0, 0, "input", "ACPI power states", "ACPI 电源状态" },
     { "acpitest", (const u8 *)0, (const u8 *)0, 0, 0, "input", "ACPI parser test", "ACPI 解析测试" },
     { "ahci", (const u8 *)0, (const u8 *)0, 0, 0, "block", "AHCI controller status", "AHCI 控制器状态" },
+    { "ahci_status", (const u8 *)0, (const u8 *)0, 0, 0, "block", "AHCI controller/port status", "AHCI 控制器/端口状态" },
+    { "ahci_stress", (const u8 *)0, (const u8 *)0, 0, 0, "block", "AHCI DMA throughput and interrupt stress", "AHCI DMA 吞吐与中断压测" },
     { "ahci_test", (const u8 *)0, (const u8 *)0, 0, 0, "block", "AHCI port test", "AHCI 端口测试" },
     { "arp", (const u8 *)0, (const u8 *)0, 0, 0, "net", "ARP table", "ARP 表" },
     { "ata", (const u8 *)0, (const u8 *)0, 0, 0, "block", "ATA/IDE status", "ATA/IDE 状态" },
@@ -2670,5 +2676,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 296;
-#define OC_USERPROGS_COUNT_LITERAL 296
+const u64 OC_USERPROGS_COUNT = 298;
+#define OC_USERPROGS_COUNT_LITERAL 298

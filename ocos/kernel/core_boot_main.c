@@ -772,6 +772,17 @@ void kmain(u64 magic, u64 mbi_phys) {
 
     block_svc_init();
     driver_block_cache_init();
+    /* WP-10a: the LAPIC must be up BEFORE the block drivers probe, because
+     * MSI/MSI-X routing is what gives AHCI interrupt-driven command
+     * completion - and arch_lapic_register_vector() refuses to bind a
+     * vector while the LAPIC is not enabled.  Probing first left every
+     * AHCI port on the polling fallback (measured: "bus_pci_irq_alloc
+     * failed" on both ports although the controller reports MSI).  The
+     * call is idempotent, so the later unconditional init below still
+     * runs and remains the authority for the S3-resume path; this early
+     * call deliberately does not log, so the boot transcript keeps its
+     * established line order. */
+    arch_lapic_init();
     /* v2.0.0: storage bring-up is COLLECTED - each block driver file
      * declares OC_DRIVER_DECL("block", ...) and block_svc_probe_all()
      * walks them in BMDMA-first order (see services/block). */

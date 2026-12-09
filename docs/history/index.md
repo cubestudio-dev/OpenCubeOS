@@ -31,11 +31,12 @@ title: History — the complete version archive
 &gt; **截图纪律不变**：有真实截图的页放图；没有的页**如实写"没有"**并说明是
 &gt; 截图采集空缺还是该版本在当前工具链不可编译 —— **绝不用新版本画面冒充，也不放占位图**。
 
-## All 118 versions
+## All 119 versions
 
 | Date | Version | Page |
 |---|---|---|
-| 2026-12-06 | **3.0.0-WP-legacy-tech-debt-cleanup (CURRENT)** | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) |
+| 2026-12-09 | **3.0.0-WP-10a-storage-ata-ahci (CURRENT)** | [打开](./3-0-0-wp-10a-storage-ata-ahci) |
+| 2026-12-06 | v3.0.0-WP-legacy-tech-debt-cleanup | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) |
 | 2026-12-06 | v3.0.0-WP-vfs-real-root-and-l1-elf-loading | [打开](./3-0-0-wp-vfs-real-root-and-l1-elf-loading) |
 | 2026-12-06 | v3.0.0-WP-lapic-and-iso9660-fix | [打开](./3-0-0-wp-lapic-and-iso9660-fix) |
 | 2026-12-05 | v3.0.0-WP-happy-new-year-2027 | [打开](./3-0-0-wp-happy-new-year-2027) |

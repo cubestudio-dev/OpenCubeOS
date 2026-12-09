@@ -71,7 +71,7 @@
 
 /* ---- Driver state ---- */
 
-typedef struct {
+typedef struct fs_iso_ctx {
     int      dev_idx;
     u32      sector_size;      /* device sector size, usually 512          */
     u64      volume_sectors;   /* volume space size in logical blocks      */
@@ -79,12 +79,24 @@ typedef struct {
     int      has_rockridge;
 } fs_iso_ctx_t;
 
-/* Per-node data: what a read or a lookup needs. */
+/* Per-node data: what a read or a lookup needs.
+ *
+ * WP-10a FIX: an inode must also point at the CONTEXT it belongs to.
+ * This driver keeps its volume state in a static pool (ISO_MAX_CTX) and
+ * used to track only "the last mounted volume" in g_iso_ctx.  With two
+ * ISO9660 volumes mounted at once - the normal case now that the boot
+ * medium is ALSO mounted at /bootmedia - every read of the first volume
+ * went through the second volume's context, and every l1apps ELF read
+ * failed with an I/O error (measured: every shell command reported
+ * "command not found" because the program file could not be read).
+ * Carrying the pointer per inode makes each node independent of mount
+ * order and of any later unmount. */
 typedef struct {
     u64 extent;                /* first logical block of the extent (9.1.2) */
     u64 size;                  /* data length in bytes (9.1.9)              */
     u8  flags;                 /* 9.1.6 file flags                          */
     u64 inode;
+    struct fs_iso_ctx *ctx;    /* owning volume (never the global)          */
 } fs_iso_inode_t;
 
 /* The driver's OWN fs_type. Every node this fs creates carries this pointer;
@@ -335,7 +347,7 @@ static int iso_parse_dirent(fs_iso_ctx_t *ctx, const u8 *rec, u32 avail,
  * ================================================================== */
 
 static fs_vfs_node_t *iso_make_node(const char *name, const iso_dirent_t *de,
-                                   fs_vfs_fs_type_t *ft) {
+                                   fs_vfs_fs_type_t *ft, fs_iso_ctx_t *ctx) {
     fs_vfs_node_t *n;
     fs_iso_inode_t *ino;
 
@@ -348,6 +360,7 @@ static fs_vfs_node_t *iso_make_node(const char *name, const iso_dirent_t *de,
     ino->size   = de->size;
     ino->flags  = de->flags;
     ino->inode  = de->extent;
+    ino->ctx    = ctx;          /* WP-10a: the volume this node lives on */
 
     n->private = ino;
     n->size    = de->is_dir ? 0 : de->size;
@@ -396,7 +409,7 @@ static int iso_load_dir(fs_iso_ctx_t *ctx, fs_vfs_node_t *dir,
             iso_dirent_t cde;
             if (iso_parse_dirent(ctx, dbuf + off, dsize - off, &cde) == 0 &&
                 cde.name[0]) {
-                fs_vfs_node_t *child = iso_make_node(cde.name, &cde, ft);
+                fs_vfs_node_t *child = iso_make_node(cde.name, &cde, ft, ctx);
                 if (child) fs_vfs_attach_child(dir, child);
             }
         }
@@ -572,6 +585,7 @@ static fs_vfs_node_t *fs_iso_mount(const char *device) {
             ino->size   = de.size;
             ino->flags  = de.flags;
             ino->inode  = de.extent;
+            ino->ctx    = ctx;   /* WP-10a: bind the root to its own volume */
             root->private = ino;
         }
         /* Populate the first level so `ls <mountpoint>` works immediately. */
@@ -583,20 +597,38 @@ static fs_vfs_node_t *fs_iso_mount(const char *device) {
 }
 
 static int fs_iso_unmount(fs_vfs_node_t *root) {
-    (void)root;
-    if (g_iso_ctx) {
-        memset(g_iso_ctx, 0, sizeof(*g_iso_ctx));
-        g_iso_ctx = NULL;
+    /* WP-10a FIX: release ONLY this volume's context.
+     *
+     * The old body unconditionally cleared g_iso_ctx and zeroed the slot it
+     * pointed at.  With two ISO9660 volumes mounted (root medium + the
+     * boot medium mounted at /bootmedia) unmounting the SECOND one wiped
+     * the FIRST one's context, and every subsequent read on the still-
+     * mounted root failed with an I/O error - which surfaced as every
+     * shell command reporting "command not found" because its program file
+     * could no longer be read.  Look the root's own context up through its
+     * inode and clear exactly that. */
+    fs_iso_inode_t *ino = root ? (fs_iso_inode_t *)root->private : NULL;
+    if (ino && ino->ctx) {
+        fs_iso_ctx_t *ctx = ino->ctx;
+        memset(ctx, 0, sizeof(*ctx));
+        if (g_iso_ctx == ctx) g_iso_ctx = NULL;
+        ino->ctx = NULL;
     }
     return 0;
 }
 
 static fs_vfs_node_t *fs_iso_lookup(fs_vfs_node_t *parent, const char *name) {
-    fs_iso_ctx_t *ctx = g_iso_ctx;
+    fs_iso_ctx_t *ctx;
     fs_vfs_node_t *c;
 
-    if (!parent || !name || !ctx) return NULL;
+    if (!parent || !name) return NULL;
     if (parent->type != VFS_TYPE_DIR) return NULL;
+    /* WP-10a: resolve through the parent's own volume, not the last mount. */
+    {
+        fs_iso_inode_t *pino = (fs_iso_inode_t *)parent->private;
+        ctx = pino ? pino->ctx : NULL;
+    }
+    if (!ctx) return NULL;
 
     /* ISO9660 identifiers are case-insensitive (7.4.4 mandates upper-case
      * d-characters; Rock Ridge may add lower-case names). */
@@ -623,7 +655,11 @@ static int fs_iso_readdir(fs_vfs_node_t *dir, int index, fs_vfs_dirent_t *entry)
     int i = 0;
 
     if (!dir || !entry || dir->type != VFS_TYPE_DIR) return -1;
-    if (g_iso_ctx && !dir->first_child) iso_load_dir(g_iso_ctx, dir, dir->fs_type);
+    if (!dir->first_child) {
+        fs_iso_inode_t *dino = (fs_iso_inode_t *)dir->private;
+        fs_iso_ctx_t *dctx = dino ? dino->ctx : NULL;
+        if (dctx) (void)iso_load_dir(dctx, dir, dir->fs_type);
+    }
 
     for (c = dir->first_child; c; c = c->next_sibling) {
         if (i == index) {
@@ -651,13 +687,17 @@ static int fs_iso_open(fs_vfs_node_t *node, int flags) {
 }
 
 static int fs_iso_read(fs_vfs_node_t *node, u64 offset, void *buf, int size) {
-    fs_iso_ctx_t *ctx = g_iso_ctx;
     fs_iso_inode_t *ino;
+    fs_iso_ctx_t *ctx;
     u64 avail;
 
-    if (!node || !buf || size <= 0 || !ctx) return -1;
+    if (!node || !buf || size <= 0) return -1;
     ino = (fs_iso_inode_t*)node->private;
     if (!ino) return -1;
+    /* WP-10a: read through THIS file's volume, not through whatever was
+     * mounted last (see the note on fs_iso_inode_t). */
+    ctx = ino->ctx;
+    if (!ctx) return -1;
     if (ino->flags & ISO_FLAG_DIRECTORY) return -1;
 
     if (offset >= ino->size) return 0;                  /* EOF */

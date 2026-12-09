@@ -74,6 +74,8 @@ WP_TAGS = {
     "acpitest": "input",
     "ahci": "block",
     "ahci_test": "block",
+    "ahci_status": "block",
+    "ahci_stress": "block",
     "arp": "net",
     "ata": "block",
     "ata_dma_test": "block",

@@ -121,6 +121,8 @@
 #define L1SVC_BLK_INSTALL      21   /* install <dev>           */
 #define L1SVC_BLK_GRUB_INSTALL 22   /* grub-install <dev>      */
 #define L1SVC_BLK_ABCFG        23   /* abcfg                   */
+#define L1SVC_BLK_AHCI_STATUS  24   /* ahci_status             */
+#define L1SVC_BLK_AHCI_STRESS  25   /* ahci_stress [mb] [kb]   */
 
 /* ---- nic operations (services/nic) ---------------------------------
  * Mirrors the v1 oc> NIC commands (18; bodies in services/nic/
