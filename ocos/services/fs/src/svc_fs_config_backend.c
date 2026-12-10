@@ -115,6 +115,40 @@ static int cfg_bring_up(const char *defaults, int defaults_len) {
         }
     }
 
+    /* 1.5 LEGACY MIGRATION: a system installed before
+     * WP-fs-unification-rebase keeps its settings in /etc/opencube.conf.
+     * Move them to the new /config home once, instead of silently falling
+     * back to compiled defaults and looking like the user lost their
+     * settings.  The old file is left in place (harmless, and a downgrade
+     * then still works) but is no longer read. */
+    {
+        static const char *const k_legacy = "/etc/opencube.conf";
+        fs_vfs_stat_t lst;
+        fs_vfs_stat_t nst2;
+        if (fs_vfs_stat(OC_CONFIG_PATH, &nst2) < 0 &&
+            fs_vfs_stat(k_legacy, &lst) == 0 && lst.size > 0) {
+            int lfd = fs_vfs_open(k_legacy, VFS_O_RDONLY);
+            if (lfd >= 0) {
+                char *lbuf = (char *)kmalloc(OC_CONFIG_FILE_MAX);
+                if (lbuf) {
+                    u64 got = 0;
+                    int n2;
+                    while (got < OC_CONFIG_FILE_MAX - 1 &&
+                           (n2 = fs_vfs_read(lfd, lbuf + got,
+                                             OC_CONFIG_FILE_MAX - 1 - (int)got)) > 0)
+                        got += (u64)n2;
+                    lbuf[got] = 0;
+                    if (got > 0 && cfg_write(lbuf, (int)got) == 0) {
+                        lib_log_info("config: migrated /etc/opencube.conf -> "
+                                     OC_CONFIG_PATH);
+                    }
+                    kfree(lbuf);
+                }
+                fs_vfs_close(lfd);
+            }
+        }
+    }
+
     /* 2. ensure the file exists (seed with defaults when missing).
      * A write failure on a read-only root is expected, not fatal. */
     fs_vfs_stat_t st;

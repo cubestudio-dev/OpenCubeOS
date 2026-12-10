@@ -57,8 +57,23 @@
 extern "C" {
 #endif
 
-#define OC_CONFIG_PATH        "/etc/opencube.conf"
-#define OC_CONFIG_PATH_DIR    "/etc"
+/* WP-fs-unification-rebase: the config store lives in /config on the REAL
+ * root partition, not in /etc.
+ *
+ * /etc was the historical home (inherited from Unix convention) and, back
+ * when the VFS root was a ramfs fabrication, it was a fake directory that
+ * died on every reboot.  The VFS is real now, but a system that keeps its
+ * own single configuration file inside the Unix-tools directory is still
+ * confusing: /etc is where PORTED Unix software keeps its files, and this
+ * one belongs to Open Cube itself.  /config makes the ownership obvious,
+ * keeps it clear of anything a package might ship, and is still an ordinary
+ * directory of the real root, so persistence semantics are unchanged.
+ *
+ * Every reader and writer of the config goes through OC_CONFIG_PATH, so
+ * this single pair of defines is the whole migration - see
+ * evidence/wp-fs-unification-rebase/etc-migration.md for the audit. */
+#define OC_CONFIG_PATH        "/config/opencube.conf"
+#define OC_CONFIG_PATH_DIR    "/config"
 #define OC_CONFIG_KEY_URL     "update_url"
 #define OC_CONFIG_KEY_AUTOCHECK "auto_check"
 #define OC_CONFIG_KEY_PACKAGE_URL "package_url"

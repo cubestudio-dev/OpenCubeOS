@@ -502,6 +502,7 @@ static int cmd_mkfs_common(const char* cmd, int argc, char** argv, int fmt) {
     int rc;
     if (fmt == OCSE_FMT_FAT32) rc = ocse_mkfs_fat32(idx);
     else if (fmt == OCSE_FMT_EXFAT) rc = ocse_mkfs_exfat(idx);
+    else if (fmt == OCSE_FMT_NTFS) rc = ocse_mkfs_ntfs(idx);
     else rc = ocse_mkfs_ext4(idx);
     if (rc != 0) {
         ocse_out(cmd);
@@ -530,6 +531,9 @@ static int cmd_mkfs_exfat(int argc, char** argv) {
 static int cmd_mkfs_ext4(int argc, char** argv) {
     return cmd_mkfs_common("mkfs.ext4", argc, argv, OCSE_FMT_EXT4);
 }
+static int cmd_mkfs_ntfs(int argc, char** argv) {
+    return cmd_mkfs_common("mkfs.ntfs", argc, argv, OCSE_FMT_NTFS);
+}
 
 static int cmd_mount(int argc, char** argv) {
     (void)argc;
@@ -553,6 +557,7 @@ static int cmd_mount(int argc, char** argv) {
         if (k == OCSE_FS_FAT32) fs = "fat32";
         else if (k == OCSE_FS_EXFAT) fs = "exfat";
         else if (k == OCSE_FS_EXT) fs = "ext4";
+        else if (k == OCSE_FS_NTFS) fs = "ntfs";
     }
     if (!fs) {
         ocse_out("mount: '");
@@ -1564,6 +1569,7 @@ static const cl_cmd_t g_cmds[] = {
     { "mkfs.fat32", "format <device> FAT32 (DESTROYS DATA; needs 'confirm')", cmd_mkfs_fat32 },
     { "mkfs.exfat", "format <device> exFAT (DESTROYS DATA; needs 'confirm')", cmd_mkfs_exfat },
     { "mkfs.ext4",  "format <device> ext4 (DESTROYS DATA; needs 'confirm')", cmd_mkfs_ext4 },
+    { "mkfs.ntfs",  "format <device> NTFS (DESTROYS DATA; needs 'confirm')", cmd_mkfs_ntfs },
     { "mount",    "mount <device> <path> (filesystem auto-detected)", cmd_mount },
     { "umount",   "unmount the filesystem at <path>", cmd_umount },
     { "ls",       "list a directory: ls [path]",                   cmd_ls },

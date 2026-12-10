@@ -10,11 +10,14 @@
  * journal, sparse_super backups, root + lost+found, extents).
  */
 #include "ocse_mkfs.h"
+#include "oc_fs_ntfs.h"
+#include <stdint.h>
 #include "ocse_i18n.h"
 #include "ocse_part.h"
 #include "driver_block_blk.h"
 #include "driver_block_part.h"
 #include "lib_string.h"
+#include "mem_heap.h"
 #include <stdint.h>
 
 /* ---- the BUG-0239 confirm gate (migrated from blk_cmds.c) ---- */
@@ -597,11 +600,130 @@ void ocse_mkfs_sync_mbr_type(const char* dev_name, int fmt) {
     }
     u8 sec[512];
     if (driver_block_read_sectors_raw(pidx, 0, 1, sec) != 0) return;
-    u8 type = fmt == OCSE_FMT_FAT32 ? 0x0C :
-              fmt == OCSE_FMT_EXFAT ? 0x07 : 0x83;
+    /* MBR partition type bytes: FAT32 LBA = 0x0C, exFAT = 0x07,
+     * NTFS = 0x07 (same generic byte as exFAT - that is what Windows and
+     * Linux both expect for an NTFS volume), ext = 0x83.  Getting this
+     * wrong leaves a correctly formatted NTFS volume claiming to be a
+     * Linux filesystem, which confuses every other tool. */
+    u8 type = (fmt == OCSE_FMT_FAT32) ? 0x0C :
+              (fmt == OCSE_FMT_EXFAT) ? 0x07 :
+              (fmt == OCSE_FMT_NTFS)  ? 0x07 : 0x83;
     u8* p = sec + 446 + (pno - 1) * 16;
     if (p[4] != type) {
         p[4] = type;
         driver_block_write_sectors_raw(pidx, 0, 1, sec);
     }
+}
+
+/* ================================================================== */
+/* mkfs.ntfs - WP-fs-unification-rebase                               */
+/*                                                                    */
+/* The formatter itself is NOT implemented here: it lives in the      */
+/* shared NTFS core (include/oc_fs_ntfs_core.c -> oc_ntfs_mkfs), the   */
+/* SAME code that produces the volumes verified byte-for-byte against  */
+/* ntfs-3g and that Windows-compatible readers accept.  This function  */
+/* is only the OCSE binding: it supplies the block-device environment   */
+/* and the geometry for the chosen device.                            */
+/* ================================================================== */
+/* Environment callbacks for the shared formatter.  ctx is the device index. */
+static int ocse_mkfs_env_rd(void *ctx, oc_ntfs_u64 off, void *buf,
+                            oc_ntfs_u32 len)
+{
+    int idx = (int)(intptr_t)ctx;
+    u64 lba = off / 512u;
+    u32 in_sector = (u32)(off % 512u);
+    u32 nsec = (u32)(((u64)len + in_sector + 511u) / 512u);
+    u8 *tmp;
+    if (len == 0) return 0;
+    if (nsec == 0) nsec = 1;
+    tmp = (u8 *)kmalloc(nsec * 512u);
+    if (!tmp) return -1;
+    if (driver_block_read_sectors_raw(idx, lba, nsec, tmp) != 0) {
+        kfree(tmp);
+        return -1;
+    }
+    memcpy(buf, tmp + in_sector, len);
+    kfree(tmp);
+    return 0;
+}
+
+static int ocse_mkfs_env_wr(void *ctx, oc_ntfs_u64 off, const void *buf,
+                            oc_ntfs_u32 len)
+{
+    int idx = (int)(intptr_t)ctx;
+    u64 lba = off / 512u;
+    u32 in_sector = (u32)(off % 512u);
+    u8 *tmp;
+    u32 nsec;
+    int rc;
+
+    if (len == 0) return 0;
+    if (in_sector == 0 && (len % 512u) == 0) {
+        return driver_block_write_sectors_raw(idx, lba, len / 512u, buf) == 0
+               ? 0 : -1;
+    }
+    nsec = (u32)(((u64)len + in_sector + 511u) / 512u);
+    tmp = (u8 *)kmalloc(nsec * 512u);
+    if (!tmp) return -1;
+    if (driver_block_read_sectors_raw(idx, lba, nsec, tmp) != 0) {
+        kfree(tmp);
+        return -1;
+    }
+    memcpy(tmp + in_sector, buf, len);
+    rc = driver_block_write_sectors_raw(idx, lba, nsec, tmp);
+    kfree(tmp);
+    return rc == 0 ? 0 : -1;
+}
+
+static void *ocse_mkfs_env_alloc(void *ctx, oc_ntfs_u32 len)
+{
+    (void)ctx;
+    return kmalloc(len);
+}
+
+static void ocse_mkfs_env_free(void *ctx, void *p)
+{
+    (void)ctx;
+    if (p) kfree(p);
+}
+
+int ocse_mkfs_ntfs(int dev_idx)
+{
+    oc_ntfs_env_t env;
+    oc_ntfs_mkfs_params_t p;
+    driver_block_device_t *dev;
+    u64 sectors;
+
+    dev = driver_block_get_device(dev_idx);
+    if (!dev) return -1;
+    sectors = dev->sectors;
+    if (sectors < 2048u) {
+        ocse_outln("mkfs.ntfs: device too small (need at least 1 MiB)");
+        return -1;
+    }
+
+    ocse_out("mkfs.ntfs: formatting ");
+    ocse_out(dev->name);
+    ocse_outln(" ...");
+
+    memset(&p, 0, sizeof(p));
+    p.bytes_per_sector = 512;
+    p.sectors_per_cluster = 8;          /* 4 KiB clusters at 512B sectors */
+    p.total_sectors = sectors;
+    p.volume_label = "OPEN CUBE";
+    oc_ntfs_mkfs_defaults(sectors, &p);
+    p.total_sectors = sectors;
+
+    env.ctx = (void *)(intptr_t)dev_idx;
+    env.read = ocse_mkfs_env_rd;
+    env.write = ocse_mkfs_env_wr;
+    env.alloc = ocse_mkfs_env_alloc;
+    env.free = ocse_mkfs_env_free;
+
+    if (oc_ntfs_mkfs(&env, &p) != OC_NTFS_OK) {
+        ocse_outln("mkfs.ntfs: FAILED");
+        return -1;
+    }
+    ocse_outln("mkfs.ntfs: done");
+    return 0;
 }

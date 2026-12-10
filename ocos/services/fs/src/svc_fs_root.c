@@ -58,7 +58,8 @@
 static const char *const g_root_fs_order[] = {
     "fat32",    /* RW: the usual system disk */
     "exfat",    /* RW: large removable media */
-    "ext4",     /* RO in this kernel, but a real root nonetheless */
+    "ext4",     /* RW now (WP-fs-unification-rebase added the write path) */
+    "ntfs",     /* RW: the Windows-interop system volume */
     "iso9660",  /* RO: the release medium / an optical-only machine */
 };
 #define FS_ROOT_ORDER_N ((int)(sizeof(g_root_fs_order) / sizeof(g_root_fs_order[0])))

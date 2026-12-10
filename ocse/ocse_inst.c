@@ -19,7 +19,11 @@
 
 #define INST_MBR_PATH   "/install/OCBLMBR.BIN"
 #define INST_TAR_PATH   "/install/OCOS.TAR"
-#define INST_CONF_REL   "/etc/opencube.conf"
+/* WP-fs-unification-rebase: the installed system's config lives under
+ * /config on the real root, matching OCOS's OC_CONFIG_PATH.  Writing it to
+ * /etc made the installer and the running system disagree. */
+#define INST_CONF_REL   "/config/opencube.conf"
+#define INST_CONF_DIR_REL "/config"
 #define INST_CONF_MAX   1024
 
 /* Output goes through ocse_out (console + serial), same as the CLI. */
@@ -356,15 +360,31 @@ int ocse_inst_install(const char* disk, int part_no, int confirm,
         return 2;
     }
 
-    /* step 3: filesystem - OCBL boots from FAT volumes only */
+    /* step 3: filesystem - WP-fs-unification-rebase
+     *
+     * This used to refuse everything except FAT32, because OCBL was the only
+     * reader and it only spoke FAT.  That is no longer true: ext4, exFAT and
+     * NTFS are all reachable now (fs_ext4 + ocse_ext4w, fs_exfat, and the
+     * shared NTFS core), and route B keeps /boot on its own FAT32 volume, so
+     * the SYSTEM volume only has to be writable by OCSE and readable by
+     * OCOS/OCIRE - not by the boot loader.
+     *
+     * The check is therefore now a capability test: is this one of the
+     * filesystems we can actually extract into?  An unrecognised or
+     * unsupported one still fails loudly, but no longer merely for being
+     * something other than FAT32. */
     ocse_fs_t fs = ocse_disk_probe_fs(dev);
-    if (fs != OCSE_FS_FAT32) {
-        ocse_out("install: FATAL - '");
-        ocse_out(dev);
-        ocse_out("'");
-        ocse_outln(ocse_tr(OCSE_T_I_NOTFAT));
-        ocse_outln(ocse_tr(OCSE_T_I_NOTFAT2));
-        return 3;
+    {
+        int fs_ok = (fs == OCSE_FS_FAT32 || fs == OCSE_FS_EXFAT ||
+                     fs == OCSE_FS_EXT   || fs == OCSE_FS_NTFS);
+        if (!fs_ok) {
+            ocse_out("install: FATAL - '");
+            ocse_out(dev);
+            ocse_out("'");
+            ocse_outln(ocse_tr(OCSE_T_I_NOTFAT));
+            ocse_outln(ocse_tr(OCSE_T_I_NOTFAT2));
+            return 3;
+        }
     }
 
     /* step 4: the target must be mounted (that is where files land) */
@@ -625,6 +645,18 @@ int ocse_inst_config_set(const char* key, const char* value) {
         for (int j = 0; j < ll && ol < INST_CONF_MAX - 2; j++)
             out[ol++] = line[j];
         out[ol++] = '\n';
+    }
+    /* The config now lives in /config, which a freshly formatted volume
+     * does not carry yet - create it before opening the file.  EEXIST is
+     * the normal case on every later call. */
+    {
+        char dir[VFS_PATH_LEN];
+        int dl2 = (int)strlen(mount);
+        if (dl2 + (int)strlen(INST_CONF_DIR_REL) + 1 <= (int)sizeof(dir)) {
+            memcpy(dir, mount, (usize)dl2);
+            strcpy(dir + dl2, INST_CONF_DIR_REL);
+            (void)fs_vfs_mkdir(dir);
+        }
     }
     int fd = fs_vfs_open(path, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC);
     if (fd < 0) {

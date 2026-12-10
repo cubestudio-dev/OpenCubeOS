@@ -44,6 +44,7 @@ OCSE_CFLAGS := -ffreestanding -fno-stack-protector -fno-pie -fno-pic \
                -I$(OCSE_DIR)/kernel/mem \
                -I$(OCSE_DIR)/boot -I$(OCSE_DIR)/fs -I$(OCSE_DIR)/l1 \
                -I$(OCSE_DIR)/chinese \
+               -I$(OC_ROOT)/include \
                -I$(OCSE_DIR)/drivers/acpi -I$(OCSE_DIR)/drivers/block \
                -I$(OCSE_DIR)/drivers/display -I$(OCSE_DIR)/drivers/i2c \
                -I$(OCSE_DIR)/drivers/input -I$(OCSE_DIR)/drivers/pci \

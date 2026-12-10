@@ -30,7 +30,7 @@
  * which an optical ISO cannot.  ISO9660 stays last because the release
  * medium is frequently the only thing attached, and a read-only real
  * root still beats an in-memory lie. */
-#define FS_ROOT_PROBE_MAX 5
+#define FS_ROOT_PROBE_MAX 6
 
 /* Where the boot medium is mounted when it is NOT the root.  The L1
  * loader searches <root>/l1apps first and <this>/l1apps second, so this

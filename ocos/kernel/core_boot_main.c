@@ -131,6 +131,7 @@ void net_wl_fw_provider_install(void); /* 3.0.0-WP03 G2: wl firmware provider (s
 #include "svc_fs_exfat.h"
 #include "svc_fs_ext4.h"
 #include "svc_fs_iso9660.h"
+#include "svc_fs_ntfs.h"
 #include "drv_storage_disk_setup.h"   /* WP-10d-pre: abdisk/install/grub-install */
 #include "bus_acpi.h"
 #include "bus_smbios.h"
@@ -839,7 +840,10 @@ void kmain(u64 magic, u64 mbi_phys) {
     fs_exfat_init();
     fs_ext4_init();
     fs_iso9660_init();   /* WP-lapic-and-iso9660-fix: ECMA-119 read-only */
-    OC_LOG_OK2("FAT32 (R/W) + exFAT (R/W) + ext4 (RO) drivers");
+    /* WP-fs-unification-rebase: NTFS (R/W) from the SHARED core that OCSE
+     * and OCIRE also compile - one implementation, three kernels. */
+    fs_ntfs_init();
+    OC_LOG_OK2("FAT32 (R/W) + exFAT (R/W) + ext4 (RO/RW) + NTFS (R/W) drivers");
 
 
 

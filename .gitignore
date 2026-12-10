@@ -76,3 +76,10 @@ kernel/generated/
 ocos/kernel/generated/version_gen.h
 ocire/generated/ocire_version_gen.h
 
+# WP-fs-unification-rebase: downloaded third-party specification material
+# (kernel HTML docs, Microsoft exFAT spec, ECMA-119 PDF, ntfs-3g sources).
+# It is research input, not part of the tree - the distilled findings live
+# in the .md reports next to it.
+evidence/wp-fs-unification-rebase/raw/
+evidence/wp-fs-unification-rebase/*.pdf
+evidence/wp-fs-unification-rebase/*.html

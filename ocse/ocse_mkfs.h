@@ -34,6 +34,7 @@ enum {
     OCSE_FMT_FAT32 = 0,
     OCSE_FMT_EXFAT,
     OCSE_FMT_EXT4,
+    OCSE_FMT_NTFS,      /* WP-fs-unification-rebase */
 };
 
 /* Validate the command tail (device + literal `confirm`). On success
@@ -46,6 +47,8 @@ int ocse_mkfs_gate(const char* cmd, const char* args,
 int ocse_mkfs_fat32(int dev_idx);
 int ocse_mkfs_exfat(int dev_idx);
 int ocse_mkfs_ext4(int dev_idx);
+/* Format as NTFS 3.1 using the shared core's oc_ntfs_mkfs(). */
+int ocse_mkfs_ntfs(int dev_idx);
 
 /* Sync the partition's MBR type byte with the fresh filesystem. */
 void ocse_mkfs_sync_mbr_type(const char* dev_name, int fmt);

@@ -44,6 +44,7 @@
 #include "fs_fat32.h"
 #include "fs_exfat.h"
 #include "fs_ext4.h"
+#include "fs_ntfs.h"
 
 #include "driver_input_keyboard.h"
 #include "driver_input_i2chid.h"
@@ -410,12 +411,15 @@ void kmain(u64 magic, u64 mbi_phys) {
         ocse_stage(g_stage_line);
     }
 
-    /* 21: filesystems + PM timer */
+    /* 21: filesystems + PM timer
+     * WP-fs-unification-rebase: NTFS joins the set, from the SAME shared
+     * core OCOS and OCIRE use (include/oc_fs_ntfs_core.c). */
     fs_fat32_init();
     fs_exfat_init();
     fs_ext4_init();
+    fs_ntfs_init();
     (void)driver_pmtimer_init();
-    ocse_stage("FAT32/exFAT/ext4 + ACPI PM timer");
+    ocse_stage("FAT32/exFAT/ext4/NTFS + ACPI PM timer");
 
     /* 22: partition scan */
     driver_block_part_scan_register_all();

@@ -203,7 +203,10 @@ static int l1_fs_mount(const char *args) {
             return 1;
         }
         fs_vfs_mkdir(path);
-        static const char *probe[] = { "fat32", "exfat", "ext4", "iso9660", 0 };
+        /* WP-fs-unification-rebase: ntfs joins the probe set (it is RW and
+         * sits before the read-only optical, matching svc_fs_root.c). */
+        static const char *probe[] = { "fat32", "exfat", "ext4", "ntfs",
+                                       "iso9660", 0 };
         for (int t = 0; probe[t]; t++) {
             if (fs_vfs_mount(probe[t], path, dev) == 0) {
                 put("mounted ");
