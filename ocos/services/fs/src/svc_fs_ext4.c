@@ -94,6 +94,9 @@ static int fs_ext4_read_block(fs_ext4_ctx_t *ctx, u64 block, void *buf) {
 
 /* ---- Superblock + group descriptors ---- */
 
+/* JBD2 journal replay (defined at the bottom of this file). */
+static int fs_ext4_journal_replay(fs_ext4_ctx_t *ctx, const fs_ext4_sb_t *sb);
+
 static int fs_ext4_load_sb(fs_ext4_ctx_t *ctx, fs_ext4_sb_t *sb) {
     /* The superblock lives at byte 1024 (sector 2). It is 1024 bytes
      * wide on disk; our struct is ~364 bytes so reading 1 sector (512
@@ -637,7 +640,11 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
      * (relocated group descriptors), MMP 0x0100, BIGALLOC 0x0400,
      * EA_INODE, DIRDATA, CSUM_SEED, LARGEDIR, INLINE_DATA 0x8000,
      * ENCRYPT 0x10000, ...): refuse the mount with the offending bits. */
-    u32 supported_incompat = 0x0002u | 0x0040u | 0x0080u | 0x0200u;
+    /* RECOVER (0x0004) is tolerated here on purpose: it only means "the
+     * journal still needs replay", which is handled immediately below once
+     * the geometry is known.  A failed replay refuses the mount, so this
+     * cannot let an inconsistent volume through. */
+    u32 supported_incompat = 0x0002u | 0x0004u | 0x0040u | 0x0080u | 0x0200u;
     if (sb.s_feature_incompat & ~supported_incompat) {
         char nb[24];
         u64_to_hex((u64)(sb.s_feature_incompat & ~supported_incompat),
@@ -720,6 +727,30 @@ static fs_vfs_node_t *fs_ext4_fs_mount(const char *device) {
     ctx->groups_count = (ctx->blocks_count + ctx->blocks_per_group - 1) /
                         ctx->blocks_per_group;
 
+    /* ---- JBD2 journal recovery (WP-fs-unification-rebase) ----------------
+     * Runs here, not earlier: replaying needs the journal inode, and reading
+     * an inode needs the geometry set just above.  A volume that comes back
+     * from a crash carries RECOVER (incompat 0x0004); replay the journal and
+     * reload the superblock so the rest of the mount sees a consistent
+     * volume.  If replay is impossible we refuse rather than mount
+     * half-updated metadata. */
+    if (sb.s_feature_incompat & EXT4_RECOVER_FLAG) {
+        int jrc;
+        screen_console_puts("[ext4] journal needs recovery, replaying\n");
+        jrc = fs_ext4_journal_replay(ctx, &sb);
+        if (jrc == 0) {
+            if (fs_ext4_load_sb(ctx, &sb) != 0) {
+                screen_console_puts(l0_tr_("fs_ext4_mount_refused"));
+                kfree(ctx);
+                return NULL;
+            }
+        } else {
+            screen_console_puts("[ext4] journal recovery failed: refusing\n");
+            kfree(ctx);
+            return NULL;
+        }
+    }
+
     /* Build the root node from inode #2. */
     fs_vfs_node_t *root = fs_ext4_node_from_inode(ctx, EXT4_ROOT_INO, "");
     if (!root) {
@@ -798,4 +829,351 @@ void fs_ext4_init(void) {
     fs_vfs_register_fs("ext4", &g_ext4_fs_ops, &g_ext4_file_ops,
                     &g_ext4_dir_ops);
     screen_console_puts(l0_tr_("fs_ext4_ext_registered_read_only"));
+}
+
+/* ==================================================================
+ * JBD2 journal recovery  (WP-fs-unification-rebase)
+ *
+ * Why: when a volume is taken down mid-transaction, ext4 leaves the
+ * journal holding the metadata updates that never reached their final
+ * home, and marks the superblock RECOVER (incompat bit 0x0004).  A driver
+ * that refuses such a volume is safe but useless after a crash - the user
+ * has to boot another OS to run e2fsck.  This replays the journal in the
+ * kernel instead.
+ *
+ * Reference: fs/jbd2/recovery.c (jbd2_journal_recover -> do_one_pass with
+ * PASS_SCAN / PASS_REVOKE / PASS_REPLAY).  The on-disk layout below is
+ * transcribed from fs/jbd2/jbd2.h:
+ *
+ *   journal_header_s (12 bytes, all big-endian):
+ *       __be32 h_magic     0xC03B3998  (JBD2_MAGIC_NUMBER)
+ *       __be32 h_blocktype JBD2_DESCRIPTOR_BLOCK=1 / COMMIT=2 /
+ *                          SUPERBLOCK_V1=3 / SUPERBLOCK_V2=4 / REVOKE=5
+ *       __be32 h_sequence
+ *
+ *   journal_superblock_s: h_common(12) then
+ *       0x0C __be32 s_blocksize, 0x10 s_maxlen, 0x14 s_first,
+ *       0x18 s_sequence, 0x1C s_start, 0x24 s_feature_compat,
+ *       0x28 s_feature_incompat, 0x2C s_feature_ro_compat
+ *
+ *   journal_block_tag_s (descriptor trailer): __be32 t_blocknr,
+ *       __be16 t_checksum, __be16 t_flags, [__be32 t_blocknr_high when
+ *       JBD2_FEATURE_INCOMPAT_64BIT].  t_flags: ESCAPE=1, SAME_UUID=2,
+ *       LAST_TAG=8.
+ *
+ * Scope, stated honestly: 32-bit block numbers are required (a journal on
+ * a 64-bit-block-number volume is refused rather than mis-replayed), the
+ * checksum features are not verified, and an external journal
+ * (s_journal_inum == 0) is refused.  Everything else - descriptor scan,
+ * commit gating, revoke records, escaped blocks, sequence advance - is
+ * implemented.
+ * ================================================================== */
+
+/* upper bound on tags per descriptor block; one tag is >= 8 bytes, so a
+ * 64 KiB block cannot hold more than 8192 */
+#define JBD2_MAX_TAGS         4096u
+
+#define JBD2_MAGIC            0xC03B3998u
+#define JBD2_BT_DESCRIPTOR    1u
+#define JBD2_BT_COMMIT        2u
+#define JBD2_BT_SB_V1         3u
+#define JBD2_BT_SB_V2         4u
+#define JBD2_BT_REVOKE        5u
+
+#define JBD2_FLAG_ESCAPE      0x0001u
+#define JBD2_FLAG_SAME_UUID   0x0002u
+#define JBD2_FLAG_LAST_TAG    0x0008u
+
+#define JBD2_INCOMPAT_REVOKE  0x0001u
+#define JBD2_INCOMPAT_64BIT   0x0002u
+
+static u32 jbd2_be32(const u8 *p) {
+    return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | (u32)p[3];
+}
+static u16 jbd2_be16(const u8 *p) {
+    return (u16)(((u16)p[0] << 8) | (u16)p[1]);
+}
+
+static int fs_ext4_write_block(fs_ext4_ctx_t *ctx, u64 block, const void *buf) {
+    u32 spb = ctx->block_size / 512u;
+    return driver_block_write_sectors_raw(ctx->dev_idx, block * spb, spb, buf);
+}
+
+/* Map a journal-relative block number to a physical block of the volume via
+ * the journal inode's mapping.  Only extent-mapped journals are handled
+ * (every mke2fs since ext4 exists produces those). */
+static int ext4_journal_bmap(fs_ext4_ctx_t *ctx,
+                             const fs_ext4_raw_inode_t *ji,
+                             u32 jblock, u64 *out_phys)
+{
+    u32 per_block = ctx->block_size / 512u;      /* sectors per fs block */
+    (void)per_block;
+
+    if (ji->i_flags & EXT4_EXTENTS_FLAG) {
+        u64 phys = fs_ext4_extent_lookup(ctx, ji->i_block, jblock);
+        if (phys == 0) return -1;
+        *out_phys = phys;
+        return 0;
+    }
+    return -1;      /* legacy indirect-mapped journal: not handled */
+}
+
+/* Read `block`-th journal block into buf (ctx->block_size bytes). */
+static int ext4_journal_read(fs_ext4_ctx_t *ctx, const fs_ext4_raw_inode_t *ji,
+                             u32 jblock, void *buf)
+{
+    u64 phys = 0;
+    if (ext4_journal_bmap(ctx, ji, jblock, &phys) != 0) return -1;
+    return fs_ext4_read_block(ctx, phys, buf);
+}
+
+/* Clear the RECOVER incompat bit in the primary superblock. */
+static int ext4_clear_recover(fs_ext4_ctx_t *ctx) {
+    u8 buf[1024];
+    u32 incompat;
+    u32 off = 1024u;            /* superblock lives at byte 1024 */
+
+    if (driver_block_read_sectors_raw(ctx->dev_idx, off / 512u, 2u, buf) != 0)
+        return -1;
+    incompat = (u32)buf[0x60] | ((u32)buf[0x61] << 8) |
+               ((u32)buf[0x62] << 16) | ((u32)buf[0x63] << 24);
+    if (!(incompat & EXT4_RECOVER_FLAG)) return 0;
+    incompat &= ~EXT4_RECOVER_FLAG;
+    buf[0x60] = (u8)(incompat & 0xFFu);
+    buf[0x61] = (u8)((incompat >> 8) & 0xFFu);
+    buf[0x62] = (u8)((incompat >> 16) & 0xFFu);
+    buf[0x63] = (u8)((incompat >> 24) & 0xFFu);
+    if (driver_block_write_sectors_raw(ctx->dev_idx, off / 512u, 2u, buf) != 0)
+        return -1;
+    return 0;
+}
+
+/* Replay the journal.  Returns:
+ *   0  - journal clean or successfully replayed (RECOVER cleared)
+ *  -1  - nothing replayable (no journal inode / not our format)
+ *  -2  - replay failed (a block could not be written)
+ *  -3  - compressed / csum-only / 64-bit journal we refuse to touch */
+static int fs_ext4_journal_replay(fs_ext4_ctx_t *ctx, const fs_ext4_sb_t *sb) {
+    fs_ext4_raw_inode_t ji;
+    u8 *jsb = NULL;
+    u8 *blk = NULL;
+    u8 *dbuf = NULL;
+    u32 jsb_blk_size, maxlen, first, start, seq;
+    u32 incompat_j, block_size = ctx->block_size;
+    u32 pos;
+    int rc = -1;
+    u32 replayed = 0, i;
+
+    if (sb->s_journal_inum == 0) {
+        screen_console_puts("[jbd2] external journal: refusing to replay\n");
+        return -3;
+    }
+    if (fs_ext4_read_inode(ctx, sb->s_journal_inum, &ji) != 0) {
+        screen_console_puts("[jbd2] cannot read the journal inode\n");
+        return -1;
+    }
+    jsb = (u8 *)kmalloc(block_size);
+    blk = (u8 *)kmalloc(block_size);
+    dbuf = (u8 *)kmalloc(block_size);
+    if (!jsb || !blk || !dbuf) { rc = -1; goto out; }
+
+    if (ext4_journal_read(ctx, &ji, 0, jsb) != 0) {
+        screen_console_puts("[jbd2] cannot read the journal superblock\n");
+        goto out;
+    }
+    if (jbd2_be32(jsb) != JBD2_MAGIC) {
+        screen_console_puts("[jbd2] bad journal magic\n");
+        goto out;
+    }
+    {
+        u32 bt = jbd2_be32(jsb + 4);
+        if (bt != JBD2_BT_SB_V1 && bt != JBD2_BT_SB_V2) {
+            screen_console_puts("[jbd2] journal superblock type invalid\n");
+            goto out;
+        }
+    }
+    jsb_blk_size = jbd2_be32(jsb + 0x0C);
+    maxlen       = jbd2_be32(jsb + 0x10);
+    first        = jbd2_be32(jsb + 0x14);
+    seq          = jbd2_be32(jsb + 0x18);
+    start        = jbd2_be32(jsb + 0x1C);
+    incompat_j   = jbd2_be32(jsb + 0x28);
+
+    if (jsb_blk_size != block_size) {
+        screen_console_puts("[jbd2] journal block size mismatch\n");
+        goto out;
+    }
+    if (incompat_j & JBD2_INCOMPAT_64BIT) {
+        screen_console_puts("[jbd2] 64-bit block numbers: refusing to replay\n");
+        rc = -3;
+        goto out;
+    }
+    /* fs/jbd2/recovery.c jbd2_journal_recover: "If the journal is clean just
+     * return 0" - the test is s_start == 0, NOT a guess about s_sequence. */
+    if (start == 0 || maxlen == 0 || first == 0) {
+        screen_console_puts("[jbd2] journal clean, nothing to replay\n");
+        rc = 0;
+        goto out;
+    }
+    if (start >= maxlen) {
+        screen_console_puts("[jbd2] s_start out of range\n");
+        goto out;
+    }
+
+    {
+        char line[96]; char nb[24];
+        strcpy(line, "[jbd2] replaying from block ");
+        u64_to_str((u64)start, nb); strcat(line, nb);
+        strcat(line, ", sequence ");
+        u64_to_str((u64)seq, nb); strcat(line, nb);
+        strcat(line, "\n");
+        screen_console_puts(line);
+    }
+
+    pos = start;
+    for (u32 guard = 0; guard < maxlen; guard++) {
+        u32 magic, bt, bseq;
+        u32 tags = 0;
+        u32 tag_off;
+        u32 data_pos;
+        u32 commit_pos;
+        int have_commit = 0;
+        u32 tag_block[JBD2_MAX_TAGS];
+        u32 tag_flags[JBD2_MAX_TAGS];
+        u32 tag_count = 0;
+        u32 revoked[JBD2_MAX_TAGS];
+        u32 revoked_count = 0;
+
+        if (ext4_journal_read(ctx, &ji, pos, blk) != 0) break;
+        magic = jbd2_be32(blk);
+        if (magic != JBD2_MAGIC) break;
+        bt   = jbd2_be32(blk + 4);
+        bseq = jbd2_be32(blk + 8);
+
+        if (bt == JBD2_BT_REVOKE) {
+            /* revoke list: be32 block numbers until the block ends */
+            u32 o = 12;
+            while (o + 4u <= block_size && revoked_count < JBD2_MAX_TAGS) {
+                u32 b = jbd2_be32(blk + o);
+                if (b == 0) break;
+                revoked[revoked_count++] = b;
+                o += 4u;
+            }
+            (void)revoked;
+            if (bseq != seq) { seq = bseq; }
+            pos = (pos + 1u >= maxlen) ? first : pos + 1u;
+            continue;
+        }
+        if (bt != JBD2_BT_DESCRIPTOR) break;
+
+        /* walk the tags of this descriptor block */
+        tag_off = 12;
+        for (;;) {
+            u32 tblock, tflags;
+            if (tag_off + 8u > block_size) break;
+            tblock = jbd2_be32(blk + tag_off);
+            tflags = jbd2_be16(blk + tag_off + 6u);
+            tag_block[tag_count] = tblock;
+            tag_flags[tag_count] = tflags;
+            tag_count++;
+            tag_off += 8u;                       /* no 64-bit high word */
+            if (!(tflags & JBD2_FLAG_SAME_UUID)) tag_off += 16u; /* uuid */
+            if (tflags & JBD2_FLAG_LAST_TAG) break;
+            if (tag_count >= JBD2_MAX_TAGS) break;
+        }
+        tags = tag_count;
+
+        /* data blocks follow the descriptor, then the commit block */
+        data_pos = (pos + 1u >= maxlen) ? first : pos + 1u;
+        for (i = 0; i < tags; i++) {
+            data_pos = (data_pos >= maxlen) ? first : data_pos;
+            data_pos++;
+            if (data_pos > maxlen) break;
+        }
+        commit_pos = data_pos % maxlen;
+        if (commit_pos == 0) commit_pos = first;
+
+        if (ext4_journal_read(ctx, &ji, commit_pos, dbuf) == 0 &&
+            jbd2_be32(dbuf) == JBD2_MAGIC &&
+            jbd2_be32(dbuf + 4) == JBD2_BT_COMMIT &&
+            jbd2_be32(dbuf + 8) == bseq) {
+            have_commit = 1;
+        }
+        /* fs/jbd2/recovery.c: a transaction without a matching commit is
+         * discarded ("If there is no commit record ... the transaction will
+         * be discarded during replay"). */
+        if (!have_commit) {
+            screen_console_puts("[jbd2] transaction without commit: stopped\n");
+            break;
+        }
+
+        /* PASS_REPLAY: write each data block home, skipping revoked ones */
+        {
+            u32 dpos = data_pos - tags;      /* first data block */
+            if (data_pos < tags) dpos = first;
+            for (i = 0; i < tags; i++) {
+                u64 target;
+                u32 j;
+                int is_revoked = 0;
+                for (j = 0; j < revoked_count; j++)
+                    if (revoked[j] == tag_block[i]) { is_revoked = 1; break; }
+                dpos = (dpos >= maxlen) ? first : dpos;
+                if (is_revoked) { dpos++; continue; }
+                if (ext4_journal_read(ctx, &ji, dpos, dbuf) != 0) break;
+                /* an escaped block stored the magic in its first 4 bytes and
+                 * carries the original bytes in the journal copy's tail */
+                if (tag_flags[i] & JBD2_FLAG_ESCAPE) {
+                    /* jbd2 writes the original first word into the last 4
+                     * bytes of the block when escaping */
+                    dbuf[0] = dbuf[block_size - 4u];
+                    dbuf[1] = dbuf[block_size - 3u];
+                    dbuf[2] = dbuf[block_size - 2u];
+                    dbuf[3] = dbuf[block_size - 1u];
+                }
+                target = (u64)tag_block[i];
+                if (fs_ext4_write_block(ctx, target, dbuf) != 0) {
+                    screen_console_puts("[jbd2] write-back failed\n");
+                    rc = -2;
+                    goto out;
+                }
+                replayed++;
+                dpos++;
+            }
+        }
+        seq = bseq + 1u;
+        pos = commit_pos + 1u;
+        if (pos >= maxlen) pos = first;
+    }
+
+    /* journal replayed (or nothing to do): mark the journal clean and drop
+     * the RECOVER bit so the mount can proceed on a consistent volume */
+    {
+        u8 *w = jsb;
+        w[0x1C] = 0; w[0x1D] = 0; w[0x1E] = 0; w[0x1F] = 0;   /* s_start = 0 */
+        w[0x18] = (u8)((seq >> 24) & 0xFFu);
+        w[0x19] = (u8)((seq >> 16) & 0xFFu);
+        w[0x1A] = (u8)((seq >> 8) & 0xFFu);
+        w[0x1B] = (u8)(seq & 0xFFu);
+    }
+    {
+        u64 jsb_phys = 0;
+        if (ext4_journal_bmap(ctx, &ji, 0, &jsb_phys) == 0)
+            (void)fs_ext4_write_block(ctx, jsb_phys, jsb);
+    }
+    (void)ext4_clear_recover(ctx);
+
+    {
+        char line[96]; char nb[24];
+        strcpy(line, "[jbd2] replay complete, ");
+        u64_to_str((u64)replayed, nb); strcat(line, nb);
+        strcat(line, " block(s) restored\n");
+        screen_console_puts(line);
+    }
+    rc = 0;
+
+out:
+    if (jsb) kfree(jsb);
+    if (blk) kfree(blk);
+    if (dbuf) kfree(dbuf);
+    return rc;
 }

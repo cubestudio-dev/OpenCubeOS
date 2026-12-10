@@ -156,6 +156,10 @@ typedef struct {
 #pragma pack(pop)
 
 #define EXT4_MAGIC          0xEF53
+/* Incompat feature 0x0004: the journal still needs replay.  The mount path
+ * replays it (svc_fs_ext4.c: fs_ext4_journal_replay) and then clears the
+ * bit, so the feature mask below only ever sees a consistent volume. */
+#define EXT4_RECOVER_FLAG   0x0004u
 #define EXT4_EXTENTS_FLAG   0x80000u
 #define EXT4_ROOT_INO       2
 #define EXT4_S_IFMT         0xF000
