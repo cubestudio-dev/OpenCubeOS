@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-10b-storage-nvme",
-  build: 582,
-  date: "2026-12-09",
-  changes: "3.0.0-WP-10b-storage-nvme release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-fs-unification-rebase",
+  build: 586,
+  date: "2026-12-10",
+  changes: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-10b-storage-nvme release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-10b-storage-nvme release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-10b-storage-nvme.iso",
-      size: 9910272,
-      size_h: "9.5 MiB",
-      sha256: "3866f05703bd04fcd37c67da29875f3d21f900c69f312eceea9fa8853d6d57e1",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme.iso"
+      name: "opencube-3.0.0-WP-fs-unification-rebase.iso",
+      size: 10033152,
+      size_h: "9.6 MiB",
+      sha256: "b0f4b5ce791930d2004d4c4ea2c509de3dcc8c9b75c6635044e3c60d75e352e6",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-10b-storage-nvme-src.zip",
-      size: 16839301,
-      size_h: "16.1 MiB",
-      sha256: "98bb6fb278d90e8785f91214bd3fc7765a7acea3f2fcb8c4792a7fab5b38ae4e",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme-src.zip"
+      name: "opencube-3.0.0-WP-fs-unification-rebase-src.zip",
+      size: 16957971,
+      size_h: "16.2 MiB",
+      sha256: "f4532069bff51136fe5f8c7ccc14d56dca2eb3f1c0500218809c16d717022cd6",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz",
-      size: 1112480,
+      name: "opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz",
+      size: 1150800,
       size_h: "1.1 MiB",
-      sha256: "20219fda002efd395cf6f2dec81d61a1a78f1e5851ad3cdef37fc61cb2e01d06",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz"
+      sha256: "11ce470a4a03cff0261286d1dd4c15e3a4c4906d9a56bf9ee5d11fd4a1829d63",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-10b-storage-nvme",
-    date: "2026-12-09",
+    version: "3.0.0-WP-fs-unification-rebase",
+    date: "2026-12-10",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-10b-storage-nvme.iso",
-        size: 9910272,
-        size_h: "9.5 MiB",
-        sha256: "3866f05703bd04fcd37c67da29875f3d21f900c69f312eceea9fa8853d6d57e1",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme.iso"
+        name: "opencube-3.0.0-WP-fs-unification-rebase.iso",
+        size: 10033152,
+        size_h: "9.6 MiB",
+        sha256: "b0f4b5ce791930d2004d4c4ea2c509de3dcc8c9b75c6635044e3c60d75e352e6",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-10b-storage-nvme.iso",
-        size: 4800512,
-        size_h: "4.6 MiB",
-        sha256: "62f39d98dc653d4f97d36d519f2789796b8d42ce12e20129a7c6a2933c3b462e",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10b-storage-nvme.iso"
+        name: "ocse-3.0.0-WP-fs-unification-rebase.iso",
+        size: 4976640,
+        size_h: "4.7 MiB",
+        sha256: "e968ba86befd3c1b6398f327453b70412cabdc79d349fc5dfdf093eb3a8fc0e4",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-fs-unification-rebase.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz",
-        size: 1112480,
+        name: "opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz",
+        size: 1150800,
         size_h: "1.1 MiB",
-        sha256: "20219fda002efd395cf6f2dec81d61a1a78f1e5851ad3cdef37fc61cb2e01d06",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz"
+        sha256: "11ce470a4a03cff0261286d1dd4c15e3a4c4906d9a56bf9ee5d11fd4a1829d63",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-10b-storage-nvme-src.zip",
-        size: 16839301,
-        size_h: "16.1 MiB",
-        sha256: "98bb6fb278d90e8785f91214bd3fc7765a7acea3f2fcb8c4792a7fab5b38ae4e",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10b-storage-nvme-src.zip"
+        name: "opencube-3.0.0-WP-fs-unification-rebase-src.zip",
+        size: 16957971,
+        size_h: "16.2 MiB",
+        sha256: "f4532069bff51136fe5f8c7ccc14d56dca2eb3f1c0500218809c16d717022cd6",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-10b-storage-nvme.img",
+        name: "tmvm-data-3.0.0-WP-fs-unification-rebase.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-10b-storage-nvme.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-fs-unification-rebase.img"
       }
     }
   },
@@ -93,6 +93,9 @@ window.SITE_DATA = {
     lines: "167,803"
   },
   history: [
+    { version: "3.0.0-WP-10b-storage-nvme", date: "2026-12-09",
+      iso_sha: "3866f05703bd04fcd37c67da29875f3d21f900c69f312eceea9fa8853d6d57e1",
+      iso_size: 9910272 },
     { version: "3.0.0-WP-10a-storage-ata-ahci", date: "2026-12-09",
       iso_sha: "e87eb682d0c97523213be8244c02a26c30c4e7be14a36903595ce0b5d3c790fc",
       iso_size: 9879552 },
