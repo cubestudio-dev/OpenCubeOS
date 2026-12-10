@@ -4,7 +4,7 @@ title: History — the complete version archive
 
 # History: the complete version archive
 
-&gt; **版本历史大区**：从 WP-01 到当前发布的**每一个版本**，一版一页，共 **118 页**。
+&gt; **版本历史大区**：从 WP-01 到当前发布的**每一个版本**，一版一页，共 **119 页**。
 
 ## Where the data comes from
 
@@ -35,7 +35,8 @@ title: History — the complete version archive
 
 | Date | Version | Page |
 |---|---|---|
-| 2026-12-09 | **3.0.0-WP-10b-storage-nvme (CURRENT)** | [打开](./3-0-0-wp-10b-storage-nvme) |
+| 2026-12-10 | **3.0.0-WP-fs-unification-rebase (CURRENT)** | [打开](./3-0-0-wp-fs-unification-rebase) |
+| 2026-12-09 | 3.0.0-WP-10b-storage-nvme | [打开](./3-0-0-wp-10b-storage-nvme) |
 | 2026-12-09 | v3.0.0-WP-10a-storage-ata-ahci | [打开](./3-0-0-wp-10a-storage-ata-ahci) |
 | 2026-12-06 | v3.0.0-WP-legacy-tech-debt-cleanup | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) |
 | 2026-12-06 | v3.0.0-WP-vfs-real-root-and-l1-elf-loading | [打开](./3-0-0-wp-vfs-real-root-and-l1-elf-loading) |

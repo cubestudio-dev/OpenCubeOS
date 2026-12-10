@@ -158,7 +158,8 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-10b-storage-nvme', link: '/history/3-0-0-wp-10b-storage-nvme' },
+            { text: 'CURRENT — 3.0.0-WP-fs-unification-rebase', link: '/history/3-0-0-wp-fs-unification-rebase' },
+            { text: 'v3.0.0-WP-10b-storage-nvme', link: '/history/3-0-0-wp-10b-storage-nvme' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
               collapsed: false,
@@ -167,9 +168,10 @@ export default defineConfig({
               ]
             },
             {
-              text: "December 2026 (10)",
+              text: "December 2026 (11)",
               collapsed: false,
               items: [
+                { text: "v3.0.0-WP-fs-unification-rebase — One NTFS core for three kernels, ext4 write + real formatting, config off /etc", link: '/history/3-0-0-wp-fs-unification-rebase' },
                 { text: "v3.0.0-WP-10b-storage-nvme — Full PRP List, multi-queue concurrency and per-queue MSI-X", link: '/history/3-0-0-wp-10b-storage-nvme' },
                 { text: "v3.0.0-WP-10a-storage-ata-ahci — AHCI DMA, MSI interrupts and the ATAPI optical drive", link: '/history/3-0-0-wp-10a-storage-ata-ahci' },
                 { text: "v3.0.0-WP-legacy-tech-debt-cleanup — Legacy debt cleared, and the debt note that was wrong", link: '/history/3-0-0-wp-legacy-tech-debt-cleanup' },
