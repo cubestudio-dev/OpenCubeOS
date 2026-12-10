@@ -1,0 +1,76 @@
+WP-fs-unification-rebase 验收运行记录
+=====================================
+日期: 2026-12-10
+构建号: 586
+版本: 3.0.0-WP-fs-unification-rebase
+
+[1] 编译测试
+    make all                        -> 0 errors, 0 warnings
+    三内核全部编译:
+      build/opencube.elf            (OCOS)
+      build/ocse/ocse.elf           (OCSE, 含 fs_ntfs_init + oc_ntfs_mkfs)
+      build/ocire/ocire.elf         (OCIRE, 77 个 NTFS 符号)
+
+[2] 严格矩阵
+    tools/test_strict.sh            -> BIOS GREEN + UEFI GREEN (双轨)
+
+[3] L1 回归
+    tools/l1_regression_ush.py      -> 30/33 OK, 0 panics
+      3 个 failure 为既有陈旧列表项 (dyn_test/test_min/test_bss)，
+      与 WP-10b 基线一致，非本包引入。
+
+[4] dhtest
+    tools/qemu_runner.py "dhtest"   -> 全 PASS
+      5/5 correctness, 3 次运行 IDENTICAL
+      2048 位模幂, 长度扫描 len=8..256 全 PASS
+
+[5] NTFS 端到端 (OCSE)
+    tools/wpfs_test_ntfs_e2e.py     -> 11/11 ALL PASS
+      mkfs.ntfs -> mount -> write -> cat -> mkdir -> ls
+      -> umount -> re-mount -> cat (持久化)
+    证据: ntfs-e2e-ocse.log
+
+[6] NTFS 跨实现验证
+    Linux ntfs-3g 读取 OCSE 写入的卷:
+      ntfsfix: Mounting OK / MFT+Mirr OK / backup boot sector OK
+      $MFT 与 $MFTMirr 四条记录全部 MATCH
+      cat hello.txt -> "written-by-ocse-ntfs"
+    证据: ntfs-e2e-verdict.md
+
+[7] NTFS 跨组件 (OCOS)
+    OCOS 把该卷挂载为真实根: "root: / is a real ntfs medium"
+    ls / -> $AttrDef $UpCase dir hello.txt
+    cat /hello.txt -> "written-by-ocse-ntfs"
+    证据: ocos-ntfs-read.log
+
+[8] NTFS 跨组件 (OCIRE)
+    OCIRE ntfscheck -> 挂载成功, 列出元数据集, 读到文件内容
+    证据: ocire-ntfs.log
+
+[9] OCOS ext4 格式化
+    mkfs.ext4 hdd confirm -> "ext4: 4 KiB blocks, extents, root + lost+found"
+    e2fsck -fn -> Pass 1..5 全通过, 零 "Fix?" 提示
+    Linux mount -o loop,ro + cat -> "ocwrote-this-ext4"
+    证据: ext4-write-and-format.md, ocos-ext4-rw.log
+
+[10] 配置落盘
+    OCOS 启动日志: "system config (/config/opencube.conf, fat32/ramfs). OK"
+    /etc/opencube.conf 引用数: 0
+    证据: etc-migration.md
+
+[11] 发版闭环
+    内核版本                : 3.0.0-WP-fs-unification-rebase
+    线上站点                : 同版本, build 586
+    Git tag                 : v3.0.0-WP-fs-unification-rebase
+    Release id              : 476050610 (4 资产全 uploaded)
+    下载链接                : 4 个全部可用 (200/206)
+    历史页面                : /docs/history/3-0-0-wp-fs-unification-rebase.html (200)
+    gh-pages                : 7ceec13e (3903 blobs, 0 lost)
+    工作树                  : clean
+
+未完成项 (详见 docs/history/3-0-0-wp-fs-unification-rebase.md):
+  - ext4 日志恢复 (JBD2 replay) 未实现
+  - OCIRE 尚无 ext4 与 exFAT 驱动
+  - B+ 树节点分裂未实现
+  - $LogFile 回放未实现
+  - 未上真机 (全部 QEMU TCG)
