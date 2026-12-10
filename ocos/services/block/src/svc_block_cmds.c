@@ -439,6 +439,9 @@ int blk_cmd_mkfs_exfat(const char *args) {
     return 0;
 }
 
+/* svc_block_mkfs_ext4.c: the real ext4 formatter. */
+int blk_mkfs_ext4_full(int dev_idx);
+
 int blk_cmd_mkfs_ext4(const char *args) {
     /* BUG-0239 FIX (A15-13): require the explicit `confirm` token. */
     char dev[BLK_DEV_NAME_LEN];
@@ -451,28 +454,24 @@ int blk_cmd_mkfs_ext4(const char *args) {
     if (blk_dev_refuse_protected("mkfs.ext4", dev_idx) != 0) return 1;
     driver_block_device_t *devp = driver_block_get_device(dev_idx);
     if (!devp) return 1;
-    /* P2-75: Minimal ext4 format — write superblock at byte offset 1024. */
-    u8 buf[512];
-    memset(buf, 0, 512);
-    /* WP-10c rule-9 fix: clear LBA 0 (an older FAT32/exFAT boot sector
-     * would still be parsed by FAT tools and fsck after the format). */
-    {
-        u8 zero_bps[512];
-        memset(zero_bps, 0, 512);
-        driver_block_write_sectors_raw(dev_idx, 0, 1, zero_bps);
+    /* WP-fs-unification-rebase: hand off to the REAL formatter.
+     *
+     * What used to be here wrote a superblock and nothing else, and its
+     * field values contradicted what svc_fs_ext4.c validates, so the
+     * resulting volume could not be mounted even by this kernel.  The
+     * function below is the OCSE installer's mkfs.ext4 (which has produced
+     * Linux-mountable ext4 volumes since WP-06b): group descriptors,
+     * block/inode bitmaps, inode table, root inode and lost+found.
+     */
+    if (blk_mkfs_ext4_full(dev_idx) != 0) {
+        screen_console_puts("mkfs.ext4: format failed\n");
+        return 1;
     }
-    /* Superblock at sector 2 (byte 1024) */
-    *(u16*)(buf + 56) = 0xEF53;               /* magic */
-    *(u32*)(buf + 0) = 0;                     /* s_inodes_count (placeholder) */
-    *(u32*)(buf + 4) = (u32)devp->sectors;    /* s_blocks_count_lo */
-    *(u32*)(buf + 24) = 0;                    /* s_log_block_size (1024 bytes) */
-    *(u32*)(buf + 32) = 8192;                 /* s_blocks_per_group */
-    *(u32*)(buf + 40) = 16384;               /* s_inodes_per_group */
-    *(u16*)(buf + 88) = 256;                 /* s_inode_size */
-    driver_block_write_sectors_raw(dev_idx, 2, 1, buf);
-    screen_console_puts(l0_tr_("block_cmds_ext_formatted_on"));
     screen_console_puts(dev);
-    screen_console_puts(l0_tr_("block_cmds_minimal_superblock_only_no_directory_entries"));  /* WP-09-FIX BUG-033 */
+    /* A REAL volume now: superblock, group descriptors, bitmaps, inode
+     * table, root inode and lost+found.  The old "(minimal - superblock
+     * only)" caveat no longer applies and would be actively misleading. */
+    screen_console_puts(" (ext4: 4 KiB blocks, extents, root + lost+found)\n");
     return 0;
 }
 

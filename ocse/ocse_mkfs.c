@@ -373,7 +373,10 @@ int ocse_mkfs_ext4(int dev_idx) {
             gd_bmp = (u32)bbitmap;
             gd_ibmp = (u32)ibitmap;
             gd_itbl = (u32)itable;
-            used_dirs = 1;
+            /* TWO directories, not one: inode 2 (root) and inode 11
+             * (lost+found) both carry EXT4_S_IFDIR.  Reporting 1 makes
+             * e2fsck say "Directories count wrong for group #0". */
+            used_dirs = 2;
             meta = used_g0;
         } else if (e4_is_backup_group(g)) {
             gd_bmp = (u32)base + 2;
@@ -427,6 +430,11 @@ int ocse_mkfs_ext4(int dev_idx) {
     /* inodes 1..10 reserved (bits 0..9) + 11 lost+found (bit 10) +
      * root uses inode 2 (bit 1) - all inside the reserved 1..11 set. */
     for (int b = 0; b < 11; b++)
+        g_e4_block[b / 8] |= (u8)(1u << (b % 8));
+    /* Padding past s_inodes_per_group must be SET, not zero: e2fsck
+     * reports "Padding at end of inode bitmap is not set" otherwise, and
+     * an allocator that trusts the bitmap could hand out a phantom inode. */
+    for (u32 b = EXT4_IPG; b < EXT4_BSZ * 8u; b++)
         g_e4_block[b / 8] |= (u8)(1u << (b % 8));
     if (e4_write_block(dev_idx, ibitmap, g_e4_block) != 0) return -1;
 
@@ -498,12 +506,17 @@ int ocse_mkfs_ext4(int dev_idx) {
     }
     if (e4_write_block(dev_idx, first_free, g_e4_block) != 0) return -1;
 
-    /* ---- lost+found directory block ---- */
+    /* ---- lost+found directory block ----
+     * The LAST dirent in a block must stretch to the block end.  Leaving
+     * "." and ".." both at 12 bytes leaves a 4072-byte zero hole with
+     * rec_len 0, which e2fsck reports as "directory corrupted" - and the
+     * same hole makes any linear dirent walker (ours included) stop early.
+     * Caught by running e2fsck against a volume this formatter produced. */
     memset(g_e4_block, 0, sizeof(g_e4_block));
     {
         int off = 0;
         e4_dirent(g_e4_block, &off, EXT4_LPF_INO, ".", 12);
-        e4_dirent(g_e4_block, &off, EXT4_ROOT_INO, "..", 12);
+        e4_dirent(g_e4_block, &off, EXT4_ROOT_INO, "..", EXT4_BSZ - off);
     }
     if (e4_write_block(dev_idx, first_free + 1, g_e4_block) != 0) return -1;
 
