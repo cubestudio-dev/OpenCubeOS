@@ -79,6 +79,8 @@ OCIRE_CFLAGS := -ffreestanding -fno-stack-protector -fno-pie -fno-pic \
 		-mno-red-zone -mno-sse -mno-mmx -mno-3dnow -mcmodel=kernel \
 		-fno-asynchronous-unwind-tables -Wall -Wextra -Werror \
 		-O2 -g -std=gnu11 -I$(OCIRE_DIR) -I$(OCIRE_DIR)/generated \
+		-I$(OCIRE_DIR)/shim \
+		-I$(OC_ROOT)/ocos/services/fs/interface \
 		-I$(OC_ROOT)/include \
 		-MMD -MP
 

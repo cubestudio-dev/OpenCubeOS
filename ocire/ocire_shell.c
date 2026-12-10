@@ -21,6 +21,10 @@
 #include "ocire_shell.h"
 #include "ocire_ntfs.h"
 #include "ocire_console.h"
+#include "ocire_fs_ext.h"
+
+/* two ints: (disk index, 0=ext4 1=exfat) */
+void ocire_cmd_fscheck(int ata_idx, int which);
 #include "ocire_input.h"
 #include "ocire_io.h"
 #include "ocire_util.h"
@@ -43,7 +47,7 @@ static int g_shell_zh;
 enum {
     SH_TITLE, SH_HELP, SH_LOGREAD, SH_SYSCHECK, SH_RQUICK, SH_RFULL,
     SH_RETURN, SH_SHUTDOWN, SH_REBOOT, SH_LANG_NOW, SH_UNKNOWN,
-    SH_USAGE_REPAIR, SH_UPDATE, SH_NTFS, SH_LS, SH_SLOTS, SH_COUNT_
+    SH_USAGE_REPAIR, SH_UPDATE, SH_NTFS, SH_EXT4, SH_EXFAT, SH_LS, SH_SLOTS, SH_COUNT_
 };
 static const char* const g_shell_msgs[SH_COUNT_][2] = {
     [SH_TITLE]    = { "OCIRE commands:\n",                        "OCIRE 命令：\n" },
@@ -69,6 +73,10 @@ static const char* const g_shell_msgs[SH_COUNT_][2] = {
                       "  update       - 验签并刷入 ESP 上的签名更新包\n" },
     [SH_NTFS]     = { "  ntfscheck <n> - inspect the NTFS volume on ATA disk n\n",
                       "  ntfscheck <n> - 检查 ATA 磁盘 n 上的 NTFS 卷\n" },
+    [SH_EXT4]     = { "  ext4check <n> - mount/read/write ext4 on ATA disk n\n",
+                      "  ext4check <n> - 挂载/读写 ATA 磁盘 n 上的 ext4 卷\n" },
+    [SH_EXFAT]    = { "  exfatcheck <n> - mount/read/write exFAT on ATA disk n\n",
+                      "  exfatcheck <n> - 挂载/读写 ATA 磁盘 n 上的 exFAT 卷\n" },
     [SH_LS]       = { "  ls [path]    - list files on the ESP (ls slotA:|slotB: for slots)\n",
                       "  ls [路径]    - 列出 ESP 文件（ls slotA:|slotB: 列槽位）\n" },
     [SH_SLOTS]    = { "  slots        - show the recovery-disk A/B slot map and flags\n",
@@ -94,6 +102,8 @@ static void cmd_help(void) {
     ocire_puts(sh_tr(SH_LANG_NOW));
     ocire_puts(sh_tr(SH_UPDATE));
     ocire_puts(sh_tr(SH_NTFS));
+    ocire_puts(sh_tr(SH_EXT4));
+    ocire_puts(sh_tr(SH_EXFAT));
     ocire_puts(sh_tr(SH_LS));
     ocire_puts(sh_tr(SH_SLOTS));
 }
@@ -206,6 +216,18 @@ void ocire_shell_run(void) {
             u64 d = 0; const char *q = s + 10;
             while (*q >= '0' && *q <= '9') { d = d * 10u + (u64)(*q - '0'); q++; }
             ocire_cmd_ntfscheck((int)d);
+        } else if (oc_strcmp(s, "ext4check") == 0) {
+            ocire_cmd_fscheck(1, 0);
+        } else if (oc_strncmp(s, "ext4check ", 10) == 0) {
+            u64 d = 0; const char *q = s + 10;
+            while (*q >= '0' && *q <= '9') { d = d * 10u + (u64)(*q - '0'); q++; }
+            ocire_cmd_fscheck((int)d, 0);
+        } else if (oc_strcmp(s, "exfatcheck") == 0) {
+            ocire_cmd_fscheck(1, 1);
+        } else if (oc_strncmp(s, "exfatcheck ", 11) == 0) {
+            u64 d = 0; const char *q = s + 11;
+            while (*q >= '0' && *q <= '9') { d = d * 10u + (u64)(*q - '0'); q++; }
+            ocire_cmd_fscheck((int)d, 1);
         } else if (oc_strcmp(s, "ls") == 0) {
             ocire_cmd_ls("");
         } else if (oc_strncmp(s, "ls ", 3) == 0) {
