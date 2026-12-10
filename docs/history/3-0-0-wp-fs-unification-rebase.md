@@ -101,13 +101,89 @@ ocwrote-this-ext4
 
 ---
 
+## 追加攻坚（Supplement-2）：三项必做项的完成情况
+
+补充规约点名的三件事，逐项说明结果：
+
+### 1. 整机装盘启动闭环 —— 完成
+
+此前装盘在解压第 8 个 L1 应用时失败。根因**不是** NTFS，而是 FAT32 目录：
+
+- **目录簇扩展违反了 FAT 规范**（规范 v1.03 第 23–24 页 `DIR_Name[0]` 一节）：
+  「`0x00` 表示该条目空闲，**且其后所有条目也空闲**」。目录扩展由「找不到
+  num_lfn+1 个连续空闲槽」触发，可能留下尾部的 `0x00`；任何符合规范的读取者
+  遇到它就认为目录结束，于是刚追加的簇里写的东西全部不可见——目录只报 7 个
+  文件，实际写了 50 个。修复：扩展前把旧簇中的 `0x00` 改写为 `0xE5`
+  （`fs_fat32_dir_seal_tail`）。
+- **`mkdir` 从不写 `.` 与 `..`**（规范第 24–25 页要求每个非根目录的前两个
+  32 字节槽必须放置这两个特殊条目）。缺失时 Linux 显示 `d?????????`，内容完全
+  不可读——即使 302 个文件确实在盘上。
+- 另外修复了 `ocse_main.c` / `ocse_inst.c` 各一处**复用同一个 `fs_vfs_stat_t`**
+  连续 stat 两个文件再打印的缺陷：日志永远把 `OCBLMBR.BIN` 的 45056 字节当成
+  tar 的大小显示，掩盖了真实问题。
+
+修复后：**305 个条目全部解压成功**，系统分区 `/l1apps` 有 **302 个程序**；
+重启后 OCBL → OCOS 挂载真实根、`L1 apps: 302 program(s) on disk at /l1apps`、
+进入 `ush>` 并可用。
+
+路由 B 的根卷选择改为标准引导契约：安装器写 `/boot/ocos-root.txt` 指名系统卷，
+OCBL 读取（仍只读 FAT）后以 `ocos.root=<device>` 传入内核命令行，OCOS 据此挂载。
+因为在没有任何挂载之前无法「探测」其他卷，而 `/` 一旦挂上就不能替换。
+
+### 2. ext4 JBD2 日志恢复 —— 完成
+
+按 `fs/jbd2/recovery.c` 与 `fs/jbd2/jbd2.h` 实现 `fs_ext4_journal_replay()`：
+从 `s_start` 扫描 descriptor 块、解析块标签、**必须有匹配的 commit 才认该事务**
+（`recovery.c` 明文规定没有 commit 的事务在回放时丢弃）、处理 REVOKE 与
+ESCAPE 块、把数据块写回目标位置，最后把日志标记干净并清除超级块的 RECOVER 位。
+
+验证用**真实脏日志**：手工在日志里构造一个合法事务（descriptor + 数据 + commit），
+把超级块置 RECOVER，并事先把组 0 的块位图覆盖成 `0xAA`。先用 e2fsprogs 证明
+这个脏卷合法（`e2fsck -fy` 能识别并重放），再用 OCOS 内核验证我们的实现：
+
+```
+[ext4] journal needs recovery, replaying
+[jbd2] replaying from block 1, sequence 1
+[jbd2] replay complete, 1 block(s) restored
+```
+
+之后 `e2fsck -fn` **五遍全通过、零警告**，RECOVER 位已清除——e2fsprogs 无法区分
+这个卷和一次正常关机后的卷。
+
+### 3. OCIRE 的 ext4 / exFAT 驱动 —— 完成
+
+没有另写两份驱动，而是新增 `ocire/shim/` 把 OCOS 的原语名映射到 OCIRE，
+然后**原样 `#include`** `svc_fs_exfat.c`、`svc_fs_ext4.c`、`svc_fs_ext4w.c`，
+只实现驱动真正引用的三个 VFS 入口。ext4 因此连 JBD2 回放一起带进恢复环境。
+新增 `ext4check <n>` / `exfatcheck <n>` 命令（挂载 → 列目录 → 创建 → 写入 →
+重挂载确认落盘 → 读回比对）。
+
+过程中查出并修复了共享 exFAT 驱动的**三个真实缺陷**（全部对照 Microsoft exFAT
+File System Specification 原文判定，不凭记忆）：
+
+| 缺陷 | 规范依据 | 实测盘上值 vs 规范算法 |
+|---|---|---|
+| NameHash 高字节加错（加的是字节交换而非 `ch>>8`） | 7.6.4 + Figure 4（对 UTF-16LE 的**字节**迭代） | `0x41cc` vs `0xa2d7` |
+| SetChecksum 从未计算 | 6.3.3（覆盖整个条目组，跳过自身两字节） | `0x0000` vs `0x354c` |
+| 更新 stream 条目后未重算 SetChecksum | 同上 | `0x354c` vs `0x75ac` |
+
+第一个缺陷的直接后果就是「驱动找不到自己刚写的文件」：`create` 每次都当新文件，
+目录里堆出 5 份同名条目。
+
+验证：ext4 用 `debugfs` 读回 `ocire-wrote-this` 且 `e2fsck -fn` 五遍通过；
+exFAT 按规范算法独立解析盘上字节，NameHash `a2d7==a2d7`、SetChecksum
+`75ac==75ac`、内容 `ocire-wrote-this`。
+
+---
+
 ## 已知未完成
 
 诚实列出，不掩饰：
 
-- **ext4 日志恢复（JBD2 replay）未实现**。驱动仍在挂载时拒绝带 `RECOVER` 标志的卷——这是安全的（拒绝而非误读），但不是要求中的「日志恢复」。官方规范没有成文恢复步骤，权威依据是内核 `fs/jbd2/recovery.c`，实现需三遍扫描 + 校验 + revoke 处理。
-- **OCIRE 尚无 ext4 与 exFAT 驱动**，目前只支持 FAT 与 NTFS。
-- **B+ 树节点分裂未实现**：INDX 块满时返回明确错误，不假成功。
-- **`$LogFile` 回放未实现**：脏卷拒绝挂载。
+- **NTFS 的 `$LogFile` 回放仍未实现**：脏的 NTFS 卷拒绝挂载（安全，但不是恢复）。
+- **NTFS B+ 树节点分裂未实现**：INDX 块满时返回明确错误，不假成功。
+- **JBD2 回放的范围限制**：只支持 32 位块号（64BIT 日志拒绝）、不校验
+  `CSUM_V2/V3`、外部日志拒绝、日志 inode 必须是 extent 映射。
 - 移植的 ext4 写路径只处理自己格式化的卷，不能修复任意 Linux 产出的 ext4。
+- OCIRE 的 ATA 层只驱动传统 IDE 端口，因此测试盘必须以 `if=ide` 挂载。
 - 全部验证在 QEMU 下完成，**未上真机**。
