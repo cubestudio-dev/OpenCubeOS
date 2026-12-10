@@ -337,14 +337,20 @@ int ocse_inst_install(const char* disk, int part_no, int confirm,
 
     /* step 1: the medium */
     ocse_outln(ocse_tr(OCSE_T_I_MEDIUMCHK));
-    fs_vfs_stat_t st;
-    if (fs_vfs_stat(INST_TAR_PATH, &st) != 0 ||
-        fs_vfs_stat(INST_MBR_PATH, &st) != 0) {
+    /* TWO separate stat results: the old code reused one struct for both
+     * files and then printed it, so the log always showed OCBLMBR.BIN's size
+     * (45056) labelled as the tar's - which hid a genuinely wrong tar size
+     * during the install-closure work. */
+    fs_vfs_stat_t st;          /* reused later for the kernel size check */
+    fs_vfs_stat_t st_tar;
+    fs_vfs_stat_t st_mbr;
+    if (fs_vfs_stat(INST_TAR_PATH, &st_tar) != 0 ||
+        fs_vfs_stat(INST_MBR_PATH, &st_mbr) != 0) {
         ocse_outln(ocse_tr(OCSE_T_I_MFATAL));
         return 1;
     }
     ocse_out(ocse_tr(OCSE_T_I_MEDIUMOK));
-    u64_to_str(st.size, n); ocse_out(n);
+    u64_to_str(st_tar.size, n); ocse_out(n);
     ocse_outln(" B)");
 
     /* step 2: the target device */
@@ -674,5 +680,248 @@ int ocse_inst_config_set(const char* key, const char* value) {
     ocse_out("=");
     ocse_out(value);
     ocse_outln(ocse_tr(OCSE_T_C_WRITTEN));
+    return 0;
+}
+
+/* ================================================================== */
+/* Route B install: system volume + separate FAT32 /boot              */
+/* ================================================================== */
+/*
+ * Why this exists
+ * ---------------
+ * The boot loader (OCBL) reads FAT only.  The original installer therefore
+ * put /boot INSIDE the system volume, which meant the system volume also
+ * had to be FAT32 - and that is exactly the restriction this work package
+ * was asked to remove.
+ *
+ * Route B separates the two duties:
+ *
+ *   part_boot  FAT32   /boot/opencube.elf, /boot/ocire.elf   (OCBL reads)
+ *   part_sys   NTFS    the whole system tree + /l1apps        (OCOS reads)
+ *              or ext4
+ *
+ * OCBL scans a FAT volume, finds /boot/opencube.elf, boots it; OCOS then
+ * probes for its own root and lands on the NTFS/ext4 partition.  Neither
+ * side has to understand the other's filesystem, which is the whole point
+ * of the contract.
+ *
+ * Layout contract produced here:
+ *   <boot>/boot/opencube.elf     the OCOS kernel
+ *   <boot>/boot/ocire.elf        the recovery kernel (OCBL-scanable)
+ *   <sys>/...                    the extracted system tree
+ *   <sys>/boot/opencube.elf      also present (OCOS may want it), harmless
+ */
+int ocse_inst_install_route_b(const char* disk, int boot_part, int sys_part,
+                              int confirm, u8* work, int work_sz) {
+    char n[24];
+    char bootdev[40], sysdev[40];
+    char bootmnt[VFS_PATH_LEN], sysmnt[VFS_PATH_LEN];
+    fs_vfs_stat_t st;
+    fs_vfs_stat_t st_tar;
+    fs_vfs_stat_t st_mbr;
+    int dl;
+
+    ocse_outln("install: route B (separate FAT32 /boot + system volume)");
+
+    /* ---- step 1: the medium ---- */
+    if (fs_vfs_stat(INST_TAR_PATH, &st_tar) != 0 ||
+        fs_vfs_stat(INST_MBR_PATH, &st_mbr) != 0) {
+        ocse_outln("install: FATAL - install medium incomplete");
+        return 1;
+    }
+    ocse_out(ocse_tr(OCSE_T_I_MEDIUMOK));
+    u64_to_str(st_tar.size, n); ocse_out(n);
+    ocse_outln(" B)");
+
+    /* ---- step 2: both partitions must exist ---- */
+    dl = (int)strlen(disk);
+    if (dl > 28) return 2;
+    memcpy(bootdev, disk, (usize)dl);
+    bootdev[dl] = 'p';
+    u64_to_str((u64)boot_part, bootdev + dl + 1);
+    memcpy(sysdev, disk, (usize)dl);
+    sysdev[dl] = 'p';
+    u64_to_str((u64)sys_part, sysdev + dl + 1);
+
+    if (driver_block_find_device(bootdev) < 0) {
+        ocse_out("install: FATAL - no such partition: "); ocse_outln(bootdev);
+        return 2;
+    }
+    if (driver_block_find_device(sysdev) < 0) {
+        ocse_out("install: FATAL - no such partition: "); ocse_outln(sysdev);
+        return 2;
+    }
+
+    /* ---- step 3: /boot must be FAT32; the system volume must be writable ---- */
+    if (ocse_disk_probe_fs(bootdev) != OCSE_FS_FAT32) {
+        ocse_out("install: FATAL - "); ocse_out(bootdev);
+        ocse_outln(" must be FAT32 (the boot loader reads FAT only)");
+        return 3;
+    }
+    {
+        ocse_fs_t sfs = ocse_disk_probe_fs(sysdev);
+        if (!(sfs == OCSE_FS_NTFS || sfs == OCSE_FS_EXT ||
+              sfs == OCSE_FS_EXFAT || sfs == OCSE_FS_FAT32)) {
+            ocse_out("install: FATAL - "); ocse_out(sysdev);
+            ocse_outln(" carries no filesystem this installer can write");
+            return 3;
+        }
+        ocse_out("install: system volume filesystem: ");
+        ocse_outln(ocse_disk_fs_name(sfs));
+    }
+
+    /* ---- step 4: both must be mounted ---- */
+    if (inst_find_mount(bootdev, bootmnt, sizeof(bootmnt)) != 0) {
+        ocse_out("install: FATAL - "); ocse_out(bootdev);
+        ocse_outln(" is not mounted");
+        return 4;
+    }
+    if (inst_find_mount(sysdev, sysmnt, sizeof(sysmnt)) != 0) {
+        ocse_out("install: FATAL - "); ocse_out(sysdev);
+        ocse_outln(" is not mounted");
+        return 4;
+    }
+    ocse_out("install: boot=");   ocse_out(bootmnt);
+    ocse_out(" sys=");            ocse_outln(sysmnt);
+
+    /* ---- step 5: confirm ---- */
+    if (!confirm) {
+        ocse_outln(ocse_tr(OCSE_T_I_GATE));
+        ocse_out("install: ");
+        ocse_outln(ocse_tr(OCSE_T_M_NOWRITE));
+        return 5;
+    }
+
+    /* ---- step 6: extract the system tree onto the SYSTEM volume ---- */
+    ocse_outln(ocse_tr(OCSE_T_I_EXTRACT));
+    if (ocse_cl_tar_extract(INST_TAR_PATH, sysmnt) != 0) {
+        ocse_outln("install: FATAL - extraction failed");
+        return 6;
+    }
+    {
+        char kpath[VFS_PATH_LEN];
+        int ml = (int)strlen(sysmnt);
+        if (ml + (int)strlen("/boot/opencube.elf") + 1 > (int)sizeof(kpath))
+            return 6;
+        memcpy(kpath, sysmnt, (usize)ml);
+        strcpy(kpath + ml, "/boot/opencube.elf");
+        if (fs_vfs_stat(kpath, &st) != 0) {
+            ocse_outln("install: FATAL - /boot/opencube.elf missing after "
+                       "extraction");
+            return 6;
+        }
+        ocse_out(ocse_tr(OCSE_T_I_KERNELIN));
+        u64_to_str(st.size, n); ocse_out(n);
+        ocse_outln(" B)");
+    }
+
+    /* ---- step 6.5: copy the boot files onto the FAT32 /boot volume ----
+     * OCBL reads THIS volume, so the kernel has to exist here as a real
+     * file, not merely inside the system tree. */
+    {
+        char src[VFS_PATH_LEN], dst[VFS_PATH_LEN];
+        int sl = (int)strlen(sysmnt), bl = (int)strlen(bootmnt);
+        int moved = 0;
+
+        (void)fs_vfs_mkdir(bootmnt);
+        {
+            char bd[VFS_PATH_LEN];
+            if (bl + 6 < (int)sizeof(bd)) {
+                memcpy(bd, bootmnt, (usize)bl);
+                strcpy(bd + bl, "/boot");
+                (void)fs_vfs_mkdir(bd);
+            }
+        }
+        if (sl + (int)strlen("/boot/opencube.elf") + 1 <= (int)sizeof(src) &&
+            bl + (int)strlen("/boot/opencube.elf") + 1 <= (int)sizeof(dst)) {
+            memcpy(src, sysmnt, (usize)sl);
+            strcpy(src + sl, "/boot/opencube.elf");
+            memcpy(dst, bootmnt, (usize)bl);
+            strcpy(dst + bl, "/boot/opencube.elf");
+            if (ocse_cl_file_copy(src, dst) == 0) moved++;
+        }
+        if (sl + (int)strlen("/boot/ocire.elf") + 1 <= (int)sizeof(src) &&
+            bl + (int)strlen("/boot/ocire.elf") + 1 <= (int)sizeof(dst)) {
+            memcpy(src, sysmnt, (usize)sl);
+            strcpy(src + sl, "/boot/ocire.elf");
+            memcpy(dst, bootmnt, (usize)bl);
+            strcpy(dst + bl, "/boot/ocire.elf");
+            if (ocse_cl_file_copy(src, dst) == 0) moved++;
+        }
+        if (moved < 2) {
+            ocse_outln("install: FATAL - could not place both boot images on "
+                       "the FAT32 /boot volume");
+            return 6;
+        }
+        ocse_out("install: "); u64_to_str((u64)moved, n); ocse_out(n);
+        ocse_outln(" boot image(s) on the FAT32 /boot volume");
+
+        /* Tell the boot loader which volume holds the SYSTEM tree.
+         *
+         * Route B separates the two: the FAT32 volume carries only the
+         * kernel, while /l1apps and /etc live on the other partition.  The
+         * kernel cannot work this out for itself - before it mounts anything
+         * there is no VFS tree to probe through, and "/" cannot be replaced
+         * once taken - so the answer is written here, read by OCBL, and
+         * handed to the kernel as "ocos.root=<device>" (the same contract as
+         * Linux's root=).  Written LAST so a half-finished install never
+         * leaves a hint pointing at a tree that is not there. */
+        {
+            char hp[VFS_PATH_LEN];
+            if (bl + (int)strlen("/boot/ocos-root.txt") + 1 <=
+                (int)sizeof(hp)) {
+                memcpy(hp, bootmnt, (usize)bl);
+                strcpy(hp + bl, "/boot/ocos-root.txt");
+                int hfd = fs_vfs_open(hp, VFS_O_WRONLY | VFS_O_CREAT |
+                                          VFS_O_TRUNC);
+                if (hfd >= 0) {
+                    int hl = (int)strlen(sysdev);
+                    int hw = fs_vfs_write(hfd, sysdev, hl);
+                    fs_vfs_close(hfd);
+                    if (hw != hl) {
+                        ocse_outln("install: WARNING - could not write the "
+                                   "root hint; the kernel will probe");
+                    } else {
+                        ocse_out("install: system volume for the boot loader: ");
+                        ocse_outln(sysdev);
+                    }
+                } else {
+                    ocse_outln("install: WARNING - could not create the root "
+                               "hint; the kernel will probe");
+                }
+            }
+        }
+    }
+
+    /* ---- step 7: the boot loader itself ---- */
+    ocse_outln(ocse_tr(OCSE_T_I_BOOTCODE));
+    {
+        int didx = ocse_part_disk_idx(disk);
+        int rc;
+        if (didx < 0) return 2;
+        rc = ocse_inst_ocbl(didx, INST_MBR_PATH, work, work_sz);
+        if (rc != 0) {
+            ocse_outln("install: FATAL - ocbl-install failed");
+            return 7;
+        }
+    }
+
+    /* ---- step 8: boot flag on the /boot partition ---- */
+    if (ocse_part_setflag(disk, boot_part, "boot", 1) != 0) {
+        ocse_outln("install: FATAL - could not set the boot flag");
+        return 8;
+    }
+    ocse_out("install: partition #");
+    u64_to_str((u64)boot_part, n); ocse_out(n);
+    ocse_outln(ocse_tr(OCSE_T_I_BOOTABLE));
+
+    /* ---- step 9: durability ---- */
+    ocse_outln(ocse_tr(OCSE_T_S_FLUSHING));
+    core_power_flush_blk();
+
+    ocse_outln("");
+    ocse_outln(ocse_tr(OCSE_T_I_COMPLETE));
+    ocse_outln(ocse_tr(OCSE_T_I_REMOVE));
+    ocse_outln(ocse_tr(OCSE_T_I_REBOOT));
     return 0;
 }

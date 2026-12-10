@@ -190,3 +190,17 @@ ocse_fs_t ocse_disk_probe_fs(const char* dev_name) {
     if (idx < 0) return OCSE_FS_UNKNOWN;
     return sniff_fs(idx, 0);
 }
+
+/* Human-readable name for a probed filesystem, used by the installer's
+ * progress output. */
+const char* ocse_disk_fs_name(ocse_fs_t fs) {
+    switch (fs) {
+        case OCSE_FS_FAT32: return "FAT32";
+        case OCSE_FS_EXFAT: return "exFAT";
+        case OCSE_FS_NTFS:  return "NTFS";
+        case OCSE_FS_EXT:   return "ext";
+        case OCSE_FS_ESP:   return "ESP";
+        case OCSE_FS_SWAP:  return "swap";
+        default:            return "unknown";
+    }
+}

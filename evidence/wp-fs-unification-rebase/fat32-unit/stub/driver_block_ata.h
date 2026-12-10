@@ -1,0 +1,3 @@
+#ifndef STUB_DRIVER_BLOCK_ATA_H
+#define STUB_DRIVER_BLOCK_ATA_H
+#endif

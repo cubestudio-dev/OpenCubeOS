@@ -80,13 +80,37 @@ static void root_copy(char *dst, usize cap, const char *src) {
 /* Try one (fs_type, device) pair.  Returns 1 when it became the root.
  * The fs driver validates the medium itself; a foreign or empty device
  * makes fs_vfs_mount() fail without leaving a partial mount behind. */
-static int root_try(const char *fs_type, const char *device) {
-    if (fs_vfs_mount(fs_type, "/", device) == 0) {
-        root_copy(g_root_status.fs_type, sizeof(g_root_status.fs_type), fs_type);
-        root_copy(g_root_status.device, sizeof(g_root_status.device), device);
-        return 1;
+/* Root hint from the boot loader.
+ *
+ * Route B keeps /boot on its own small FAT32 volume (the kernel and the
+ * recovery image) while the system tree lives on a second partition.  Before
+ * any file system is mounted there is no VFS tree to probe THROUGH - mounting
+ * a candidate somewhere other than "/" fails because the mount point's parent
+ * cannot be resolved - and "/" itself cannot be unmounted once taken.  So the
+ * boot loader tells us which volume to use, exactly like Linux's root=.
+ *
+ * OCBL reads /boot/ocos-root.txt from the volume it loaded the kernel from
+ * and passes its contents as "ocos.root=<device>".  A value of "-" (or an
+ * absent hint) means "probe as before". */
+static char g_root_hint[32];
+
+void fs_root_set_hint(const char *device) {
+    if (!device) { g_root_hint[0] = 0; return; }
+    usize i = 0;
+    while (device[i] && i < sizeof(g_root_hint) - 1) {
+        g_root_hint[i] = device[i];
+        i++;
     }
-    return 0;
+    g_root_hint[i] = 0;
+}
+
+/* Mount one candidate AT "/".  Once a candidate is accepted it must be the
+ * right one: the root cannot be replaced afterwards. */
+static int root_try(const char *fs_type, const char *device) {
+    if (fs_vfs_mount(fs_type, "/", device) != 0) return 0;
+    root_copy(g_root_status.fs_type, sizeof(g_root_status.fs_type), fs_type);
+    root_copy(g_root_status.device, sizeof(g_root_status.device), device);
+    return 1;
 }
 
 /* Mount the BOOT MEDIUM at /bootmedia when the root came from a
@@ -156,11 +180,18 @@ int fs_root_mount(void) {
         screen_console_puts(line);
     }
 
+    /* Pass 1: the volume the boot loader pointed us at wins outright.
+     * Mounting anywhere but "/" is impossible before a root exists, so this
+     * hint is what makes route B (separate FAT32 /boot + system volume)
+     * deterministic instead of a race over device ordering. */
+    for (int pass = 0; pass < 2; pass++) {
+    int used_hint = (pass == 0 && g_root_hint[0]);
     for (int dev_i = 0; dev_i < n; dev_i++) {
         driver_block_device_t *d = driver_block_get_device(dev_i);
         if (!d || !d->present || !d->name[0]) continue;
+        if (used_hint && strcmp(d->name, g_root_hint) != 0) continue;
         for (i = 0; i < FS_ROOT_ORDER_N; i++) {
-            if (root_try(g_root_fs_order[i], d->name)) {
+            if (root_try(g_root_fs_order[i], d->name) == 1) {
                 g_root_status.mounted = 1;
                 {
                     char line[128];
@@ -181,6 +212,7 @@ int fs_root_mount(void) {
             }
         }
     }
+    }   /* end pass loop */
 
     /* No medium carried a file system this kernel can read.  Mount ramfs
      * as an honest, EMPTY fallback and say why. */

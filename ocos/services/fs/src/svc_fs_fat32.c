@@ -573,6 +573,42 @@ done:
  * Does NOT extend the dir cluster chain if full. Returns 0 on success. */
 /* P2-19 FIX: find N consecutive free directory entry slots.
  * Returns 0 on success, fills out_cluster and out_offset with the first slot. */
+static int fs_fat32_dir_seal_tail(fs_fat32_ctx_t *ctx, u32 dir_first_cluster,
+                                  u32 stop_before)
+{
+    u8 *cbuf;
+    u32 cluster = dir_first_cluster;
+    u32 hops = 0;
+    int changed_any = 0;
+
+    if (!ctx || dir_first_cluster < 2) return -1;
+    cbuf = (u8 *)kmalloc(ctx->bytes_per_cluster);
+    if (!cbuf) return -1;
+
+    while (cluster >= 2 && cluster < FAT_EOC && cluster != stop_before &&
+           hops++ < ctx->total_clusters + 2u) {
+        int changed = 0;
+        if (fs_fat32_read_cluster(ctx, cluster, cbuf) == 0) {
+            int entries = (int)(ctx->bytes_per_cluster / 32);
+            for (int i = 0; i < entries; i++) {
+                if (cbuf[i * 32] == 0x00) {   /* DIR_Name[0] */
+                    cbuf[i * 32] = 0xE5;      /* free, but not end-of-dir */
+                    changed = 1;
+                }
+            }
+            if (changed) {
+                if (fs_fat32_write_cluster(ctx, cluster, cbuf) < 0) {
+                    kfree(cbuf);
+                    return -1;
+                }
+                changed_any = 1;
+            }
+        }
+        cluster = fs_fat32_next_cluster(ctx, cluster);
+    }
+    kfree(cbuf);
+    return changed_any;
+}
 static int fs_fat32_find_free_slots(fs_fat32_ctx_t *ctx, u32 dir_first_cluster,
                                  int num_slots, u32 *out_cluster, u32 *out_offset) {
     if (!ctx || dir_first_cluster < 2 || !out_cluster || !out_offset || num_slots < 1) return -1;
@@ -598,6 +634,41 @@ static int fs_fat32_find_free_slots(fs_fat32_ctx_t *ctx, u32 dir_first_cluster,
             }
         }
         cluster = fs_fat32_next_cluster(ctx, cluster);
+    }
+    /* WP-fs-unification-rebase: the chain is full - EXTEND it with a fresh
+     * cluster instead of failing.  Without this a directory could hold at
+     * most one cluster of entries (16 at 512 B/cluster), so extracting the
+     * system tree - whose /l1apps holds 302 programs - died with
+     * "tar: archive error (5)" after the seventh program. */
+    if (rc == -1) {
+        u32 newc = fs_fat32_alloc_cluster(ctx);
+        if (newc >= 2) {
+            u32 prev = dir_first_cluster;
+            u32 hops = 0;
+            for (;;) {
+                u32 nxt = fs_fat32_next_cluster(ctx, prev);
+                if (nxt < 2 || nxt >= FAT_EOC || hops++ > ctx->total_clusters + 2u)
+                    break;
+                prev = nxt;
+            }
+            if (fs_fat32_append_cluster(ctx, prev, newc) >= 0) {
+                /* FAT spec v1.03 p23-24: a 0x00 DIR_Name[0] asserts that no
+                 * allocated entry follows it.  Trailing 0x00 slots in the
+                 * OLDER clusters would therefore hide everything written into
+                 * this new cluster, so seal them as 0xE5 first. */
+                (void)fs_fat32_dir_seal_tail(ctx, dir_first_cluster, newc);
+                memset(cbuf, 0, (usize)ctx->bytes_per_cluster);
+                if (fs_fat32_write_cluster(ctx, newc, cbuf) == 0) {
+                    *out_cluster = newc;
+                    *out_offset = 0;
+                    rc = 0;
+                } else {
+                    fs_fat32_free_cluster_chain(ctx, newc);
+                }
+            } else {
+                fs_fat32_free_cluster_chain(ctx, newc);
+            }
+        }
     }
 done:
     kfree(cbuf);
@@ -1243,6 +1314,45 @@ static int fs_fat32_mkdir(fs_vfs_node_t *parent, const char *name) {
         return -5;
     }
     memset(zbuf, 0, (usize)ctx->bytes_per_cluster);
+
+    /* FAT spec v1.03, "FAT Directory Structure", page 24-25:
+     *
+     *   "One cluster is allocated to the directory ... Next, you initialize
+     *    all bytes of that cluster to 0. If the directory is the root
+     *    directory, you are done (there are no dot or dotdot entries in the
+     *    root directory). If the directory is not the root directory, you
+     *    need to create two special entries in the first two 32-byte
+     *    directory entries of the directory ... The dot entry is a directory
+     *    that points to itself. The dotdot entry points to the starting
+     *    cluster of the parent of this directory (which is 0 if this
+     *    directory's parent is the root directory)."
+     *
+     * Omitting them is not cosmetic: every other FAT implementation reports
+     * such a directory as corrupt (Linux shows "d?????????", fsck.fat
+     * complains), so an installed tree created without them is unreadable
+     * even though the entries themselves are on disk. */
+    {
+        fs_fat32_dirent_t *dot    = (fs_fat32_dirent_t *)zbuf;
+        fs_fat32_dirent_t *dotdot = (fs_fat32_dirent_t *)(zbuf + 32);
+        u32 dotdot_clus = (pino->start_cluster == ctx->root_cluster)
+                          ? 0u : pino->start_cluster;
+
+        memset(dot->name, ' ', 11);
+        dot->name[0] = '.';
+        dot->attr = FAT_ATTR_DIRECTORY;
+        dot->first_cluster_hi = (u16)(newc >> 16);
+        dot->first_cluster_lo = (u16)(newc & 0xFFFFu);
+        dot->file_size = 0;
+
+        memset(dotdot->name, ' ', 11);
+        dotdot->name[0] = '.';
+        dotdot->name[1] = '.';
+        dotdot->attr = FAT_ATTR_DIRECTORY;
+        dotdot->first_cluster_hi = (u16)(dotdot_clus >> 16);
+        dotdot->first_cluster_lo = (u16)(dotdot_clus & 0xFFFFu);
+        dotdot->file_size = 0;
+    }
+
     if (fs_fat32_write_cluster(ctx, newc, zbuf) < 0) {
         kfree(zbuf);
         fs_fat32_free_cluster_chain(ctx, newc);

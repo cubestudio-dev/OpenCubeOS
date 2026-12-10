@@ -934,6 +934,28 @@ void kmain(u64 magic, u64 mbi_phys) {
      * No medium => an honest empty ramfs and a logged reason; the L1
      * loader still finds the boot medium for /l1apps. */
     {
+        /* WP-fs-unification-rebase: the boot loader names the system volume
+         * on the command line ("ocos.root=sdap2"), the way Linux passes
+         * root=.  Route B keeps /boot on a small FAT32 partition and the
+         * system tree on another, so "first mountable volume wins" would pick
+         * the wrong one; the hint makes the choice explicit. */
+        if (mbi.cmdline) {
+            const char *p = mbi.cmdline;
+            while (*p) {
+                if ((p == mbi.cmdline || p[-1] == ' ') &&
+                    strncmp(p, "ocos.root=", 10) == 0) {
+                    char dev[32];
+                    int k = 0;
+                    p += 10;
+                    while (*p && *p != ' ' && k < (int)sizeof(dev) - 1)
+                        dev[k++] = *p++;
+                    dev[k] = 0;
+                    if (k > 0) fs_root_set_hint(dev);
+                    break;
+                }
+                p++;
+            }
+        }
         int rrc = fs_root_mount();
         if (rrc == 0) {
             const fs_root_status_t *rs = fs_root_get_status();

@@ -83,6 +83,10 @@ typedef struct ocbl_scan {
 /* The global scan result (fixed low-mem budget lives in .bss). */
 ocbl_scan_t* ocbl_scan_result(void);
 
+/* The system-volume hint read from /boot/ocos-root.txt on the payload
+ * volume, or NULL when the volume carries none. */
+const char* ocbl_root_hint(void);
+
 /* Run the full scan (all BIOS drives + boot CD).  Returns the entry
  * count.  Idempotent: re-running rebuilds the table from scratch. */
 u32 ocbl_scan_all(void);

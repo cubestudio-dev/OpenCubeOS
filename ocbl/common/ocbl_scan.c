@@ -24,6 +24,13 @@ ocbl_scan_t* ocbl_scan_result(void)
  * as slot kernels - they must not register their own entries. */
 static u8 ab_slot_drive;   /* drive whose slots were consumed (0 = none) */
 
+/* WP-fs-unification-rebase: the installer leaves /boot/ocos-root.txt on the
+ * boot volume naming the SYSTEM volume (e.g. "sdap2").  Route B puts /boot on
+ * its own small FAT32 partition, so without this the kernel would mount that
+ * kernel-only volume as "/" and come up with no commands at all. */
+static char g_root_hint[16];
+const char* ocbl_root_hint(void) { return g_root_hint[0] ? g_root_hint : 0; }
+
 /* ---- WP-07: the OCIRE dual-slot recovery disk ------------------------
  * The recovery disk carries TWO OCIRE slots (p1=A, p2=B) plus the
  * OCIREAB1 flags sector at LBA 1024.  The flags decide which slot
@@ -297,6 +304,24 @@ static u32 judge_volume(const ocbl_volume_t* v,
         fill_vol(e, v);
         e->file_size = size;
         set_path(e, "/boot/opencube.elf");
+
+        /* read the system-volume hint once (the first OCOS volume wins) */
+        if (!g_root_hint[0]) {
+            char hint[16];
+            u32 hn = ocbl_fs_read_file(v, "/boot/ocos-root.txt", hint,
+                                       sizeof(hint) - 1);
+            if (hn > 0) {
+                u32 k = 0;
+                while (k < hn && hint[k] && hint[k] != '\r' &&
+                       hint[k] != '\n' && hint[k] != ' ' && k < 15u) {
+                    g_root_hint[k] = hint[k];
+                    k++;
+                }
+                g_root_hint[k] = 0;
+                if (g_root_hint[0])
+                    ocbl_serial_puts("[scan] root hint from /boot/ocos-root.txt\r\n");
+            }
+        }
 
         /* A/B slot protocol (native GRUB-semantics replacement):
          * flag files on the SAME volume select the slot kernel on

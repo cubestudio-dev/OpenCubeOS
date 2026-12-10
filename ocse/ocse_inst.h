@@ -50,6 +50,12 @@ int ocse_inst_install(const char* disk, int part_no, int confirm,
  * `config set <key> <value>`: validate + rewrite one key line.
  * Both auto-detect the mounted FAT32 install target. Returns a
  * command exit code (0 ok). */
+/* Route B install: system volume + a SEPARATE FAT32 /boot volume.
+ * The boot loader reads FAT only, so /boot must be its own FAT32
+ * partition while the system volume can be NTFS/ext4/exFAT/FAT32. */
+int ocse_inst_install_route_b(const char* disk, int boot_part, int sys_part,
+                              int confirm, u8* work, int work_sz);
+
 int ocse_inst_config_show(void);
 int ocse_inst_config_set(const char* key, const char* value);
 

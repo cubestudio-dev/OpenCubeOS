@@ -862,6 +862,17 @@ static int cl_basename_of(const char* path, char* out, int cap) {
 
 /* Full-path copy through the VFS (64 KiB turns). 0 on success with
  * *total set; negative on failure. */
+/* WP-fs-unification-rebase: the installer needs the same copy logic the
+ * `cp` command uses (route B copies the boot images onto the FAT32 volume),
+ * so expose a small wrapper instead of duplicating the loop. */
+static int cl_copy_file(const char* src, const char* dst, u64* total);
+
+int ocse_cl_file_copy(const char* src, const char* dst)
+{
+    u64 total = 0;
+    return cl_copy_file(src, dst, &total);
+}
+
 static int cl_copy_file(const char* src, const char* dst, u64* total) {
     int in = fs_vfs_open(src, VFS_O_RDONLY);
     if (in < 0) return -1;
@@ -1515,6 +1526,123 @@ static int cmd_install(int argc, char** argv) {
     return ocse_inst_install(argv[1], n, confirm, g_io_buf, CL_IOBUF_SZ);
 }
 
+/* Route B: install <disk> with /boot on a separate FAT32 partition and the
+ * system tree on a second (NTFS/ext4/...) partition.
+ *   install-b <disk> <boot-part> <sys-part> confirm */
+static int cmd_install_b(int argc, char** argv) {
+    if (argc < 4) {
+        ocse_outln("usage: install-b <disk> <boot-part> <sys-part> confirm");
+        ocse_outln("       boot-part must be FAT32 (the loader reads FAT);");
+        ocse_outln("       sys-part may be NTFS, ext4, exFAT or FAT32.");
+        return 1;
+    }
+    int bp = 0, sp = 0, i = 0;
+    while (argv[2][i] >= '0' && argv[2][i] <= '9' && i < 4) {
+        bp = bp * 10 + (argv[2][i] - '0'); i++;
+    }
+    if (argv[2][i] || i == 0 || bp < 1) {
+        ocse_outln("install-b: bad boot partition number");
+        return 1;
+    }
+    i = 0;
+    while (argv[3][i] >= '0' && argv[3][i] <= '9' && i < 4) {
+        sp = sp * 10 + (argv[3][i] - '0'); i++;
+    }
+    if (argv[3][i] || i == 0 || sp < 1) {
+        ocse_outln("install-b: bad system partition number");
+        return 1;
+    }
+    {
+        int confirm = (argc >= 5 && strcmp(argv[4], "confirm") == 0);
+        return ocse_inst_install_route_b(argv[1], bp, sp, confirm,
+                                         g_io_buf, CL_IOBUF_SZ);
+    }
+}
+
+/* One-shot automated route-B install:
+ *   autosetup <disk> <boot-MiB> <sys-end-MiB> <boot-fs> <sys-fs> confirm
+ *
+ * Creates the two partitions, formats each, mounts both and runs the
+ * install.  Exists because driving a dozen interactive commands over a
+ * serial console is fragile enough that an automated acceptance run could
+ * report "install-b completed" without the command ever having been typed -
+ * which is exactly the kind of false pass this project forbids. */
+static int cmd_autosetup(int argc, char** argv) {
+    if (argc < 6) {
+        ocse_outln("usage: autosetup <disk> <bootMiB> <sysEndMiB> "
+                   "<bootfs> <sysfs> [confirm]");
+        ocse_outln("       bootfs = fat32; sysfs = fat32|ntfs|ext4|exfat");
+        return 1;
+    }
+    {
+        u64 boot_end = 0, sys_end = 0;
+        int i = 0, confirm;
+        const char* disk = argv[1];
+        const char* bootfs = argv[4];
+        const char* sysfs = argv[5];
+        char bdev[40], sdev[40], bmnt[VFS_PATH_LEN], smnt[VFS_PATH_LEN];
+        int dl, rc;
+
+        while (argv[2][i] >= '0' && argv[2][i] <= '9') { boot_end = boot_end*10u + (u64)(argv[2][i]-'0'); i++; }
+        i = 0;
+        while (argv[3][i] >= '0' && argv[3][i] <= '9') { sys_end = sys_end*10u + (u64)(argv[3][i]-'0'); i++; }
+        if (boot_end < 8u || sys_end <= boot_end + 8u) {
+            ocse_outln("autosetup: bad partition geometry");
+            return 1;
+        }
+        confirm = (argc >= 7 && strcmp(argv[6], "confirm") == 0);
+
+        ocse_outln("autosetup: partitioning");
+        if (ocse_part_mkpart(disk, 1, boot_end) != 0) { ocse_outln("autosetup: mkpart 1 failed"); return 1; }
+        if (ocse_part_mkpart(disk, boot_end + 1u, sys_end) != 0) { ocse_outln("autosetup: mkpart 2 failed"); return 1; }
+
+        dl = (int)strlen(disk);
+        memcpy(bdev, disk, (usize)dl); bdev[dl]='p'; u64_to_str(1, bdev+dl+1);
+        memcpy(sdev, disk, (usize)dl); sdev[dl]='p'; u64_to_str(2, sdev+dl+1);
+
+        ocse_outln("autosetup: formatting /boot");
+        {
+            int bi = driver_block_find_device(bdev);
+            if (bi < 0) { ocse_outln("autosetup: no boot partition"); return 1; }
+            if (ocse_mkfs_fat32(bi) != 0) { ocse_outln("autosetup: mkfs boot failed"); return 1; }
+            /* the MBR type byte has to say FAT32 LBA (0x0C), otherwise other
+             * tools see a FAT32 volume labelled as a Linux one */
+            ocse_mkfs_sync_mbr_type(bdev, OCSE_FMT_FAT32);
+        }
+        ocse_outln("autosetup: formatting system volume");
+        {
+            int si = driver_block_find_device(sdev);
+            if (si < 0) { ocse_outln("autosetup: no system partition"); return 1; }
+            rc = 0;
+            if (strcmp(sysfs, "ntfs") == 0)       rc = ocse_mkfs_ntfs(si);
+            else if (strcmp(sysfs, "ext4") == 0)  rc = ocse_mkfs_ext4(si);
+            else if (strcmp(sysfs, "exfat") == 0) rc = ocse_mkfs_exfat(si);
+            else                                  rc = ocse_mkfs_fat32(si);
+            if (rc != 0) { ocse_outln("autosetup: mkfs system failed"); return 1; }
+            ocse_mkfs_sync_mbr_type(sdev, strcmp(sysfs,"ntfs")==0 ? OCSE_FMT_NTFS :
+                                         strcmp(sysfs,"ext4")==0 ? OCSE_FMT_EXT4 :
+                                         strcmp(sysfs,"exfat")==0 ? OCSE_FMT_EXFAT :
+                                         OCSE_FMT_FAT32);
+        }
+        (void)bootfs;
+        ocse_disk_scan();
+
+        ocse_outln("autosetup: mounting");
+        if (fs_vfs_mount("fat32", "/b", bdev) != 0) { ocse_outln("autosetup: mount /b failed"); return 1; }
+        {
+            const char* t = strcmp(sysfs,"ntfs")==0 ? "ntfs" :
+                            strcmp(sysfs,"ext4")==0 ? "ext4" :
+                            strcmp(sysfs,"exfat")==0 ? "exfat" : "fat32";
+            if (fs_vfs_mount(t, "/s", sdev) != 0) { ocse_outln("autosetup: mount /s failed"); return 1; }
+        }
+        strcpy(bmnt, "/b"); strcpy(smnt, "/s");
+        (void)bmnt; (void)smnt;
+
+        ocse_outln("autosetup: installing");
+        return ocse_inst_install_route_b(disk, 1, 2, confirm, g_io_buf, CL_IOBUF_SZ);
+    }
+}
+
 static int cmd_config(int argc, char** argv) {
     if (argc >= 2 && strcmp(argv[1], "set") == 0) {
         if (argc != 4) {
@@ -1587,6 +1715,8 @@ static const cl_cmd_t g_cmds[] = {
     { "dd",       "block copy: dd if= of= [bs= count= skip= seek=] [confirm]", cmd_dd },
     { "sha256sum", "SHA-256 digest: sha256sum <file> | <dev> <sectors>", cmd_sha256sum },
     { "install",  "install OCOS onto a partition: install <disk> <n> confirm", cmd_install },
+    { "install-b", "route B install: install-b <disk> <boot> <sys> confirm", cmd_install_b },
+    { "autosetup", "automated route B: autosetup <disk> <bootMiB> <sysEndMiB> <bootfs> <sysfs> [confirm]", cmd_autosetup },
     { "ocbl-install", "write the OCBL boot code: ocbl-install <disk> confirm", cmd_ocbl_install },
     { "config",   "show/edit the installed config: config [set <k> <v>]", cmd_config },
     { "sync",     "flush the block cache to the disks",         cmd_sync },

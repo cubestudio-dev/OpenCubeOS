@@ -16,7 +16,8 @@
                                  * was BIOS-only; the EFI flavor fills
                                  * the same shape from GOP) */
 #include "ocbl_serial.h"
-#include "ocbl_statemon.h"     /* 3.0.0-WP07a: cmdline extra */
+#include "ocbl_statemon.h"
+#include "ocbl_scan.h"     /* 3.0.0-WP07a: cmdline extra */
 #include "ocbl_state.h"        /* 3.0.0-WP07a: the carve window */
 
 #define BOUNCE ((u8*)OCBL_BOUNCE)
@@ -251,13 +252,24 @@ u32 ocbl_build_mbi(const char* slot_cmdline, u64 self_start, u64 self_end,
      * the WP07a diagnostic extra " oc.hang=N" when /HANGAT was
      * present on the payload volume) */
     {
-        char cl[48];
+        char cl[96];
         u32 o = 0;
         if (slot_cmdline) {
             static const char pre[] = "oc.slot=";
             for (u32 k = 0; pre[k]; k++)
                 cl[o++] = pre[k];
             cl[o++] = slot_cmdline[0];
+        }
+        {
+            /* pass the system volume to the kernel (Linux-style root=) */
+            const char* hint = ocbl_root_hint();
+            if (hint) {
+                static const char rk[] = " ocos.root=";
+                for (u32 k = 0; rk[k] && o < sizeof(cl) - 1; k++)
+                    cl[o++] = rk[k];
+                for (u32 k = 0; hint[k] && o < sizeof(cl) - 1; k++)
+                    cl[o++] = hint[k];
+            }
         }
         const char* extra = ocbl_statemon_cmdline_extra();
         for (u32 k = 0; extra[k] && o < sizeof(cl) - 1; k++)

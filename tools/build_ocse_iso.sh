@@ -109,8 +109,12 @@ python3 "$OC_ROOT/ocbl/build_image.py" "$STAGE/OCBLMBR.BIN" \
 # --- 3c. (WP-06b) the OCOS system image `tar -xf` unpacks onto the
 #         target partition (boot/opencube.elf + boot/ocire.elf +
 #         etc/opencube.conf) ---
+# WP-fs-unification-rebase: ship the L1 command set too.  A disk install
+# without /l1apps boots to a kernel with no commands - the loader looks in
+# <root>/l1apps and <bootmedia>/l1apps and finds neither.
 python3 "$OC_ROOT/tools/make_ocos_tar.py" "$STAGE/OCOS.TAR" \
-        "$BUILD/opencube.elf" "$BUILD/ocire/ocire.elf"
+        "$BUILD/opencube.elf" "$BUILD/ocire/ocire.elf" \
+        "$BUILD/iso-stage/l1apps"
 
 # --- 4. pack: BIOS El Torito + UEFI El Torito (1 MiB ESP), G13 seals ---
 python3 "$OC_ROOT/ocbl/build_test_iso.py" "$BUILD/ocse.iso" \

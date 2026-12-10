@@ -52,6 +52,9 @@ extern int g_ocse_ndisks;
 /* Rescan everything (called at boot, on GUI re-check and by `disks`). */
 void ocse_disk_scan(void);
 
+/* Human-readable filesystem name for progress output. */
+const char* ocse_disk_fs_name(ocse_fs_t fs);
+
 /* Short ASCII classifier name ("NTFS", "exFAT", "FAT32", "ext", "ESP",
  * "swap", "?"). */
 const char* ocse_fs_name(ocse_fs_t fs);

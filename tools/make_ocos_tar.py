@@ -19,7 +19,15 @@
 # byte-identical archives (the G13 rule the whole release chain
 # follows).
 #
-# Usage: make_ocos_tar.py <out.tar> <kernel.elf> <ocire.elf>
+# Usage: make_ocos_tar.py <out.tar> <kernel.elf> <ocire.elf> [l1apps-dir]
+#
+# WP-fs-unification-rebase: the optional 4th argument supplies the built
+# /l1apps directory.  Without it the installed system has a kernel and no
+# commands at all - the L1 loader searches <root>/l1apps and
+# <bootmedia>/l1apps, so a disk install that ships neither cannot give the
+# user a shell.  That is why the end-to-end install test never reached a
+# usable ush> before; the payload was incomplete, not the boot chain.
+import os
 import sys
 
 OCT = lambda n, w: ("%0*o" % (w - 1, n)) + "\0"
@@ -67,6 +75,14 @@ def main():
     # installed volume carries /boot/ocire.elf (an OCBL-scanable
     # recovery entry) even before the dedicated partition step.
     ocire = open(sys.argv[3], "rb").read()
+    # Optional 4th argument: the built L1 command set.
+    l1_files = []
+    l1_dir = sys.argv[4] if len(sys.argv) > 4 else None
+    if l1_dir and os.path.isdir(l1_dir):
+        for name in sorted(os.listdir(l1_dir)):
+            full = os.path.join(l1_dir, name)
+            if os.path.isfile(full) and name.endswith(".elf"):
+                l1_files.append((name, open(full, "rb").read()))
     conf = (
         b"# OpenCubeOS configuration\n"
         b"hostname=opencube\n"
@@ -81,6 +97,10 @@ def main():
         (ustar_header("boot/opencube.elf", len(kernel)), kernel),
         (ustar_header("etc/opencube.conf", len(conf)), conf),
     ]
+    if l1_files:
+        entries.append((dir_header("l1apps/"), None))
+        for name, data in l1_files:
+            entries.append((ustar_header("l1apps/" + name, len(data)), data))
     with open(out, "wb") as f:
         for hdr, data in entries:
             f.write(hdr)
@@ -89,10 +109,10 @@ def main():
                 pad = (-len(data)) % 512
                 f.write(b"\0" * pad)
         f.write(b"\0" * 1024)                           # end-of-archive
-    import os
     print(f"[ocos_tar] {out}: {os.path.getsize(out)} B "
           f"(boot/opencube.elf {len(kernel)} B + boot/ocire.elf "
-          f"{len(ocire)} B + etc/opencube.conf)")
+          f"{len(ocire)} B + etc/opencube.conf + "
+          f"{len(l1_files)} l1apps)")
 
 if __name__ == "__main__":
     main()

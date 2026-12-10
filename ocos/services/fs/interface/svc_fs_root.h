@@ -45,6 +45,12 @@ typedef struct {
     char fallback_reason[128];          /* why no medium could be used (i18n text) */
 } fs_root_status_t;
 
+/* Tell the probe which block device the boot loader wants as "/" (the
+ * "ocos.root=<device>" kernel argument).  Must be called before
+ * fs_root_mount().  Passing NULL clears the hint and restores plain
+ * device-order probing. */
+void fs_root_set_hint(const char *device);
+
 /* Mount the real root.  Called once by the boot path after the block
  * drivers and the file system drivers are up.  Returns 0 when "/" is a
  * physical file system, 1 when it had to fall back to ramfs (a

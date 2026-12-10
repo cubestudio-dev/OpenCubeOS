@@ -84,19 +84,21 @@ void ocse_main_run(const arch_multiboot2_info_t* mbi) {
             /* Medium self-check: the two WP-06b payloads must be
              * reachable through the VFS (case-insensitive lookup, ";1"
              * stripped) before the shell offers tar/ocbl-install. */
-            fs_vfs_stat_t st;
-            if (fs_vfs_stat("/install/ocos.tar", &st) == 0) {
+            fs_vfs_stat_t st_tar;
+            fs_vfs_stat_t st_mbr;
+            if (fs_vfs_stat("/install/ocos.tar", &st_tar) == 0) {
                 char n[24];
                 ocse_serial_puts_raw("[ocse] medium check: ocos.tar ");
-                u64_to_str(st.size, n);
+                u64_to_str(st_tar.size, n);
                 ocse_serial_puts_raw(n);
-                if (fs_vfs_stat("/install/ocblmbr.bin", &st) == 0) {
-                    ocse_serial_puts_raw(" B, ocblmbr.bin ");
-                    u64_to_str(st.size, n);
+                ocse_serial_puts_raw(" B");
+                if (fs_vfs_stat("/install/ocblmbr.bin", &st_mbr) == 0) {
+                    ocse_serial_puts_raw(", ocblmbr.bin ");
+                    u64_to_str(st_mbr.size, n);
                     ocse_serial_puts_raw(n);
                     ocse_serial_puts_raw(" B");
                 } else {
-                    ocse_serial_puts_raw(" B, ocblmbr.bin MISSING");
+                    ocse_serial_puts_raw(", ocblmbr.bin MISSING");
                 }
                 ocse_serial_puts_raw("\r\n");
             } else {
