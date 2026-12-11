@@ -357,7 +357,18 @@ static int fs_ext4_find_in_dir(fs_ext4_ctx_t *ctx, fs_ext4_inode_t *dir_ino,
             if (de->rec_len < 8 || (u32)de->rec_len > ctx->block_size - off)
                 break;
             if (de->inode != 0 &&
-                de->name_len <= (u8)(de->rec_len - 8) &&
+                /* BUGFIX: this used to read (u8)(de->rec_len - 8), and the
+                 * u8 cast silently truncated any record longer than 263
+                 * bytes.  The LAST entry of a directory block normally has a
+                 * rec_len covering the rest of the block, so it evaluated to
+                 * (rec_len-8) mod 256 - which is often 0 and then fails the
+                 * <= name_len test, hiding the entry from lookup entirely
+                 * even though it is on disk and readdir lists it.  Measured:
+                 * after 163 files in one directory, the 164th became
+                 * invisible (rec_len 3592 -> (u8)3584 = 0) and an install
+                 * died with "tar: archive error (5)".  The bound must stay
+                 * wide: compare in u32. */
+                (u32)de->name_len <= (u32)de->rec_len - 8u &&
                 de->name_len == (u8)name_len) {
                 if (strncmp((const char *)de->name, name,
                                (usize)name_len) == 0) {

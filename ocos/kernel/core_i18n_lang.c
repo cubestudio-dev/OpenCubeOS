@@ -38,7 +38,7 @@
  * reboot and needs no kernel reflash - which is the whole point of "add a
  * file, get a language". /lang is kept as a second candidate for images
  * that put packs at the root instead. */
-#define LANG_DIR_DEFAULT "/etc/lang"
+#define LANG_DIR_DEFAULT "/config/lang"
 #define LANG_DIR_ALT     "/lang"
 
 /* Parse arena for one language pack. The tree keeps a member + a value

@@ -8,7 +8,7 @@
  *   block and all, verified by full read-back), the `install` state
  *   machine (medium check -> FAT32 target mounted -> OCOS.TAR
  *   extraction -> boot code -> boot flag -> completion notice) and
- *   the `config` viewer/editor for the installed /etc/opencube.conf.
+ *   the `config` viewer/editor for the installed /config/opencube.conf.
  *
  * Boot-layout contract (matches ocbl/bios/ocbl_bios_stage1.asm):
  *   - stage1_mbr (512 B) lands at disk LBA 0; bytes 446..509 are

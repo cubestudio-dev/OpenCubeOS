@@ -12,7 +12,7 @@
 #                         in-volume recovery entry; install additionally
 #                         copies it onto a dedicated recovery partition
 #                         when the disk has unallocated tail space)
-#   etc/opencube.conf   - config template (config write overrides it)
+#   config/opencube.conf - config template (config write overrides it)
 #
 # Determinism: POSIX ustar format, zero mtimes, uid/gid 0, sorted
 # entries, headers padded with NULs - two clean builds produce
@@ -92,10 +92,10 @@ def main():
     # Directory entries first (sorted), then files (sorted).
     entries = [
         (dir_header("boot/"), None),
-        (dir_header("etc/"), None),
+        (dir_header("config/"), None),
         (ustar_header("boot/ocire.elf", len(ocire)), ocire),
         (ustar_header("boot/opencube.elf", len(kernel)), kernel),
-        (ustar_header("etc/opencube.conf", len(conf)), conf),
+        (ustar_header("config/opencube.conf", len(conf)), conf),
     ]
     if l1_files:
         entries.append((dir_header("l1apps/"), None))
@@ -111,7 +111,7 @@ def main():
         f.write(b"\0" * 1024)                           # end-of-archive
     print(f"[ocos_tar] {out}: {os.path.getsize(out)} B "
           f"(boot/opencube.elf {len(kernel)} B + boot/ocire.elf "
-          f"{len(ocire)} B + etc/opencube.conf + "
+          f"{len(ocire)} B + config/opencube.conf + "
           f"{len(l1_files)} l1apps)")
 
 if __name__ == "__main__":

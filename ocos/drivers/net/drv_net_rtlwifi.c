@@ -20,7 +20,7 @@
  * Honesty note: QEMU has no 802.11 models (test-matrix row "datasheet
  * 对照"); the enumeration paths execute live (PCI class scan, USB bus
  * scan) and honestly report "not present"; firmware blobs are third-
- * party property, not shipped - fw_load requires /etc/firmware/rtl8xxxu.bin
+ * party property, not shipped - fw_load requires /config/firmware/rtl8xxxu.bin
  * and fails honestly when absent.
  */
 #include "types.h"
@@ -315,7 +315,7 @@ static int rtl_efuse_read_byte(rtl_priv_t *p, u16 offset, u8 *out)
 
 static int rtl_fw_load(rtl_priv_t *p)
 {
-    static const char path[] = "/etc/firmware/rtl8xxxu.bin";
+    static const char path[] = "/config/firmware/rtl8xxxu.bin";
 
     /* 3.0.0-WP03 G2: read via the framework provider (wl_fw_read_file),
      * not the fs root service - no drivers->services edge.  Buffer

@@ -156,8 +156,8 @@ static int b43_attach(wl_device_t *dev)
 static int b43_fw_load(wl_device_t *dev)
 {
     static const char paths[2][32] = {
-        "/etc/firmware/b43-ucode.fw",
-        "/etc/firmware/b43-pcm.fw",
+        "/config/firmware/b43-ucode.fw",
+        "/config/firmware/b43-pcm.fw",
     };
     int present = 0;
     (void)dev;
@@ -296,7 +296,7 @@ static int brcmf_attach(wl_device_t *dev)
 
 static int brcmf_fw_load(wl_device_t *dev)
 {
-    static const char path[] = "/etc/firmware/brcmfmac.bin";
+    static const char path[] = "/config/firmware/brcmfmac.bin";
     brcmf_priv_t *p = (brcmf_priv_t *)dev->family_priv;
 
     (void)p;

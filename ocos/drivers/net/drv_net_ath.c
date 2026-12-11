@@ -19,7 +19,7 @@
  * descriptor/TLV/HTC fixtures); enumeration paths execute live in QEMU
  * and honestly report not-present.  Firmware files are third-party
  * property and are not shipped; ath10k/ath11k fw_load requires
- * /etc/firmware/ath10k.fw or /etc/firmware/ath11k.mbn and fails
+ * /config/firmware/ath10k.fw or /config/firmware/ath11k.mbn and fails
  * honestly when absent.
  */
 #include "types.h"
@@ -503,7 +503,7 @@ static int ath10k_fw_load(wl_device_t *dev)
 {
     /* BMI phase: the firmware blob is pushed through CE pipes with
      * BMI_WRITE_MEMORY; without the file there is nothing to push.     */
-    static const char path[] = "/etc/firmware/ath10k.fw";
+    static const char path[] = "/config/firmware/ath10k.fw";
     (void)dev;
     /* 3.0.0-WP03 G2: existence check via the framework provider. */
     if (!wl_fw_exists(path)) return -1;
@@ -616,7 +616,7 @@ static int ath11k_attach(wl_device_t *dev)
 
 static int ath11k_fw_load(wl_device_t *dev)
 {
-    static const char path[] = "/etc/firmware/ath11k.mbn";
+    static const char path[] = "/config/firmware/ath11k.mbn";
     (void)dev;
     /* 3.0.0-WP03 G2: existence check via the framework provider. */
     if (!wl_fw_exists(path)) return -1;

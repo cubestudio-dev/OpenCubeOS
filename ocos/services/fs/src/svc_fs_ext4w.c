@@ -809,6 +809,14 @@ static int e4w_dir_add(fs_ext4_ctx_t *ctx, fs_ext4_inode_t *dir,
     kfree(nb);
     if (rc != 0) return -1;
     dir->file_size += ctx->block_size;
+    /* BUGFIX: report the block that was just allocated so the caller's
+     * e4w_inode_sync() can add it to i_blocks.  This used to stay 0, so a
+     * directory that grew past its first block kept i_blocks at 8 sectors
+     * forever - e2fsck flagged "Inode 12, i_blocks is 8, should be 24" after
+     * 302 files (3 blocks).  The block itself was allocated by e4w_ext_map,
+     * which is why the data was always correct and only the accounting was
+     * wrong. */
+    *out_alloc = 1;
     return 0;
 }
 

@@ -59,14 +59,14 @@ static int cfg_bring_up(const char *defaults, int defaults_len);
 
 /* #135 (WP-fix-p2-p3-cleanup): the backend used to be const with a
  * HARDCODED persistent=1, so lib_config_backend_fat() answered 1 even
- * when no FAT32 volume ever mounted and /etc was the ramfs fallback
+ * when no volume ever mounted and /etc was the ramfs fallback
  * - `lang zh` then printed "persisted" while the setting died on
  * reboot, and disp_lang's honest persist_ram message was dead code.
  * The struct is now mutable and cfg_bring_up() sets the field from
  * the ACTUAL mount result (lib_config_init_with runs bring_up before
  * it samples ->persistent, so the report is truthful from boot on). */
 static lib_config_backend_t g_fs_config_backend = {
-    "fat32/ramfs", 0,
+    "root-partition", 0,
     cfg_bring_up,
     cfg_read,
     cfg_write,

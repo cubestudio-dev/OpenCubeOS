@@ -21,7 +21,7 @@
  * QEMU-visible path (PCI enumeration + attach ordering) really executes
  * and honestly reports "no Intel wireless device on the bus".  Vendor
  * ucode files are third-party property and are NOT shipped; fw_load()
- * requires /etc/firmware/iwlwifi.ucode and fails honestly when absent.
+ * requires /config/firmware/iwlwifi.ucode and fails honestly when absent.
  */
 #include "types.h"
 #include "drv_net_iwlwifi.h"
@@ -277,12 +277,12 @@ static int iwl_attach(wl_device_t *dev)
     return 0;
 }
 
-/* Firmware load: requires /etc/firmware/iwlwifi.ucode; parses the real
+/* Firmware load: requires /config/firmware/iwlwifi.ucode; parses the real
  * container formats and programs the FH SRVC channel DMA per the
  * 7000-series instruction-SRAM load flow (TFDIB + TCSR kick).         */
 static int iwl_fw_load(wl_device_t *dev)
 {
-    static const char path[] = "/etc/firmware/iwlwifi.ucode";
+    static const char path[] = "/config/firmware/iwlwifi.ucode";
     iwl_priv_t *p = (iwl_priv_t *)dev->family_priv;
     int r, rc;
 

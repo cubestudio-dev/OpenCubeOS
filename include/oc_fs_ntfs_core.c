@@ -3022,7 +3022,14 @@ static int oc_ntfs_dir_index_add(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
     if (new_len == 0) {
         v->env.free(v->env.ctx, new_root);
         v->env.free(v->env.ctx, attr);
-        return OC_NTFS_ERR_NOSPC;
+        /* The resident $INDEX_ROOT cannot hold this entry.  That is not
+         * "volume full": it is the signal that the directory must move to a
+         * B+ tree - create $INDEX_ALLOCATION with one INDX block, push the
+         * entries out of the MFT record and leave a separator behind.
+         * oc_ntfs_create_file/mkdir already fall through to
+         * oc_ntfs_alloc_index_add() on UNSUP; returning NOSPC here made the
+         * B+ tree path unreachable, so a directory died at 5-6 files. */
+        return OC_NTFS_ERR_UNSUP;
     }
 
     /* MUST carry the $I30 name: every later lookup searches for the named
@@ -3032,7 +3039,7 @@ static int oc_ntfs_dir_index_add(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         g_ntfs_i30, 4, new_root, new_len, 0);
     v->env.free(v->env.ctx, new_root);
     if (attr_len == 0) { v->env.free(v->env.ctx, attr);
-                         return OC_NTFS_ERR_NOSPC; }
+                         return OC_NTFS_ERR_UNSUP; }
 
     /* Replace the $INDEX_ROOT attribute: rebuild the chain, substituting
      * the new root value.  record_rebuild_data only handles $DATA, so do
@@ -3070,7 +3077,10 @@ static int oc_ntfs_dir_index_add(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         v->env.free(v->env.ctx, attr);
         if (!placed || dst + 4u > rec_size) {
             v->env.free(v->env.ctx, scratch);
-            return OC_NTFS_ERR_NOSPC;
+            /* Same reasoning as above: the record is out of room for the
+             * index, which is exactly when the directory has to become a
+             * real B+ tree. */
+            return OC_NTFS_ERR_UNSUP;
         }
         oc_ntfs_wr32(scratch + dst, OC_NTFS_AT_END);
         dst += 4u;

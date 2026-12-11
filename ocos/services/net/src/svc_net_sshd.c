@@ -62,21 +62,21 @@
  * a MITM could impersonate any sshd.
  *
  * Now each role has its own, per-installation secret under /etc:
- *   /etc/ssh_host_key        512 bytes: n[256] || d[256]  (e fixed 65537)
+ *   /config/ssh_host_key        512 bytes: n[256] || d[256]  (e fixed 65537)
  *     - loaded if present; otherwise GENERATED on first sshd start
  *       (Miller-Rabin RSA-2048, seeded from the CSPRNG) and saved.
  *     - if /etc is unavailable, sshd falls back to the embedded key
  *       and says so loudly (legacy behavior, not silently trusted).
- *   /etc/ssh_authorized_keys one 512-hex-digit modulus per line
+ *   /config/ssh_authorized_keys one 512-hex-digit modulus per line
  *     - publickey auth ONLY accepts signatures under these moduli;
  *       no file (or empty) => publickey is refused entirely and only
  *       password auth remains.
- *   /etc/ssh_client_key      512 bytes: n[256] || d[256]
+ *   /config/ssh_client_key      512 bytes: n[256] || d[256]
  *     - used by the SSH CLIENT (net_ssh.c) for publickey auth; absent
  *       => client falls back to password auth (see net_ssh.c).
  * ============================================================ */
-#define SSHD_HOST_KEY_PATH     "/etc/ssh_host_key"
-#define SSHD_AUTHORIZED_KEYS   "/etc/ssh_authorized_keys"
+#define SSHD_HOST_KEY_PATH     "/config/ssh_host_key"
+#define SSHD_AUTHORIZED_KEYS   "/config/ssh_authorized_keys"
 
 /* forward decl: logging and the ^C cancel hook live further down */
 static void net_sshd_log(const char *msg);
@@ -297,7 +297,7 @@ static int rsa_pair_selftest(const u8 *n_be, const u8 *d_be) {
     return (rec[255] == 0x02) ? 1 : 0;
 }
 
-/* Load /etc/ssh_host_key. Returns 0 when a valid key was loaded into
+/* Load /config/ssh_host_key. Returns 0 when a valid key was loaded into
  * g_hk_n/g_hk_d. NEW-01: split out of net_sshd_hostkey_ensure() so the
  * fast path (key already on disk) stays synchronous. */
 static int net_sshd_hostkey_load(void) {
@@ -372,7 +372,7 @@ static void net_sshd_hkgen_thread(void *arg) {
     g_hk_state = HK_STATE_READY;   /* publish LAST — key material is final */
 }
 
-/* Load /etc/ssh_host_key; if missing, start background generation and
+/* Load /config/ssh_host_key; if missing, start background generation and
  * WAIT pollably for it (NEW-01). Returns:
  *    0  key ready (loaded or generated)
  *   -1  key unobtainable (generation/spawn failed) — sshd refuses to
@@ -1576,7 +1576,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
         /* RFC 4252 §7: boolean TRUE, string algo, string blob, string sig.
          * BUG-0075 FIX (A14-24): the client's key is no longer compared
          * against the EMBEDDED public key (which the whole world has);
-         * its modulus must appear in /etc/ssh_authorized_keys (one
+         * its modulus must appear in /config/ssh_authorized_keys (one
          * 512-hex-digit modulus per line). No file / no match =>
          * publickey auth is refused; password auth remains available. */
         if (off + 1 + 4 > plen) return -1;
@@ -1620,7 +1620,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
             memcpy(client_n, nb, 256);
             have_client_n = 1;
         } while (0);
-        /* match against /etc/ssh_authorized_keys moduli */
+        /* match against /config/ssh_authorized_keys moduli */
         int blob_ok = 0;
         const u8 *auth_n = NULL;
         if (have_client_n) {
@@ -1633,7 +1633,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
             }
         }
         if (!blob_ok)
-            net_sshd_log("publickey: client key NOT in /etc/ssh_authorized_keys (or file absent)");
+            net_sshd_log("publickey: client key NOT in /config/ssh_authorized_keys (or file absent)");
         int sig_ok = 0;
         if (blob_ok && off + 4 <= plen) {
             int slen = (int)net_sshd_read_u32(payload + off); off += 4;

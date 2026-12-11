@@ -41,7 +41,7 @@ static WZ_WORK char wz_line6[96];
 
 /* BUG #145 FIX (P1, WP-fix-critical-security): the step-8 command
  * chains concatenated UNBOUNDED into wz_line1[96] - the users record
- * alone ("write /mnt/etc/users " + name + ":" + full + ":" + the
+ * alone ("write /mnt/config/users " + name + ":" + full + ":" + the
  * 64-hex SHA-256) needs ~90+ bytes before the name/full even start,
  * smashing the following wizard state.  All command building now goes
  * through this bounded builder; a line that cannot fit is refused
@@ -986,15 +986,15 @@ static int wz_page_install(void) {
     /* stage 4: the user record (name:full:sha256 - never plain) */
     wz_set_progress(pg, 80);
     /* BUG #145: this was THE overflow - the unbounded chain wrote
-     * "write /mnt/etc/users " + name + ":" + full + ":" + the 64-hex
+     * "write /mnt/config/users " + name + ":" + full + ":" + the 64-hex
      * SHA-256 straight into wz_line1[96] (90+ bytes before the name
      * even starts).  Bounded build; an over-long record is refused. */
     wz_bld_reset();
-    if (wz_bld_add("write /mnt/etc/users ") != 0 ||
+    if (wz_bld_add("write /mnt/config/users ") != 0 ||
         wz_bld_add(wz_user) != 0 || wz_bld_add(":") != 0 ||
         wz_bld_add(wz_full) != 0 || wz_bld_add(":") != 0 ||
         wz_bld_add(wz_pass_sha) != 0) {
-        strcpy(wz_errcmd, "write /mnt/etc/users (record too long)");
+        strcpy(wz_errcmd, "write /mnt/config/users (record too long)");
         strcpy(wz_errout,
                "The user record (name + full name) is too long for the"
                " installer. Use a shorter name/full name.");

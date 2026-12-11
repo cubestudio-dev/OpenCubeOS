@@ -4,7 +4,7 @@
  * File: ocse/ocse_ext4w.c
  * Purpose: the ext4 WRITE path (WP-06b). The vendored fs_ext4.c driver
  * is read-only (WP-07 scope); the installer needs a writable root
- * filesystem (extract OCOS.TAR, write /etc/opencube.conf), so this
+ * filesystem (extract OCOS.TAR, write /config/opencube.conf), so this
  * module implements the mutating ops on the SAME on-disk structures
  * (fs_ext4.h, moved there by ocse_edits.py E13):
  *
