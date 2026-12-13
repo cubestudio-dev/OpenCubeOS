@@ -31,6 +31,7 @@
 #include "drv_storage_api.h"
 #include "drv_storage_scsi.h"
 #include "drv_framework.h"
+#include "core_timer.h"   /* WP-10c: scsi_stress timing + bounded waits */
 
 /* ------------------------------------------------------------------ */
 /* big-endian field helpers (SCSI wire format is big-endian)           */
@@ -125,16 +126,23 @@ void scsi_cdb_read_capacity16(u8 cdb[16], u32 alloc_len)
 {
     cdb[0]  = 0x9E;                   /* SERVICE ACTION IN(16)         */
     cdb[1]  = 0x10;                   /* SERVICE ACTION = READ CAP(16) */
-    cdb[2]  = cdb[3] = cdb[4] = cdb[5] = 0;  /* LBA = 0                */
-    cdb[6]  = (u8)(alloc_len >> 24);
-    cdb[7]  = (u8)(alloc_len >> 16);
-    cdb[8]  = (u8)(alloc_len >> 8);
-    cdb[9]  = (u8)(alloc_len);
-    cdb[10] = 0x00;                   /* reserved                      */
-    cdb[11] = 0x00;
-    cdb[12] = 0x00;
-    cdb[13] = 0x00;
-    cdb[14] = 0x00;
+    /* SBC-3 table 64: bytes 2..9 hold LOGICAL BLOCK ADDRESS (MSB..LSB),
+     * bytes 10..13 hold ALLOCATION LENGTH, byte 14 is reserved + PMI,
+     * byte 15 is CONTROL.  Writing ALLOCATION LENGTH into bytes 6..9
+     * would land it in LBA bits 39:8 and send a zero allocation length. */
+    cdb[2]  = 0x00;                   /* LBA bits 63:56                */
+    cdb[3]  = 0x00;
+    cdb[4]  = 0x00;
+    cdb[5]  = 0x00;
+    cdb[6]  = 0x00;                   /* LBA bits 39:32                */
+    cdb[7]  = 0x00;
+    cdb[8]  = 0x00;
+    cdb[9]  = 0x00;                   /* LBA bits 7:0                  */
+    cdb[10] = (u8)(alloc_len >> 24);  /* ALLOCATION LENGTH MSB         */
+    cdb[11] = (u8)(alloc_len >> 16);
+    cdb[12] = (u8)(alloc_len >> 8);
+    cdb[13] = (u8)(alloc_len);        /* ALLOCATION LENGTH LSB         */
+    cdb[14] = 0x00;                   /* reserved, PMI = 0             */
     cdb[15] = 0x00;                   /* CONTROL                       */
 }
 
@@ -615,6 +623,13 @@ static int scsi_blk_read(driver_block_device_t *dev, u64 lba, u32 count, void *b
        device's own logical block size (identity for 512B devices)  */
     if (!d->block_size || (d->block_size % BLK_SECTOR_SIZE))
         return -1;
+    /* Refuse out-of-range I/O before it can reach the device: a read
+     * past the end of the medium would otherwise wrap the CDB LBA or be
+     * rejected only by the target, turning a caller bug into a
+     * transport error.  Compare in 512-byte sectors (the block layer's
+     * unit) with an overflow-safe form of lba + count <= sectors. */
+    if (d->sectors && (lba >= d->sectors || count > d->sectors - lba))
+        return -1;
     dlba   = (lba * (u64)BLK_SECTOR_SIZE) / d->block_size;
     dcount = (count * BLK_SECTOR_SIZE) / d->block_size;
     return scsi_read_blocks(d, dlba, dcount, buf);
@@ -628,6 +643,9 @@ static int scsi_blk_write(driver_block_device_t *dev, u64 lba, u32 count, const 
     if (!d || !d->present || d->blk_idx < 0)
         return -1;
     if (!d->block_size || (d->block_size % BLK_SECTOR_SIZE))
+        return -1;
+    /* Same capacity gate as the read path (see scsi_blk_read). */
+    if (d->sectors && (lba >= d->sectors || count > d->sectors - lba))
         return -1;
     dlba   = (lba * (u64)BLK_SECTOR_SIZE) / d->block_size;
     dcount = (count * BLK_SECTOR_SIZE) / d->block_size;
@@ -714,6 +732,239 @@ int scsi_attach_target(scsi_hba_t *hba, u8 target, u8 lun)
             BLK_SECTOR_SIZE, &scsi_blk_ops, d);
     }
     return idx;
+}
+
+
+/* ================================================================== */
+/* WP-10c: GB-level SCSI stress with byte-exact verification           */
+/* ================================================================== */
+/* Runs entirely through the SCSI command layer (READ(10)/WRITE(10) ->
+ * the HBA backend's exec(), i.e. SCRIPTS on the LSI53C895A), so the
+ * evidence covers CDB construction, the transport and the data path.
+ * Every byte is re-read and compared; the pattern depends on the
+ * absolute LBA so a lost or replayed transfer cannot pass.
+ *
+ * READ(10)/WRITE(10) carry a 16-bit transfer length (SBC-3 sec 5.11,
+ * Table 56), so the chunk is capped at 65535 blocks; 128 blocks
+ * (64 KiB) is the default. */
+
+static void scsi_stress_rate(const char *label, u64 bytes, u64 ticks)
+{
+    char b[128]; char n[24];
+    strcpy(b, label);
+    if (ticks == 0) {
+        strcpy(b + strlen(b), " (too fast to time)\n");
+        screen_console_puts(b);
+        return;
+    }
+    {
+        u64 kibs = (bytes * 100u) / (1024u * ticks);
+        u64 tenths = (kibs * 10u) / 1024u;
+        u64_to_str(ticks, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " ticks  ");
+        u64_to_str(kibs, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " KiB/s  ");
+        u64_to_str(tenths / 10u, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), ".");
+        u64_to_str(tenths % 10u, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " MiB/s\n");
+        screen_console_puts(b);
+    }
+}
+
+int driver_scsi_stress(int dev_index, u64 total_bytes, u32 chunk_kb)
+{
+    driver_block_device_t *bd = driver_block_get_device(dev_index);
+    scsi_dev_t *d;
+    u8 *buf;
+    u32 blocks_per_chunk;
+    u64 chunk_blocks;
+    u64 total_blocks, lba;
+    u64 t0, t1;
+    int fails = 0, verify_bad = 0;
+
+    if (!bd) {
+        screen_console_puts("scsi_stress: no such device\n");
+        return 1;
+    }
+    if (bd->type != BLK_TYPE_SCSI) {
+        screen_console_puts("scsi_stress: device is not a SCSI disk\n");
+        return 1;
+    }
+    d = (scsi_dev_t *)bd->priv;
+    if (!d || !d->present || !d->block_size) {
+        screen_console_puts("scsi_stress: SCSI device not ready\n");
+        return 1;
+    }
+    if (chunk_kb == 0u) chunk_kb = 64u;
+    blocks_per_chunk = (chunk_kb * 1024u) / d->block_size;
+    if (blocks_per_chunk == 0u) {
+        screen_console_puts("scsi_stress: chunk too small\n");
+        return 1;
+    }
+    /* READ(10)/WRITE(10) transfer length is 16 bits (SBC-3 Table 56). */
+    if (blocks_per_chunk > 0xFFFFu)
+        blocks_per_chunk = 0xFFFFu;
+    chunk_blocks = (u64)blocks_per_chunk * d->block_size;
+
+    total_blocks = total_bytes / d->block_size;
+    if (total_blocks == 0u || total_blocks > d->sectors) {
+        char b[128]; char n[24];
+        strcpy(b, "scsi_stress: requested ");
+        u64_to_str(total_blocks, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " blocks, device has ");
+        u64_to_str(d->sectors, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), "\n");
+        screen_console_puts(b);
+        return 1;
+    }
+
+    buf = (u8 *)kmalloc(chunk_blocks);
+    if (!buf) {
+        screen_console_puts("scsi_stress: out of memory\n");
+        return 1;
+    }
+
+    {
+        char b[160]; char n[24];
+        strcpy(b, "scsi_stress: dev=");
+        strcpy(b + strlen(b), bd->name);
+        strcpy(b + strlen(b), " bytes=");
+        u64_to_str(total_bytes, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " chunk=");
+        u64_to_str((u64)chunk_kb, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), "K blk=");
+        u64_to_str((u64)d->block_size, n); strcpy(b + strlen(b), n);
+        strcpy(b + strlen(b), " hba=");
+        strcpy(b + strlen(b), d->hba ? d->hba->name : "?");
+        strcpy(b + strlen(b), "\n");
+        screen_console_puts(b);
+    }
+
+    /* ---- write pass ---- */
+    lba = 0;
+    t0 = core_timer_ticks();
+    while (lba < total_blocks) {
+        u32 n = (u32)((total_blocks - lba > (u64)blocks_per_chunk)
+                      ? (u64)blocks_per_chunk : (total_blocks - lba));
+        u64 i;
+        for (i = 0; i < (u64)n * d->block_size; i++)
+            buf[i] = (u8)(((lba + i / d->block_size) * 11u + i) ^ 0x3Cu);
+        if (scsi_write_blocks(d, lba, n, buf) != 0) {
+            char b[96]; char nn[24];
+            strcpy(b, "scsi_stress: write FAILED at lba=");
+            u64_to_str(lba, nn); strcpy(b + strlen(b), nn);
+            strcpy(b + strlen(b), "\n");
+            screen_console_puts(b);
+            fails++;
+            break;
+        }
+        lba += n;
+    }
+    t1 = core_timer_ticks();
+    if (fails == 0) scsi_stress_rate("scsi_stress: write ", total_bytes, t1 - t0);
+
+    /* ---- read pass + FULL byte-exact verify ---- */
+    if (fails == 0) {
+        u64 t2 = core_timer_ticks();
+        lba = 0;
+        while (lba < total_blocks) {
+            u32 n = (u32)((total_blocks - lba > (u64)blocks_per_chunk)
+                          ? (u64)blocks_per_chunk : (total_blocks - lba));
+            u64 i;
+            memset(buf, 0, chunk_blocks);
+            if (scsi_read_blocks(d, lba, n, buf) != 0) {
+                char b[96]; char nn[24];
+                strcpy(b, "scsi_stress: read FAILED at lba=");
+                u64_to_str(lba, nn); strcpy(b + strlen(b), nn);
+                strcpy(b + strlen(b), "\n");
+                screen_console_puts(b);
+                fails++;
+                break;
+            }
+            for (i = 0; i < (u64)n * d->block_size; i++) {
+                if (buf[i] != (u8)(((lba + i / d->block_size) * 11u + i) ^ 0x3Cu)) {
+                    char b[128]; char nn[24];
+                    strcpy(b, "scsi_stress: MISMATCH lba=");
+                    u64_to_str(lba + i / d->block_size, nn);
+                    strcpy(b + strlen(b), nn);
+                    strcpy(b + strlen(b), " got=");
+                    u64_to_hex((u64)buf[i], nn, 2); strcpy(b + strlen(b), nn);
+                    strcpy(b + strlen(b), " want=");
+                    u64_to_hex((u64)(u8)(((lba + i / d->block_size) * 11u + i) ^ 0x3Cu), nn, 2);
+                    strcpy(b + strlen(b), nn);
+                    strcpy(b + strlen(b), "\n");
+                    screen_console_puts(b);
+                    verify_bad = 1;
+                    break;
+                }
+            }
+            if (verify_bad) break;
+            lba += n;
+        }
+        {
+            u64 t3 = core_timer_ticks();
+            /* Only report a throughput number for a pass that actually
+             * completed: a read that failed on the first chunk must not
+             * be dressed up as a fast transfer. */
+            if (!verify_bad && fails == 0)
+                scsi_stress_rate("scsi_stress: read  ", total_bytes, t3 - t2);
+        }
+    }
+
+    if (verify_bad) {
+        screen_console_puts("scsi_stress: verify FAIL\n");
+        fails++;
+    } else if (fails != 0) {
+        /* The read pass aborted early, so no byte was compared: saying
+         * "verify OK" here would claim coverage that never happened. */
+        screen_console_puts("scsi_stress: verify NOT RUN (read pass failed)\n");
+    } else {
+        screen_console_puts("scsi_stress: verify OK\n");
+    }
+
+    /* ---- SYNCHRONIZE CACHE(10) closure (SPC-3 sec 6.8) ---- */
+    {
+        u8 cdb[10];
+        int scc;
+        scsi_cdb_sync_cache10(cdb);
+        scc = scsi_exec(d, cdb, 10, SCSI_DIR_NONE, NULL, 0, NULL);
+        if (scc == 0)
+            screen_console_puts("scsi_stress: sync cache OK\n");
+        else {
+            screen_console_puts("scsi_stress: sync cache FAILED\n");
+            fails++;
+        }
+    }
+
+    /* ---- boundary probes: must be refused, never panic ---- */
+    if (d->sectors > 0) {
+        u8 *probe = (u8 *)kmalloc(d->block_size);
+        if (probe) {
+            int rc = scsi_read_blocks(d, d->sectors, 1, probe);
+            if (rc == 0) {
+                screen_console_puts("scsi_stress: bounds read past end ACCEPTED (bad)\n");
+                fails++;
+            } else {
+                screen_console_puts("scsi_stress: bounds read past end rejected\n");
+            }
+            rc = scsi_write_blocks(d, d->sectors, 1, probe);
+            if (rc == 0) {
+                screen_console_puts("scsi_stress: bounds write past end ACCEPTED (bad)\n");
+                fails++;
+            } else {
+                screen_console_puts("scsi_stress: bounds write past end rejected\n");
+            }
+            kfree(probe);
+        }
+    }
+
+    kfree(buf);
+    if (fails == 0)
+        screen_console_puts("scsi_stress: PASS\n");
+    else
+        screen_console_puts("scsi_stress: FAIL\n");
+    return fails == 0 ? 0 : 1;
 }
 
 /* ---- v2.0.0 file-local driver identity (collected at boot) ---- */

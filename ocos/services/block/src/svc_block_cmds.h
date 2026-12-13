@@ -35,6 +35,10 @@ int blk_cmd_nvme_status(const char *args);
 int blk_cmd_nvme_stress(const char *args);
 int blk_cmd_nvme_conc(const char *args);
 int blk_cmd_nvme_fault(const char *args);
+/* WP-10c: SCSI/LSI + virtio-blk GB-level stress and concurrency. */
+int blk_cmd_virtio_blk_stress(const char *args);
+int blk_cmd_scsi_stress(const char *args);
+int blk_cmd_virtio_blk_conc(const char *args);
 int blk_cmd_nvme_test(const char *args);
 int blk_cmd_ata_dma_test(const char *args);
 int blk_cmd_virtio_blk_test(const char *args);

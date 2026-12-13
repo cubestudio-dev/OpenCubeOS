@@ -295,8 +295,17 @@ static int cdb_goldens(void)
     fails += check("write16 opcode", cdb[0] == 0x8A && cdb[13] == 1);
 
     scsi_cdb_read_capacity16(cdb, 32);
+    /* SBC-3 table 64: LBA in bytes 2..9, ALLOCATION LENGTH in bytes
+     * 10..13, byte 14 reserved+PMI, byte 15 CONTROL.  Compare all 16
+     * bytes so a field shifted into LBA bits 39:8 cannot pass. */
     fails += check("rc16 service action", cdb[0] == 0x9E &&
-                  cdb[1] == 0x10 && cdb[9] == 32);
+                  cdb[1] == 0x10);
+    fails += check("rc16 lba zero", cdb[2] == 0 && cdb[3] == 0 &&
+                  cdb[4] == 0 && cdb[5] == 0 && cdb[6] == 0 &&
+                  cdb[7] == 0 && cdb[8] == 0 && cdb[9] == 0);
+    fails += check("rc16 alloc len", cdb[10] == 0 && cdb[11] == 0 &&
+                  cdb[12] == 0 && cdb[13] == 32);
+    fails += check("rc16 trailer", cdb[14] == 0 && cdb[15] == 0);
 
     return fails;
 }

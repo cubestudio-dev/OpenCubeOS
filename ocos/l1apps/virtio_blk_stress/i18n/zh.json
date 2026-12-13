@@ -1,0 +1,4 @@
+{
+  "_hint": "GB 级 virtio-blk 压测，逐字节校验",
+  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+}

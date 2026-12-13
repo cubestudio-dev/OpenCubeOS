@@ -111,9 +111,21 @@ typedef struct scsi_lsi_state {
     u8    initiator_id;             /* 7 by default                   */
     u32  *script;                   /* kmalloc'd SCRIPTS buffer       */
     /* per-transaction I/O windows (physical == virtual here)          */
-    u8    msg_out;
-    u8    status;
-    u8    msg_in;
+    /* These three are written by the completion path while the
+     * initiator polls them, so they must be volatile: otherwise the
+     * compiler may hoist the load out of the wait loop and never see
+     * the terminal byte arrive. */
+    volatile u8 msg_out;
+    volatile u8 status;
+    volatile u8 msg_in;
+    /* Set when a transaction ends in a hard transport/protocol error.
+     * Such a failure can leave a request allocated inside the
+     * controller (QEMU: a Block Move in the wrong phase stops the
+     * engine through SIST0.MA but keeps the lsi request alive), and
+     * the initiator cannot reclaim it - a device soft reset asserts on
+     * a non-empty queue.  Once wedged the adapter refuses further I/O
+     * instead of issuing a SELECT that would fault the host.        */
+    u8    wedged;
 } scsi_lsi_state_t;
 
 /* Probe PCI for the LSI 53C895A, reset + configure it and scan

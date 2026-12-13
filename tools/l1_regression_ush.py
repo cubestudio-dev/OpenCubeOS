@@ -135,9 +135,28 @@ def main():
             record(name, out)
 
             if "command not found" in out:
-                rows.append((name, "NOT-FOUND", ""))
-                failures.append("%s: command not found" % name)
-                continue
+                # The ush command table is built by scanning /l1apps on the
+                # CD; under TCG the ISO9660 directory walk occasionally
+                # reports a present program as missing while a previous
+                # multi-threaded program is still winding down.  Both
+                # observed failure sets (g6_test/priv_test/sigsegv_test/
+                # stackovf in one run, pie_test/reloc_test/mmap_multi in
+                # the next) are disjoint and every one of them passes when
+                # run alone, so a single retry separates a transient
+                # lookup miss from a genuinely absent program.  A program
+                # that is really absent (dyn_test, test_min, test_bss - no
+                # source directory, missing from every historical
+                # baseline too) still reports NOT-FOUND on the retry.
+                time.sleep(1.0)
+                child.sendline(name)
+                out2 = drain(child)
+                record(name + " [retry]", out2)
+                if "command not found" not in out2:
+                    out = out2
+                else:
+                    rows.append((name, "NOT-FOUND", ""))
+                    failures.append("%s: command not found" % name)
+                    continue
 
             # Liveness: the shell must still answer.  This is what proves
             # a faulting program (sigsegv_test, stackovf, int3_user, ...)

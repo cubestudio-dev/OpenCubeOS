@@ -1,0 +1,4 @@
+{
+  "_hint": "GB-level virtio-blk stress with byte-exact verify",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

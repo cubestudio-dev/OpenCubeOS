@@ -29,6 +29,12 @@
 #include "svc_selfhost_update.h"
 #include "svc_block_drivers.h"
 #include "core_mm_pmm.h"
+/* WP-10-tui-qa (build integrity): this object bakes OC_RELEASE_VERSION
+ * into a displayed string, so it must depend on the generated stamp or a
+ * version change would not recompile it and the UI would keep showing the
+ * version it was last built with. */
+#include "version_gen.h"
+
 /* boot-log ring (kernel/lib/lib_log.c) */
 extern int lib_log_ring_count(void);
 extern int lib_log_ring_get(int idx, char *out, int cap);

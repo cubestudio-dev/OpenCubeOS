@@ -32,6 +32,15 @@
 #include "core_mm_vmm.h"
 #include "svc_fs_vfs.h"            /* crashlog_flush / core dump persist */
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
+/* WP-10-tui-qa (build integrity): every object that bakes
+ * OC_RELEASE_VERSION / OC_KERNEL_BUILD into a string must include the
+ * generated stamp, otherwise a version change does not show up in its
+ * .d graph and the object keeps reporting the version it was last
+ * compiled with.  This panic banner was doing exactly that: it printed
+ * "WP-vfs-real-root-and-l1-elf-loading build 0x23D" while the running
+ * kernel was a much later tree, which makes every crash report
+ * misattribute its own build. */
+#include "version_gen.h"
 
 /* Baked at compile time (Makefile -D). */
 #ifndef OC_RELEASE_VERSION

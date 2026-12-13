@@ -261,6 +261,11 @@ int  scsi_read_capacity(scsi_dev_t *d, u64 *sectors, u32 *block_size);
 int  scsi_read_blocks(scsi_dev_t *d, u64 lba, u32 count, void *buf);
 int  scsi_write_blocks(scsi_dev_t *d, u64 lba, u32 count, const void *buf);
 
+/* WP-10c: GB-level SCSI stress with byte-exact verification.  Drives
+ * READ(10)/WRITE(10) through the HBA backend (SCRIPTS on LSI53C895A).
+ * Returns 0 when every byte verified. */
+int  driver_scsi_stress(int dev_index, u64 total_bytes, u32 chunk_kb);
+
 /* LSI 53C895A backend (driver_scsi_lsi.c): PCI probe + target scan. */
 int  driver_scsi_lsi_init(void);
 

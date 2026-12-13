@@ -43,17 +43,18 @@ static inline u8  lsi_inb(u16 p)  { u8 v; __asm__ volatile("inb %1, %0" : "=a"(v
 static inline void lsi_outb(u16 p, u8 v) { __asm__ volatile("outb %0, %1" :: "a"(v), "Nd"(p)); }
 
 /* SCRIPTS program buffer.  WP-10-tui-qa: the command-phase script
-   (lsi_build_script1) emits 15 instruction/data pairs = 30 dwords in
-   the worst case (SELECT 2 + MO 2 + CMD 2 + 2 JUMPs 4 + DATA 2 +
-   STATUS 2 + 3 MSG-IN loop pairs 6 + INT 2 + disconnect branch 3
-   pairs 6); the reselected script2 peaks at exactly 16.  The old
-   16-dword buffer let script1 overrun 56 bytes into the adjacent BSS
-   (ELF layout: straight into g_exfat_dir_ops - verified by nm on the
-   release build).  32 dwords covers both with margin; an overflow
-   guard in the builders makes the bound explicit. */
-#define LSI_SCRIPT_DWORDS 32
+   (lsi_build_script1) is 32 dwords in the worst case - the data-less
+   route adds the "park" conditional JUMP + INTERRUPT pair (4) that
+   keeps the engine out of a phase it cannot move in:
+   SELECT 2 + MO 2 + CMD 2 + 2 phase JUMPs 4 + park JUMP 2 +
+   park INT 2 + STATUS 2 + MSG-IN 2 + 3 MSG-IN loop JUMPs 6 + INT 2 +
+   disconnect branch 3 pairs 6 = 32.  The reselected script2 peaks at
+   16.  The old 16-dword buffer let script1 overrun 56 bytes into the
+   adjacent BSS (ELF layout: straight into g_exfat_dir_ops - verified
+   by nm on the release build).  40 dwords covers both with margin; an
+   overflow guard in the builders makes the bound explicit. */
+#define LSI_SCRIPT_DWORDS 40
 #define LSI_POLL_MAX      20000000   /* generous: TCG runs slow     */
-
 static u32 lsi_script_buf[LSI_SCRIPT_DWORDS];
 static scsi_lsi_state_t lsi_state;
 static scsi_hba_t       lsi_hba;
@@ -136,9 +137,13 @@ static void lsi_load_dsp(u32 val)
  *   MESSAGE IN  -> asynchronous command: drain SAVE POINTER /
  *                  DISCONNECT bytes and end (reselect handled by
  *                  script 2 once the data is ready);
- *   DATA IN/OUT -> synchronous: move the data, STATUS, MSG-IN loop;
- *   STATUS      -> command rejected with CHECK CONDITION: skip the
- *                  data block entirely.
+ *   STATUS      -> the command already finished (immediate completion
+ *                  or a synchronous CHECK CONDITION): skip straight to
+ *                  STATUS;
+ *   DATA IN/OUT -> data-bearing command: move the data, then STATUS;
+ *   anything else -> data-less command still in flight: park on an INT
+ *                  and let command completion resume the engine at the
+ *                  STATUS instruction.
  * Every route ends in the same terminating INT. */
 static int lsi_build_script1(u8 target, u8 lun, const u8 *cdb, u8 cdb_len,
                               u8 *data, u32 data_len, u8 dir)
@@ -147,6 +152,7 @@ static int lsi_build_script1(u8 target, u8 lun, const u8 *cdb, u8 cdb_len,
     int  i = 0;
     int  sync_status, msgin_move, jmp0, jmp4, back_jmp, int_insn;
     int  disc_move, disc_j4, disc_back;
+    int  park_jmp = -1, park_int = -1;
     u32  phase = (dir == SCSI_DIR_OUT) ? LSI_PHASE_DO : LSI_PHASE_DI;
 
     lsi_state.msg_out = (u8)(0x80 | lun);        /* IDENTIFY        */
@@ -168,6 +174,31 @@ static int lsi_build_script1(u8 target, u8 lun, const u8 *cdb, u8 cdb_len,
     if (data_len) {
         s[i++] = (phase << 24) | data_len;       /* DATA (sync)     */
         s[i++] = (u32)(uintptr_t)data;
+    } else {
+        /* This command moves no data, so there is no DATA instruction
+         * that could consume a data phase.  A command the target
+         * completes asynchronously (SYNCHRONIZE CACHE is handed to the
+         * media layer as blk_aio_flush) leaves the bus in DATA IN with
+         * the command still outstanding; running the STATUS move now
+         * would be a phase mismatch (SIST0.MA).  Park on a script INT
+         * instead: command completion then raises the STATUS phase and
+         * resumes the engine at the STATUS instruction below.
+         *
+         * A Block Move with TC=0 must NOT be used as the wait: LSI
+         * 53C895A manual section 4 "Interrupt Status" states DSTAT.IID
+         * is set when a Block Move is executed with 0x000000 loaded
+         * into the DMA Byte Counter, i.e. that encoding is illegal.
+         *
+         * 0x83820000 = Transfer Control / IT=10 / OPC=000 JUMP /
+         * RA=1 (relative) / CompP=1 (compare SCSI phase with the
+         * SCSIP field 011 = STATUS) / JMP=0, so the jump is taken
+         * exactly when the bus phase is NOT STATUS. */
+        park_jmp = i;
+        s[i++] = 0x83820000u;                    /* JUMP phase!=ST  */
+        s[i++] = 0;                              /* -> park INT     */
+        park_int = i;
+        s[i++] = 0x98080000u;                    /* INTERRUPT (SIR) */
+        s[i++] = 0x00000000u;
     }
 
     sync_status = i;
@@ -204,13 +235,18 @@ static int lsi_build_script1(u8 target, u8 lun, const u8 *cdb, u8 cdb_len,
 
     s[6 + 1]        = (u32)(i32)((disc_move * 4) - (6 * 4 + 8));
     s[8 + 1]        = (u32)(i32)((sync_status * 4) - (8 * 4 + 8));
+    if (park_jmp >= 0) {
+        /* The park INT sits immediately before the STATUS move, so a
+         * completion-resumed engine starts at exactly that move. */
+        s[park_jmp + 1] = (u32)(i32)((park_int * 4) - (park_jmp * 4 + 8));
+    }
     s[jmp0 + 1]     = (u32)(i32)((int_insn * 4) - (jmp0 * 4 + 8));
     s[jmp4 + 1]     = (u32)(i32)((int_insn * 4) - (jmp4 * 4 + 8));
     s[back_jmp + 1] = (u32)(i32)((msgin_move * 4) - (back_jmp * 4 + 8));
     s[disc_j4 + 1]  = (u32)(i32)((int_insn * 4) - (disc_j4 * 4 + 8));
     s[disc_back + 1]= (u32)(i32)((disc_move * 4) - (disc_back * 4 + 8));
     /* WP-10-tui-qa: refuse a torn program instead of overrunning the
-     * static buffer (defense in depth on top of the 32-dword sizing). */
+     * static buffer (defense in depth on top of the 40-dword sizing). */
     return (i > LSI_SCRIPT_DWORDS) ? -1 : 0;
 }
 
@@ -257,51 +293,153 @@ static int lsi_build_script2(u8 *data, u32 data_len, u8 dir)
     return (i > LSI_SCRIPT_DWORDS) ? -1 : 0;
 }
 
-/* Start the engine and wait for the terminating INT.  Returns 0 when
- * the INT fired (check lsi_state.msg_in / c->status), -1 on transport
- * failure (stuck engine, selection timeout, hard bus error). */
-static int lsi_run_wait(void)
+/* Read and validate the interrupt latches exactly once (they clear on
+ * read).  Returns 0 when the terminating script INT fired with no
+ * transport error, 1 when the selection timed out (no target at that
+ * ID - the normal answer while scanning absent targets, and the chip
+ * allocates nothing before aborting the selection), -1 on a hard
+ * transport or protocol error. */
+static int lsi_reap_irqs(void)
 {
-    int tries;
-    u8  istat, dstat, sist0, sist1;
+    u8 sist1, sist0, dstat;
 
-    lsi_state.status = 0xFF;                     /* sentinel        */
-    lsi_state.msg_in = 0xFF;
-
-    lsi_load_dsp((u32)(uintptr_t)lsi_state.script);
-
-    for (tries = 0; tries < LSI_POLL_MAX; tries++) {
-        istat = lsi_rd(LSI_ISTAT0);
-        if (istat & (LSI_ISTAT0_DIP | LSI_ISTAT0_SIP))
-            break;
-    }
-    if (tries >= LSI_POLL_MAX)
-        return -1;                               /* engine stuck    */
-
-    /* NOTE: SIST0/SIST1/DSTAT clear on read; read them exactly once */
     sist1 = lsi_rd(LSI_SIST1);
     sist0 = lsi_rd(LSI_SIST0);
     dstat = lsi_rd(LSI_DSTAT);
 
-    if (sist1 & LSI_SIST1_STO)
-        return -1;                               /* no target there */
+    if (sist1 & LSI_SIST1_STO) {
+        /* Nobody answered the SELECT.  lsi_bad_selection() raises STO
+         * and disconnects *before* any request is allocated, so this
+         * path never leaks one - and it must be judged before MA.
+         * After the disconnect the bus phase drops to DO, so the very
+         * next instruction (the MESSAGE OUT move) is a phase mismatch
+         * and sets SIST0.MA as well; STO therefore arrives with MA
+         * attached and is still an ordinary "no target" answer. */
+        return 1;
+    }
     if ((sist0 & (LSI_SIST0_MA | LSI_SIST0_SGE | LSI_SIST0_UDC |
                   LSI_SIST0_RST | LSI_SIST0_PAR)) ||
         (dstat & (LSI_DSTAT_IID | LSI_DSTAT_BF |
-                  LSI_DSTAT_MDPE | LSI_DSTAT_ABRT)))
-        return -1;                               /* transport error */
+                  LSI_DSTAT_MDPE | LSI_DSTAT_ABRT))) {
+        return -1;                               /* bus/protocol    */
+    }
     if (!(dstat & LSI_DSTAT_SIR))
         return -1;                               /* not a script INT */
     return 0;
 }
 
+/* Poll ISTAT0 until the chip latches an interrupt, then reap it. */
+static int lsi_poll_irq(void)
+{
+    int tries;
+
+    for (tries = 0; tries < LSI_POLL_MAX; tries++) {
+        u8 istat = lsi_rd(LSI_ISTAT0);
+        if (istat & (LSI_ISTAT0_DIP | LSI_ISTAT0_SIP))
+            return lsi_reap_irqs();
+    }
+    return -2;                        /* -2: no IRQ ever latched */
+}
+
+/* Wait until the target has actually reselected us.
+ *
+ * Reselection is not a script termination, so it never sets DSTAT.SIR.
+ * The chip performs it from inside lsi_update_irq(), and that path only
+ * runs on register accesses the device model treats as IRQ-relevant: a
+ * DSTAT read (0x0c) rewrites the latch and calls the update, while an
+ * ISTAT0 read (0x14) merely returns the latched value.  Polling ISTAT0
+ * alone can therefore spin until it times out on a healthy controller.
+ *
+ * The decisive state bit is SCNTL1.CON, not the interrupt latches.
+ * lsi_reselect() sets CON as its very first observable effect and only
+ * lsi_disconnect() clears it, whereas SIST0.RSL is a latch that a
+ * normal SIST0/SIST1 read clears.  Reaping script 1's terminal INT also
+ * swallows that RSL, so waiting on SIP after the fact hangs forever -
+ * exactly the failure the 384 MiB trace ended in: queue_req -> reselect
+ * -> RSL, then silence.  CON cannot be lost that way: it stays set
+ * until the target disconnects again. */
+static int lsi_poll_notice(void)
+{
+    int tries;
+
+    for (tries = 0; tries < LSI_POLL_MAX; tries++) {
+        /* The order matters.  lsi_update_irq() only performs the
+         * deferred reselection when no interrupt is pending:
+         *
+         *   if (!s->current && !level && lsi_irq_on_rsl(s) &&
+         *       !(s->scntl1 & LSI_SCNTL1_CON)) { lsi_reselect(...); }
+         *
+         * "level" is computed from DSTAT & DIEN and from
+         * SIST0/SIST1 & SIEN0/SIEN1.  A stale SIST0.RSL latch therefore
+         * pins level at 1 - and because SIEN0 has RSL enabled, that
+         * latch does count - so the reselection can never fire.  The
+         * latches clear on read, so reading them first is what lets the
+         * device model make progress; only then does the DSTAT read get
+         * to run an update with level == 0 and reselect us. */
+        (void)lsi_rd(LSI_SIST1);
+        (void)lsi_rd(LSI_SIST0);
+        (void)lsi_rd(LSI_DSTAT);   /* clears DSTAT, drives the update */
+
+        /* SCNTL1.CON is the durable proof of a live nexus:
+         * lsi_reselect() sets it, only lsi_disconnect() clears it, and
+         * a plain read has no side effects.  Waiting on SIP instead
+         * loses the race, because reaping script 1's terminal INT also
+         * clears the RSL latch that carried the notice. */
+        if (lsi_rd(LSI_SCNTL1) & LSI_SCNTL1_CON)
+            break;
+    }
+    if (tries >= LSI_POLL_MAX)
+        return -1;                               /* never reselected */
+    /* Clear the RSL raised by the reselection itself: a lingering RSL
+     * would hold the interrupt line high into the next transaction. */
+    (void)lsi_rd(LSI_SIST1);
+    (void)lsi_rd(LSI_SIST0);
+    (void)lsi_rd(LSI_DSTAT);
+    return 0;
+}
+
+/* Start the engine and wait for the terminating INT.  Returns the
+ * lsi_reap_irqs() verdict (0 INT fired, 1 no target, -1 hard error). */
+static int lsi_run_wait(void)
+{
+    lsi_state.status = 0xFF;                     /* sentinel        */
+    lsi_state.msg_in = 0xFF;
+
+    lsi_load_dsp((u32)(uintptr_t)lsi_state.script);
+    return lsi_poll_irq();
+}
+
+/* A hard transport failure can leave a request allocated inside the
+ * controller.  QEMU models this exactly: a Block Move executed in the
+ * wrong phase stops the engine through SIST0.MA but keeps the lsi
+ * request (s->current) alive, and the next lsi_do_command then trips
+ * assert(s->current == NULL).  The initiator side has no way to
+ * reclaim that request - a soft reset is not an escape either, because
+ * lsi_soft_reset() asserts on a non-empty queue - so the only honest
+ * recovery is to declare the adapter dead and refuse all further I/O
+ * rather than issue a SELECT that would fault the host. */
+static int lsi_wedge(void)
+{
+    /* A hardware-level transport error has left the controller in an
+     * unknown state.  Issuing another SELECT in that state would either
+     * fault the emulated controller or silently drop the command, so the
+     * adapter is latched dead and every later transfer is refused with a
+     * clean I/O error.  This is the only safe recovery: a soft reset is
+     * not an escape, because the controller may still hold an
+     * in-flight request that a reset cannot reclaim. */
+    lsi_state.wedged = 1;
+    screen_console_puts("lsi: transport error - adapter disabled\n");
+    return -1;
+}
+
 /* Execute one complete SCSI transaction for the core. */
 static int lsi_exec(scsi_hba_t *hba, u8 target, u8 lun, scsi_cmd_t *c)
 {
-    u8 dstat;
     int rc;
 
     (void)hba;
+    if (lsi_state.wedged)
+        return -1;                  /* adapter unusable after fault */
     if (!lsi_state.script || target > 6)
         return -1;
     if (c->data_len > 0x00FFFFFFu)
@@ -317,48 +455,76 @@ static int lsi_exec(scsi_hba_t *hba, u8 target, u8 lun, scsi_cmd_t *c)
     /* ---- script 1: command phase ---- */
     if (lsi_build_script1(target, lun, c->cdb, c->cdb_len,
                           c->data, c->data_len, c->dir) != 0)
-        return -1;
-    if (lsi_run_wait() != 0)
-        return -1;
+        return lsi_wedge();
+    rc = lsi_run_wait();
+    if (rc == 1)
+        return -1;                  /* nobody at that target ID     */
+    if (rc != 0)
+        return lsi_wedge();
+
+
+    if (lsi_state.msg_in == 0xFF) {
+        /* The command moves no data and the target had not reached
+         * STATUS when the CDB was accepted, so script 1 parked on its
+         * INT with the bus still in DATA IN and the command
+         * outstanding.  Command completion later sets the STATUS
+         * phase, frees the request and resumes the engine at the
+         * STATUS instruction, which runs the STATUS + MESSAGE IN tail
+         * and raises the terminal INT - wait for that one here. */
+        /* Completion of the outstanding command is driven from the
+         * device side, so the terminal MESSAGE IN byte can land after
+         * the IRQ that woke us.  STATUS is transferred before MESSAGE
+         * IN in the tail, therefore msg_in leaving 0xFF is the exact
+         * "transaction finished" condition; wait on it, bounded. */
+        u32 tries;
+        for (tries = 0; tries < LSI_POLL_MAX; tries++) {
+            /* ISTAT0 is a port read, and every port access returns to
+             * the device model, which is what lets the outstanding
+             * command finish.  A tight memory-only loop would never
+             * hand control back and would time out on a cache flush
+             * that is merely slow. */
+            u8 istat = lsi_rd(LSI_ISTAT0);
+            if (istat & (LSI_ISTAT0_DIP | LSI_ISTAT0_SIP)) {
+                (void)lsi_rd(LSI_SIST1);   /* clear the park INT     */
+                (void)lsi_rd(LSI_SIST0);
+                (void)lsi_rd(LSI_DSTAT);
+            }
+            if (lsi_state.msg_in != 0xFF)
+                break;
+        }
+        if (lsi_state.msg_in == 0xFF)
+            return lsi_wedge();     /* no terminal message: unsafe  */
+    }
 
     if (lsi_state.msg_in == 0x00) {
         /* synchronous completion: STATUS was already transferred   */
         if (lsi_state.status == 0xFF)
-            return -1;
+            return lsi_wedge();
         c->status  = lsi_state.status;
         c->xfered  = c->data_len;
     } else if (lsi_state.msg_in == 0x04) {
         /* asynchronous: the target disconnected and will reselect
          * when the data is ready (SIEN0.RSL + SCID.RRE are enabled,
          * so QEMU reselects automatically as soon as it can).      */
-        int tries;
-        u8  istat = 0;
-        for (tries = 0; tries < LSI_POLL_MAX; tries++) {
-            istat = lsi_rd(LSI_ISTAT0);
-            if (istat & (LSI_ISTAT0_DIP | LSI_ISTAT0_SIP))
-                break;
-        }
-        if (tries >= LSI_POLL_MAX)
-            return -1;                           /* never reselected */
-        (void)lsi_rd(LSI_SIST1);                 /* RSL notice: clear */
-        (void)lsi_rd(LSI_SIST0);
-        (void)lsi_rd(LSI_DSTAT);
+        if (lsi_poll_notice() != 0)
+            return lsi_wedge();
 
         /* ---- script 2: reselected data phase ---- */
         if (lsi_build_script2(c->data, c->data_len, c->dir) != 0)
-            return -1;
+            return lsi_wedge();
         if (lsi_run_wait() != 0)
-            return -1;
-        if (lsi_state.status == 0xFF)
-            return -1;
+            return lsi_wedge();
+        if (lsi_state.msg_in != 0x00 || lsi_state.status == 0xFF)
+            return lsi_wedge();
         c->status  = lsi_state.status;
         c->xfered  = c->data_len;
     } else {
-        return -1;                               /* unexpected message */
+        return lsi_wedge();         /* unexpected message           */
     }
 
     /* CHECK CONDITION: fetch sense data (SAM error recovery); the
-     * REQUEST SENSE runs as its own transaction. */
+     * REQUEST SENSE runs as its own transaction.  Only reachable after
+     * a clean transport result, so the adapter is known-good here. */
     if (c->status == SCSI_STATUS_CHECK_COND) {
         u8 sc[6];
         enum { SENSE_ALLOC = 18 };   /* fixed-format sense length   */
@@ -367,21 +533,15 @@ static int lsi_exec(scsi_hba_t *hba, u8 target, u8 lun, scsi_cmd_t *c)
         lsi_ack_irqs();
         if (lsi_rd(LSI_SCNTL1) & LSI_SCNTL1_CON)
             lsi_wr(LSI_SCNTL1, 0);
-        lsi_build_script1(target, lun, sc, 6, c->sense, SENSE_ALLOC,
-                          SCSI_DIR_IN);
-        rc = lsi_run_wait();
-        {
-            scsi_cmd_t sense_cmd;
-            memset(&sense_cmd, 0, sizeof(sense_cmd));
-            if (rc == 0 && lsi_state.msg_in == 0x00) {
-                /* REQ SENSE ran synchronously; emulate the status  */
-                sense_cmd.status = lsi_state.status;
-                if (sense_cmd.status == SCSI_STATUS_GOOD)
-                    c->sense_len = SENSE_ALLOC;  /* sense captured  */
-            }
-        }
+        if (lsi_build_script1(target, lun, sc, 6, c->sense, SENSE_ALLOC,
+                              SCSI_DIR_IN) != 0)
+            return lsi_wedge();
+        if (lsi_run_wait() != 0)
+            return lsi_wedge();
+        if (lsi_state.msg_in == 0x00 &&
+            lsi_state.status == SCSI_STATUS_GOOD)
+            c->sense_len = SENSE_ALLOC;          /* sense captured  */
     }
-    (void)dstat;
     return 0;
 }
 

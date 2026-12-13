@@ -1,0 +1,4 @@
+{
+  "_hint": "Concurrent virtio-blk stress, zero-corruption check",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

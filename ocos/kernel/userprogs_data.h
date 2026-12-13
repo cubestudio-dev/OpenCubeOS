@@ -114,7 +114,7 @@
 
 /* dhtest: shipped as /l1apps/dhtest.elf (2248 bytes) - not embedded */
 
-/* disk-tool: shipped as /l1apps/disk-tool.elf (18664 bytes) - not embedded */
+/* disk-tool: shipped as /l1apps/disk-tool.elf (18776 bytes) - not embedded */
 
 /* disk_rw_test: shipped as /l1apps/disk_rw_test.elf (2240 bytes) - not embedded */
 
@@ -463,6 +463,8 @@
 /* sched: shipped as /l1apps/sched.elf (2240 bytes) - not embedded */
 
 /* scsi: shipped as /l1apps/scsi.elf (2240 bytes) - not embedded */
+
+/* scsi_stress: shipped as /l1apps/scsi_stress.elf (2296 bytes) - not embedded */
 
 /* scsitest: shipped as /l1apps/scsitest.elf (2240 bytes) - not embedded */
 
@@ -2347,6 +2349,10 @@ const u64 userprog_ush_size = 27944;
 
 /* vi: shipped as /l1apps/vi.elf (17424 bytes) - not embedded */
 
+/* virtio_blk_conc: shipped as /l1apps/virtio_blk_conc.elf (2304 bytes) - not embedded */
+
+/* virtio_blk_stress: shipped as /l1apps/virtio_blk_stress.elf (2304 bytes) - not embedded */
+
 /* virtio_blk_test: shipped as /l1apps/virtio_blk_test.elf (2240 bytes) - not embedded */
 
 /* virtio_snd_test: shipped as /l1apps/virtio_snd_test.elf (2240 bytes) - not embedded */
@@ -2608,6 +2614,7 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "sb16_test", (const u8 *)0, (const u8 *)0, 0, 0, "snd", "SB16 playback test", "SB16 播放测试" },
     { "sched", (const u8 *)0, (const u8 *)0, 0, 0, "core", "scheduler statistics", "调度器统计" },
     { "scsi", (const u8 *)0, (const u8 *)0, 0, 0, "camera", "SCSI device scan", "SCSI 设备扫描" },
+    { "scsi_stress", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "GB-level SCSI stress with byte-exact verify", "GB 级 SCSI 压测，逐字节校验" },
     { "scsitest", (const u8 *)0, (const u8 *)0, 0, 0, "camera", "SCSI device test", "SCSI 设备测试" },
     { "sed", (const u8 *)0, (const u8 *)0, 0, 0, "ush", "stream editor", "流编辑器" },
     { "select_test", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "select multiplexing test", "select 多路复用测试" },
@@ -2675,6 +2682,8 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "uvc", (const u8 *)0, (const u8 *)0, 0, 0, "camera", "UVC camera status", "UVC 摄像头状态" },
     { "uvctest", (const u8 *)0, (const u8 *)0, 0, 0, "camera", "UVC camera test", "UVC 摄像头测试" },
     { "vi", (const u8 *)0, (const u8 *)0, 0, 0, "ush", "the modal vi editor (i/a/o insert, F2 = IME)", "vi 模式编辑器（i/a/o 插入，F2 = 输入法）" },
+    { "virtio_blk_conc", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "Concurrent virtio-blk stress, zero-corruption check", "并发 virtio-blk 压测，零损坏校验" },
+    { "virtio_blk_stress", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "GB-level virtio-blk stress with byte-exact verify", "GB 级 virtio-blk 压测，逐字节校验" },
     { "virtio_blk_test", (const u8 *)0, (const u8 *)0, 0, 0, "block", "virtio-blk test", "virtio 块设备测试" },
     { "virtio_snd_test", (const u8 *)0, (const u8 *)0, 0, 0, "snd", "virtio-snd test", "virtio 声卡测试" },
     { "virtiosnd", (const u8 *)0, (const u8 *)0, 0, 0, "snd", "virtio-sound status", "virtio 声卡状态" },
@@ -2688,5 +2697,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 302;
-#define OC_USERPROGS_COUNT_LITERAL 302
+const u64 OC_USERPROGS_COUNT = 305;
+#define OC_USERPROGS_COUNT_LITERAL 305

@@ -1,0 +1,4 @@
+{
+  "_hint": "并发 virtio-blk 压测，零损坏校验",
+  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+}

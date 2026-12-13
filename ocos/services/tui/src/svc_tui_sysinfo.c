@@ -23,6 +23,12 @@
 #include "svc_selfhost_ab.h"
 #include "svc_selfhost_update.h"
 #include "svc_block_drivers.h"
+/* WP-10-tui-qa (build integrity): this object bakes OC_RELEASE_VERSION
+ * into a displayed string, so it must depend on the generated stamp or a
+ * version change would not recompile it and the UI would keep showing the
+ * version it was last built with. */
+#include "version_gen.h"
+
 
 /* version/build are compile-time macros baked by the Makefile
  * (-DOC_RELEASE_VERSION / -DOC_KERNEL_BUILD), same as main.c */

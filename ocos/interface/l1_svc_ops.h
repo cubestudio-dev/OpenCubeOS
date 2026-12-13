@@ -67,6 +67,9 @@
 #define L1SVC_BLK_NVME_STRESS  27   /* nvme_stress [mb] [kb]   */
 #define L1SVC_BLK_NVME_CONC    28   /* nvme_conc [mb] [kb]     */
 #define L1SVC_BLK_NVME_FAULT   29   /* nvme_fault              */
+#define L1SVC_BLK_VIRTIO_STRESS 30  /* virtio_blk_stress [mb] [kb] */
+#define L1SVC_BLK_SCSI_STRESS  31   /* scsi_stress [mb] [kb]   */
+#define L1SVC_BLK_VIRTIO_CONC  32   /* virtio_blk_conc [mb] [kb] [n] */
 #define L1SVC_NIC_E1000E        1   /* e1000e                  */
 #define L1SVC_NIC_IGB           2   /* igb                     */
 #define L1SVC_NIC_IXGBE         3   /* ixgbe                   */

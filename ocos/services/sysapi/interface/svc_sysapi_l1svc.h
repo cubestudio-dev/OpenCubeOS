@@ -127,6 +127,10 @@
 #define L1SVC_BLK_NVME_STRESS  27   /* nvme_stress [mb] [kb]   */
 #define L1SVC_BLK_NVME_CONC    28   /* nvme_conc [mb] [kb]     */
 #define L1SVC_BLK_NVME_FAULT   29   /* nvme_fault              */
+/* WP-10c: SCSI/LSI + virtio-blk GB-level stress and concurrency. */
+#define L1SVC_BLK_VIRTIO_STRESS 30  /* virtio_blk_stress [mb] [kb] */
+#define L1SVC_BLK_SCSI_STRESS  31   /* scsi_stress [mb] [kb]   */
+#define L1SVC_BLK_VIRTIO_CONC  32   /* virtio_blk_conc [mb] [kb] [n] */
 
 /* ---- nic operations (services/nic) ---------------------------------
  * Mirrors the v1 oc> NIC commands (18; bodies in services/nic/

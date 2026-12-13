@@ -174,9 +174,17 @@ static int cdb_golden_checks(void)
         fails += step("tur golden", memcmp(cdb, gold, 6) == 0);
     }
 
-    /* READ CAPACITY(16) service action byte */
+    /* READ CAPACITY(16) CDB -- SBC-3 table 64.  Check every field, not
+     * just the opcode: ALLOCATION LENGTH lives in bytes 10..13, and
+     * bytes 2..9 are the LOGICAL BLOCK ADDRESS. */
     scsi_cdb_read_capacity16(cdb, 32);
     fails += step("rc16 action", cdb[0] == 0x9E && cdb[1] == 0x10);
+    fails += step("rc16 lba zero", cdb[2] == 0 && cdb[3] == 0 &&
+                  cdb[4] == 0 && cdb[5] == 0 && cdb[6] == 0 &&
+                  cdb[7] == 0 && cdb[8] == 0 && cdb[9] == 0);
+    fails += step("rc16 alloc len", cdb[10] == 0 && cdb[11] == 0 &&
+                  cdb[12] == 0 && cdb[13] == 32);
+    fails += step("rc16 trailer", cdb[14] == 0 && cdb[15] == 0);
 
     return fails;
 }

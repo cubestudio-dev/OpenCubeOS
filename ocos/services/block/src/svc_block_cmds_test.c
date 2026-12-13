@@ -25,6 +25,8 @@
 #include "drv_storage_nvme.h"
 #include "drv_storage_ata_dma.h"
 #include "drv_storage_ata.h"
+#include "drv_storage_virtio_blk.h"  /* WP-10c: virtio-blk stress + conc */
+#include "drv_storage_scsi.h"       /* WP-10c: SCSI/LSI stress           */
 #include "svc_net_drivers.h"       /* WP-10b: real_hw_test NIC section */
 #include "svc_audio_drivers.h"       /* WP-10c: real_hw_test sound section */
 #include "drv_usb_core.h"        /* WP-10d: real_hw_test USB section */
@@ -899,4 +901,81 @@ int blk_cmd_nvme_conc(const char *args) {
 int blk_cmd_nvme_fault(const char *args) {
     (void)args;
     return driver_block_nvme_fault_test();
+}
+
+/* ==================================================================
+ * WP-10c: SCSI/LSI + virtio-blk stress commands
+ * ==================================================================
+ * Argument grammar is the same as ahci_stress / nvme_stress:
+ *   <cmd> [mb] [kb]      mb default 100, chunk 64 KiB
+ * virtio_blk_conc additionally takes a thread count:
+ *   virtio_blk_conc [mb] [kb] [threads]      threads default 4, max 8
+ *
+ * A missing device is reported, never faked: each command fails loudly
+ * when the driver family it targets is not present in this boot. */
+
+static int blk_cmd_parse_mb_kb(const char *args, u64 *mb, u32 *chunk_kb) {
+    *mb = 100;
+    *chunk_kb = 64;
+    if (args && args[0]) {
+        u64 v = 0; int got = 0;
+        while (*args >= '0' && *args <= '9') { v = v * 10u + (u64)(*args - '0'); args++; got = 1; }
+        if (got) *mb = v;
+        while (*args == ' ') args++;
+        if (*args) {
+            u64 c = 0; got = 0;
+            while (*args >= '0' && *args <= '9') { c = c * 10u + (u64)(*args - '0'); args++; got = 1; }
+            if (got) *chunk_kb = (u32)c;
+        }
+    }
+    return 0;
+}
+
+int blk_cmd_virtio_blk_stress(const char *args) {
+    int idx = first_dev_of_type(BLK_TYPE_VIRTIO);
+    u64 mb; u32 chunk_kb;
+    if (idx < 0) {
+        screen_console_puts("virtio_blk_stress: no virtio-blk device registered\n");
+        return 1;
+    }
+    (void)blk_cmd_parse_mb_kb(args, &mb, &chunk_kb);
+    return driver_block_virtio_blk_stress(idx, mb * 1024u * 1024u, chunk_kb);
+}
+
+int blk_cmd_scsi_stress(const char *args) {
+    int idx = first_dev_of_type(BLK_TYPE_SCSI);
+    u64 mb; u32 chunk_kb;
+    if (idx < 0) {
+        screen_console_puts("scsi_stress: no SCSI disk registered\n");
+        return 1;
+    }
+    (void)blk_cmd_parse_mb_kb(args, &mb, &chunk_kb);
+    return driver_scsi_stress(idx, mb * 1024u * 1024u, chunk_kb);
+}
+
+int blk_cmd_virtio_blk_conc(const char *args) {
+    int idx = first_dev_of_type(BLK_TYPE_VIRTIO);
+    u64 mb; u32 chunk_kb;
+    u32 nthreads = 4;
+    if (idx < 0) {
+        screen_console_puts("virtio_blk_conc: no virtio-blk device registered\n");
+        return 1;
+    }
+    (void)blk_cmd_parse_mb_kb(args, &mb, &chunk_kb);
+    /* Third numeric field: thread count.  Re-walk the argument string so
+     * the shared parser above stays byte-identical to ahci_stress. */
+    if (args) {
+        const char *p = args;
+        int field = 0;
+        while (*p && field < 3) {
+            while (*p == ' ') p++;
+            if (*p < '0' || *p > '9') break;
+            u64 v = 0;
+            while (*p >= '0' && *p <= '9') { v = v * 10u + (u64)(*p - '0'); p++; }
+            field++;
+            if (field == 3) nthreads = (u32)v;
+        }
+    }
+    return driver_block_virtio_blk_concurrency_test(idx, chunk_kb,
+                                                    (u32)mb, nthreads);
 }

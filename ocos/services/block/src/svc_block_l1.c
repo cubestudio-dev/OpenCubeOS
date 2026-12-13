@@ -50,6 +50,9 @@ static int block_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_BLK_NVME_STRESS:   fn = blk_cmd_nvme_stress; break;
         case L1SVC_BLK_NVME_CONC:     fn = blk_cmd_nvme_conc; break;
         case L1SVC_BLK_NVME_FAULT:    fn = blk_cmd_nvme_fault; break;
+        case L1SVC_BLK_VIRTIO_STRESS: fn = blk_cmd_virtio_blk_stress; break;
+        case L1SVC_BLK_SCSI_STRESS:   fn = blk_cmd_scsi_stress; break;
+        case L1SVC_BLK_VIRTIO_CONC:   fn = blk_cmd_virtio_blk_conc; break;
         default: return -1;
     }
     return core_kcap_run_fn(fn, arg, out, cap) == 0 ? 0 : -1;

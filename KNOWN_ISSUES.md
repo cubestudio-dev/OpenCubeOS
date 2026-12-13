@@ -378,3 +378,47 @@ here for the follow-up kernel patch package.**
   MMIO window (0xFEE00000-0xFEE00FFF) before any LVT/LCR programming on
   every AP bring-up path, and add a regression gate that boots the ISO
   N times and requires N/N clean starts.
+
+---
+
+## KI-WP10C-01: 1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
+
+- **现象**：`scsi_stress 1024 256`（1 GiB 连续写 + 读回校验）在
+  QEMU 上间歇失败，频率约 1/3 到 1/4。失败时串口打印
+  `lsi: transport error - adapter disabled`，`read/write FAILED at lba=...`，
+  随后 `verify NOT RUN (read pass failed)` 与 `sync cache FAILED`。
+  这不是数据校验失败（字节校验从未报错），而是传输层停摆。
+
+- **已确定的现场**（源码级）：失败时 `ISTAT1.SRUN=1`（引擎仍在跑）、
+  `SCNTL1.CON=1`（连接仍建立）、`DBC` 残留 131072 字节未完成、
+  `SIST0/SIST1=0`、`DSTAT=0x80`（仅为常驻的 DFE 只读位，即实际无错误位）。
+  形态是「引擎停在一个 128 KiB 数据搬运指令上，等设备供数」。
+
+- **已排除的解释**（均有 trace 计数支撑）：
+  - SCSI 命令丢失：32 事件 trace 显示 `scsi_req_alloc = scsi_req_dequeue
+    = lsi_do_command = lsi_command_complete = 8117`，完全闭合。
+  - 请求被取消：`scsi_req_cancel = 0`、`scsi_req_data_canceled = 0`。
+  - 相位不匹配 / DMA 不可用：`badphase_* = 0`、`lsi_do_dma_unavailable = 0`。
+  - vCPU 饥饿：`-smp 2` 下失败特征与单 vCPU 逐字节相同，无改善。
+  - per-CDB 分段粒度：128 KiB 粒度比 256 KiB 更差，不是粒度问题。
+
+- **最高嫌疑（未证实）**：宿主机块层的异步 I/O 完成回调对某一个 128 KiB
+  块未回投，导致设备侧再未调用 `scsi_transfer_data`，引擎因此在数据搬运
+  指令上永久等待。**本构建的 QEMU 没有可直接观测该完成路径的 trace 事件**
+  （`-trace help` 仅有 `blk_co_preadv`/`blk_co_pwritev`/`bdrv_co_p*_part`/
+  `dma_blk_io`/`dma_blk_cb`，后两者仅用于 SG 路径而本设备为非 SG），
+  故该解释**无法证实，也未证伪**。
+
+- **为何不在此包修复**：静态源码审查（见
+  `evidence/wp-10c-storage-scsi-sas-virtio-blk/scsi-compliance-proof.md`）
+  已确认驱动侧 SCRIPTS 编码、相位判定、中断收割、CDB 构造均与
+  LSI53C895A / SBC-3 / SPC-3 手册一致，驱动侧无对应缺陷可修。
+  在未定位宿主机侧机理前改动 SCRIPTS 时序属于猜测性修改，本包不做。
+
+- **当前处置**：LSI 后端在检测到硬传输错误后置 `wedged`，拒绝后续 I/O
+  并返回干净错误，不 panic、不挂死、不产生静默数据损坏。已通过
+  1 MiB（多次）、16/64 MiB、384 MiB（128 KiB 与 256 KiB 粒度）测试。
+
+- **后续归属**：需要能观测宿主机块层异步完成的环境（或 QEMU 源码级
+  插桩）来定位；确认后若属驱动侧责任再修，若属 QEMU 模型侧则上报上游。
+  在取证完成前，**不得把该缺陷记为已解决**。
