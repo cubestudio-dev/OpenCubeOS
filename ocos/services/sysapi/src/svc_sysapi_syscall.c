@@ -796,7 +796,20 @@ static u64 sys_read(u64 fd, u64 buf, u64 count, u64 a4) {
         }
         return got;
     }
-    if (pfd->kind == 1) return (u64)fs_vfs_read(pfd->fs_vfs_fd, (void*)(uintptr_t)buf, (int)count);
+    if (pfd->kind == 1) {
+        /* Same DMA-address rule as sys_write above: the file system hands
+         * this buffer to the block driver, which gives it to the device as a
+         * physical address, but `buf` is a ring-3 virtual address in a process
+         * with its own page tables.  Read into a kernel identity-mapped bounce
+         * buffer and copy the result back, so every file system reads correctly. */
+        if (count == 0) return 0;
+        u8 *kbuf = (u8 *)kmalloc((u32)count);
+        if (!kbuf) return (u64)-1;
+        u64 rrc = (u64)fs_vfs_read(pfd->fs_vfs_fd, kbuf, (int)count);
+        if ((long)rrc > 0) memcpy((void*)(uintptr_t)buf, kbuf, (u32)rrc);
+        kfree(kbuf);
+        return rrc;
+    }
     if (pfd->kind == 2) {
         sys_pipe_t *p = pipe_get(pfd->pipe_id);
         if (!p) return (u64)-1;
@@ -883,7 +896,22 @@ static u64 sys_write(u64 fd, u64 buf, u64 len, u64 a4) {
     if (fd < PROC_MAX_FDS) {
         sys_proc_fd_t *pfd = &proc->fds[fd];
         if (pfd->kind == 1) {
-            return (u64)fs_vfs_write(pfd->fs_vfs_fd, (const void*)(uintptr_t)buf, (int)len);
+            /* The buffer is a ring-3 virtual address and the process owns its
+             * page tables (core_usermode.c enters ring 3 with mov %cr3), so
+             * the address is NOT the physical address.  Block drivers hand
+             * the buffer straight to the device as a DMA address, so a file
+             * system writing a user buffer directly made virtio DMA read from
+             * the wrong physical page: multi-block copies landed as zeros on
+             * disk while the file size and extents stayed correct.  Bounce
+             * through a kernel-owned identity-mapped buffer (the kernel heap
+             * is identity mapped) so every file system is fixed in one place. */
+            if (len == 0) return 0;
+            u8 *kbuf = (u8 *)kmalloc((u32)len);
+            if (!kbuf) return (u64)-1;
+            memcpy(kbuf, (const void*)(uintptr_t)buf, (u32)len);
+            u64 wrc = (u64)fs_vfs_write(pfd->fs_vfs_fd, kbuf, (int)len);
+            kfree(kbuf);
+            return wrc;
         }
         if (pfd->kind == 3) {
             sys_pipe_t *p = pipe_get(pfd->pipe_id);
@@ -1743,6 +1771,15 @@ const u8 *core_userprog_lookup(const char *name, u64 *size_out) {
     /* compat alias used by early boot paths */
     if (strcmp(name, "usershell") == 0)
         name = "ush";
+    /* ARCHIVE-README.md documents dyn_test as an alias for so_test (the
+     * old dyn_test.elf was byte-identical to so_test.elf).  That claim
+     * was never implemented in code, so the name resolved to nothing and
+     * the regression battery reported it missing in every release.  The
+     * alias is cheap and the two images really are the same test, so
+     * honour the documented contract here rather than keep a stale
+     * "program not found" row. */
+    else if (strcmp(name, "dyn_test") == 0)
+        name = "so_test";
 #if OC_CONFIG_TUI_HIDDEN
     /* WP-runtime-hardening 4.7 (spec 4.7): CONFIG_TUI=h - the hidden
      * TUI entries never RESOLVE either.  This is the single funnel
@@ -2737,8 +2774,17 @@ static u64 sys_write2(u64 fd, u64 buf, u64 len, u64 a4) {
         return (u64)-1;
     }
     if (pfd->kind == 1) {
-        /* VFS fd: write to file */
-        return (u64)fs_vfs_write(pfd->fs_vfs_fd, (const void*)(uintptr_t)buf, (int)len);
+        /* VFS fd: write to file.  Same DMA-address rule as sys_write: the
+         * buffer is a ring-3 virtual address in a process with its own page
+         * tables, and the block driver hands it to the device as a physical
+         * address.  Bounce through the identity-mapped kernel heap. */
+        if (len == 0) return 0;
+        u8 *kbuf = (u8 *)kmalloc((u32)len);
+        if (!kbuf) return (u64)-1;
+        memcpy(kbuf, (const void*)(uintptr_t)buf, (u32)len);
+        u64 wrc = (u64)fs_vfs_write(pfd->fs_vfs_fd, kbuf, (int)len);
+        kfree(kbuf);
+        return wrc;
     }
     if (pfd->kind == 3) {
         /* pipe-write fd */

@@ -1,0 +1,11 @@
+{
+  "_hint": ".bss 清零与可写性测试",
+  "start": "test_bss: 开始\n",
+  "bss_zero": "test_bss: .bss 已清零\n",
+  "bss_writable": "test_bss: .bss 可写\n",
+  "not_zero": "test_bss: 启动时 .bss 非零\n",
+  "store_dropped": "test_bss: .bss 写入未生效\n",
+  "neighbour_corrupt": "test_bss: 相邻 .bss 被破坏\n",
+  "pass": "test_bss: =PASS=\n",
+  "fail": "test_bss: =FAIL=\n"
+}

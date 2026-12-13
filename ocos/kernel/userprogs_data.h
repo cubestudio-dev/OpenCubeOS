@@ -174,6 +174,10 @@
 
 /* exec_test: shipped as /l1apps/exec_test.elf (1224 bytes) - not embedded */
 
+/* ext4_joint_stress: shipped as /l1apps/ext4_joint_stress.elf (5200 bytes) - not embedded */
+
+/* ext4_verify: shipped as /l1apps/ext4_verify.elf (5584 bytes) - not embedded */
+
 /* fatmount: shipped as /l1apps/fatmount.elf (2240 bytes) - not embedded */
 
 /* fatstat: shipped as /l1apps/fatstat.elf (2240 bytes) - not embedded */
@@ -529,6 +533,10 @@
 /* tcpstats: shipped as /l1apps/tcpstats.elf (2224 bytes) - not embedded */
 
 /* tcptest: shipped as /l1apps/tcptest.elf (2240 bytes) - not embedded */
+
+/* test_bss: shipped as /l1apps/test_bss.elf (3144 bytes) - not embedded */
+
+/* test_min: shipped as /l1apps/test_min.elf (2352 bytes) - not embedded */
 
 /* timer: shipped as /l1apps/timer.elf (2232 bytes) - not embedded */
 
@@ -2469,6 +2477,8 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "es1370_test", (const u8 *)0, (const u8 *)0, 0, 0, "snd", "ES1370 playback test", "ES1370 播放测试" },
     { "exc", (const u8 *)0, (const u8 *)0, 0, 0, "input", "exception report status", "异常报告状态" },
     { "exec_test", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "execve replacement test", "execve 替换测试" },
+    { "ext4_joint_stress", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "ext4 real-filesystem joint stress: copy 300+ L1 apps to ext4 and verify every byte", "ext4 真实文件系统联合压测：将 300+ 个 L1 应用写入 ext4 并逐字节校验" },
+    { "ext4_verify", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "", "" },
     { "fatmount", (const u8 *)0, (const u8 *)0, 0, 0, "fs", "mount a FAT32 volume", "挂载 FAT32 卷" },
     { "fatstat", (const u8 *)0, (const u8 *)0, 0, 0, "fs", "FAT32 volume statistics", "FAT32 卷统计" },
     { "fdref_test", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "fd refcount test", "fd 引用计数测试" },
@@ -2647,6 +2657,8 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "tcpcc_test", (const u8 *)0, (const u8 *)0, 0, 0, "net", "TCP congestion control test", "TCP 拥塞控制测试" },
     { "tcpstats", (const u8 *)0, (const u8 *)0, 0, 0, "net", "TCP statistics", "TCP 统计" },
     { "tcptest", (const u8 *)0, (const u8 *)0, 0, 0, "net", "TCP loopback test", "TCP 回环测试" },
+    { "test_bss", (const u8 *)0, (const u8 *)0, 0, 0, "l1", ".bss zero-fill and writability test", ".bss 清零与可写性测试" },
+    { "test_min", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "minimal-image ELF loader test (no .data/.bss)", "最小映像 ELF 加载测试（无 .data/.bss）" },
     { "timer", (const u8 *)0, (const u8 *)0, 0, 0, "input", "timer test", "定时器测试" },
     { "tm-vm", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "Time machine: really executes a historical OS kernel image", "时光机：真实解释执行历史版本内核镜像" },
     { "top", (const u8 *)0, (const u8 *)0, 0, 0, "ush", "process overview (live)", "进程总览（动态）" },
@@ -2697,5 +2709,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 305;
-#define OC_USERPROGS_COUNT_LITERAL 305
+const u64 OC_USERPROGS_COUNT = 309;
+#define OC_USERPROGS_COUNT_LITERAL 309

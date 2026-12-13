@@ -1,0 +1,4 @@
+{
+  "_hint": "ext4 真实文件系统联合压测：将 300+ 个 L1 应用写入 ext4 并逐字节校验",
+  "usage": "ext4_joint: 用法：ext4_joint_stress <目标目录> [数量上限]\n"
+}

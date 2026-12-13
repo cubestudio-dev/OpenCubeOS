@@ -1,0 +1,10 @@
+{
+  "usage": "用法：ext4_verify <源文件> <目标文件>",
+  "open_src": "ext4_verify：无法打开源文件",
+  "open_dst": "ext4_verify：无法打开目标文件",
+  "len_diff": "ext4_verify：长度不一致",
+  "blk_diff": "ext4_verify：数据块不一致",
+  "summary": "ext4_verify：",
+  "pass": "ext4_verify：=通过=",
+  "fail": "ext4_verify：=失败="
+}

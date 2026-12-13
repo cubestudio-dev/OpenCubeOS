@@ -1,0 +1,8 @@
+{
+  "_hint": "最小映像 ELF 加载测试（无 .data/.bss）",
+  "start": "test_min: 开始\n",
+  "minimal_ran": "test_min: 最小映像已运行\n",
+  "scalar_dead": "test_min: 局部标量未存活\n",
+  "pass": "test_min: =PASS=\n",
+  "fail": "test_min: =FAIL=\n"
+}

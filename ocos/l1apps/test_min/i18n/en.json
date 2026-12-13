@@ -1,0 +1,8 @@
+{
+  "_hint": "minimal-image ELF loader test (no .data/.bss)",
+  "start": "test_min: start\n",
+  "minimal_ran": "test_min: minimal image ran\n",
+  "scalar_dead": "test_min: scalar not live\n",
+  "pass": "test_min: =PASS=\n",
+  "fail": "test_min: =FAIL=\n"
+}

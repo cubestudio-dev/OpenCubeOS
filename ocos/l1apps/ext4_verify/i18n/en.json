@@ -1,0 +1,10 @@
+{
+  "usage": "usage: ext4_verify <src> <dst>",
+  "open_src": "ext4_verify: cannot open source",
+  "open_dst": "ext4_verify: cannot open destination",
+  "len_diff": "ext4_verify: length differs",
+  "blk_diff": "ext4_verify: block differs",
+  "summary": "ext4_verify:",
+  "pass": "ext4_verify: =PASS=",
+  "fail": "ext4_verify: =FAIL="
+}

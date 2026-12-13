@@ -1,0 +1,11 @@
+{
+  "_hint": ".bss zero-fill and writability test",
+  "start": "test_bss: start\n",
+  "bss_zero": "test_bss: bss is zero\n",
+  "bss_writable": "test_bss: bss is writable\n",
+  "not_zero": "test_bss: bss not zero at start\n",
+  "store_dropped": "test_bss: bss store did not stick\n",
+  "neighbour_corrupt": "test_bss: neighbouring bss corrupted\n",
+  "pass": "test_bss: =PASS=\n",
+  "fail": "test_bss: =FAIL=\n"
+}
