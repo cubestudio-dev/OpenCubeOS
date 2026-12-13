@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk",
-    "build": 599,
-    "time": "2026-12-13",
-    "changes": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk release: LSI53C895A SCSI backend driven by SCRIPTS, VirtIO block on both Modern and Legacy transports, and a clause-by-clause compliance audit of the storage drivers. Fixes READ CAPACITY(16) CDB field placement, adds capacity bounds to the block hooks, and corrects VirtIO 64-bit register access width. See the GitHub release note for details and the known issue.",
+    "version": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
+    "build": 601,
+    "time": "2026-12-14",
+    "changes": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk release: LSI53C895A SCSI backend driven by SCRIPTS, VirtIO block on both Modern and Legacy transports, and a clause-by-clause compliance audit of the storage drivers. Fixes READ CAPACITY(16) CDB field placement, adds capacity bounds to the block hooks, and corrects VirtIO 64-bit register access width. See the GitHub release note for details and the known issue.",
-        "zh": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk 发版：基于 SCRIPTS 的 LSI53C895A SCSI 后端、VirtIO 块设备 Modern 与 Legacy 双轨兼容，以及对存储驱动的逐条合规审查。修复 READ CAPACITY(16) CDB 字段错位、为块层钩子补容量边界、修正 VirtIO 64 位寄存器访问宽度。详见 GitHub 发布说明与已知问题。"
+        "en": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-update.tar.gz",
-    "package_sha256": "670243d1cb6f62f06ca15aa7e9e5b51710a06dc2c89be3175d032b94a03c5106",
-    "package_size": 1172063
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz",
+    "package_sha256": "8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e",
+    "package_size": 1172207
 }

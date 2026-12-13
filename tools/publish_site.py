@@ -12,7 +12,16 @@ Why this exists
   keep their existing blobs (base_tree), so nothing is re-uploaded and the
   resulting tree is a complete, self-consistent copy of out/.
 
-Usage:  publish_site.py <parent-commit-sha> <commit-message-file>
+Usage:  publish_site.py <parent-commit-sha> <commit-message-file> [--prune-stale]
+
+  The deploy only ever ADDS or REPLACES files, so every file that a previous
+  out/ contained but the current one does not stays on gh-pages forever.  Over
+  many releases that accretion pushed the published tree to 920 MB - close to
+  the 1 GB Pages ceiling - and the legacy builder started failing with
+  "Page build failed".  --prune-stale additionally removes the remote paths
+  that are absent from out/, which is what keeps the tree tracking the build
+  instead of growing without bound.  It is opt-in because deleting pages is
+  dangerous: only pass it after confirming the dropped paths are unreferenced.
 """
 import base64
 import hashlib
@@ -77,21 +86,45 @@ def main():
         return 2
     parent = sys.argv[1]
     msg = open(sys.argv[2], encoding='utf-8').read()
+    prune = '--prune-stale' in sys.argv[3:]
 
     print('reading remote tree ...', flush=True)
     remote = remote_tree(parent)
     print('remote blobs:', len(remote), flush=True)
 
-    # Collect local files that differ.
+    # Collect local files that differ, and remember everything that exists
+    # locally so the prune step can tell a stale remote path from a live one.
     todo = []
+    local_paths = set()
     for root, _dirs, files in os.walk(OUT):
         for fn in files:
             p = os.path.join(root, fn)
             rel = os.path.relpath(p, OUT)
+            local_paths.add(rel)
             sha, data = git_blob_sha(p)
             if remote.get(rel) != sha:
                 todo.append((rel, data))
     todo.sort()
+
+    # A file that is on gh-pages but that this build no longer produces is a
+    # leftover from an older out/.  Remove it with an explicit null entry
+    # (the tree API's deletion form) so the published site tracks the build.
+    stale = sorted(set(remote) - local_paths)
+    if prune and stale:
+        stale_bytes = sum(
+            e.get('size', 0)
+            for e in gh('GET', API + '/git/trees/'
+                        + gh('GET', API + '/git/commits/' + parent)['tree']['sha']
+                        + '?recursive=1')['tree']
+            if e['type'] == 'blob' and e['path'] in set(stale))
+        print('pruning %d stale paths (%.1f MB on gh-pages)'
+              % (len(stale), stale_bytes / 1048576.0), flush=True)
+    elif stale:
+        print('WARNING: %d stale paths on gh-pages are absent from %s; '
+              'pass --prune-stale to remove them' % (len(stale), OUT),
+              flush=True)
+    else:
+        stale = []
     total_bytes = sum(len(d) for _r, d in todo)
     print('to upload: %d files, %.1f MB' % (len(todo), total_bytes / 1048576.0),
           flush=True)
@@ -136,6 +169,13 @@ def main():
         futs = [ex.submit(upload, it) for it in todo]
         for f in as_completed(futs):
             entries.append(f.result())
+
+    # Deletion is a flat entry with a null sha.  It must ride along with the
+    # uploads in the same tree call, because a separate call without
+    # base_tree would wipe everything else.
+    for rel in stale:
+        entries.append({'path': rel, 'mode': '100644', 'type': 'blob',
+                        'sha': None})
 
     # base_tree is the parent COMMIT's tree: every path we do not list keeps
     # its existing blob, so this single call produces a tree that is exactly
@@ -225,11 +265,15 @@ def main():
         raise RuntimeError('parent tree verification failed after retries')
     old_blobs = set(e['path'] for e in old_verify['tree'] if e['type'] == 'blob')
     lost = old_blobs - new_blobs
-    if lost:
+    # The only acceptable deletion is a path this run deliberately pruned: a
+    # live file that vanished because out/ no longer contains it.  Anything
+    # else means the tree lost content and the publish must not happen.
+    unexpected = lost - set(stale)
+    if unexpected:
         raise RuntimeError('refusing to publish: tree would drop %d files, e.g. %s'
-                           % (len(lost), sorted(lost)[:5]))
-    print('verified: %d blobs, %d kept from base, 0 lost'
-          % (len(new_blobs), len(old_blobs & new_blobs)), flush=True)
+                           % (len(unexpected), sorted(unexpected)[:5]))
+    print('verified: %d blobs, %d kept from base, %d pruned'
+          % (len(new_blobs), len(old_blobs & new_blobs), len(lost)), flush=True)
 
     commit = gh('POST', API + '/git/commits',
                 {'message': msg, 'tree': tree['sha'], 'parents': [parent]})
