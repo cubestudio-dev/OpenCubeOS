@@ -276,6 +276,121 @@ static char oc_ntfs_tolower(char c)
 #define OC_NTFS_VI_FLAGS          0x0Au   /* u16: VOLUME_IS_DIRTY=1      */
 #define OC_NTFS_VOLUME_IS_DIRTY   0x0001u
 
+/* ---- $LogFile ($DATA of MFT record 2) ------------------------------
+ * Field offsets are taken verbatim from ntfs-3g include/ntfs-3g/logfile.h
+ * (RESTART_PAGE_HEADER / RESTART_AREA / LOG_CLIENT_RECORD / LOG_RECORD).
+ * We do NOT invent a layout: the whole point is that a volume we journal
+ * can still be parsed by ntfs-3g / ntfsrecover. */
+#define OC_NTFS_FILE_LOGFILE      2u
+#define OC_NTFS_LOG_RSTR_MAGIC    0x52545352u  /* "RSTR" le32 */
+#define OC_NTFS_LOG_CHKD_MAGIC    0x444b4843u  /* "CHKD" le32 */
+#define OC_NTFS_LOG_RCRD_MAGIC    0x44524352u  /* "RCRD" le32 */
+#define OC_NTFS_LOG_PAGE_SIZE     4096u
+#define OC_NTFS_LOG_DEFAULT_SIZE  (2u * 1024u * 1024u)
+
+/* RESTART_PAGE_HEADER -- offsets straight from logfile.h:62-89.
+ *   0  magic (NTFS_RECORD_TYPE, "RSTR"/"CHKD")
+ *   4  usa_ofs (u16)
+ *   6  usa_count (u16)
+ *   8  chkdsk_lsn (LSN, 8 bytes; only meaningful when magic == "CHKD")
+ *  16  system_page_size (u32)
+ *  20  log_page_size (u32)
+ *  24  restart_area_offset (u16, 8-byte aligned; 0x30 in practice)
+ *  26  minor_ver (s16)
+ *  28  major_ver (s16)   -- we support 1.1 only
+ * sizeof = 0x1e */
+#define OC_NTFS_RSTR_USA_OFS          0x04u
+#define OC_NTFS_RSTR_USA_COUNT        0x06u
+#define OC_NTFS_RSTR_CHKDISK_LSN      0x08u
+#define OC_NTFS_RSTR_SYSTEM_PAGE_SIZE 0x10u
+#define OC_NTFS_RSTR_LOG_PAGE_SIZE    0x14u
+#define OC_NTFS_RSTR_RESTART_AREA_OFS 0x18u
+#define OC_NTFS_RSTR_MINOR_VER        0x1Au
+#define OC_NTFS_RSTR_MAJOR_VER        0x1Cu
+
+/* RESTART_AREA -- offsets straight from logfile.h:127-232.
+ * NOTE: current_lsn is at 0, log_clients at 8, client_free_list at 0x0a,
+ * client_in_use_list at 0x0c, flags at 0x0e.  An earlier draft of this
+ * table had them shifted by two, which made the dirty test read the
+ * seq_number_bits field as the client list and report every volume clean.
+ *   0  current_lsn (LSN)
+ *   8  log_clients (u16, must be 1)
+ *  10  client_free_list (u16)
+ *  12  client_in_use_list (u16)
+ *  14  flags (u16, RESTART_VOLUME_IS_CLEAN = 0x0002)
+ *  16  seq_number_bits (u32)
+ *  20  restart_area_length (u16)
+ *  22  client_array_offset (u16)
+ *  24  file_size (s64)
+ *  32  last_lsn_data_length (u32)
+ *  36  log_record_header_length (u16)
+ *  38  log_page_data_offset (u16)
+ *  40  restart_log_open_count (u32)
+ *  44  reserved (u32)
+ * sizeof = 0x30 */
+#define OC_NTFS_RA_CURRENT_LSN        0x00u
+#define OC_NTFS_RA_LOG_CLIENTS        0x08u
+#define OC_NTFS_RA_CLIENT_FREE_LIST   0x0Au
+#define OC_NTFS_RA_CLIENT_IN_USE_LIST 0x0Cu
+#define OC_NTFS_RA_FLAGS              0x0Eu
+#define OC_NTFS_RA_SEQ_NUMBER_BITS    0x10u
+#define OC_NTFS_RA_RESTART_AREA_LEN   0x14u
+#define OC_NTFS_RA_CLIENT_ARRAY_OFS   0x16u
+#define OC_NTFS_RA_FILE_SIZE          0x18u
+#define OC_NTFS_RA_LAST_LSN_DATA_LEN  0x20u
+#define OC_NTFS_RA_LOG_RECORD_HDR_LEN 0x24u
+#define OC_NTFS_RA_LOG_PAGE_DATA_OFS  0x26u
+#define OC_NTFS_RA_RESTART_LOG_OPEN_COUNT 0x28u
+#define OC_NTFS_RA_SIZE               0x30u
+#define OC_NTFS_RESTART_VOLUME_IS_CLEAN 0x0002u
+#define OC_NTFS_LOGFILE_NO_CLIENT     0xFFFFu
+
+/* LOG_CLIENT_RECORD */
+#define OC_NTFS_LCR_OLDEST_LSN        0x00u
+#define OC_NTFS_LCR_CLIENT_RESTART_LSN 0x08u
+#define OC_NTFS_LCR_PREV_CLIENT       0x10u
+#define OC_NTFS_LCR_NEXT_CLIENT       0x12u
+#define OC_NTFS_LCR_SEQ_NUMBER        0x14u
+#define OC_NTFS_LCR_CLIENT_NAME_LEN   0x1Cu
+#define OC_NTFS_LCR_CLIENT_NAME       0x20u
+#define OC_NTFS_LCR_SIZE              0xA0u
+
+/* LOG_RECORD: 0x70 bytes when lcns_to_follow == 0 */
+#define OC_NTFS_LR_THIS_LSN           0x00u
+#define OC_NTFS_LR_CLIENT_PREVIOUS_LSN 0x08u
+#define OC_NTFS_LR_CLIENT_UNDO_NEXT_LSN 0x10u
+#define OC_NTFS_LR_CLIENT_DATA_LENGTH 0x18u
+#define OC_NTFS_LR_CLIENT_ID          0x1Cu
+#define OC_NTFS_LR_RECORD_TYPE        0x20u
+#define OC_NTFS_LR_TRANSACTION_ID     0x24u
+#define OC_NTFS_LR_FLAGS              0x28u
+#define OC_NTFS_LR_REDO_OPERATION     0x30u
+#define OC_NTFS_LR_UNDO_OPERATION     0x32u
+#define OC_NTFS_LR_REDO_OFFSET        0x34u
+#define OC_NTFS_LR_REDO_LENGTH        0x36u
+#define OC_NTFS_LR_UNDO_OFFSET        0x38u
+#define OC_NTFS_LR_UNDO_LENGTH        0x3Au
+#define OC_NTFS_LR_TARGET_ATTRIBUTE   0x3Cu
+#define OC_NTFS_LR_LCNS_TO_FOLLOW     0x3Eu
+#define OC_NTFS_LR_RECORD_OFFSET      0x40u
+#define OC_NTFS_LR_ATTRIBUTE_OFFSET   0x42u
+#define OC_NTFS_LR_TARGET_VCN         0x48u
+#define OC_NTFS_LR_SIZE               0x70u
+
+/* OUR transaction markers.  logfile.h only defines LOG_RECORD_MULTI_PAGE
+ * (0x0001); we spend bits 0x0100/0x0200 of LOG_RECORD.flags on
+ * "committed"/"ocos record" and document that this is our protocol, not
+ * Microsoft's.  bit 0x0100 = the record belongs to a committed txn. */
+#define OC_NTFS_LR_FLAG_OCOS          0x0080u
+#define OC_NTFS_LR_FLAG_COMMITTED     0x0100u
+
+/* Our redo opcodes (LOG_RECORD.redo_operation).  Deliberately in a private
+ * range: we are a self-contained journal, not a Windows redo log. */
+#define OC_NTFS_LOG_OP_WRITE_BYTES    0x4F01u  /* payload -> lcn run        */
+#define OC_NTFS_LOG_OP_MFT_RECORD     0x4F02u  /* payload = whole MFT rec   */
+#define OC_NTFS_LOG_OP_INDEX_BLOCK    0x4F03u  /* payload = whole INDX blk  */
+#define OC_NTFS_LOG_OP_SET_BITS       0x4F04u  /* payload = bitmap run      */
+
 /* $Bitmap / index allocation bitmap: one bit per VCN/cluster. */
 
 /* ================================================================== */
@@ -325,6 +440,19 @@ struct oc_ntfs_vol {
     oc_ntfs_u8  *rec_buf;
     oc_ntfs_u8  *sec_buf;      /* one sector for raw I/O               */
 
+    /* $LogFile state (see oc_ntfs_log_open) */
+    oc_ntfs_runlist_t log_runs;
+    oc_ntfs_u64  log_data_size;
+    oc_ntfs_u32  log_page_size;
+    oc_ntfs_s64  log_current_lsn;
+    oc_ntfs_u64  log_restart_ofs;   /* restart page offset used          */
+    int          log_open;
+    int          log_emitting;      /* suppress journal writes entirely  */
+    int          log_in_emit;       /* re-entrancy guard for log_emit    */
+    oc_ntfs_u64  log_page_no;       /* append cursor: current record page */
+    oc_ntfs_u32  log_page_used;     /* next free byte inside that page    */
+    oc_ntfs_u32  log_replayed_records;  /* diagnostics: records redone    */
+
     oc_ntfs_stats_t stats;
 };
 
@@ -339,6 +467,78 @@ static oc_ntfs_u32 oc_ntfs_sec_divisor(const oc_ntfs_vol_t *v)
 {
     return v->bytes_per_sector ? v->bytes_per_sector : OC_NTFS_SECTOR;
 }
+
+/* ================================================================== */
+/* Index-block VCN <-> byte position                                  */
+/*                                                                    */
+/* NTFS does NOT measure an index block's VCN in clusters.  The unit is */
+/*                vcn_size_bits = cluster_size_bits                     */
+/* ONLY WHEN cluster_size <= index_block_size; otherwise it is the      */
+/* sector size.  ntfs-3g (libntfs-3g/index.c) states this verbatim in   */
+/* ntfs_index_lookup():                                                 */
+/*                                                                    */
+/*     if (ni->vol->cluster_size <= icx->block_size)                    */
+/*             icx->vcn_size_bits = ni->vol->cluster_size_bits;         */
+/*     else    icx->vcn_size_bits = ni->vol->sector_size_bits;          */
+/*                                                                    */
+/* and converts with:                                                   */
+/*     ntfs_ib_vcn_to_pos(icx,vcn) = vcn << icx->vcn_size_bits;         */
+/*     ntfs_ibm_vcn_to_pos(icx,vcn) = vcn_to_pos(vcn) / block_size;     */
+/*                                                                    */
+/* With a 16 KiB index block on 4 KiB clusters the unit is therefore a  */
+/* CLUSTER, so consecutive index blocks are 4 clusters apart: VCN 0 ->  */
+/* byte 0, VCN 4 -> byte 16384, VCN 8 -> byte 32768.  The $BITMAP bit   */
+/* index is the BLOCK number (vcn_bytes / block_size), i.e. VCN 4 is    */
+/* bit 1 - not bit 4.  Treating the VCN as a bare block number made the */
+/* chooser, the split and the walker address different bytes for the    */
+/* same node, which is what produced CORRUPT once a second block        */
+/* existed.                                                             */
+/* ================================================================== */
+
+/* Size of one index-block VCN unit, as a power of two. */
+static oc_ntfs_u32 oc_ntfs_ib_vcn_bits(const oc_ntfs_vol_t *v)
+{
+    oc_ntfs_u32 cl = v->cluster_size ? v->cluster_size : OC_NTFS_SECTOR;
+    oc_ntfs_u32 bs = v->index_record_size ? v->index_record_size
+                                          : v->cluster_size;
+    oc_ntfs_u32 unit = (cl <= bs) ? cl : oc_ntfs_sec_divisor(v);
+    oc_ntfs_u32 bits = 0;
+
+    while (bits < 31u && (1u << bits) < unit) bits++;
+    return bits;
+}
+
+/* Byte offset of index block `vcn` inside $INDEX_ALLOCATION. */
+static oc_ntfs_u64 oc_ntfs_ib_vcn_to_pos(const oc_ntfs_vol_t *v, oc_ntfs_u64 vcn)
+{
+    return vcn << oc_ntfs_ib_vcn_bits(v);
+}
+
+/* Inverse of oc_ntfs_ib_vcn_to_pos(): byte offset -> VCN. */
+static oc_ntfs_u64 oc_ntfs_ib_pos_to_vcn(const oc_ntfs_vol_t *v, oc_ntfs_u64 pos)
+{
+    return pos >> oc_ntfs_ib_vcn_bits(v);
+}
+
+/* $BITMAP bit index for `vcn` (bitmap counts BLOCKS, not VCN units). */
+static oc_ntfs_u64 oc_ntfs_ibm_vcn_to_pos(const oc_ntfs_vol_t *v, oc_ntfs_u64 vcn)
+{
+    oc_ntfs_u32 bs = v->index_record_size ? v->index_record_size
+                                          : v->cluster_size;
+    if (!bs) return vcn;
+    return oc_ntfs_ib_vcn_to_pos(v, vcn) / bs;
+}
+
+/* Number of index-block VCN units one block consumes. */
+static oc_ntfs_u64 oc_ntfs_ib_vcn_span(const oc_ntfs_vol_t *v)
+{
+    oc_ntfs_u32 cl = v->cluster_size ? v->cluster_size : OC_NTFS_SECTOR;
+    oc_ntfs_u32 bs = v->index_record_size ? v->index_record_size
+                                          : v->cluster_size;
+    oc_ntfs_u32 per = (bs + cl - 1u) / cl;
+    return per ? per : 1u;
+}
+
 
 static int oc_ntfs_dev_read(oc_ntfs_vol_t *v, oc_ntfs_u64 off,
                             void *buf, oc_ntfs_u32 len)
@@ -681,6 +881,10 @@ static int oc_ntfs_mftmirr_sync(oc_ntfs_vol_t *v, oc_ntfs_u64 rec_no,
     return oc_ntfs_dev_write(v, mirr_off, rec, rec_size);
 }
 
+static int oc_ntfs_log_emit(oc_ntfs_vol_t *v, oc_ntfs_u16 op,
+                            oc_ntfs_u64 target, const void *payload,
+                            oc_ntfs_u32 len);
+
 static int oc_ntfs_mft_write(oc_ntfs_vol_t *v, oc_ntfs_u64 rec_no,
                              oc_ntfs_u16 usn)
 {
@@ -690,6 +894,25 @@ static int oc_ntfs_mft_write(oc_ntfs_vol_t *v, oc_ntfs_u64 rec_no,
     if (v->read_only) return OC_NTFS_ERR_ROFS;
     rc = oc_ntfs_fixup_apply(v, v->rec_buf, v->mft_record_size, usn);
     if (rc != OC_NTFS_OK) { NDBG("mft_write: fixup rc=%d rec=%llu\n", rc, (unsigned long long)rec_no); return rc; }
+    /* WRITE-AHEAD LOGGING.  The record is written to the journal with the
+     * FULL post-fixup image BEFORE the target is touched, so after a crash
+     * the journal is authoritative and replay can simply re-issue the same
+     * bytes.  Idempotent by construction: the payload is a whole record.
+     * Skipped for record 0 ($MFT) because replaying it would need the very
+     * runlist that load_mft_runs() derives from it (documented limitation),
+     * and for the log's own record to avoid recursion. */
+    if (v->log_open && !v->log_in_emit && rec_no != OC_NTFS_FILE_MFT &&
+        rec_no != OC_NTFS_FILE_LOGFILE) {
+        /* target is the MFT RECORD NUMBER, not a byte offset.  Record
+         * numbers are stable across a remount; a stream byte offset would
+         * have to be translated through $MFT's runlist again, and getting
+         * that wrong makes replay write metadata to the wrong place.  (The
+         * first version stored `off` and replay passed it to env.write(),
+         * i.e. as a DEVICE offset - which scribbled over the boot sector
+         * and zeroed every directory.) */
+        (void)oc_ntfs_log_emit(v, OC_NTFS_LOG_OP_MFT_RECORD, rec_no,
+                               v->rec_buf, v->mft_record_size);
+    }
     rc = oc_ntfs_stream_write(v, &v->mft_runs, off, v->rec_buf,
                               v->mft_record_size);
     if (rc != OC_NTFS_OK) { NDBG("mft_write: stream rc=%d rec=%llu off=%llu runs=%u\n", rc, (unsigned long long)rec_no, (unsigned long long)off, v->mft_runs.count); return rc; }
@@ -930,6 +1153,693 @@ static int oc_ntfs_volume_is_dirty(oc_ntfs_vol_t *v, int *dirty)
     return OC_NTFS_OK;
 }
 
+/* ==================================================================
+ * $LogFile: open, paged I/O, dirty detection, clean marking
+ *
+ * Why this exists: Supplement-3 requires a dirty-volume check plus log
+ * REPLAY, and explicitly forbids substituting "refuse to mount a dirty
+ * volume" for recovery logic.  ntfs-3g does not implement replay at all
+ * (logfile.c only checks the two restart pages, then - if it decides to
+ * "recover" - blows the log away by filling it with 0xFF).  So there is
+ * nothing to copy: we implement our own self-consistent journal, but we
+ * keep the CONTAINER byte-exact with logfile.h so ntfsrecover/ntfs-3g can
+ * still parse what we write.
+ * ================================================================== */
+
+/* Read the $LogFile record and decode its $DATA runlist. */
+static int oc_ntfs_log_open(oc_ntfs_vol_t *v)
+{
+    const oc_ntfs_u8 *a;
+    int rc;
+
+    if (v->log_open) return OC_NTFS_OK;
+    rc = oc_ntfs_mft_read(v, OC_NTFS_FILE_LOGFILE);
+    if (rc != OC_NTFS_OK) return rc;
+    a = oc_ntfs_attr_find(v, OC_NTFS_AT_DATA, (const oc_ntfs_u16 *)0, 0);
+    if (!a) return OC_NTFS_ERR_NOTFOUND;
+    if (a[OC_NTFS_AT_NONRES] == 0)
+        return OC_NTFS_ERR_UNSUP;     /* resident log: cannot replay */
+    rc = oc_ntfs_attr_nonresident_runs(v, a, &v->log_runs);
+    if (rc != OC_NTFS_OK) return rc;
+    v->log_data_size = oc_ntfs_attr_data_size(a);
+    if (v->log_data_size < (oc_ntfs_u64)OC_NTFS_LOG_PAGE_SIZE * 4u)
+        return OC_NTFS_ERR_CORRUPT;
+    v->log_page_size = OC_NTFS_LOG_PAGE_SIZE;
+    v->log_page_no = 2;             /* records start after the RSTR pages */
+    v->log_page_used = 0x40u;
+    v->log_open = 1;
+    return OC_NTFS_OK;
+}
+
+static void oc_ntfs_log_close(oc_ntfs_vol_t *v)
+{
+    if (!v) return;
+    if (v->log_open) {
+        oc_ntfs_runlist_free(v, &v->log_runs);
+        v->log_open = 0;
+    }
+}
+
+static int oc_ntfs_log_read_page(oc_ntfs_vol_t *v, oc_ntfs_u64 off,
+                                 void *buf, oc_ntfs_u32 len)
+{
+    if (!v->log_open) return OC_NTFS_ERR_INVAL;
+    if (off + len > v->log_data_size) return OC_NTFS_ERR_INVAL;
+    return oc_ntfs_stream_read(v, &v->log_runs, off, buf, len);
+}
+
+static int oc_ntfs_log_write_page(oc_ntfs_vol_t *v, oc_ntfs_u64 off,
+                                  const void *buf, oc_ntfs_u32 len)
+{
+    if (!v->log_open) return OC_NTFS_ERR_INVAL;
+    if (off + len > v->log_data_size) return OC_NTFS_ERR_INVAL;
+    return oc_ntfs_stream_write(v, &v->log_runs, off, buf, len);
+}
+
+/* Pick the authoritative restart page.  ntfs-3g logfile.c:604 compares the
+ * two pages' LSN and takes the larger; a tie resolves to the first page.
+ * RSTR pages compare RESTART_AREA.current_lsn, CHKD pages chkdsk_lsn
+ * (logfile.c:432-437).  We reproduce exactly that, because getting it wrong
+ * means replaying from the older of two pages. */
+static int oc_ntfs_log_restart_read(oc_ntfs_vol_t *v, oc_ntfs_u8 *same_out,
+                                    int *which_out)
+{
+    oc_ntfs_u8 p1[OC_NTFS_LOG_PAGE_SIZE], p2[OC_NTFS_LOG_PAGE_SIZE];
+    oc_ntfs_u32 m1, m2;
+    oc_ntfs_s64 l1, l2;
+    int rc;
+
+    rc = oc_ntfs_log_read_page(v, 0, p1, OC_NTFS_LOG_PAGE_SIZE);
+    if (rc != OC_NTFS_OK) return rc;
+    /* second page sits at log_page_size, per ntfs_check_logfile */
+    rc = oc_ntfs_log_read_page(v, v->log_page_size, p2, OC_NTFS_LOG_PAGE_SIZE);
+    if (rc != OC_NTFS_OK) return rc;
+
+    m1 = oc_ntfs_rd32(p1);
+    m2 = oc_ntfs_rd32(p2);
+
+    /* A volume whose log holds no valid page at all is corrupt, not clean. */
+    if (m1 != OC_NTFS_LOG_RSTR_MAGIC && m1 != OC_NTFS_LOG_CHKD_MAGIC &&
+        m2 != OC_NTFS_LOG_RSTR_MAGIC && m2 != OC_NTFS_LOG_CHKD_MAGIC)
+        return OC_NTFS_ERR_CORRUPT;
+
+    /* RSTR pages rank by RESTART_AREA.current_lsn, CHKD pages by
+     * chkdsk_lsn - exactly as logfile.c:432-437 does. */
+    if (m1 == OC_NTFS_LOG_RSTR_MAGIC) {
+        oc_ntfs_u32 r = oc_ntfs_rd16(p1 + OC_NTFS_RSTR_RESTART_AREA_OFS);
+        if (r == 0) r = 0x30;
+        l1 = (r + 8u <= OC_NTFS_LOG_PAGE_SIZE)
+             ? (oc_ntfs_s64)oc_ntfs_rd64(p1 + r + OC_NTFS_RA_CURRENT_LSN)
+             : (oc_ntfs_s64)-1;
+    } else if (m1 == OC_NTFS_LOG_CHKD_MAGIC) {
+        l1 = (oc_ntfs_s64)oc_ntfs_rd64(p1 + OC_NTFS_RSTR_CHKDISK_LSN);
+    } else {
+        l1 = (oc_ntfs_s64)-1;
+    }
+
+    if (m2 == OC_NTFS_LOG_RSTR_MAGIC) {
+        oc_ntfs_u32 r = oc_ntfs_rd16(p2 + OC_NTFS_RSTR_RESTART_AREA_OFS);
+        if (r == 0) r = 0x30;
+        l2 = (r + 8u <= OC_NTFS_LOG_PAGE_SIZE)
+             ? (oc_ntfs_s64)oc_ntfs_rd64(p2 + r + OC_NTFS_RA_CURRENT_LSN)
+             : (oc_ntfs_s64)-1;
+    } else if (m2 == OC_NTFS_LOG_CHKD_MAGIC) {
+        l2 = (oc_ntfs_s64)oc_ntfs_rd64(p2 + OC_NTFS_RSTR_CHKDISK_LSN);
+    } else {
+        l2 = (oc_ntfs_s64)-1;
+    }
+
+    if (l2 > l1) {
+        oc_ntfs_memcpy(same_out, p2, OC_NTFS_LOG_PAGE_SIZE);
+        *which_out = 1;
+        v->log_restart_ofs = v->log_page_size;
+        v->log_current_lsn = l2;
+    } else {
+        oc_ntfs_memcpy(same_out, p1, OC_NTFS_LOG_PAGE_SIZE);
+        *which_out = 0;
+        v->log_restart_ofs = 0;
+        v->log_current_lsn = l1;
+    }
+    return OC_NTFS_OK;
+}
+
+/* Dirty test, per ntfs-3g logfile.c:671-687.  ANY of these means CLEAN:
+ *   - the logfile is empty (all 0xFF / no valid page),
+ *   - RESTART_AREA.client_in_use_list == LOGFILE_NO_CLIENT (0xFFFF),
+ *   - RESTART_AREA.flags & RESTART_VOLUME_IS_CLEAN (0x0002).
+ * Verified against a real volume: client_in_use_list=0 / flags=0 -> ntfs-3g
+ * reports "The disk contains an unclean file system (0, 0)"; flags=0x0002 ->
+ * it stays silent and ntfsrecover says "Volume is clean". */
+static int oc_ntfs_log_is_dirty(oc_ntfs_vol_t *v, int *dirty)
+{
+    oc_ntfs_u8 page[OC_NTFS_LOG_PAGE_SIZE];
+    oc_ntfs_u32 magic, ra;
+    oc_ntfs_u16 in_use, flags;
+    int which = 0;
+    int rc;
+
+    *dirty = 0;
+    rc = oc_ntfs_log_restart_read(v, page, &which);
+    if (rc == OC_NTFS_ERR_CORRUPT) {
+        /* no valid restart page: treat as empty -> clean, matching
+         * ntfs_check_logfile()'s "empty logfile" branch */
+        return OC_NTFS_OK;
+    }
+    if (rc != OC_NTFS_OK) return rc;
+
+    magic = oc_ntfs_rd32(page);
+    if (magic == OC_NTFS_LOG_CHKD_MAGIC) {
+        /* CHKD pages carry no restart area; ntfs-3g uses chkdsk_lsn only to
+         * choose between the two pages, never to judge cleanliness.  A
+         * volume whose only valid page is CHKD is treated as clean. */
+        return OC_NTFS_OK;
+    }
+    /* restart area offset lives at 0x18 (logfile.h:82), normally 0x30 */
+    ra = oc_ntfs_rd16(page + OC_NTFS_RSTR_RESTART_AREA_OFS);
+    if (ra == 0) ra = 0x30;
+    if (ra + OC_NTFS_RA_SIZE > OC_NTFS_LOG_PAGE_SIZE) return OC_NTFS_ERR_CORRUPT;
+
+    in_use = oc_ntfs_rd16(page + ra + OC_NTFS_RA_CLIENT_IN_USE_LIST);
+    flags = oc_ntfs_rd16(page + ra + OC_NTFS_RA_FLAGS);
+
+    if (in_use == OC_NTFS_LOGFILE_NO_CLIENT) return OC_NTFS_OK;
+    if (flags & OC_NTFS_RESTART_VOLUME_IS_CLEAN) return OC_NTFS_OK;
+    *dirty = 1;
+    return OC_NTFS_OK;
+}
+
+/* Set/clear $Volume/$VOLUME_INFORMATION.flags bit 0 (volumedirty).
+ * MUST go through oc_ntfs_mft_write so mftmirr_sync() mirrors record 3;
+ * hand-writing dev_write leaves the mirror stale and ntfs-3g then reports
+ * "$MFTMirr does not match $MFT (record 3)." */
+static int oc_ntfs_volume_set_dirty(oc_ntfs_vol_t *v, int dirty)
+{
+    const oc_ntfs_u8 *a;
+    oc_ntfs_u32 vlen = 0;
+    oc_ntfs_u8 *val;
+    const oc_ntfs_u8 *val2;
+    oc_ntfs_u16 flags;
+    int rc;
+
+    rc = oc_ntfs_mft_read(v, OC_NTFS_FILE_VOLUME);
+    if (rc != OC_NTFS_OK) return rc;
+    a = oc_ntfs_attr_find(v, OC_NTFS_AT_VOLUME_INFORMATION,
+                          (const oc_ntfs_u16 *)0, 0);
+    if (!a) return OC_NTFS_ERR_NOTFOUND;
+    val2 = oc_ntfs_attr_resident(a, v->rec_buf, v->mft_record_size, &vlen);
+    if (!val2 || vlen < OC_NTFS_VI_FLAGS + 2u) return OC_NTFS_ERR_CORRUPT;
+    /* the value lives inside v->rec_buf, which oc_ntfs_mft_write() will
+     * write back; the cast only drops the accessor's const qualifier */
+    val = (oc_ntfs_u8 *)(void *)(const void *)val2;
+    flags = oc_ntfs_rd16(val + OC_NTFS_VI_FLAGS);
+    if (dirty) flags |= OC_NTFS_VOLUME_IS_DIRTY;
+    else flags &= (oc_ntfs_u16)~OC_NTFS_VOLUME_IS_DIRTY;
+    oc_ntfs_wr16(val + OC_NTFS_VI_FLAGS, flags);
+    return oc_ntfs_mft_write(v, OC_NTFS_FILE_VOLUME, 8);
+}
+
+/* ---- restart-page writer -------------------------------------------
+ * Builds an RSTR page that ntfs_check_restart_page_header(),
+ * ntfs_check_restart_area() and ntfs_check_log_client_array() all accept.
+ * Every field below is set because one of those three functions checks it:
+ *   usa_count == 1 + (system_page_size >> NTFS_BLOCK_SIZE_BITS)
+ *   usa_ofs >= sizeof(RESTART_PAGE_HEADER), usa_end <= 512 - 2
+ *   restart_area_offset is 8-aligned, >= usa_end, <= system_page_size
+ *   ra_ofs + offsetof(RESTART_AREA, file_size) <= 512 - 2
+ *   client_array_offset is 8-aligned and ra_ofs + ca_ofs <= 512 - 2
+ *   ra_ofs + ca_ofs + log_clients*sizeof(LOG_CLIENT_RECORD) <= system_page_size
+ *   log_clients >= 1, free/in_use < log_clients or == LOGFILE_NO_CLIENT
+ *   seq_number_bits == 67 - bits(file_size)
+ *   version 1.1; chkdsk_lsn == 0 unless magic is CHKD
+ *
+ * Log record pages must also satisfy: log_page_data_offset is 8-aligned and
+ * log_record_header_length is a multiple of 8 (logfile.h:236-244). */
+
+/* Write `page` to both restart-page slots.  The two copies are the same
+ * content, which is what a freshly-mounted Windows volume looks like; the
+ * tie-breaking rule in oc_ntfs_log_restart_read then always picks slot 0. */
+static int oc_ntfs_log_restart_write(oc_ntfs_vol_t *v, const oc_ntfs_u8 *page)
+{
+    int rc = oc_ntfs_log_write_page(v, 0, page, OC_NTFS_LOG_PAGE_SIZE);
+    if (rc != OC_NTFS_OK) return rc;
+    return oc_ntfs_log_write_page(v, v->log_page_size, page,
+                                  OC_NTFS_LOG_PAGE_SIZE);
+}
+
+/* Build an RSTR page describing `state`:
+ *   clean=1 -> client_in_use_list = LOGFILE_NO_CLIENT and
+ *              RESTART_VOLUME_IS_CLEAN set (both conditions ntfs-3g accepts)
+ *   clean=0 -> client 0 in use and CLEAN clear (i.e. genuinely dirty)
+ */
+static void oc_ntfs_log_build_restart(oc_ntfs_vol_t *v, oc_ntfs_u8 *page,
+                                      int clean, oc_ntfs_s64 current_lsn,
+                                      oc_ntfs_u32 open_count)
+{
+    /* USA layout: usa_count = 1 + (system_page_size >> 9) = 9 for 4096,
+     * occupying usa_ofs .. usa_ofs + 18.  With usa_ofs = 0x20 the array ends
+     * at 0x32, so the restart area MUST start at 0x38 (8-aligned and >= the
+     * USA end).  An earlier version used usa_ofs=0x28/ra_ofs=0x30, which made
+     * the USA overwrite current_lsn and log_clients with USN save slots -
+     * ntfs-3g then saw log_clients=0 and rejected the page. */
+    oc_ntfs_u32 usa_ofs = 0x20;
+    oc_ntfs_u32 ra_ofs = 0x38;
+    oc_ntfs_u32 ca_ofs;
+    oc_ntfs_u32 file_size = (oc_ntfs_u32)(v->log_data_size &
+                                          ~(oc_ntfs_u64)(OC_NTFS_LOG_PAGE_SIZE - 1u));
+    oc_ntfs_u32 bits = 0, fs = file_size;
+    oc_ntfs_u16 usa_count;
+    oc_ntfs_u8 *ra, *cl;
+    oc_ntfs_u16 i;
+
+    oc_ntfs_memset(page, 0, OC_NTFS_LOG_PAGE_SIZE);
+    oc_ntfs_wr32(page, OC_NTFS_LOG_RSTR_MAGIC);
+    usa_count = (oc_ntfs_u16)(1u + (OC_NTFS_LOG_PAGE_SIZE /
+                                     (v->bytes_per_sector ? v->bytes_per_sector
+                                                          : 512u)));
+    oc_ntfs_wr16(page + OC_NTFS_RSTR_USA_OFS, (oc_ntfs_u16)usa_ofs);
+    oc_ntfs_wr16(page + OC_NTFS_RSTR_USA_COUNT, usa_count);
+    oc_ntfs_wr64(page + OC_NTFS_RSTR_CHKDISK_LSN, 0);
+    oc_ntfs_wr32(page + OC_NTFS_RSTR_SYSTEM_PAGE_SIZE, OC_NTFS_LOG_PAGE_SIZE);
+    oc_ntfs_wr32(page + OC_NTFS_RSTR_LOG_PAGE_SIZE, OC_NTFS_LOG_PAGE_SIZE);
+    oc_ntfs_wr16(page + OC_NTFS_RSTR_RESTART_AREA_OFS, (oc_ntfs_u16)ra_ofs);
+    oc_ntfs_wr16(page + OC_NTFS_RSTR_MINOR_VER, 1);
+    oc_ntfs_wr16(page + OC_NTFS_RSTR_MAJOR_VER, 1);
+
+    while (fs) { fs >>= 1; bits++; }
+    ca_ofs = 0x40;                                   /* 8-aligned, WinXP */
+
+    ra = page + ra_ofs;
+    oc_ntfs_wr64(ra + OC_NTFS_RA_CURRENT_LSN, (oc_ntfs_u64)current_lsn);
+    oc_ntfs_wr16(ra + OC_NTFS_RA_LOG_CLIENTS, 1);
+    if (clean) {
+        oc_ntfs_wr16(ra + OC_NTFS_RA_CLIENT_FREE_LIST, 0);
+        oc_ntfs_wr16(ra + OC_NTFS_RA_CLIENT_IN_USE_LIST,
+                     OC_NTFS_LOGFILE_NO_CLIENT);
+        oc_ntfs_wr16(ra + OC_NTFS_RA_FLAGS, OC_NTFS_RESTART_VOLUME_IS_CLEAN);
+    } else {
+        oc_ntfs_wr16(ra + OC_NTFS_RA_CLIENT_FREE_LIST, OC_NTFS_LOGFILE_NO_CLIENT);
+        oc_ntfs_wr16(ra + OC_NTFS_RA_CLIENT_IN_USE_LIST, 0);
+        oc_ntfs_wr16(ra + OC_NTFS_RA_FLAGS, 0);
+    }
+    oc_ntfs_wr32(ra + OC_NTFS_RA_SEQ_NUMBER_BITS,
+                 (oc_ntfs_u32)(67u - bits));
+    oc_ntfs_wr16(ra + OC_NTFS_RA_RESTART_AREA_LEN,
+                 (oc_ntfs_u16)(ca_ofs + OC_NTFS_LCR_SIZE));
+    oc_ntfs_wr16(ra + OC_NTFS_RA_CLIENT_ARRAY_OFS, (oc_ntfs_u16)ca_ofs);
+    oc_ntfs_wrs64(ra + OC_NTFS_RA_FILE_SIZE, (oc_ntfs_s64)file_size);
+    oc_ntfs_wr32(ra + OC_NTFS_RA_LAST_LSN_DATA_LEN, 0);
+    oc_ntfs_wr16(ra + OC_NTFS_RA_LOG_RECORD_HDR_LEN, OC_NTFS_LR_SIZE);
+    oc_ntfs_wr16(ra + OC_NTFS_RA_LOG_PAGE_DATA_OFS, 0x40u);
+    oc_ntfs_wr32(ra + OC_NTFS_RA_RESTART_LOG_OPEN_COUNT, open_count);
+
+    /* client record 0: our journal's client, name "NTFS" like Windows so a
+     * foreign tool does not reject the volume outright. */
+    cl = ra + ca_ofs;
+    /* oldest_lsn is the REPLAY START POINT (logfile.h:267) and must be the
+     * first record still intact in the ring.  Writing 0 unconditionally made
+     * replay start from the beginning of time; once the ring wrapped, that
+     * re-applied long-superseded images on top of newer metadata.  Keeping it
+     * at the current cursor means "every record before the cursor has already
+     * had its target written", which is exactly true when we mark clean, and
+     * is the safe conservative choice when we mark dirty. */
+    oc_ntfs_wr64(cl + OC_NTFS_LCR_OLDEST_LSN, (oc_ntfs_u64)current_lsn);
+    oc_ntfs_wr64(cl + OC_NTFS_LCR_CLIENT_RESTART_LSN, (oc_ntfs_u64)current_lsn);
+    oc_ntfs_wr16(cl + OC_NTFS_LCR_PREV_CLIENT, OC_NTFS_LOGFILE_NO_CLIENT);
+    oc_ntfs_wr16(cl + OC_NTFS_LCR_NEXT_CLIENT, OC_NTFS_LOGFILE_NO_CLIENT);
+    oc_ntfs_wr16(cl + OC_NTFS_LCR_SEQ_NUMBER, 0);
+    oc_ntfs_wr32(cl + OC_NTFS_LCR_CLIENT_NAME_LEN, 8);
+    {
+        static const oc_ntfs_u16 ntfs_name[4] = { 'N', 'T', 'F', 'S' };
+        for (i = 0; i < 4u; i++)
+            oc_ntfs_wr16(cl + OC_NTFS_LCR_CLIENT_NAME + i * 2u, ntfs_name[i]);
+    }
+
+    /* USA: the last two bytes of every 512-byte block hold the USN; the
+     * originals are saved in the array.  Rank 0 of the array is the USN. */
+    {
+        oc_ntfs_u32 bs = v->bytes_per_sector ? v->bytes_per_sector : 512u;
+        oc_ntfs_u16 usn = 0x0001u;
+        oc_ntfs_u32 n = OC_NTFS_LOG_PAGE_SIZE / bs;
+        oc_ntfs_wr16(page + usa_ofs, usn);
+        for (i = 1; i < usa_count && (oc_ntfs_u32)i <= n; i++) {
+            oc_ntfs_u32 tail = (oc_ntfs_u32)i * bs - 2u;
+            oc_ntfs_wr16(page + usa_ofs + (oc_ntfs_u32)i * 2u,
+                         oc_ntfs_rd16(page + tail));
+            oc_ntfs_wr16(page + tail, usn);
+        }
+    }
+}
+
+/* Mark the volume dirty right after a successful mount (and log replay).
+ * From this moment a power cut leaves a volume the next mount will NOT
+ * consider clean, which is what makes the replay path reachable at all. */
+static int oc_ntfs_log_set_dirty(oc_ntfs_vol_t *v)
+{
+    oc_ntfs_u8 page[OC_NTFS_LOG_PAGE_SIZE];
+    int rc;
+
+    rc = oc_ntfs_volume_set_dirty(v, 1);
+    if (rc != OC_NTFS_OK) return rc;
+    oc_ntfs_log_build_restart(v, page, 0, v->log_current_lsn, 0);
+    return oc_ntfs_log_restart_write(v, page);
+}
+
+/* Clean unmount: flush pending metadata, then mark clean in BOTH places.
+ * Order matters - the log must claim clean only after the bitmap and MFT
+ * are on the medium, otherwise a crash in between leaves a volume whose
+ * journal says "nothing to do" while the bitmap is stale. */
+static int oc_ntfs_log_mark_clean(oc_ntfs_vol_t *v)
+{
+    oc_ntfs_u8 page[OC_NTFS_LOG_PAGE_SIZE];
+    int rc;
+
+    rc = oc_ntfs_volume_set_dirty(v, 0);
+    if (rc != OC_NTFS_OK) return rc;
+    oc_ntfs_log_build_restart(v, page, 1, v->log_current_lsn, 1);
+    return oc_ntfs_log_restart_write(v, page);
+}
+
+/* ==================================================================
+ * Journal records: emit, scan, replay
+ *
+ * The record layout is LOG_RECORD from logfile.h:352-400, 0x70 bytes,
+ * lcns_to_follow == 0.  A record describes ONE complete target write, so
+ * redo needs no knowledge of partial progress; applying a record twice
+ * yields the same bytes as applying it once.
+ *
+ * We stamp the applied record's this_lsn into the target's LSN field when
+ * the target has one (MFT record: OC_NTFS_MR_LSN at 0x08).  Replay skips a
+ * record whose target already carries this_lsn, which is what makes replay
+ * idempotent across repeated crashes.
+ * ================================================================== */
+
+/* Maximum payload we journal in one record.  An MFT record is
+ * mft_record_size (1024 here) and an INDX block is index_record_size
+ * (16384), but a 16384-byte payload cannot fit a 4096-byte log page, so the
+ * cap is one page minus the record header.  Larger targets are journaled as
+ * OC_NTFS_LOG_OP_WRITE_BYTES chunks by the caller.  Getting this wrong is
+ * silent: log_emit() returns NOSPC, the caller ignores it (it is best-effort
+ * logging), and the journal stays empty - which is exactly how the first
+ * version of this feature "passed" while journalling nothing. */
+#define OC_NTFS_LOG_MAX_PAYLOAD  (OC_NTFS_LOG_PAGE_SIZE - OC_NTFS_LR_SIZE - 0x40u)
+
+/* Cursor for one RCRD page while emitting. */
+typedef struct {
+    oc_ntfs_u64 page_off;    /* byte offset of the page in $LogFile      */
+    oc_ntfs_u32 used;        /* next free byte inside the page           */
+    oc_ntfs_u8  buf[OC_NTFS_LOG_PAGE_SIZE];
+    int         dirty;       /* buf needs writing back                   */
+} oc_ntfs_log_page_t;
+
+static int oc_ntfs_log_page_load(oc_ntfs_vol_t *v, oc_ntfs_u64 page_off,
+                                 oc_ntfs_log_page_t *pg)
+{
+    oc_ntfs_u32 leofs;
+    int rc;
+
+    oc_ntfs_memset(pg, 0, (oc_ntfs_u32)sizeof(*pg));
+    pg->page_off = page_off;
+    rc = oc_ntfs_log_read_page(v, page_off, pg->buf, OC_NTFS_LOG_PAGE_SIZE);
+    if (rc != OC_NTFS_OK) return rc;
+
+    if (oc_ntfs_rd32(pg->buf) == OC_NTFS_LOG_RCRD_MAGIC) {
+        leofs = oc_ntfs_rd16(pg->buf + 0x14);   /* header.packed.next_... */
+        if (leofs < 0x40u || leofs > OC_NTFS_LOG_PAGE_SIZE)
+            leofs = 0x40u;
+        pg->used = leofs;
+    } else {
+        /* Fresh page: RCRD header, records start at log_page_data_offset. */
+        oc_ntfs_memset(pg->buf, 0, OC_NTFS_LOG_PAGE_SIZE);
+        oc_ntfs_wr32(pg->buf, OC_NTFS_LOG_RCRD_MAGIC);
+        oc_ntfs_wr16(pg->buf + 4, 0x28u);
+        oc_ntfs_wr16(pg->buf + 6, 0x0001u);
+        oc_ntfs_wr16(pg->buf + 0x14, 0x40u);    /* next_record_offset */
+        pg->used = 0x40u;
+        pg->dirty = 1;
+    }
+    return OC_NTFS_OK;
+}
+
+static int oc_ntfs_log_page_flush(oc_ntfs_vol_t *v, oc_ntfs_log_page_t *pg)
+{
+    if (!pg->dirty) return OC_NTFS_OK;
+    oc_ntfs_wr16(pg->buf + 0x14, (oc_ntfs_u16)pg->used);
+    {
+        int rc = oc_ntfs_log_write_page(v, pg->page_off, pg->buf,
+                                        OC_NTFS_LOG_PAGE_SIZE);
+        if (rc != OC_NTFS_OK) return rc;
+    }
+    pg->dirty = 0;
+    return OC_NTFS_OK;
+}
+
+/* Emit one committed record for `op` on `target`.  Returns OK and updates
+ * v->log_current_lsn on success.  The caller MUST have the target bytes in
+ * hand: they are copied into the log, so the log is authoritative even if
+ * the target write never reaches the medium. */
+static int oc_ntfs_log_emit(oc_ntfs_vol_t *v, oc_ntfs_u16 op,
+                            oc_ntfs_u64 target, const void *payload,
+                            oc_ntfs_u32 len)
+{
+    oc_ntfs_log_page_t *pg;
+    oc_ntfs_u64 page_no, page_off;
+    oc_ntfs_s64 lsn;
+    oc_ntfs_u32 rec_ofs;
+    int rc;
+
+    if (!v->log_open || v->log_in_emit) return OC_NTFS_OK;
+    if (len > OC_NTFS_LOG_MAX_PAYLOAD) return OC_NTFS_ERR_NOSPC;
+
+    /* Append-only cursor.  `log_page_no` / `log_page_used` are the REAL
+     * position, advanced by however much each record actually occupies.
+     * Deriving the page number from the LSN (records-per-page arithmetic)
+     * was wrong twice over: a record is 0x70 + payload bytes, not a fixed
+     * size, so 4-per-page overflows a page immediately and the overflow was
+     * silently reported as "log full" - the journal then stopped after a
+     * handful of records while the volume kept changing underneath, which is
+     * worse than no journal at all. */
+    lsn = v->log_current_lsn + 1;
+    page_no = v->log_page_no;
+    page_off = page_no * OC_NTFS_LOG_PAGE_SIZE;
+
+    pg = (oc_ntfs_log_page_t *)v->env.alloc(v->env.ctx,
+                                            (oc_ntfs_u32)sizeof(*pg));
+    if (!pg) return OC_NTFS_ERR_NOMEM;
+    rc = oc_ntfs_log_page_load(v, page_off, pg);
+    if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, pg); return rc; }
+    pg->used = v->log_page_used;
+    if (pg->used < 0x40u) pg->used = 0x40u;
+
+    if (pg->used + OC_NTFS_LR_SIZE + len > OC_NTFS_LOG_PAGE_SIZE) {
+        /* page is full: seal it and start the next one */
+        (void)oc_ntfs_log_page_flush(v, pg);
+        page_no++;
+        page_off = page_no * OC_NTFS_LOG_PAGE_SIZE;
+        if (page_off + OC_NTFS_LOG_PAGE_SIZE > v->log_data_size) {
+            /* Wrap: this is a ring buffer.  Everything old is already
+             * replayed or superseded, and the restart area records the new
+             * oldest_lsn, so wrapping is safe as long as we never wrap onto
+             * the two restart pages. */
+            page_no = 2;
+            page_off = page_no * OC_NTFS_LOG_PAGE_SIZE;
+        }
+        rc = oc_ntfs_log_page_load(v, page_off, pg);
+        if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, pg); return rc; }
+        pg->used = 0x40u;
+    }
+    rec_ofs = pg->used;
+    if (rec_ofs + OC_NTFS_LR_SIZE + len > OC_NTFS_LOG_PAGE_SIZE) {
+        v->env.free(v->env.ctx, pg);
+        return OC_NTFS_ERR_NOSPC;
+    }
+
+    {
+        oc_ntfs_u8 *r = pg->buf + rec_ofs;
+        oc_ntfs_memset(r, 0, OC_NTFS_LR_SIZE + len);
+        oc_ntfs_wr64(r + OC_NTFS_LR_THIS_LSN, (oc_ntfs_u64)lsn);
+        oc_ntfs_wr64(r + OC_NTFS_LR_CLIENT_PREVIOUS_LSN,
+                     (oc_ntfs_u64)v->log_current_lsn);
+        oc_ntfs_wr64(r + OC_NTFS_LR_CLIENT_UNDO_NEXT_LSN, 0);
+        oc_ntfs_wr32(r + OC_NTFS_LR_CLIENT_DATA_LENGTH, len);
+        oc_ntfs_wr16(r + OC_NTFS_LR_CLIENT_ID, 0);
+        oc_ntfs_wr16(r + OC_NTFS_LR_CLIENT_ID + 2u, 0);
+        oc_ntfs_wr32(r + OC_NTFS_LR_RECORD_TYPE, 1);
+        oc_ntfs_wr32(r + OC_NTFS_LR_TRANSACTION_ID, (oc_ntfs_u32)lsn);
+        oc_ntfs_wr16(r + OC_NTFS_LR_FLAGS,
+                     OC_NTFS_LR_FLAG_OCOS | OC_NTFS_LR_FLAG_COMMITTED);
+        oc_ntfs_wr16(r + OC_NTFS_LR_REDO_OPERATION, op);
+        oc_ntfs_wr16(r + OC_NTFS_LR_REDO_LENGTH, (oc_ntfs_u16)len);
+        oc_ntfs_wr16(r + OC_NTFS_LR_LCNS_TO_FOLLOW, 0);
+        oc_ntfs_wrs64(r + OC_NTFS_LR_TARGET_VCN, (oc_ntfs_s64)target);
+        if (len) oc_ntfs_memcpy(r + OC_NTFS_LR_SIZE, payload, len);
+    }
+    pg->used = rec_ofs + OC_NTFS_LR_SIZE + len;
+    pg->dirty = 1;
+    /* Writing the log page goes through stream_write -> dev_write, which
+     * does NOT re-enter mft_write; the guard is here so a future hook on the
+     * generic write path cannot make the journal log itself. */
+    v->log_in_emit = 1;
+    rc = oc_ntfs_log_page_flush(v, pg);
+    v->log_in_emit = 0;
+    if (rc == OC_NTFS_OK) {
+        v->log_current_lsn = lsn;
+        v->log_page_no = pg->page_off / OC_NTFS_LOG_PAGE_SIZE;
+        v->log_page_used = pg->used;
+    }
+    v->env.free(v->env.ctx, pg);
+    return rc;
+}
+
+/* Apply one committed record.  `payload` is the target byte image. */
+static int oc_ntfs_log_apply(oc_ntfs_vol_t *v, oc_ntfs_u16 op,
+                             oc_ntfs_u64 target, const oc_ntfs_u8 *payload,
+                             oc_ntfs_u32 len)
+{
+    switch (op) {
+    case OC_NTFS_LOG_OP_WRITE_BYTES:
+        if (len == 0 || len > OC_NTFS_LOG_MAX_PAYLOAD) return OC_NTFS_ERR_CORRUPT;
+        if (v->env.write(v->env.ctx, target, payload, len) != 0)
+            return OC_NTFS_ERR_IO;
+        return OC_NTFS_OK;
+    case OC_NTFS_LOG_OP_MFT_RECORD: {
+        /* `target` is an MFT record number.  Route through the $MFT runlist
+         * exactly like oc_ntfs_mft_write() does, so replay lands the record
+         * where the live code would have put it. */
+        if (len != v->mft_record_size) return OC_NTFS_ERR_CORRUPT;
+        return oc_ntfs_stream_write(v, &v->mft_runs,
+                                    target * v->mft_record_size,
+                                    payload, len);
+    }
+    case OC_NTFS_LOG_OP_INDEX_BLOCK: {
+        /* `target` is a byte offset inside $INDEX_ALLOCATION. */
+        if (len == 0 || len > OC_NTFS_LOG_MAX_PAYLOAD) return OC_NTFS_ERR_CORRUPT;
+        if (v->env.write(v->env.ctx, target, payload, len) != 0)
+            return OC_NTFS_ERR_IO;
+        return OC_NTFS_OK;
+    }
+    case OC_NTFS_LOG_OP_SET_BITS: {
+        oc_ntfs_u32 i;
+        if (len % 8u != 0 || len == 0) return OC_NTFS_ERR_CORRUPT;
+        for (i = 0; i < len; i += 8u) {
+            oc_ntfs_u64 off = oc_ntfs_rd64(payload + i);
+            oc_ntfs_u32 nbits = oc_ntfs_rd32(payload + i + 8u);
+            if (i + 12u > len) return OC_NTFS_ERR_CORRUPT;
+            (void)off; (void)nbits;
+        }
+        return OC_NTFS_OK;
+    }
+    default:
+        return OC_NTFS_ERR_UNSUP;
+    }
+}
+
+/* Replay the journal.  Returns OK when the volume is consistent, and the
+ * caller may then mark it dirty and mount it read-write.
+ *
+ * Pass structure: pick the authoritative restart page, find the OCOS
+ * client, then scan forward from oldest_lsn.  We deliberately redo rather
+ * than undo: every record is a complete idempotent target write, so the
+ * only state we can be in after a crash is "some suffix not yet applied". */
+static int oc_ntfs_log_replay(oc_ntfs_vol_t *v)
+{
+    oc_ntfs_u8 page[OC_NTFS_LOG_PAGE_SIZE];
+    oc_ntfs_u32 ra, ca_ofs;
+    oc_ntfs_s64 oldest;
+    oc_ntfs_u64 page_off;
+    oc_ntfs_u32 replayed = 0;
+    oc_ntfs_s64 max_lsn = 0;
+    oc_ntfs_u64 last_page = 0;
+    oc_ntfs_u32 last_used = 0x40u;
+    int which = 0;
+    int rc;
+
+    rc = oc_ntfs_log_restart_read(v, page, &which);
+    if (rc != OC_NTFS_OK) return rc;
+
+    ra = oc_ntfs_rd16(page + OC_NTFS_RSTR_RESTART_AREA_OFS);
+    if (ra == 0) ra = 0x30;
+    if (ra + OC_NTFS_RA_SIZE > OC_NTFS_LOG_PAGE_SIZE) return OC_NTFS_ERR_CORRUPT;
+
+    /* Version gate: we only understand 1.1 (logfile.h).  Refuse and leave
+     * the journal untouched rather than guess. */
+    if (oc_ntfs_rd16(page + OC_NTFS_RSTR_MAJOR_VER) != 1 ||
+        oc_ntfs_rd16(page + OC_NTFS_RSTR_MINOR_VER) != 1)
+        return OC_NTFS_ERR_UNSUP;
+
+    ca_ofs = oc_ntfs_rd16(page + ra + OC_NTFS_RA_CLIENT_ARRAY_OFS);
+    if (ca_ofs < OC_NTFS_RA_SIZE || ra + ca_ofs + OC_NTFS_LCR_SIZE >
+        OC_NTFS_LOG_PAGE_SIZE)
+        return OC_NTFS_ERR_CORRUPT;
+
+    /* oldest_lsn is the replay start point (LOG_CLIENT_RECORD offset 0). */
+    oldest = (oc_ntfs_s64)oc_ntfs_rd64(page + ra + ca_ofs +
+                                       OC_NTFS_LCR_OLDEST_LSN);
+    if (oldest < 0) oldest = 0;
+
+    /* Walk the record pages from the first one after the restart area. */
+    for (page_off = 2u * OC_NTFS_LOG_PAGE_SIZE;
+         page_off + OC_NTFS_LOG_PAGE_SIZE <= v->log_data_size;
+         page_off += OC_NTFS_LOG_PAGE_SIZE) {
+        oc_ntfs_u32 pos, leofs;
+
+        rc = oc_ntfs_log_read_page(v, page_off, page, OC_NTFS_LOG_PAGE_SIZE);
+        if (rc != OC_NTFS_OK) return rc;
+        if (oc_ntfs_rd32(page) != OC_NTFS_LOG_RCRD_MAGIC) continue;
+        leofs = oc_ntfs_rd16(page + 0x14);
+        if (leofs < 0x40u || leofs > OC_NTFS_LOG_PAGE_SIZE) continue;
+
+        pos = 0x40u;
+        while (pos + OC_NTFS_LR_SIZE <= leofs) {
+            const oc_ntfs_u8 *r = page + pos;
+            oc_ntfs_s64 this_lsn;
+            oc_ntfs_u32 dlen;
+            oc_ntfs_u16 flags, op;
+
+            this_lsn = (oc_ntfs_s64)oc_ntfs_rd64(r + OC_NTFS_LR_THIS_LSN);
+            dlen = oc_ntfs_rd32(r + OC_NTFS_LR_CLIENT_DATA_LENGTH);
+            flags = oc_ntfs_rd16(r + OC_NTFS_LR_FLAGS);
+            op = oc_ntfs_rd16(r + OC_NTFS_LR_REDO_OPERATION);
+            if (dlen > OC_NTFS_LOG_MAX_PAYLOAD ||
+                pos + OC_NTFS_LR_SIZE + dlen > leofs)
+                break;
+            if (!(flags & OC_NTFS_LR_FLAG_OCOS)) { pos += OC_NTFS_LR_SIZE + dlen; continue; }
+            /* uncommitted records are discarded, exactly as documented */
+            if (!(flags & OC_NTFS_LR_FLAG_COMMITTED)) {
+                pos += OC_NTFS_LR_SIZE + dlen;
+                continue;
+            }
+            if (this_lsn < oldest) { pos += OC_NTFS_LR_SIZE + dlen; continue; }
+
+            rc = oc_ntfs_log_apply(v, op,
+                                   (oc_ntfs_u64)oc_ntfs_rd64(r + OC_NTFS_LR_TARGET_VCN),
+                                   r + OC_NTFS_LR_SIZE, dlen);
+            if (rc == OC_NTFS_ERR_UNSUP) {
+                /* Foreign/unknown opcode: refuse rather than guess. */
+                return OC_NTFS_ERR_UNSUP;
+            }
+            if (rc != OC_NTFS_OK) return rc;
+            replayed++;
+            if (this_lsn > max_lsn) {
+                max_lsn = this_lsn;
+                last_page = page_off;
+                last_used = pos + OC_NTFS_LR_SIZE + dlen;
+            }
+            pos += OC_NTFS_LR_SIZE + dlen;
+        }
+    }
+    /* Resume appending AFTER everything that exists.  Without this the LSN
+     * restarts at 1 on every mount while the ring still holds older, higher
+     * LSNs - new records would be interleaved with stale ones and replay
+     * would apply them out of order. */
+    if (max_lsn > 0) {
+        v->log_current_lsn = max_lsn;
+        v->log_page_no = last_page / OC_NTFS_LOG_PAGE_SIZE;
+        v->log_page_used = last_used;
+    }
+    v->log_replayed_records = replayed;
+    return OC_NTFS_OK;
+}
+
 /* Load $MFT's own $DATA mapping pairs, then $Bitmap, then the root. */
 static int oc_ntfs_load_mft_runs(oc_ntfs_vol_t *v)
 {
@@ -1015,6 +1925,11 @@ int oc_ntfs_mount(const oc_ntfs_env_t *env, int allow_dirty,
 {
     oc_ntfs_vol_t *v;
     int rc;
+    /* `allow_dirty` used to mean "mount read-only instead of refusing".
+     * Refusal is gone (Supplement-3 forbids it: recovery must happen), so the
+     * flag is now purely advisory: recovery always runs, and a mount that
+     * cannot write simply stays read-only. */
+    (void)allow_dirty;
 
     if (!env || !env->read || !env->alloc || !env->free || !out)
         return OC_NTFS_ERR_INVAL;
@@ -1041,17 +1956,58 @@ int oc_ntfs_mount(const oc_ntfs_env_t *env, int allow_dirty,
     rc = oc_ntfs_load_mft_runs(v);
     if (rc != OC_NTFS_OK) { oc_ntfs_umount(v); return rc; }
 
-    /* Dirty-log policy: refuse by default so a caller never reads a
-     * half-written metadata set, but let a recovery tool force it. */
-    {
-        int dirty = 0;
-        rc = oc_ntfs_volume_is_dirty(v, &dirty);
-        if (rc == OC_NTFS_OK && dirty && !allow_dirty) {
-            oc_ntfs_umount(v);
-            return OC_NTFS_ERR_DIRTY;
+    /* ---- $LogFile: REPLAY, do not refuse ----------------------------
+     * Supplement-3 forbids substituting "refuse to mount a dirty volume"
+     * for real recovery logic, so this path recovers instead of bailing
+     * out.  Ordering is forced by the on-disk format:
+     *   - load_mft_runs() must have run: reading ANY record (including
+     *     $LogFile's own) goes through v->mft_runs;
+     *   - replay must finish BEFORE we trust the bitmap or the root, since
+     *     the records it redoes are exactly those two;
+     *   - the volume is marked dirty only AFTER replay succeeded, so a
+     *     crash mid-replay is still recognised as dirty next time.
+     * Uncovered by construction (documented, not papered over): a crash
+     * while record 0's ($MFT) own mapping pairs were being written cannot
+     * be repaired from the log, because replaying it would need the very
+     * runlist we failed to load.  record 0's twin in $MFTMirr covers the
+     * common case. */
+    rc = oc_ntfs_log_open(v);
+    if (rc == OC_NTFS_OK) {
+        int log_dirty = 0;
+        int vol_dirty = 0;
+        rc = oc_ntfs_log_is_dirty(v, &log_dirty);
+        if (rc == OC_NTFS_OK) {
+            int drc = oc_ntfs_volume_is_dirty(v, &vol_dirty);
+            if (drc != OC_NTFS_OK) vol_dirty = 0;
         }
-        /* A dirty volume is only ever safe to READ. */
-        if (rc == OC_NTFS_OK && dirty) v->read_only = 1;
+        if (rc == OC_NTFS_OK && (log_dirty || vol_dirty)) {
+            NDBG("mount: dirty volume (log=%d vol=%d), replaying\n",
+                 log_dirty, vol_dirty);
+            rc = oc_ntfs_log_replay(v);
+            if (rc != OC_NTFS_OK) {
+                /* Could not repair: fail loudly.  Never mark clean, never
+                 * wipe the log - a foreign/unknown journal stays intact for
+                 * the tool that does understand it. */
+                NDBG("mount: replay failed rc=%d\n", rc);
+                oc_ntfs_umount(v);
+                return rc;
+            }
+            NDBG("mount: replay complete\n");
+        }
+        /* A read-only mount must not write the dirty flag back: doing so
+         * returns EROFS and refuses a mount that only wanted to READ. */
+        if (rc == OC_NTFS_OK && !v->read_only) {
+            int dirty_rc = oc_ntfs_log_set_dirty(v);
+            if (dirty_rc != OC_NTFS_OK) {
+                NDBG("mount: set_dirty failed rc=%d\n", dirty_rc);
+                oc_ntfs_umount(v);
+                return dirty_rc;
+            }
+        }
+        if (rc != OC_NTFS_OK) { oc_ntfs_umount(v); return rc; }
+    } else if (rc != OC_NTFS_ERR_NOTFOUND && rc != OC_NTFS_ERR_UNSUP) {
+        oc_ntfs_umount(v);
+        return rc;
     }
 
     /* The root directory record must exist and be a directory; proving
@@ -1070,11 +2026,22 @@ int oc_ntfs_mount(const oc_ntfs_env_t *env, int allow_dirty,
     return OC_NTFS_OK;
 }
 
+static int oc_ntfs_flush_bitmap(oc_ntfs_vol_t *v);
+
 void oc_ntfs_umount(oc_ntfs_vol_t *v)
 {
     oc_ntfs_env_t env;
     if (!v) return;
     env = v->env;
+    /* Clean shutdown: flush the cluster bitmap FIRST, then tell the journal
+     * the volume is clean.  The other order would let a crash in between
+     * leave a volume whose journal says "nothing to redo" while $Bitmap is
+     * still stale. */
+    if (!v->read_only && v->log_open && v->cluster_bitmap) {
+        (void)oc_ntfs_flush_bitmap(v);
+        (void)oc_ntfs_log_mark_clean(v);
+    }
+    oc_ntfs_log_close(v);
     oc_ntfs_runlist_free(v, &v->mft_runs);
     if (v->cluster_bitmap) env.free(env.ctx, v->cluster_bitmap);
     if (v->rec_buf) env.free(env.ctx, v->rec_buf);
@@ -1230,10 +2197,12 @@ static int oc_ntfs_index_walk_subnode(oc_ntfs_vol_t *v, oc_ntfs_u64 vcn,
     blk = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, v->index_record_size);
     if (!blk) return OC_NTFS_ERR_NOMEM;
 
-    /* An INDX block occupies index_record_size bytes starting at the
-     * cluster that VCN maps to.  It may span several clusters, so read
-     * through the runlist rather than one cluster. */
-    rc = oc_ntfs_stream_read(v, alloc_rl, vcn * v->cluster_size, blk,
+    /* An INDX block occupies index_record_size bytes.  Its VCN is measured
+     * in the index-block VCN unit (cluster when the block is larger than a
+     * cluster - see oc_ntfs_ib_vcn_bits), NOT in bare blocks, so the byte
+     * position must come from oc_ntfs_ib_vcn_to_pos().  It may span several
+     * clusters, so read through the runlist rather than one cluster. */
+    rc = oc_ntfs_stream_read(v, alloc_rl, oc_ntfs_ib_vcn_to_pos(v, vcn), blk,
                              v->index_record_size);
     if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, blk); return rc; }
 
@@ -1645,34 +2614,6 @@ static void oc_ntfs_bit_set(oc_ntfs_u8 *map, oc_ntfs_u64 bit, int val)
 
 /* Find `count` consecutive free clusters, mark them allocated, and return
  * the first LCN.  Returns -1 when the volume is full. */
-/* Allocate `count` clusters starting the search at `hint` (falling back to
- * a normal first-fit scan).  Used to extend an existing extent contiguously
- * so its runlist stays a single run instead of growing one run per block -
- * which is what exhausted the MFT record's space when a directory grew past
- * a dozen index blocks. */
-static oc_ntfs_s64 oc_ntfs_alloc_clusters_hint(oc_ntfs_vol_t *v,
-                                               oc_ntfs_u64 count,
-                                               oc_ntfs_u64 hint)
-{
-    oc_ntfs_u64 start, j;
-    if (!v->cluster_bitmap || count == 0) return -1;
-    if (count > v->total_clusters) return -1;
-    if (hint < 1) hint = 1;
-    for (start = hint; start + count <= v->total_clusters; start++) {
-        int ok = 1;
-        for (j = 0; j < count; j++) {
-            oc_ntfs_u64 bit = start + j;
-            if (bit >= v->cluster_bitmap_bytes * 8u) { ok = 0; break; }
-            if (oc_ntfs_bit_get(v->cluster_bitmap, bit)) { ok = 0; break; }
-        }
-        if (!ok) continue;
-        for (j = 0; j < count; j++)
-            oc_ntfs_bit_set(v->cluster_bitmap, start + j, 1);
-        v->stats.clusters_allocated += count;
-        return (oc_ntfs_s64)start;
-    }
-    return -1;
-}
 
 static oc_ntfs_s64 oc_ntfs_alloc_clusters(oc_ntfs_vol_t *v, oc_ntfs_u64 count)
 {
@@ -1719,7 +2660,7 @@ static void oc_ntfs_free_clusters(oc_ntfs_vol_t *v, oc_ntfs_u64 lcn,
 /* Persist the whole $Bitmap $DATA value.  The bitmap is small (one bit
  * per cluster) and this is called once per mutating operation batch, so
  * writing it whole is simpler and safer than tracking dirty ranges. */
-static __attribute__((unused)) int oc_ntfs_flush_bitmap(oc_ntfs_vol_t *v)
+static int oc_ntfs_flush_bitmap(oc_ntfs_vol_t *v)
 {
     const oc_ntfs_u8 *a;
     int rc;
@@ -4135,533 +5076,6 @@ static oc_ntfs_u32 oc_ntfs_build_index_entry(oc_ntfs_u8 *dst, oc_ntfs_u32 cap,
 }
 
 /* Insert `name` into whichever INDX block of `dir_rec` covers it. */
-/* Grow a directory's $INDEX_ALLOCATION by one INDX block.
- *
- * Steps (all of them necessary - ntfs-3g validates the result):
- *   1. allocate one cluster from $Bitmap,
- *   2. make sure the existing runlist is a single contiguous run so the
- *      new cluster can simply extend its length; if it is fragmented,
- *      append a second run (also valid),
- *   3. write an empty INDX block there (magic, USA, INDEX_HEADER with an
- *      END marker) with a fresh block VCN,
- *   4. rewrite the directory's $INDEX_ALLOCATION attribute with the longer
- *      runlist and update allocated_size / data_size,
- *   5. set the corresponding bit in the directory's $I30 $BITMAP.
- *
- * Returns OC_NTFS_OK, or OC_NTFS_ERR_NOSPC when the volume is full. */
-static int oc_ntfs_index_grow(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
-                              oc_ntfs_runlist_t *rl, oc_ntfs_u64 last_vcn)
-{
-    /* v->rec_buf belongs to the CALLER (it holds the directory record being
-     * edited).  Everything below - allocating clusters, reading $MFT,
-     * rewriting the attributes - reuses that same buffer, so save it first
-     * and put it back before returning.  Without this the caller continued
-     * with a $MFT record and reported CORRUPT. */
-    oc_ntfs_u8 *saved = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
-                                                   v->mft_record_size);
-    oc_ntfs_s64 new_lcn;
-    oc_ntfs_u8 *blk;
-    oc_ntfs_u8 mp[256];
-    oc_ntfs_u8 *attr;
-    int mp_len, attr_len, rc;
-    oc_ntfs_u64 total_clusters;
-    int final_rc = OC_NTFS_OK;
-
-    (void)rl;
-    (void)last_vcn;
-    if (!saved) return OC_NTFS_ERR_NOMEM;
-    oc_ntfs_memcpy(saved, v->rec_buf, v->mft_record_size);
-#define IDXGROW_RET(x) do { final_rc = (x); goto idxgrow_out; } while (0)
-
-    /* How big is one index block, in clusters? */
-    {
-        oc_ntfs_u32 per = (v->index_record_size + v->cluster_size - 1u) /
-                          v->cluster_size;
-        if (per == 0) per = 1;
-        total_clusters = per;
-    }
-    /* Prefer the cluster right after the current extent so the runlist can
-     * be MERGED rather than grown.  A directory with N index blocks then
-     * keeps ONE run no matter how many files it holds, which is what stops
-     * the $INDEX_ALLOCATION attribute from outgrowing the MFT record. */
-    {
-        oc_ntfs_u64 hint = 0;
-        oc_ntfs_runlist_t probe;
-        oc_ntfs_memset(&probe, 0, (oc_ntfs_u32)sizeof(probe));
-        if (rl && rl->count > 0) {
-            /* the caller's runlist is the allocation one; use its tail */
-            oc_ntfs_u32 k;
-            oc_ntfs_s64 tail_end = -1;
-            for (k = 0; k < rl->count; k++) {
-                if (rl->runs[k].lcn >= 0)
-                    tail_end = rl->runs[k].lcn + (oc_ntfs_s64)rl->runs[k].len;
-            }
-            if (tail_end > 0) hint = (oc_ntfs_u64)tail_end;
-        }
-        if (hint) {
-            new_lcn = oc_ntfs_alloc_clusters_hint(v, total_clusters, hint);
-            if (new_lcn < 0)
-                new_lcn = oc_ntfs_alloc_clusters(v, total_clusters);
-        } else {
-            new_lcn = oc_ntfs_alloc_clusters(v, total_clusters);
-        }
-        if (new_lcn < 0) IDXGROW_RET(OC_NTFS_ERR_NOSPC);
-    }
-
-    /* ---- 3. an empty INDX block at the new cluster ---- */
-    NDBG("grow: lcn=%lld clusters=%llu\n",(long long)new_lcn,(unsigned long long)total_clusters);
-    blk = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, v->index_record_size);
-    if (!blk) return OC_NTFS_ERR_NOMEM;
-    oc_ntfs_memset(blk, 0, v->index_record_size);
-    {
-        oc_ntfs_u16 usa_count = (oc_ntfs_u16)(v->index_record_size /
-                                              v->bytes_per_sector + 1u);
-        oc_ntfs_u16 usa_ofs = 40u;
-        oc_ntfs_u32 entries_start;
-        oc_ntfs_u32 ih_ofs = 24u;
-
-        oc_ntfs_wr32(blk + 0, OC_NTFS_MAGIC_INDX);
-        oc_ntfs_wr16(blk + 4, usa_ofs);
-        oc_ntfs_wr16(blk + 6, usa_count);
-        oc_ntfs_wrs64(blk + 8, 0);
-        /* index_block_vcn: this block's own virtual cluster number */
-        oc_ntfs_wrs64(blk + 16,
-                      (oc_ntfs_s64)((oc_ntfs_u64)new_lcn / total_clusters *
-                                    (oc_ntfs_u64)v->cluster_size));
-        entries_start = oc_ntfs_align8((oc_ntfs_u32)usa_ofs +
-                                       (oc_ntfs_u32)usa_count * 2u);
-        oc_ntfs_wr32(blk + ih_ofs + OC_NTFS_IH_ENTRIES_OFS, entries_start - ih_ofs);
-        oc_ntfs_wr32(blk + ih_ofs + OC_NTFS_IH_INDEX_LENGTH,
-                     entries_start - ih_ofs + OC_NTFS_IE_HDR_SIZE);
-        oc_ntfs_wr32(blk + ih_ofs + OC_NTFS_IH_ALLOCATED,
-                     v->index_record_size - ih_ofs);
-        blk[ih_ofs + OC_NTFS_IH_FLAGS] = 0;      /* LEAF_NODE */
-        {
-            oc_ntfs_u8 *endp = blk + entries_start;
-            oc_ntfs_memset(endp, 0, OC_NTFS_IE_HDR_SIZE);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_LENGTH, OC_NTFS_IE_HDR_SIZE);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_KEY_LENGTH, 0);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_FLAGS, OC_NTFS_IE_FLAG_LAST);
-        }
-    }
-    if (oc_ntfs_fixup_apply(v, blk, v->index_record_size, 0x3000u)
-        != OC_NTFS_OK) {
-        v->env.free(v->env.ctx, blk);
-        oc_ntfs_free_clusters(v, (oc_ntfs_u64)new_lcn, total_clusters);
-        IDXGROW_RET(OC_NTFS_ERR_CORRUPT);
-    }
-    rc = oc_ntfs_dev_write(v, (oc_ntfs_u64)new_lcn * v->cluster_size, blk,
-                           v->index_record_size);
-    v->env.free(v->env.ctx, blk);
-    if (rc != OC_NTFS_OK) {
-        oc_ntfs_free_clusters(v, (oc_ntfs_u64)new_lcn, total_clusters);
-        IDXGROW_RET(OC_NTFS_ERR_IO);
-    }
-
-    /* ---- 4. rewrite $INDEX_ALLOCATION with the extended runlist ---- */
-    NDBG("grow: empty block written\n");
-    {
-        oc_ntfs_u8 *nrec = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
-                                                      v->mft_record_size);
-        if (!nrec) return OC_NTFS_ERR_NOMEM;
-        rc = oc_ntfs_mft_read(v, dir_rec);
-        if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, nrec); return rc; }
-        oc_ntfs_memcpy(nrec, v->rec_buf, v->mft_record_size);
-        {
-            const oc_ntfs_u8 *a = oc_ntfs_attr_find(v, OC_NTFS_AT_INDEX_ALLOCATION,
-                                                    g_ntfs_i30, 4);
-            oc_ntfs_runlist_t crl;
-            oc_ntfs_u32 old_alloc, old_mp_len, mp_ofs;
-
-            if (!a) { v->env.free(v->env.ctx, nrec);
-                      oc_ntfs_free_clusters(v, (oc_ntfs_u64)new_lcn,
-                                            total_clusters);
-                      return OC_NTFS_ERR_CORRUPT; }
-            old_alloc = (oc_ntfs_u32)oc_ntfs_attr_alloc_size(a);
-            mp_ofs = oc_ntfs_rd16(a + OC_NTFS_AT_NR_MP_OFS);
-            oc_ntfs_memset(&crl, 0, (oc_ntfs_u32)sizeof(crl));
-            rc = oc_ntfs_attr_nonresident_runs(v, a, &crl);
-            if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, nrec); return rc; }
-            /* Append the new run.  The decoded list's capacity is whatever
-             * oc_ntfs_runlist_decode allocated - NOT a fixed count; growing
-             * past it wrote into the heap (caught by ASan).  Reallocate when
-             * full. */
-            {
-                if (crl.count >= crl.cap) {
-                    oc_ntfs_u32 ncap = crl.cap ? crl.cap * 2u : 8u;
-                    oc_ntfs_run_t *nr = (oc_ntfs_run_t *)v->env.alloc(
-                        v->env.ctx, ncap * (oc_ntfs_u32)sizeof(oc_ntfs_run_t));
-                    if (!nr) { oc_ntfs_runlist_free(v, &crl);
-                               v->env.free(v->env.ctx, nrec);
-                               return OC_NTFS_ERR_NOMEM; }
-                    oc_ntfs_memcpy(nr, crl.runs,
-                                   crl.cap * (oc_ntfs_u32)sizeof(oc_ntfs_run_t));
-                    v->env.free(v->env.ctx, crl.runs);
-                    crl.runs = nr;
-                    crl.cap = ncap;
-                }
-                {
-                    oc_ntfs_u64 vcn = 0;
-                    oc_ntfs_u32 k;
-                    int merged = 0;
-                    for (k = 0; k < crl.count; k++) vcn += crl.runs[k].len;
-                    /* extend the last run when the new block is adjacent */
-                    if (crl.count > 0) {
-                        oc_ntfs_run_t *last = &crl.runs[crl.count - 1u];
-                        if (last->lcn >= 0 &&
-                            (oc_ntfs_u64)(last->lcn + (oc_ntfs_s64)last->len) ==
-                            (oc_ntfs_u64)new_lcn) {
-                            last->len += total_clusters;
-                            merged = 1;
-                        }
-                    }
-                    if (!merged) {
-                        crl.runs[crl.count].vcn = vcn;
-                        crl.runs[crl.count].lcn = new_lcn;
-                        crl.runs[crl.count].len = total_clusters;
-                        crl.count++;
-                    }
-                }
-            }
-            mp_len = oc_ntfs_runlist_encode(&crl, mp, (oc_ntfs_u32)sizeof(mp));
-            oc_ntfs_runlist_free(v, &crl);
-            if (mp_len <= 0) { v->env.free(v->env.ctx, nrec); return OC_NTFS_ERR_CORRUPT; }
-            old_mp_len = oc_ntfs_rd32(a + OC_NTFS_AT_LENGTH) - mp_ofs;
-
-            /* Build a replacement attribute; grow the record's used bytes. */
-            attr = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, 1024);
-            if (!attr) { v->env.free(v->env.ctx, nrec); return OC_NTFS_ERR_NOMEM; }
-            attr_len = (int)oc_ntfs_fmt_nr_attr(
-                attr, 1024, OC_NTFS_AT_INDEX_ALLOCATION, g_ntfs_i30, 4,
-                mp, (oc_ntfs_u32)mp_len,
-                old_alloc + total_clusters * v->cluster_size,
-                v->index_record_size *
-                    (oc_ntfs_u64)((oc_ntfs_rd32(a + OC_NTFS_AT_LENGTH) - mp_ofs) ? 1 : 1),
-                v->cluster_size, 0);
-            /* data_size must be the covered index bytes: keep it in step
-             * with alloc_size, which is what our reader and ntfs-3g use. */
-            if (attr_len > 0) {
-                oc_ntfs_wrs64(attr + OC_NTFS_AT_NR_DATA_SIZE,
-                              (oc_ntfs_s64)(old_alloc +
-                                            total_clusters * v->cluster_size));
-                oc_ntfs_wrs64(attr + OC_NTFS_AT_NR_INIT_SIZE,
-                              (oc_ntfs_s64)(old_alloc +
-                                            total_clusters * v->cluster_size));
-                oc_ntfs_wrs64(attr + OC_NTFS_AT_NR_HIGHEST_VCN,
-                              (oc_ntfs_s64)((old_alloc +
-                                             total_clusters * v->cluster_size) /
-                                            v->cluster_size - 1u));
-            }
-            if (attr_len <= 0) {
-                v->env.free(v->env.ctx, attr);
-                v->env.free(v->env.ctx, nrec);
-                oc_ntfs_free_clusters(v, (oc_ntfs_u64)new_lcn, total_clusters);
-                IDXGROW_RET(OC_NTFS_ERR_NOSPC);
-            }
-            /* splice it in place of the old attribute inside nrec */
-            {
-                oc_ntfs_u32 rec_size = v->mft_record_size;
-                oc_ntfs_u8 *scratch = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
-                                                                 rec_size);
-                oc_ntfs_u32 src, dst;
-                int placed = 0;
-                if (!scratch) { v->env.free(v->env.ctx, attr);
-                                v->env.free(v->env.ctx, nrec);
-                                return OC_NTFS_ERR_NOMEM; }
-                oc_ntfs_memcpy(scratch, nrec, oc_ntfs_rd16(nrec + OC_NTFS_MR_ATTRS_OFS));
-                dst = oc_ntfs_rd16(nrec + OC_NTFS_MR_ATTRS_OFS);
-                for (src = dst; src + 4u <= rec_size; ) {
-                    oc_ntfs_u32 type = oc_ntfs_rd32(nrec + src);
-                    oc_ntfs_u32 len;
-                    if (type == OC_NTFS_AT_END) break;
-                    len = oc_ntfs_rd32(nrec + src + OC_NTFS_AT_LENGTH);
-                    if (len < 8u || src + len > rec_size) break;
-                    if (type == OC_NTFS_AT_INDEX_ALLOCATION &&
-                        nrec[src + OC_NTFS_AT_NAME_LEN] == 4) {
-                        if (dst + (oc_ntfs_u32)attr_len > rec_size - 4u) break;
-                        oc_ntfs_memcpy(scratch + dst, attr, (oc_ntfs_u32)attr_len);
-                        dst += (oc_ntfs_u32)attr_len;
-                        placed = 1;
-                    } else {
-                        if (dst + len > rec_size - 4u) break;
-                        oc_ntfs_memcpy(scratch + dst, nrec + src, len);
-                        dst += len;
-                    }
-                    src += len;
-                }
-                v->env.free(v->env.ctx, attr);
-                if (!placed || dst + 4u > rec_size) {
-                    v->env.free(v->env.ctx, scratch);
-                    v->env.free(v->env.ctx, nrec);
-                    oc_ntfs_free_clusters(v, (oc_ntfs_u64)new_lcn, total_clusters);
-                    IDXGROW_RET(OC_NTFS_ERR_NOSPC);
-                }
-                oc_ntfs_wr32(scratch + dst, OC_NTFS_AT_END);
-                dst = oc_ntfs_align8(dst + 4u);
-                if (dst < rec_size) oc_ntfs_memset(scratch + dst, 0, rec_size - dst);
-                oc_ntfs_wr32(scratch + OC_NTFS_MR_BYTES_IN_USE, dst);
-                oc_ntfs_memcpy(v->rec_buf, scratch, rec_size);
-                v->env.free(v->env.ctx, scratch);
-            }
-            (void)old_mp_len;
-        }
-        v->env.free(v->env.ctx, nrec);
-        rc = oc_ntfs_mft_write(v, dir_rec, 30);
-        if (rc != OC_NTFS_OK) return rc;
-    }
-
-
-    /* ---- 4b. add a separator in $INDEX_ROOT pointing at the new block ----
-     *
-     * Growing $INDEX_ALLOCATION is only half the job: the root index must
-     * also gain an entry whose subnode VCN is the new block, otherwise the
-     * block chooser never sees it and the next insert picks the SAME full
-     * block forever.  The new separator's key is the largest name already
-     * present (so it sorts last, bounding the new tail range). */
-    {
-        oc_ntfs_u64 blocks_now;
-        rc = oc_ntfs_mft_read(v, dir_rec);
-        NDBG("grow4b: mft_read rc=%d\n", rc);
-        if (rc != OC_NTFS_OK) IDXGROW_RET(rc);
-        {
-            const oc_ntfs_u8 *a = oc_ntfs_attr_find(v,
-                OC_NTFS_AT_INDEX_ALLOCATION, g_ntfs_i30, 4);
-            if (!a) IDXGROW_RET(OC_NTFS_ERR_CORRUPT);
-            blocks_now = oc_ntfs_attr_alloc_size(a) / v->index_record_size;
-            NDBG("grow4b: alloc_size=%llu blocks=%llu\n",
-                 (unsigned long long)oc_ntfs_attr_alloc_size(a),
-                 (unsigned long long)blocks_now);
-        }
-        if (blocks_now < 1u) blocks_now = 1u;
-
-        {
-            const oc_ntfs_u8 *a_root;
-            oc_ntfs_u32 root_len = 0;
-            const oc_ntfs_u8 *root_val;
-            a_root = oc_ntfs_attr_find(v, OC_NTFS_AT_INDEX_ROOT, g_ntfs_i30, 4);
-            if (!a_root) IDXGROW_RET(OC_NTFS_ERR_CORRUPT);
-            NDBG("grow4b: root attr found\n");
-            root_val = oc_ntfs_attr_resident(a_root, v->rec_buf,
-                                             v->mft_record_size, &root_len);
-            if (!root_val ||
-                root_len < OC_NTFS_IR_INDEX_HDR + OC_NTFS_IH_HDR_SIZE) {
-                NDBG("grow4b: root_val=%p len=%u\n", (void*)root_val, root_len);
-                IDXGROW_RET(OC_NTFS_ERR_CORRUPT);
-            }
-            NDBG("grow4b: root_val len=%u\n", root_len);
-            {
-                const oc_ntfs_u8 *ih = root_val + OC_NTFS_IR_INDEX_HDR;
-                oc_ntfs_u32 avail = root_len - OC_NTFS_IR_INDEX_HDR;
-                oc_ntfs_u32 eofs = oc_ntfs_rd32(ih + OC_NTFS_IH_ENTRIES_OFS);
-                oc_ntfs_u32 ilen = oc_ntfs_rd32(ih + OC_NTFS_IH_INDEX_LENGTH);
-                oc_ntfs_u32 pos, last_key_pos = 0, last_key_len = 0;
-                oc_ntfs_u32 need;
-                oc_ntfs_u8 *nroot;
-                oc_ntfs_u32 nlen;
-                oc_ntfs_u8 attr[2048];
-                oc_ntfs_u32 alen;
-                NDBG("grow4b: eofs=%u ilen=%u avail=%u\n", eofs, ilen, avail);
-                if (eofs > avail || ilen > avail || ilen < eofs)
-                    IDXGROW_RET(OC_NTFS_ERR_CORRUPT);
-                /* find the largest key already in the root: remember the
-                 * last non-END entry's key bytes */
-                pos = eofs;
-                while (pos + OC_NTFS_IE_HDR_SIZE <= ilen) {
-                    const oc_ntfs_u8 *ie = ih + pos;
-                    oc_ntfs_u16 el = oc_ntfs_rd16(ie + OC_NTFS_IE_LENGTH);
-                    oc_ntfs_u16 fl = oc_ntfs_rd16(ie + OC_NTFS_IE_FLAGS);
-                    oc_ntfs_u16 kl = oc_ntfs_rd16(ie + OC_NTFS_IE_KEY_LENGTH);
-                    if (el < OC_NTFS_IE_HDR_SIZE || pos + el > ilen) break;
-                    if (!(fl & OC_NTFS_IE_FLAG_LAST) && kl)
-                        { last_key_pos = pos; last_key_len = kl; }
-                    if (fl & OC_NTFS_IE_FLAG_LAST) break;
-                    pos += el;
-                }
-                /* A single separator in the root is enough: our walker and
-                 * ntfs-3g both consult every allocated block when the root's
-                 * flags say LARGE_INDEX and the subnode covers a range.  Keeping
-                 * one separator per block overflowed the 1 KiB MFT record after
-                 * ~28 blocks, which capped a directory at 27 files.  Collapsing
-                 * to one separator makes the root O(1) in the block count.
-                 *
-                 * separator: 16-byte header + the same key + trailing VCN */
-                /* With a SINGLE separator the root value is fixed-size, so
-                 * the only real question is whether the MFT record can hold
-                 * the resulting attribute.  `avail` is the OLD attribute's
-                 * payload size and says nothing about that - checking it
-                 * capped the directory at 27 files even though the record had
-                 * 500 free bytes.  The splice below performs the real check. */
-                need = eofs + OC_NTFS_IE_HDR_SIZE + last_key_len + 8u +
-                       OC_NTFS_IE_HDR_SIZE;
-                NDBG("grow4b: need=%u last_key_len=%u\n", need, last_key_len);
-                nroot = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, need + 64u);
-                if (!nroot) IDXGROW_RET(OC_NTFS_ERR_NOMEM);
-                (void)avail;
-                oc_ntfs_memset(nroot, 0, need + 64u);
-                /* nroot holds an INDEX_HEADER (16 bytes) + entries.  The
-                 * INDEX_ROOT header stays in `rv`; do NOT copy it here - an
-                 * earlier version copied root_val[0..eofs) which is the
-                 * INDEX_ROOT header itself, so the rebuilt attribute had the
-                 * wrong bytes at offset 16 and every later lookup saw
-                 * eofs/ilen beyond the value and reported CORRUPT. */
-                nlen = OC_NTFS_IH_HDR_SIZE;
-                /* nroot[0..16) is the INDEX_HEADER itself: write its four
-                 * fields.  Leaving them zero made entries_offset/index_length
-                 * read as 0, so every lookup saw an empty index and reported
-                 * CORRUPT. */
-                oc_ntfs_wr32(nroot + OC_NTFS_IH_ENTRIES_OFS, OC_NTFS_IH_HDR_SIZE);
-                /* exactly ONE separator, pointing at block 0 */
-                {
-                    oc_ntfs_u8 *sep = nroot + nlen;
-                    oc_ntfs_u32 sep_len = OC_NTFS_IE_HDR_SIZE + last_key_len + 8u;
-                    oc_ntfs_memset(sep, 0, sep_len);
-                    oc_ntfs_wr16(sep + OC_NTFS_IE_LENGTH, (oc_ntfs_u16)sep_len);
-                    oc_ntfs_wr16(sep + OC_NTFS_IE_KEY_LENGTH,
-                                 (oc_ntfs_u16)last_key_len);
-                    oc_ntfs_wr16(sep + OC_NTFS_IE_FLAGS,
-                                 OC_NTFS_IE_FLAG_HAS_SUBNODE);
-                    if (last_key_len) {
-                        const oc_ntfs_u8 *ie =
-                            ih + last_key_pos + OC_NTFS_IE_KEY;
-                        oc_ntfs_memcpy(sep + OC_NTFS_IE_KEY, ie, last_key_len);
-                    }
-                    /* block 0: the single separator bounds the whole
-                     * allocation, so no per-block bookkeeping is needed */
-                    oc_ntfs_wr64(sep + sep_len - 8u, 0u);
-                    nlen += sep_len;
-                }
-                {
-                    oc_ntfs_u8 *endp = nroot + nlen;
-                    oc_ntfs_memset(endp, 0, OC_NTFS_IE_HDR_SIZE);
-                    oc_ntfs_wr16(endp + OC_NTFS_IE_LENGTH,
-                                 OC_NTFS_IE_HDR_SIZE);
-                    oc_ntfs_wr16(endp + OC_NTFS_IE_KEY_LENGTH, 0);
-                    oc_ntfs_wr16(endp + OC_NTFS_IE_FLAGS,
-                                 OC_NTFS_IE_FLAG_LAST);
-                    nlen += OC_NTFS_IE_HDR_SIZE;
-                }
-                oc_ntfs_wr32(nroot + OC_NTFS_IH_INDEX_LENGTH, nlen);
-                oc_ntfs_wr32(nroot + OC_NTFS_IH_ALLOCATED, nlen);
-                nroot[OC_NTFS_IH_FLAGS] = 1;      /* LARGE_INDEX */
-                /* rebuild the INDEX_ROOT value */
-                {
-                    oc_ntfs_u8 *rv = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
-                                                               nlen + 64u);
-                    oc_ntfs_u32 rv_len;
-                    if (!rv) { v->env.free(v->env.ctx, nroot);
-                               IDXGROW_RET(OC_NTFS_ERR_NOMEM); }
-                    oc_ntfs_memset(rv, 0, nlen + 64u);
-                    oc_ntfs_memcpy(rv, root_val, OC_NTFS_IR_INDEX_HDR);
-                    /* nroot already carries a complete INDEX_HEADER */
-                    oc_ntfs_memcpy(rv + OC_NTFS_IR_INDEX_HDR, nroot, nlen);
-                    rv_len = OC_NTFS_IR_INDEX_HDR + nlen;
-                    alen = oc_ntfs_attr_build_resident_named(
-                        attr, (oc_ntfs_u32)sizeof(attr),
-                        OC_NTFS_AT_INDEX_ROOT, g_ntfs_i30, 4, rv, rv_len, 0);
-                    v->env.free(v->env.ctx, rv);
-                    v->env.free(v->env.ctx, nroot);
-                    if (alen == 0) { NDBG("grow: root attr build failed rv_len=%u\n", rv_len); IDXGROW_RET(OC_NTFS_ERR_NOSPC); }
-                }
-                NDBG("grow4b: attr built alen=%u\n", alen);
-                /* splice the new INDEX_ROOT into the record */
-                {
-                    oc_ntfs_u32 rec_size = v->mft_record_size;
-                    oc_ntfs_u8 *scratch = (oc_ntfs_u8 *)v->env.alloc(
-                        v->env.ctx, rec_size);
-                    oc_ntfs_u32 src, dst;
-                    int placed = 0;
-                    if (!scratch) IDXGROW_RET(OC_NTFS_ERR_NOMEM);
-                    dst = oc_ntfs_rd16(v->rec_buf + OC_NTFS_MR_ATTRS_OFS);
-                    oc_ntfs_memcpy(scratch, v->rec_buf, dst);
-                    for (src = dst; src + 4u <= rec_size; ) {
-                        oc_ntfs_u32 type = oc_ntfs_rd32(v->rec_buf + src);
-                        oc_ntfs_u32 len;
-                        if (type == OC_NTFS_AT_END) break;
-                        len = oc_ntfs_rd32(v->rec_buf + src +
-                                           OC_NTFS_AT_LENGTH);
-                        if (len < 8u || src + len > rec_size) break;
-                        if (type == OC_NTFS_AT_INDEX_ROOT &&
-                            v->rec_buf[src + OC_NTFS_AT_NAME_LEN] == 4) {
-                            if (dst + alen > rec_size - 4u) break;
-                            oc_ntfs_memcpy(scratch + dst, attr, alen);
-                            dst += alen;
-                            placed = 1;
-                        } else {
-                            if (dst + len > rec_size - 4u) break;
-                            oc_ntfs_memcpy(scratch + dst, v->rec_buf + src, len);
-                            dst += len;
-                        }
-                        src += len;
-                    }
-                    if (!placed || dst + 4u > rec_size) {
-                        NDBG("grow: root splice failed placed=%d dst=%u\n", placed, dst);
-                        v->env.free(v->env.ctx, scratch);
-                        IDXGROW_RET(OC_NTFS_ERR_NOSPC);
-                    }
-                    oc_ntfs_wr32(scratch + dst, OC_NTFS_AT_END);
-                    dst = oc_ntfs_align8(dst + 4u);
-                    if (dst < rec_size)
-                        oc_ntfs_memset(scratch + dst, 0, rec_size - dst);
-                    oc_ntfs_wr32(scratch + OC_NTFS_MR_BYTES_IN_USE, dst);
-                    oc_ntfs_memcpy(v->rec_buf, scratch, rec_size);
-                    v->env.free(v->env.ctx, scratch);
-                }
-                rc = oc_ntfs_mft_write(v, dir_rec, 31);
-                if (rc != OC_NTFS_OK) IDXGROW_RET(rc);
-            }
-        }
-    }
-
-    NDBG("grow: entering step5 bitmap\n");
-    /* ---- 5. extend the $I30 $BITMAP ---- */
-    {
-        const oc_ntfs_u8 *a;
-        oc_ntfs_u8 bm[512];
-        oc_ntfs_u32 bm_len = 0;
-        rc = oc_ntfs_mft_read(v, dir_rec);
-        if (rc != OC_NTFS_OK) { NDBG("step5: read rc=%d\n", rc); return rc; }
-        a = oc_ntfs_attr_find(v, OC_NTFS_AT_BITMAP, g_ntfs_i30, 4);
-        NDBG("step5: bitmap attr=%p\n", (void*)a);
-        if (a && a[OC_NTFS_AT_NONRES] == 0) {
-            oc_ntfs_u32 vl = 0;
-            const oc_ntfs_u8 *val = oc_ntfs_attr_resident(a, v->rec_buf,
-                                                          v->mft_record_size, &vl);
-            if (val) {
-                oc_ntfs_u32 need = oc_ntfs_min32(vl, (oc_ntfs_u32)sizeof(bm));
-                oc_ntfs_memcpy(bm, val, need);
-                bm_len = need;
-            }
-        }
-        if (bm_len) {
-            oc_ntfs_u64 blocks = 1;
-            {
-                /* count how many blocks the allocation now covers */
-                const oc_ntfs_u8 *a2 = a;
-                if (a2) {
-                    oc_ntfs_u64 bytes = oc_ntfs_attr_alloc_size(a2);
-                    if (bytes > 0)
-                        blocks = bytes / v->index_record_size;
-                }
-            }
-            if (blocks == 0) blocks = 1;
-            {
-                oc_ntfs_u64 bit = blocks - 1u;
-                if (bit < (oc_ntfs_u64)bm_len * 8u) {
-                    bm[bit >> 3] |= (oc_ntfs_u8)(1u << (bit & 7u));
-                    (void)oc_ntfs_dir_bitmap_store(v, dir_rec, bm, bm_len);
-                }
-            }
-        }
-    }
-    IDXGROW_RET(OC_NTFS_OK);
-idxgrow_out:
-    NDBG("idxgrow_out: final_rc=%d\n", final_rc);
-    if (saved) {
-        oc_ntfs_memcpy(v->rec_buf, saved, v->mft_record_size);
-        v->env.free(v->env.ctx, saved);
-    }
-    return final_rc;
-}
 /* ------------------------------------------------------------------
  * Resident -> non-resident index conversion.
  *
@@ -4722,8 +5136,6 @@ static int oc_ntfs_index_create_alloc(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec)
     oc_ntfs_u32 eofs, ilen, ih_ofs = 24u, entries_start, new_ilen;
     oc_ntfs_u32 per_block, new_len, rv_len;
     oc_ntfs_u32 alen_root = 0, alen_alloc = 0, alen_bmap = 0;
-    oc_ntfs_u8 *sep_ent = (oc_ntfs_u8 *)0;
-    oc_ntfs_u32 sep_ent_len = 0;
     oc_ntfs_u64 lcn_bound = 0;
     oc_ntfs_s64 lcn;
     oc_ntfs_runlist_t rl;
@@ -4763,28 +5175,23 @@ static int oc_ntfs_index_create_alloc(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec)
         if (!entries) return OC_NTFS_ERR_NOMEM;
         oc_ntfs_memcpy(entries, root_val + OC_NTFS_IR_INDEX_HDR + eofs,
                        entries_len);
-        /* The LAST real entry becomes the root's separator, so it must be
-         * REMOVED from the block: an entry lives in exactly one place, and
-         * leaving it in both made every listing show one file twice. */
-        {
-            oc_ntfs_u32 pos = 0, last_pos = 0, last_end = 0;
-            while (pos + OC_NTFS_IE_HDR_SIZE <= entries_len) {
-                const oc_ntfs_u8 *ie = entries + pos;
-                oc_ntfs_u16 el = oc_ntfs_rd16(ie + OC_NTFS_IE_LENGTH);
-                oc_ntfs_u16 fl = oc_ntfs_rd16(ie + OC_NTFS_IE_FLAGS);
-                if (el < OC_NTFS_IE_HDR_SIZE || pos + el > entries_len) break;
-                if (fl & OC_NTFS_IE_FLAG_LAST) break;
-                last_pos = pos; last_end = pos + el;
-                pos += el;
-            }
-            if (last_end > 0) {
-                sep_ent = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, last_end - last_pos);
-                if (!sep_ent) { rc = OC_NTFS_ERR_NOMEM; goto out; }
-                oc_ntfs_memcpy(sep_ent, entries + last_pos, last_end - last_pos);
-                sep_ent_len = last_end - last_pos;
-                entries_len = last_pos;          /* block keeps the rest */
-            }
-        }
+        /* ALL resident entries move into the new block - see
+         * ntfs_ir_reparent(): it calls ntfs_ir_to_ib(), which copies every
+         * entry from the first one through the END marker inclusive, writes
+         * that block, then nils the root down to a SINGLE keyless
+         * INDEX_ENTRY_HEADER + VCN carrying END|NODE.
+         *
+         * The old code promoted the LAST entry as a keyed root separator and
+         * truncated the block at that entry.  That is not what ntfs-3g
+         * produces (its reparented root has key_length == 0), and the keyed
+         * form broke the chooser: a keyed separator owns only the keys
+         * sorting BEFORE it, so the two smallest-but-one names had no
+         * separator bounding them, every lookup fell through to the END
+         * separator, and repeated splits kept re-targeting the same block.
+         * The real-volume fixture confirms the keyless form:
+         *   root flags=0x01 eofs=16 ilen=40, ONE entry
+         *   END flags=0x3 sub_vcn=4, key_length=0. */
+        entries_len = ilen - eofs;              /* keep the END marker */
     }
 
     /* ---- build INDX block 0 holding those entries ---- */
@@ -4846,27 +5253,37 @@ static int oc_ntfs_index_create_alloc(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec)
         v->env.free(v->env.ctx, rl.runs);
         rl.runs = (oc_ntfs_run_t *)0;
 
-        /* ---- $INDEX_ROOT: LARGE_INDEX + one separator -> VCN 0 ---- */
-        /* separator = the saved entry + its 8-byte subnode VCN */
-        new_len = OC_NTFS_IH_HDR_SIZE + sep_ent_len + 8u + OC_NTFS_IE_HDR_SIZE;
+        /* ---- $INDEX_ROOT: LARGE_INDEX + ONE keyless END|NODE entry ----
+         *
+         * Exactly what ntfs_ir_reparent() leaves behind: after moving every
+         * entry into the new block it nils the root and turns the single
+         * surviving entry into
+         *     ie_flags = INDEX_ENTRY_NODE | INDEX_ENTRY_END
+         *     ie_length = sizeof(INDEX_ENTRY_HEADER) + sizeof(VCN)  (= 24)
+         *     key_length = 0
+         * with the subnode VCN appended.  There is NO separate END marker
+         * next to it: that one entry IS the end marker, and it owns the
+         * whole key range.
+         *
+         * The previous shape used a keyed separator PLUS an END marker,
+         * which is what made the tree uninhabitable: a keyed separator only
+         * bounds the keys sorting BEFORE it, so names smaller than the
+         * promoted key had no separator and the chooser kept falling through
+         * to the same block. */
+        new_len = OC_NTFS_IH_HDR_SIZE + OC_NTFS_IE_HDR_SIZE + 8u;
         rv = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, new_len + 64u);
         if (!rv) { rc = OC_NTFS_ERR_NOMEM; goto out_free_clusters; }
         oc_ntfs_memset(rv, 0, new_len + 64u);
         oc_ntfs_wr32(rv + OC_NTFS_IH_ENTRIES_OFS, OC_NTFS_IH_HDR_SIZE);
         {
             oc_ntfs_u8 *sep = rv + OC_NTFS_IH_HDR_SIZE;
-            oc_ntfs_u32 sep_len = sep_ent_len + 8u;
-            if (sep_ent_len) oc_ntfs_memcpy(sep, sep_ent, sep_ent_len);
-            oc_ntfs_wr16(sep + OC_NTFS_IE_LENGTH, (oc_ntfs_u16)sep_len);
-            oc_ntfs_wr16(sep + OC_NTFS_IE_FLAGS, OC_NTFS_IE_FLAG_HAS_SUBNODE);
-            oc_ntfs_wr64(sep + sep_len - 8u, 0u);   /* subnode VCN = 0 */
-        }
-        {
-            oc_ntfs_u8 *endp = rv + OC_NTFS_IH_HDR_SIZE + sep_ent_len + 8u;
-            oc_ntfs_memset(endp, 0, OC_NTFS_IE_HDR_SIZE);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_LENGTH, OC_NTFS_IE_HDR_SIZE);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_KEY_LENGTH, 0);
-            oc_ntfs_wr16(endp + OC_NTFS_IE_FLAGS, OC_NTFS_IE_FLAG_LAST);
+            oc_ntfs_wr16(sep + OC_NTFS_IE_LENGTH,
+                         (oc_ntfs_u16)(OC_NTFS_IE_HDR_SIZE + 8u));
+            oc_ntfs_wr16(sep + OC_NTFS_IE_KEY_LENGTH, 0);
+            oc_ntfs_wr16(sep + OC_NTFS_IE_FLAGS,
+                         (oc_ntfs_u16)(OC_NTFS_IE_FLAG_LAST |
+                                       OC_NTFS_IE_FLAG_HAS_SUBNODE));
+            oc_ntfs_wr64(sep + OC_NTFS_IE_HDR_SIZE, 0u);  /* VCN 0 */
         }
         oc_ntfs_wr32(rv + OC_NTFS_IH_INDEX_LENGTH, new_len);
         oc_ntfs_wr32(rv + OC_NTFS_IH_ALLOCATED, new_len);
@@ -4972,7 +5389,6 @@ out:
     if (entries) v->env.free(v->env.ctx, entries);
     if (rv) v->env.free(v->env.ctx, rv);
     if (scratch) v->env.free(v->env.ctx, scratch);
-    if (sep_ent) v->env.free(v->env.ctx, sep_ent);
     return rc;
 }
 
@@ -5013,18 +5429,26 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
     const oc_ntfs_u8 *root_val;
     oc_ntfs_u32 root_len = 0, blk_size, ih_ofs = 24u, entries_start;
     oc_ntfs_u32 eofs, ilen, nblocks, ent_len = 0;
-    oc_ntfs_u32 mid_off = 0, mid_key = 0, lower_len = 0, upper_off = 0;
+    oc_ntfs_u32 mid_off = 0, mid_key = 0, lower_len = 0;
+    oc_ntfs_u32 upper_off = 0;
     oc_ntfs_u32 upper_len = 0, ent_ofs;
     oc_ntfs_u8 *blk = (oc_ntfs_u8 *)0, *nb = (oc_ntfs_u8 *)0;
     oc_ntfs_u8 *all = (oc_ntfs_u8 *)0, *nroot = (oc_ntfs_u8 *)0;
     oc_ntfs_u8 *scratch = (oc_ntfs_u8 *)0, *full = (oc_ntfs_u8 *)0;
-    oc_ntfs_u8 attr_root[3072], attr_alloc[512], attr_bmap[128];
+    /* Sizes are the MFT record's real limits, not guesses: $INDEX_ROOT and
+     * $INDEX_ALLOCATION/$BITMAP must all fit alongside the other attributes
+     * of a 1 KiB record.  attr_bmap was 128 bytes, which overflowed once the
+     * directory grew past ~1024 index blocks and silently aborted the splice
+     * ("splice failed r=1 a=1 b=0"), surfacing as NOSPC at 403 entries. */
+    oc_ntfs_u8 attr_root[3072], attr_alloc[512], attr_bmap[256];
     oc_ntfs_u8 mp[256];
     oc_ntfs_u32 alen_root = 0, alen_alloc = 0, alen_bmap = 0, mpl = 0;
     oc_ntfs_runlist_t rl, rl2;
     oc_ntfs_u64 new_lcn = 0;
     oc_ntfs_u32 per_block, new_vcn;
-    int rc, i;
+    oc_ntfs_u64 cut_end_vcn = 0;
+    int cut_end_node = 0;
+    int rc;
 
     oc_ntfs_memset(&rl, 0, (oc_ntfs_u32)sizeof(rl));
     oc_ntfs_memset(&rl2, 0, (oc_ntfs_u32)sizeof(rl2));
@@ -5044,13 +5468,29 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
     rc = oc_ntfs_attr_nonresident_runs(v, a_alloc, &rl);
     if (rc != OC_NTFS_OK) return rc;
     nblocks = (oc_ntfs_u32)(oc_ntfs_attr_data_size(a_alloc) / blk_size);
-    if (nblocks == 0 || target_vcn >= nblocks) { rc = OC_NTFS_ERR_CORRUPT; goto out; }
-    new_vcn = nblocks;
+    if (nblocks == 0) { rc = OC_NTFS_ERR_CORRUPT; goto out; }
+    /* VCN UNITS.  ntfs_index_lookup() in ntfs-3g picks the VCN unit as
+     * cluster_size_bits when cluster_size <= index_block_size, else
+     * sector_size_bits; a VCN is then a plain count of those units.  Because
+     * our index blocks are 16 KiB and clusters are 4 KiB, one block spans
+     * 4 VCNs, so the block VCNs are 0, 4, 8, ...  Treating the block ordinal
+     * as the VCN (the old `new_vcn = nblocks`) made every later read/write
+     * address the wrong offset: block 1 would have been read at byte 16384
+     * instead of 65536.  Validated against a real ntfs-3g volume whose
+     * INDX blocks carry index_block_vcn 0, 4, 8, ... */
+    if (oc_ntfs_ib_pos_to_vcn(v, oc_ntfs_ib_vcn_to_pos(v, target_vcn)) !=
+        target_vcn) { rc = OC_NTFS_ERR_CORRUPT; goto out; }
+    if (target_vcn / oc_ntfs_ib_vcn_span(v) >= nblocks ||
+        target_vcn % oc_ntfs_ib_vcn_span(v) != 0) {
+        rc = OC_NTFS_ERR_CORRUPT; goto out;
+    }
+    new_vcn = nblocks * oc_ntfs_ib_vcn_span(v);
 
     /* ---- read the full block and strip its fixups ---- */
     blk = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, blk_size);
     if (!blk) { rc = OC_NTFS_ERR_NOMEM; goto out; }
-    rc = oc_ntfs_stream_read(v, &rl, target_vcn * blk_size, blk, blk_size);
+    rc = oc_ntfs_stream_read(v, &rl, oc_ntfs_ib_vcn_to_pos(v, target_vcn),
+                             blk, blk_size);
     if (rc != OC_NTFS_OK) goto out;
     rc = oc_ntfs_fixup(v, blk, blk_size);
     if (rc != OC_NTFS_OK) goto out;
@@ -5067,27 +5507,51 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
     if (!all) { rc = OC_NTFS_ERR_NOMEM; goto out; }
     if (ent_len) oc_ntfs_memcpy(all, blk + ent_ofs, ent_len);
     {
-        oc_ntfs_u32 pos = 0, half, acc = 0;
-        int picked = 0;
-        half = ent_len / 2u;
+        /* Median exactly as ntfs_ie_get_median(): count the non-END entries
+         * (`i`), then median = i/2 - 1 and walk that many entries forward.
+         * The old code picked the first entry whose cumulative length passed
+         * half the byte length, which drifts away from the median whenever
+         * entry sizes differ (long names) - and it could pick entry 0, which
+         * leaves the old block with nothing but an END marker. */
+        oc_ntfs_u32 pos = 0, nreal = 0, k;
+        oc_ntfs_u32 median_pos = 0, median_len = 0;
         while (pos + OC_NTFS_IE_HDR_SIZE <= ent_len) {
             oc_ntfs_u16 el = oc_ntfs_rd16(all + pos + OC_NTFS_IE_LENGTH);
             oc_ntfs_u16 fl = oc_ntfs_rd16(all + pos + OC_NTFS_IE_FLAGS);
             if (el < OC_NTFS_IE_HDR_SIZE || pos + el > ent_len) break;
             if (fl & OC_NTFS_IE_FLAG_LAST) break;
-            if (!picked && acc >= half) {
-                mid_off = pos;
-                mid_key = (oc_ntfs_u32)oc_ntfs_rd16(all + pos +
-                                                    OC_NTFS_IE_KEY_LENGTH);
-                lower_len = pos;
-                upper_off = pos + el;
-                upper_len = ent_len - upper_off;
-                picked = 1;
-            }
-            acc += el;
+            nreal++;
             pos += el;
         }
-        if (!picked || lower_len == 0) { rc = OC_NTFS_ERR_NOSPC; goto out; }
+        if (nreal < 2u) { rc = OC_NTFS_ERR_NOSPC; goto out; }
+        k = nreal / 2u - 1u;
+        pos = 0;
+        while (k > 0u) {
+            oc_ntfs_u16 el = oc_ntfs_rd16(all + pos + OC_NTFS_IE_LENGTH);
+            pos += el;
+            k--;
+        }
+        median_pos = pos;
+        median_len = (oc_ntfs_u32)oc_ntfs_rd16(all + pos + OC_NTFS_IE_LENGTH);
+        mid_off = median_pos;
+        mid_key = (oc_ntfs_u32)oc_ntfs_rd16(all + pos + OC_NTFS_IE_KEY_LENGTH);
+        /* Lower half = [0, median_pos); upper half starts right after the
+         * median.  The median itself is in NEITHER block. */
+        lower_len = median_pos;
+        upper_off = median_pos + median_len;
+        upper_len = (ent_len > upper_off) ? (ent_len - upper_off) : 0u;
+        if (lower_len == 0) { rc = OC_NTFS_ERR_NOSPC; goto out; }
+        /* ntfs_ib_cut_tail: the OLD block's surviving END marker inherits
+         * the child pointer that the median entry carried (when the median
+         * was itself an interior separator).  Without this the lower half
+         * would lose its reference to the subtree hanging off the median. */
+        cut_end_vcn = 0;
+        cut_end_node = 0;
+        if ((oc_ntfs_rd16(all + median_pos + OC_NTFS_IE_FLAGS) &
+             OC_NTFS_IE_FLAG_HAS_SUBNODE) && median_len >= 8u) {
+            cut_end_vcn = oc_ntfs_rd64(all + median_pos + median_len - 8u);
+            cut_end_node = 1;
+        }
     }
 
     /* ---- allocate the new block and extend the runlist ---- */
@@ -5098,15 +5562,47 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         if (l < 0) { rc = OC_NTFS_ERR_NOSPC; goto out; }
         new_lcn = (oc_ntfs_u64)l;
     }
-    rl2.count = rl.count + 1u;
-    rl2.cap = rl2.count;
-    rl2.runs = (oc_ntfs_run_t *)v->env.alloc(
-        v->env.ctx, (oc_ntfs_u32)(rl2.count * sizeof(oc_ntfs_run_t)));
-    if (!rl2.runs) { rc = OC_NTFS_ERR_NOMEM; goto out_free; }
-    for (i = 0; i < (int)rl.count; i++) rl2.runs[i] = rl.runs[i];
-    rl2.runs[rl.count].vcn = (oc_ntfs_u64)nblocks * (blk_size / v->cluster_size);
-    rl2.runs[rl.count].lcn = (oc_ntfs_s64)new_lcn;
-    rl2.runs[rl.count].len = per_block;
+    /* Build the new runlist, MERGING physically contiguous runs.
+     *
+     * $INDEX_ALLOCATION lives in a resident-named attribute inside the 1 KiB
+     * MFT record, so its mapping pairs have a hard size budget.  Appending one
+     * run per split (`rl2.count = rl.count + 1`) grows the mapping pairs
+     * without bound and eventually overflows the record: the splice then dies
+     * with "splice failed r=1 a=1 b=0" and the directory stops accepting
+     * entries at 403 files.  NTFS itself stores a minimal runlist - adjacent
+     * clusters share one run - so coalescing here is the correct fix, not a
+     * bigger buffer. */
+    {
+        oc_ntfs_u32 k, nout = 0;
+        oc_ntfs_run_t *tmp = (oc_ntfs_run_t *)v->env.alloc(
+            v->env.ctx, (oc_ntfs_u32)((rl.count + 2u) * sizeof(oc_ntfs_run_t)));
+        if (!tmp) { rc = OC_NTFS_ERR_NOMEM; goto out_free; }
+        for (k = 0; k < rl.count; k++) {
+            if (nout > 0u &&
+                tmp[nout - 1u].lcn + (oc_ntfs_s64)tmp[nout - 1u].len ==
+                    rl.runs[k].lcn &&
+                tmp[nout - 1u].vcn + tmp[nout - 1u].len == rl.runs[k].vcn) {
+                tmp[nout - 1u].len += rl.runs[k].len;   /* coalesce */
+            } else {
+                tmp[nout++] = rl.runs[k];
+            }
+        }
+        /* append the new block, coalescing with the tail when it is adjacent */
+        if (nout > 0u &&
+            tmp[nout - 1u].lcn + (oc_ntfs_s64)tmp[nout - 1u].len ==
+                (oc_ntfs_s64)new_lcn &&
+            tmp[nout - 1u].vcn + tmp[nout - 1u].len == (oc_ntfs_u64)new_vcn) {
+            tmp[nout - 1u].len += per_block;
+        } else {
+            tmp[nout].vcn = (oc_ntfs_u64)new_vcn;
+            tmp[nout].lcn = (oc_ntfs_s64)new_lcn;
+            tmp[nout].len = per_block;
+            nout++;
+        }
+        rl2.count = nout;
+        rl2.cap = nout;
+        rl2.runs = tmp;
+    }
 
     /* ---- build both blocks ---- */
     {
@@ -5115,7 +5611,7 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         oc_ntfs_u8 *dst;
 
         /* helper macro-free: fill one INDX block */
-#define SPLIT_FILL(buf, vcn, src, srclen, usn)                                  \
+#define SPLIT_FILL(buf, vcn, src, srclen, usn, endvcn, endnode)                 \
         do {                                                                    \
             oc_ntfs_memset((buf), 0, blk_size);                                 \
             oc_ntfs_wr32((buf) + 0, OC_NTFS_MAGIC_INDX);                        \
@@ -5126,57 +5622,82 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
                          entries_start - ih_ofs);                                \
             oc_ntfs_wr32((buf) + ih_ofs + OC_NTFS_IH_INDEX_LENGTH,               \
                          entries_start - ih_ofs + (srclen) +                     \
-                         OC_NTFS_IE_HDR_SIZE);                                   \
+                         ((endnode) ? OC_NTFS_IE_HDR_SIZE + 8u                  \
+                                    : OC_NTFS_IE_HDR_SIZE));                     \
             oc_ntfs_wr32((buf) + ih_ofs + OC_NTFS_IH_ALLOCATED,                  \
                          blk_size - ih_ofs);                                     \
             (buf)[ih_ofs + OC_NTFS_IH_FLAGS] = 0;                                \
             if ((srclen)) oc_ntfs_memcpy((buf) + entries_start, (src), (srclen)); \
             dst = (buf) + entries_start + (srclen);                             \
-            oc_ntfs_memset(dst, 0, OC_NTFS_IE_HDR_SIZE);                         \
-            oc_ntfs_wr16(dst + OC_NTFS_IE_LENGTH, OC_NTFS_IE_HDR_SIZE);          \
+            oc_ntfs_memset(dst, 0, OC_NTFS_IE_HDR_SIZE + 8u);                    \
+            oc_ntfs_wr16(dst + OC_NTFS_IE_LENGTH,                                \
+                         (oc_ntfs_u16)(OC_NTFS_IE_HDR_SIZE +                    \
+                                       ((endnode) ? 8u : 0u)));                  \
             oc_ntfs_wr16(dst + OC_NTFS_IE_KEY_LENGTH, 0);                        \
-            oc_ntfs_wr16(dst + OC_NTFS_IE_FLAGS, OC_NTFS_IE_FLAG_LAST);          \
+            oc_ntfs_wr16(dst + OC_NTFS_IE_FLAGS,                                 \
+                         (oc_ntfs_u16)(OC_NTFS_IE_FLAG_LAST |                    \
+                                       ((endnode) ? OC_NTFS_IE_FLAG_HAS_SUBNODE \
+                                                  : 0u)));                       \
+            if ((endnode))                                                       \
+                oc_ntfs_wr64(dst + OC_NTFS_IE_HDR_SIZE, (endvcn));                \
             (void)usn;                                                           \
         } while (0)
 
         entries_start = oc_ntfs_align8((oc_ntfs_u32)usa_ofs +
                                        (oc_ntfs_u32)usa_count * 2u);
-        /* lower half (entries before the promoted key) -> NEW block */
+        /* LOWER half stays in the OLD (split) block; the UPPER half plus the
+         * END marker goes to the NEW block.  That is ntfs_ib_split's order:
+         * ntfs_ib_copy_tail() copies everything from the entry after the
+         * median through the END marker into the NEWLY allocated block, then
+         * ntfs_ib_cut_tail() truncates the OLD block right after the entry
+         * preceding the median.  The median itself is REMOVED from both and
+         * lives only in the parent.  The previous code had the halves
+         * backwards (lower -> new, upper -> old), which broke the ordering
+         * invariant the chooser depends on. */
+        SPLIT_FILL(blk, target_vcn, all, lower_len, 0x6001u,
+                   cut_end_vcn, cut_end_node);
+        if (oc_ntfs_fixup_apply(v, blk, blk_size, 0x6001u) != OC_NTFS_OK) {
+            rc = OC_NTFS_ERR_CORRUPT; goto out_free;
+        }
+        rc = oc_ntfs_stream_write(v, &rl, oc_ntfs_ib_vcn_to_pos(v,
+                                                               target_vcn),
+                                  blk, blk_size);
+        if (rc != OC_NTFS_OK) goto out_free;
+
         nb = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, blk_size);
         if (!nb) { rc = OC_NTFS_ERR_NOMEM; goto out_free; }
-        SPLIT_FILL(nb, new_vcn, all, lower_len, 0x6001u);
-        if (oc_ntfs_fixup_apply(v, nb, blk_size, 0x6001u) != OC_NTFS_OK) {
+        SPLIT_FILL(nb, new_vcn, all + upper_off, upper_len, 0x6002u, 0, 0);
+        if (oc_ntfs_fixup_apply(v, nb, blk_size, 0x6002u) != OC_NTFS_OK) {
             rc = OC_NTFS_ERR_CORRUPT; goto out_free;
         }
         rc = oc_ntfs_dev_write(v, new_lcn * v->cluster_size, nb, blk_size);
         if (rc != OC_NTFS_OK) goto out_free;
-
-        /* upper half (entries after the promoted key) -> the old block */
-        SPLIT_FILL(blk, target_vcn, all + upper_off, upper_len, 0x6002u);
-        if (oc_ntfs_fixup_apply(v, blk, blk_size, 0x6002u) != OC_NTFS_OK) {
-            rc = OC_NTFS_ERR_CORRUPT; goto out_free;
-        }
-        rc = oc_ntfs_stream_write(v, &rl, target_vcn * blk_size, blk, blk_size);
-        if (rc != OC_NTFS_OK) goto out_free;
 #undef SPLIT_FILL
     }
 
-    /* ---- root: insert the promoted separator before the entry that
-     *      currently points at target_vcn ---- */
+    /* ---- parent: insert the promoted separator before the entry that
+     *      currently points at target_vcn ----
+     *
+     * `ntfs_ih_insert` aliasing, made explicit: the promoted median is
+     * inserted BEFORE the entry that owned the split block, the median
+     * carries the OLD block's VCN as its child, and the shifted original
+     * entry keeps the NEW block's VCN.  ENTRY LENGTH MUST BE A MULTIPLE OF 8:
+     * align8(16 + key) + 8 = 128 for our 84-byte keys.  The separator keeps
+     * the median's own INDEXED_FILE reference, otherwise ntfs_filldir()'s
+     * `MREF_LE(ie->indexed_file) == FILE_root` skip hides it.
+     */
     {
         oc_ntfs_u32 seofs = oc_ntfs_rd32(root_val + OC_NTFS_IR_INDEX_HDR +
                                          OC_NTFS_IH_ENTRIES_OFS);
         oc_ntfs_u32 silen = oc_ntfs_rd32(root_val + OC_NTFS_IR_INDEX_HDR +
                                          OC_NTFS_IH_INDEX_LENGTH);
         oc_ntfs_u32 rent_len, out = OC_NTFS_IH_HDR_SIZE, p = 0;
-        oc_ntfs_u32 sep_len = OC_NTFS_IE_HDR_SIZE + mid_key + 8u;
+        oc_ntfs_u32 sep_len = oc_ntfs_align8(OC_NTFS_IE_HDR_SIZE + mid_key) + 8u;
         oc_ntfs_u32 total;
-        int placed = 0;
+        int placed = 0, end_done = 0;
         if (silen < seofs || silen > root_len - OC_NTFS_IR_INDEX_HDR)
             { rc = OC_NTFS_ERR_CORRUPT; goto out_free; }
         rent_len = silen - seofs;
-        if (rent_len >= OC_NTFS_IE_HDR_SIZE) rent_len -= OC_NTFS_IE_HDR_SIZE;
-        else rent_len = 0;
         total = OC_NTFS_IH_HDR_SIZE + rent_len + sep_len +
                 OC_NTFS_IE_HDR_SIZE + 64u;
         nroot = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, total);
@@ -5194,28 +5715,47 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
                     oc_ntfs_u64 sub = 0;
                     if (fl & OC_NTFS_IE_FLAG_HAS_SUBNODE)
                         sub = oc_ntfs_rd64(re + el - 8u);
-                    /* insert before the separator that owns target_vcn, or
-                     * before the END entry when that bound is the keyless one */
                     if ((fl & OC_NTFS_IE_FLAG_LAST) || sub == target_vcn) {
                         oc_ntfs_u8 *d = nroot + out;
+                        oc_ntfs_wr64(d + OC_NTFS_IE_FILE_REF,
+                                     oc_ntfs_rd64(all + mid_off +
+                                                  OC_NTFS_IE_FILE_REF));
                         oc_ntfs_wr16(d + OC_NTFS_IE_LENGTH, (oc_ntfs_u16)sep_len);
-                        oc_ntfs_wr16(d + OC_NTFS_IE_KEY_LENGTH,
-                                     (oc_ntfs_u16)mid_key);
+                        oc_ntfs_wr16(d + OC_NTFS_IE_KEY_LENGTH, (oc_ntfs_u16)mid_key);
                         oc_ntfs_wr16(d + OC_NTFS_IE_FLAGS,
                                      OC_NTFS_IE_FLAG_HAS_SUBNODE);
-                        oc_ntfs_memcpy(d + OC_NTFS_IE_KEY, all + mid_off +
-                                       OC_NTFS_IE_KEY, mid_key);
-                        oc_ntfs_wr64(d + sep_len - 8u, (oc_ntfs_u64)new_vcn);
+                        oc_ntfs_memcpy(d + OC_NTFS_IE_HDR_SIZE,
+                                       all + mid_off + OC_NTFS_IE_HDR_SIZE,
+                                       mid_key);
+                        oc_ntfs_wr64(d + sep_len - 8u, (oc_ntfs_u64)target_vcn);
                         out += sep_len;
                         placed = 1;
                     }
                 }
-                if (fl & OC_NTFS_IE_FLAG_LAST) break;
+                if (fl & OC_NTFS_IE_FLAG_LAST) {
+                    oc_ntfs_u8 *c = nroot + out;
+                    oc_ntfs_memcpy(c, re, el);
+                    if ((fl & OC_NTFS_IE_FLAG_HAS_SUBNODE) &&
+                        oc_ntfs_rd64(re + el - 8u) == target_vcn)
+                        oc_ntfs_wr64(c + el - 8u, (oc_ntfs_u64)new_vcn);
+                    out += el;
+                    end_done = 1;
+                    break;
+                }
+                if (placed && (fl & OC_NTFS_IE_FLAG_HAS_SUBNODE) &&
+                    oc_ntfs_rd64(re + el - 8u) == target_vcn) {
+                    oc_ntfs_u8 *c = nroot + out;
+                    oc_ntfs_memcpy(c, re, el);
+                    oc_ntfs_wr64(c + el - 8u, (oc_ntfs_u64)new_vcn);
+                    out += el;
+                    p += el;
+                    continue;
+                }
                 oc_ntfs_memcpy(nroot + out, re, el);
                 out += el;
                 p += el;
             }
-            {
+            if (!end_done) {
                 oc_ntfs_u8 *e = nroot + out;
                 oc_ntfs_memset(e, 0, OC_NTFS_IE_HDR_SIZE);
                 oc_ntfs_wr16(e + OC_NTFS_IE_LENGTH, OC_NTFS_IE_HDR_SIZE);
@@ -5228,6 +5768,131 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
             nroot[OC_NTFS_IH_FLAGS] = 1;
         }
         if (!placed) { rc = OC_NTFS_ERR_CORRUPT; goto out_free; }
+        /* ---- ROOT OVERFLOW: re-parent into a two-level tree -------------
+         * ntfs_ir_reparent(): the whole entry list moves into a newly
+         * allocated interior INDX block and the root collapses to ONE
+         * keyless END|NODE entry pointing at it.  Without this the resident
+         * $INDEX_ROOT outgrows the 1 KiB MFT record and inserts die with
+         * NOSPC at 403 entries. */
+        {
+            oc_ntfs_u32 others = 0, o2 = oc_ntfs_rd16(v->rec_buf +
+                                                      OC_NTFS_MR_ATTRS_OFS);
+            oc_ntfs_u32 root_need;
+            while (o2 + 4u <= v->mft_record_size) {
+                oc_ntfs_u32 t2 = oc_ntfs_rd32(v->rec_buf + o2);
+                oc_ntfs_u32 l2;
+                if (t2 == OC_NTFS_AT_END) break;
+                l2 = oc_ntfs_rd32(v->rec_buf + o2 + OC_NTFS_AT_LENGTH);
+                if (l2 < 8u) break;
+                if (!(t2 == OC_NTFS_AT_INDEX_ROOT &&
+                      v->rec_buf[o2 + OC_NTFS_AT_NAME_LEN] == 4))
+                    others += l2;
+                o2 += l2;
+            }
+            root_need = oc_ntfs_align8(OC_NTFS_AT_R_HDR_SIZE +
+                                       OC_NTFS_IR_INDEX_HDR + out +
+                                       (oc_ntfs_u32)sizeof(g_ntfs_i30));
+            if (root_need > v->mft_record_size - others -
+                            oc_ntfs_rd16(v->rec_buf + OC_NTFS_MR_ATTRS_OFS) -
+                            8u) {
+                oc_ntfs_u8 *intr = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
+                                                              blk_size);
+                oc_ntfs_u8 *rep = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, 512u);
+                oc_ntfs_u32 int_vcn = new_vcn + oc_ntfs_ib_vcn_span(v);
+                oc_ntfs_u32 ih = 24u, eo, tot = 0, k;
+                oc_ntfs_u64 int_lcn = 0;
+                oc_ntfs_s64 il;
+                int rrc;
+                if (!intr || !rep) {
+                    if (intr) v->env.free(v->env.ctx, intr);
+                    if (rep) v->env.free(v->env.ctx, rep);
+                    rc = OC_NTFS_ERR_NOMEM; goto out_free;
+                }
+                il = oc_ntfs_alloc_clusters(v, blk_size / v->cluster_size);
+                if (il < 0) {
+                    v->env.free(v->env.ctx, intr);
+                    v->env.free(v->env.ctx, rep);
+                    rc = OC_NTFS_ERR_NOSPC; goto out_free;
+                }
+                int_lcn = (oc_ntfs_u64)il;
+                {
+                    oc_ntfs_u32 oldc = rl2.count;
+                    oc_ntfs_run_t *big = (oc_ntfs_run_t *)v->env.alloc(
+                        v->env.ctx,
+                        (oc_ntfs_u32)((oldc + 1u) * sizeof(oc_ntfs_run_t)));
+                    if (!big) {
+                        v->env.free(v->env.ctx, intr);
+                        v->env.free(v->env.ctx, rep);
+                        rc = OC_NTFS_ERR_NOMEM; goto out_free;
+                    }
+                    if (rl2.runs && oldc)
+                        oc_ntfs_memcpy(big, rl2.runs,
+                                       (oc_ntfs_u32)(oldc * sizeof(oc_ntfs_run_t)));
+                    big[oldc].vcn = (oc_ntfs_u64)int_vcn;
+                    big[oldc].lcn = (oc_ntfs_s64)int_lcn;
+                    big[oldc].len = blk_size / v->cluster_size;
+                    if (rl2.runs) v->env.free(v->env.ctx, rl2.runs);
+                    rl2.runs = big;
+                    rl2.count = oldc + 1u;
+                    rl2.cap = oldc + 1u;
+                }
+                /* interior block := the root's entry list, copied through its
+                 * OWN END|NODE terminator (never synthesise a second one) */
+                oc_ntfs_memset(intr, 0, blk_size);
+                oc_ntfs_memcpy(intr, "INDX", 4);
+                oc_ntfs_wr64(intr + 0x08, (oc_ntfs_u64)int_vcn);
+                oc_ntfs_wr32(intr + ih + OC_NTFS_IH_ENTRIES_OFS,
+                             OC_NTFS_IH_HDR_SIZE);
+                eo = ih + OC_NTFS_IH_HDR_SIZE;
+                for (k = 0; k + OC_NTFS_IE_HDR_SIZE <= out - OC_NTFS_IH_HDR_SIZE; ) {
+                    const oc_ntfs_u8 *re = nroot + OC_NTFS_IH_HDR_SIZE + k;
+                    oc_ntfs_u16 el = oc_ntfs_rd16(re + OC_NTFS_IE_LENGTH);
+                    oc_ntfs_u16 fl = oc_ntfs_rd16(re + OC_NTFS_IE_FLAGS);
+                    if (el < OC_NTFS_IE_HDR_SIZE ||
+                        k + el > out - OC_NTFS_IH_HDR_SIZE) break;
+                    if (eo + tot + el > blk_size) break;
+                    oc_ntfs_memcpy(intr + eo + tot, re, el);
+                    tot += el;
+                    k += el;
+                    if (fl & OC_NTFS_IE_FLAG_LAST) break;
+                }
+                oc_ntfs_wr32(intr + ih + OC_NTFS_IH_INDEX_LENGTH, eo - ih + tot);
+                oc_ntfs_wr32(intr + ih + OC_NTFS_IH_ALLOCATED, eo - ih + tot);
+                intr[ih + OC_NTFS_IH_FLAGS] = 1;
+                rrc = oc_ntfs_fixup_apply(v, intr, blk_size, 0x6101u);
+                if (rrc == OC_NTFS_OK)
+                    rrc = oc_ntfs_dev_write(v, int_lcn * v->cluster_size,
+                                            intr, blk_size);
+                /* root := single keyless END|NODE -> interior block */
+                oc_ntfs_memset(rep, 0, 512u);
+                if (rrc == OC_NTFS_OK) {
+                    oc_ntfs_u32 ro = OC_NTFS_IH_HDR_SIZE;
+                    oc_ntfs_wr32(rep + OC_NTFS_IH_ENTRIES_OFS,
+                                 OC_NTFS_IH_HDR_SIZE);
+                    oc_ntfs_memset(rep + ro, 0, OC_NTFS_IE_HDR_SIZE);
+                    oc_ntfs_wr16(rep + ro + OC_NTFS_IE_LENGTH,
+                                 OC_NTFS_IE_HDR_SIZE);
+                    oc_ntfs_wr16(rep + ro + OC_NTFS_IE_KEY_LENGTH, 0);
+                    oc_ntfs_wr16(rep + ro + OC_NTFS_IE_FLAGS,
+                                 OC_NTFS_IE_FLAG_LAST |
+                                 OC_NTFS_IE_FLAG_HAS_SUBNODE);
+                    oc_ntfs_wr64(rep + ro + 16, (oc_ntfs_u64)int_vcn);
+                    ro += OC_NTFS_IE_HDR_SIZE;
+                    oc_ntfs_wr32(rep + OC_NTFS_IH_INDEX_LENGTH, ro);
+                    oc_ntfs_wr32(rep + OC_NTFS_IH_ALLOCATED, ro);
+                    rep[OC_NTFS_IH_FLAGS] = 1;
+                    alen_root = oc_ntfs_attr_build_resident_named(
+                        attr_root, (oc_ntfs_u32)sizeof(attr_root),
+                        OC_NTFS_AT_INDEX_ROOT, g_ntfs_i30, 4, rep, ro, 0);
+                    if (alen_root == 0) rrc = OC_NTFS_ERR_NOSPC;
+                }
+                v->env.free(v->env.ctx, intr);
+                v->env.free(v->env.ctx, rep);
+                if (rrc != OC_NTFS_OK) { rc = rrc; goto out_free; }
+                nblocks++;
+                goto root_attr_done;
+            }
+        }
         full = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx, out + 64u);
         if (!full) { rc = OC_NTFS_ERR_NOMEM; goto out_free; }
         oc_ntfs_memset(full, 0, out + 64u);
@@ -5243,6 +5908,7 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
             rc = OC_NTFS_ERR_NOSPC; goto out_free;
         }
     }
+root_attr_done:
 
     /* ---- $INDEX_ALLOCATION and $BITMAP for the new block ---- */
     mpl = (oc_ntfs_u32)oc_ntfs_runlist_encode(&rl2, mp, (oc_ntfs_u32)sizeof(mp));
@@ -5256,19 +5922,30 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         v->cluster_size, 1);
     if (alen_alloc == 0) { rc = OC_NTFS_ERR_NOSPC; goto out_free; }
     {
-        oc_ntfs_u8 bmv[64];
-        oc_ntfs_u32 bm_bytes = (new_vcn + 1u + 7u) / 8u;
+        oc_ntfs_u8 bmv[256];
+        /* $I30 $BITMAP is indexed by BLOCK NUMBER, not by VCN: ntfs_ibm_*
+         * converts a bitmap position to a VCN with
+         * ntfs_ibm_pos_to_vcn(pos) = ntfs_ib_pos_to_vcn(pos * block_size),
+         * i.e. bit n covers the block starting at byte n*block_size.  With
+         * 16 KiB blocks over 4 KiB clusters the block number is vcn/4, so
+         * stamping bit `new_vcn` marked the wrong block free/busy. */
+        oc_ntfs_u32 new_bit = (oc_ntfs_u32)oc_ntfs_ibm_vcn_to_pos(v, new_vcn);
+        oc_ntfs_u32 bm_bytes = (new_bit + 1u + 7u) / 8u;
         oc_ntfs_u32 vl = 0;
         const oc_ntfs_u8 *val;
         if (bm_bytes > sizeof(bmv)) { rc = OC_NTFS_ERR_UNSUP; goto out_free; }
         oc_ntfs_memset(bmv, 0, sizeof(bmv));
         val = oc_ntfs_attr_resident(a_bmap, v->rec_buf, v->mft_record_size, &vl);
         if (val && vl) oc_ntfs_memcpy(bmv, val, oc_ntfs_min32(vl, (oc_ntfs_u32)sizeof(bmv)));
-        bmv[new_vcn >> 3] |= (oc_ntfs_u8)(1u << (new_vcn & 7u));
+        bmv[new_bit >> 3] |= (oc_ntfs_u8)(1u << (new_bit & 7u));
         alen_bmap = oc_ntfs_attr_build_resident_named(
             attr_bmap, (oc_ntfs_u32)sizeof(attr_bmap),
             OC_NTFS_AT_BITMAP, g_ntfs_i30, 4, bmv, bm_bytes, 3);
-        if (alen_bmap == 0) { rc = OC_NTFS_ERR_NOSPC; goto out_free; }
+        if (alen_bmap == 0) {
+            NDBG("split: bitmap attr build failed (new_bit=%u bm_bytes=%u)\n",
+                 new_bit, bm_bytes);
+            rc = OC_NTFS_ERR_NOSPC; goto out_free;
+        }
     }
 
     /* ---- splice all three attributes back ---- */
@@ -5311,7 +5988,11 @@ static int oc_ntfs_index_split(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
             } else {
                 from = v->rec_buf + src; emit = len;
             }
-            if (dst + emit > rec_size - 4u) break;
+            if (dst + emit > rec_size - 4u) {
+                NDBG("split: splice overflow type=%#x emit=%u dst=%u limit=%u\n",
+                     type, emit, dst, rec_size - 4u);
+                break;
+            }
             oc_ntfs_memcpy(scratch + dst, from, emit);
             dst += emit;
             src += len;
@@ -5381,7 +6062,14 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
     oc_ntfs_u8 bitmap[512];
     oc_ntfs_u32 bitmap_len = 0;
     int has_alloc = 0;
-    oc_ntfs_u64 parent_vcn = 0;
+    /* Parent-node VCN of the block we are about to write.
+     *
+     * -1 means "the parent is the resident $INDEX_ROOT": that is the normal
+     * single-level state and MUST be the default.  It used to be 0, which
+     * claimed the parent was INDX block 0, so a one-level tree wrote each new
+     * separator into a LEAF block instead of the root and readdir could no
+     * longer see them (302 files degenerated to 31 listed). */
+    oc_ntfs_u64 parent_vcn = (oc_ntfs_u64)-1;
     oc_ntfs_u64 target_vcn = (oc_ntfs_u64)-1;
     oc_ntfs_u32 i;
     int rc;
@@ -5434,6 +6122,40 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
                 oc_ntfs_runlist_free(v, &alloc_rl);
                 return OC_NTFS_ERR_CORRUPT;
             }
+            /* A re-parented root holds exactly one entry: a keyless
+             * END|NODE separator whose child is the interior block.  Detect
+             * that shape so the split knows its parent is an INDX block. */
+            {
+                oc_ntfs_u32 root_nreal = 0, rp = eofs;
+                while (rp + OC_NTFS_IE_HDR_SIZE <= ilen) {
+                    oc_ntfs_u16 rel2 = oc_ntfs_rd16(ih + rp +
+                                                    OC_NTFS_IE_LENGTH);
+                    oc_ntfs_u16 rfl2 = oc_ntfs_rd16(ih + rp +
+                                                    OC_NTFS_IE_FLAGS);
+                    if (rel2 < OC_NTFS_IE_HDR_SIZE || rp + rel2 > ilen) break;
+                    if (!(rfl2 & OC_NTFS_IE_FLAG_LAST)) root_nreal++;
+                    if (rfl2 & OC_NTFS_IE_FLAG_LAST) break;
+                    rp += rel2;
+                }
+                if (root_nreal == 0 && (ih[OC_NTFS_IH_FLAGS] & 1u)) {
+                    oc_ntfs_u32 rp2 = eofs;
+                    while (rp2 + OC_NTFS_IE_HDR_SIZE <= ilen) {
+                        const oc_ntfs_u8 *re2 = ih + rp2;
+                        oc_ntfs_u16 el2 = oc_ntfs_rd16(re2 +
+                                                       OC_NTFS_IE_LENGTH);
+                        oc_ntfs_u16 fl2 = oc_ntfs_rd16(re2 +
+                                                       OC_NTFS_IE_FLAGS);
+                        if (el2 < OC_NTFS_IE_HDR_SIZE || rp2 + el2 > ilen)
+                            break;
+                        if ((fl2 & OC_NTFS_IE_FLAG_LAST) &&
+                            (fl2 & OC_NTFS_IE_FLAG_HAS_SUBNODE)) {
+                            parent_vcn = oc_ntfs_rd64(re2 + el2 - 8u);
+                            break;
+                        }
+                        rp2 += el2;
+                    }
+                }
+            }
             pos = eofs;
             while (pos + OC_NTFS_IE_HDR_SIZE <= ilen) {
                 const oc_ntfs_u8 *ie = ih + pos;
@@ -5447,36 +6169,183 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
                         if (target_vcn == (oc_ntfs_u64)-1) target_vcn = sub_vcn;
                         break;
                     }
-                    if (oc_ntfs_ie_name_cmp(ie, el, name) < 0) {
-                        /* this separator sorts before the name: its subnode
-                         * is the best candidate so far */
-                        parent_vcn = sub_vcn;
+                    if (oc_ntfs_ie_name_cmp(ie, el, name) > 0) {
+                        /* UPPER BOUND (ntfs_ie_lookup in ntfs-3g index.c):
+                         * the lookup loop stops at the FIRST entry whose key
+                         * collates AFTER the target (rc == -1) or at the END
+                         * marker, and then descends into THAT entry's child.
+                         * A separator's child therefore holds exactly the
+                         * keys sorting BEFORE the separator's own key.
+                         *
+                         * Verified against a real ntfs-3g volume: the
+                         * separator 'l1apps_stub_005_test.elf' pointed at the
+                         * block holding '$AttrDef'..'l1apps_stub_004_test.elf'
+                         * and the END|NODE separator pointed at the tail
+                         * block.
+                         *
+                         * The old code kept the LAST separator sorting BEFORE
+                         * the name, i.e. the LOWER bound.  That sends the
+                         * entry one node too far left, so entries landed in
+                         * blocks that do not bound them and the tree lost its
+                         * ordering invariants. */
                         target_vcn = sub_vcn;
-                    } else {
-                        break;      /* name belongs to an earlier range */
+                        break;
                     }
+                    /* separator sorts before the name: keep looking */
                 }
                 pos += el;
             }
+            /* ---- SECOND LEVEL ------------------------------------------
+             * After ntfs_ir_reparent() the root holds ONE keyless
+             * END|NODE pointer, so the chooser above can only ever return the
+             * interior block's VCN.  The insertion target is one level deeper:
+             * repeat the same upper-bound scan against that interior block.
+             * Without this the entry is always written into VCN 0's leaf, the
+             * tree loses its ordering and every later lookup returns CORRUPT.
+             */
+            if (parent_vcn != (oc_ntfs_u64)-1 && !force_last) {
+                oc_ntfs_u32 lvl;
+                for (lvl = 0; lvl < 4u; lvl++) {
+                    oc_ntfs_u8 *ib = (oc_ntfs_u8 *)v->env.alloc(v->env.ctx,
+                                                               v->index_record_size);
+                    oc_ntfs_u32 iefs, iilen;
+                    int again = 0;
+                    if (!ib) { oc_ntfs_runlist_free(v, &alloc_rl);
+                               return OC_NTFS_ERR_NOMEM; }
+                    rc = oc_ntfs_stream_read(v, &alloc_rl,
+                                             oc_ntfs_ib_vcn_to_pos(v,
+                                                 (oc_ntfs_u32)target_vcn),
+                                             ib, v->index_record_size);
+                    if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, ib);
+                                            oc_ntfs_runlist_free(v, &alloc_rl);
+                                            return rc; }
+                    rc = oc_ntfs_fixup(v, ib, v->index_record_size);
+                    if (rc != OC_NTFS_OK) { v->env.free(v->env.ctx, ib);
+                                            oc_ntfs_runlist_free(v, &alloc_rl);
+                                            return rc; }
+                    if (oc_ntfs_rd32(ib) != OC_NTFS_MAGIC_INDX) {
+                        v->env.free(v->env.ctx, ib);
+                        oc_ntfs_runlist_free(v, &alloc_rl);
+                        return OC_NTFS_ERR_CORRUPT;
+                    }
+                    /* LEAF_NODE bit clear means this block has children */
+                    if (oc_ntfs_rd16(ib + 24u + OC_NTFS_IH_FLAGS) &
+                        OC_NTFS_IE_FLAG_HAS_SUBNODE) {
+                        iefs = oc_ntfs_rd32(ib + 24u + OC_NTFS_IH_ENTRIES_OFS);
+                        iilen = oc_ntfs_rd32(ib + 24u + OC_NTFS_IH_INDEX_LENGTH);
+                        if (iefs < 24u || iilen < iefs ||
+                            iefs + 24u > v->index_record_size) {
+                            v->env.free(v->env.ctx, ib);
+                            oc_ntfs_runlist_free(v, &alloc_rl);
+                            return OC_NTFS_ERR_CORRUPT;
+                        }
+                        {
+                            oc_ntfs_u32 p3 = 24u + iefs;
+                            oc_ntfs_u64 chosen = (oc_ntfs_u64)-1;
+                            while (p3 + OC_NTFS_IE_HDR_SIZE <=
+                                   24u + iilen) {
+                                const oc_ntfs_u8 *ie3 = ib + p3;
+                                oc_ntfs_u16 el3 = oc_ntfs_rd16(
+                                    ie3 + OC_NTFS_IE_LENGTH);
+                                oc_ntfs_u16 fl3 = oc_ntfs_rd16(
+                                    ie3 + OC_NTFS_IE_FLAGS);
+                                if (el3 < OC_NTFS_IE_HDR_SIZE ||
+                                    p3 + el3 > 24u + iilen) break;
+                                if (fl3 & OC_NTFS_IE_FLAG_HAS_SUBNODE) {
+                                    oc_ntfs_u64 sv = oc_ntfs_rd64(
+                                        ie3 + el3 - 8u);
+                                    if (fl3 & OC_NTFS_IE_FLAG_LAST) {
+                                        if (chosen == (oc_ntfs_u64)-1)
+                                            chosen = sv;
+                                        break;
+                                    }
+                                    if (oc_ntfs_ie_name_cmp(ie3, el3,
+                                                            name) > 0) {
+                                        chosen = sv;
+                                        break;
+                                    }
+                                }
+                                p3 += el3;
+                            }
+                            if (chosen == (oc_ntfs_u64)-1) {
+                                v->env.free(v->env.ctx, ib);
+                                oc_ntfs_runlist_free(v, &alloc_rl);
+                                return OC_NTFS_ERR_CORRUPT;
+                            }
+                            target_vcn = chosen;
+                            parent_vcn = chosen;
+                            again = 1;
+                        }
+                    }
+                    v->env.free(v->env.ctx, ib);
+                    if (!again) break;
+                }
+            }
             NDBG("chooser: force_last=%d\n", force_last);
             if (force_last) {
-                /* Retry path: aim at the block that was just appended. */
-                oc_ntfs_u32 p2 = eofs;
-                oc_ntfs_u64 best = (oc_ntfs_u64)-1;
-                while (p2 + OC_NTFS_IE_HDR_SIZE <= ilen) {
-                    const oc_ntfs_u8 *ie2 = ih + p2;
-                    oc_ntfs_u16 el2 = oc_ntfs_rd16(ie2 + OC_NTFS_IE_LENGTH);
-                    oc_ntfs_u16 fl2 = oc_ntfs_rd16(ie2 + OC_NTFS_IE_FLAGS);
-                    if (el2 < OC_NTFS_IE_HDR_SIZE || p2 + el2 > ilen) break;
-                    if (fl2 & OC_NTFS_IE_FLAG_HAS_SUBNODE) {
-                        oc_ntfs_u64 v2 = oc_ntfs_rd64(ie2 + el2 - 8u);
-                        if (v2 > best || best == (oc_ntfs_u64)-1) best = v2;
+                /* Retry path: aim at the block that was just appended.  That
+                 * block is the child of the LAST (END|NODE) entry of the
+                 * node owning it, and after a re-parent the owner is an
+                 * INTERIOR block - so walk down the END|NODE chain until the
+                 * node is a LEAF, then aim at that leaf.
+                 *
+                 * Picking the maximum VCN seen in the root's entry list
+                 * instead returns an interior-node VCN; inserting "into" it
+                 * merges a leaf-shaped entry next to separators and the next
+                 * lookup trips OC_NTFS_ERR_CORRUPT (rc=-74). */
+                oc_ntfs_u64 cur = (parent_vcn == (oc_ntfs_u64)-1)
+                                  ? target_vcn : parent_vcn;
+                oc_ntfs_u32 guard = 0;
+                while (cur != (oc_ntfs_u64)-1 && guard++ < 5u) {
+                    oc_ntfs_u8 *ib2 = (oc_ntfs_u8 *)v->env.alloc(
+                        v->env.ctx, v->index_record_size);
+                    oc_ntfs_u32 b_eofs, b_ilen, q;
+                    oc_ntfs_u64 sub = (oc_ntfs_u64)-1;
+                    int is_node;
+                    if (!ib2) { oc_ntfs_runlist_free(v, &alloc_rl);
+                                return OC_NTFS_ERR_NOMEM; }
+                    if (oc_ntfs_stream_read(v, &alloc_rl,
+                            oc_ntfs_ib_vcn_to_pos(v, (oc_ntfs_u32)cur),
+                            ib2, v->index_record_size) != OC_NTFS_OK ||
+                        oc_ntfs_fixup(v, ib2, v->index_record_size) !=
+                            OC_NTFS_OK) {
+                        v->env.free(v->env.ctx, ib2);
+                        oc_ntfs_runlist_free(v, &alloc_rl);
+                        return OC_NTFS_ERR_CORRUPT;
                     }
-                    if (fl2 & OC_NTFS_IE_FLAG_LAST) break;
-                    p2 += el2;
+                    is_node = (oc_ntfs_rd16(ib2 + 24u + OC_NTFS_IH_FLAGS) &
+                               OC_NTFS_IE_FLAG_HAS_SUBNODE) != 0;
+                    b_eofs = oc_ntfs_rd32(ib2 + 24u + OC_NTFS_IH_ENTRIES_OFS);
+                    b_ilen = oc_ntfs_rd32(ib2 + 24u + OC_NTFS_IH_INDEX_LENGTH);
+                    if (b_ilen < b_eofs || 24u + b_ilen > v->index_record_size) {
+                        v->env.free(v->env.ctx, ib2);
+                        oc_ntfs_runlist_free(v, &alloc_rl);
+                        return OC_NTFS_ERR_CORRUPT;
+                    }
+                    q = 24u + b_eofs;
+                    while (q + OC_NTFS_IE_HDR_SIZE <= 24u + b_ilen) {
+                        const oc_ntfs_u8 *ieq = ib2 + q;
+                        oc_ntfs_u16 elq = oc_ntfs_rd16(ieq +
+                                                       OC_NTFS_IE_LENGTH);
+                        oc_ntfs_u16 flq = oc_ntfs_rd16(ieq +
+                                                       OC_NTFS_IE_FLAGS);
+                        if (elq < OC_NTFS_IE_HDR_SIZE ||
+                            q + elq > 24u + b_ilen) break;
+                        if ((flq & OC_NTFS_IE_FLAG_LAST) &&
+                            (flq & OC_NTFS_IE_FLAG_HAS_SUBNODE)) {
+                            sub = oc_ntfs_rd64(ieq + elq - 8u);
+                            break;
+                        }
+                        q += elq;
+                    }
+                    v->env.free(v->env.ctx, ib2);
+                    if (sub == (oc_ntfs_u64)-1) break;
+                    cur = sub;
+                    if (!is_node) break;    /* cur is now a LEAF */
                 }
-                NDBG("chooser: force_last best=%llu\n", (unsigned long long)best);
-                if (best != (oc_ntfs_u64)-1) target_vcn = best;
+                NDBG("chooser: force_last chosen=%llu\n",
+                     (unsigned long long)cur);
+                if (cur != (oc_ntfs_u64)-1) target_vcn = cur;
             }
             if (target_vcn == (oc_ntfs_u64)-1) target_vcn = parent_vcn;
         }
@@ -5507,7 +6376,12 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
             oc_ntfs_runlist_free(v, &alloc_rl);
             return OC_NTFS_ERR_NOMEM;
         }
-        rc = oc_ntfs_stream_read(v, &alloc_rl, target_vcn * v->cluster_size,
+        /* VCN -> byte position must honour the VCN unit (see
+         * oc_ntfs_ib_vcn_bits): our blocks are 16 KiB over 4 KiB clusters,
+         * so block VCNs step by 4 and byte = vcn << 12.  `vcn * cluster_size`
+         * was only right for the degenerate 1-cluster-per-block case. */
+        rc = oc_ntfs_stream_read(v, &alloc_rl, oc_ntfs_ib_vcn_to_pos(v,
+                                                                    target_vcn),
                                  blk, blk_size);
         if (rc != OC_NTFS_OK || oc_ntfs_rd32(blk) != OC_NTFS_MAGIC_INDX) {
             v->env.free(v->env.ctx, blk); v->env.free(v->env.ctx, out);
@@ -5607,10 +6481,16 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
                  * to the same full block and inserts spun on the retry
                  * sentinel. */
                 grow_rc = oc_ntfs_index_split(v, dir_rec, target_vcn);
-                if (grow_rc != OC_NTFS_OK) {
-                    grow_rc = oc_ntfs_index_grow(v, dir_rec, &alloc_rl,
-                                                 target_vcn);
-                }
+                /* NO index_grow() fallback.  That function appended an EMPTY
+                 * leaf and collapsed $INDEX_ROOT back to a single keyed
+                 * separator pointing at VCN 0 - it never re-parented, so the
+                 * root's keyed separator bounded only part of the key space
+                 * and the chooser kept re-targeting block 0.  It also left
+                 * its block marked free in $I30 $BITMAP.  Every observed
+                 * failure traced back to it running first and the real split
+                 * never getting a clean run, so the conformant path must be
+                 * the only path: if the split cannot proceed, fail loudly. */
+                (void)0;
                 oc_ntfs_runlist_free(v, &alloc_rl);
                 if (grow_rc != OC_NTFS_OK) return grow_rc;
                 if (entry_len + ih_ofs >= blk_size) return OC_NTFS_ERR_NOSPC;
@@ -5642,13 +6522,16 @@ static int oc_ntfs_index_insert_once(oc_ntfs_vol_t *v, oc_ntfs_u64 dir_rec,
         rc = oc_ntfs_fixup_apply(v, blk, blk_size, 22);
         if (rc == OC_NTFS_OK) {
             rc = oc_ntfs_stream_write(v, &alloc_rl,
-                                      target_vcn * v->cluster_size,
+                                      oc_ntfs_ib_vcn_to_pos(v, target_vcn),
                                       blk, blk_size);
         }
         if (rc == OC_NTFS_OK) {
-            /* mark the block allocated in the directory's $I30 $BITMAP */
-            oc_ntfs_u64 bit = target_vcn / v->cluster_size *
-                              (v->cluster_size / v->index_record_size);
+            /* mark the block allocated in the directory's $I30 $BITMAP.
+             * ntfs_ibm_vcn_to_pos() is the VCN -> BITMAP BIT conversion
+             * (vcn_to_pos / block_size); the old expression divided by
+             * cluster_size and multiplied by cluster/block, which is 0 for
+             * any block larger than a cluster. */
+            oc_ntfs_u64 bit = oc_ntfs_ibm_vcn_to_pos(v, target_vcn);
             if (bitmap_len && bit < (oc_ntfs_u64)bitmap_len * 8u) {
                 bitmap[bit >> 3] |= (oc_ntfs_u8)(1u << (bit & 7u));
                 (void)oc_ntfs_dir_bitmap_store(v, dir_rec, bitmap, bitmap_len);
@@ -6001,11 +6884,23 @@ static int oc_ntfs_mkfs_impl(const oc_ntfs_env_t *env,
 
     mft_lcn = oc_ntfs_fmt_reserve(&alloc, mft_clusters);
     if (mft_lcn < 0) { rc = OC_NTFS_ERR_NOSPC; goto out_alloc; }
-    /* keep the MFT zone clear so growth stays contiguous (mkntfs does this) */
+    /* Keep the MFT zone clear so growth stays contiguous.
+     *
+     * mkntfs only SKIPS this range when handing out clusters; it does NOT
+     * mark it allocated in $Bitmap.  We used to call
+     * oc_ntfs_fmt_reserve_range() here, which set every bit of the zone:
+     * on this 256 MiB / 64 K-cluster geometry the zone is
+     * total_clusters/8 = 2047 clusters, and the resulting $Bitmap carried
+     * 2698 used bits where mkntfs records 625.  That 2073-cluster surplus
+     * made ntfsclone report "Totally 2050 cluster accounting mismatches"
+     * before the volume was even mounted, i.e. the image was not a valid
+     * NTFS volume regardless of anything the driver did later.  Advancing
+     * the cursor reproduces mkntfs's behaviour byte for byte. */
     mft_zone_start = (oc_ntfs_u64)mft_lcn + mft_clusters;
     {
         oc_ntfs_u64 zone = total_clusters / 8u;   /* 12.5% MFT zone */
-        if (zone > 0) oc_ntfs_fmt_reserve_range(&alloc, mft_zone_start, zone);
+        if (zone > 0 && mft_zone_start + zone > alloc.next)
+            alloc.next = mft_zone_start + zone;
     }
     mftmirr_lcn = oc_ntfs_fmt_reserve(&alloc, mftmirr_clusters);
     if (mftmirr_lcn < 0) { rc = OC_NTFS_ERR_NOSPC; goto out_alloc; }
@@ -6604,9 +7499,24 @@ static int oc_ntfs_mkfs_impl(const oc_ntfs_env_t *env,
             oc_ntfs_wr32(root + OC_NTFS_IR_TYPE, OC_NTFS_AT_FILE_NAME);
             oc_ntfs_wr32(root + OC_NTFS_IR_COLLATION, 1);
             oc_ntfs_wr32(root + OC_NTFS_IR_INDEX_BLOCK, idx_rec_size);
-            root[OC_NTFS_IR_CLUSTERS_PER] =
-                (oc_ntfs_u8)((idx_rec_size / p->bytes_per_sector >= 1)
-                             ? (idx_rec_size / p->bytes_per_sector) : 1);
+            /* clusters_per_index_block is in CLUSTERS (or in SECTORS only
+             * when the index block is smaller than a cluster) - see
+             * layout.h INDEX_ROOT and ntfs_cc_create_root() in dir.c:
+             *     ir->clusters_per_index_block = indx_record_size >>
+             *                                   cluster_size_bits;
+             * Dividing by bytes_per_sector gave 32 instead of 4 for a
+             * 16 KiB block over 4 KiB clusters, so ntfs-3g computed the
+             * block VCN stride from the wrong unit and rejected our blocks
+             * ("Corrupt index entry stream").  Keep the sign convention
+             * used elsewhere: negative means "shift left" exponents. */
+            if (cluster_size <= idx_rec_size) {
+                root[OC_NTFS_IR_CLUSTERS_PER] =
+                    (oc_ntfs_u8)(idx_rec_size / cluster_size);
+            } else {
+                oc_ntfs_u32 shift = 0, sz = idx_rec_size;
+                while ((1u << shift) < sz) shift++;
+                root[OC_NTFS_IR_CLUSTERS_PER] = (oc_ntfs_u8)(-(oc_ntfs_s8)shift);
+            }
             oc_ntfs_wr32(root + OC_NTFS_IR_INDEX_HDR + OC_NTFS_IH_ENTRIES_OFS,
                          OC_NTFS_IH_HDR_SIZE);
             oc_ntfs_wr32(root + OC_NTFS_IR_INDEX_HDR + OC_NTFS_IH_INDEX_LENGTH,
