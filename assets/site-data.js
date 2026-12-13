@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-fs-unification-rebase",
-  build: 586,
-  date: "2026-12-10",
-  changes: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk",
+  build: 599,
+  date: "2026-12-13",
+  changes: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk release: LSI53C895A SCSI backend driven by SCRIPTS, VirtIO block on both Modern and Legacy transports, and a clause-by-clause compliance audit of the storage drivers. Fixes READ CAPACITY(16) CDB field placement, adds capacity bounds to the block hooks, and corrects VirtIO 64-bit register access width. See the GitHub release note for details and the known issue.",
   description: {
-    en: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-fs-unification-rebase release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk release: LSI53C895A SCSI backend driven by SCRIPTS, VirtIO block on both Modern and Legacy transports, and a clause-by-clause compliance audit of the storage drivers. Fixes READ CAPACITY(16) CDB field placement, adds capacity bounds to the block hooks, and corrects VirtIO 64-bit register access width. See the GitHub release note for details and the known issue.",
+    zh: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk 发版：基于 SCRIPTS 的 LSI53C895A SCSI 后端、VirtIO 块设备 Modern 与 Legacy 双轨兼容，以及对存储驱动的逐条合规审查。修复 READ CAPACITY(16) CDB 字段错位、为块层钩子补容量边界、修正 VirtIO 64 位寄存器访问宽度。详见 GitHub 发布说明与已知问题。"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-fs-unification-rebase.iso",
-      size: 10033152,
-      size_h: "9.6 MiB",
-      sha256: "b0f4b5ce791930d2004d4c4ea2c509de3dcc8c9b75c6635044e3c60d75e352e6",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase.iso"
+      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso",
+      size: 10156032,
+      size_h: "9.7 MiB",
+      sha256: "92faf15a372c54a82a970f27ad1168b08a8d771c235e0575643b5a0e0368f621",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-fs-unification-rebase-src.zip",
-      size: 16957971,
-      size_h: "16.2 MiB",
-      sha256: "f4532069bff51136fe5f8c7ccc14d56dca2eb3f1c0500218809c16d717022cd6",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-src.zip"
+      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-src.zip",
+      size: 32286611,
+      size_h: "30.8 MiB",
+      sha256: "717ae87f66ced1777bdb36a77dcde5dd23586231a77e3a29eaf68b44a9301d59",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz",
-      size: 1150800,
+      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-update.tar.gz",
+      size: 1172063,
       size_h: "1.1 MiB",
-      sha256: "11ce470a4a03cff0261286d1dd4c15e3a4c4906d9a56bf9ee5d11fd4a1829d63",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz"
+      sha256: "670243d1cb6f62f06ca15aa7e9e5b51710a06dc2c89be3175d032b94a03c5106",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,43 +46,43 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-fs-unification-rebase",
-    date: "2026-12-10",
+    version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk",
+    date: "2026-12-13",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-fs-unification-rebase.iso",
-        size: 10033152,
-        size_h: "9.6 MiB",
-        sha256: "b0f4b5ce791930d2004d4c4ea2c509de3dcc8c9b75c6635044e3c60d75e352e6",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase.iso"
+        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso",
+        size: 10156032,
+        size_h: "9.7 MiB",
+        sha256: "92faf15a372c54a82a970f27ad1168b08a8d771c235e0575643b5a0e0368f621",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-fs-unification-rebase.iso",
-        size: 4976640,
-        size_h: "4.7 MiB",
-        sha256: "e968ba86befd3c1b6398f327453b70412cabdc79d349fc5dfdf093eb3a8fc0e4",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-fs-unification-rebase.iso"
+        name: "ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso",
+        size: 5220352,
+        size_h: "5.0 MiB",
+        sha256: "790cf20d0550ee2f805b5b15eb1278e2dfc92fc8d11a833cbc210d085c3abe1c",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz",
-        size: 1150800,
+        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-update.tar.gz",
+        size: 1172063,
         size_h: "1.1 MiB",
-        sha256: "11ce470a4a03cff0261286d1dd4c15e3a4c4906d9a56bf9ee5d11fd4a1829d63",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz"
+        sha256: "670243d1cb6f62f06ca15aa7e9e5b51710a06dc2c89be3175d032b94a03c5106",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-fs-unification-rebase-src.zip",
-        size: 16957971,
-        size_h: "16.2 MiB",
-        sha256: "f4532069bff51136fe5f8c7ccc14d56dca2eb3f1c0500218809c16d717022cd6",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-fs-unification-rebase-src.zip"
+        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-src.zip",
+        size: 32286611,
+        size_h: "30.8 MiB",
+        sha256: "717ae87f66ced1777bdb36a77dcde5dd23586231a77e3a29eaf68b44a9301d59",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-src.zip"
       },
       tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-fs-unification-rebase.img",
+        name: "tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.img",
         size: 17825792,
         size_h: "17.0 MiB",
         sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-fs-unification-rebase.img"
+        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk.img"
       }
     }
   },
