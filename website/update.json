@@ -1,6 +1,6 @@
 {
     "version": "3.0.0-WP-10d-storage-sd-mmc-and-partition",
-    "build": 609,
+    "build": 610,
     "time": "2026-12-14",
     "changes": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
@@ -9,6 +9,6 @@
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
     "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-    "package_sha256": "7b2d3724278a8dde2d2ebe0dfd868a0a8066bdbc55ad703d8773541b263f6975",
-    "package_size": 1179458
+    "package_sha256": "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
+    "package_size": 1179461
 }

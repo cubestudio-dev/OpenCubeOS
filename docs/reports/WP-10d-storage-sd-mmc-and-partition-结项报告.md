@@ -459,7 +459,7 @@ watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
 
 ---
 
-### 10.1 发版流程中发现并修复的四个真实缺陷
+### 10.1 发版流程中发现并修复的五个真实缺陷（含一处自我纠错）
 
 发版脚本 `tools/build_release.sh` 在本包首次跑真实发版时连挂两次，
 两次都是脚本自身的缺陷（不是内核、也不是本包驱动代码的问题），
@@ -490,10 +490,32 @@ watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
    把它放进 `dist/`。修复：重启资产时一并 `make ocse-iso` 并把
    `build/ocse.iso` 复制为 `dist/ocse-$VER.iso`。
 
-四个修复都独立可验证、且不改变内核二进制（可复现检查仍 PASS）。
+4. **`gen_api_docs --pages` 会删掉 303 个真实命令文档页，进而让网站
+   构建因 422 条死链失败。**
+   `--pages/--pages-zh` 会 purge 掉所有「命令表里没有」的
+   `docs/(zh/)manual/commands/*.md`。而命令表来自运行时 registry
+   捕获，仓库里的 `evidence/help_a_runtime.txt` 却是 **build 535 的
+   启动日志**、根本不含 registry 行，于是命令表塌缩成 9 个 ush 内置，
+   每次发版删掉 303 页（每种语言）。这些命令**真实存在**
+   （`ocos/l1apps/` 286 个源码目录、`ocos/apps/` 309 个 `.elf`，上个
+   发布版 `4fb5f362` 有 313 页），删掉后手写手册
+   （`function-dictionary.md` 等）指向空处，vitepress 报
+   **422 dead link** 直接失败。
+   修复：发版链路不再传 `--pages/--pages-zh`（数据文件与
+   `INTERFACES.md` 照常重新生成），303 页已从 `4fb5f362` 全量恢复。
+   底层工具债登记为 **KI-WP10D-07**（运行时抓取路径同样过期：
+   `capture_help_via_qemu()` 仍在等已被删除的 `oc>`，且
+   `help`/`help -a` 走 ush 分页器，单次 `sendline` 只能拿到前 23 行）。
 
-**这四个缺陷都是发版脚本自身的**，与本包 SD/分区/热插拔代码无关；
+五个修复都独立可验证、且不改变内核二进制（可复现检查仍 PASS）。
+
+**这五个缺陷都是发版链路自身的**，与本包 SD/分区/热插拔代码无关；
 它们值得记录，因为在此之前「一键发版」实际上从未真正跑通过一次。
+
+**一处我自己的判断错误（已纠正）**：我最初把 purge 结果当成预期
+行为并提交了（`c1ab175b`），随后比对上一发布版才发现它删掉的是
+真实文档，已完整回退并把恢复写进提交 `fix(release)`。记录在此以免
+后来者重复同样的误判。
 
 ---
 
