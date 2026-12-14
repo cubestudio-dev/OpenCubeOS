@@ -40,10 +40,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qemu_runner import boot_to_recovery
 
 OC_TOOLS = os.environ.get("OC_TOOLS", os.path.expanduser("~/opt/extract"))
-QEMU = f"{OC_TOOLS}/usr/bin/qemu-system-x86_64"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _tool_root(prefix):
+    """OC_TOOLS is a QEMU *extract root* whose layout is
+    ``$OC_TOOLS/usr/bin/qemu-system-x86_64``.  When it is set to "/usr"
+    (the plain system install, which build_release.sh and the other
+    harnesses use) that spelling yields "/usr/usr/bin/..." and pexpect
+    dies with "The command was not found or was not executable:
+    /usr/usr/bin/qemu-system-x86_64".  Prefer the prefixed layout when it
+    really exists, else fall back to the prefix itself."""
+    prefixed = os.path.join(prefix, "usr")
+    if os.path.exists(os.path.join(prefixed, "bin", "qemu-system-x86_64")):
+        return prefixed
+    return prefix
+
+
+_TC = _tool_root(OC_TOOLS)
+QEMU = os.path.join(_TC, "bin", "qemu-system-x86_64")
 ENV = dict(os.environ)
-ENV["LD_LIBRARY_PATH"] = f"{OC_TOOLS}/usr/lib/x86_64-linux-gnu"
+_LDP = os.path.join(_TC, "lib", "x86_64-linux-gnu")
+if os.path.isdir(_LDP):
+    ENV["LD_LIBRARY_PATH"] = _LDP
 
 # one replayed ring line: [ 12.345] LEVEL  module: msg
 LINE = re.compile(r"\[\d+\.\d+\] (DEBUG|INFO |WARN |ERROR|FATAL) (\S+): ")
@@ -61,8 +80,8 @@ def run_boot(iso, commands, timeout=120, allow_reboot=False,
              machine="pc", acpitable=None):
     """One fresh QEMU boot + serial commands; returns the full output."""
     args = [QEMU, "-m", "512M", "-cdrom", iso, "-boot", "d",
-            "-L", f"{OC_TOOLS}/usr/share/qemu",
-            "-L", f"{OC_TOOLS}/usr/share/seabios",
+            "-L", os.path.join(_TC, "share", "qemu"),
+            "-L", os.path.join(_TC, "share", "seabios"),
             "-vga", "std", "-display", "none", "-serial", "mon:stdio",
             "-netdev", "user,id=n1", "-device", "e1000,netdev=n1"]
     if machine != "pc":
@@ -84,7 +103,13 @@ def run_boot(iso, commands, timeout=120, allow_reboot=False,
             is_reset = any(k in cmd for k in resets)
             budget = 60 if is_reset else 20
             try:
-                i = c.expect([r"oc>\s*", pexpect.TIMEOUT, pexpect.EOF],
+                # 3.0.0-WP04-fix1 removed the L0 recovery shell, so a
+                # modern ISO stays on the ring-3 'ush>' prompt; older ISOs
+                # answer on 'oc>'.  Accept BOTH - matching only 'oc>' made
+                # every expect() time out, which folded several commands'
+                # output into one chunk and produced bogus counts
+                # (e.g. "dmesg 5 -> 38 lines").
+                i = c.expect([r"(?:ush>|oc>)\s*", pexpect.TIMEOUT, pexpect.EOF],
                              timeout=budget)
                 out.append(c.before + (c.match.group(0) if i == 0 else ""))
             except (pexpect.TIMEOUT, pexpect.EOF):

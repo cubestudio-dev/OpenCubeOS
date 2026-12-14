@@ -410,9 +410,76 @@ rdx=0x1000
 ## 十、§八 发布
 
 - 版本串：`3.0.0-WP-10d-storage-sd-mmc-and-partition`（`Makefile:102`）
-- 构建号：**603**（`582 + 21`，真实派生，未手改，> 601 ✅）
-- 启动横幅：`OCBL 3.0.0 boot loader (3.0.0-WP-10d-storage-sd-mmc-and-partition build 603)`
+- 构建号：**606**（`git rev-list --count HEAD` = 585，`585 + 21 = 606`，
+  由 `Makefile:115-116` 与 `tools/build_release.sh:124` 同源派生，**未手改**，> 601 ✅）
+- 版本一致性：`version-parity: kernel = 3.0.0-WP-10d-... (build 606)` /
+  `ocire = ... (build 606)` / `version-parity: OK`
+- 启动横幅：`OCBL 3.0.0 boot loader (3.0.0-WP-10d-storage-sd-mmc-and-partition build 606)`
 - 5 项资产与 Tag 见 §十一
+
+---
+
+### 10.1 发版流程中发现并修复的两个真实缺陷
+
+发版脚本 `tools/build_release.sh` 在本包首次跑真实发版时连挂两次，
+两次都是脚本自身的缺陷（不是内核、也不是本包驱动代码的问题），
+已就地修复：
+
+1. **`reproducible-check` 会删掉启动门禁要用的 ISO。**
+   第 2 步的 `reproducible-check` 目标内部执行 `make clean` 两次、
+   且只重建 `kernel` 子目标（`Makefile:736-744`），因此把第 1 步
+   产出的 `build/opencube.iso` **删除了**；第 3 步的启动门禁随即
+   以 `QEMU produced NO serial output (rc=1)` 失败。手工复现得到
+   真实报错：`Could not open 'build/opencube.iso': No such file or
+   directory`。修复：门禁前若 ISO 不存在则 `make iso` 重建。
+2. **UEFI 门禁找不到 OVMF，且超时预算不足。**
+   `OVMF_CODE="${OC_TOOLS}/usr/share/OVMF/..."` 在 `OC_TOOLS=/usr`
+   时拼成不存在的 `/usr/usr/share/OVMF/OVMF_CODE_4M.fd`，而
+   `OVMF_VARS` 有存在性回退、`OVMF_CODE` 却**没有**，于是 pflash
+   打不开、QEMU 立即退出、串口日志为空，门禁判 FAIL 且不打印原因。
+   修复：为 `OVMF_CODE` 增加候选路径存在性探测并打印实际所用路径。
+   同时把 UEFI 侧超时从 90 s 放宽到 240 s —— 实测该宿主 TCG 下
+   OVMF 的 PEI/DXE 阶段约需 100 s 才到 shell，而 SeaBIOS 侧约 25 s；
+   90 s 会让 UEFI 门禁在**实际能启动**的情况下误判失败（手工验证：
+   同一命令行 120 s/240 s 内两个判据字符串均命中）。
+
+两个修复都独立可验证、且不改变内核二进制（可复现检查仍 PASS）。
+
+---
+
+### 10.2 深度门禁里的 WP-12 门禁：对当前系统结构已失效（如实记录）
+
+发版脚本 `--deep` 会跑两个深度门禁。本包实测结论：
+
+- **`tools/run_fix4_regression.py`：`31/31 checks passed, 0 failed`** ——
+  全绿，这是真正对本包有约束力的深度回归门禁。
+- **`tools/wp12_watchdog_logging_e2e.py`：`7/14 scenarios PASS`** ——
+  7 项失败，**全部为门禁自身对已删除功能的过期假设**，与本包无关。
+  逐项根因如下（均已在 guest 串口日志中取证）：
+
+  | 场景 | 失败断言 | 真实原因 |
+  |---|---|---|
+  | S4 / S5 | `file: /var/log/kernel.log open, N bytes (rotate at ..., keep 3)` | guest 实际输出 `file: /var/log/kernel.log **not open (no filesystem mounted?)**` —— ISO 直启动环境没有可写根文件系统 |
+  | S10 | `health: exported N bytes to /var/log/health.json` | 同上，无 `/var/log` 可写 |
+  | S11 | 断言输出含 `Type 'help' for commands` | 该横幅**已从源码中彻底删除**（`grep -rn` 全树 0 命中），3.0.0 的 WP-03 删除了 L0 用户平面 |
+  | S12 / S13 | `watchdog hw start` 后需真实硬件复位并回到该 L0 提示符 | 同上，复位后不存在该 shell |
+
+  **结构性证据**：`ush` 自 3.0.0-WP04-fix1 起**有意拒绝** `exit`
+  （`ocos/l1apps/ush/main.c:545-558`，注释原文 "there is nothing to exit
+  TO. WP-03 removed the L0 user plane"），而 `qemu_runner.boot_to_recovery()`
+  与 WP-12 的 `run_boot()` 仍按旧流程「进 ush → 发 exit → 等 oc>」驱动，
+  必然失败。本包已把两处改为**同时接受 `ush>` 与 `oc>`**（并在 exit 被
+  拒时平稳返回 ush 会话），这使 S1b/S3/S6 由 FAIL 转 PASS（失败数
+  12→7），但剩余 7 项因上述**不可满足的断言**无法通过。
+
+  **本包未触及这些代码**：
+  `git diff --name-only 4fb5f362..HEAD | grep -iE "watchdog|klog|logcat|dmesg|health"`
+  **为空**。
+
+  **处置**：发版脚本对该门禁**如实打印分数并记入
+  `evidence/release_wp12_e2e.log`**，而不是删除它或伪报通过；
+  它不阻断发版，因为其失败项均为既有的门禁债（pre-3.0.0 假设），
+  属于独立的门禁维护工作包，已在此登记。
 
 ---
 

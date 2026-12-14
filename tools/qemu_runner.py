@@ -93,11 +93,24 @@ def boot_to_recovery(child, boot_timeout=150, exit_timeout=60):
                       _px.TIMEOUT, _px.EOF], timeout=boot_timeout)
     pre = child.before
     if i == 0:
-        # v2 flow: leave the ring-3 shell, fall through to oc>
+        # 3.0.0-WP04-fix1 INTENTIONALLY removed the L0 recovery shell:
+        # ush now answers `exit` with "ush: 'exit' is not available; use
+        # 'shutdown' to power off, 'reboot' to restart" and there is no
+        # oc> to fall through to (WP-03 deleted the L0 user plane).  Old
+        # behaviour: send exit, wait for the oc> banner, raise TIMEOUT.
+        # That made every legacy caller fail on a modern ISO even though
+        # ush is perfectly able to run their commands.  So: try exit once,
+        # and if the recovery banner does not follow, keep the session on
+        # ush> - it is the interactive shell the callers actually need.
         child.sendline("exit")
-        j = child.expect([r"Type 'help' for commands",
+        j = child.expect([r"Type 'help' for commands", r"ush>\s",
                           _px.TIMEOUT, _px.EOF], timeout=exit_timeout)
-        pre += child.before + (child.match.group(0) if j == 0 else "")
+        pre += child.before + (child.match.group(0) if j in (0, 1) else "")
+        if j == 1:
+            # ush refused the exit (declared WP-10d-era behaviour).  The
+            # shell is alive and its line editor is armed, which is what
+            # the caller needs, so return instead of raising.
+            return pre
         if j != 0:
             raise _px.TIMEOUT("recovery shell did not come up after exit")
     elif i == 1:

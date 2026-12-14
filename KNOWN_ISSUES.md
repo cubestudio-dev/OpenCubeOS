@@ -670,3 +670,54 @@ a 512-bit operand completes in seconds under TCG and exercises the same
 arithmetic routines. The full 2048-bit `dhtest` should be re-run on a
 host with KVM (or given a multi-hour window on an idle TCG host) rather
 than in a shared CI window.
+
+---
+
+## KI-WP10D-05 (WP-10d, FOUND here, PRE-EXISTING debt): the WP-12
+## watchdog/logging E2E gate still asserts the deleted L0 recovery shell
+## and a writable /var/log, so 7 of its 14 scenarios cannot pass
+
+**Status: OPEN — pre-existing gate debt, not a WP-10d regression.**
+
+`tools/wp12_watchdog_logging_e2e.py` reports **7/14 scenarios PASS** on a
+current ISO. The failures are all assertions about functionality that no
+longer exists, not defects in the code under test:
+
+| scenario | assertion | why it cannot pass |
+|---|---|---|
+| S4, S5 | `file: /var/log/kernel.log open, N bytes (rotate at N, keep 3)` | the guest prints `file: /var/log/kernel.log not open (no filesystem mounted?)` — an ISO-direct-boot environment has no writable root filesystem |
+| S10 | `health: exported N bytes to /var/log/health.json` | same, no writable `/var/log` |
+| S11 | output contains `Type 'help' for commands` | that string **no longer exists anywhere in the tree** (`grep -rn` over `ocos/` = 0 hits); 3.0.0's WP-03 removed the L0 user plane |
+| S12, S13 | `watchdog hw start` must really reset and land back in that prompt | there is no such prompt to land in |
+
+**Structural cause.** `ush` has deliberately refused `exit` since
+3.0.0-WP04-fix1 (`ocos/l1apps/ush/main.c:545-558`; the comment reads
+"there is nothing to exit TO. WP-03 removed the L0 user plane, so once
+ush exits the launcher returns into kmain's bare halt loop"). Both
+`qemu_runner.boot_to_recovery()` and the E2E's own `run_boot()` still
+drive the OLD flow (reach `ush>` -> send `exit` -> wait for the `oc>`
+banner), so they block on a prompt that will never appear.
+
+**Partial fix applied in WP-10d** (this makes three scenarios honest
+again, failures 12 -> 7):
+- `tools/qemu_runner.py boot_to_recovery()`: additionally accept
+  `ush>` as a valid terminal state when `exit` is refused, instead of
+  raising TIMEOUT.
+- `tools/wp12_watchdog_logging_e2e.py run_boot()`: accept
+  `(?:ush>|oc>)` as the command-completion prompt.  Matching only `oc>`
+  made every `expect()` time out, which folded several commands' output
+  into one chunk and produced bogus counts (e.g. `dmesg 5 -> 38 lines`).
+  With this fixed, S1b/S3/S6 flip from FAIL to PASS.
+
+**Not touched by WP-10d:**
+`git diff --name-only 4fb5f362..HEAD | grep -iE "watchdog|klog|logcat|dmesg|health"` is empty.
+
+**Release handling.** `tools/build_release.sh --deep` still runs the gate
+for the record and prints the honest score into
+`evidence/release_wp12_e2e.log`; it does not silently drop it or report a
+fake green.  Making the gate meaningful again (either give the test
+environment a writable `/var/log` or re-target the assertions at the
+ush-era surface) is its own work package.
+
+The other deep gate, `tools/run_fix4_regression.py`, is green:
+**31/31 checks passed, 0 failed**.
