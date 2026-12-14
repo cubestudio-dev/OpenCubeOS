@@ -721,3 +721,65 @@ ush-era surface) is its own work package.
 
 The other deep gate, `tools/run_fix4_regression.py`, is green:
 **31/31 checks passed, 0 failed**.
+
+---
+
+## KI-WP10D-06 (WP-10d, FOUND+FIXED here): every UEFI boot panicked
+## with #PF in watchdog_init because the ICH9 RCBA GCS page was
+## dereferenced without being mapped
+
+**Status: FIXED.**
+
+Symptom: booting the ISO under OVMF/UEFI died before the shell:
+
+```
+*** EXCEPTION 14: #PF Page Fault ***
+  error_code=0x0000000000000000  rip=0x0000000000128ED5  cs=0x18
+  cr2=0x00000000FED1F410  (faulting address)
+KERNEL PANIC (no crash handler installed): ring-0 exception 14
+System halted.
+```
+
+`addr2line` resolves `rip=0x128ED5` into **`watchdog_init`**.
+`cr2 = 0xFED1F410` is exactly `RCBA (0xFED1C000) + 0x3410`, i.e. the
+ICH9 **GCS** register (`ICH9_CC_GCS`, QEMU `hw/i386/ich9.h`).
+
+Cause: `ocos/services/crash/src/svc_crash_watchdog.c hw_probe_tco()`
+enabled the RCBA chip-config window and then dereferenced GCS directly:
+
+```c
+volatile u32 *gcs = (volatile u32*)(uintptr_t)(g_rcba + 0x3410);
+u32 gcs_v = *gcs;      /* <-- unmapped under OVMF */
+```
+
+The comment above it even noted "SeaBIOS does not touch it, so the
+driver enables it ... itself", and that held for the BIOS track: SeaBIOS
+had already mapped that page, so the unconditional read worked.  OVMF
+maps a different set of pages, so the very same read faulted.  This is
+the **same defect class as the SDHCI BAR #PF** (KI-WP10D-01): firmware
+MMIO assumed present instead of explicitly mapped.
+
+Why it surfaced in WP-10d: the release chain's UEFI boot gate only
+became reachable once the OVMF path resolution was fixed (KI-WP10D-05
+adjacent work).  Before that the gate failed earlier, on a missing
+pflash image, and never got far enough to expose this panic.  The defect
+itself pre-dates WP-10d.
+
+Fix: map the RCBA page before the first GCS access, using the same
+helper pattern the SDHCI driver uses:
+
+```c
+u64 gcs_addr = g_rcba + 0x3410;
+(void)mem_vmm_map_page(mem_vmm_kernel_as(), gcs_addr & ~0xFFFULL,
+                       gcs_addr & ~0xFFFULL,
+                       VMM_FLAG_PRESENT | VMM_FLAG_WRITE);
+volatile u32 *gcs = (volatile u32*)(uintptr_t)gcs_addr;
+```
+
+Verified after the fix, UEFI boot (`q35` + `OVMF_CODE_4M` + writable VARS):
+- `PANIC=0` (was: one kernel panic per boot)
+- both boot-gate strings present (`Type 'help' for built-in commands`,
+  `Open Cube OS User-space Shell`)
+- watchdog logs correctly on the UEFI track:
+  `TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)` and
+  `Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)`

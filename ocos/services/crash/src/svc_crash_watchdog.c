@@ -49,6 +49,7 @@
 #include "drv_bus_pci.h"
 #include "bus_acpi.h"
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
+#include "core_mm_vmm.h"      /* WP-10d: map RCBA pages before GCS access */
 
 /* ================================================================== *
  * port primitives (same inline-asm style as core_power.c)
@@ -233,7 +234,19 @@ static void hw_probe_tco(void) {
     if (rcba_raw & 1) g_rcba = (u64)(rcba_raw & 0xFFFFC000ULL);
     else              g_rcba = 0xFED1C000ULL;
     {
-        volatile u32 *gcs = (volatile u32*)(uintptr_t)(g_rcba + 0x3410);  /* ICH9_CC_GCS (QEMU hw/i386/ich9.h: 0x3410, NOT 0x3418) */
+        /* WP-10d: map the RCBA page before touching GCS.  The ICH9
+         * chip-config window is NOT guaranteed to be mapped for us:
+         * under SeaBIOS the firmware has already mapped it, so the old
+         * unconditional dereference worked, but under OVMF/UEFI it is
+         * unmapped and the read faults at exactly this address -
+         * measured cr2=0xFED1F410 (= RCBA 0xFED1C000 + 0x3410) with
+         * rip inside watchdog_init, i.e. a kernel PANIC on every UEFI
+         * boot.  Same defect class as the SDHCI BAR #PF (KI-WP10D-01). */
+        u64 gcs_addr = g_rcba + 0x3410;
+        (void)mem_vmm_map_page(mem_vmm_kernel_as(), gcs_addr & ~0xFFFULL,
+                               gcs_addr & ~0xFFFULL,
+                               VMM_FLAG_PRESENT | VMM_FLAG_WRITE);
+        volatile u32 *gcs = (volatile u32*)(uintptr_t)gcs_addr;  /* ICH9_CC_GCS (QEMU hw/i386/ich9.h: 0x3410, NOT 0x3418) */
         u32 gcs_v = *gcs;
         klog_write(KLOG_INFO, "watchdog",
                    "TCO probe: RCBA=0x%x GCS=0x%x (NO_REBOOT bit %d)",
