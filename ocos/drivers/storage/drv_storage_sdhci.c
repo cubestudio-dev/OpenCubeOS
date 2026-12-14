@@ -31,6 +31,7 @@
  * needs its own scan, otherwise <disk>pN never exists and nothing can be
  * mounted from the card. */
 int driver_block_part_scan_register_one(int dev_idx);
+/* driver_block_part_unregister_children() is declared in drv_storage_api.h. */
 #include "core_hotplug.h"             /* WP-08: generic hot-plug queue */
 #include "core_devtree.h"             /* WP-10d: real node id for hotplug */
 #include "core_lib_log.h"              /* WP-10d: bring-up diagnostics */
@@ -1768,6 +1769,12 @@ static void sdhci_card_unregister(int slot)
     sdhci_card_t *c = &g_sd_cards[slot];
 
     if (c->blk_index >= 0) {
+        /* Children first: unregister_children() matches them by parent_idx,
+         * so the parent slot must still be alive and unmodified when it
+         * runs.  blk_dev_remove() compacts g_blk_count, which would let a
+         * later register reuse this index while the ghost child still
+         * pointed at it. */
+        (void)driver_block_part_unregister_children(c->blk_index);
         blk_dev_remove(c->blk_index);
         c->blk_index = -1;
     }

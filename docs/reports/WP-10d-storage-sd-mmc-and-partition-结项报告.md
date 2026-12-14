@@ -171,7 +171,38 @@ SHADOW 策略**有意不同**：OCBL 当作合法恢复卷；OCOS/OCSE 的 `pars
 `TASK_PRIO_MAX` 的内核线程里会丢失就绪队列位置，实测只跑一轮就再不被
 调度（与 BUG-0134 饥饿保护交互）。
 
-### 5.3 双向热插拔实测（修复后）
+### 5.3 本轮定位并修复的第二个缺陷：弹出后分区子设备残留（幽灵设备）
+
+**现象**（修复前 `qemu-sd-hotplug-post-mmio-fix.txt` 行 261、300 实测）：
+`eject` 后父设备 `sda` 已消失，但**子分区设备 `sdap1` 仍留在块设备表里**，
+`lsblk` 继续列出 `sdap1 [sd] 126976 sectors`；换上另一张 32 MiB 卡后，
+`lsblk` 甚至把**旧卡的几何**报成 `sda 65536` + `sdap1 126976`（新旧混淆）。
+
+**根因**：`driver_block_part_register_child()` 把 `<parent>pN` 注册进全局
+块设备表，但**没有任何代码在父设备移除时把它取回**。
+`blk_dev_remove()` 只清父槽位并压缩 `g_blk_count`，于是：
+
+1. 幽灵子设备永久存在，`lsblk` 永远列出不存在的分区；
+2. 更危险的是，父槽位被回收后可能**复用给新设备**，而幽灵子设备仍持有
+   旧 `parent_idx` —— 任何经由它的 I/O 都会被路由到错误磁盘，正是 §4.5
+   明令禁止的悬空引用；
+3. `priv`（`kmalloc` 分配的几何记录）同时泄漏。
+
+**修复**：新增 `driver_block_part_unregister_children(parent_idx)`，按
+**ops 指针身份**（`d->ops == &g_part_child_ops`）而非名字前缀识别子设备，
+再用 `parent_idx` 精确匹配，逐个 `blk_dev_remove()` + `kfree(priv)`。
+SD 移除路径在 `blk_dev_remove(parent)` **之前**调用它（父槽位必须仍有效
+才能匹配）。
+
+**验证**（`qemu-sd-hotplug-final.txt`，PANIC = 0）：
+
+| 阶段 | `lsblk` |
+|---|---|
+| 插入 `/tmp/sd_adma.img` | `sda 131072` + `sdap1 126976` |
+| `eject` 后 | **仅光驱，`sda` 与 `sdap1` 全消失** |
+| 换插 `/tmp/sd_test2.img`(32 MiB) | `sda 65536`，**无 `sdap1` 幽灵** |
+
+### 5.4 双向热插拔实测（修复后）
 
 `qemu-sd-hotplug-post-mmio-fix.log`，**PANIC = 0**：
 
@@ -190,7 +221,7 @@ sda [sd] 65536 sectors                                <- 重新插入后自动�
 弹出后**再次**插入也正常；全程零 Panic，满足「在途 I/O 必须安全失败、
 严禁内核 Panic」。
 
-### 5.4 本轮定位并修复的间歇性 `#PF`（最重要一条）
+### 5.5 本轮定位并修复的间歇性 `#PF`（最重要一条）
 
 **现象**：约 2/20 次启动崩溃
 
@@ -317,6 +348,17 @@ rdx=0x1000
   **405640 ms**，`dhtest` 要做多次，故 900 s / 1200 s / 1800 s 的
   单命令超时都只会得到 `<<TIMEOUT>>`。这不是回归失败，是超时阈值不足。
   本包以 3300 s 超时的运行作为该程序的口径。
+- **补充的实测机制（本轮查清，避免把"静默"误判成"卡死"）**：
+  `dhtest` 的服务体经 `crypto_l1_dispatch()` → `core_kcap_run_fn()`
+  → `kcap_begin()`，而 `kcap_begin()` 会安装 **KCAP 捕获钩子**，
+  把 `screen_console_puts()` 的输出收进**内存缓冲**、同时**抑制
+  帧缓冲和串口**（`core_kcap.c:60-64` 注释原文：
+  "suppress framebuffer AND serial during capture"）。因此在整个
+  service 执行期间串口上**一行都看不到**，全部输出在服务返回后由
+  `l1svc_main()` 的 `puts_(out)` 一次性写出——WP-10c 基线里
+  `[runner] got 1043 chars for 'dhtest'` 正是这个形态。
+  所以"串口静默 N 分钟"是**该命令的正常表现**，不能作为卡死判据；
+  判据只能是 QEMU vCPU 是否在 R 态、以及最终是否收到 `5/5`。
 - **`make test`**（宿主机 33 项宿主测试）：在 **aarch64** 宿主上有
   7 项 `BUILD-FAIL`，原因是这些测试内联 **x86 汇编**
   （`outb` 的 `"Nd"` 约束、`sti`/`hlt` 助记符）在 ARM 上无法编译。

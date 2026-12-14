@@ -377,8 +377,12 @@ int scsi_unregister(scsi_dev_t *d)
         return -1;
     for (i = 0; i < dev_n; i++) {
         if (devs[i] == d) {
-            if (d->blk_idx >= 0)
+            if (d->blk_idx >= 0) {
+                /* WP-10d: same reclamation as the SD path - the partition
+                 * children of a removed disk must not outlive it. */
+                driver_block_part_unregister_children(d->blk_idx);
                 blk_dev_remove(d->blk_idx);
+            }
             for (j = i; j < dev_n - 1; j++)
                 devs[j] = devs[j + 1];
             devs[dev_n - 1] = NULL;

@@ -99,6 +99,12 @@ void driver_block_part_scan_register_all(void);
  * returns the number of children registered, 0 when none. */
 int driver_block_part_scan_register_one(int dev_idx);
 
+/* WP-10d: drop every "<parent>pN" partition child of a disk that is going
+ * away, before the parent slot is released.  Returns the number released,
+ * or -1 on a bad index.  Without this an SD eject left a ghost partition
+ * device (and its kmalloc'd geometry) pointing at a recycled parent. */
+int driver_block_part_unregister_children(int parent_idx);
+
 /* WP-07: true when the device carries the OCIREAB1 flags sector at
  * LBA 1024 (the WP-07 dual-slot recovery disk) - its partitions are
  * never registered and the running system reports it as opaque. */

@@ -366,6 +366,37 @@ int driver_block_part_register_child(const char *parent_name, int parent_idx,
     return idx;
 }
 
+/* ---- WP-10d fix: release the partition children of a removed disk ----
+ * register_child() adds a "<parent>pN" device to the global block table,
+ * but nothing ever took those children back out again.  blk_dev_remove()
+ * only clears the parent slot, so after an SD hot-plug eject the stale
+ * "sdap1" (and its kmalloc'd priv) stayed present forever: `lsblk` kept
+ * listing a partition of a disk that no longer existed, and after a
+ * DIFFERENT card was inserted it reported the OLD card's geometry
+ * (observed: new 32 MiB card, stale "sdap1 126976 sectors").  Any I/O
+ * attempted through such a ghost would be routed to a recycled parent
+ * index, which is exactly the kind of dangling reference §4.5 forbids.
+ * Called by the unregister path, before blk_dev_remove(parent). */
+int driver_block_part_unregister_children(int parent_idx) {
+    if (parent_idx < 0 || parent_idx >= BLK_MAX_DEVICES) return -1;
+    int released = 0;
+    for (int i = 0; i < BLK_MAX_DEVICES; i++) {
+        driver_block_device_t *d = driver_block_get_device(i);
+        if (!d || !d->priv) continue;
+        /* Only partition children carry this priv type, and the ops table
+         * identity is what proves it - never guess from the name alone. */
+        if (d->ops != &g_part_child_ops) continue;
+        driver_block_part_child_priv_t *p =
+            (driver_block_part_child_priv_t *)d->priv;
+        if (p->parent_idx != parent_idx) continue;
+        void *priv = d->priv;
+        blk_dev_remove(i);          /* clears identity + stats, shrinks count */
+        kfree(priv);                /* release the child geometry record */
+        released++;
+    }
+    return released;
+}
+
 /* ---- WP-10d-pre: MBR partition table writer ------------------------
  * Used by abdisk / install to lay out a disk from inside the OS.
  * Sector 0 = 446 bytes code area (left zero here; grub-install fills

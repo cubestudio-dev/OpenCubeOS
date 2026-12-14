@@ -98,6 +98,15 @@ int blk_dev_add_ptr(driver_block_device_t *dev, const driver_block_ops_t *ops);
  * driver_block_unregister_device(); internal since v2.0.0). */
 int blk_dev_remove(int index);
 
+/* WP-10d: blk_dev_remove() releases a DISK slot only - the "<disk>pN"
+ * partition children registered against it live in their own slots and
+ * must be reclaimed by the caller before the parent goes away, otherwise
+ * they outlive the disk, keep reporting stale geometry, and hold a
+ * parent_idx that the next blk_dev_add() can recycle (dangling I/O
+ * routing).  Every unregister path (SD, USB-MSC, SCSI) calls this first.
+ * Returns the number of children released, or -1 on a bad index. */
+int driver_block_part_unregister_children(int parent_idx);
+
 /* Replace the ops of an already-added device (was
  * driver_block_set_ops(); internal since v2.0.0).  Used by the ATA
  * driver to upgrade a PIO drive to Bus-Master DMA. */

@@ -575,7 +575,14 @@ static void driver_usb_msc_disconnect(driver_usb_dev_t *dev) {
     for (int i = 0; i < MSC_MAX_DEV; i++) {
         driver_usb_msc_dev_t *m = &g_msc[i];
         if (m->up && m->dev == dev) {
-            if (m->driver_block_idx >= 0) blk_dev_remove(m->driver_block_idx);
+            if (m->driver_block_idx >= 0) {
+                /* WP-10d: release <disk>pN children first - blk_dev_remove()
+                 * frees the parent slot only, so a partition child would
+                 * survive the detach holding a parent_idx that is about to
+                 * be recycled (dangling reference + leaked priv). */
+                driver_block_part_unregister_children(m->driver_block_idx);
+                blk_dev_remove(m->driver_block_idx);
+            }
             memset(m, 0, sizeof(*m));
             driver_usb_msc_log("usb-msc: drive removed\n");
         }

@@ -439,6 +439,7 @@ SD 驱动注册块设备**之前**，扫到的设备列表里根本没有 `sda`�
 | 13 | `static int g_hotplug_sub;` 默认 0，`if (<0)` 永不成立，订阅从未发生 | 默认值陷阱 | 初始化为 `-1` |
 | 14 | 弹出后重插，QEMU 清了 `PWRCON.power`/`CLKCON.SDCLK`，`sda` 不再出现 | 主机重建缺失 | 抽出 `sdhci_host_hw_init()` 在 INSERT 分支调用 |
 | 15 | 提取函数后 devtree 循环复用 `idx`（本应是卡数），返回值错误 | 变量复用错误 | 改用独立 `ni` |
+| 16 | 弹出卡后分区子设备 `<disk>pN` 永久残留，`lsblk` 仍列出不存在的分区；换卡后报旧卡几何，且幽灵子设备持有将被复用的 `parent_idx`（悬空引用），`priv` 泄漏 | **资源泄漏 + 悬空引用** | 新增 `driver_block_part_unregister_children()`，按 ops 身份 + `parent_idx` 精确回收，置于 `blk_dev_remove(parent)` 之前 |
 
 ### 7.3 间歇性 `#PF`：SDHCI BAR 窗口未显式映射（已定位根因并修复）
 
