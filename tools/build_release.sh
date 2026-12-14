@@ -69,17 +69,24 @@ echo "== [3/5] boot gates =="
 # "update_website: no SRC zip" for exactly that reason.  Restage every
 # artifact the release needs, not only the ISO.
 _need_restage=0
-for f in build/opencube.iso "dist/OpenCubeOS-src-$VER.zip" \
+for f in build/opencube.iso build/ocse.iso "dist/OpenCubeOS-src-$VER.zip" \
          "dist/OpenCubeOS-$VER-update.tar.gz"; do
     [ -f "$f" ] || _need_restage=1
 done
 if [ "$_need_restage" = "1" ]; then
     echo "  (reproducible-check's 'make clean' removed the staged assets; restaging)"
-    make -j"$(nproc)" iso src-zip ota
-    for f in build/opencube.iso "dist/OpenCubeOS-src-$VER.zip" \
+    make -j"$(nproc)" iso src-zip ota ocse-iso
+    for f in build/opencube.iso build/ocse.iso \
+             "dist/OpenCubeOS-src-$VER.zip" \
              "dist/OpenCubeOS-$VER-update.tar.gz"; do
         [ -f "$f" ] || { echo "boot gates: failed to restage $f" >&2; exit 1; }
     done
+    # update_website.sh needs the dev-channel OCSE medium as
+    # dist/ocse-*.iso (it hard-errors without it: "no OCSE ISO for the
+    # dev channel").  build_ocse_iso.sh only writes build/ocse.iso, so
+    # publish a dated copy into dist/ - nothing else ever did this, which
+    # is why the release chain could not finish step 5.
+    cp -f build/ocse.iso "dist/ocse-$VER.iso"
 fi
 source "${OC_TOOLS:-/usr}/usr/share/qemu/../dev/null" 2>/dev/null || true
 [ -n "${OC_TOOLS:-}" ] || OC_TOOLS=/usr

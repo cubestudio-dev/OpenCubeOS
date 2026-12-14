@@ -6,13 +6,26 @@
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-boot-stack-vmware-and-nak-rebase** - the OCRMECL/OCBL
-bootloader (the boot chain NAK-rebased) with the VMware
-serial/VGA/EFER independence fixes (F1-F4, strict-matrix boot on both
-firmware tracks), a pure L0 service kernel (no shell, no TUI, no IME in
-L0) with the driver framework (device tree, power hooks, hotplug,
-failure isolation, deterministic init order), **301 ring-3
-programs** under `ocos/l1apps/` - now organized
+Current release: **3.0.0-WP-severe-fix-and-closure** - the severe-fix
+and closure line, five field-reported defects root-caused and closed:
+the **VMware boot crawl** (un-paced port-I/O poll loops + a false
+"command dropped" verdict retry storm - every hot poll is now paced by
+a zero-port-I/O TSC pause, the drop verdict is wall-clock gated; QEMU
+measured 446x fewer port I/Os per boot), the **K-08 banner race**
+(closed by construction - 20/20 consecutive boots with the real
+version string), the **K-09 E2E "network" failures** (misdiagnosed -
+the kernel stack proved healthy with its own counters; the real
+defects were the test harness and a COM1 RX edge-loss window, now
+fixed - HTTPS E2E 8/8, SSH outbound green), the **K-10 OCIRE UEFI
+death** (the wrong PE behind the BOOTX64.EFI entry - the OCIRE battery
+14/14 for the first time), and the **update full chain**
+(the L1 update wizard -> OTA download -> A/B slot -> flash, proven
+end-to-end with a byte-identical flash proof, plus the RFC 2131 DHCP
+retransmission the wizard used to trip over). A pure L0
+service kernel (no shell, no TUI, no IME in L0) with the driver
+framework (device tree, power hooks, hotplug, failure isolation,
+deterministic init order), **269 ring-3 programs** under
+`ocos/l1apps/` - organized
 around **8 merged mega-apps** (`update` / `disk-tool` / `net-tool` /
 `sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`), each an
 intent wizard *and* a verbatim dispatch for every classic command
@@ -43,7 +56,7 @@ Open Cube OS is **L0 + L1**:
   (the 2.x `oc>` recovery shell, the in-kernel TUI, the input
   method engine); L0 finishes boot at `L0 ready, waiting for L1`
   and hands the machine to the default ring-3 entry.
-- **L1 uses services.** 301 ring-3 programs under `ocos/l1apps/`
+- **L1 uses services.** 269 ring-3 programs under `ocos/l1apps/`
   (one command = one app = one folder): the default boot entry is
   the `ush` user shell (**312 commands = 301 registry apps + 11
   built-ins, zero commands in L0**; 8 legacy TUI sub-launchers stay

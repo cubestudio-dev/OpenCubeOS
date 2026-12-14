@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
-    "build": 601,
+    "version": "3.0.0-WP-10d-storage-sd-mmc-and-partition",
+    "build": 607,
     "time": "2026-12-14",
-    "changes": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "changes": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release. See the GitHub release note for the full change list, new interfaces and known issues."
+        "en": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz",
-    "package_sha256": "8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e",
-    "package_size": 1172207
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
+    "package_sha256": "9bb2cd6aae577b8a9bbb60643d90665de203d60f38cd3ac9d37652991efee6ff",
+    "package_size": 1179542
 }

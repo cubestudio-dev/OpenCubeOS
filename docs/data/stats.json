@@ -1,35 +1,35 @@
 {
  "dirs": {
   "ocos/kernel": {
-   "files": 81,
-   "lines": 16668
+   "files": 86,
+   "lines": 21154
   },
   "ocos/drivers": {
-   "files": 134,
-   "lines": 41150
+   "files": 154,
+   "lines": 52337
   },
   "ocos/services": {
-   "files": 221,
-   "lines": 81063
+   "files": 232,
+   "lines": 86842
   },
   "ocos/interface": {
-   "files": 9,
-   "lines": 2279
+   "files": 10,
+   "lines": 2532
   },
   "ocos/l1apps": {
-   "files": 278,
-   "lines": 10944
+   "files": 299,
+   "lines": 16509
   },
   "ocbl": {
    "files": 46,
-   "lines": 7442
+   "lines": 7704
   },
   "ocire": {
-   "files": 52,
-   "lines": 8257
+   "files": 62,
+   "lines": 9229
   }
  },
- "total_lines": 167803,
- "total_files": 821,
+ "total_lines": 196307,
+ "total_files": 889,
  "note": "Counts .c/.h/.S sources under the 9 STAT_DIRS (core arch drivers services recovery tui chinese boot l1apps); generated data blobs excluded, and l1apps/ .asm/.ld program files are not counted (9 of its 36 files are .c) - the same exclusions the README verification command applies."
 }

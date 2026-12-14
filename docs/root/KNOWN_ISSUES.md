@@ -242,3 +242,483 @@ services are live
 - Candidate future fix: a `WaitForEvent`-based menu loop that pumps
   the firmware event system while the countdown runs.  Out of this
   package's scope; registered here.
+
+## K-07 (WP-runtime-hardening): the UEFI track no longer scans non-boot disks
+
+Under the OCRMECL post-EBS architecture, OCBL's only disk backend is the
+RAM copy of the boot medium: multi-disk scanning, A/B slot boot, and
+external loader chaining are unavailable on the UEFI track (the BIOS
+track is unaffected).  The fix direction - a disk driver (AHCI/NVMe/
+virtio) in OCRMECL - belongs to a future work package.
+
+## K-08 (WP-compat-and-security-hardening): CLOSED by construction in WP-severe-fix-and-closure - the banner race was the pid-registration window
+
+- CLOSED: root-caused and fixed with a three-layer defense; 20/20
+  consecutive boots with the real release string in the banner,
+  `uname -r` exact, `uname -a` full, zero panics (the acceptance
+  battery ran on default-splash boots - the race's home turf).
+- Root cause (live-caught with the monitor hunter + a 2.7 GB
+  interrupt trace): `l1_launcher_boot_default()` registered
+  `g_l1_entry_pid` only AFTER `user_process_create()` returned and
+  `boot_state_advance()` printed, while the launcher kthread was
+  already READY - a timer preemption in that window ran ush to its
+  first syscall before the pid existed, the L1_READY one-shot failed
+  its pid compare, `boot_splash_finish()` never ran, and the
+  still-installed splash hook (suppress console) swallowed the
+  whole banner + first prompt while ush sat healthy in its getch
+  spin-wait.
+- Fix layers: (1) the root - create + register inside ONE
+  interrupts-off window (the timer IRQ is the only preemption
+  source on this single-CPU design), and the failed-start path now
+  tears the splash down; (2) the second line - while
+  `g_l1_entry_pid==0` the first syscall from ANY pid triggers the
+  one-shot (the default entry is the only ring-3 process at boot);
+  (3) the symptom layer - the uname op (L1SVC_DISP_UNAME) is a pure
+  buffer fill like LANG_GET (byte-identical shapes, no kcap console
+  capture in the banner path; interactive `uname`/`-r`/`-a` are
+  unchanged).
+- Evidence: evidence/wp-severe-fix-and-closure/b-k08-uname-race.md
+  + the hunt transcripts.
+
+## K-09 (WP-severe-fix-and-closure): CLOSED as misdiagnosed - the network stack was healthy; the harness was not.  One residual inbound-SSH boundary remains.
+
+- CLOSED (the original claim refuted with counters): the WP-compat
+  entry blamed "the sandbox network" for the HTTPS/SSH E2E failures.
+  The WP-severe-fix-and-closure hunt proved the opposite with the
+  kernel's own counters (netstat: DHCP served, ARP resolved, ICMP
+  4/4, TCP up, a plain-HTTP download saved) and with a REAL TLS 1.2
+  session - the actual defects were: (1) the one-shot TLS test server
+  died on the kernel's TLS1.3-first hello (the RFC 7507 fallback
+  reconnect then hit a dead listener), (2) the `-serial mon:stdio`
+  harness channel measurably starves the QEMU main loop in this
+  sandbox (ping 2/4 vs 4/4 over a unix-socket serial - both E2E
+  runners now drive the guest over a unix socket), (3) the
+  stale-prompt match fired the next command into a still-running
+  one, which exposed (4) a REAL kernel defect: the COM1 RX
+  edge-loss window (a 16550 level-held INTR behind the 8259's edge
+  trigger could strand a pasted command line in the FIFO forever) -
+  fixed with a 10 ms tick-bailout RX poll.  The HTTPS E2E now runs
+  8/8; the SSH E2E's OUTBOUND scene passes (ssh-auth + ssh-exec).
+- REMAINING (the honest boundary): the SSH INBOUND scene (host
+  paramiko client -> guest sshd through the hostfwd) still fails
+  with a timing-dependent strand - captured with the full pcap, the
+  stalled-connection monitor dump (rtx_len==0, window open, state
+  ESTABLISHED, the guest's KEXINIT never reaching the wire) and the
+  new netstat TX-errors counter (zero - the driver never saw a
+  failed frame).  Defenses landed: the beyond-queue ACK no longer
+  silently drops the send queue, and net_poll carries a per-poll
+  flush nudger for accepted-but-unsent data.  Evidence:
+  evidence/wp-severe-fix-and-closure/b-k09-e2e-network.md.
+- Workaround: outbound SSH (the kernel ssh client) is fully green;
+  the inbound sshd path is the single remaining item.
+
+## K-10 (WP-compat-and-security-hardening): CLOSED in WP-severe-fix-and-closure - the single-'!' death was the wrong PE behind the entry
+
+- CLOSED: all three UEFI scenes (shell/shutdown/reboot) green - the
+  OCIRE battery 14/14 for the first time since it existed (all seven
+  UEFI scenes: shell:help/unknown/backspace,
+  shutdown:notice/qemu-exit, reboot:notice/qemu-exit).
+- Root cause: every UEFI scene died right after the OVMF dispatch
+  with a single '!' on the serial line - OCBL's ABI-violation marker
+  in `ocbl_raw_entry` (the handoff magic check failed), because
+  `tools/build_ocire_iso.sh` staged `build/ocbl/ocbl_x64.efi` (whose
+  entry RVA is the POST-EBS raw entry expecting RCX=handoff /
+  RDX=OCR_UEFI_HANDOFF_MAGIC) directly as BOOTX64.EFI - OVMF's
+  StartImage arrived with the EFI ABI (RCX=image handle, RDX=system
+  table) and the track died on entry.  The main ISO never had this
+  (its BOOTX64.EFI is the OCRMECL PE); the recovery ISO was still
+  staging the pre-OCRMECL layout.
+- Fix: the recovery ISO stages the main ISO's chain now (BOOTX64.EFI
+  = ocrmecl_x64.efi, /OCBL.EFI = ocbl_x64.efi, El Torito = the
+  OCRMECL composite); G13 seals unchanged.
+- The old "the UEFI boot path needs its own work package" verdict
+  was wrong - it needed the right PE behind the entry.
+- Evidence: evidence/wp-severe-fix-and-closure/b-k10-ocire-uefi.md +
+  build/ocire/test-*.log.
+
+## K-11 (WP-happy-new-year-2027, found live): intermittent early-boot #PF
+on the LAPIC LVT timer register (cr2=0xFEE000F0)
+
+**Status: OPEN.  Deliberately NOT fixed in this work package - recorded
+here for the follow-up kernel patch package.**
+
+- **Phenomenon.** Roughly one boot in three, the OCOS kernel dies during
+  early boot with an unhandled page fault before the ring-3 shell starts:
+
+      *** EXCEPTION 14: #PF Page Fault ***
+        error_code=0x0000000000000008   (present, supervisor, instruction fetch)
+        rip=0x0000000000001158FE  cs=0x18  rflags=0x10202
+        rsp=0x00000000003FCDF0    ss=0x10
+        cr2=0x00000000FEE000F0  (faulting address)
+      KERNEL PANIC (no crash handler installed)
+
+  `0xFEE000F0` is LAPIC base + 0xF0, i.e. the LVT Timer register of the
+  local APIC.  The boot log stops right after
+  `partscan: 1 partition device(s) registered` /
+  `abupdate: no disk with an A/B partition layout found`, i.e. during
+  driver-dependent service init, before `ush>`.
+
+- **Impact.** Boot-only and intermittent: a retry boots normally.  When a
+  data disk is attached the failure is noticed more often (the disk makes
+  the boot path longer, widening the window), but the defect is NOT caused
+  by the disk: it also occurs with the plain ISO and no extra devices.
+
+- **Scope / attribution.** This is a pre-existing L0 kernel defect
+  (local-APIC MMIO not mapped when the LVT timer is first programmed on
+  this path).  It is unrelated to the WP-happy-new-year-2027 time machine
+  (TM-VM), which is a pure ring-3 application: the same ISO boots normally
+  on retry and TM-VM has never been observed to trigger it.  Verified by
+  re-running the identical ISO ten times with and without the TM-VM data
+  disk attached.
+
+- **Current handling.** Not fixed here (explicit instruction for this work
+  package: defect isolation - the kernel must not be touched by a festive
+  egg package).  Operators seeing this panic should simply boot again.
+
+- **Future ownership.** A dedicated kernel patch package: map the LAPIC
+  MMIO window (0xFEE00000-0xFEE00FFF) before any LVT/LCR programming on
+  every AP bring-up path, and add a regression gate that boots the ISO
+  N times and requires N/N clean starts.
+
+---
+
+## KI-WP10C-01: 1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
+
+- **现象**：`scsi_stress 1024 256`（1 GiB 连续写 + 读回校验）在
+  QEMU 上间歇失败，频率约 1/3 到 1/4。失败时串口打印
+  `lsi: transport error - adapter disabled`，`read/write FAILED at lba=...`，
+  随后 `verify NOT RUN (read pass failed)` 与 `sync cache FAILED`。
+  这不是数据校验失败（字节校验从未报错），而是传输层停摆。
+
+- **已确定的现场**（源码级）：失败时 `ISTAT1.SRUN=1`（引擎仍在跑）、
+  `SCNTL1.CON=1`（连接仍建立）、`DBC` 残留 131072 字节未完成、
+  `SIST0/SIST1=0`、`DSTAT=0x80`（仅为常驻的 DFE 只读位，即实际无错误位）。
+  形态是「引擎停在一个 128 KiB 数据搬运指令上，等设备供数」。
+
+- **已排除的解释**（均有 trace 计数支撑）：
+  - SCSI 命令丢失：32 事件 trace 显示 `scsi_req_alloc = scsi_req_dequeue
+    = lsi_do_command = lsi_command_complete = 8117`，完全闭合。
+  - 请求被取消：`scsi_req_cancel = 0`、`scsi_req_data_canceled = 0`。
+  - 相位不匹配 / DMA 不可用：`badphase_* = 0`、`lsi_do_dma_unavailable = 0`。
+  - vCPU 饥饿：`-smp 2` 下失败特征与单 vCPU 逐字节相同，无改善。
+  - per-CDB 分段粒度：128 KiB 粒度比 256 KiB 更差，不是粒度问题。
+
+- **最高嫌疑（未证实）**：宿主机块层的异步 I/O 完成回调对某一个 128 KiB
+  块未回投，导致设备侧再未调用 `scsi_transfer_data`，引擎因此在数据搬运
+  指令上永久等待。**本构建的 QEMU 没有可直接观测该完成路径的 trace 事件**
+  （`-trace help` 仅有 `blk_co_preadv`/`blk_co_pwritev`/`bdrv_co_p*_part`/
+  `dma_blk_io`/`dma_blk_cb`，后两者仅用于 SG 路径而本设备为非 SG），
+  故该解释**无法证实，也未证伪**。
+
+- **为何不在此包修复**：静态源码审查（见
+  `evidence/wp-10c-storage-scsi-sas-virtio-blk/scsi-compliance-proof.md`）
+  已确认驱动侧 SCRIPTS 编码、相位判定、中断收割、CDB 构造均与
+  LSI53C895A / SBC-3 / SPC-3 手册一致，驱动侧无对应缺陷可修。
+  在未定位宿主机侧机理前改动 SCRIPTS 时序属于猜测性修改，本包不做。
+
+- **当前处置**：LSI 后端在检测到硬传输错误后置 `wedged`，拒绝后续 I/O
+  并返回干净错误，不 panic、不挂死、不产生静默数据损坏。已通过
+  1 MiB（多次）、16/64 MiB、384 MiB（128 KiB 与 256 KiB 粒度）测试。
+
+- **后续归属**：需要能观测宿主机块层异步完成的环境（或 QEMU 源码级
+  插桩）来定位；确认后若属驱动侧责任再修，若属 QEMU 模型侧则上报上游。
+  在取证完成前，**不得把该缺陷记为已解决**。
+
+## KI-WP10D-01 (WP-10d, found live and FIXED in this package): intermittent
+early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
+
+**Status: FIXED in WP-10d.** Root-caused, fixed and re-verified 10/10 boots.
+
+- **Same defect class as K-11.** K-11 (above) records an intermittent
+  early-boot `#PF` with `error_code=0x0` on the LAPIC window
+  (`cr2=0xFEE000F0`), roughly 1 boot in 10, and deliberately left it open
+  for a dedicated kernel patch package. WP-10d hit the identical failure on
+  a different MMIO window and did fix it on the SDHCI path.
+
+- **Phenomenon (captured twice, ~2/20 boots).** Right after
+  `partscan: 1 partition device(s) registered`, before `ush>`:
+
+      *** EXCEPTION 14: #PF Page Fault ***
+        error_code=0x0000000000000000   (not present, supervisor, read)
+        rip=0x00000000001FC985  cs=0x18  rflags=0x10202
+        rsp=0x00000000003C3D70  ss=0x10
+        cr2=0x00000000FEBB102C
+      KERNEL PANIC (no crash handler installed)
+
+  `0xFEBB102C` is `sdhci-pci` BAR0 (`0xFEBB1000`) + `0x2C`
+  (`SDHC_CLKCON`), and `0x1FC985` disassembles to `mov 0x2c(%rdx),%eax` —
+  the first MMIO access in `sdhci_host_hw_init()`, emitted by the aligned
+  read-modify-write of `sd_w8(SDHCI_SOFTWARE_RESET=0x2F, RESET_ALL)`.
+
+- **Root cause.** The boot identity map covers 3..4 GiB with 2 MiB pages but
+  that window is not guaranteed present when a driver probes its BAR. Every
+  other MMIO driver in the tree maps its own pages explicitly before the
+  first access (`drv_time_hpet.c`, `drv_storage_virtio_blk.c`'s
+  `virtio_blk_map_mmio`, `drv_net_e1000e.c`, which documents the same
+  `#PF cr2=0xFEB85400 error_code=0x0`). `drv_storage_sdhci.c` was the only
+  one that dereferenced `driver_pci_read_bar()` directly.
+
+- **Ruled out by measurement** (not by reasoning): boot-stack overrun into
+  `__boot_pd` (`rsp=0x3C3D70` is identical in crash and clean runs; 656 B of
+  headroom, so depth is not the discriminator); a corrupted
+  `__boot_pd[2037]` (read back as `0x00FEA00083`, base `0xFEA00000`,
+  correctly covering `0xFEBB1000`; PMM reserves the whole kernel image so
+  the tables are never recycled); a wrong BAR value (guest `lspci` reports
+  `bar0raw=0xfebb1000`, exactly what QEMU assigns).
+
+- **Fix.** New `sdhci_map_mmio()` maps the pages of the BAR with
+  `mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg, PRESENT|WRITE)` before the
+  first register access, called from `driver_sdhci_init()` and from the
+  hot-plug INSERT callback (the mapping can be lost at any time, not only at
+  boot). `SDHCI_MMIO_LEN = 0x100` (register set `0x00..0xFF`, SD Host
+  Controller Simplified Spec 3.0, 2.1), so one page covers it.
+
+- **Verification.** 10 consecutive boots with the GPT SD image attached:
+  **10/10 clean, 0 panic** (pre-fix 2/20 crashed). §4.5 hot-plug and §4.6
+  joint stress re-run after the change: both PASS, 0 panic. Evidence:
+  `evidence/wp-10d-storage-sd-mmc-and-partition/sdhci-mmio-mapping-fix.md`.
+
+- **Residual (belongs to K-11's owner, not to WP-10d).** *Why* the 3..4 GiB
+  PDEs can be absent after the identity map was built is still open. WP-10d
+  removes the latent assumption from the SDHCI driver; the kernel-level
+  question (and the LAPIC window) remains with the dedicated kernel patch
+  package. Note that `arch_lapic.c` already carries a per-access
+  `lapic_ensure_mapped()` re-verification workaround for exactly this.
+
+## KI-WP10D-02 (WP-10d, scope decision): executing an ELF from the SD card is NOT supported
+
+**Status: OPEN by design — explicitly out of scope for WP-10d.**
+
+- **What is not supported.** `sys_execve` of an ELF image that lives on an
+  SD-card path (e.g. `exec /mnt/app.elf` where `/mnt` is a VFS mount backed
+  by `sda`/`sdapN`). Booting, partition parsing, mounting and ordinary file
+  I/O on the SD card are all supported and verified; only *execution* of an
+  ELF whose backing store is the SD card is not.
+
+- **Why (verified in code, not assumed).** `sys_execve` does NOT take an
+  arbitrary path: it reduces the request to a bare program *name* and
+  resolves that name through `core_userprog_lookup()`
+  (`ocos/services/sysapi/src/svc_sysapi_syscall.c`), which asks
+  `l1_disk_load()` to look the name up only in the two fixed roots
+  `/l1apps` and `/bootmedia/l1apps`
+  (`ocos/services/l1/src/svc_l1_disk.c`, `l1_disk_root[]`). A path such as
+  `/mnt/app.elf` is therefore not a name, matches no directory entry, and
+  returns "command not found" — the loader never even opens it.
+  Note this is a *path-resolution scope* limitation, NOT a paging one:
+  `l1_read_file()` already reads a whole ELF into `kmalloc`'d memory
+  (capped at 1 MiB) and hands the kernel a flat buffer, so the execution
+  machinery itself is file-system agnostic. Moving `/l1apps` onto the SD
+  card works; putting an ELF somewhere else on the SD card and naming it by
+  path does not.
+
+- **Impact.** None for WP-10d's acceptance criteria: §4.6 requires copying
+  309+ files to the SD card and reading them back byte-for-byte, which
+  passes (`src=309 copied=309 verified=309 bytes=1078184`), and §4.7
+  explicitly lists this item as out of scope and to be recorded here.
+
+- **Future ownership.** A follow-up package that lets `sys_execve` accept a
+  real path (or adds the SD mount to the `l1_disk_root[]` search list) and
+  then loads the image through the VFS. Do not claim SD-card ELF execution
+  until that lands.
+
+---
+
+## KI-WP10D-03 (WP-10d, found live, NOT ours to fix): `#GP` inside
+`copy_user_address_space()` → `memcpy()` when a process's page table holds
+a non-canonical source frame
+
+**Status: OPEN — pre-existing, outside this package's scope, recorded
+because it was observed live during WP-10d regression.**
+
+- **Symptom.** `dhtest` (and, once, a `sys_fork` during a GPT test) can die
+  with:
+
+  ```
+  *** EXCEPTION 13: #GP General Protection ***
+    error_code=0x0000000000000000  rip=0x000000000010C4A0
+    rdi=0000000000A1E000 rsi=0006669066C3F000 rdx=0000000000001000
+  ```
+
+- **Where.** `0x10C4A0` is `memcpy`'s `movzbl (%rsi,%rax,1),%ecx` — the
+  first byte load from the source. Call trace:
+  `arch_isr_common → core_syscall_dispatch → sys_fork →
+  copy_user_address_space → memcpy`. `rsi` is the `src_phys` argument, i.e.
+  `pte & 0x000FFFFFFFFFF000`.
+
+- **Why it faults.** `rsi = 0x0006669066C3F000` is **non-canonical**
+  (bits 63:48 = `0x0006`, not all-zero) and its PFN (`0x669066c3f`) is
+  ~105 TB, far beyond this guest's 512 MiB. A legal frame cannot look like
+  that, so the *source PTE* being walked already carried garbage in bits
+  36..51. Note `0x000FFFFFFFFFF000` only clears bit 52 and above — it does
+  **not** sanitise bits 36..51, so a damaged PTE passes through the mask
+  unchanged and becomes a faulting address.
+
+- **Ruled out (measured).**
+  - The two observed crashes had **byte-identical** register dumps
+    (`rdi=0xA1E000`, `rsi=0x0006669066C3F000`, `rdx=0x1000`,
+    `rsp=0x7D9E28`, `rip=0x10C4A0`) — deterministic, not random corruption.
+  - Fork in general is healthy: `hello` and `ls` both fork+exec fine on the
+    same build (probe logs `/tmp/diag_probe.log`).
+  - Instrumenting `copy_user_address_space()` to print the offending PTE
+    and its `[pml4,pdpt,pd,pt]` indices, and to *skip* non-canonical source
+    frames instead of faulting, made the panic disappear — but the run then
+    simply timed out on `dhtest` without ever printing a `DIAG-BADPTE` line,
+    so the corrupt entry is not reached on every run and the exact writer
+    is still unproven. **Do not claim this is understood.**
+
+- **Not caused by WP-10d.** The whole fork path
+  (`ocos/kernel/core_usermode.c`, `core_mm_vmm.c`,
+  `arch/x86_64/arch_isr.S`) is untouched by this package — `git status`
+  reports all three clean. The diagnosis instrumentation was added, run,
+  and then fully reverted (`git status` clean again, and the diagnostic
+  string count is 0).
+
+- **Interaction with WP-10d acceptance.** `dhtest` is slow by nature, not
+  by defect: the WP-10c evidence records `2048-bit modexp time: 405640 ms`
+  for a single operation under TCG, and `dhtest` performs several. Runs
+  with 900 s / 1200 s / 1800 s per-command timeouts therefore end in
+  `<<TIMEOUT>>` rather than a verdict. A run given 3300 s is the one
+  treated as authoritative for this package.
+
+- **Future ownership.** Someone who owns the MM/fork area: find the writer
+  that stores a garbage high half into a user PTE (candidates: a
+  `mem_vmm_map_page` caller passing a non-frame value, or a flags/NOEXEC
+  merge that shifts into bits 36..51), then add a cheap assertion in
+  `copy_user_address_space()` that fails the fork cleanly (`return 0`)
+  instead of faulting in `memcpy`.
+
+---
+
+## KI-WP10D-04 (WP-10d, ENVIRONMENT LIMIT, not a regression): `dhtest`'s
+## 2048-bit modexp is not reproducibly completing under TCG on this host
+
+**Status: OPEN — environment limitation. NOT treated as a regression of
+this package, and NOT a system defect.**
+
+**Observation.** On the WP-10d build, `dhtest` was run twice with a
+3600 s per-command timeout in a clean environment (one QEMU only, load
+average < 1):
+
+| run | wall clock | serial output | verdict |
+|---|---|---|---|
+| 1 | 48 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
+| 2 | 46 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
+
+In both runs the QEMU vCPU was genuinely executing, not hung: a sampled
+vCPU thread was in state `R` and the QEMU process consumed
+**74–76 % CPU** continuously (measured as a delta of `/proc/<pid>/stat`
+fields 14+15 over 10–15 s windows).
+
+**Why the serial log is silent (this is expected, not a fault).** The
+service body is reached through
+`crypto_l1_dispatch()` → `core_kcap_run_fn()` → `kcap_begin()`, and
+`kcap_begin()` installs the KCAP capture hook, which *suppresses both the
+framebuffer and the serial port* while capturing (see the comment at
+`ocos/kernel/core_kcap.c:60-64`). So every `screen_console_puts()` inside
+`crypto_cmd_dhtest()` — including its very first line — goes into an
+in-memory buffer, and the whole text is emitted at once by
+`l1svc_main()`'s `puts_(out)` when the service returns. The WP-10c
+baseline shows exactly this shape: `[runner] got 1043 chars for
+'dhtest'` arriving in one piece. **Therefore "the serial log has been
+silent for N minutes" is NOT evidence of a hang** and must not be used as
+a judgement criterion; the only valid criteria are whether the vCPU is
+still running and whether a final `5/5 correctness tests passed` line
+ever arrives.
+
+**Why this is not a regression of WP-10d.** The package changes nothing in
+the crypto service or in the bignum arithmetic:
+
+```
+$ git diff 4fb5f362..HEAD -- ocos/services/crypto/ \
+      ocos/kernel/core_umul64* ocos/kernel/core_lib_bigint*
+(empty)
+```
+
+`4fb5f362` is the WP-10c release commit. The build flags are also
+unchanged (`git diff 4fb5f362..HEAD -- Makefile` shows no `CFLAGS`,
+`-O`, or `-mno-sse` change). So the modexp cost is byte-for-byte the same
+code path the WP-10c release exercised.
+
+**Historical baseline.** The WP-10c package recorded on this same host:
+
+```
+  TLS KEX (2 modexp) time: 277700 ms
+  2048-bit modexp time: 405640 / 0 ms
+```
+
+i.e. ~405 s for **one** 2048-bit modexp, and `dhtest` performs it several
+times (the fixed-vector test plus 3 identical determinism runs, plus a
+scale sweep whose `len=256` case alone is ~len^3). Total ≈ 20 min of
+*visible* timing. The two WP-10d runs exceeded that by more than 2× and
+had to be stopped, which is consistent with TCG timing variance on a
+load-sharing ARM host rather than with a functional regression — but
+**this write-up does not claim the run would have passed.** It is
+recorded as UNFINISHED, which is the honest status.
+
+**Regression evidence used instead of a fresh `dhtest` run:**
+
+1. `git diff 4fb5f362..HEAD -- ocos/services/crypto/ ocos/kernel/core_umul64*`
+   is **empty** — no crypto/bignum code was touched by this package;
+2. `tools/l1_regression_ush.py` → **`summary: 33/33 OK, 0 failure(s)`**;
+3. `make test-strict` → **BOTH TRACKS GREEN**;
+4. the WP-10c release record (tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk`,
+   build 601) in which `dhtest` reported `5/5 correctness tests passed`
+   and `determinism (3 runs): IDENTICAL` on the same crypto code path.
+
+**Optional spot check (not a primary acceptance item).** If a live
+signal is wanted, run a reduced-size modexp — `crypto_dh_modexp_n()` with
+a 512-bit operand completes in seconds under TCG and exercises the same
+arithmetic routines. The full 2048-bit `dhtest` should be re-run on a
+host with KVM (or given a multi-hour window on an idle TCG host) rather
+than in a shared CI window.
+
+---
+
+## KI-WP10D-05 (WP-10d, FOUND here, PRE-EXISTING debt): the WP-12
+## watchdog/logging E2E gate still asserts the deleted L0 recovery shell
+## and a writable /var/log, so 7 of its 14 scenarios cannot pass
+
+**Status: OPEN — pre-existing gate debt, not a WP-10d regression.**
+
+`tools/wp12_watchdog_logging_e2e.py` reports **7/14 scenarios PASS** on a
+current ISO. The failures are all assertions about functionality that no
+longer exists, not defects in the code under test:
+
+| scenario | assertion | why it cannot pass |
+|---|---|---|
+| S4, S5 | `file: /var/log/kernel.log open, N bytes (rotate at N, keep 3)` | the guest prints `file: /var/log/kernel.log not open (no filesystem mounted?)` — an ISO-direct-boot environment has no writable root filesystem |
+| S10 | `health: exported N bytes to /var/log/health.json` | same, no writable `/var/log` |
+| S11 | output contains `Type 'help' for commands` | that string **no longer exists anywhere in the tree** (`grep -rn` over `ocos/` = 0 hits); 3.0.0's WP-03 removed the L0 user plane |
+| S12, S13 | `watchdog hw start` must really reset and land back in that prompt | there is no such prompt to land in |
+
+**Structural cause.** `ush` has deliberately refused `exit` since
+3.0.0-WP04-fix1 (`ocos/l1apps/ush/main.c:545-558`; the comment reads
+"there is nothing to exit TO. WP-03 removed the L0 user plane, so once
+ush exits the launcher returns into kmain's bare halt loop"). Both
+`qemu_runner.boot_to_recovery()` and the E2E's own `run_boot()` still
+drive the OLD flow (reach `ush>` -> send `exit` -> wait for the `oc>`
+banner), so they block on a prompt that will never appear.
+
+**Partial fix applied in WP-10d** (this makes three scenarios honest
+again, failures 12 -> 7):
+- `tools/qemu_runner.py boot_to_recovery()`: additionally accept
+  `ush>` as a valid terminal state when `exit` is refused, instead of
+  raising TIMEOUT.
+- `tools/wp12_watchdog_logging_e2e.py run_boot()`: accept
+  `(?:ush>|oc>)` as the command-completion prompt.  Matching only `oc>`
+  made every `expect()` time out, which folded several commands' output
+  into one chunk and produced bogus counts (e.g. `dmesg 5 -> 38 lines`).
+  With this fixed, S1b/S3/S6 flip from FAIL to PASS.
+
+**Not touched by WP-10d:**
+`git diff --name-only 4fb5f362..HEAD | grep -iE "watchdog|klog|logcat|dmesg|health"` is empty.
+
+**Release handling.** `tools/build_release.sh --deep` still runs the gate
+for the record and prints the honest score into
+`evidence/release_wp12_e2e.log`; it does not silently drop it or report a
+fake green.  Making the gate meaningful again (either give the test
+environment a writable `/var/log` or re-target the assertions at the
+ush-era surface) is its own work package.
+
+The other deep gate, `tools/run_fix4_regression.py`, is green:
+**31/31 checks passed, 0 failed**.

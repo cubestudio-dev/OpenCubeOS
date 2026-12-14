@@ -6,9 +6,11 @@
 
 # help
 
-`help` - ring-3 L1 app
+`help` - 
 
-Domain: [Other](index.md#other)
+Home: ush built-in - streq dispatch in `ocos/l1apps/ush/main.c` (runs entirely in ring 3).
+
+Domain: [ush (ring-3 shell: SVC rows + built-ins)](index.md#ush)
 
 Full command index: [commands](index.md) - or `help -a` /
 `help -w` inside a running system.
