@@ -10,7 +10,7 @@
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
   version: "3.0.0-WP-10d-storage-sd-mmc-and-partition",
-  build: 607,
+  build: 609,
   date: "2026-12-14",
   changes: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list",
   description: {
@@ -22,21 +22,21 @@ window.SITE_DATA = {
       name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
       size: 10209280,
       size_h: "9.7 MiB",
-      sha256: "b31309fc41835686ec7c5c5e453651ccc07a892dd024432575a3cf84e1506f15",
+      sha256: "6504ec29e16d23a3b81c2e513e8ef05ea84a42b30211230de372de2e9c29dda1",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
     },
     src: {
       name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
-      size: 17155732,
-      size_h: "16.4 MiB",
-      sha256: "71b5cb8a6dc2f97c5d036e1852cbf9fe293ed5f61b67ceb2353de2cb6497c10c",
+      size: 16860975,
+      size_h: "16.1 MiB",
+      sha256: "c87ea918d5c0dddac67c1ac102bad35daf1036a5708bf773e15032e22da321f3",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
     },
     ota: {
       name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-      size: 1179542,
+      size: 1179458,
       size_h: "1.1 MiB",
-      sha256: "9bb2cd6aae577b8a9bbb60643d90665de203d60f38cd3ac9d37652991efee6ff",
+      sha256: "7b2d3724278a8dde2d2ebe0dfd868a0a8066bdbc55ad703d8773541b263f6975",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
     }
   },
@@ -53,28 +53,28 @@ window.SITE_DATA = {
         name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
         size: 10209280,
         size_h: "9.7 MiB",
-        sha256: "b31309fc41835686ec7c5c5e453651ccc07a892dd024432575a3cf84e1506f15",
+        sha256: "6504ec29e16d23a3b81c2e513e8ef05ea84a42b30211230de372de2e9c29dda1",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
       },
       ocse: {
         name: "ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
-        size: 6481920,
-        size_h: "6.2 MiB",
-        sha256: "7c3f4c095066645a34c40981252706ed3a980498746e01dcf09cc6f82f5866e2",
+        size: 5253120,
+        size_h: "5.0 MiB",
+        sha256: "a8cd7d625f91ca821d878305de772043222231d9f1270b1e334b164452ca9bc8",
         url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
       },
       ota: {
         name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-        size: 1179542,
+        size: 1179458,
         size_h: "1.1 MiB",
-        sha256: "9bb2cd6aae577b8a9bbb60643d90665de203d60f38cd3ac9d37652991efee6ff",
+        sha256: "7b2d3724278a8dde2d2ebe0dfd868a0a8066bdbc55ad703d8773541b263f6975",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
       },
       src: {
         name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
-        size: 17155732,
-        size_h: "16.4 MiB",
-        sha256: "71b5cb8a6dc2f97c5d036e1852cbf9fe293ed5f61b67ceb2353de2cb6497c10c",
+        size: 16860975,
+        size_h: "16.1 MiB",
+        sha256: "c87ea918d5c0dddac67c1ac102bad35daf1036a5708bf773e15032e22da321f3",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
       }
     }
@@ -83,7 +83,7 @@ window.SITE_DATA = {
     commands: 9,
     interfaces: 232,
     syscalls: 54,
-    lines: "196,307"
+    lines: "196,320"
   },
   history: [
     { version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1", date: "2026-12-14",

@@ -199,8 +199,18 @@ echo "== [5/5] release data =="
 OC_KERNEL_BUILD_OFFSET=$(sed -n 's/^OC_KERNEL_BUILD_OFFSET *:= *\([0-9]*\).*/\1/p' Makefile | head -1)
 BUILD_NO=$(( $(git rev-list --count HEAD) + ${OC_KERNEL_BUILD_OFFSET:-0} ))
 DATE=$(date -u +%F)
-python3 tools/gen_api_docs.py --help-capture evidence/help_a_runtime.txt --pages-zh \
-    --pages --md
+# NOTE (WP-10d): the `--pages`/`--pages-zh` flags make gen_api_docs PURGE
+# every docs/(zh/)manual/commands/*.md page whose command it does not find
+# in its `cmds` table, and it builds that table from a runtime registry
+# capture.  The shipped capture (evidence/help_a_runtime.txt) is a build-535
+# boot log that contains no registry rows at all, so the table collapses to
+# the 9 ush builtins and the run deletes 303 real pages per language - pages
+# that exist in the previous release and that the hand-written manual
+# (function-dictionary.md and friends) still links to, which then makes
+# vitepress fail the site build with 422 dead links.  Until the capture is
+# regenerated (it needs a pager-aware `help -a` scrape; see KI-WP10D-07),
+# keep the data/manifest regeneration but do NOT let it purge the pages.
+python3 tools/gen_api_docs.py --help-capture evidence/help_a_runtime.txt --md
 tools/update_website.sh "$VER" "$BUILD_NO" "$DATE"
 website/build.sh
 

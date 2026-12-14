@@ -325,6 +325,46 @@ rdx=0x1000
 
 ---
 
+### 7.1 本包发现并修复的第二个真实内核缺陷（UEFI 启动 Panic）
+
+发版链路打通 UEFI 启动门禁后，立刻暴露出一个**此前从未被发现**的
+内核缺陷：
+
+```
+*** EXCEPTION 14: #PF Page Fault ***
+  error_code=0x0000000000000000  rip=0x0000000000128ED5
+  cr2=0x00000000FED1F410  (faulting address)
+KERNEL PANIC (no crash handler installed): ring-0 exception 14
+System halted.
+```
+
+- `addr2line` 把 `rip` 解析到 **`watchdog_init`**。
+- `cr2 = 0xFED1F410` 恰好是 `RCBA(0xFED1C000) + 0x3410`，即 ICH9 的
+  **GCS** 寄存器（`ICH9_CC_GCS`，QEMU `hw/i386/ich9.h`）。
+- 根因：`ocos/services/crash/src/svc_crash_watchdog.c` 的
+  `hw_probe_tco()` 使能 RCBA 窗口后**直接解引用** GCS，未先建立页映射。
+  在 SeaBIOS 路径下该页已被固件映射，所以老代码一直"能用"；OVMF
+  映射的页不同，同一条读指令就缺页。
+- 这与 **KI-WP10D-01（SDHCI BAR #PF）是同一缺陷类别**：把固件 MMIO
+  当作"天然可访问"，而不是显式建立映射。
+- 修复：在首次访问前 `mem_vmm_map_page()` 映射 RCBA 页，与 SDHCI
+  驱动同款写法。
+- 该缺陷**先于本包存在**，只因 UEFI 门禁此前更早就失败了（OVMF 路径
+  拼错导致 pflash 打不开），从未真正引导到能暴露它的位置。
+
+修复后实测（q35 + `OVMF_CODE_4M` + 可写 VARS）：`PANIC=0`（修复前
+每次启动必 Panic），两个门禁判据字符串均命中，且 watchdog 在 UEFI
+下工作正常：
+
+```
+watchdog: TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)
+watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
+```
+
+登记为 `KNOWN_ISSUES.md` 的 **KI-WP10D-06（FIXED）**。
+
+---
+
 ## 八、§六 验收结果
 
 | 验收项 | 结果 |

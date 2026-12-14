@@ -783,3 +783,56 @@ Verified after the fix, UEFI boot (`q35` + `OVMF_CODE_4M` + writable VARS):
 - watchdog logs correctly on the UEFI track:
   `TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)` and
   `Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)`
+
+---
+
+## KI-WP10D-07 (WP-10d, FOUND here): gen_api_docs cannot enumerate the
+## L1 command surface, so `--pages` purges 303 real command pages and
+## the website build then fails on 422 dead links
+
+**Status: OPEN (tooling debt) — worked around in the release chain.**
+
+`tools/gen_api_docs.py --pages --pages-zh` deletes every
+`docs/(zh/)manual/commands/*.md` whose command is missing from its
+`cmds` table ("purge ghost pages", `gen_api_docs.py:1004-1018`).  That
+is a sound idea, but the table is built from a runtime registry
+capture, and the shipped capture `evidence/help_a_runtime.txt` is a
+**build-535 boot log** containing no registry rows.  Measured effect on
+this tree:
+
+```
+gen_api_docs: command pages - 9 pages across 1 domains
+gen_api_docs: command pages (zh) - 9 pages across 1 domains
+gen_api_docs: command pages (en) - purged 303 stale page(s)
+gen_api_docs: command pages (zh) - purged 303 stale page(s)
+```
+
+`docs/data/commands.json` after the run: `count_v2_surface = 9`,
+`count_l0 = 0`, `count_l1_svc = 0`, `count_l1_builtin = 9` - only the
+ush builtins survive.  But those 303 commands **do exist**:
+`ocos/l1apps/` holds 286 source directories and `ocos/apps/` 309 `.elf`
+files, and the previous release (`4fb5f362`) shipped 313 pages.
+
+Consequence: `website/build.sh` (vitepress) then fails with **422 dead
+links**, because the hand-written manual pages still link to the purge
+targets - `manual/function-dictionary.md`, `troubleshooting/error-codes.md`
+and `troubleshooting/network-issues.md` (plus their zh copies).  The
+release chain could therefore never complete step 5.
+
+Why the capture is useless: the live-scrape path is broken too.
+`capture_help_via_qemu()` waits for an `oc>` prompt that 3.0.0 no longer
+has (same root cause as KI-WP10D-05), and `help`/`help -a` output goes
+through the ush **pager** ("[-- lines 1-23/353  PgDn:next PgUp:prev
+q:quit --]"), so a single `sendline("help -a")` only ever captures the
+first screen.
+
+**Workaround in WP-10d:** `tools/build_release.sh` now calls
+`gen_api_docs.py --help-capture ... --md` without `--pages`/`--pages-zh`,
+so the data files and `INTERFACES.md` are still regenerated but the
+command pages are not purged.  The 303 pages were restored from
+`4fb5f362` and are intact.
+
+**Real fix (separate work package):** regenerate the registry capture
+with a pager-aware, ush-era scrape (send `help -a`, feed the pager until
+it reports the last screen or send `q`, parse the A-Z registry rows), and
+make `capture_help_via_qemu()` wait on `ush>` instead of `oc>`.
