@@ -450,12 +450,30 @@ watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
 ## 十、§八 发布
 
 - 版本串：`3.0.0-WP-10d-storage-sd-mmc-and-partition`（`Makefile:102`）
-- 构建号：**606**（`git rev-list --count HEAD` = 585，`585 + 21 = 606`，
+- 构建号：**610**（`git rev-list --count HEAD` = 589，`589 + 21 = 610`，
   由 `Makefile:115-116` 与 `tools/build_release.sh:124` 同源派生，**未手改**，> 601 ✅）
-- 版本一致性：`version-parity: kernel = 3.0.0-WP-10d-... (build 606)` /
-  `ocire = ... (build 606)` / `version-parity: OK`
-- 启动横幅：`OCBL 3.0.0 boot loader (3.0.0-WP-10d-storage-sd-mmc-and-partition build 606)`
+- 版本一致性：`version-parity: kernel = 3.0.0-WP-10d-... (build 610)` /
+  `ocire = ... (build 610)` / `version-parity: OK`
+- 启动横幅：`OCBL 3.0.0 boot loader (3.0.0-WP-10d-storage-sd-mmc-and-partition build 610)`
+- 发版链路结果：`build_release: ALL GATES PASSED`（EXIT=0，**本包首次完整跑通**）
 - 5 项资产与 Tag 见 §十一
+
+#### 10.0 发布闭环实测结果
+
+| 项 | 结果 |
+|---|---|
+| Tag | `v3.0.0-WP-10d-storage-sd-mmc-and-partition` → `eb73a12e`（count 589 = build 610） |
+| GitHub Release | id `482165762`，4 个资产全部 `uploaded` |
+| 资产大小（API 回报 vs 本地） | ISO 10209280 ✅ / src 17173435 ✅ / ota 1179461 ✅ / ocse 5249024 ✅ |
+| **回环校验** | 从 Release 下载回来的 ISO = **10209280 B，SHA-256 `d6957ffd...c5cd0a`**，与本地构建**逐字节相同** |
+| 官网 | gh-pages `fc17b5dc`，`update.json` / `site-data.js` 均为 **build 610**，1182 个文档页，tree 未截断 |
+| 线上可达 | `https://ocos.cubestudio.cn/` HTTP 200，`update.json` → build 610 |
+
+证据：`evidence/wp-10d-storage-sd-mmc-and-partition/release-closed-loop-build610.txt`
+
+> 说明：构建号会随每次提交漂移（`git rev-list --count HEAD + 21`）。
+> 606 是早期草案号；最终产物由 count 589 的提交 `eb73a12e` 产出，
+> 故为 610。Tag 精确打在该提交上，Release 资产即由此构建。
 
 ---
 
@@ -557,21 +575,49 @@ watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
 
 ## 十一、证据清单
 
-`evidence/wp-10d-storage-sd-mmc-and-partition/`（14 个文件）：
+`evidence/wp-10d-storage-sd-mmc-and-partition/`（共 34 个文件；`.log` 与
+同名 `.txt` 成对存在，因 `.gitignore:24` 忽略 `*.log`，`.txt` 才是入库副本）。
+
+### 11.1 驱动与协议验收
 
 | 文件 | 对应验收项 |
 |---|---|
-| `host_part_parser_validation.log` | 共享核 9 镜像宿主验证 |
+| `manual-sdhci-adma2.md` | §4.2 datasheet 核对（SDHCI Simplified Spec / ADMA2 / SD Physical Layer / UEFI GPT） |
+| `qemu-sd-enumeration.{log,txt}` | §4.3 SD 枚举 + 容量识别 |
+| `qemu-sd-blk-rw-test.{log,txt}` | §4.3 块读写（读 + 写均走 DMA） |
+| `qemu-sdhci-adma2-trace.{log,txt}` | §4.3 **ADMA2 100% 证明**：`trace_sdhci_read_dataport` 零命中 |
+| `sdhci-mmio-mapping-fix.md` | KI-WP10D-01 `#PF` 根因与修复 |
+| `qemu-sd-mbr-gpt-dual-track.{log,txt}` | §4.4 MBR + GPT 双轨写入/识别/挂载 |
+| `four-component-parser-consistency.{log,txt}` | §4.4 四组件符号与语义一致性 |
+| `host_part_parser_validation.{log,txt}` | 共享核 `oc_part_core` 9 镜像宿主验证 |
 | `host_test_oc_part_core.c` | 共享核宿主测试源码 |
-| `manual-sdhci-adma2.md` | ADMA2 datasheet 核对 |
-| `qemu-sd-enumeration.log` | SD 枚举 + 容量 |
-| `qemu-sd-blk-rw-test.log` | 块读写 PASS |
-| `qemu-sdhci-adma2-trace.log` | ADMA2 trace（零 PIO 证明） |
-| `qemu-sd-hotplug-post-mmio-fix.log` | 热插拔双向（修复后） |
-| `qemu-sd-ext4-joint-stress-post-mmio-fix.log` | 309 文件压测（修复后） |
-| `qemu-sd-mbr-gpt-dual-track.log` | MBR + GPT 双轨 |
-| `four-component-parser-consistency.log` | 四组件符号一致性 |
-| `sdhci-mmio-mapping-fix.md` | `#PF` 根因与修复 |
-| `sd-elf-exec-scope.log` | KI-WP10D-02 实证 |
-| `qemu-sd-hotplug.log` | 热插拔（修复前，留档） |
-| `qemu-sd-ext4-joint-stress.log` | 压测（修复前，留档） |
+
+### 11.2 热插拔与联合压测
+
+| 文件 | 对应验收项 |
+|---|---|
+| `qemu-sd-hotplug-final.txt` | §4.5 热插拔双向**最终结果**（插入挂载 / 拔出卸载 + 在途 I/O 安全失败，无 Panic） |
+| `qemu-sd-ext4-joint-stress-final.txt` | §4.6 **309/309/309 逐字节一致**最终结果 |
+| `qemu-sd-hotplug-post-mmio-fix.{log,txt}` | 修复 `#PF` 后、修复幽灵分区前的对照 |
+| `qemu-sd-ext4-joint-stress-post-mmio-fix.{log,txt}` | 同上（压测侧） |
+| `qemu-sd-hotplug.{log,txt}` | **修复前**留档（KI-WP10D-01 现场） |
+| `qemu-sd-ext4-joint-stress.{log,txt}` | **修复前**留档（压测侧） |
+
+### 11.3 回归与版本发布
+
+| 文件 | 对应验收项 |
+|---|---|
+| `regression-l1-33of33-build605.{log,txt}` | §六 回归 33/33 |
+| `regression-l1-33of33-build605-RUNLOG.txt` | 上述回归的逐条运行日志 |
+| `regression-strict-matrix-build605.txt` | §六 严格矩阵双轨 |
+| `qemu-cryptotest-build605.txt` | crypto 现场辅助验证（4/4，PANIC=0；dhtest 见 KI-WP10D-04） |
+| `release-closed-loop-build610.{log,txt}` | §八 **发布闭环**：Release 4 资产 + 下载回环 ISO 与本地逐字节一致 + 官网 build 610 |
+
+### 11.4 范围与缺陷记录
+
+| 文件 | 对应验收项 |
+|---|---|
+| `sd-elf-exec-scope.{log,txt}` | §4.7 SD 卡执行 ELF 超范围（KI-WP10D-02） |
+
+> 未跑 / 未完成的事项一律记在 `KNOWN_ISSUES.md`，不在此清单中伪装成证据。
+
