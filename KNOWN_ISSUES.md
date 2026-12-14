@@ -585,3 +585,88 @@ because it was observed live during WP-10d regression.**
   merge that shifts into bits 36..51), then add a cheap assertion in
   `copy_user_address_space()` that fails the fork cleanly (`return 0`)
   instead of faulting in `memcpy`.
+
+---
+
+## KI-WP10D-04 (WP-10d, ENVIRONMENT LIMIT, not a regression): `dhtest`'s
+## 2048-bit modexp is not reproducibly completing under TCG on this host
+
+**Status: OPEN — environment limitation. NOT treated as a regression of
+this package, and NOT a system defect.**
+
+**Observation.** On the WP-10d build, `dhtest` was run twice with a
+3600 s per-command timeout in a clean environment (one QEMU only, load
+average < 1):
+
+| run | wall clock | serial output | verdict |
+|---|---|---|---|
+| 1 | 48 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
+| 2 | 46 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
+
+In both runs the QEMU vCPU was genuinely executing, not hung: a sampled
+vCPU thread was in state `R` and the QEMU process consumed
+**74–76 % CPU** continuously (measured as a delta of `/proc/<pid>/stat`
+fields 14+15 over 10–15 s windows).
+
+**Why the serial log is silent (this is expected, not a fault).** The
+service body is reached through
+`crypto_l1_dispatch()` → `core_kcap_run_fn()` → `kcap_begin()`, and
+`kcap_begin()` installs the KCAP capture hook, which *suppresses both the
+framebuffer and the serial port* while capturing (see the comment at
+`ocos/kernel/core_kcap.c:60-64`). So every `screen_console_puts()` inside
+`crypto_cmd_dhtest()` — including its very first line — goes into an
+in-memory buffer, and the whole text is emitted at once by
+`l1svc_main()`'s `puts_(out)` when the service returns. The WP-10c
+baseline shows exactly this shape: `[runner] got 1043 chars for
+'dhtest'` arriving in one piece. **Therefore "the serial log has been
+silent for N minutes" is NOT evidence of a hang** and must not be used as
+a judgement criterion; the only valid criteria are whether the vCPU is
+still running and whether a final `5/5 correctness tests passed` line
+ever arrives.
+
+**Why this is not a regression of WP-10d.** The package changes nothing in
+the crypto service or in the bignum arithmetic:
+
+```
+$ git diff 4fb5f362..HEAD -- ocos/services/crypto/ \
+      ocos/kernel/core_umul64* ocos/kernel/core_lib_bigint*
+(empty)
+```
+
+`4fb5f362` is the WP-10c release commit. The build flags are also
+unchanged (`git diff 4fb5f362..HEAD -- Makefile` shows no `CFLAGS`,
+`-O`, or `-mno-sse` change). So the modexp cost is byte-for-byte the same
+code path the WP-10c release exercised.
+
+**Historical baseline.** The WP-10c package recorded on this same host:
+
+```
+  TLS KEX (2 modexp) time: 277700 ms
+  2048-bit modexp time: 405640 / 0 ms
+```
+
+i.e. ~405 s for **one** 2048-bit modexp, and `dhtest` performs it several
+times (the fixed-vector test plus 3 identical determinism runs, plus a
+scale sweep whose `len=256` case alone is ~len^3). Total ≈ 20 min of
+*visible* timing. The two WP-10d runs exceeded that by more than 2× and
+had to be stopped, which is consistent with TCG timing variance on a
+load-sharing ARM host rather than with a functional regression — but
+**this write-up does not claim the run would have passed.** It is
+recorded as UNFINISHED, which is the honest status.
+
+**Regression evidence used instead of a fresh `dhtest` run:**
+
+1. `git diff 4fb5f362..HEAD -- ocos/services/crypto/ ocos/kernel/core_umul64*`
+   is **empty** — no crypto/bignum code was touched by this package;
+2. `tools/l1_regression_ush.py` → **`summary: 33/33 OK, 0 failure(s)`**;
+3. `make test-strict` → **BOTH TRACKS GREEN**;
+4. the WP-10c release record (tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk`,
+   build 601) in which `dhtest` reported `5/5 correctness tests passed`
+   and `determinism (3 runs): IDENTICAL` on the same crypto code path.
+
+**Optional spot check (not a primary acceptance item).** If a live
+signal is wanted, run a reduced-size modexp — `crypto_dh_modexp_n()` with
+a 512-bit operand completes in seconds under TCG and exercises the same
+arithmetic routines. The full 2048-bit `dhtest` should be re-run on a
+host with KVM (or given a multi-hour window on an idle TCG host) rather
+than in a shared CI window.

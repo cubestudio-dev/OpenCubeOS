@@ -1,0 +1,51 @@
+python3 /root/ocwork/work/tools/gen_pinyin_phrase.py
+gen_pinyin_phrase: /root/ocwork/work/ocos/services/display/interface/svc_display_pinyin_phrase.h unchanged (mtime kept)
+gen_pinyin_phrase: /root/ocwork/work/ocos/services/display/src/svc_display_pinyin_phrase_data.c unchanged (mtime kept)
+version-parity: kernel = 3.0.0-WP-10d-storage-sd-mmc-and-partition (build 605)
+version-parity: ocire  = 3.0.0-WP-10d-storage-sd-mmc-and-partition (build 605)
+version-parity: git rev-list --count HEAD = 584, +21 = 605
+version-parity: OK - kernel and OCIRE agree (3.0.0-WP-10d-storage-sd-mmc-and-partition build 605)
+mkdir -p /root/ocwork/work/build
+BUILD="/root/ocwork/work/build" bash /root/ocwork/work/tools/build_iso.sh
+[build_iso] staging in /root/ocwork/work/build/iso-stage
+[build_iso] staged 6 TM-VM historical kernel(s) under /lib/tmvm
+[build_iso] staged 309 L1 application ELF(s) under /l1apps
+fat_zero_dates: scrubbed /root/ocwork/work/build/iso-stage/efi.img (bps=512 spc=1 root@0x1a00 data@0x3600)
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:/root/ocwork/work/build/opencube.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 2444m free
+Added to ISO image: directory '/'='/root/ocwork/work/build/iso-stage'
+xorriso : UPDATE :     331 files added in 1 seconds
+xorriso : UPDATE :     331 files added in 1 seconds
+xorriso : WARNING : EFI boot equipment is provided but no directory /EFI/BOOT
+xorriso : WARNING : will emerge in the ISO filesystem. A popular method to
+xorriso : WARNING : prepare a USB stick on MS-Windows relies on having in the
+xorriso : WARNING : ISO filesystem a copy of the EFI System Partition tree.
+xorriso : UPDATE : Thank you for being patient. Working since 0 seconds.
+ISO image produced: 4985 sectors
+Written to medium : 4985 sectors at LBA 0
+Writing to 'stdio:/root/ocwork/work/build/opencube.iso' completed successfully.
+
+iso_zero_ctime: 684 TF ctime stamp(s) zeroed (root extent lba=19 size=2048)
+[build_test_iso] boot image 52224 B = 102 load sectors
+[build_test_iso] ESP: BOOTX64.EFI (40676 B)
+[build_test_iso] ISO: /root/ocwork/work/build/opencube.iso (10209280 B)
+[build_test_iso] RR TF ctime zeroed (deterministic ISO)
+[build_test_iso] El Torito catalog  : 47  1
+[build_test_iso] El Torito cat path : /boot.catalog
+[build_test_iso] El Torito images   :   N  Pltf  B   Emul  Ld_seg  Hdpt  Ldsiz         LBA
+[build_test_iso] El Torito boot img :   1  BIOS  y   none  0x0000  0x00    102         560
+[build_test_iso] El Torito boot img :   2  UEFI  y   none  0x0000  0x00   2048          48
+[build_test_iso] El Torito img path :   1  /OCRMECL.BIN
+[build_test_iso] El Torito img path :   2  /efi.img
+[build_iso] ISO: /root/ocwork/work/build/opencube.iso
+-rw-r--r-- 1 root root 10209280 Dec 14 22:32 /root/ocwork/work/build/opencube.iso
+bash tools/test_strict.sh
+test-strict: strict-bios-bios-seabios booting under: -cpu qemu64,enforce -machine vmport=off -boot strict=on
+test-strict: strict-bios-bios-seabios GREEN (OCRMECL -> OCBL -> kernel -> ush)
+test-strict: strict-uefi-ovmf booting under: -cpu qemu64,enforce -machine vmport=off -boot strict=on
+test-strict: strict-uefi-ovmf GREEN (OCRMECL -> OCBL -> kernel -> ush)
+test-strict: BOTH TRACKS GREEN under -cpu qemu64,enforce -machine vmport=off -boot strict=on

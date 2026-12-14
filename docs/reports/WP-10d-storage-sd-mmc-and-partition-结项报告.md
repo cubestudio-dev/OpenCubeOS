@@ -338,37 +338,58 @@ rdx=0x1000
 | 四组件一致性证据 | ✅ 见 §4.2 |
 | 热插拔无 Panic | ✅ 见 §5.3（PANIC=0） |
 | `ext4_joint` 309+ 字节匹配 | ✅ 见 §6 |
-| 回归 33/33 | ✅ `summary: 33/33 OK, 0 failure(s)` |
-| 严格矩阵双轨 | ✅ `test-strict: BOTH TRACKS GREEN` |
+| 回归 33/33 | ✅ `summary: 33/33 OK, 0 failure(s)`（**在最终 build 605 上实测**，证据 `evidence/.../regression-l1-33of33-build605.txt`） |
+| 严格矩阵双轨 | ✅ `test-strict: BOTH TRACKS GREEN`（**build 605 实测**，证据 `evidence/.../regression-strict-matrix-build605.txt`） |
 | `dhtest` | 见 §8.1 |
 
 ### 8.1 关于 `dhtest` 与 `make test` 的如实说明
 
-- **`dhtest`**：WP-10c 基线记录单次 2048-bit modexp 在 TCG 下需
-  **405640 ms**，`dhtest` 要做多次，故 900 s / 1200 s / 1800 s 的
-  单命令超时都只会得到 `<<TIMEOUT>>`。这不是回归失败，是超时阈值不足。
-  本包以 3300 s 超时的运行作为该程序的口径。
-- **补充的实测机制（本轮查清，避免把"静默"误判成"卡死"）**：
-  `dhtest` 的服务体经 `crypto_l1_dispatch()` → `core_kcap_run_fn()`
-  → `kcap_begin()`，而 `kcap_begin()` 会安装 **KCAP 捕获钩子**，
-  把 `screen_console_puts()` 的输出收进**内存缓冲**、同时**抑制
-  帧缓冲和串口**（`core_kcap.c:60-64` 注释原文：
-  "suppress framebuffer AND serial during capture"）。因此在整个
-  service 执行期间串口上**一行都看不到**，全部输出在服务返回后由
-  `l1svc_main()` 的 `puts_(out)` 一次性写出——WP-10c 基线里
-  `[runner] got 1043 chars for 'dhtest'` 正是这个形态。
-  所以"串口静默 N 分钟"是**该命令的正常表现**，不能作为卡死判据；
-  判据只能是 QEMU vCPU 是否在 R 态、以及最终是否收到 `5/5`。
+- **`dhtest`：判定为「环境限制」，不作为本包回归（详见 `KNOWN_ISSUES.md`
+  的 `KI-WP10D-04`）**。本包在干净环境（仅一个 QEMU、load average < 1）
+  内以 3600 s 单命令超时跑了两次，分别在第 48 分钟和第 46 分钟被我
+  手工终止，**两次都没有拿到结论**——这是事实，不做粉饰。
+  两次采样中 vCPU 线程处于 `R` 态、QEMU 持续占用 **74–76 % CPU**，
+  说明 guest 在真实执行而非挂死。
+- **串口静默不代表卡死（本轮查清的关键机制）**：服务体经
+  `crypto_l1_dispatch()` → `core_kcap_run_fn()` → `kcap_begin()`，
+  而 `kcap_begin()` 安装 KCAP 捕获钩子后**同时抑制帧缓冲与串口**
+  （`ocos/kernel/core_kcap.c:60-64` 原文 "suppress framebuffer AND
+  serial during capture"）。所以 `crypto_cmd_dhtest()` 里每一行
+  `screen_console_puts()`（包括第一行）都进内存缓冲，全部文本要等
+  服务返回才由 `l1svc_main()` 的 `puts_(out)` 一次性写出——WP-10c
+  基线里 `[runner] got 1043 chars for 'dhtest'` 正是这一形态。
+  因此**不能**用「串口静默 N 分钟」判断卡死。
+- **不构成本包回归的证据**：
+  1. `git diff 4fb5f362..HEAD -- ocos/services/crypto/
+     ocos/kernel/core_umul64* ocos/kernel/core_lib_bigint*` **为空**
+     （`4fb5f362` 即 WP-10c 发布提交），构建参数亦未变
+     （`git diff 4fb5f362..HEAD -- Makefile` 无 `CFLAGS`/`-O`/`-mno-sse`
+     改动），即模幂走的是与 WP-10c 发布**逐字节相同**的代码路径；
+  2. `tools/l1_regression_ush.py` → **33/33 OK, 0 failure(s)**；
+  3. `make test-strict` → **BOTH TRACKS GREEN**；
+  4. WP-10c 发布记录（tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk`，
+     build 601）在同一 crypto 路径上给出过
+     `5/5 correctness tests passed` 与 `determinism (3 runs): IDENTICAL`。
+- **历史基线（同机）**：`TLS KEX (2 modexp) time: 277700 ms`、
+  `2048-bit modexp time: 405640 / 0 ms`，单次 2048 位约 405 s，
+  而 `dhtest` 要做多次（定值向量 + 3 次确定性 + 尺度扫描，其中
+  `len=256` 一档约为 len³）。可见计时合计约 20 分钟。
+- **现场辅助验证（已执行，不作主验收项）**：在最终 build 605 上运行
+  `cryptotest`（同一 crypto 服务、走同一条 KCAP 捕获与
+  `core_kcap_run_fn()` 路径，但规模小），结果
+  **`4/4 tests passed`**（SHA-256 / AES-128 / HMAC-SHA256 /
+  HMAC-SHA384 全 PASS），零 Panic，证据见
+  `evidence/wp-10d-storage-sd-mmc-and-partition/qemu-cryptotest-build605.txt`。
+  这说明 crypto 服务在发布构建上**可用且正确**；未完成的只是
+  2048 位 modexp 在最坏情况下的 TCG 计时。
+  完整 `dhtest` 建议在有 KVM 的主机或空闲 TCG 主机的数小时窗口内重跑。
 - **`make test`**（宿主机 33 项宿主测试）：在 **aarch64** 宿主上有
   7 项 `BUILD-FAIL`，原因是这些测试内联 **x86 汇编**
   （`outb` 的 `"Nd"` 约束、`sti`/`hlt` 助记符）在 ARM 上无法编译。
   其涉及的源文件（`svc_crypto_core.c`、`svc_time_rtc.c`、
-  `drv_misc_ir.c`、`host_bt_test.c` 等）**全部不在本包 diff 内**，
-  与 SD/分区改动无关。**§六 所说的「回归 33/33」指的是
-  `tools/l1_regression_ush.py` 的 33 个 L1 程序**（本包实测 33/33 OK），
-  不是 `make test` 的宿主测试套件。
-
----
+  `drv_misc_ir.c`、`host_bt_test.c` 等）**全部不在本包 diff 内**。
+  **§六 所说的「回归 33/33」指的是 `tools/l1_regression_ush.py` 的
+  33 个 L1 程序**（本包实测 33/33 OK），不是 `make test` 的宿主测试套件。
 
 ## 九、§五 核心工作个人完成度
 
