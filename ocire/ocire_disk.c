@@ -9,6 +9,8 @@
 #include "ocire_util.h"
 #include "ocire_console.h"
 #include "ocire_sha256.h"
+#include "oc_part_core.h"   /* WP-10d: unified table decoder */
+#include "oc_part_core.c"   /* single implementation, one TU */
 
 static ocire_layout_t g_layout;
 static ocire_golden_t g_golden;
@@ -66,12 +68,9 @@ typedef struct {
 } gpt_ent_t;
 #pragma pack(pop)
 
-/* the GPT EFI System Partition type GUID (C12A7328-F81F-11D2-...)
- * in the on-disk mixed-endian byte order */
-static const u8 GPT_ESP_GUID[16] = {
-    0x28, 0x73, 0x2A, 0xC1, 0x1F, 0xF8, 0xD2, 0x11,
-    0xBA, 0x4B, 0x00, 0xA0, 0xC9, 0x3E, 0xC9, 0x3B
-};
+/* WP-10d: the ESP type GUID now comes from the shared decoder as
+ * OC_PART_GPT_ESP_GUID (include/oc_part_core.c) - this file's local copy
+ * was removed so the GUID exists in exactly one place. */
 
 /* Try to mount the legacy 0xEE FAT12 shadow volume on `ata_idx`. */
 static int try_ocire_legacy(int ata_idx, u64 *part_lba_out) {
@@ -207,35 +206,91 @@ static int try_esp_volume(int ata_idx, u64 start, u64 sectors) {
     return 0;
 }
 
-static int try_esp_gpt(int ata_idx) {
+/* --------------------------------------------------------------------
+ * WP-10d: unified partition-table decoder.
+ *
+ * This used to be a PRIVATE GPT walker that only looked for the ESP type
+ * GUID.  It never verified the GPT header CRC32 or the partition-entry
+ * array CRC32, so a torn table could hand an arbitrary range to the FAT32
+ * mounter.  It now runs the shared include/oc_part_core.c decoder - the
+ * same one OCBL, OCOS and OCSE use - and then applies OCIRE's own
+ * narrower policy on top: OCIRE does not care about the table as a
+ * table, it cares about finding the EFI System Partition.
+ *
+ * Keeping the policy local is deliberate.  OCIRE is the recovery
+ * supervisor; WP-01's isolation contract says it must not mount ordinary
+ * data volumes, and the 0xEE-without-GPT "shadow" shape is a legitimate
+ * OCIRE recovery disk (handled by try_ocire_legacy below), not damage.
+ * So: unified DECODING, component-specific POLICY.
+ * -------------------------------------------------------------------- */
+typedef struct {
+    int ata_idx;
+} _ocire_part_ctx_t;
+
+static int _ocire_part_read(void *ctx, oc_part_u64 off, void *buf,
+                            oc_part_u32 len)
+{
+    _ocire_part_ctx_t *c = (_ocire_part_ctx_t *)ctx;
+    oc_part_u8 *p = (oc_part_u8 *)buf;
+    oc_part_u32 done = 0;
     u8 sec[512];
-    if (ocire_ata_read(ata_idx, 1, 1, sec) != 0) return -1;
-    gpt_hdr_t *h = (gpt_hdr_t *)sec;
-    if (oc_memcmp(h->sig, "EFI PART", 8) != 0) return -1;
-    if (h->n_parts == 0 || h->part_size < 128 || h->part_size > 512)
+
+    if (!c)
         return -1;
+    while (done < len) {
+        oc_part_u32 cur = (oc_part_u32)(off + done) & 511u;
+        oc_part_u64 lba = (off + done) >> 9;
+        oc_part_u32 n = 512u - cur;
+
+        if (n > len - done)
+            n = len - done;
+        if (ocire_ata_read(c->ata_idx, lba, 1, sec) != 0)
+            return -1;
+        for (oc_part_u32 i = 0; i < n; i++)
+            p[done + i] = sec[cur + i];
+        done += n;
+    }
+    return 0;
+}
+
+static int _ocire_part_write(void *ctx, oc_part_u64 off, const void *buf,
+                             oc_part_u32 len)
+{
+    (void)ctx; (void)off; (void)buf; (void)len;
+    return -1;
+}
+
+static int try_esp_gpt(int ata_idx) {
+    _ocire_part_ctx_t ctx;
+    oc_part_env_t env;
+    /* static: see ocbl_part.c - the decoder output is ~2.4 KiB. */
+    static oc_part_table_t tbl;
+    int rc;
+
+    ctx.ata_idx = ata_idx;
+    env.read = _ocire_part_read;
+    env.write = _ocire_part_write;
+    env.base_offset = 0;
+    env.sector_size = 512;
+    env.ctx = &ctx;
+
+    /* Ask for GPT specifically: if this disk carries a plain MBR the
+     * caller's try_esp_mbr() path handles it, and a SHADOW result means
+     * the recovery shadow (try_ocire_legacy), not a GPT disk. */
+    rc = oc_part_scan_gpt(&env, 0, &tbl);
+    if (rc != OC_PART_OK || tbl.kind != OC_PART_KIND_GPT)
+        return -1;
+
     ocire_puts("[esp] GPT disk found on ata");
     ocire_putdec("", (u64)ata_idx);
     ocire_puts(" - scanning partition entries\n");
-    u32 n = h->n_parts > 32 ? 32 : h->n_parts;
-    u8 ents[512];
-    u32 per_sec = 512 / h->part_size;
-    for (u32 i = 0; i < n; i++) {
-        u64 lba = h->part_lba + (u64)i / per_sec;
-        u32 off = ((u32)i % per_sec) * h->part_size;
-        if (off == 0 || (i % per_sec) == 0) {
-            if (ocire_ata_read(ata_idx, lba, 1, ents) != 0) return -1;
-        }
-        gpt_ent_t *e = (gpt_ent_t *)(ents + off);
-        /* all-zero type GUID = unused entry */
-        int used = 0;
-        for (int k = 0; k < 16; k++)
-            if (e->type_guid[k]) { used = 1; break; }
-        if (!used) continue;
-        if (oc_memcmp(e->type_guid, GPT_ESP_GUID, 16) == 0) {
-            return try_esp_volume(ata_idx, e->first_lba,
-                                  e->last_lba - e->first_lba + 1);
-        }
+
+    /* OCIRE policy: first ESP-typed entry wins. */
+    for (u32 i = 0; i < tbl.count; i++) {
+        const oc_part_entry_t *e = &tbl.entries[i];
+        if (!(e->flags & OC_PART_FLAG_ESP))
+            continue;
+        return try_esp_volume(ata_idx, e->start_lba, e->num_sectors);
     }
     return -1;
 }

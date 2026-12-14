@@ -1037,6 +1037,7 @@ void kmain(u64 magic, u64 mbi_phys) {
      * (the SDIO client drivers are collected at driver_sdhci_init
      * from their OC_DRIVER_DECL("sdio", ...) declarations).  */
     driver_sdhci_init();
+    driver_sdhci_poll_start();   /* WP-10d: SD card hot-plug detect thread */
     wl_device_probe_all();
     /* WP-10-tui: bridge the wireless STA into the NIC framework so
      * its RX ring feeds the TCP/IP stack (no carrier -> honest DOWN

@@ -39,6 +39,8 @@ typedef enum {
     BLK_TYPE_AHCI   = 4,
     BLK_TYPE_USB    = 5,   /* WP-10d: USB Mass Storage (BOT + SCSI) */
     BLK_TYPE_SCSI   = 6,   /* WP-10-camera_misc: LSI 53C895A HBA    */
+    BLK_TYPE_SD     = 7,   /* WP-10d: SD/MMC memory card via SDHCI  */
+    BLK_TYPE_EMMC   = 8,   /* WP-10d: eMMC via SDHCI                */
 } driver_block_type_t;
 
 /* Forward declaration. */

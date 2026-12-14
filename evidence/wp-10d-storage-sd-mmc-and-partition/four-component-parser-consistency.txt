@@ -1,0 +1,63 @@
+# WP-10d §4.4 four-component partition-parser consistency evidence
+# Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+#
+# CLAIM: OCBL, OCOS, OCSE and OCIRE all parse MBR/GPT with ONE shared
+# implementation (include/oc_part_core.c), so they cannot disagree.
+#
+# HOW THIS IS PROVED (three independent angles)
+#
+# 1. SOURCE - there is exactly one implementation file.
+#      include/oc_part_core.h    - the contract (types, error codes, semantics)
+#      include/oc_part_core.c    - the only implementation
+#    Each component #includes oc_part_core.c; none of them compiles a
+#    second copy and none is listed in a Makefile source list (that would
+#    cause duplicate-definition link errors, which were observed and fixed
+#    during bring-up - see the inventory report).
+#
+# 2. LINK RESULT - every component's binary exports exactly ONE of each
+#    parser entry point, at the address its own linker chose.
+#
+# 3. BEHAVIOUR - the same synthetic images produce the same decode in the
+#    host harness (host_part_parser_validation.log): extended/logical MBR,
+#    GPT primary, backup-header fallback on torn header, torn entry array,
+#    both-copies-corrupt, protective-MBR shadow, whole-disk FS, blank disk.
+#
+## 2. Link-result symbols (one definition per component)
+
+### OCBL (build/ocbl/core.elf)
+000000000000cc10 T oc_part_crc32
+000000000000cd10 T oc_part_gpt_header_crc
+000000000000cd40 T oc_part_guid_eq
+000000000000d290 T oc_part_scan
+000000000000d100 T oc_part_scan_gpt
+000000000000ce30 T oc_part_scan_mbr
+
+### OCOS kernel (build/opencube.elf)
+0000000000121110 T oc_part_crc32
+0000000000121210 T oc_part_gpt_header_crc
+0000000000121240 T oc_part_guid_eq
+0000000000121870 T oc_part_scan
+0000000000121600 T oc_part_scan_gpt
+0000000000121330 T oc_part_scan_mbr
+
+### OCSE (build/ocse/ocse.elf)
+000000000011d330 T oc_part_crc32
+000000000011d430 T oc_part_gpt_header_crc
+000000000011d460 T oc_part_guid_eq
+000000000011da90 T oc_part_scan
+000000000011d820 T oc_part_scan_gpt
+000000000011d550 T oc_part_scan_mbr
+
+### OCIRE (build/ocire/ocire.elf)
+0000000001002b70 T oc_part_crc32
+0000000001002c70 T oc_part_gpt_header_crc
+0000000001002ca0 T oc_part_guid_eq
+0000000001003200 T oc_part_scan
+0000000001003060 T oc_part_scan_gpt
+0000000001002d90 T oc_part_scan_mbr
+
+### duplicate-definition check (must be 0 lines: no component has two)
+build/ocbl/core.elf: oc_part_scan definitions = 1
+build/opencube.elf: oc_part_scan definitions = 1
+build/ocse/ocse.elf: oc_part_scan definitions = 1
+build/ocire/ocire.elf: oc_part_scan definitions = 1

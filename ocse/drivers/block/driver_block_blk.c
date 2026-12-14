@@ -271,6 +271,8 @@ void driver_block_list_devices(void) {
             case BLK_TYPE_AHCI:   tn = "AHCI";   break;
             case BLK_TYPE_USB:    tn = "usb";    break;
             case BLK_TYPE_SCSI:   tn = "scsi";   break;
+            case BLK_TYPE_SD:     tn = "sd";     break;
+            case BLK_TYPE_EMMC:   tn = "emmc";   break;
         }
         strcpy(line, "  "); strcat(line, d->name);
         strcat(line, " ["); strcat(line, tn); strcat(line, "] ");

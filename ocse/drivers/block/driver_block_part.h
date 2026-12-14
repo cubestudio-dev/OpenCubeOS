@@ -7,8 +7,11 @@
  * L1 extension interface (item 29): driver_block_part_parse_mbr / driver_block_part_parse_gpt
  * L1 extension interface (item 30): driver_block_part_get_partitions
  */
-#ifndef OC_PART_H
-#define OC_PART_H
+/* WP-10d: see the note in ocos/services/block/interface/svc_block_part.h -
+ * the two headers previously shared the guard `OC_PART_H`, which silently
+ * truncated whichever was included second. */
+#ifndef OCSE_BLOCK_PART_H
+#define OCSE_BLOCK_PART_H
 
 #include "types.h"
 
@@ -89,4 +92,4 @@ int driver_block_part_write_mbr_table(int dev_idx,
  * Idempotent: already-registered names are left untouched. */
 void driver_block_part_scan_register_all(void);
 
-#endif /* OC_PART_H */
+#endif /* OCSE_BLOCK_PART_H */

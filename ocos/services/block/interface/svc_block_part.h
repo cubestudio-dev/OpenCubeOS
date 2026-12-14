@@ -7,8 +7,13 @@
  * L1 extension interface (item 29): driver_block_part_parse_mbr / driver_block_part_parse_gpt
  * L1 extension interface (item 30): driver_block_part_get_partitions
  */
-#ifndef OC_PART_H
-#define OC_PART_H
+/* WP-10d: this header and ocse/drivers/block/driver_block_part.h used to
+ * share the include guard `OC_PART_H` while declaring different symbols
+ * (OCSE's copy lacks driver_block_is_ocire_disk_impl).  Any translation
+ * unit or tool that pulled in both silently got only the first one, with
+ * no diagnostic.  Each side now has its own guard. */
+#ifndef OC_SVC_BLOCK_PART_H
+#define OC_SVC_BLOCK_PART_H
 
 #include "types.h"
 
@@ -89,9 +94,14 @@ int driver_block_part_write_mbr_table(int dev_idx,
  * Idempotent: already-registered names are left untouched. */
 void driver_block_part_scan_register_all(void);
 
+/* Scan ONE device and register its <dev>pN children.  Used by buses that
+ * register a disk after the boot-time sweep (SD hot-plug / late probe);
+ * returns the number of children registered, 0 when none. */
+int driver_block_part_scan_register_one(int dev_idx);
+
 /* WP-07: true when the device carries the OCIREAB1 flags sector at
  * LBA 1024 (the WP-07 dual-slot recovery disk) - its partitions are
  * never registered and the running system reports it as opaque. */
 int driver_block_is_ocire_disk_public(int dev_idx);
 
-#endif /* OC_PART_H */
+#endif /* OC_SVC_BLOCK_PART_H */

@@ -54,186 +54,189 @@ typedef struct {
 } gpt_entry_t;
 #pragma pack(pop)
 
-int driver_block_part_parse_mbr(int dev_idx, driver_block_part_table_t *out) {
-    if (!out) return -1;
-    memset(out, 0, sizeof(*out));
-    out->dev_idx = dev_idx;
-    out->table_type = PART_TYPE_MBR;
+/* --------------------------------------------------------------------
+ * WP-10d: unified partition-table decoder.
+ *
+ * These parsers are thin adapters over include/oc_part_core.c, the single
+ * decoder shared by OCBL, OCOS, OCSE and OCIRE.  This file used to be a
+ * byte-level copy of the OCOS implementation, which is exactly the drift
+ * the package's "one semantic, four components" rule exists to end: both
+ * copies had GPT header/entry CRC32 but neither had extended/logical MBR
+ * partitions or backup-GPT recovery, and the two headers even shared the
+ * same include guard (OC_PART_H), so including both silently truncated
+ * one of them.  The guard collision is fixed in the headers; the logic is
+ * unified here.
+ *
+ * The shared core is `#include`d (same pattern as
+ * include/oc_fs_ntfs_core.c) so the symbols exist exactly once per image.
+ * -------------------------------------------------------------------- */
+#include "oc_part_core.h"
+#include "oc_part_core.c"   /* single implementation, one TU */
 
-    u8 buf[512];
-    if (driver_block_read_sectors_raw(dev_idx, 0, 1, buf) != 0) return -1;
+/* Bridge the shared decoder to the OCSE block layer.  RAW (uncached)
+ * reads only: partition bytes must never come from a stale cache line. */
+typedef struct {
+    int dev_idx;
+} _ocse_part_ctx_t;
 
-    mbr_sector_t *mbr = (mbr_sector_t *)buf;
-    if (mbr->signature != 0xAA55) return -1;
+static int _ocse_part_read(void *ctx, oc_part_u64 off, void *buf,
+                           oc_part_u32 len)
+{
+    _ocse_part_ctx_t *c = (_ocse_part_ctx_t *)ctx;
+    oc_part_u8 *p = (oc_part_u8 *)buf;
+    oc_part_u32 done = 0;
+    u8 sec[512];
 
-    for (int i = 0; i < 4; i++) {
-        mbr_entry_t *e = &mbr->parts[i];
-        if (e->type == 0) continue;
-        if (out->count >= PART_MAX_PARTITIONS) break;
-        /* BUG-017 FIX: Validate partition entry before accepting it.
-         * Old code accepted any partition entry from sector 0, even if
-         * the "MBR" was actually a superfloppy (FAT boot sector with
-         * 0x55AA signature). This caused bogus partitions with start=0
-         * and sector count exceeding disk capacity.
-         * Now we check: start_lba > 0 and start_lba + sectors <= capacity. */
-        if (e->start_lba == 0) continue;  /* start LBA 0 = bogus */
-        /* Get device capacity to validate */
-        driver_block_device_t *dev = driver_block_get_device(dev_idx);
-        if (dev) {
-            u64 end_lba = (u64)e->start_lba + e->sectors;
-            if (end_lba > dev->sectors) continue;  /* exceeds disk */
-        }
-        partition_t *p = &out->parts[out->count];
-        p->present = 1;
-        p->bootable = (e->boot & 0x80) ? 1 : 0;
-        p->type = e->type;
-        p->start_lba = e->start_lba;
-        p->sectors = e->sectors;
-        char nm[20]; char n[8];
-        strcpy(nm, "MBR-"); u64_to_str(out->count, n); strcat(nm, n);
-        strncpy(p->name, nm, PART_NAME_LEN - 1);
-        out->count++;
-    }
+    if (!c)
+        return -1;
+    while (done < len) {
+        oc_part_u32 cur = (oc_part_u32)(off + done) & 511u;
+        oc_part_u64 lba = (off + done) >> 9;
+        oc_part_u32 n = 512u - cur;
 
-    /* Check for GPT protective partition (type 0xEE). */
-    for (int i = 0; i < out->count; i++) {
-        if (out->parts[i].type == 0xEE) {
-            /* This is actually a GPT disk — reparse as GPT. */
-            return driver_block_part_parse_gpt(dev_idx, out);
-        }
+        if (n > len - done)
+            n = len - done;
+        if (driver_block_read_sectors_raw(c->dev_idx, lba, 1, sec) != 0)
+            return -1;
+        for (oc_part_u32 i = 0; i < n; i++)
+            p[done + i] = sec[cur + i];
+        done += n;
     }
     return 0;
 }
 
-/* BUG-0309 (A6-13): IEEE CRC32 (bitwise, same polynomial as gzip) used
- * for the GPT header and partition-entry-array checksums.
- * WP-10-tui-qa: exported (see header) so test fixtures can build
- * spec-valid GPT images. */
-u32 driver_block_part_crc32(const u8 *buf, u64 len) {
-    u32 crc = 0xFFFFFFFFu;
-    for (u64 i = 0; i < len; i++) {
-        crc ^= buf[i];
-        for (int k = 0; k < 8; k++)
-            crc = (crc >> 1) ^ (0xEDB88320u & (u32)(-(int)(crc & 1)));
-    }
-    return ~crc;
+static int _ocse_part_write(void *ctx, oc_part_u64 off, const void *buf,
+                            oc_part_u32 len)
+{
+    (void)ctx; (void)off; (void)buf; (void)len;
+    return -1;
 }
 
-int driver_block_part_parse_gpt(int dev_idx, driver_block_part_table_t *out) {
-    if (!out) return -1;
-    memset(out, 0, sizeof(*out));
+static void _ocse_part_copy(driver_block_part_table_t *out,
+                            const oc_part_table_t *tbl, int dev_idx)
+{
     out->dev_idx = dev_idx;
-    out->table_type = PART_TYPE_GPT;
+    out->table_type = (tbl->kind == OC_PART_KIND_GPT) ? PART_TYPE_GPT
+                                                      : PART_TYPE_MBR;
+    out->count = 0;
+    for (u32 i = 0; i < tbl->count; i++) {
+        const oc_part_entry_t *e = &tbl->entries[i];
+        partition_t *p;
 
-    /* BUG-0309 (A6-13): the parent capacity for the per-entry range check. */
-    driver_block_device_t *pdev = driver_block_get_device(dev_idx);
-    u64 disk_sectors = pdev ? pdev->sectors : 0;
-
-    u8 buf[512];
-    /* Read GPT header at LBA 1. */
-    if (driver_block_read_sectors_raw(dev_idx, 1, 1, buf) != 0) return -1;
-    gpt_header_t *gh = (gpt_header_t *)buf;
-    if (memcmp(gh->sig, "EFI PART", 8) != 0) return -1;
-
-    /* BUG-0309 (A6-13): validate the header before trusting any field in
-     * it. Header CRC covers HeaderSize bytes with the CRC field zeroed;
-     * my_lba must reference this header's own LBA (1). */
-    if (gh->header_size < 92 || gh->header_size > 512) return -1;
-    {
-        u32 stored = gh->header_crc32;
-        gh->header_crc32 = 0;
-        u32 calc = driver_block_part_crc32(buf, gh->header_size);
-        gh->header_crc32 = stored;
-        if (calc != stored) return -1;
-        if (gh->my_lba != 1) return -1;
-    }
-
-    u32 num_entries = gh->num_entries;
-    u32 entry_size = gh->entry_size;
-    u64 entry_start = gh->driver_block_part_entry_start;
-    if (num_entries > PART_MAX_PARTITIONS) num_entries = PART_MAX_PARTITIONS;
-    if (entry_size < sizeof(gpt_entry_t)) entry_size = sizeof(gpt_entry_t);
-    /* BUG-0113 FIX: entry_size came straight from the (on-disk) GPT
-     * header with only a lower bound. A huge value (or one that
-     * overflows the u32 sectors_to_read multiply) made the per-entry
-     * pointer entry_buf + i*entry_size run past the 4 KiB stack buffer
-     * -> out-of-bounds stack read / #PF panic. Real GPTs use 128-byte
-     * entries (UEFI spec minimum); refuse absurd sizes and clamp the
-     * entry count so num_entries*entry_size always fits the buffer. */
-    if (entry_size > 1024) return -1;
-
-    /* Read partition entries. They usually start at LBA 2 and may span
-     * multiple sectors. Read up to 8 sectors (enough for 128 entries). */
-    u8 entry_buf[512 * 8];
-    u64 need = (u64)num_entries * (u64)entry_size;
-    if (need > sizeof(entry_buf)) {
-        u32 max_fit = (u32)((u64)sizeof(entry_buf) / (u64)entry_size);
-        if (max_fit == 0) return -1;
-        num_entries = max_fit;
-        need = (u64)num_entries * (u64)entry_size;
-    }
-    u32 sectors_to_read = (u32)((need + 511) / 512);
-    /* BUG-0309 (A6-13): when the FULL on-disk entry array (spec size)
-     * fits the buffer, read enough sectors to verify its CRC32 even if
-     * the clamped entry count reads fewer. */
-    u64 spec_bytes = (u64)gh->num_entries * (u64)gh->entry_size;
-    if (spec_bytes > need && spec_bytes <= sizeof(entry_buf))
-        sectors_to_read = (u32)((spec_bytes + 511) / 512);
-    if (sectors_to_read > 8) sectors_to_read = 8;
-    if (driver_block_read_sectors_raw(dev_idx, entry_start, sectors_to_read, entry_buf) != 0) return -1;
-    /* BUG-0309 (A6-13): the partition entry array carries its own CRC32.
-     * The spec CRC covers num_entries*entry_size bytes; the checksum is
-     * enforced whenever the whole array fits the bytes actually read.
-     * A WRONG CRC means a torn array - refuse the table instead of
-     * registering phantom partitions. Zero is tolerated (some tools
-     * leave it 0). */
-    if (gh->entries_crc32 != 0 &&
-        spec_bytes <= (u64)sectors_to_read * 512 &&
-        driver_block_part_crc32(entry_buf, spec_bytes) != gh->entries_crc32)
-        return -1;
-
-    for (u32 i = 0; i < num_entries; i++) {
-        gpt_entry_t *e = (gpt_entry_t *)(entry_buf + (u64)i * entry_size);
-        /* Check if entry is used (type GUID != all zeros). */
-        int used = 0;
-        for (int j = 0; j < 16; j++) {
-            if (e->type_guid[j] != 0) { used = 1; break; }
-        }
-        if (!used) continue;
-        /* BUG-0309 (A6-13): reject inverted/empty/out-of-disk entries.
-         * last_lba < first_lba previously wrapped sectors into a ~2^64
-         * monstrosity, and nothing cross-checked the entry against the
-         * disk capacity (the MBR path already did). */
-        if (e->first_lba == 0 || e->last_lba < e->first_lba) continue;
-        if (disk_sectors != 0 && e->last_lba >= disk_sectors) continue;
-        if (out->count >= PART_MAX_PARTITIONS) break;
-        partition_t *p = &out->parts[out->count];
+        if (out->count >= PART_MAX_PARTITIONS)
+            break;
+        p = &out->parts[out->count];
         p->present = 1;
-        p->type = e->type_guid[0];   /* first byte is a rough type indicator */
-        p->start_lba = e->first_lba;
-        p->sectors = e->last_lba - e->first_lba + 1;
-        memcpy(p->gpt_type_guid, e->type_guid, 16);
-        /* Extract ASCII name from UTF-16LE (take low bytes, stop at null). */
-        int ni = 0;
-        for (int j = 0; j < 72 && ni < PART_NAME_LEN - 1; j += 2) {
-            char c = e->name[j];
-            if (c == 0) break;
-            p->name[ni++] = c;
+        p->bootable = (e->flags & OC_PART_FLAG_BOOTABLE) ? 1 : 0;
+        p->type = e->mbr_type;
+        p->start_lba = e->start_lba;
+        p->sectors = e->num_sectors;
+        memcpy(p->gpt_type_guid, e->gpt_type, 16);
+        {
+            int ni = 0;
+            for (; e->name[ni] && ni < PART_NAME_LEN - 1; ni++)
+                p->name[ni] = e->name[ni];
+            p->name[ni] = 0;
         }
-        p->name[ni] = 0;
-        if (ni == 0) {
-            char nm[20]; char n[8];
-            strcpy(nm, "GPT-"); u64_to_str(out->count, n); strcat(nm, n);
+        if (p->name[0] == 0) {
+            char nm[20];
+            char n[8];
+            strcpy(nm, (tbl->kind == OC_PART_KIND_GPT) ? "GPT-" : "MBR-");
+            u64_to_str(out->count, n);
+            strcat(nm, n);
             strncpy(p->name, nm, PART_NAME_LEN - 1);
         }
         out->count++;
     }
+}
+
+static int _ocse_part_run(int dev_idx, driver_block_part_table_t *out,
+                          int want_gpt)
+{
+    _ocse_part_ctx_t ctx;
+    oc_part_env_t env;
+    /* static: see ocbl_part.c - the decoder output is ~2.4 KiB. */
+    static oc_part_table_t tbl;
+    driver_block_device_t *pdev;
+    u64 cap = 0;
+    int rc;
+
+    if (!out)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->dev_idx = dev_idx;
+    out->table_type = want_gpt ? PART_TYPE_GPT : PART_TYPE_MBR;
+
+    pdev = driver_block_get_device(dev_idx);
+    if (pdev)
+        cap = pdev->sectors;
+
+    ctx.dev_idx = dev_idx;
+    env.read = _ocse_part_read;
+    env.write = _ocse_part_write;
+    env.base_offset = 0;
+    env.sector_size = 512;
+    env.ctx = &ctx;
+
+    rc = want_gpt ? oc_part_scan_gpt(&env, cap, &tbl)
+                  : oc_part_scan_mbr(&env, cap, &tbl);
+    if (rc != OC_PART_OK)
+        return -1;
+    _ocse_part_copy(out, &tbl, dev_idx);
     return 0;
 }
 
+int driver_block_part_parse_mbr(int dev_idx, driver_block_part_table_t *out) {
+    return _ocse_part_run(dev_idx, out, 0);
+}
+
+int driver_block_part_parse_gpt(int dev_idx, driver_block_part_table_t *out) {
+    return _ocse_part_run(dev_idx, out, 1);
+}
+
+/* Kept exported: the OCSE installer writes GPT tables and recomputes CRCs
+ * with this entry point (ocse_part.c).  Forwarding to the shared
+ * implementation keeps exactly one CRC32 in the image. */
+u32 driver_block_part_crc32(const u8 *buf, u64 len) {
+    if (!buf)
+        return 0;
+    return (u32)oc_part_crc32(buf, (oc_part_u32)len);
+}
+
 int driver_block_part_parse(int dev_idx, driver_block_part_table_t *out) {
-    /* Try MBR first — it will auto-detect GPT if the protective entry is found. */
-    return driver_block_part_parse_mbr(dev_idx, out);
+    _ocse_part_ctx_t ctx;
+    oc_part_env_t env;
+    static oc_part_table_t tbl;
+    driver_block_device_t *pdev;
+    u64 cap = 0;
+    int rc;
+
+    if (!out)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->dev_idx = dev_idx;
+    out->table_type = PART_TYPE_MBR;
+
+    pdev = driver_block_get_device(dev_idx);
+    if (pdev)
+        cap = pdev->sectors;
+
+    ctx.dev_idx = dev_idx;
+    env.read = _ocse_part_read;
+    env.write = _ocse_part_write;
+    env.base_offset = 0;
+    env.sector_size = 512;
+    env.ctx = &ctx;
+
+    rc = oc_part_scan(&env, cap, &tbl);
+    if (rc != OC_PART_OK)
+        return -1;
+    /* OCSE drives the installer, which must never treat the OCIRE recovery
+     * shadow as an ordinary table (it would offer it for formatting). */
+    if (tbl.kind == OC_PART_KIND_SHADOW)
+        return -1;
+    _ocse_part_copy(out, &tbl, dev_idx);
+    return 0;
 }
 
 partition_t *driver_block_part_get_partition(driver_block_part_table_t *tbl, int index) {

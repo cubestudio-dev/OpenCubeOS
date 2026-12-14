@@ -422,3 +422,166 @@ here for the follow-up kernel patch package.**
 - **后续归属**：需要能观测宿主机块层异步完成的环境（或 QEMU 源码级
   插桩）来定位；确认后若属驱动侧责任再修，若属 QEMU 模型侧则上报上游。
   在取证完成前，**不得把该缺陷记为已解决**。
+
+## KI-WP10D-01 (WP-10d, found live and FIXED in this package): intermittent
+early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
+
+**Status: FIXED in WP-10d.** Root-caused, fixed and re-verified 10/10 boots.
+
+- **Same defect class as K-11.** K-11 (above) records an intermittent
+  early-boot `#PF` with `error_code=0x0` on the LAPIC window
+  (`cr2=0xFEE000F0`), roughly 1 boot in 10, and deliberately left it open
+  for a dedicated kernel patch package. WP-10d hit the identical failure on
+  a different MMIO window and did fix it on the SDHCI path.
+
+- **Phenomenon (captured twice, ~2/20 boots).** Right after
+  `partscan: 1 partition device(s) registered`, before `ush>`:
+
+      *** EXCEPTION 14: #PF Page Fault ***
+        error_code=0x0000000000000000   (not present, supervisor, read)
+        rip=0x00000000001FC985  cs=0x18  rflags=0x10202
+        rsp=0x00000000003C3D70  ss=0x10
+        cr2=0x00000000FEBB102C
+      KERNEL PANIC (no crash handler installed)
+
+  `0xFEBB102C` is `sdhci-pci` BAR0 (`0xFEBB1000`) + `0x2C`
+  (`SDHC_CLKCON`), and `0x1FC985` disassembles to `mov 0x2c(%rdx),%eax` —
+  the first MMIO access in `sdhci_host_hw_init()`, emitted by the aligned
+  read-modify-write of `sd_w8(SDHCI_SOFTWARE_RESET=0x2F, RESET_ALL)`.
+
+- **Root cause.** The boot identity map covers 3..4 GiB with 2 MiB pages but
+  that window is not guaranteed present when a driver probes its BAR. Every
+  other MMIO driver in the tree maps its own pages explicitly before the
+  first access (`drv_time_hpet.c`, `drv_storage_virtio_blk.c`'s
+  `virtio_blk_map_mmio`, `drv_net_e1000e.c`, which documents the same
+  `#PF cr2=0xFEB85400 error_code=0x0`). `drv_storage_sdhci.c` was the only
+  one that dereferenced `driver_pci_read_bar()` directly.
+
+- **Ruled out by measurement** (not by reasoning): boot-stack overrun into
+  `__boot_pd` (`rsp=0x3C3D70` is identical in crash and clean runs; 656 B of
+  headroom, so depth is not the discriminator); a corrupted
+  `__boot_pd[2037]` (read back as `0x00FEA00083`, base `0xFEA00000`,
+  correctly covering `0xFEBB1000`; PMM reserves the whole kernel image so
+  the tables are never recycled); a wrong BAR value (guest `lspci` reports
+  `bar0raw=0xfebb1000`, exactly what QEMU assigns).
+
+- **Fix.** New `sdhci_map_mmio()` maps the pages of the BAR with
+  `mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg, PRESENT|WRITE)` before the
+  first register access, called from `driver_sdhci_init()` and from the
+  hot-plug INSERT callback (the mapping can be lost at any time, not only at
+  boot). `SDHCI_MMIO_LEN = 0x100` (register set `0x00..0xFF`, SD Host
+  Controller Simplified Spec 3.0, 2.1), so one page covers it.
+
+- **Verification.** 10 consecutive boots with the GPT SD image attached:
+  **10/10 clean, 0 panic** (pre-fix 2/20 crashed). §4.5 hot-plug and §4.6
+  joint stress re-run after the change: both PASS, 0 panic. Evidence:
+  `evidence/wp-10d-storage-sd-mmc-and-partition/sdhci-mmio-mapping-fix.md`.
+
+- **Residual (belongs to K-11's owner, not to WP-10d).** *Why* the 3..4 GiB
+  PDEs can be absent after the identity map was built is still open. WP-10d
+  removes the latent assumption from the SDHCI driver; the kernel-level
+  question (and the LAPIC window) remains with the dedicated kernel patch
+  package. Note that `arch_lapic.c` already carries a per-access
+  `lapic_ensure_mapped()` re-verification workaround for exactly this.
+
+## KI-WP10D-02 (WP-10d, scope decision): executing an ELF from the SD card is NOT supported
+
+**Status: OPEN by design — explicitly out of scope for WP-10d.**
+
+- **What is not supported.** `sys_execve` of an ELF image that lives on an
+  SD-card path (e.g. `exec /mnt/app.elf` where `/mnt` is a VFS mount backed
+  by `sda`/`sdapN`). Booting, partition parsing, mounting and ordinary file
+  I/O on the SD card are all supported and verified; only *execution* of an
+  ELF whose backing store is the SD card is not.
+
+- **Why (verified in code, not assumed).** `sys_execve` does NOT take an
+  arbitrary path: it reduces the request to a bare program *name* and
+  resolves that name through `core_userprog_lookup()`
+  (`ocos/services/sysapi/src/svc_sysapi_syscall.c`), which asks
+  `l1_disk_load()` to look the name up only in the two fixed roots
+  `/l1apps` and `/bootmedia/l1apps`
+  (`ocos/services/l1/src/svc_l1_disk.c`, `l1_disk_root[]`). A path such as
+  `/mnt/app.elf` is therefore not a name, matches no directory entry, and
+  returns "command not found" — the loader never even opens it.
+  Note this is a *path-resolution scope* limitation, NOT a paging one:
+  `l1_read_file()` already reads a whole ELF into `kmalloc`'d memory
+  (capped at 1 MiB) and hands the kernel a flat buffer, so the execution
+  machinery itself is file-system agnostic. Moving `/l1apps` onto the SD
+  card works; putting an ELF somewhere else on the SD card and naming it by
+  path does not.
+
+- **Impact.** None for WP-10d's acceptance criteria: §4.6 requires copying
+  309+ files to the SD card and reading them back byte-for-byte, which
+  passes (`src=309 copied=309 verified=309 bytes=1078184`), and §4.7
+  explicitly lists this item as out of scope and to be recorded here.
+
+- **Future ownership.** A follow-up package that lets `sys_execve` accept a
+  real path (or adds the SD mount to the `l1_disk_root[]` search list) and
+  then loads the image through the VFS. Do not claim SD-card ELF execution
+  until that lands.
+
+---
+
+## KI-WP10D-03 (WP-10d, found live, NOT ours to fix): `#GP` inside
+`copy_user_address_space()` → `memcpy()` when a process's page table holds
+a non-canonical source frame
+
+**Status: OPEN — pre-existing, outside this package's scope, recorded
+because it was observed live during WP-10d regression.**
+
+- **Symptom.** `dhtest` (and, once, a `sys_fork` during a GPT test) can die
+  with:
+
+  ```
+  *** EXCEPTION 13: #GP General Protection ***
+    error_code=0x0000000000000000  rip=0x000000000010C4A0
+    rdi=0000000000A1E000 rsi=0006669066C3F000 rdx=0000000000001000
+  ```
+
+- **Where.** `0x10C4A0` is `memcpy`'s `movzbl (%rsi,%rax,1),%ecx` — the
+  first byte load from the source. Call trace:
+  `arch_isr_common → core_syscall_dispatch → sys_fork →
+  copy_user_address_space → memcpy`. `rsi` is the `src_phys` argument, i.e.
+  `pte & 0x000FFFFFFFFFF000`.
+
+- **Why it faults.** `rsi = 0x0006669066C3F000` is **non-canonical**
+  (bits 63:48 = `0x0006`, not all-zero) and its PFN (`0x669066c3f`) is
+  ~105 TB, far beyond this guest's 512 MiB. A legal frame cannot look like
+  that, so the *source PTE* being walked already carried garbage in bits
+  36..51. Note `0x000FFFFFFFFFF000` only clears bit 52 and above — it does
+  **not** sanitise bits 36..51, so a damaged PTE passes through the mask
+  unchanged and becomes a faulting address.
+
+- **Ruled out (measured).**
+  - The two observed crashes had **byte-identical** register dumps
+    (`rdi=0xA1E000`, `rsi=0x0006669066C3F000`, `rdx=0x1000`,
+    `rsp=0x7D9E28`, `rip=0x10C4A0`) — deterministic, not random corruption.
+  - Fork in general is healthy: `hello` and `ls` both fork+exec fine on the
+    same build (probe logs `/tmp/diag_probe.log`).
+  - Instrumenting `copy_user_address_space()` to print the offending PTE
+    and its `[pml4,pdpt,pd,pt]` indices, and to *skip* non-canonical source
+    frames instead of faulting, made the panic disappear — but the run then
+    simply timed out on `dhtest` without ever printing a `DIAG-BADPTE` line,
+    so the corrupt entry is not reached on every run and the exact writer
+    is still unproven. **Do not claim this is understood.**
+
+- **Not caused by WP-10d.** The whole fork path
+  (`ocos/kernel/core_usermode.c`, `core_mm_vmm.c`,
+  `arch/x86_64/arch_isr.S`) is untouched by this package — `git status`
+  reports all three clean. The diagnosis instrumentation was added, run,
+  and then fully reverted (`git status` clean again, and the diagnostic
+  string count is 0).
+
+- **Interaction with WP-10d acceptance.** `dhtest` is slow by nature, not
+  by defect: the WP-10c evidence records `2048-bit modexp time: 405640 ms`
+  for a single operation under TCG, and `dhtest` performs several. Runs
+  with 900 s / 1200 s / 1800 s per-command timeouts therefore end in
+  `<<TIMEOUT>>` rather than a verdict. A run given 3300 s is the one
+  treated as authoritative for this package.
+
+- **Future ownership.** Someone who owns the MM/fork area: find the writer
+  that stores a garbage high half into a user PTE (candidates: a
+  `mem_vmm_map_page` caller passing a non-frame value, or a flags/NOEXEC
+  merge that shifts into bits 36..51), then add a cheap assertion in
+  `copy_user_address_space()` that fails the fork cleanly (`return 0`)
+  instead of faulting in `memcpy`.

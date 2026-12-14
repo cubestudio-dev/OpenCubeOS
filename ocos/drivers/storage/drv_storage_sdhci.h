@@ -57,4 +57,18 @@ int  driver_sdio_rw_extended(int host, int func, u32 addr, int write,
  * `wifi sdio` shell command and the host suite).                      */
 int  driver_sdhci_selftest(char *out, int outlen);
 
+/* ---- WP-10d: SD/MMC memory card --------------------------------------
+ *
+ * The boot probe now runs the full SD identification sequence
+ * (CMD0/8/55/41/2/3/9/7/16), reads the capacity from the CSD and
+ * registers the card as a block device.  Hot-plug insertion/removal is
+ * delivered through the WP-08 generic queue (oc_hotplug_post), and
+ * driver_sdhci_poll_start() launches the resident poll thread that
+ * performs detection and runs oc_hotplug_drain() in process context. */
+void driver_sdhci_poll_start(void);
+int  driver_sdhci_card_count(void);
+/* One line of human-readable card data ("sda 1896 MiB SDHC"); returns 0
+ * for a valid index, -1 when there is no such card. */
+int  driver_sdhci_card_info(int idx, char *out, int outlen);
+
 #endif /* DRIVER_SDHCI_H */

@@ -1,0 +1,77 @@
+# oc_part_core host validation - 2026-12-14T09:27:13Z
+# QEMU/host: aarch64 8 cores
+
+## Parted/fdisk reference images
+```
+Model:  (file)
+Disk /tmp/gpt.img: 67.1MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
+
+Number  Start   End     Size    File system  Name  Flags
+ 1      1049kB  9437kB  8389kB               ESP   boot, esp
+ 2      9437kB  41.9MB  32.5MB               data
+
+```
+
+## Parser output on those exact images
+```
+== gpt.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=0 kind=2 count=2 truncated=0 backup=0
+  [0] idx=1 start=2048 secs=16384 type=0x28 flags=0x04 name='ESP' guid=28732ac11ff8d211ba4b00a0c93ec93b
+  [1] idx=2 start=18432 secs=63488 type=0xAF flags=0x00 name='data' guid=af3dc60f838472478e793d69d8477de4
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=0 kind=2 count=2 backup=0
+
+== mbr.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=0 kind=1 count=3 truncated=0 backup=0
+  [0] idx=1 start=2048 secs=16384 type=0x83 flags=0x01 name=''
+  [1] idx=5 start=22528 secs=18432 type=0x83 flags=0x02 name=''
+  [2] idx=6 start=43008 secs=18432 type=0x83 flags=0x02 name=''
+oc_part_scan_mbr -> rc=0 kind=1 count=3
+oc_part_scan_gpt -> rc=-74 kind=0 count=0 backup=0
+
+== gpt_torn.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=0 kind=2 count=2 truncated=0 backup=1
+  [0] idx=1 start=2048 secs=16384 type=0x28 flags=0x04 name='ESP' guid=28732ac11ff8d211ba4b00a0c93ec93b
+  [1] idx=2 start=18432 secs=63488 type=0xAF flags=0x00 name='data' guid=af3dc60f838472478e793d69d8477de4
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=0 kind=2 count=2 backup=1
+
+== gpt_badcrc.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=0 kind=2 count=2 truncated=0 backup=1
+  [0] idx=1 start=2048 secs=16384 type=0x28 flags=0x04 name='ESP' guid=28732ac11ff8d211ba4b00a0c93ec93b
+  [1] idx=2 start=18432 secs=63488 type=0xAF flags=0x00 name='data' guid=af3dc60f838472478e793d69d8477de4
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=0 kind=2 count=2 backup=1
+
+== gpt_tornarr.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=0 kind=2 count=2 truncated=0 backup=1
+  [0] idx=1 start=2048 secs=16384 type=0x28 flags=0x04 name='ESP' guid=28732ac11ff8d211ba4b00a0c93ec93b
+  [1] idx=2 start=18432 secs=63488 type=0xAF flags=0x00 name='data' guid=af3dc60f838472478e793d69d8477de4
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=0 kind=2 count=2 backup=1
+
+== gpt_both.img  cap=131072 sectors (64 MiB)
+oc_part_scan -> rc=-74 kind=0 count=0 truncated=0 backup=0
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=-74 kind=0 count=0 backup=0
+
+== shadow.img  cap=65536 sectors (32 MiB)
+oc_part_scan -> rc=0 kind=3 count=1 truncated=0 backup=0
+  [0] idx=1 start=1 secs=65535 type=0xEE flags=0x00 name=''
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=-74 kind=0 count=0 backup=0
+
+== wholefs.img  cap=16384 sectors (8 MiB)
+oc_part_scan -> rc=-2 kind=0 count=0 truncated=0 backup=0
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=-74 kind=0 count=0 backup=0
+
+== empty.img  cap=8192 sectors (4 MiB)
+oc_part_scan -> rc=-2 kind=0 count=0 truncated=0 backup=0
+oc_part_scan_mbr -> rc=-2 kind=0 count=0
+oc_part_scan_gpt -> rc=-74 kind=0 count=0 backup=0
+
+```

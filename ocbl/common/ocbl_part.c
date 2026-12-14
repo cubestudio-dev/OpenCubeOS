@@ -8,196 +8,188 @@
 #include "ocbl_disk.h"
 #include "ocbl_fs.h"
 
-/* shared scratch: the sector read window doubles as the decode buffer
- * (512 bytes is enough for MBR + protective; GPT headers are 92 bytes
- * valid, entries stream 128 bytes at a time) */
-#define PBUF   (ocbl_fs_pbuf())
+/* ocbl_fs.h is still included for the ocbl_fs_pbuf() scratch window that
+ * the FS layer shares; this file no longer decodes sectors itself - the
+ * unified decoder keeps its own windows. */
 
 
-static u32 rd32(const u8* p)
+/* --------------------------------------------------------------------
+ * WP-10d: unified partition-table decoder.
+ *
+ * Everything below delegates to include/oc_part_core.c - the ONE decoder
+ * all four kernels (OCBL, OCOS, OCSE, OCIRE) now share.  Before this, the
+ * four components each carried their own MBR/GPT walker and they had
+ * drifted apart: this file had no GPT header CRC32, no partition-entry
+ * array CRC32, no backup-header fallback and no extended/logical MBR
+ * partitions, while OCOS/OCSE had the CRCs but still no logical
+ * partitions, and OCIRE had a private ESP-only walker.
+ *
+ * The shared core is `#include`d, not linked (same pattern as
+ * include/oc_fs_ntfs_core.c): every kernel image gets exactly one copy of
+ * the symbols because exactly one translation unit pulls it in.
+ *
+ * What is deliberately KEPT here, because it is OCBL-specific and correct:
+ *   - the OCBL_PT_SHADOW semantic (a 0xEE protective entry with no GPT
+ *     header behind it is the OCIRE recovery FAT12 volume, NOT damage);
+ *   - the "signature present but all slots empty" case (a whole-disk FAT
+ *     volume can carry stray 0x55AA bytes) mapping to OCBL_PT_NONE;
+ *   - the public ocbl_part_scan() signature and ocbl_partition_t layout,
+ *     so ocbl_scan.c / ocbl_raw.c need no change.
+ * -------------------------------------------------------------------- */
+#include "oc_part_core.h"
+#include "oc_part_core.c"   /* single implementation, one TU (see above) */
+
+/* Bridge the shared decoder's environment to ocbl_disk_read().  The
+ * decoder issues offset-based reads; OCBL only speaks LBA, so the sector
+ * size is applied here in one place instead of everywhere.
+ *
+ * WP-10d live-caught defect (must not regress): the bounce buffer MUST be
+ * sized from the DEVICE sector size, not from the decoder's 512-byte
+ * logical view.  This machine's El Torito CD reports `2048 B` sectors and
+ * ocbl_scan_all() passes that straight in; an earlier revision read into a
+ * fixed 512-byte stack buffer, so int 13h wrote 2048 bytes over 1536 bytes
+ * of live stack, clobbered the caller's return address and the kernel died
+ * with "#UD invalid-opcode at rip=0x3" (garbage return address) right after
+ * the first partition-table read.  The buffer is therefore statically sized
+ * to the largest sector the BIOS DAP can address and sized down at runtime;
+ * it is static because OCBL boots on a 46 KiB stack (OCBL_STACK_TOP). */
+#define OCBL_PART_SEC_MAX  2048u
+
+typedef struct {
+    u8  drive;
+    u32 ssz;
+} _ocbl_part_ctx_t;
+
+static oc_part_u8 _ocbl_part_sec[OCBL_PART_SEC_MAX];
+
+static int _ocbl_part_read(void* ctx, oc_part_u64 off, void* buf,
+                           oc_part_u32 len)
 {
-    return (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) |
-           ((u32)p[3] << 24);
-}
-static u64 rd64(const u8* p)
-{
-    return (u64)rd32(p) | ((u64)rd32(p + 4) << 32);
-}
+    _ocbl_part_ctx_t* c = (_ocbl_part_ctx_t*)ctx;
+    oc_part_u8* p = (oc_part_u8*)buf;
+    oc_part_u32 done = 0;
+    u64 addr;
 
-const u8 OCBL_GPT_ESP[16] = {
-    0x28, 0x73, 0x2A, 0xC1, 0x1F, 0xF8, 0xD2, 0x11,
-    0xBA, 0x4B, 0x00, 0xA0, 0xC9, 0x3E, 0xC9, 0x3B,
-};
-const u8 OCBL_GPT_LINUXFS[16] = {
-    0xAF, 0x3D, 0xC6, 0x0F, 0x83, 0x84, 0x72, 0x47,
-    0x8E, 0x79, 0x3D, 0x69, 0xD8, 0x47, 0x7D, 0xE4,
-};
-const u8 OCBL_GPT_BASIC[16] = {
-    0xA2, 0xA0, 0xD0, 0xEB, 0xE5, 0xB9, 0x33, 0x44,
-    0x87, 0xC0, 0x68, 0xB6, 0xB7, 0x26, 0x99, 0xC7,
-};
+    if (!c || !p || c->ssz < 512)
+        return -1;
+    if (c->ssz > OCBL_PART_SEC_MAX)
+        return -1;              /* wider than the BIOS transfer window */
+    if ((c->ssz & (c->ssz - 1)) != 0)
+        return -1;              /* DAP needs a power-of-two sector */
+    /* ocbl_disk_read() refuses any buffer at or above 1 MiB (real-mode
+     * DAP limit) - reject up front instead of failing per sector. */
+    addr = (u64)(u32)(u64)(void*)p;
+    if (addr + len >= 0x100000ull)
+        return -1;
 
-static bool read_lba(u8 drive, u32 ssz, u64 lba)
-{
-    if (ssz < 512)
-        return false;
-    return ocbl_disk_read(drive, lba, 1, PBUF);
-}
+    while (done < len) {
+        oc_part_u32 cur = (oc_part_u32)((off + done) % c->ssz);
+        oc_part_u64 lba = (off + done) / c->ssz;
+        oc_part_u32 n = c->ssz - cur;
 
-static bool guid_eq(const u8* a, const u8* b)
-{
-    for (int i = 0; i < 16; i++)
-        if (a[i] != b[i])
-            return false;
-    return true;
-}
-
-static void add_part(ocbl_part_table_t* t, u64 first, u64 nsec,
-                     u32 mbr_type, const u8* guid, const char* name,
-                     bool esp, u8 index)
-{
-    if (t->count >= OCBL_PART_MAX || nsec == 0)
-        return;
-    ocbl_partition_t* p = &t->parts[t->count++];
-    p->first_lba = first;
-    p->num_sectors = nsec;
-    p->mbr_type = mbr_type;
-    p->is_esp = esp;
-    p->index = index;
-    for (int i = 0; i < 16; i++)
-        p->gpt_type[i] = guid ? guid[i] : 0;
-    u32 i = 0;
-    for (; name && name[i] && i < OCBL_PART_NAME_MAX - 1; i++)
-        p->name[i] = name[i];
-    p->name[i] = 0;
-}
-
-/* GPT entry GUIDs arrive mixed-endian (the first three fields are
- * little-endian in the byte layout we compare against - our GUID
- * constants are already the on-disk byte sequences). */
-static void decode_gpt(u8 drive, u32 ssz, ocbl_part_table_t* t)
-{
-    if (!read_lba(drive, ssz, 1))
-        return;
-    static const char hdr[8] = { 'E', 'F', 'I', ' ', 'P', 'A', 'R', 'T' };
-    for (int i = 0; i < 8; i++)
-        if (PBUF[i] != (u8)hdr[i])
-            return;
-    u64 ent_lba = rd64(PBUF + 72);
-    u32 nent = rd32(PBUF + 80);
-    u32 ent_size = rd32(PBUF + 84);
-    if (nent == 0 || nent > 128 || ent_size < 128 || ent_size > 512)
-        return;
-    t->kind = OCBL_PT_GPT;
-    for (u32 i = 0; i < nent && t->count < OCBL_PART_MAX; i++) {
-        u64 e_lba = ent_lba + (u64)i * ent_size / ssz;
-        u32 e_off = (u32)((u64)i * ent_size % ssz);
-        if (!read_lba(drive, ssz, e_lba))
-            break;
-        const u8* e = PBUF + e_off;
-        const u8* guid = e;
-        bool zero = true;
-        for (int k = 0; k < 16; k++)
-            if (guid[k])
-                zero = false;
-        if (zero)
-            continue;                   /* unused slot */
-        u64 first = rd64(e + 32);
-        u64 last = rd64(e + 40);
-        /* GPT name: 72 bytes UTF-16LE; collapse ASCII, '_' the rest */
-        char name[OCBL_PART_NAME_MAX];
-        u32 n = 0;
-        for (u32 c = 0; c < OCBL_PART_NAME_MAX - 1 && c < 36; c++) {
-            u8 lo = e[56 + c * 2];
-            u8 hi = e[57 + c * 2];
-            if (lo == 0 && hi == 0)
-                break;
-            name[n++] = hi ? '_' : (char)lo;
-        }
-        name[n] = 0;
-        add_part(t, first, first <= last ? last - first + 1 : 0,
-                 0, guid, name, guid_eq(guid, OCBL_GPT_ESP),
-                 (u8)(i + 1));
+        if (n > len - done)
+            n = len - done;
+        /* One device sector at a time through the bounce window: the
+         * decoder may ask for a partial sector or for a window that spans
+         * sectors, and BIOS int 13h moves whole sectors only. */
+        if (!ocbl_disk_read(c->drive, lba, 1, _ocbl_part_sec))
+            return -1;
+        for (oc_part_u32 i = 0; i < n; i++)
+            p[done + i] = _ocbl_part_sec[cur + i];
+        done += n;
     }
+    return 0;
+}
+
+/* The decoder is read-only here: OCBL must never rewrite a table. */
+static int _ocbl_part_write(void* ctx, oc_part_u64 off, const void* buf,
+                            oc_part_u32 len)
+{
+    (void)ctx; (void)off; (void)buf; (void)len;
+    return -1;
+}
+
+/* Map one decoded entry onto OCBL's public partition record.  The
+ * OCBL-specific fields (is_esp, 1-based slot index, name) are derived here
+ * so ocbl_scan.c keeps seeing exactly the layout it always had. */
+static void _ocbl_part_copy(ocbl_part_table_t* out, const oc_part_entry_t* e)
+{
+    ocbl_partition_t* d;
+    u32 n;
+
+    if (out->count >= OCBL_PART_MAX)
+        return;
+    d = &out->parts[out->count];
+    for (u32 i = 0; i < sizeof(*d); i++)
+        ((u8*)d)[i] = 0;
+
+    d->first_lba = e->start_lba;
+    d->num_sectors = e->num_sectors;
+    d->mbr_type = e->mbr_type;
+    d->index = e->index;
+    d->is_esp = (e->flags & OC_PART_FLAG_ESP) ? true : false;
+    for (u32 i = 0; i < 16u; i++)
+        d->gpt_type[i] = e->gpt_type[i];
+    n = 0;
+    while (n + 1u < OCBL_PART_NAME_MAX && e->name[n] != 0) {
+        d->name[n] = e->name[n];
+        n++;
+    }
+    d->name[n] = 0;
+    out->count++;
 }
 
 bool ocbl_part_scan(u8 drive, u32 ssz, ocbl_part_table_t* out)
 {
+    _ocbl_part_ctx_t ctx;
+    oc_part_env_t env;
+    oc_part_table_t tbl;
+    int rc;
+
     out->drive = drive;
     out->kind = OCBL_PT_NONE;
     out->count = 0;
     if (ssz < 512)
         return false;
-    if (!read_lba(drive, ssz, 0))
-        return false;
-    u16 sig = (u16)(PBUF[510] | (PBUF[511] << 8));
-    if (sig != 0xAA55)
+
+    ctx.drive = drive;
+    ctx.ssz = ssz;
+    env.read = _ocbl_part_read;
+    env.write = _ocbl_part_write;
+    env.base_offset = 0;
+    env.sector_size = ssz;
+    env.ctx = &ctx;
+
+    /* capacity 0: OCBL does not know the media size here, so the decoder
+     * skips its range checks and accepts whatever geometry the table
+     * declares (the FS mount below is the real validator). */
+    rc = oc_part_scan(&env, 0, &tbl);
+    if (rc != OC_PART_OK && rc != OC_PART_ERR_NOSIG)
         return false;
 
-    /* any non-empty MBR slot besides the 0xEE protective one? */
-    u32 real = 0;
-    u32 shadow = 0;
-    for (u32 i = 0; i < 4; i++) {
-        const u8* e = PBUF + 0x1BE + i * 16;
-        u8 type = e[4];
-        if (type == 0)
-            continue;
-        if (type == 0xEE)
-            shadow++;
-        else
-            real++;
-    }
-    if (real == 0 && shadow > 0) {
-        /* GPT (protective MBR) or the OCIRE shadow shape */
-        if (read_lba(drive, ssz, 1)) {
-            static const char hdr[8] =
-                { 'E', 'F', 'I', ' ', 'P', 'A', 'R', 'T' };
-            bool is_gpt = true;
-            for (int i = 0; i < 8; i++)
-                if (PBUF[i] != (u8)hdr[i])
-                    is_gpt = false;
-            if (is_gpt) {
-                decode_gpt(drive, ssz, out);
-                if (out->kind == OCBL_PT_GPT)
-                    return true;
-            }
-        }
-        /* no GPT header: re-read the MBR and decode the 0xEE entry
-         * as the shadow volume (read_lba(1) just clobbered PBUF) */
-        if (!read_lba(drive, ssz, 0))
-            return out->kind = OCBL_PT_SHADOW, true;
-        for (u32 i = 0; i < 4; i++) {
-            const u8* e = PBUF + 0x1BE + i * 16;
-            if (e[4] != 0xEE)
-                continue;
-            u64 first = rd32(e + 8);
-            u64 nsec = rd32(e + 12);
-            add_part(out, first, nsec, 0xEE, 0, "ocire-shadow", false,
-                     (u8)(i + 1));
-        }
+    switch (tbl.kind) {
+    case OC_PART_KIND_MBR:
+        out->kind = OCBL_PT_MBR;
+        break;
+    case OC_PART_KIND_GPT:
+        out->kind = OCBL_PT_GPT;
+        break;
+    case OC_PART_KIND_SHADOW:
+        /* OCBL-specific semantic: keep the OCIRE recovery volume. */
         out->kind = OCBL_PT_SHADOW;
-        return true;
+        break;
+    default:
+        out->kind = OCBL_PT_NONE;
+        return false;
     }
 
-    out->kind = OCBL_PT_MBR;
-    for (u32 i = 0; i < 4; i++) {
-        const u8* e = PBUF + 0x1BE + i * 16;
-        u8 type = e[4];
-        if (type == 0 || type == 0xEE)
-            continue;
-        u64 first = rd32(e + 8);
-        u64 nsec = rd32(e + 12);
-        /* first_lba == 0 is impossible for a real partition (the MBR
-         * itself lives there); FAT IPL areas can fake a slot */
-        if (first == 0)
-            continue;
-        add_part(out, first, nsec, type, 0, "", type == 0xEF,
-                 (u8)(i + 1));
-    }
+    for (u32 i = 0; i < tbl.count; i++)
+        _ocbl_part_copy(out, &tbl.entries[i]);
+
     if (out->count == 0) {
-        /* signature present but every slot empty/invalid: a FAT
-         * boot sector can carry stray bytes at 0x1BE (mformat IPL
-         * area) - this is a whole-disk volume, not a table */
+        /* Signature present but every slot empty/invalid: a FAT boot
+         * sector can carry stray bytes at 0x1BE (mformat IPL area) -
+         * a whole-disk volume, not a table. */
         out->kind = OCBL_PT_NONE;
         return false;
     }
