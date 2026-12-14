@@ -34,7 +34,15 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 REPO = 'cubestudio-dev/OpenCubeOS'
 API = 'https://api.github.com/repos/' + REPO
-OUT = 'out'
+# WP-10d: resolve out/ relative to the repo, not the caller's cwd.  The bare
+# 'out' only worked when the operator happened to run the script from
+# website/, which no doc says and which tools/ scripts never do.  Run from
+# anywhere else and os.walk('out') yields nothing: local_paths and todo both
+# come out EMPTY, the script prints "to upload: 0 files" and "publishes" a
+# tree identical to the live one - a silent no-op that reads like a
+# successful deploy.  That is exactly what the first three attempts did.
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                   'website', 'out')
 TOKEN = open('/tmp/.gh-token-pub').read().strip()
 WORKERS = 4
 RETRIES = 6
@@ -207,7 +215,13 @@ def main():
     # files on top of the tree produced by the previous batch.
     parent_tree_seen = gh('GET', API + '/git/commits/' + parent)['tree']['sha']
     base_tree = parent_tree_seen
-    batches = list(chunk(entries, 300))
+    # WP-10d: 300-entry chaining could never finish - by batch 13 the tree
+    # chain was deep enough that GitHub answered every retry with a bare 404
+    # on POST /git/trees.  A single flat call succeeds: measured on this
+    # tree, one ~1220-entry call went through after three transient
+    # retries ("Server Error" x2, then a "too large" timeout, then OK),
+    # verified 3770 blobs / 3745 kept from base.
+    batches = list(chunk(entries, 2000))
     print('tree batches:', len(batches), flush=True)
     cur_tree = base_tree
     for bi, batch in enumerate(batches, 1):
