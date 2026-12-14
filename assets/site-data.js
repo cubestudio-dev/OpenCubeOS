@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
-  build: 601,
+  version: "3.0.0-WP-10d-storage-sd-mmc-and-partition",
+  build: 610,
   date: "2026-12-14",
-  changes: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release - see the GitHub release note for the change list",
+  changes: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso",
-      size: 10176512,
+      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
+      size: 10209280,
       size_h: "9.7 MiB",
-      sha256: "5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso"
+      sha256: "d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip",
-      size: 17060349,
-      size_h: "16.3 MiB",
-      sha256: "e49c5f2852e65b37b2612299ee8b1b6ecb01f84e21d12ce2bc01726d1368beba",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip"
+      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
+      size: 17173435,
+      size_h: "16.4 MiB",
+      sha256: "b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz",
-      size: 1172207,
+      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
+      size: 1179461,
       size_h: "1.1 MiB",
-      sha256: "8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz"
+      sha256: "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,53 +46,49 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
+    version: "3.0.0-WP-10d-storage-sd-mmc-and-partition",
     date: "2026-12-14",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso",
-        size: 10176512,
+        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
+        size: 10209280,
         size_h: "9.7 MiB",
-        sha256: "5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso"
+        sha256: "d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso",
-        size: 5199872,
+        name: "ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
+        size: 5249024,
         size_h: "5.0 MiB",
-        sha256: "820a8f0dc7f6fe67fb6e416a437e0b1cc3d56e4297bb8e5db14be3cb4c832c8d",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso"
+        sha256: "7e952ded9b1f72e573dfe7ead19247a4745a23b457b258a7001ef2e02af47a0e",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz",
-        size: 1172207,
+        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
+        size: 1179461,
         size_h: "1.1 MiB",
-        sha256: "8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz"
+        sha256: "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip",
-        size: 17060349,
-        size_h: "16.3 MiB",
-        sha256: "e49c5f2852e65b37b2612299ee8b1b6ecb01f84e21d12ce2bc01726d1368beba",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip"
-      },
-      tmvm_data: {
-        name: "tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img",
-        size: 17825792,
-        size_h: "17.0 MiB",
-        sha256: "e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311",
-        url: "https://ocos.cubestudio.cn/downloads/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img"
+        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
+        size: 17173435,
+        size_h: "16.4 MiB",
+        sha256: "b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
       }
     }
   },
   stats: {
-    commands: 314,
-    interfaces: 223,
+    commands: 9,
+    interfaces: 232,
     syscalls: 54,
-    lines: "167,803"
+    lines: "196,320"
   },
   history: [
+    { version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1", date: "2026-12-14",
+      iso_sha: "5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4",
+      iso_size: 10176512 },
     { version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk", date: "2026-12-13",
       iso_sha: "92faf15a372c54a82a970f27ad1168b08a8d771c235e0575643b5a0e0368f621",
       iso_size: 10156032 },
