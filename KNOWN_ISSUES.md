@@ -836,3 +836,56 @@ command pages are not purged.  The 303 pages were restored from
 with a pager-aware, ush-era scrape (send `help -a`, feed the pager until
 it reports the last screen or send `q`, parse the A-Z registry rows), and
 make `capture_help_via_qemu()` wait on `ush>` instead of `oc>`.
+
+---
+
+## KI-WP10D-08 (WP-10d, FOUND+FIXED here): publish_site.py deployed
+## nothing at all and reported success, and its tree batching could
+## never finish a full publish
+
+**Status: FIXED.**
+
+Two defects in `tools/publish_site.py`, both hit while publishing the
+build-610 site.
+
+**1. `OUT = 'out'` is resolved from the caller's cwd.**  It only works if
+the operator happens to run the script from `website/` - undocumented,
+and not what any other `tools/` script does.  Run from the repo root and
+`os.walk('out')` finds nothing, so `local_paths` and `todo` both come out
+**empty**: the script prints `to upload: 0 files, 0.0 MB` and then
+publishes a tree identical to the live one.  The deploy is a silent
+no-op that reads exactly like success.
+
+Measured proof it was lying: three consecutive runs reported no work
+while the live site still served `build: 601`, and for the same file the
+local blob sha (`5fbba8d8...`) differed from the live one
+(`d7c6f64c...`) - there plainly *was* work.  Fixed by resolving `out/`
+from the repository root.
+
+**2. `chunk(entries, 300)` chained each batch onto the previous tree.**
+By batch 13 the chain was deep enough that GitHub answered every retry
+with a bare `404` on `POST /git/trees`, so a full publish could never
+complete.  The opposite extreme also fails: one flat call carrying all
+1207 entries / 228 MB gets `Sorry, your request timed out. It's likely
+that your input was too large to process. Consider building the tree
+incrementally`.  The working point is a single flat call with the
+retries the script already had:
+
+```
+batch 1 retry 1: Server Error
+batch 1 retry 2: Server Error
+batch 1 retry 3: Sorry, your request timed out. ...
+batch 1/1 (1220 entries) -> 0acd1d296d
+verified: 3770 blobs, 3745 kept from base, 13 pruned
+gh-pages -> fc17b5dc21c0d9d33153798a7928eb4905048064 err: None
+```
+
+Note the safety check did its job throughout: an attempted
+per-directory incremental build was **refused** ("tree would drop 3732
+files, e.g. assets/app.js, ...") rather than silently shipping a
+gutted site.
+
+After the fix, gh-pages serves build 610: live `update.json` and
+`assets/site-data.js` both report 610, the published ISO sha256 matches
+the released artifact (`d6957ffd...`), 1182 doc pages, 3809 tree
+entries, `truncated: false`.

@@ -1,0 +1,30 @@
+=== WP-10d release closed loop (build 610) ===
+date: 2026-12-14T19:47:03Z
+HEAD: 0360984f count=591
+tag: v3.0.0-WP-10d-storage-sd-mmc-and-partition -> eb73a12e (build 610)
+
+=== GitHub Release ===
+id: 482165762
+url: https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-10d-storage-sd-mmc-and-partition
+
+=== assets (uploaded, API-reported size) ===
+ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso                        5249024  uploaded
+opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip               17173435  uploaded
+opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz          1179461  uploaded
+opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso                   10209280  uploaded
+
+=== local sha256 ===
+d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a  opencube.iso
+b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20  OpenCubeOS-src-3.0.0-WP-10d-storage-sd-mmc-and-partition.zip
+8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15  OpenCubeOS-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz
+7e952ded9b1f72e573dfe7ead19247a4745a23b457b258a7001ef2e02af47a0e  ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso
+
+=== live ISO round-trip (downloaded from the Release) ===
+size: 10209280
+sha256: d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a
+local : d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a
+
+=== website (gh-pages) ===
+head: fc17b5dc21c0d9d33153798a7928eb4905048064
+published build: 610
+live update.json build: "build": 610
