@@ -104,6 +104,8 @@ driver_nic_device_t *driver_nic_active(void);
 void driver_nic_e1000e_print_state(void);
 void driver_nic_igb_print_state(void);
 void driver_nic_ixgbe_print_state(void);
+void driver_nic_i40e_print_state(void);
+void driver_nic_ice_print_state(void);
 void driver_nic_rtl8139_print_state(void);
 void rtl8168_print_state(void);
 void rtl8125_print_state(void);

@@ -22,8 +22,26 @@ TOOLS = os.environ.get("OC_TOOLS", os.path.expanduser("~/opt/extract"))
 OUT = "build/ssh_host_key.bin"
 CLIENT_OUT = "build/ssh_client_key.bin"
 IMG = "build/etc.img"
-MCOPY = f"{TOOLS}/usr/bin/mcopy"
-MDIR = f"{TOOLS}/usr/bin/mdir"
+def _mtools_bindir(root):
+    """Resolve the mtools layout.
+
+    Same trap as the QEMU binary in l1_regression_ush.py / ssh_g11a_e2e.py:
+    the historical default (~/opt/extract) is a `dpkg -x` EXTRACTION ROOT,
+    so the tools live at <root>/usr/bin, while a system install has
+    OC_TOOLS=/usr and the tools live at /usr/bin directly.  Joining
+    "/usr" + "/usr/bin" produced "/usr/usr/bin/mcopy" and every mcopy
+    silently failed, so the pre-generated SSH host key never reached
+    etc.img and the guest fell back to the minutes-long TCG keygen.
+    """
+    for cand in (os.path.join(root, "usr", "bin"), os.path.join(root, "bin")):
+        if os.path.isdir(cand):
+            return cand
+    return os.path.join(root, "usr", "bin")
+
+
+_MT_BINDIR = _mtools_bindir(TOOLS)
+MCOPY = os.path.join(_MT_BINDIR, "mcopy")
+MDIR = os.path.join(_MT_BINDIR, "mdir")
 
 
 def is_probable_prime(n: int, rounds: int = 32) -> bool:
@@ -102,16 +120,28 @@ def main() -> int:
         f.write(authorized)
 
     ok = True
-    for src, dst in ((OUT, "::/ssh_host_key"),
-                     (CLIENT_OUT, "::/ssh_client_key"),
-                     (auth_path, "::/ssh_authorized_keys")):
+    # WP-11a FIX: the guest reads its SSH material from /config/... on the
+    # /etc volume (svc_net_sshd.c: SSHD_HOST_KEY_PATH "/config/ssh_host_key",
+    # SSHD_AUTHORIZED_KEYS "/config/ssh_authorized_keys"), NOT from the
+    # volume root.  The old code copied them to "::/" , so the files were
+    # present on the FAT image (mdir showed them) but net_sshd_hostkey_ensure()
+    # never found them and the guest always fell back to generating an
+    # RSA-2048 key under TCG - minutes of work, which made the host->guest
+    # sshd e2e fail with "Error reading SSH protocol banner".  Put them
+    # where the guest actually looks.
+    mmd = os.path.join(_MT_BINDIR, "mmd")
+    os.system(f"{mmd} -i {IMG} ::/config >/dev/null 2>&1")
+    for src, dst in ((OUT, "::/config/ssh_host_key"),
+                     (CLIENT_OUT, "::/config/ssh_client_key"),
+                     (auth_path, "::/config/ssh_authorized_keys")):
         r = os.system(f"{MCOPY} -o -n -i {IMG} {src} {dst}")
         if r != 0:
             print(f"[keygen] mcopy failed for {dst}")
             ok = False
     if ok:
-        print(f"[keygen] injected host/client/authorized_keys into {IMG}")
+        print(f"[keygen] injected host/client/authorized_keys into {IMG} ::/config/")
         os.system(f"{MDIR} -i {IMG} ::/")
+        os.system(f"{MDIR} -i {IMG} ::/config")
     os.unlink(auth_path)
     return 0 if ok else 1
 

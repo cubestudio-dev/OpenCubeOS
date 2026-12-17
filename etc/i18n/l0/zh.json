@@ -829,6 +829,8 @@
   "net_igb_igb_at": "igb: 82575/82576 位于 ",
   "net_igb_igb_pci": "igb: pci=",
   "net_ixgbe_ixgbe_gbe_at": "ixgbe: 10GbE 位于 ",
+  "net_i40e_not_present": "i40e：不存在\n",
+  "net_ice_not_present": "ice：不存在\n",
   "net_ixgbe_ixgbe_pci": "ixgbe: pci=",
   "net_other_nforce_pci": "nforce: pci=",
   "net_rtl8139_rtl_at": "rtl8139: 10/100 位于 ",

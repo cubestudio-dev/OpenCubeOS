@@ -1,0 +1,4 @@
+{
+  "_hint": "Intel X710/XL710（i40e）状态：队列、RSS、MSI-X、计数器",
+  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+}

@@ -41,6 +41,8 @@ static int nic_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_NIC_OTHER_TEST:    fn = nic_cmd_other_nic_test; break;
         case L1SVC_NIC_RW_TEST:       fn = nic_cmd_nic_rw_test; break;
         case L1SVC_NIC_WIFI:          fn = wl_cmd_wifi; break;
+        case L1SVC_NIC_I40E:          fn = nic_cmd_nic_i40e; break;
+        case L1SVC_NIC_ICE:           fn = nic_cmd_nic_ice; break;
         case L1SVC_NIC_BT:            fn = wl_cmd_bt; break;
         default: return -1;
     }

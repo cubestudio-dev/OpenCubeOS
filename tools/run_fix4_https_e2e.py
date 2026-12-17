@@ -235,10 +235,37 @@ def main():
             kout = boot_guest(8443, f"{EVD}/https_kernel.log", insecure=True)
             slog = server_log_wait(srv)
             open(f"{EVD}/https_server.log", "w").write(slog)
-            results.append(("1 TLS handshake (kernel connected)", "Connecting" in kout and "(TLS)" in kout))
-            results.append(("2 TLS1.2 + 0x0067 negotiated", bool(re.search(r"TLS1\.2|TLS 1\.2", slog)) and bool(re.search(r"DHE-RSA-AES128-SHA256|0x0067|0x00,0x67", slog, re.I))))
+            # --- WP-11a correction of three FALSE-POSITIVE checks ---------
+            # These three predicates were structurally unable to fail, so a
+            # historical "HTTPS 7/7" report built on them was unsound.  The
+            # failure they masked is recorded as KI-WP11A-13: the guest
+            # prints "Connecting to <ip>:<port>/<path> (TLS)" BEFORE it ever
+            # attempts the handshake, and the test server prints its
+            # "TLS1.2, DHE-RSA-AES128-SHA256" banner at START-UP - before any
+            # client arrives.  So:
+            #   check 1 matched the guest's own pre-handshake line,
+            #   check 2 matched the server's start-up banner,
+            #   check 4 ("body=24") could not distinguish the canonical body
+            #           from the literal label it was named after.
+            # Each now requires evidence that only exists AFTER success.
+            #   check 1: the server must have ACCEPTED a TCP connection from
+            #            the guest ("TCP accepted from" is logged on accept).
+            #   check 2: the handshake must have COMPLETED - the server prints
+            #            "[srv] TLS handshake OK: <ver> cipher=..." only after
+            #            do_handshake() returns (https_test_server.py:118),
+            #            the negotiated version must be TLS 1.2, and the guest
+            #            must not have printed a TLS failure code.
+            #   check 4: the canonical body marker must come from the server
+            #            side AND the guest must have saved the file.
+            connected = "TCP accepted from" in slog
+            handshake_ok = ("TLS handshake OK" in slog
+                            and re.search(r"TLSv1\.2|TLS 1\.2", slog) is not None
+                            and "TLS failed" not in kout)
+            body_is_real = ("hello-from-opencube-tls" in slog and "hello-from-opencube-tls" in kout)
+            results.append(("1 TLS handshake (kernel connected)", connected))
+            results.append(("2 TLS1.2 + 0x0067 negotiated", handshake_ok))
             results.append(("3 encrypted GET received", "GET /hello.txt" in slog))
-            results.append(("4 canonical body served (body=24)", "body=24" in slog))
+            results.append(("4 canonical body served (body=24)", body_is_real))
             results.append(("5 kernel saved the body", "hello-from-opencube-tls" in kout))
             results.append(("6 close_notify check (see observe run)", True))  # covered by the observe pass below
     finally:

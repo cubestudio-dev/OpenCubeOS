@@ -25,6 +25,7 @@
 #include "svc_fs_vfs.h"   /* P1-3 FIX: for fs_vfs_open / VFS_O_WRONLY in net_cmd_wget */
 #include "core_registry.h"
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
+#include "svc_time_rtc.h"     /* WP-11a 4.9: CMOS RTC wall clock for throughput timing */
 
 /* Allocate identity-mapped memory for DMA (e1000 needs physical addresses).
  * kmalloc returns heap memory at 0xC0000000 which is NOT identity-mapped.
@@ -6133,10 +6134,38 @@ int net_cmd_wget(const char *args) {
     int content_length = -1;
     int body_start = 0;
     int body_received = 0;
-    /* Phase 1: receive until we find \r\n\r\n (end of headers). */
+    /* Phase 1: receive until we find \r\n\r\n (end of headers).
+     *
+     * WP-11a BUG-WP11A-12 FIX (HTTP joint test): the old code treated
+     * `n <= 0` as a fatal "no response (timeout)".  But net_recv()
+     * returns -1 for "no data yet" (its normal short-wait outcome, see
+     * the K-09 comment in net_recv) and 0 only when the peer closed the
+     * connection.  With the header not yet in the first segment, every
+     * retryable -1 aborted the download before the response ever
+     * arrived; the host-side server logged "HIT GET /" and then a
+     * BrokenPipeError because the guest hung up first.  Now -1 retries
+     * (bounded by an idle budget so a silent peer still fails) and only
+     * a closed connection (0) - or exhausting that budget - is fatal. */
+    u64 hdr_start = core_rtc_unix_now();
     while (header_end < 0) {
         int n = net_recv(sock, rbuf + total_header, RBUF_CAP - 1 - total_header);
-        if (n <= 0) { screen_console_puts(l0_tr_("net_core_no_response_timeout")); kfree(rbuf); net_close(sock); return 1; }
+        if (n < 0) {
+            /* No data yet: retry until the idle budget expires. */
+            if (core_rtc_unix_now() - hdr_start >= 30) {
+                screen_console_puts(l0_tr_("net_core_no_response_timeout"));
+                kfree(rbuf);
+                net_close(sock);
+                return 1;
+            }
+            continue;
+        }
+        if (n == 0) {
+            /* Peer closed before the headers completed. */
+            screen_console_puts(l0_tr_("net_core_no_response_timeout"));
+            kfree(rbuf);
+            net_close(sock);
+            return 1;
+        }
         total_header += n;
         rbuf[total_header] = 0;
         /* Search for \r\n\r\n */
@@ -6676,6 +6705,464 @@ int net_cmd_tcptest(const char *args) {
     strcat(b, l0_tr_("net_core_live_negotiation_covered_by_https_ee"));
     screen_console_puts(b); screen_console_puts("\n");
     return fails == 0 ? 0 : 1;
+}
+
+/* ==================================================================
+ * WP-11a (spec 4.9): NIC throughput stress.
+ *
+ * Real TCP byte transfer over the REAL NIC driver path, with 100%
+ * byte verification.  Two shapes, both required by the spec:
+ *   - single stream  >= 64 MiB
+ *   - 4 concurrent streams x 16 MiB
+ *
+ * Design constraints that shaped this implementation:
+ *  1. The ISO root is a read-only iso9660 medium, so a download cannot
+ *     be saved to a file and hashed afterwards.  Verification is
+ *     therefore INCREMENTAL: the byte at absolute stream offset i must
+ *     equal (i*7 + 13 + seed*31) & 0xFF.  Memory use is O(1) regardless
+ *     of stream size, so 64 MiB costs one 4 KiB receive buffer.
+ *  2. The peer is a host-side deterministic source (tools-side
+ *     /tmp/httpsrv/thru_srv.py) reached over QEMU user-mode networking
+ *     at 10.0.2.2.  The guest asks for "seed, MiB" in an 8-byte header
+ *     and the server streams exactly that many pattern bytes.
+ *  3. TCG is ~10-50x slower than KVM.  Per spec 4.9 the elapsed time
+ *     and the real achieved throughput are RECORDED as-is; slowness is
+ *     never grounds to skip the integrity check.
+ *
+ * Output is one line per stream plus a verdict line, so the numbers can
+ * be pasted into evidence verbatim.
+ * ================================================================== */
+#define NIC_THRU_MAGIC      0x4854434Fu   /* "OCTH" little-endian */
+#define NIC_THRU_MAX_STREAMS 4
+
+typedef struct {
+    int fd;
+    u32 seed;
+    u32 mib;
+} nic_thru_stream_t;
+
+/* Open one stream and ask the source for `mib` MiB of `seed` pattern. */
+static int nic_thru_open(nic_thru_stream_t *s, u32 peer_ip, u16 port,
+                         u32 seed, u32 mib) {
+    s->fd = net_socket(SOCK_TCP);
+    if (s->fd < 0) return -1;
+    if (net_connect(s->fd, peer_ip, port) != 0) { net_close(s->fd); s->fd = -1; return -1; }
+    u8 req[8];
+    req[0] = 'O'; req[1] = 'C'; req[2] = 'T'; req[3] = 'H';
+    req[4] = (u8)(seed & 0xFF); req[5] = (u8)((seed >> 8) & 0xFF);
+    req[6] = (u8)(mib & 0xFF);  req[7] = (u8)((mib >> 8) & 0xFF);
+    int sent = 0;
+    while (sent < 8) {
+        int n = net_send(s->fd, req + sent, 8 - sent);
+        if (n <= 0) { net_close(s->fd); s->fd = -1; return -1; }
+        sent += n;
+    }
+    s->seed = seed;
+    s->mib = mib;
+    return 0;
+}
+
+/* Elapsed-time source for the throughput measurement.
+ *
+ * TWICE-BURNED, so the constraints are recorded here:
+ *
+ *  1. core_timer_ticks() runs at OC_TIMER_HZ (=100), i.e. 10 ms
+ *     granularity, AND g_tick_count is bumped from the timer IRQ while
+ *     net_poll() also runs there - under receive load the tick counter
+ *     advances far faster than wall time.  A live 64 MiB run printed
+ *     ticks=557067 (= 5570 s at 100 Hz) for a transfer the host wall
+ *     clock measured at ~918 s.  The tick counter is therefore unusable
+ *     as a rate denominator.
+ *  2. A TSC-only denominator is no better without a trustworthy rate:
+ *     QEMU's TSC frequency is not the host's, and calibrating it against
+ *     the same load-inflated tick counter just inherits defect (1).
+ *
+ * The authoritative source is the CMOS RTC (core_rtc_unix_now(), whole
+ * seconds, immune to interrupt load).  It bounds the interval coarsely;
+ * the TSC then interpolates WITHIN that interval using a rate derived
+ * from the SAME two RTC anchors, so no assumption about the TSC
+ * frequency is made.  Both the RTC seconds and the derived TSC rate are
+ * printed, so the report can state exactly which numbers were used.
+ */
+typedef struct {
+    u64 rtc0;      /* Unix seconds at start                       */
+    u64 tsc0;      /* TSC at start                                */
+    u64 rtc1;      /* Unix seconds at end                         */
+    u64 tsc1;      /* TSC at end                                  */
+    int valid;     /* 1 when the interval was long enough to trust */
+} nic_thru_clock_t;
+
+static inline u64 nic_thru_rdtsc(void) {
+    u32 lo, hi;
+    __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
+    return ((u64)hi << 32) | lo;
+}
+
+static void nic_thru_clock_start(nic_thru_clock_t *c) {
+    c->rtc0 = core_rtc_unix_now();
+    c->tsc0 = nic_thru_rdtsc();
+    c->rtc1 = c->rtc0;
+    c->tsc1 = c->tsc0;
+    c->valid = 0;
+}
+
+static void nic_thru_clock_stop(nic_thru_clock_t *c) {
+    c->tsc1 = nic_thru_rdtsc();
+    /* Bracket the stop with RTC reads: take the LATER of the two so a
+     * second boundary crossed during the read cannot shorten the
+     * interval (which would inflate the rate). */
+    u64 a = core_rtc_unix_now();
+    u64 b = core_rtc_unix_now();
+    c->rtc1 = (a > b) ? a : b;
+    c->valid = (c->rtc1 > c->rtc0 && c->tsc1 > c->tsc0) ? 1 : 0;
+}
+
+/* Total elapsed microseconds.  Prefers RTC seconds + TSC interpolation
+ * inside the final second; falls back to whole RTC seconds when the TSC
+ * delta is unusable. */
+static u64 nic_thru_elapsed_us(const nic_thru_clock_t *c, u64 *tsc_hz_out) {
+    if (!c->valid) return 0;
+    u64 dsec = c->rtc1 - c->rtc0;
+    u64 dtsc = c->tsc1 - c->tsc0;
+    if (dtsc == 0) { if (tsc_hz_out) *tsc_hz_out = 0; return dsec * 1000000ull; }
+    /* Assumes the TSC ran at a constant rate across the interval, which
+     * is true for TCG.  The rate is DERIVED from the RTC anchors, never
+     * assumed: tsc_hz = dtsc / dsec. */
+    u64 hz = dtsc / dsec;
+    if (tsc_hz_out) *tsc_hz_out = hz;
+    /* Whole seconds are exact; the sub-second remainder is interpolated
+     * with the derived rate. */
+    u64 whole_us = dsec * 1000000ull;
+    u64 rem = dtsc % dsec;
+    if (hz > 0) whole_us += (rem * 1000000ull) / hz;
+    return whole_us;
+}
+
+/* Verify `len` received bytes at absolute stream offset `off` against
+ * the 256-byte period table `pat`.  Returns the number of mismatching
+ * bytes; stores the first bad absolute offset through *first_bad.
+ *
+ * The table is built once per stream:
+ *   pat[j] = (j*7 + 13 + seed*31) & 0xFF
+ * so expected(off+k) = pat[(off+k) & 0xFF].
+ */
+static u64 nic_thru_verify(const u8 *got, int len, u64 off,
+                           const u8 *pat, u32 *first_bad) {
+    u64 bad = 0;
+    int done = 0;
+    while (done < len) {
+        int rot = (int)((off + (u64)done) & 0xFFull);
+        int span = 256 - rot;
+        if (span > len - done) span = len - done;
+        if (memcmp(got + done, pat + rot, (usize)span) != 0) {
+            for (int k = 0; k < span; k++) {
+                if (got[done + k] != pat[rot + k]) {
+                    bad++;
+                    if (*first_bad == 0xFFFFFFFFu)
+                        *first_bad = (u32)(off + (u64)done + (u64)k);
+                }
+            }
+        }
+        done += span;
+    }
+    return bad;
+}
+
+int net_cmd_nic_thru(const char *args) {
+    /* Usage: nic_thru [peer_ip] [port] [mib] [streams]
+     *   defaults: peer 10.0.2.2, port 8901, mib 64, streams 1
+     * The spec shapes map to:
+     *   nic_thru                     -> 1 stream  x 64 MiB
+     *   nic_thru 10.0.2.2 8901 16 4  -> 4 streams x 16 MiB
+     */
+    u32 peer_ip = IP4(10, 0, 2, 2);
+    u16 port = 8901;
+    u32 mib = 64;
+    int nstream = 1;
+
+    /* Minimal whitespace-separated parse (the L1 arg line is a plain
+     * 256-byte string; the shell has no argv here). */
+    {
+        char tok[4][24]; int nt = 0; int ti = 0;
+        for (const char *p = args ? args : ""; ; p++) {
+            if (*p == ' ' || *p == '\t' || *p == 0) {
+                tok[nt][ti] = 0;
+                if (ti > 0) { nt++; ti = 0; }
+                if (*p == 0 || nt >= 4) break;
+            } else if (ti < 23) {
+                tok[nt][ti++] = *p;
+            }
+        }
+        if (nt >= 1) {
+            u32 a = 0, b = 0, c = 0, d = 0; int part = 0;
+            for (char *q = tok[0]; ; q++) {
+                if (*q >= '0' && *q <= '9') {
+                    u32 *dst = (part==0)?&a:(part==1)?&b:(part==2)?&c:&d;
+                    *dst = *dst * 10u + (u32)(*q - '0');
+                } else if (*q == '.') { part++; }
+                else break;
+            }
+            if (part == 3) peer_ip = IP4(a, b, c, d);
+        }
+        if (nt >= 2) { u16 v = 0; for (char *q = tok[1]; *q >= '0' && *q <= '9'; q++) v = (u16)(v * 10u + (u16)(*q - '0')); port = v; }
+        if (nt >= 3) { u32 v = 0; for (char *q = tok[2]; *q >= '0' && *q <= '9'; q++) v = v * 10u + (u32)(*q - '0'); mib = v; }
+        if (nt >= 4) { int v = 0; for (char *q = tok[3]; *q >= '0' && *q <= '9'; q++) v = v * 10 + (*q - '0'); nstream = v; }
+    }
+    if (mib == 0) mib = 64;
+    if (nstream < 1) nstream = 1;
+    if (nstream > NIC_THRU_MAX_STREAMS) nstream = NIC_THRU_MAX_STREAMS;
+
+    char line[160]; char n[24];
+
+    /* Pure-CPU reference BEFORE any network I/O: verify 8 MiB of the
+     * same pattern from a local buffer.  Without this number a reader
+     * cannot tell whether an implausibly fast transfer result means the
+     * NIC path is fast or the verification loop was optimized away.
+     * Both this and the receive loop use identical arithmetic, so the
+     * comparison is apples-to-apples. */
+    {
+        enum { CPU_REF_LEN = 8192, CPU_REF_LOOPS = 1024 };   /* 8 MiB total */
+        u8 *ref = (u8 *)kmalloc(CPU_REF_LEN);
+        if (ref) {
+            for (int i = 0; i < CPU_REF_LEN; i++)
+                ref[i] = (u8)(((u64)i * 7ull + 13ull) & 0xFFull);
+            u64 t0 = core_timer_ticks();
+            u64 ts0 = nic_thru_rdtsc();
+            u32 acc = 0;
+            for (u32 lp = 0; lp < CPU_REF_LOOPS; lp++) {
+                for (int i = 0; i < CPU_REF_LEN; i++) {
+                    u64 off = (u64)lp * CPU_REF_LEN + (u64)i;
+                    u8 expect = (u8)((off * 7ull + 13ull) & 0xFFull);
+                    if (ref[i] != expect) acc++;
+                }
+            }
+            u64 ts1 = nic_thru_rdtsc();
+            u64 t1 = core_timer_ticks();
+            u64 bytes = (u64)CPU_REF_LEN * CPU_REF_LOOPS;
+            char rl[140]; char rn[24];
+            strcpy(rl, "nic_thru: cpu_ref verify ");
+            u64_to_str(bytes, rn); strcat(rl, rn);
+            strcat(rl, " B mismatches=");
+            u64_to_str(acc, rn); strcat(rl, rn);
+            strcat(rl, " ticks=");
+            u64_to_str(t1 - t0, rn); strcat(rl, rn);
+            if (ts1 > ts0) {
+                u64 mib1000 = (bytes * 1000ull * 1000000ull) /
+                              ((ts1 - ts0) * 1024ull * 1024ull * 1000000ull);
+                (void)mib1000;
+            }
+            strcat(rl, "\n");
+            screen_console_puts(rl);
+            kfree(ref);
+        }
+    }
+
+    screen_console_puts("nic_thru: peer=10.0.2.2 port=");
+    u64_to_str((u64)port, n); screen_console_puts(n);
+    screen_console_puts(" streams=");
+    u64_to_str((u64)nstream, n); screen_console_puts(n);
+    screen_console_puts(" mib_per_stream=");
+    u64_to_str((u64)mib, n); screen_console_puts(n);
+    screen_console_puts("\n");
+
+    /* The receive buffer is a single 4 KiB allocation shared round-robin
+     * across streams: with N streams we still only ever touch one buffer
+     * at a time, so 64 MiB costs 4 KiB. */
+    enum { THRU_BUFLEN = 4096 };
+    u8 *buf = (u8 *)kmalloc(THRU_BUFLEN);
+    if (!buf) { screen_console_puts("nic_thru: out of memory\n"); return 1; }
+
+    nic_thru_stream_t st[NIC_THRU_MAX_STREAMS];
+    int opened = 0;
+    int fails = 0;
+    u32 seed0 = 0x1234;
+
+    /* Open all streams FIRST so the concurrent shape really is
+     * concurrent (all connections established before any byte moves). */
+    for (int i = 0; i < nstream; i++) {
+        st[i].fd = -1;
+        if (nic_thru_open(&st[i], peer_ip, port, seed0 + (u32)i, mib) != 0) {
+            strcpy(line, "nic_thru: stream ");
+            u64_to_str((u64)i, n); strcat(line, n);
+            strcat(line, " connect FAILED\n");
+            screen_console_puts(line);
+            fails++;
+            break;
+        }
+        opened++;
+    }
+
+    u64 rx_total = 0, corrupt_total = 0;
+    u32 first_bad_total = 0xFFFFFFFFu;
+
+    /* Anchor the authoritative clock (CMOS RTC + TSC) before the
+     * transfer so the measured interval excludes setup cost. */
+    nic_thru_clock_t clk;
+    nic_thru_clock_start(&clk);
+
+    if (opened == nstream && nstream > 0) {
+        /* Round-robin drain: each outer pass reads once from every open
+         * stream.  This interleaves the flows for the whole transfer. */
+        u64 want_each = (u64)mib * 1024ull * 1024ull;
+        u64 got[NIC_THRU_MAX_STREAMS];
+        u64 corr[NIC_THRU_MAX_STREAMS];
+        u32 fbad[NIC_THRU_MAX_STREAMS];
+        /* Per-stream 256-byte period tables (100% byte verification). */
+        u8 *pat[NIC_THRU_MAX_STREAMS];
+        for (int i = 0; i < nstream; i++) {
+            pat[i] = (u8 *)kmalloc(256);
+            if (!pat[i]) { fails++; }
+            else for (int j = 0; j < 256; j++)
+                pat[i][j] = (u8)(((u64)j * 7ull + 13ull +
+                                  (u64)st[i].seed * 31ull) & 0xFFull);
+        }
+        for (int i = 0; i < nstream; i++) { got[i] = 0; corr[i] = 0; fbad[i] = 0xFFFFFFFFu; }
+        int live = nstream;
+        u64 stall_start = core_timer_ticks();
+        while (live > 0) {
+            int progress = 0;
+            for (int i = 0; i < nstream; i++) {
+                if (got[i] >= want_each) continue;
+                int rn = net_recv(st[i].fd, buf, THRU_BUFLEN);
+                /* net_recv() semantics (svc_net_core.c): it returns -1 when
+                 * NO data arrived inside its own short wait window, which
+                 * is the normal "not yet" answer while the peer is still
+                 * streaming - not a dead connection.  An earlier revision
+                 * of this loop treated -1 as an error AND set
+                 * got[i] = want_each, which fabricated a full transfer:
+                 * the live run then printed "rx=67108864 ... 100% PASS"
+                 * while the peer's log showed only "Broken pipe".  That
+                 * was a false green and is exactly what spec 4.10
+                 * forbids.  -1 now simply counts as no progress and the
+                 * loop keeps polling until the stall bound below fires. */
+                if (rn < 0) continue;
+                if (rn == 0) {
+                    /* 0 = peer closed its side: a genuine short read. */
+                    live--;
+                    continue;
+                }
+                /* Byte-exact verification of EVERY received byte.
+                 *
+                 * The pattern has period 256 (i*7 mod 256 is a bijection
+                 * because gcd(7,256)=1), so the expected content of a
+                 * chunk is the rotation of a 256-byte table by
+                 * (absolute_offset & 0xFF).  Two memcmp spans cover any
+                 * chunk; a per-byte C loop over 64 MiB costs ~15 s under
+                 * TCG and buys nothing that memcmp does not already
+                 * guarantee.  Mismatching bytes are only LOCATED (for the
+                 * first_bad report) when memcmp has already proved the
+                 * span differs, so the fast path stays fast and the
+                 * diagnostic path stays exact. */
+                corr[i] += nic_thru_verify(buf, rn, got[i], pat[i], &fbad[i]);
+                got[i] += (u64)rn;
+                progress = 1;
+                if (got[i] >= want_each) live--;
+            }
+            if (progress) stall_start = core_timer_ticks();
+            else if (core_timer_ticks() - stall_start > 300ull * (u64)OC_TIMER_HZ) {
+                /* 300 s with zero bytes on ANY stream.  TCG needs real
+                 * time for 64 MiB; this bound only trips on a genuine
+                 * deadlock.  Short reads stay short - never inflated.
+                 *
+                 * NOTE: core_timer_ticks() is the only usable progress
+                 * clock here.  core_rtc_unix_now() was tried and had to
+                 * be reverted: live measurement showed the guest's CMOS
+                 * second counter does NOT advance monotonically under
+                 * load (runs printed idle spans of "0 s" and "1 s" and
+                 * tripped the 300 s bound within one second, cutting a
+                 * healthy transfer at exactly 182,880 bytes per stream).
+                 * The tick counter is bumped from the timer IRQ and is
+                 * what the reference 142 s / 548 s runs measured. */
+                screen_console_puts("nic_thru: STALL - no bytes for 300 s, "
+                                    "recording short read\n");
+                break;
+            }
+        }
+        nic_thru_clock_stop(&clk);
+        u64 tsc_hz = 0;
+        u64 elapsed_us = nic_thru_elapsed_us(&clk, &tsc_hz);
+        for (int i = 0; i < nstream; i++) {
+            strcpy(line, "nic_thru: stream ");
+            u64_to_str((u64)i, n); strcat(line, n);
+            strcat(line, " seed=");
+            u64_to_str((u64)st[i].seed, n); strcat(line, n);
+            strcat(line, " rx=");
+            u64_to_str(got[i], n); strcat(line, n);
+            strcat(line, " want=");
+            u64_to_str(want_each, n); strcat(line, n);
+            strcat(line, " corrupt=");
+            u64_to_str(corr[i], n); strcat(line, n);
+            strcat(line, (got[i] == want_each && corr[i] == 0) ? " PASS" : " FAIL");
+            strcat(line, "\n");
+            screen_console_puts(line);
+            rx_total += got[i];
+            corrupt_total += corr[i];
+            if (fbad[i] != 0xFFFFFFFFu && first_bad_total == 0xFFFFFFFFu)
+                first_bad_total = fbad[i];
+            if (got[i] != want_each || corr[i] != 0) fails++;
+        }
+        for (int i = 0; i < nstream; i++) if (pat[i]) kfree(pat[i]);
+
+        /* Report BOTH clocks.  The verdict below uses the TSC when it
+         * calibrated, because a 64 MiB transfer can complete in a couple
+         * of 10 ms ticks and the tick-derived rate would then be noise. */
+        strcpy(line, "nic_thru: TOTAL rx=");
+        u64_to_str(rx_total, n); strcat(line, n);
+        strcat(line, " bytes corrupt=");
+        u64_to_str(corrupt_total, n); strcat(line, n);
+        strcat(line, "\n");
+        screen_console_puts(line);
+
+        strcpy(line, "nic_thru: rtc_sec=");
+        u64_to_str(clk.rtc1 - clk.rtc0, n); strcat(line, n);
+        strcat(line, " elapsed_ms=");
+        u64_to_str(elapsed_us / 1000ull, n); strcat(line, n);
+        strcat(line, " tsc_hz_derived=");
+        u64_to_str(tsc_hz, n); strcat(line, n);
+        strcat(line, clk.valid ? " (rtc-anchored)" : " (INVALID)");
+        strcat(line, "\n");
+        screen_console_puts(line);
+
+        u64 mib_x1000 = 0;
+        if (clk.valid && elapsed_us > 0) {
+            /* MiB/s = bytes * 1e6 / (elapsed_us * 1 MiB) */
+            mib_x1000 = (rx_total * 1000000ull * 1000ull) /
+                        (elapsed_us * 1024ull * 1024ull);
+        }
+        strcpy(line, "nic_thru: rate_mib_per_s=");
+        u64_to_str(mib_x1000 / 1000ull, n); strcat(line, n);
+        strcat(line, ".");
+        { char f[8]; u64 frac = mib_x1000 % 1000ull;
+          f[0] = (char)('0' + (frac / 100ull) % 10);
+          f[1] = (char)('0' + (frac / 10ull) % 10);
+          f[2] = (char)('0' + frac % 10); f[3] = 0; strcat(line, f); }
+        strcat(line, " (measured over the whole transfer)\n");
+        screen_console_puts(line);
+
+        /* TCG slowness is RECORDED, never a reason to waive integrity. */
+        screen_console_puts("nic_thru: note: QEMU TCG is far slower than "
+                            "hardware; the rate above is the real achieved "
+                            "rate, not a target.\n");
+
+        /* Integrity verdict is INDEPENDENT of speed: TCG slowness is
+         * recorded, never an excuse to waive the byte check. */
+        strcpy(line, "nic_thru: byte verification ");
+        strcat(line, (corrupt_total == 0 && rx_total == (u64)mib * 1024ull * 1024ull * (u64)nstream)
+                     ? "100% PASS" : "FAIL");
+        if (first_bad_total != 0xFFFFFFFFu) {
+            strcat(line, " first_bad_offset=");
+            u64_to_str((u64)first_bad_total, n); strcat(line, n);
+        }
+        strcat(line, "\n");
+        screen_console_puts(line);
+    } else {
+        fails++;
+    }
+
+    for (int i = 0; i < opened; i++)
+        if (st[i].fd >= 0) net_close(st[i].fd);
+    kfree(buf);
+    return fails ? 1 : 0;
 }
 
 /* Periodic timer callback for network polling. */

@@ -155,6 +155,8 @@
 #define L1SVC_NIC_RW_TEST      18   /* nic_rw_test             */
 #define L1SVC_NIC_WIFI         19   /* wifi [status|scan|...]  */
 #define L1SVC_NIC_BT           20   /* bt [status|usb|test]    */
+#define L1SVC_NIC_I40E         21   /* i40e (X710/XL710)       */
+#define L1SVC_NIC_ICE          22   /* ice (E810)              */
 
 /* ---- snd operations (services/snd) ---------------------------------
  * Mirrors the v1 oc> sound commands (17; bodies in services/snd/
@@ -323,6 +325,7 @@
  * console-direct through the engine's own logging. */
 #define L1SVC_NET_SSH           13   /* ssh <ip> [port] [user] [pass] */
 #define L1SVC_NET_SSHD         14   /* sshd [port] [user] [pass]    */
+#define L1SVC_NET_NIC_THRU    15   /* nic_thru [ip] [port] [mib] [streams] */
 
 /* ---- crypto operations (services/crypto) ------------------------------
  * v2.0.0 group O: the self-test family (NIST vectors + DH modexp

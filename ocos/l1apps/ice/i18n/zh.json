@@ -1,0 +1,4 @@
+{
+  "_hint": "Intel E810（ice）状态：标识、AQ、MAC、MSI-X、RSS；数据通路范围",
+  "svc_call_failed": "：服务调用失败（rc=-1）\n"
+}

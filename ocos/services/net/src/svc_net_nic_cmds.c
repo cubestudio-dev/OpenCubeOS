@@ -292,6 +292,16 @@ int nic_cmd_nic_igb(const char *args) {
 int nic_cmd_nic_ixgbe(const char *args) {
     (void)args; driver_nic_ixgbe_print_state(); return 0;
 }
+/* WP-11a: i40e (X710/XL710) and ice (E810).  i40e is implemented;
+ * ice is a documented stub that reports honestly instead of printing
+ * numbers it does not have (spec 4.10: never disguise an unverified
+ * item as passing). */
+int nic_cmd_nic_i40e(const char *args) {
+    (void)args; driver_nic_i40e_print_state(); return 0;
+}
+int nic_cmd_nic_ice(const char *args) {
+    (void)args; driver_nic_ice_print_state(); return 0;
+}
 int nic_cmd_nic_rtl8139(const char *args) {
     (void)args; driver_nic_rtl8139_print_state(); return 0;
 }

@@ -30,6 +30,7 @@ int net_cmd_tcpstats(const char *args);
 int net_cmd_ssh(const char *args);    /* 3.0.0-WP04 G11a */
 int net_cmd_sshd(const char *args);   /* 3.0.0-WP04 G11a */
 int net_cmd_tcptest(const char *args);
+int net_cmd_nic_thru(const char *args);   /* 3.0.0-WP-11a: 4.9 throughput stress */
 
 /* NETCMD bridge bodies (SYS_NETCMD ifconfig/ping/netstat/wget; reached
  * through net_netcmd_captured() in net_l1.c) */

@@ -1,0 +1,4 @@
+{
+  "_hint": "NIC throughput stress (1 x 64 MiB, or 4 x 16 MiB with 4 streams)",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

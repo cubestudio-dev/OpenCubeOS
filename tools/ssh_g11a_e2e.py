@@ -132,6 +132,15 @@ def main():
         wait_for(b"ush>", 240)
         pump(1.0)
         # ---- A: guest ssh client -> host paramiko server ----
+        # WP-11a FIX (flaky g11a): step A used to run before any DHCP
+        # lease existed.  It sometimes passed because the guest's ssh
+        # retried long enough to hit the coalesced DHCP window, and
+        # sometimes died immediately at net_connect ("net_connect
+        # failed", no IP yet) - observed both outcomes on this host with
+        # the same ISO.  Acquire the lease first, exactly like step B
+        # already does, so the client direction no longer races the
+        # network configuration.
+        sc("dhcp", 60)
         sc("ssh 10.0.2.2 2222 oc oc", 60)
         if wait_for(b"[ssh] authenticated (USERAUTH_SUCCESS)", 180):
             print("\n[g11a] PASS ssh-auth")

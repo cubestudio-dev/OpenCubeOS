@@ -1,0 +1,9 @@
+  FAIL  0 self-signed chain REFUSED by default (#21)
+  PASS  1 TLS handshake (kernel connected)
+  FAIL  2 TLS1.2 + 0x0067 negotiated
+  FAIL  3 encrypted GET received
+  FAIL  4 canonical body served (body=24)
+  FAIL  5 kernel saved the body
+  FAIL  6 kernel close_notify observed (raw recorder)
+  PASS  7 truncation detected promptly
+=== 2/8 HTTPS E2E checks passed ===

@@ -1,0 +1,6 @@
+583b78ac954217dda82c7b493ee1792b0c25b3faa94e943870d1457a9e20ef33  build/opencube.iso
+e9ebfec9ceaaa17e7f04bebd3eb5c14c79c925865d8ce6a612fb31e7f116b746  dist/OpenCubeOS-src-3.0.0-WP-11a-intel-wired-nic.zip
+e9ebfec9ceaaa17e7f04bebd3eb5c14c79c925865d8ce6a612fb31e7f116b746  dist/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip
+4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3  dist/OpenCubeOS-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3  dist/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+a922056870fcf07981e37e7e83b35275d4422098bbca0818766e13152177ee20  dist/ocse-3.0.0-WP-11a-intel-wired-nic.iso

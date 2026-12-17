@@ -17,6 +17,9 @@ extern "C" {
 int nic_cmd_nic_e1000e(const char *args);
 int nic_cmd_nic_igb(const char *args);
 int nic_cmd_nic_ixgbe(const char *args);
+/* WP-11a: 40G/100G families (X710/XL710, E810) */
+int nic_cmd_nic_i40e(const char *args);
+int nic_cmd_nic_ice(const char *args);
 int nic_cmd_nic_rtl8139(const char *args);
 int nic_cmd_nic_rtl8168(const char *args);
 int nic_cmd_nic_rtl8125(const char *args);

@@ -739,6 +739,17 @@ int bus_pci_enumerate(void) {
      * this function reports, so it is deliberately not kept. */
     (void)scan_bus(0, 0);
 
+    /* BUG-WP11A-02: the memset above wipes every field this struct owns,
+     * including the BAR .virt aliases that bus_pci_init() installed.  Any
+     * later re-enumeration (drv_bus_pci rescan, diag, virtio-blk's lazy
+     * "if count == 0" probe) therefore silently dropped the mapping and
+     * left drivers dereferencing bare physical addresses.  Mapping is an
+     * inseparable part of producing the device table, so it happens here
+     * rather than only in bus_pci_init().  bus_pci_map_bars() is
+     * idempotent, so the calls already present at init/rescan stay. */
+    for (int i = 0; i < g_dev_count; i++)
+        bus_pci_map_bars(&g_devices[i]);
+
     int bridges = 0;
     for (int i = 0; i < g_dev_count; i++)
         if ((g_devices[i].header_type & 0x7Fu) == BUS_PCI_HDR_BRIDGE) bridges++;
@@ -877,10 +888,19 @@ int bus_pci_msix_enable(const bus_pci_dev_t *dev, int table_index, u8 vector) {
 
     const bus_pci_bar_t *b = &dev->bar[dev->msix_bar];
     if (b->kind != BUS_PCI_BAR_MEM32 && b->kind != BUS_PCI_BAR_MEM64) return -1;
-    /* The table is dereferenced through the BAR's mapped alias. If the
-     * BAR was not mapped we cannot legally touch the table. */
-    u64 base = b->virt ? b->virt : b->base;
-    if (base == 0) return -1;
+    /* BUG-WP11A-01: the table may ONLY be dereferenced through the BAR's
+     * mapped kernel alias.  Falling back to b->base (the physical
+     * address) when virt == 0 is not a fallback at all - it is a wild
+     * pointer write into an address the kernel page tables may not map.
+     * QEMU e1000e hit exactly that: its MSI-X table lives in BAR3 at
+     * 0xFEBD0000, bus_pci_map_bars() left virt = 0 because the BAR did
+     * not fit its identity-map window, and the old "virt ? virt : base"
+     * fallback faulted at the first table write (#PF cr2=0xFEBD0000).
+     * bus_pci_map_bars() already promised "leave 0 (unmapped) so a
+     * driver fails its probe honestly instead of writing to a wild
+     * address" - this makes the promise true. */
+    if (b->virt == 0) return -1;
+    u64 base = b->virt;
 
     /* Bound check: the table must lie inside the BAR it claims. A table
      * that runs past the window means the BIR/offset decode is wrong and
@@ -943,8 +963,10 @@ int bus_pci_msix_mask(const bus_pci_dev_t *dev, int table_index, int masked) {
     if (dev->msix_bar >= BUS_PCI_MAX_BARS) return -1;
 
     const bus_pci_bar_t *b = &dev->bar[dev->msix_bar];
-    u64 base = b->virt ? b->virt : b->base;
-    if (base == 0) return -1;
+    /* BUG-WP11A-01: same rule as bus_pci_msix_enable() - never touch the
+     * physical address when the BAR has no mapped alias. */
+    if (b->virt == 0) return -1;
+    u64 base = b->virt;
 
     volatile u32 *ctrl = (volatile u32*)(uintptr_t)
         (base + dev->msix_offset + (u32)table_index * BUS_PCI_MSIX_ENTRY_SIZE
@@ -1190,11 +1212,7 @@ int bus_pci_init(void) {
     }
     g_stats.mechanism = g_mechanism;
 
-    int n = bus_pci_enumerate();
-
-    /* Map the memory windows so drivers can dereference their BARs. */
-    for (int i = 0; i < g_dev_count; i++)
-        bus_pci_map_bars(&g_devices[i]);
+    int n = bus_pci_enumerate();   /* maps the BARs as part of the walk */
 
     /* Publish into the WP-08 device tree (spec 4.5). */
     for (int i = 0; i < g_dev_count; i++)
@@ -1242,9 +1260,9 @@ int bus_pci_rescan(void) {
         changes++;
     }
 
-    /* INSERT: present now, and either new, or its node vanished. */
+    /* INSERT: present now, and either new, or its node vanished.
+     * (BARs were remapped by bus_pci_enumerate() above.) */
     for (int i = 0; i < g_dev_count; i++) {
-        bus_pci_map_bars(&g_devices[i]);
         if (g_devices[i].devnode_id) continue;     /* carried over above */
         u32 id = publish_device(&g_devices[i]);
         if (id) changes++;

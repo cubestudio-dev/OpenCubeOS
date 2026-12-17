@@ -1,0 +1,4 @@
+{
+  "_hint": "Intel E810 (ice) status: identity, AQ, MAC, MSI-X, RSS; datapath scope",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

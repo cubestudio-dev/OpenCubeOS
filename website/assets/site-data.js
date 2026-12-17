@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-10d-storage-sd-mmc-and-partition",
-  build: 610,
-  date: "2026-12-14",
-  changes: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-11a-intel-wired-nic",
+  build: 615,
+  date: "2026-12-17",
+  changes: "3.0.0-WP-11a-intel-wired-nic release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-10d-storage-sd-mmc-and-partition release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-11a-intel-wired-nic release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-11a-intel-wired-nic release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
-      size: 10209280,
-      size_h: "9.7 MiB",
-      sha256: "d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
+      name: "opencube-3.0.0-WP-11a-intel-wired-nic.iso",
+      size: 10250240,
+      size_h: "9.8 MiB",
+      sha256: "583b78ac954217dda82c7b493ee1792b0c25b3faa94e943870d1457a9e20ef33",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
-      size: 17173435,
-      size_h: "16.4 MiB",
-      sha256: "b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
+      name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
+      size: 17282646,
+      size_h: "16.5 MiB",
+      sha256: "e9ebfec9ceaaa17e7f04bebd3eb5c14c79c925865d8ce6a612fb31e7f116b746",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-      size: 1179461,
+      name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
+      size: 1193126,
       size_h: "1.1 MiB",
-      sha256: "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
+      sha256: "4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,46 +46,49 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-10d-storage-sd-mmc-and-partition",
-    date: "2026-12-14",
+    version: "3.0.0-WP-11a-intel-wired-nic",
+    date: "2026-12-17",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
-        size: 10209280,
-        size_h: "9.7 MiB",
-        sha256: "d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
+        name: "opencube-3.0.0-WP-11a-intel-wired-nic.iso",
+        size: 10250240,
+        size_h: "9.8 MiB",
+        sha256: "583b78ac954217dda82c7b493ee1792b0c25b3faa94e943870d1457a9e20ef33",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
-        size: 5249024,
+        name: "ocse-3.0.0-WP-11a-intel-wired-nic.iso",
+        size: 5294080,
         size_h: "5.0 MiB",
-        sha256: "7e952ded9b1f72e573dfe7ead19247a4745a23b457b258a7001ef2e02af47a0e",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso"
+        sha256: "a922056870fcf07981e37e7e83b35275d4422098bbca0818766e13152177ee20",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-11a-intel-wired-nic.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-        size: 1179461,
+        name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
+        size: 1193126,
         size_h: "1.1 MiB",
-        sha256: "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz"
+        sha256: "4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
-        size: 17173435,
-        size_h: "16.4 MiB",
-        sha256: "b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip"
+        name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
+        size: 17282646,
+        size_h: "16.5 MiB",
+        sha256: "e9ebfec9ceaaa17e7f04bebd3eb5c14c79c925865d8ce6a612fb31e7f116b746",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
       }
     }
   },
   stats: {
     commands: 9,
-    interfaces: 232,
+    interfaces: 235,
     syscalls: 54,
-    lines: "196,320"
+    lines: "200,456"
   },
   history: [
+    { version: "3.0.0-WP-10d-storage-sd-mmc-and-partition", date: "2026-12-14",
+      iso_sha: "d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a",
+      iso_size: 10209280 },
     { version: "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1", date: "2026-12-14",
       iso_sha: "5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4",
       iso_size: 10176512 },

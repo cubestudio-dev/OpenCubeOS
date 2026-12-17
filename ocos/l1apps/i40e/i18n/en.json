@@ -1,0 +1,4 @@
+{
+  "_hint": "Intel X710/XL710 (i40e) status: queues, RSS, MSI-X, counters",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

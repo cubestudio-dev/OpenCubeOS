@@ -262,6 +262,10 @@
 
 /* i2ctest: shipped as /l1apps/i2ctest.elf (2232 bytes) - not embedded */
 
+/* i40e: shipped as /l1apps/i40e.elf (2336 bytes) - not embedded */
+
+/* ice: shipped as /l1apps/ice.elf (2360 bytes) - not embedded */
+
 /* ifconfig: shipped as /l1apps/ifconfig.elf (1992 bytes) - not embedded */
 
 /* igb: shipped as /l1apps/igb.elf (2232 bytes) - not embedded */
@@ -355,6 +359,8 @@
 /* nf_test: shipped as /l1apps/nf_test.elf (2232 bytes) - not embedded */
 
 /* nic_rw_test: shipped as /l1apps/nic_rw_test.elf (2240 bytes) - not embedded */
+
+/* nic_thru: shipped as /l1apps/nic_thru.elf (2344 bytes) - not embedded */
 
 /* nice: shipped as /l1apps/nice.elf (2232 bytes) - not embedded */
 
@@ -2521,6 +2527,8 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "i2cget", (const u8 *)0, (const u8 *)0, 0, 0, "input", "read an I2C register", "读取 I2C 寄存器" },
     { "i2cset", (const u8 *)0, (const u8 *)0, 0, 0, "input", "write an I2C register", "写入 I2C 寄存器" },
     { "i2ctest", (const u8 *)0, (const u8 *)0, 0, 0, "input", "I2C bus test", "I2C 总线测试" },
+    { "i40e", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "Intel X710/XL710 (i40e) status: queues, RSS, MSI-X, counters", "Intel X710/XL710（i40e）状态：队列、RSS、MSI-X、计数器" },
+    { "ice", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "Intel E810 (ice) status: identity, AQ, MAC, MSI-X, RSS; datapath scope", "Intel E810（ice）状态：标识、AQ、MAC、MSI-X、RSS；数据通路范围" },
     { "ifconfig", (const u8 *)0, (const u8 *)0, 0, 0, "net", "network interface status", "网络接口状态" },
     { "igb", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "igb NIC status", "igb 网卡状态" },
     { "igb_test", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "igb driver test", "igb 驱动测试" },
@@ -2568,6 +2576,7 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "netstat", (const u8 *)0, (const u8 *)0, 0, 0, "net", "socket/connection statistics", "套接字/连接统计" },
     { "nf_test", (const u8 *)0, (const u8 *)0, 0, 0, "net", "netfilter test", "netfilter 测试" },
     { "nic_rw_test", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "NIC loopback test", "网卡回环测试" },
+    { "nic_thru", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "NIC throughput stress (1 x 64 MiB, or 4 x 16 MiB with 4 streams)", "网卡吞吐压测（单流 64 MiB，或 4 并发 x 16 MiB）" },
     { "nice", (const u8 *)0, (const u8 *)0, 0, 0, "core", "priority demo", "优先级演示" },
     { "nvme", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe controller status", "NVMe 控制器状态" },
     { "nvme_conc", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe multi-queue concurrency test", "NVMe 多队列并发测试" },
@@ -2709,5 +2718,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 309;
-#define OC_USERPROGS_COUNT_LITERAL 309
+const u64 OC_USERPROGS_COUNT = 312;
+#define OC_USERPROGS_COUNT_LITERAL 312

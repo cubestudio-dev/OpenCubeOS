@@ -90,6 +90,8 @@
 #define L1SVC_NIC_RW_TEST      18   /* nic_rw_test             */
 #define L1SVC_NIC_WIFI         19   /* wifi [status|scan|...]  */
 #define L1SVC_NIC_BT           20   /* bt [status|usb|test]    */
+#define L1SVC_NIC_I40E         21   /* i40e (X710/XL710)       */
+#define L1SVC_NIC_ICE          22   /* ice (E810)              */
 #define L1SVC_SND_SOUND        1   /* sound                   */
 #define L1SVC_SND_HDA          2   /* hda                     */
 #define L1SVC_SND_AC97         3   /* ac97                    */
@@ -186,6 +188,7 @@
 #define L1SVC_NET_TCPTEST      12   /* tcptest                 */
 #define L1SVC_NET_SSH           13   /* ssh <ip> [port] [user] [pass] */
 #define L1SVC_NET_SSHD         14   /* sshd [port] [user] [pass]    */
+#define L1SVC_NET_NIC_THRU    15   /* nic_thru [ip] [port] [mib] [streams] */
 #define L1SVC_CRYPTO_CRYPTOTEST 1   /* cryptotest              */
 #define L1SVC_CRYPTO_DHTEST     2   /* dhtest                  */
 #define L1SVC_OCIRE_LOG_APPEND    4   /* guard-only: append text to the

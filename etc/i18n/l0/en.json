@@ -829,6 +829,8 @@
   "net_igb_igb_at": "igb: 82575/82576 at ",
   "net_igb_igb_pci": "igb: pci=",
   "net_ixgbe_ixgbe_gbe_at": "ixgbe: 10GbE at ",
+  "net_i40e_not_present": "i40e: not present\n",
+  "net_ice_not_present": "ice: not present\n",
   "net_ixgbe_ixgbe_pci": "ixgbe: pci=",
   "net_other_nforce_pci": "nforce: pci=",
   "net_rtl8139_rtl_at": "rtl8139: 10/100 at ",

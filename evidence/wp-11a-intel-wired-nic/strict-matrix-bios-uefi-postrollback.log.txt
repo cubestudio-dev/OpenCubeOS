@@ -1,0 +1,5 @@
+test-strict: strict-bios-bios-seabios booting under: -cpu qemu64,enforce -machine vmport=off -boot strict=on
+test-strict: strict-bios-bios-seabios GREEN (OCRMECL -> OCBL -> kernel -> ush)
+test-strict: strict-uefi-ovmf booting under: -cpu qemu64,enforce -machine vmport=off -boot strict=on
+test-strict: strict-uefi-ovmf GREEN (OCRMECL -> OCBL -> kernel -> ush)
+test-strict: BOTH TRACKS GREEN under -cpu qemu64,enforce -machine vmport=off -boot strict=on

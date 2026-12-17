@@ -25,15 +25,22 @@
 static driver_nic_device_t g_nic_devs[NIC_MAX_DEVICES];
 static int g_nic_count = 0;
 
+/* WP-11a extension getters, parallel to g_nic_devs. */
+static const driver_nic_ops_ext_t *g_nic_ext[NIC_MAX_DEVICES];
+
 void nic_svc_init(void) {
     memset(g_nic_devs, 0, sizeof(g_nic_devs));
+    memset((void *)g_nic_ext, 0, sizeof(g_nic_ext));
     g_nic_count = 0;
 }
 
 int nic_dev_add(driver_nic_device_t *dev, const driver_nic_ops_t *ops) {
     if (!dev || !ops || !ops->send || !ops->recv) return -1;
     if (!dev->name[0]) return -1;
-    if (dev->type < NIC_TYPE_E1000E || dev->type > NIC_TYPE_OTHER) return -1;
+    /* WP-11a: the old bound was the last enum value (NIC_TYPE_OTHER), so
+     * every family added after it would have been rejected here.  Bound
+     * by the real last enumerator instead. */
+    if (dev->type < NIC_TYPE_E1000E || dev->type > NIC_TYPE_ICE) return -1;
 
     for (int i = 0; i < NIC_MAX_DEVICES; i++) {
         if (g_nic_devs[i].present) continue;
@@ -60,6 +67,44 @@ int nic_dev_add(driver_nic_device_t *dev, const driver_nic_ops_t *ops) {
         return i;
     }
     return -1;
+}
+
+/* WP-11a (spec 七): attach the optional queue/RSS and MSI/MSI-X getters
+ * to a registered device.  Kept separate from nic_dev_add() so that the
+ * v2.0.0 registration contract is untouched. */
+int nic_dev_set_ext(int index, const driver_nic_ops_ext_t *ext) {
+    if (index < 0 || index >= NIC_MAX_DEVICES) return -1;
+    if (!g_nic_devs[index].present) return -1;
+    g_nic_ext[index] = ext;
+    g_nic_devs[index].ext = ext;
+    return 0;
+}
+
+/* Resolve the device a generic accessor should read.  index < 0 means
+ * "the active NIC", which is what the diagnostics commands use. */
+static driver_nic_device_t *nic_ext_resolve(int index) {
+    if (index < 0) return driver_nic_active();
+    if (index >= NIC_MAX_DEVICES) return NULL;
+    return g_nic_devs[index].present ? &g_nic_devs[index] : NULL;
+}
+
+int nic_get_queue_info(int index, nic_queue_info_t *out) {
+    if (!out) return -1;
+    memset(out, 0, sizeof(*out));
+    driver_nic_device_t *d = nic_ext_resolve(index);
+    if (!d) return -1;
+    if (!g_nic_ext[d->index] || !g_nic_ext[d->index]->get_queue_info) return -1;
+    return g_nic_ext[d->index]->get_queue_info(d, out);
+}
+
+int nic_get_irq_info(int index, nic_irq_info_t *out) {
+    if (!out) return -1;
+    memset(out, 0, sizeof(*out));
+    strcpy(out->mode_name, "unknown");
+    driver_nic_device_t *d = nic_ext_resolve(index);
+    if (!d) return -1;
+    if (!g_nic_ext[d->index] || !g_nic_ext[d->index]->get_irq_info) return -1;
+    return g_nic_ext[d->index]->get_irq_info(d, out);
 }
 
 /* BUG-0334 (A8-16): driver send/recv paths are single-instance globals
@@ -178,7 +223,7 @@ int nic_svc_probe_all(void) {
      * below is the historical mainstream-first priority. */
     static const char *const order[] = {
         "e1000e", "igb", "rtl8168", "rtl8125", "rtl810x",
-        "rtl8139", "bcm57xx", "ixgbe", "other",
+        "rtl8139", "bcm57xx", "ixgbe", "i40e", "ice", "other",
     };
     for (unsigned k = 0; k < sizeof(order) / sizeof(order[0]); k++) {
         for (int i = 0; i < drv_framework_count(); i++) {

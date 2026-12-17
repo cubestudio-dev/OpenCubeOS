@@ -214,6 +214,7 @@ static int net_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_NET_TCPTEST:     fn = net_cmd_tcptest;     break;
         case L1SVC_NET_SSH:        fn = net_cmd_ssh;         break;
         case L1SVC_NET_SSHD:       fn = net_cmd_sshd;        break;
+        case L1SVC_NET_NIC_THRU:   fn = net_cmd_nic_thru;   break;
         default: return -1;
     }
     return core_kcap_run_fn(fn, arg, out, cap) == 0 ? 0 : -1;

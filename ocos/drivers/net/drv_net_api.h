@@ -18,8 +18,18 @@
 /* ---- Registry limits ---- */
 #define NIC_MAX_DEVICES  8
 #define NIC_NAME_LEN     16
+/* WP-11a: the widest Intel queue array we track per device.  igb/82576
+ * documents up to 16 RX queues (IGB_NUM_QUEUES in the QEMU model), so
+ * 16 is the ceiling; drivers report their real count through
+ * nic_queue_info_t and never exceed this. */
+#define NIC_MAX_QUEUES   16
 
-/* ---- Driver families ---- */
+/* ---- Driver families ----
+ *
+ * WP-11a adds the 10 GbE / 40 GbE / 100 GbE Intel families that were
+ * missing from the v2.0.0 table.  Values are APPENDED (never renumbered)
+ * so that the L1SVC op table in ocos/interface/l1_svc_ops.h and the
+ * sysapi mirror keep their numbering. */
 typedef enum {
     NIC_TYPE_E1000E  = 1,
     NIC_TYPE_IGB     = 2,
@@ -30,6 +40,9 @@ typedef enum {
     NIC_TYPE_RTL810X = 7,
     NIC_TYPE_BCM57XX = 8,
     NIC_TYPE_OTHER   = 9,
+    NIC_TYPE_E1000   = 10,   /* 8254x legacy (82540EM/82545GM/82541/82571) */
+    NIC_TYPE_I40E    = 11,   /* X710 / XL710 / XXV710 */
+    NIC_TYPE_ICE     = 12,   /* E810 */
 } driver_nic_type_t;
 
 /* Per-driver operations.  send/recv are mandatory; link_status/get_mac
@@ -56,6 +69,7 @@ struct driver_nic_device {
     const driver_nic_ops_t *ops;
     void    *priv;
     int      index;
+    const struct driver_nic_ops_ext *ext;   /* WP-11a optional getters */
 };
 
 /* Per-driver init entry points (see file-header documentation). */
@@ -85,6 +99,49 @@ void driver_nic_resume(void);
 extern "C" {
 #endif
 
+/* ---- WP-11a extension interfaces (spec 七) ----
+ *
+ * The specification requires three query interfaces on top of the
+ * v2.0.0 send/recv/link/mac contract:
+ *
+ *   1. queue + RSS state  -> diagnostics and the throughput stress test
+ *      need to know how many queues the device really runs and whether
+ *      RSS is actually distributing across them;
+ *   2. MSI/MSI-X state    -> the interrupt-routing audit must be able to
+ *      report the mode the device ended up in (MSI-X / MSI / INTx /
+ *      polling) and which vector was bound;
+ *   3. per-queue counters -> the stress test needs per-queue RX counts to
+ *      prove distribution instead of assuming it.
+ *
+ * Drivers that do not implement a getter leave the pointer NULL; the
+ * generic accessors below then report "unsupported" (-1) so that the
+ * upper layer never has to guess. */
+typedef struct nic_queue_info {
+    u16 num_tx_queues;      /* queues actually programmed and enabled  */
+    u16 num_rx_queues;      /* queues actually programmed and enabled  */
+    u16 num_msix_vectors;   /* MSI-X table entries the device exposes  */
+    u8  rss_enabled;        /* RSS active in hardware                  */
+    u8  rss_table_size;     /* RETA entries (0 when RSS is off)        */
+    u8  rss_key_len;        /* RSSRK bytes programmed                  */
+    u32 rss_type;           /* MRQC RSS Field Enable bits in force     */
+    u64 queue_rx[NIC_MAX_QUEUES];   /* per-queue RX frame counters     */
+    u64 queue_tx[NIC_MAX_QUEUES];   /* per-queue TX frame counters     */
+} nic_queue_info_t;
+
+typedef struct nic_irq_info {
+    u8  mode;               /* bus_pci_irq_mode_t value as programmed  */
+    u8  vector;             /* LAPIC vector bound (0 = none)           */
+    u8  num_vectors;        /* MSI-X vectors actually mapped           */
+    char mode_name[16];     /* "msix" / "msi" / "intx" / "polling"     */
+} nic_irq_info_t;
+
+/* Getters a driver may provide.  Both fill the caller's struct and
+ * return 0 on success, -1 when the device cannot report it. */
+typedef struct driver_nic_ops_ext {
+    int (*get_queue_info)(driver_nic_device_t *dev, nic_queue_info_t *out);
+    int (*get_irq_info)(driver_nic_device_t *dev, nic_irq_info_t *out);
+} driver_nic_ops_ext_t;
+
 /* Probe descriptor each nic driver declares in its own file:
  *   static const nic_drv_ops_t g_probe = { my_probe };
  *   OC_DRIVER_DECL("nic", "e1000e", &g_probe, "Intel E1000E");
@@ -97,6 +154,17 @@ typedef struct {
 /* Add a probed card to the NIC service table (was the L1-surface
  * driver_nic_register(); internal since v2.0.0). */
 int nic_dev_add(driver_nic_device_t *dev, const driver_nic_ops_t *ops);
+
+/* Register the optional WP-11a extension getters for a device.  Called
+ * by a driver right after nic_dev_add(); `ext` must stay valid for the
+ * device lifetime (drivers pass a static struct). */
+int nic_dev_set_ext(int index, const driver_nic_ops_ext_t *ext);
+
+/* Generic WP-11a accessors: resolve the active (or indexed) device and
+ * call its getter.  Return -1 when the driver has no getter so callers
+ * can print "unsupported" instead of fabricating values. */
+int nic_get_queue_info(int index, nic_queue_info_t *out);
+int nic_get_irq_info(int index, nic_irq_info_t *out);
 
 #ifdef __cplusplus
 }
