@@ -681,9 +681,23 @@ SRC_EXCLUDE := website/public/downloads website/out website/.next website/node_m
 # only a development fallback and is announced loudly so a pre-tag cut
 # can never masquerade as the release asset again.
 SRC_REV := $(shell git -C $(OC_ROOT) rev-parse -q --verify "refs/tags/v$(OC_RELEASE_VERSION)" 2>/dev/null || echo HEAD)
+# CI GREEN FIX (WP-11a): every `git` invocation below MUST run with
+# core.quotePath=false.  Git quotes non-ASCII paths by default when stdout
+# is not a tty, so on a GitHub runner `git ls-files` emitted
+#   "docs/VMware-\351\252\214\350\257\201\346\270\205\345\215\225.md"
+# (quotes and octal escapes part of the string).  That line then went
+# through `$$(cat ...)` word-splitting into `git archive -- <pathspec>`,
+# where the leading quote is a literal character - so git reported
+#   fatal: pathspec '"docs/VMware-\351\252..."' did not match any files
+#   make: *** [Makefile:689: src-zip] Error 128
+# and the CI `build` job failed on every push while the SAME rule succeeded
+# locally, because this workstation has core.quotePath=false set in its git
+# config.  Forcing the setting per-invocation makes the rule independent of
+# the runner's global config instead of depending on the operator's.
+GITQ := git -c core.quotePath=false -C $(OC_ROOT)
 src-zip:
 	@mkdir -p $(DIST)
-	@git -C $(OC_ROOT) ls-files \
+	@$(GITQ) ls-files \
            | grep -vE '^($(subst $(space),|,$(SRC_EXCLUDE)))(/|$$)' > $(DIST)/.srclist \
            || true
 	@if [ ! -s $(DIST)/.srclist ]; then echo "src-zip: not a git checkout - use 'make dist'" >&2; exit 1; fi
@@ -691,12 +705,12 @@ src-zip:
 	    echo "src-zip: WARNING - tag v$(OC_RELEASE_VERSION) not found, cutting from HEAD (development cut, NOT a release asset)"; \
 	else \
 	    echo "src-zip: cutting from tag v$(OC_RELEASE_VERSION) ($(SRC_REV))"; \
-	    git -C $(OC_ROOT) ls-tree -r --name-only $(SRC_REV) > $(DIST)/.taglist; \
+	    $(GITQ) ls-tree -r --name-only $(SRC_REV) > $(DIST)/.taglist; \
 	    grep -Fx -f $(DIST)/.taglist $(DIST)/.srclist > $(DIST)/.srclist.tmp || true; \
 	    mv $(DIST)/.srclist.tmp $(DIST)/.srclist; \
 	    rm -f $(DIST)/.taglist; \
 	fi
-	@git -C $(OC_ROOT) archive --format=zip -o $(SRC_ZIP) $(SRC_REV) -- $$(cat $(DIST)/.srclist)
+	@$(GITQ) archive --format=zip -o $(SRC_ZIP) $(SRC_REV) -- $$(cat $(DIST)/.srclist)
 	@rm -f $(DIST)/.srclist
 	@# WP-all-drivers-datasheet-rebase: strip the commit id from the zip
 	@# comment and pin every entry timestamp. `git archive` writes the commit
