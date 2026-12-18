@@ -9,6 +9,6 @@
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
     "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-    "package_sha256": "eaf2eea7156340ed5bc6a55835ee516ddf39e7034e4f697df306088b0006283f",
-    "package_size": 1199334
+    "package_sha256": "60dc80aa855290504634f9f92644ff9a0d623631be28577298d01996d7167b28",
+    "package_size": 1199348
 }
