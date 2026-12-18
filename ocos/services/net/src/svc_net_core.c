@@ -3883,6 +3883,14 @@ int net_accept(int listen_fd, u32 *client_ip, u16 *client_port) {
     }
 }
 
+int net_socket_same_conn(int fd_a, int fd_b) {
+    if (fd_a < 0 || fd_a >= MAX_SOCKETS || !g_sockets[fd_a].in_use) return 0;
+    if (fd_b < 0 || fd_b >= MAX_SOCKETS || !g_sockets[fd_b].in_use) return 0;
+    if (fd_a == fd_b) return 1;
+    if (g_sockets[fd_a].type != SOCK_TCP || g_sockets[fd_b].type != SOCK_TCP) return 0;
+    return g_sockets[fd_a].net_tcp_conn == g_sockets[fd_b].net_tcp_conn;
+}
+
 int net_send(int fd, const void *data, int len) {
     if (fd < 0 || fd >= MAX_SOCKETS || !g_sockets[fd].in_use) return -1;
     if (g_sockets[fd].type == SOCK_TCP) {
@@ -3987,6 +3995,21 @@ int net_recv(int fd, void *buf, int len) {
                 return n;
             }
         }
+        /* WP-11a HTTPS fix: report a REAL end-of-stream.
+         *
+         * A peer FIN moves the connection to CLOSE_WAIT and no more bytes
+         * can ever arrive, but this function used to return -1 here - the
+         * same code as "no data yet" - so no caller could tell "the peer
+         * is gone" from "wait a moment".  The TLS record layer needs that
+         * distinction: without it net_tcp_read_exact() could not classify
+         * a hard close as EOF, fell through to its 15 s timeout path, and
+         * a truncated HTTPS download took 89 s to be reported (measured:
+         * normal 0.8 s vs premature-EOF 89.1 s on the same ISO) instead of
+         * failing fast.  Return 0 - the documented "peer closed" value
+         * that net_tls_recv() and the wget loop already test for. */
+        if (g_tcp_conns[conn].state == TCP_CLOSE_WAIT &&
+            g_tcp_conns[conn].rx_len == 0)
+            return 0;
         return -1;
     } else {
         /* UDP: wait for data. */

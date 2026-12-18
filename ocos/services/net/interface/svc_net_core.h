@@ -119,6 +119,16 @@ int net_bind(int fd, u32 ip, u16 port);
 int net_connect(int fd, u32 ip, u16 port);
 int net_accept(int listen_fd, u32 *client_ip, u16 *client_port);
 
+/* WP-11a FIX (§4.2): report whether two socket descriptors are backed by the
+ * SAME TCP connection.  sshd's "one session at a time" probe re-entered
+ * net_accept() during a live session; net_accept() hands out a SECOND
+ * descriptor onto the session's own conn, and the probe then greeted that
+ * connection with a fresh SSH banner.  Clients read "SSH-2.0-..." twice and
+ * aborted with "Invalid packet blocking".  The probe now compares the two
+ * descriptors and leaves its own connection strictly alone.
+ * Returns 1 when both are TCP sockets on the same connection, else 0. */
+int net_socket_same_conn(int fd_a, int fd_b);
+
 /* BUG-0132 FIX: cooperative cancellation for net_accept(). A blocking
  * server command (e.g. sshd) used to freeze the whole console for the
  * full accept timeout: the accept poll loop never drained the keyboard
