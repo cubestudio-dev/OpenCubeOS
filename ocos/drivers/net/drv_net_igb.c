@@ -687,6 +687,83 @@ static int driver_nic_igb_setup(driver_nic_igb_dev_t *d, u8 bus, u8 dev, u8 func
     return 0;
 }
 
+/* WP-11a spec 4.4: S3 resume replay (igb).
+ *
+ * Same shape as the e1000e hook: the platform reset wipes the device
+ * registers, while the descriptor rings and packet buffers in RAM
+ * survive.  Re-program the device against the EXISTING rings - no
+ * re-allocation, no re-probe - so the resumed system keeps the same NIC
+ * and MAC.
+ *
+ * The ring bases/head/tail are recovered from the driver's own ring
+ * pointers, which is what makes this a replay rather than a re-init:
+ * re-running setup_rxq() would allocate NEW frames and leak the old
+ * ones.  Order follows the documented flow: disable RCTL, re-arm every
+ * queue, then re-enable RCTL/TCTL. */
+void driver_nic_igb_resume(void) {
+    driver_nic_igb_dev_t *d = &g_igb;
+    if (!d->up) return;
+    if (!d->mmio) return;
+
+    driver_pci_write_config(d->bus, d->dev, d->func,
+                            0x10, (u32)(uintptr_t)d->mmio);
+    driver_nic_igb_pci_enable(d);
+
+    driver_nic_igb_wreg(d, IGB_RCTL, 0);
+    driver_nic_igb_wreg(d, IGB_TCTL, 0);
+    driver_nic_igb_wreg(d, IGB_IMC, 0xFFFFFFFFu);
+
+    int nq = d->num_rx_queues ? d->num_rx_queues : 1;
+    for (int q = 0; q < nq; q++) {
+        if (!d->rx_descs[q]) continue;
+        u32 rbase = IGB_RXQ_BASE(q);
+        /* Clear the write-back state: a stale DD bit would make the
+         * first post-resume poll consume a descriptor the device never
+         * wrote, reading garbage as a frame. */
+        for (int i = 0; i < IGB_NUM_DESC; i++) {
+            d->rx_descs[q][i].pkt_addr = (u64)(uintptr_t)d->rx_bufs[q][i];
+            d->rx_descs[q][i].hdr_addr = 0;
+            d->rx_descs[q][i].wb.status_error = 0;
+            d->rx_descs[q][i].wb.length = 0;
+        }
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DBAL, (u32)(uintptr_t)d->rx_descs[q]);
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DBAH, 0);
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DLEN,
+                 (u32)(sizeof(driver_nic_igb_rx_desc_t) * IGB_NUM_DESC));
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DH, 0);
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DT, IGB_NUM_DESC - 1);
+        driver_nic_igb_wreg(d, rbase + 0x0C,
+                 IGB_SRRCTL_DESCTYPE_ADV_ONEBUF | IGB_SRRCTL_BSIZEPKT_2KB);
+        driver_nic_igb_wreg(d, rbase + IGB_Q_DCTL, IGB_Q_ENABLE);
+    }
+
+    int ntq = d->num_tx_queues ? d->num_tx_queues : 1;
+    for (int q = 0; q < ntq; q++) {
+        if (!d->tx_descs[q]) continue;
+        u32 tbase = IGB_TXQ_BASE(q);
+        memset((void *)d->tx_descs[q], 0, PMM_PAGE_SIZE);
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DBAL, (u32)(uintptr_t)d->tx_descs[q]);
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DBAH, 0);
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DLEN,
+                 (u32)(sizeof(driver_nic_igb_tx_desc_t) * IGB_NUM_DESC));
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DH, 0);
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DT, 0);
+        driver_nic_igb_wreg(d, tbase + IGB_Q_DCTL, IGB_Q_ENABLE);
+    }
+
+    /* RSS depends on RXCSUM, which is only writable with RCTL disabled
+     * (the init path makes the same point) - so replay it here, before
+     * re-enabling receive. */
+    driver_nic_igb_rss_setup(d);
+
+    driver_nic_igb_wreg(d, IGB_RCTL,
+             IGB_RCTL_EN | IGB_RCTL_UPE | IGB_RCTL_MPE |
+             IGB_RCTL_BAM | IGB_RCTL_SECRC);
+    driver_nic_igb_wreg(d, IGB_TIPG, 0x0060200Au);
+    driver_nic_igb_wreg(d, IGB_TCTL,
+             IGB_TCTL_EN | IGB_TCTL_PSP | (0x0Fu << 4) | (0x3Fu << 12));
+}
+
 static int driver_nic_igb_ops_send(driver_nic_device_t *ndev, const void *buf, int len);
 static int driver_nic_igb_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen);
 static int driver_nic_igb_ops_link(driver_nic_device_t *ndev);

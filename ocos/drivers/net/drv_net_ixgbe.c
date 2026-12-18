@@ -555,6 +555,71 @@ static int driver_nic_ixgbe_setup(driver_nic_ixgbe_dev_t *d, u8 bus, u8 dev, u8 
     return 0;
 }
 
+/* WP-11a spec 4.4: S3 resume replay (ixgbe).
+ *
+ * Same contract as the e1000e/igb hooks: the platform reset wipes the
+ * device registers but the descriptor rings and buffers in RAM survive,
+ * so re-program the device against the EXISTING rings instead of
+ * re-allocating them (re-running the setup path would leak every old
+ * frame and lose the MAC).  Register encodings follow the BUG-0331
+ * corrections already documented in this file: per-queue stride 0x40,
+ * queue enable at DCTL bit 25, RXEN in RXCTRL. */
+void driver_nic_ixgbe_resume(void) {
+    driver_nic_ixgbe_dev_t *d = &g_ixgbe;
+    if (!d->up) return;
+    if (!d->mmio) return;
+
+    driver_pci_write_config(d->bus, d->dev, d->func,
+                            0x10, (u32)(uintptr_t)d->mmio);
+    driver_nic_ixgbe_pci_enable(d);
+
+    ix_wreg(d, IXGBE_RXCTRL, 0);            /* disable receive first */
+    ix_wreg(d, IXGBE_EIMC, 0xFFFFFFFFu);    /* mask interrupts (polling) */
+
+    int nq = d->num_rx_queues ? d->num_rx_queues : 1;
+    for (int q = 0; q < nq; q++) {
+        if (!d->rx_descs[q]) continue;
+        u32 rbase = IXGBE_RXQ_BASE(q);
+        /* Drop stale write-back so the first post-resume poll does not
+         * consume a descriptor the device never wrote. */
+        for (int i = 0; i < IXGBE_NUM_DESC; i++) {
+            d->rx_descs[q][i].addr = (u64)(uintptr_t)d->rx_bufs[q][i];
+            d->rx_descs[q][i].cmd_type_len = 0;   /* RX wb: status_error */
+            d->rx_descs[q][i].olinfo_status = 0;  /* RX wb: length|vlan  */
+        }
+        ix_wreg(d, rbase + IXGBE_Q_DBAL, (u32)(uintptr_t)d->rx_descs[q]);
+        ix_wreg(d, rbase + IXGBE_Q_DBAH, 0);
+        ix_wreg(d, rbase + IXGBE_Q_DLEN,
+                (u32)(sizeof(driver_nic_ixgbe_desc_t) * IXGBE_NUM_DESC));
+        ix_wreg(d, rbase + IXGBE_Q_DH, 0);
+        ix_wreg(d, rbase + IXGBE_Q_DT, IXGBE_NUM_DESC - 1);
+        ix_wreg(d, IXGBE_SRRCTL(q),
+                IXGBE_SRRCTL_DESCTYPE_ADV_ONEBUF | IXGBE_SRRCTL_BSIZEPKT_2KB);
+        ix_wreg(d, rbase + IXGBE_Q_DCTL, (1u << 25));
+    }
+
+    int ntq = d->num_tx_queues ? d->num_tx_queues : 1;
+    for (int q = 0; q < ntq; q++) {
+        if (!d->tx_descs[q]) continue;
+        u32 tbase = IXGBE_TXQ_BASE(q);
+        memset((void *)d->tx_descs[q], 0, PMM_PAGE_SIZE);
+        ix_wreg(d, tbase + IXGBE_Q_DBAL, (u32)(uintptr_t)d->tx_descs[q]);
+        ix_wreg(d, tbase + IXGBE_Q_DBAH, 0);
+        ix_wreg(d, tbase + IXGBE_Q_DLEN,
+                (u32)(sizeof(driver_nic_ixgbe_desc_t) * IXGBE_NUM_DESC));
+        ix_wreg(d, tbase + IXGBE_Q_DH, 0);
+        ix_wreg(d, tbase + IXGBE_Q_DT, 0);
+        ix_wreg(d, tbase + IXGBE_Q_DCTL, (1u << 25));
+    }
+
+    /* RSS needs the receiver disabled (same constraint as init). */
+    driver_nic_ixgbe_rss_setup(d);
+
+    ix_wreg(d, IXGBE_HLREG0, (1u << 0) | (1u << 1));
+    ix_wreg(d, IXGBE_FCTRL, IXGBE_FCTRL_MPE | IXGBE_FCTRL_BAM);
+    ix_wreg(d, IXGBE_RXCTRL, 1u);   /* RXEN */
+}
+
 static int driver_nic_ixgbe_ops_send(driver_nic_device_t *ndev, const void *buf, int len);
 static int driver_nic_ixgbe_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen);
 static int driver_nic_ixgbe_ops_link(driver_nic_device_t *ndev);

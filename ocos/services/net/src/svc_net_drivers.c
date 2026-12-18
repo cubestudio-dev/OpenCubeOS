@@ -223,7 +223,7 @@ int nic_svc_probe_all(void) {
      * below is the historical mainstream-first priority. */
     static const char *const order[] = {
         "e1000e", "igb", "rtl8168", "rtl8125", "rtl810x",
-        "rtl8139", "bcm57xx", "ixgbe", "i40e", "ice", "other",
+        "rtl8139", "bcm57xx", "ixgbe", "i40e", "ice", "e835", "other",
     };
     for (unsigned k = 0; k < sizeof(order) / sizeof(order[0]); k++) {
         for (int i = 0; i < drv_framework_count(); i++) {
@@ -237,14 +237,25 @@ int nic_svc_probe_all(void) {
     return -1;
 }
 
-/* WP-10-chinese_support-fix2: S3 resume hook. The kernel routes through
- * a single NIC (driver_nic_probe_all picks the first family that
- * probes); only the e1000e family has a register replay today. Other
- * families get the generic PCI command restore from
- * driver_pci_restore_commands() and need a same-shape replay hook if
- * they are ever resumed on real hardware (recorded in KNOWN_ISSUES). */
+/* WP-10-chinese_support-fix2 + WP-11a spec 4.4: S3 resume hook.
+ *
+ * The kernel routes through a single NIC (driver_nic_probe_all picks the
+ * first family that probes), but which family that is depends on the
+ * machine - so the replay has to cover EVERY family this build ships,
+ * not just e1000e. Each hook is a no-op unless its own device was up
+ * before the sleep (they all test their `up` flag first), which makes
+ * calling them all unconditionally safe and keeps the dispatcher free of
+ * a second copy of the probe-priority logic.
+ *
+ * Families without a hook (rtl*, bcm57xx) only get the generic PCI
+ * command restore from driver_pci_restore_commands(); that limitation is
+ * recorded in KNOWN_ISSUES (KI-WP11A-15) rather than silently ignored. */
 void driver_nic_resume(void) {
     driver_nic_e1000e_resume();
+    driver_nic_igb_resume();
+    driver_nic_ixgbe_resume();
+    driver_nic_i40e_resume();
+    driver_nic_ice_resume();
 }
 
 /* ---- v2.0.0 file-local service identity ---- */

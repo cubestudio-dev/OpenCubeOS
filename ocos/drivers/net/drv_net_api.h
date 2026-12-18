@@ -43,6 +43,7 @@ typedef enum {
     NIC_TYPE_E1000   = 10,   /* 8254x legacy (82540EM/82545GM/82541/82571) */
     NIC_TYPE_I40E    = 11,   /* X710 / XL710 / XXV710 */
     NIC_TYPE_ICE     = 12,   /* E810 */
+    NIC_TYPE_E835    = 13,   /* E835 (800-series, PCI id 1248/1249/124a/1256) */
 } driver_nic_type_t;
 
 /* Per-driver operations.  send/recv are mandatory; link_status/get_mac
@@ -75,6 +76,13 @@ struct driver_nic_device {
 /* Per-driver init entry points (see file-header documentation). */
 int driver_nic_e1000e_init(driver_pci_dev_t *pdev);
 void driver_nic_e1000e_resume(void);
+/* WP-11a spec 4.4: S3 resume replay hooks.  Each family replays the
+ * device-visible state against the rings that survived in RAM; i40e/ice
+ * additionally re-establish firmware/AQ-owned queue enable state. */
+void driver_nic_igb_resume(void);
+void driver_nic_ixgbe_resume(void);
+void driver_nic_i40e_resume(void);
+void driver_nic_ice_resume(void);
 int driver_nic_igb_init(driver_pci_dev_t *pdev);
 int driver_nic_ixgbe_init(driver_pci_dev_t *pdev);
 int driver_nic_rtl8139_init(driver_pci_dev_t *pdev);
