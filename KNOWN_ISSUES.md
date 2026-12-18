@@ -1093,29 +1093,66 @@ verification record §0.3).
 
 Status: 真机待验 / datapath deliberately out of scope.
 
-## KI-WP11A-08 (WP-11a, source limitation, 真机待验): E835 is a real
-## product with no published register-level datasheet, so no driver was
-## written
+## KI-WP11A-08 (WP-11a, B-grade implementation, 真机待验): E835 has no
+## register-level datasheet; a driver WAS written from same-family
+## architecture plus independently verifiable hardware principles
+
+### What exists (A-grade evidence)
 
 E835 is real: 7 nm, up to 200GbE, SKUs `E835-CCEM1`, `E835-XXVDA2`,
 `EZE835CCAM1`. Intel's product brief (docid 913514) states at line 13
 that driver compatibility covers "800 Series Controllers (E835, E830,
 and E810)" and at line 35 that the 800 series is the 200Gb/100Gb E835
-family.
+family. PCI device IDs `0x1248`, `0x1249`, `0x124a`, `0x1256` come from
+the public `pci.ids` database (vendor `0x8086`), which is A-grade for
+identification purposes.
 
-There is, however, **no register-level datasheet** for E835 - only the
-4-page brief.
+### What does NOT exist (and is never claimed)
 
-"Driver compatible" does not mean "same register map": the E810-vs-XL710
-comparison in the verification record proves Intel changes register
-names and addresses wholesale between architectures, so E835 registers
-cannot be inferred from E810.
+There is **no register-level datasheet** for E835 - only the 4-page
+brief. "Driver compatible" does not mean "identical register map": the
+E810-vs-XL710 comparison in the verification record proves Intel
+renames and renumbers registers wholesale between architectures.
 
-Per the brief's own compatibility statement, an E835 would be expected
-to work through an E810-class driver. Since that datapath is itself
-unimplemented (KI-WP11A-07), no E835 claim is made.
+**Therefore E835 has zero A-grade register evidence.** No E810 address
+is presented as an E835 fact anywhere in this repository.
 
-Status: 真机待验 / no datasheet available.
+### What was implemented, and on what basis (B-grade)
+
+`ocos/drivers/net/drv_net_e835.c` implements a complete probe plus
+queue/descriptor/datapath driver. Its evidence class is **B-GRADE**,
+built from two independently checkable sources:
+
+1. **Same-family architecture**: the brief itself declares 800-series
+   driver compatibility (line 13), so the LAN queue register layout
+   (`PFLAN_*`, `QRX_*`, `QTX_*`, `GLTCLAN_*`) is ASSUMED shared with
+   E810. The header comment labels every such offset `ASSUMPTION`, not
+   fact.
+2. **Linux hardware principles**: queue-enable handshake (write
+   `QENA_REQ`, poll `QENA_STAT`), TAIL doorbell advance, descriptor DD
+   bit as hardware completion, `EOP|RS` command bits in the TX
+   descriptor - general Intel queue-engine behaviour visible in the
+   in-tree Linux drivers. The implementation is **independently
+   written**, Apache-2.0, with **no GPL code copied** (license
+   isolation).
+
+### Deliberately NOT claimed
+
+RSS and MSI-X multi-vector are **not implemented for E835**: both need
+the Admin Queue (AQ) engine, which only an A-grade register manual can
+specify. Claiming them from a same-family guess would be fabrication.
+
+### Why the B-grade risk is visible, not hidden
+
+E835 `send`/`recv` only report success when the device genuinely sets a
+descriptor DD bit. If the same-family offset assumption is wrong, the
+failure surfaces as probe failure or a dead datapath - **it cannot
+silently pretend to work**. One run on real hardware falsifies or
+confirms it.
+
+Status: **B 级已实现 / 真机待验 (B-grade implemented, pending real
+hardware)**. Listed in the closure report under the B-grade column,
+never mixed into A-grade evidence.
 
 ## KI-WP11A-09 (WP-11a, environment limit, NOT a driver defect): QEMU's
 ## e1000e model cannot demonstrate RX multi-queue, because
@@ -1547,3 +1584,146 @@ here as an inherited blocker, not as a WP-11a regression, and it is
 
 The harness correction matters on its own: any earlier "HTTPS 7/7"
 claim produced by this script must be regarded as unsound.
+
+## KI-WP11A-15 (WP-11a, REAL kernel defect FOUND and FIXED): incoming
+## sshd greeted the live session's own connection with a second SSH
+## banner, so every client aborted with "Invalid packet blocking"
+
+### Symptom
+
+`tools/ssh_g11a_e2e.py` server-direction checks were flaky in the worst
+way: one ISO passed all three (`sshd-listen`, `sshd-exec`,
+`sshd-capture-log`), and minutes later the SAME ISO failed at the banner
+stage with
+
+```
+paramiko.ssh_exception.SSHException: Invalid packet blocking
+```
+
+Repeated runs reproduced the failure deterministically, which rules out
+"TCG is slow" and "the harness is racing".
+
+### Root cause (proved by packet capture, not inferred)
+
+A `filter-dump` of a failing run showed the guest sending TWO banner
+segments at consecutive sequence numbers **on the one connection the
+client was using**:
+
+```
++6.046  guest->host seq=...583 len=31  "SSH-2.0-Open..."
++6.048  guest->host seq=...614 len=31  "SSH-2.0-Open..."
+```
+
+A client that has already consumed one protocol version line reads the
+second one where a binary KEXINIT packet belongs. paramiko's framing
+check then fails and it aborts.
+
+The second banner came from `net_sshd_probe_extra_connection()`, the
+"one session at a time" feature: it re-entered `net_accept()` while the
+session was live, and `net_accept()` matched peers by
+`(local_port, sock_fd < 0, ESTABLISHED)`. The probe could be handed a
+**second descriptor onto the session's own TCP connection**, then sent
+it `SSHD_BANNER` followed by a `DISCONNECT` - corrupting the live
+session's byte stream.
+
+### Fix
+
+1. `net_sshd_probe_extra_connection()` now takes the session's socket
+   and compares it with what `net_accept()` returned, using a new
+   `net_socket_same_conn(fd_a, fd_b)` accessor (added to
+   `svc_net_core.c` / `svc_net_core.h`). Identical connection => the
+   extra descriptor is closed and the peer is left strictly alone.
+2. A genuinely different peer is still refused exactly as before
+   (banner + `DISCONNECT` + close), so the security behaviour is
+   preserved.
+3. `g_sshd_session_active` now tracks whether the session slot is
+   occupied, documenting the invariant that made the bug possible.
+
+### Verification
+
+`tools/ssh_g11a_e2e.py` on the rebuilt ISO: **5/5 ALL PASS**
+(`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`,
+`sshd-capture-log`). The serial trace shows the exec completing and the
+session closing cleanly.
+
+### Why this was hard to catch, and must not regress
+
+The duplicate banner is invisible in the serial log (it is TCP-level
+duplication of an application-level message) and invisible in a passing
+run. **Any future change to `net_accept()`'s peer-matching rule or to
+sshd's extra-connection probe must keep the identity check.** Reproduce
+with `-object filter-dump` and count `SSH-2.0-` segments per connection:
+exactly one is legal.
+
+## KI-WP11A-16 (WP-11a, HISTORICAL FALSE POSITIVE, now retracted): the
+## earlier "HTTPS 7/7" claim was unsound and is recorded as a false
+## positive, not as history
+
+The "HTTPS 7/7" figure that appeared in earlier WP-11a material was
+produced by `tools/run_fix4_https_e2e.py` whose **three original
+predicates could not fail**: each one was satisfied by boot noise or by
+a substring that the test itself injected, so the checks were incapable
+of reporting a failure. A gate that cannot go red is not a gate.
+
+This is recorded here explicitly so that no later reader mistakes it
+for a regression ("it used to be 7/7, now it is 8/8"). The honest
+sequence is:
+
+- claimed 7/7 => **false positive, retracted** (this entry);
+- real HTTPS result after the predicates were rewritten to be
+  falsifiable: **8/8 PASS**, dynamically verified.
+
+The rewritten harness was itself validated in both directions: it
+reports PASS on a working build and FAIL on a deliberately broken one.
+Any future edit to those predicates must preserve that property.
+
+## KI-WP11A-17 (WP-11a, REAL kernel defect FOUND and FIXED): synchronous
+## serial logging on the SSH critical path added ~426 s to one handshake
+
+### Symptom
+
+Incoming-sshd sessions stalled after NEWKEYS: the guest appeared to do
+nothing for minutes, and paramiko clients gave up at `auth_timeout`.
+
+### Root cause (proved by tick-stamped tracing)
+
+`screen_console_puts()` drives the emulated 16550 UART synchronously; a
+single `[sshd] ...` line costs roughly **1000 timer ticks** under QEMU
+TCG. The pre-fix trace showed
+
+```
+@29045   recv_enc OK: type=5 plen=16
+@456005  SEND pkt: ... total_unenc=32
+```
+
+i.e. **426,960 ticks (~426 s) between receiving SERVICE_REQUEST and
+sending SERVICE_ACCEPT**, while the pcap showed the reply leaving
+420.3 s after the request - exactly the client's `auth_timeout`. The
+stall sat inside two `net_sshd_log_hex()` calls (`SERVICE_REQUEST
+payload:` and `SERVICE_ACCEPT payload:`), because that helper called
+`screen_console_puts` directly and bypassed the log deferral that had
+been added for the KEX phase only.
+
+### Fix
+
+1. Defer sshd serial logging for the **whole session**, not just KEX:
+   entries are appended to a 4096-byte ring (`g_sshd_logring`,
+   `g_sshd_log_defer`) and flushed once at session end, on every exit
+   path.
+2. `net_sshd_log_hex()` now formats through `net_sshd_log()`; it must
+   **never** call `screen_console_puts` directly again.
+3. The channel loop treats a post-exec receive timeout as a normal peer
+   close (`return 0`, logged) instead of reporting failure.
+
+### Verification
+
+The same handshake dropped from ~456,000 ticks to **~29,180 ticks
+(~3 s)**, and `exec_command("uname")` returned `Open Cube OS`.
+
+### Do not undo this
+
+The stall looked exactly like a "TCG is simply slow" environment excuse
+and was accepted as such for a while. It was a real
+logging-on-the-critical-path defect. **Any new logging added inside the
+sshd session paths must go through `net_sshd_log()`** so that deferral
+still applies.
