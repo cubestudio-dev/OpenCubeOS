@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0-WP-11a-intel-wired-nic",
-  "build": 626,
-  "time": "2026-12-17",
-  "changes": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
-  "description": {
-    "en": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
-    "zh": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues."
-  },
-  "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-  "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-  "package_sha256": "4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3",
-  "package_size": 1193126
+    "version": "3.0.0-WP-11a-intel-wired-nic",
+    "build": 627,
+    "time": "2026-12-18",
+    "changes": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "description": {
+        "en": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues."
+    },
+    "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
+    "package_sha256": "2573cea5ee2f299ba52cccf7fbffcc280aefcbf3422fc80290e33a36e60697f7",
+    "package_size": 1199324
 }
