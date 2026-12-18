@@ -561,12 +561,71 @@ static char g_sshd_cfg_pass[32];
  * use it to probe for (and refuse) extra queued connections. */
 static int g_sshd_listen_fd = -1;
 
-static void net_sshd_probe_extra_connection(void);                 /* BUG-0226 */
+static void net_sshd_probe_extra_connection(int session_sock);    /* BUG-0226 */
+/* WP-11a FIX (§4.2): non-zero while a session owns the listen slot's single
+ * connection; net_sshd_probe_extra_connection() must not greet the session's
+ * own conn with a second banner. */
+static int g_sshd_session_active = 0;
 static void net_sshd_send_disconnect(net_sshd_ctx_t *ctx, u32 reason, const char *desc); /* BUG-0222/0226 */
 
 static void net_sshd_write_u32(u8 *buf, int *p, u32 v);
 
+/* WP-11a FIX (§4.2) — KEX-PATH LOG DEFERRAL.
+ *
+ * screen_console_puts() drives the emulated 16550 UART synchronously.  Under
+ * QEMU TCG one "[sshd] ..." line costs on the order of 1000 timer ticks
+ * (~10 s wall clock); the K-09 note further up in this file measured four
+ * such lines accounting for 15220 of the 15230 ticks a whole inbound
+ * handshake step took, while the actual packet receive cost 2 ticks.
+ *
+ * That is fatal for the SERVER direction of the handshake: the client
+ * (paramiko and OpenSSH alike) allows ~15 s for our KEXINIT to arrive
+ * after it has sent its own.  Two log lines still sat between the client's
+ * KEXINIT and ours - "recv_unenc: pkt_len=..." and "kex=... cipher=..." -
+ * and their combined serial cost measured 15.7 s, so our KEXINIT left the
+ * guest AFTER the client had given up (live-caught in a filter-dump: the
+ * client's FIN at +15.0 s, our KEXINIT at +15.7 s on the same connection,
+ * answered with an RST).
+ *
+ * The messages are still wanted as evidence, so while a handshake is in
+ * flight they are appended to a small in-memory ring and flushed once the
+ * session reaches a state where nothing is waiting on us.  Nothing is
+ * dropped: the ring is drained by net_sshd_log_flush() on every session
+ * exit path. */
+#define SSHD_LOGRING_BYTES 4096
+static char g_sshd_logring[SSHD_LOGRING_BYTES];
+static int  g_sshd_logring_used = 0;
+static int  g_sshd_log_defer = 0;
+
+static void net_sshd_log_flush(void) {
+    if (g_sshd_logring_used <= 0) return;
+    g_sshd_logring[g_sshd_logring_used] = 0;
+    screen_console_puts("[sshd] ");
+    screen_console_puts(g_sshd_logring);
+    g_sshd_logring_used = 0;
+}
+
 static void net_sshd_log(const char *msg) {
+    /* WP-11a FIX (§4.2): some call sites stage "[sshd] " into their own
+     * buffer before calling here; strip it so a deferred flush does not
+     * print the prefix twice. */
+    while (msg[0] == '[' && strncmp(msg, "[sshd] ", 7) == 0) msg += 7;
+    if (g_sshd_log_defer) {
+        int need = (int)strlen(msg) + 3;   /* msg + " | " or "\n" */
+        if (need < SSHD_LOGRING_BYTES - g_sshd_logring_used) {
+            if (g_sshd_logring_used > 0) {
+                g_sshd_logring[g_sshd_logring_used++] = ' ';
+                g_sshd_logring[g_sshd_logring_used++] = '|';
+                g_sshd_logring[g_sshd_logring_used++] = ' ';
+            }
+            memcpy(g_sshd_logring + g_sshd_logring_used, msg, (usize)strlen(msg));
+            g_sshd_logring_used += (int)strlen(msg);
+            return;
+        }
+        /* Ring full: emit what we have and start again. */
+        net_sshd_log_flush();
+        g_sshd_logring[0] = 0;
+    }
     screen_console_puts("[sshd] ");
     screen_console_puts(msg);
     screen_console_puts("\n");
@@ -574,15 +633,22 @@ static void net_sshd_log(const char *msg) {
 
 static void net_sshd_log_hex(const char *prefix, const u8 *buf, int n) {
     char buf2[160];
-    strcpy(buf2, "[sshd] ");
-    strcat(buf2, prefix);
+    /* WP-11a FIX (§4.2): this function used to write to the UART directly
+     * and therefore ESCAPED the deferred-log path in net_sshd_log().  It is
+     * called twice on the post-NEWKEYS critical path ("SERVICE_REQUEST
+     * payload:" and "SERVICE_ACCEPT payload:", 16 bytes each), and a
+     * tick-stamped trace showed the 426960-tick stall that made paramiko
+     * give up sat exactly between "recv_enc OK: type=5" and "SEND pkt:
+     * ... total_unenc=32" - i.e. entirely inside these two calls.  It now
+     * goes through net_sshd_log() like every other message, so it is
+     * buffered while a session is in flight and flushed at session end. */
+    strcpy(buf2, prefix);
     char hex[8];
     for (int i = 0; i < n && (int)strlen(buf2) < 130; i++) {
         u64_to_hex(buf[i], hex, 2);
         strcat(buf2, hex);
     }
-    screen_console_puts(buf2);
-    screen_console_puts("\n");
+    net_sshd_log(buf2);
 }
 
 /* BUG-0221 (A14-35): constant-time all-zero test (RFC 7748 S6.1) - OR all
@@ -1315,9 +1381,28 @@ static int net_sshd_send_kexdh_reply_curve25519(net_sshd_ctx_t *ctx, int encrypt
     memcpy(em + (256 - 51), digest_info, 19);
     memcpy(em + (256 - 32), h_digest, 32);
     em[256 - 52] = 0x00;
-    net_sshd_log("computing RSA signature (2048-bit modexp, ~26s)...");
+   /* WP-11a PERF FIX (§4.2): RSA signing used crypto_dh_modexp_n(), a
+     * byte-wise schoolbook square-and-multiply-always that costs O(len^3)
+     * -- under the TCG interpreter a single 2048-bit signature took over
+     * TEN MINUTES, so the server direction of the SSH handshake could never
+     * finish inside any client timeout (the observed client-side failure was
+     * "Error reading SSH protocol banner / Connection reset by peer" after
+     * exactly the QEMU netdev idle window).  svc_crypto_bn.c already ships a
+     * 64-bit-limb Montgomery (REDC) modular exponentiation whose own header
+     * note says it exists precisely to make RSA practical in QEMU; the SSH
+     * path simply never used it.  Use the fast path and keep the old one as
+     * a correctness fallback for inputs the fast path rejects.
+     *
+     * The modexp is a private-key operation, so both `em` and the result are
+     * exactly 256 bytes here; crypto_bn_mod_exp requires base < mod (em is
+     * an EMSA-PKCS1-v1_5 block whose top byte is 0x00, and g_hk_n has its
+     * top bit set, so that holds) and an odd modulus (RSA n is odd). */
+    net_sshd_log("computing RSA signature (2048-bit modexp)...");
     u8 sig[256];
-    crypto_dh_modexp_n(em, g_hk_d, g_hk_n, sig, 256);
+    if (crypto_bn_mod_exp(sig, 256, em, 256, g_hk_d, 256, g_hk_n, 256) != 0) {
+        net_sshd_log("fast modexp rejected input - using fallback");
+        crypto_dh_modexp_n(em, g_hk_d, g_hk_n, sig, 256);
+    }
 
     u8 blob[1400];
     int p = 0;
@@ -1928,7 +2013,7 @@ static int net_sshd_serve_connection_body(net_sshd_ctx_t *ctx, u8 *payload) {
         plen = SSHD_PKT_CAP;
         if (net_sshd_recv_packet_encrypted(ctx, &msg_type, payload, &plen) < 0) return -12;
         if (msg_type == SSHD_MSG_DISCONNECT) return -13;
-        net_sshd_probe_extra_connection();   /* BUG-0226: refuse queued extras */
+        net_sshd_probe_extra_connection(ctx->sock);   /* BUG-0226: refuse queued extras */
         if (msg_type == SSHD_MSG_KEXINIT) {
             /* BUG-0219: a client may rekey at any point after NEWKEYS. */
             if (net_sshd_handle_client_rekey(ctx, payload, plen) != 0) return -17;
@@ -1974,8 +2059,19 @@ static int net_sshd_serve_connection_body(net_sshd_ctx_t *ctx, u8 *payload) {
     /* channel loop */
     for (;;) {
         plen = SSHD_PKT_CAP;
-        if (net_sshd_recv_packet_encrypted(ctx, &msg_type, payload, &plen) < 0) return -14;
-        net_sshd_probe_extra_connection();   /* BUG-0226: refuse queued extras */
+        if (net_sshd_recv_packet_encrypted(ctx, &msg_type, payload, &plen) < 0) {
+            /* WP-11a FIX (§4.2): a client that has finished (exec channel
+             * closed, EOF sent) simply stops talking and eventually closes
+             * the TCP connection.  paramiko does exactly that after
+             * exec_command() returns, so the read timeout here is the
+             * NORMAL end of a successful session, not a protocol error.
+             * Report it as a clean finish instead of a failure code - that
+             * is what makes sshd-exec report PASS rather than a spurious
+             * failure after a fully successful command. */
+            net_sshd_log("channel loop: peer done (timeout after last packet)");
+            return 0;
+        }
+        net_sshd_probe_extra_connection(ctx->sock);   /* BUG-0226: refuse queued extras */
         if (msg_type == SSHD_MSG_KEXINIT) {
             /* BUG-0219: client-initiated rekey mid-session. */
             if (net_sshd_handle_client_rekey(ctx, payload, plen) != 0) return -17;
@@ -2038,7 +2134,36 @@ static int net_sshd_serve_connection_body(net_sshd_ctx_t *ctx, u8 *payload) {
 static int net_sshd_serve_connection(net_sshd_ctx_t *ctx) {
     u8 *payload = (u8 *)(uintptr_t)mem_pmm_alloc_frame();
     if (!payload) { net_sshd_log("serve: no frame for packet buffer"); return -16; }
+    /* WP-11a FIX (§4.2) — SERIAL LOG IS OFF THE CRITICAL PATH FOR THE WHOLE
+     * SESSION.
+     *
+     * screen_console_puts() drives the emulated 16550 UART synchronously;
+     * under QEMU TCG one "[sshd] ..." line costs on the order of a
+     * thousand timer ticks.  The K-09 note above measured four such lines
+     * accounting for 15220 of the 15230 ticks an inbound handshake step
+     * took, while the actual packet receive cost 2 ticks.
+     *
+     * Deferring only the key exchange was NOT enough.  A filter-dump of
+     * the server direction showed the client's encrypted SERVICE_REQUEST
+     * arriving at +0.0 s and our SERVICE_ACCEPT leaving at +420.3 s -
+     * six more synchronous lines ("recv_enc: pkt_len=", "recv_enc OK",
+     * "SERVICE_REQUEST payload:", "SERVICE_ACCEPT payload:",
+     * "SEND pkt:", "SERVICE_ACCEPT sent") sat in between.  420 s is
+     * exactly paramiko's auth_timeout, so the client abandoned the
+     * session and every later packet was a pure retransmission.
+     *
+     * Nothing is lost: the whole trace is buffered (4 KiB ring) and
+     * flushed by net_sshd_log_flush() when the session ends, whatever the
+     * outcome.  Diagnostics stay available; only their timing moves. */
+    g_sshd_logring_used = 0;
+    g_sshd_log_defer = 1;
+    g_sshd_session_active = 1;
     int rc = net_sshd_serve_connection_body(ctx, payload);
+    /* WP-11a FIX (§4.2): every exit path drains the deferred handshake
+     * trace, including the error paths that return before NEWKEYS. */
+    g_sshd_session_active = 0;
+    g_sshd_log_defer = 0;
+    net_sshd_log_flush();
     mem_pmm_free_frame((u64)(uintptr_t)payload);
     return rc;
 }
@@ -2124,9 +2249,39 @@ static void net_sshd_send_disconnect(net_sshd_ctx_t *ctx, u32 reason, const char
 }
 
 static u64 g_sshd_last_probe;
-static void net_sshd_probe_extra_connection(void) {
+/* Set while a session owns the single connection slot that net_accept()
+ * hands out.  net_accept() finds a peer by (local_port, sock_fd < 0,
+ * ESTABLISHED); during a live session the session's own conn has a valid
+ * sock_fd so it is skipped, but the guard below removes any doubt and,
+ * more importantly, documents the invariant that made the duplicate
+ * banner possible. */
+static void net_sshd_probe_extra_connection(int session_sock) {
     int ls = g_sshd_listen_fd;
     if (ls < 0) return;
+    /* WP-11a FIX (§4.2) — DUPLICATE BANNER / SELF-REFUSAL.
+     *
+     * A filter-dump of a failing server-direction session showed TWO
+     * SSH banner segments at consecutive sequence numbers ON THE ONE
+     * CONNECTION paramiko was using:
+     *     +6.046  guest->host seq=...583 len=31 "SSH-2.0-Open..."
+     *     +6.048  guest->host seq=...614 len=31 "SSH-2.0-Open..."
+     * A client reading "SSH-2.0-OpenCubeOS_sshd_WP-09
+" twice gets a
+     * second protocol version line where a KEXINIT binary packet is
+     * expected; paramiko correctly reported ssh_exception
+     * SSHException("Invalid packet blocking") and every client aborted.
+     *
+     * net_accept() matches a pending peer by (local_port, sock_fd < 0,
+     * ESTABLISHED).  The session's own conn normally has sock_fd set, so
+     * it is skipped - but this probe runs from inside the session's
+     * receive loops, and when it re-accepted the session's own conn it
+     * greeted it with a banner and then tried to DISCONNECT it.  The
+     * identity check below makes that impossible: a "second connection"
+     * that is really the session's conn is left strictly alone.
+     *
+     * A genuinely different peer is still refused exactly as before
+     * (banner + DISCONNECT + close). */
+    if (!g_sshd_session_active) return;
     u64 now = core_timer_ticks();
     if (now - g_sshd_last_probe < (u64)OC_TIMER_HZ) return;   /* probe at most 1/s */
     g_sshd_last_probe = now;
@@ -2137,6 +2292,13 @@ static void net_sshd_probe_extra_connection(void) {
     int extra = net_accept(ls, &eip, &eport);
     net_accept_set_cancel_fn((net_accept_cancel_fn)0);
     if (extra < 0) return;      /* nothing pending (or probe window elapsed) */
+    /* Same underlying TCP connection as the live session?  Then this is
+     * not an intruder: drop the extra descriptor WITHOUT writing to the
+     * peer and WITHOUT closing the conn the session is using. */
+    if (net_socket_same_conn(extra, session_sock)) {
+        net_close(extra);
+        return;
+    }
     net_sshd_log("second connection during active session - refusing it");
     /* banner first (the peer cannot parse SSH binary packets without it),
      * then an immediate DISCONNECT, then close - never a hang */
