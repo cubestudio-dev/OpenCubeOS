@@ -27,16 +27,16 @@ window.SITE_DATA = {
     },
     src: {
       name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
-      size: 17329612,
+      size: 17330249,
       size_h: "16.5 MiB",
-      sha256: "71fb4688e53f29a3b5b7a45d113288f82d43abf617cca08c0a41f014c2f7aed8",
+      sha256: "8b72410c56acfa3faf060076d8a37014466eb8dd021be52a353018489c48bbfa",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
     },
     ota: {
       name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-      size: 1199330,
+      size: 1199334,
       size_h: "1.1 MiB",
-      sha256: "0397489be7a399d095a0581002ae335dc0febd1a84e058ef046115906ac7e90c",
+      sha256: "2857d46bfe517e3793b48aae1619b4d7f51b7e1efe1bb5faf51d7830d180574e",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
     }
   },
@@ -65,16 +65,16 @@ window.SITE_DATA = {
       },
       ota: {
         name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-        size: 1199330,
+        size: 1199334,
         size_h: "1.1 MiB",
-        sha256: "0397489be7a399d095a0581002ae335dc0febd1a84e058ef046115906ac7e90c",
+        sha256: "2857d46bfe517e3793b48aae1619b4d7f51b7e1efe1bb5faf51d7830d180574e",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
       },
       src: {
         name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
-        size: 17329612,
+        size: 17330249,
         size_h: "16.5 MiB",
-        sha256: "71fb4688e53f29a3b5b7a45d113288f82d43abf617cca08c0a41f014c2f7aed8",
+        sha256: "8b72410c56acfa3faf060076d8a37014466eb8dd021be52a353018489c48bbfa",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
       }
     }
