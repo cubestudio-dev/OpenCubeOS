@@ -297,12 +297,56 @@ typedef struct {
 
 static driver_nic_e1000e_dev_t g_e1000e;
 
-/* Vendor/device IDs covered by this driver: the PCIe e1000e family
- * (82574L/82577LM/82583V) exactly as the WP-10b spec lists them.  The
- * older 82540EM (8086:100E) / 82545GM (8086:100F) parts stay with the
- * legacy built-in e1000 path in net.c (WP-06), which keeps QEMU's
+/* Vendor/device IDs covered by this driver.
+ *
+ * WP-11a / spec 4.3 added the I217/I218 members of the family.  The basis
+ * is graded, because the spec requires the two grades to be recorded
+ * separately (see the closure report under docs/reports and KNOWN_ISSUES.md):
+ *
+ *  A-grade (official datasheet held locally, Intel doc 257741 Rev 2.6
+ *  "Intel Ethernet Connection I217 Datasheet"):
+ *     I217-LM  0x153A   I217-V  0x153B
+ *  The I217 register map was read out of that manual and compared field
+ *  by field with the layout this driver already programs: TDBAL 0x03800
+ *  + n*0x100, RDBAL 0x02800 + n*0x100, RDLEN 0x02808, RDH 0x02810,
+ *  RDT 0x02818, RXDCTL 0x02828, RXCSUM 0x05000, RFCTL 0x05008,
+ *  MRQC 0x05818, RETA 0x05C00 + 4*n (n=0..31), RSSRK 0x05C80 + 4*n
+ *  (n=0..9), CTRL 0x00000, STATUS 0x00008, TCTL 0x00400, GPRC 0x04074,
+ *  GPTC 0x04080.  Every one matches, so I217 is a device-ID extension of
+ *  this driver rather than a new register set - the same conclusion the
+ *  in-tree Linux e1000e driver reaches by carrying I217 in its e1000e
+ *  table.  No GPL source was copied: the layout above comes from the
+ *  Intel manual, and the code that uses it was already written here.
+ *
+ *  B-grade (same-family hardware principle; no I218 datasheet held):
+ *     I218-V   0x1559   I218-LM 0x155A
+ *  I218 is the direct successor of I217 in the same connection family
+ *  and keeps the e1000e register programming model; the identifiers were
+ *  cross-checked against the local `pci.ids` master list.  This is a
+ *  hardware-principle inference, NOT a datasheet citation, and is marked
+ *  真机待验 in KNOWN_ISSUES.md.
+ *
+ *  Also corrected here (was a plain mislabel, found while adding the
+ *  above): this table used to read { 0x10D3, 0x10EA, 0x15B8 } under a
+ *  comment claiming "82574L/82577LM/82583V".  82583V is 0x150C, while
+ *  0x15B8 is "Ethernet Connection (2) I219-V" (pci.ids:34505).  The
+ *  list below therefore carries the real 82583V id 0x150C and keeps
+ *  0x15B8 under its correct name, (2) I219-V.
+ *
+ * The older 82540EM (8086:100E) / 82545GM (8086:100F) parts stay with
+ * the legacy built-in e1000 path in net.c (WP-06), which keeps QEMU's
  * default NIC and the 18/18 regression on the proven code path. */
-static const u16 driver_nic_e1000e_ids[] = { 0x10D3, 0x10EA, 0x15B8 };
+static const u16 driver_nic_e1000e_ids[] = {
+    0x10D3,   /* 82574L                      (A-grade: already supported) */
+    0x10EA,   /* 82577LM                     (A-grade: already supported) */
+    0x150C,   /* 82583V  - was missing; was mislabelled 0x15B8 above     */
+    0x153A,   /* I217-LM (A-grade: I217 datasheet 257741 sec. 1.4/NVM)   */
+    0x153B,   /* I217-V  (A-grade: I217 datasheet 257741 sec. 1.4/NVM)   */
+    0x1559,   /* I218-V  (B-grade: same-family hardware principle)       */
+    0x155A,   /* I218-LM (B-grade: same-family hardware principle)       */
+    0x15B7,   /* (2) I219-LM (B-grade: same-family hardware principle)   */
+    0x15B8,   /* (2) I219-V  (was here already; name corrected)          */
+};
 
 /* DMA allocation from the identity-mapped region (same pattern as
  * net.c: PMM pages, sub-allocated for small buffers). */
