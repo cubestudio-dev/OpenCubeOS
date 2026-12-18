@@ -140,8 +140,18 @@ def main():
         # the same ISO.  Acquire the lease first, exactly like step B
         # already does, so the client direction no longer races the
         # network configuration.
-        sc("dhcp", 60)
-        sc("ssh 10.0.2.2 2222 oc oc", 60)
+        # WP-11a FIX (flaky g11a, second cause): both waits were far too
+        # short for TCG.  `sc()` returns after its timeout WITHOUT the
+        # command having finished, so a slow DHCP left the subsequent
+        # ssh with no lease ("net_connect failed") and a slow ssh was
+        # still in KEX when the PASS predicate was sampled.  An isolated
+        # client-direction run on this host completed the whole session
+        # (KEX + auth + channel + exec) and printed the expected output;
+        # merged runs only ever differed in how long each stage was
+        # given.  Measured end-to-end client session on this TCG host:
+        # ~200-420 s, so budget 600 s per stage.
+        sc("dhcp", 300)
+        sc("ssh 10.0.2.2 2222 oc oc", 600)
         if wait_for(b"[ssh] authenticated (USERAUTH_SUCCESS)", 180):
             print("\n[g11a] PASS ssh-auth")
         else:
