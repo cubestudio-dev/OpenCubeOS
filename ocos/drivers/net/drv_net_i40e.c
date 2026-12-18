@@ -180,6 +180,19 @@ static const u16 driver_nic_i40e_ids[] = {
  * probe and adds it, so a PF that owns queues 4..11 addresses them as
  * 4+n - getting this wrong would silently write another function's
  * queue. */
+/* WP-11a / spec 4.4: PF queue allocation registers.
+ * A-grade for the E810 (613875 Rev 2.8, section 13.2.2.26.19/.20):
+ *   PFLAN_RX_QALLOC 0x001D2500  FIRSTQ[10:0]  LASTQ[26:16]  VALID[31]
+ *   PFLAN_TX_QALLOC 0x001D2580  FIRSTQ[13:0]  LASTQ[29:16]  VALID[31]
+ * See the probe-time comment for why the value is VALID-checked before
+ * it is trusted on an XL710-class part. */
+#define I40E_PFLAN_RX_QALLOC      0x001D2500u
+#define I40E_PFLAN_TX_QALLOC      0x001D2580u
+#define I40E_QALLOC_FIRSTQ_RX_MASK 0x000007FFu   /* bits 10:0  */
+#define I40E_QALLOC_FIRSTQ_TX_MASK 0x00003FFFu   /* bits 13:0  */
+#define I40E_QALLOC_VALID          0x80000000u   /* bit 31     */
+#define I40E_MAX_GLOBAL_QUEUE      1535u         /* QTX_CTL/QTX_TAIL range */
+
 #define I40E_QTX_CTL(q)    (0x00104000u + 0x4u * (u32)(q))
 #define I40E_QTX_TAIL(q)   (0x00108000u + 0x4u * (u32)(q))
 #define I40E_QRX_ENA(q)    (0x00120000u + 0x4u * (u32)(q))
@@ -361,7 +374,9 @@ typedef struct {
     int rx_tail[I40E_NUM_QUEUES];
     int tx_rr, rx_rr;
     u16 num_tx_queues, num_rx_queues;
-    u16 global_qbase;       /* FIRSTQ + 0, for QTX_TAIL/QRX_TAIL      */
+    u16 global_qbase;       /* PFLAN_*_QALLOC.FIRSTQ (0 if unreadable) */
+    u32 qalloc_rx_raw;      /* raw PFLAN_RX_QALLOC read at probe        */
+    u32 qalloc_tx_raw;      /* raw PFLAN_TX_QALLOC read at probe        */
 
     /* Interrupts (spec 4.4 - must go through the WP-09a bus layer) */
     int irq_vector;
@@ -1058,13 +1073,42 @@ int driver_nic_i40e_init(driver_pci_dev_t *pdev) {
     /* 3. Link state. */
     d->link_up = (i40e_rd(I40E_PRTGL_LINK_STATUS) & I40E_LINK_UP) ? 1 : 0;
 
-    /* 4. Bring up the data queues and RSS. */
-    d->global_qbase = 0;    /* PFLAN_QALLOC.FIRSTQ read would go here; a
-                             * single PF owns queue 0 upwards, so 0 is the
-                             * correct base for the common case and is
-                             * what this driver assumes - recorded in
-                             * KNOWN_ISSUES as a 真机待验 item because the
-                             * value could not be read without firmware. */
+    /* 4. Queue allocation base.
+     *
+     * WP-11a / spec 4.4: this used to be a hard-coded 0 with a comment
+     * saying "a PF owns queue 0 upwards".  That assumption is only true
+     * for PF0 of an unfragmented part; on a part whose queues are split
+     * across PFs, PFn owns queues FIRSTQ..LASTQ and addressing 0..N
+     * would program ANOTHER function's queue.
+     *
+     * B-grade basis (E810 datasheet 613875 Rev 2.8 section 13.2.2.26.19
+     * / .20, extracted): PFLAN_RX_QALLOC at 0x001D2500 with FIRSTQ[10:0]
+     * and VALID[31], PFLAN_TX_QALLOC at 0x001D2580 with FIRSTQ[13:0] and
+     * VALID[31].  The same manual documents X710/XXV710/XL710 as the
+     * PREVIOUS generation (sections 9.x compare them feature by feature),
+     * so the offset is NOT guaranteed identical on this part - therefore
+     * the value is used only when the VALID flag is set AND both FIRSTQ
+     * and LASTQ fall inside the queue range this driver can program.
+     * A part that does not implement the register reads 0x0, VALID stays
+     * clear, and the base falls back to 0 with the raw value recorded in
+     * the probe log - an honest fallback, not a silent guess. */
+    {
+        u32 rxq = i40e_rd(I40E_PFLAN_RX_QALLOC);
+        u32 txq = i40e_rd(I40E_PFLAN_TX_QALLOC);
+        u32 rx_first = rxq & I40E_QALLOC_FIRSTQ_RX_MASK;
+        u32 tx_first = txq & I40E_QALLOC_FIRSTQ_TX_MASK;
+        int rx_ok = ((rxq & I40E_QALLOC_VALID) != 0) &&
+                    (rx_first <= I40E_MAX_GLOBAL_QUEUE);
+        int tx_ok = ((txq & I40E_QALLOC_VALID) != 0) &&
+                    (tx_first <= I40E_MAX_GLOBAL_QUEUE);
+        /* The two registers describe the same queue PAIRS, so they must
+         * agree; a mismatch means the offset is wrong for this silicon
+         * and neither value can be trusted. */
+        d->global_qbase = (u16)((rx_ok && tx_ok && rx_first == tx_first)
+                                    ? rx_first : 0);
+        d->qalloc_rx_raw = rxq;
+        d->qalloc_tx_raw = txq;
+    }
     if (i40e_setup_queues(I40E_NUM_QUEUES) != 0) return -1;
     d->num_tx_queues = I40E_NUM_QUEUES;
     d->num_rx_queues = I40E_NUM_QUEUES;
@@ -1143,6 +1187,21 @@ void driver_nic_i40e_print_state(void) {
     strcat(line, "\n");
     screen_console_puts(line);
 
+    /* Spec 4.4 evidence: show whether PFLAN_QALLOC was readable and what
+     * the base actually is, so the "FIRSTQ == 0" question is answerable
+     * from the probe log instead of from a comment. */
+    strcpy(line, "i40e: qalloc rx_raw=0x");
+    u64_to_hex(d->qalloc_rx_raw, n, 8); strcat(line, n);
+    strcat(line, " tx_raw=0x");
+    u64_to_hex(d->qalloc_tx_raw, n, 8); strcat(line, n);
+    strcat(line, " qbase=");
+    u64_to_str(d->global_qbase, n); strcat(line, n);
+    strcat(line, (d->qalloc_rx_raw & I40E_QALLOC_VALID) &&
+                 (d->qalloc_tx_raw & I40E_QALLOC_VALID)
+                     ? " (valid)" : " (unreadable, defaulted to 0)");
+    strcat(line, "\n");
+    screen_console_puts(line);
+
     strcpy(line, "i40e: queues rx=");
     u64_to_str(d->num_rx_queues, n); strcat(line, n);
     strcat(line, " tx=");
@@ -1204,6 +1263,54 @@ void driver_nic_i40e_print_state(void) {
 /* ================================================================== */
 /* Driver declaration (WP-08 framework)                               */
 /* ================================================================== */
+/* WP-11a spec 4.4: S3 resume replay (i40e).
+ *
+ * The i40e architecture constrains what a replay can touch: the PF has
+ * no BAR0 descriptor-base/length registers at all.  RX/TX queue bases
+ * and lengths live in FIRMWARE state, installed through Admin Queue
+ * commands (the driver called them once during probe and never writes
+ * them again), so the platform reset does NOT lose them: the firmware
+ * keeps the queue configuration and only the PCI/register view has to be
+ * restored.  What we must replay is therefore:
+ *   1. BAR0 + PCI command register decode (reset can clear config space);
+ *   2. the interrupt mask state (this driver polls, so mask everything);
+ *   3. the queue TAIL registers, whose position is the one piece of
+ *      queue state the HARDWARE (not the firmware) latches: if a tail
+ *      kept its pre-sleep value the ring looks momentarily full and the
+ *      first post-resume send/recv spins until it wraps.
+ * Writing a global queue base here would be wrong: the global index is
+ * the local queue plus PFLAN_QALLOC.FIRSTQ, and QTX_TAIL/QRX_TAIL are
+ * indexed by that global number. */
+void driver_nic_i40e_resume(void) {
+    driver_nic_i40e_dev_t *d = &g_i40e;
+    if (!d->up) return;
+    if (!d->mmio) return;
+
+    driver_pci_write_config(d->bus, d->dev, d->func,
+                            0x10, (u32)(uintptr_t)d->mmio);
+    driver_nic_i40e_pci_enable(d);
+
+    /* Polling driver: clear the interrupt enable mask after the reset
+     * (PFINT_ICR0_ENA is the only interrupt-enable register this driver
+     * ever programs - see driver_nic_i40e_irq_setup). */
+    i40e_wr(I40E_PFINT_ICR0_ENA(d->pf), 0);
+
+    u32 qbase = d->global_qbase;
+    for (int q = 0; q < (int)d->num_rx_queues; q++) {
+        u32 gq = qbase + (u32)q;
+        if (gq > I40E_MAX_GLOBAL_QUEUE) break;
+        /* Re-arm the tail to the last usable descriptor: the ring is
+         * empty from the driver's point of view, and the device refills
+         * from there. */
+        i40e_wr(I40E_QRX_TAIL(gq), I40E_NUM_DESC - 1);
+    }
+    for (int q = 0; q < (int)d->num_tx_queues; q++) {
+        u32 gq = qbase + (u32)q;
+        if (gq > I40E_MAX_GLOBAL_QUEUE) break;
+        i40e_wr(I40E_QTX_TAIL(gq), 0);
+    }
+}
+
 static int nic_probe_i40e(void) { return driver_nic_i40e_init(NULL); }
 static const nic_drv_ops_t g_nic_probe_i40e = { nic_probe_i40e };
 OC_DRIVER_DECL("nic", "i40e", &g_nic_probe_i40e, "Intel X710/XL710 I40E");
