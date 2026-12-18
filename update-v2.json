@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-10d-storage-sd-mmc-and-partition",
-    "build": 610,
-    "time": "2026-12-14",
-    "changes": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues.",
-    "description": {
-        "en": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-10d-storage-sd-mmc-and-partition release. See the GitHub release note for the full change list, new interfaces and known issues."
-    },
-    "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
-    "package_sha256": "8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15",
-    "package_size": 1179461
+  "version": "3.0.0-WP-11a-intel-wired-nic",
+  "build": 626,
+  "time": "2026-12-17",
+  "changes": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
+  "description": {
+    "en": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "zh": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues."
+  },
+  "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
+  "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
+  "package_sha256": "4f04a03c31560654ed0e21b2b2def69f0b9a24ad32eb784fa09f21398aa95bc3",
+  "package_size": 1193126
 }
