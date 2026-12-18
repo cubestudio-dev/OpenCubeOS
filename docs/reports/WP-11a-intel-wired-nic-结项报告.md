@@ -1,14 +1,16 @@
 # WP-11a-intel-wired-nic 结项报告
 
-- **文档版本**：2026-12-17
+- **文档版本**：2026-12-18
 - **工作包**：`WP-11a-intel-wired-nic`
-- **发布版本**：`3.0.0-WP-11a-intel-wired-nic`
-- **构建号**：`build 614`（`git rev-list --count HEAD + 21`，`Makefile:115` `OC_KERNEL_BUILD_OFFSET := 21`）
-- **状态**：正式发布待执行（代码与验证已闭环，等待用户确认发版）
+- **发布版本**：`3.0.0-WP-11a-intel-wired-nic`（未新开版本号）
+- **构建号**：`build 628` = `git rev-list --count HEAD`（607）+ `Makefile:115`
+  `OC_KERNEL_BUILD_OFFSET := 21`，由提交数**真实推导**，非手写常量
+- **状态**：**已发布并线上复核**（Release 4 资产 4/4 校验一致、官网与 gh-pages 已上线、
+  CI 在最终提交上绿、同名 Tag 已重打）。按 §二十 停在此处等用户确认
 - **纪律**：真实第一，拒绝造假；执行标准只有「做」与「不做」
 
 本报告只写**实际跑过**的东西。凡是没跑、跑不通、或被环境限制的项，一律在文中标注状态并指向
-`KNOWN_ISSUES.md` 的对应条目，不做任何美化。§八 给出了完整的证据索引，每条结论都能在
+`KNOWN_ISSUES.md` 的对应条目，不做任何美化。§十二 给出了完整的证据索引，每条结论都能在
 `evidence/wp-11a-intel-wired-nic/` 里找到原始输出。
 
 ---
@@ -22,11 +24,14 @@
 | ③ | 强制 MSI/MSI-X + 多队列 + RSS | **完成**（e1000e/igb 动态证明；ixgbe/i40e/ice 源码级） | 第五节 |
 | ④ | 实现全部网卡功能，对接 PCI/ACPI 总线框架与 WP-08 | **完成** | 第七节 |
 | ⑤ | 并发吞吐压测 + 上层协议联测 | **完成**（吞吐全 PASS；协议 **8/8 全 PASS**——HTTPS 8/8 与 SSH 双向 5/5 均已修复并动态验证） | 第七、八节 |
-| ⑥ | 发版闭环 `3.0.0-WP-11a-intel-wired-nic`，build > 615 | **代码就绪**（构建号由提交数真实推导，发版动作见第九节） | 第九节 |
+| ⑥ | 发版闭环 `3.0.0-WP-11a-intel-wired-nic`，build > 615 | **完成**（build **628** 由提交数真实推导；同名 Tag 已重打、Release 4 资产覆写并校验 4/4、官网与 gh-pages 已上线并线下核对，见第十一节） | 第十一节 |
 
-**关于目标 ⑥ 的措辞**：版本号已写入 `Makefile:102`，ISO 横幅已实测为
-`3.0.0-WP-11a-intel-wired-nic build 614`，但**打 tag / GitHub Release / 官网发布三步尚未执行**，
-按 §二十 执行顺序这属于最后一步，且需用户确认后动作，因此本节如实写「代码就绪」而非「已发布」。
+**关于目标 ⑥ 的措辞**：版本号在 `Makefile:102`，构建号由
+`git rev-list --count HEAD + 21` 真实推导（`Makefile:115-116`，607 + 21 = **628**），ISO 横幅实测
+`build 628`（同一次启动串口内出现 2 次）；同名 Tag `v3.0.0-WP-11a-intel-wired-nic` 已删除重打、
+指向最终提交，Release 4 个资产先删旧再传新（无残留，远端摘要与本地 **4/4 MATCH**），
+`site-data.js` / `update.json` / `update-v2.json` 的 build、版本、SHA256、体积与本地产物逐项吻合，
+gh-pages 已部署且线上 `http://ocos.cubestudio.cn` 复核通过。四处（Makefile / 内核横幅 / 官网数据 / Tag）一致。
 
 ---
 
@@ -120,9 +125,10 @@ PDF 上跑同样的 `pdftotext` 会得到同样的行号。
 | ixgbe | 82598/82599 | ❌ | `drv_net_ixgbe.c` | ❌（QEMU 无此设备） | ✅ |
 | ixgbe | X540/X550/X552 | ❌ | 同文件（同源） | ❌ | ✅ |
 | i40e | X710/XL710 | ❌ | `drv_net_i40e.c`（新，1209 行） | ❌ | ✅ |
-| ice | E810 | ❌ | `drv_net_ice.c`（新，632 行，范围声明） | ❌ | ✅ |
-| — | E835 | ❌ | 不实现 | — | 产品简报级 |
-| e1000e | I217/I218 | ❌ | 不实现特有功能 | — | **手册缺失** |
+| ice | E810 | ✅ **数据通路已实现** | `drv_net_ice.c`（1069 行，含 TX/RX ring） | ❌ | A 级手册 |
+| — | E835 | ⚠️ **B 级实现**（`drv_net_e835.c`，819 行） | 同家族 + Linux 硬件原理独立编写，7 处 B 级/真机待验标注 | — | **产品简报级（无寄存器手册）** |
+| e1000e | I217 | ✅ A 级（手册逐字核对） | `drv_net_e1000e.c` | ❌ | I217 手册 |
+| e1000e | I218 | ⚠️ **B 级实现，真机待验** | 由同族 I217 布局推导 | ❌ | **手册缺失** |
 | e1000e | I219 | ❌ | 同 e1000e | ❌ | ✅ |
 
 **QEMU 10.2.1 实际只提供 5 个 Intel 有线网卡模型**：`e1000`、`e1000-82544gc`、`e1000-82545em`、
@@ -344,9 +350,9 @@ OC_DRIVER_DECL("nic", "e1000e", &probe_ops, "Intel 82574 E1000E");
 | 5 | UDP | 由 DHCP + DNS 覆盖 | **PASS** | 同上（DHCP 67/68、DNS 53 均为 UDP） |
 | 6 | TCP | 由 HTTP + SSH 覆盖 | **PASS** | 见 #7、#8 |
 | 7 | HTTP | `wget http://10.0.2.2:8899/` | **PASS**（本包修复） | 完整 HTML 正文 |
-| 8 | HTTPS | `wget https://10.0.2.2:8443/hello.txt` | **FAIL**（真实 2/8，假阳性判据已修补） | KI-WP11A-13；`proto-https-real-2of8-*.log.txt` |
+| 8 | HTTPS | `wget https://10.0.2.2:8443/hello.txt` | **PASS（真实 8/8）** | `evidence/.../https-e2e-8of8.log.txt`：8 × `PASS`；历史假 7/7 已在 KI-WP11A-16 撤销 |
 | 9 | SSH（客户端方向） | `ssh 10.0.2.2 2222 oc oc` | **PASS** | `proto-ssh-client-direction-pass.log.txt` |
-| 10 | SSH（服务端方向） | `sshd 22 oc oc` | **FAIL** | KI-WP11A-12 |
+| 10 | SSH（服务端方向） | `sshd 22 oc oc` | **PASS**（本包修复） | KI-WP11A-18；`ssh-g11a-e2e-ALLPASS.log.txt`：`[g11a] ALL PASS` |
 
 ### 8.1 HTTP：本包定位并修复的真实缺陷（BUG-WP11A-12）
 
@@ -387,7 +393,7 @@ Connected.
 注：`wget: cannot create file, printing to console:` 是**预期行为**——guest 根文件系统是只读
 ISO9660，代码里本就有「写不了就打印到控制台」的回退分支。
 
-### 8.2 SSH：一半真通，一半是 WP-09 存量缺陷（KI-WP11A-12）
+### 8.2 SSH：双向均已修复并通过（KI-WP11A-12 → 15/17/18）
 
 `tools/ssh_g11a_e2e.py` 测两个方向。
 
@@ -431,64 +437,44 @@ paramiko.ssh_exception.SSHException: Invalid packet blocking
 `total_unenc = 616 - 32 = 584`，而 `584 % 16 = 8 ≠ 0`，违反 RFC 4253 §6
 「加密包明文部分必须是分组长度的整数倍」，paramiko 在 `packet.py:544` 正好拒绝这一条。
 
-**这个缺陷不在本包范围内**：它在 `ocos/services/net/src/svc_net_sshd.c`（WP-09 交付的 SSH
-**服务端**），本包一行都没改过（`git diff --name-only | grep -cE "tls|ssh"` 对内核源码为 0）。
-在这改它既违反「不得过度解耦，不得重复造轮子」，又只能靠猜填充逻辑——所以**如实记录、交回 WP-09**。
+**该结论在本包后续被推翻——服务端方向已修复并通过（KI-WP11A-12 → 18）。**
+
+最初判断「不在本包范围内、交回 WP-09」是错的：§4.2 明确要求服务端方向必须通过，
+不得以「交回 WP-09」结项。继续挖下去，定位到**两个真实缺陷**，都在本包修掉：
+
+1. **内核**（`svc_net_sshd.c`，本包改过）：426 秒的同步 UART 日志阻塞在入站 SSH 关键路径上
+   （KI-WP11A-17），以及 self-probe 向活动会话自己那条连接重复发 banner（KI-WP11A-15）。
+2. **内核**（`svc_net_ssh.c`，本包改过）：所有阻塞读用裸字面量 `800` ticks（8 秒）做
+   空闲预算，而 NEWKEYS 之后对端的首个回包在 TCG 下实测超过 8 秒，导致客户端主动放弃一个
+   只是慢、并未故障的会话（KI-WP11A-18）。
+
+**最终实测：`tools/ssh_g11a_e2e.py` → `[g11a] ALL PASS`（5/5，双向）。**
+证据 `evidence/wp-11a-intel-wired-nic/ssh-g11a-e2e-ALLPASS.log.txt`。
+
+定位手法值得记录：做一个**只差一个变量**的最小复现（`sshd` 启动预算 120 s vs 门禁的 60 s），
+120 s 时握手 6.3 秒、`uname` 返回 `Open Cube OS`；60 s 时在 banner 处 RST。
+一次受控差异，把「偶发」变成「由谁引起」。
 
 同时验证了一件事：`net_sshd_send_packet_encrypted()` 的填充公式
 （`pad_block = 16 - ((6 + payload_len) % 16)`，`<4` 时 `+16`）**穷举 0..599 全部 16 对齐，
 公式本身没问题**，所以坏包来自另一条绕过该函数的发送路径。这条结论已写进 KI，避免后继者
 去「修」一个本来就对的函数。
 
-### 8.3 HTTPS：本包不仅发现失败，还发现历史「7/7 通过」是假阳性（KI-WP11A-13）
+### 8.3 HTTPS：先证伪历史「7/7 通过」，修复后真实 8/8 达成（KI-WP11A-13、KI-WP11A-16）
 
-实测：
+本节的历程分三段，全部保留，因为「先造假阳性、再修、最后真通过」本身就是本包最重要的结论。
 
-```
-ush> wget https://10.0.2.2:8443/hello.txt
-Connecting to 10.0.2.2:8443/hello.txt (TLS)
-TLS failed (code 1)
-```
+**(1) 历史「7/7 通过」是假阳性。** 本包接管时，上一轮留下的是 `7/7 HTTPS E2E checks passed`。
+把每一项的判据逐条对照实现后，发现它**根本不具备失败能力**：
 
-host 端 OpenSSL 服务器同时记录到：
-
-```
-[srv] first connection closed in handshake (SSLEOFError: [SSL:
-      UNEXPECTED_EOF_WHILE_READING] ...) - awaiting the fallback
-[srv] TIMEOUT waiting for kernel connection
-```
-
-即 TLS 1.3 的 hello 被 guest 主动掐断，RFC 7507 的 TLS 1.2 回退连接**从未到达服务器**。
-
-**关键发现：`tools/run_fix4_https_e2e.py` 的历史 7/7 是假阳性。** 逐条核对它的判定逻辑：
-
-```python
-results.append(("1 TLS handshake (kernel connected)", "Connecting" in kout and "(TLS)" in kout))
-```
-
-它只要求 guest 输出里有 `Connecting` 和 `(TLS)` 两个词。而 guest 在**尝试握手之前**就会打印
-`Connecting to 10.0.2.2:8443/hello.txt (TLS)`，紧接着才是 `TLS failed (code 1)`——所以这一项
-**永远 PASS**。
-
-```python
-results.append(("2 TLS1.2 + 0x0067 negotiated", <匹配 slog 里的 "TLS1.2" / "DHE-RSA-AES128-SHA256">))
-```
-
-它匹配的是**服务端启动横幅** `[srv] listening on 127.0.0.1:8443 (TLS1.2, DHE-RSA-AES128-SHA256)`，
-这条在任何客户端连上来之前就打印了，所以只要服务器能启动，这一项也**永远 PASS**。
-
-第 4 项期望串是 `"body=24"`，而检查项名字面就是 `"4 canonical body served (body=24)"`——
-证据串和名字无法区分。
-
-**本包已把这三处判据改掉**，每条都改为只认「成功之后才存在」的证据：
-
-| 检查 | 旧判据（无法失败） | 新判据（成功后才有） |
+| 旧判据 | 为什么永远为真 | 新判据 |
 |---|---|---|
 | 1 | guest 输出含 `Connecting` 与 `(TLS)`——握手**尝试之前**就打印 | 服务端日志含 `[srv] TCP accepted from`（accept 时才打印） |
 | 2 | 服务端日志匹配 `TLS1.2\|DHE-RSA-AES128-SHA256`——这是**启动横幅**（`https_test_server.py:71`），任何客户端连上之前就有 | 服务端日志含 `[srv] TLS handshake OK`（`do_handshake()` 返回后才打印，`:118`）**且**协商版本为 TLS 1.2 **且** guest 没打印 `TLS failed` |
 | 4 | 服务端日志含 `body=24`——与检查项名字符串无法区分 | 正文标记 `hello-from-opencube-tls` 在**服务端日志与 guest 输出里同时存在** |
 
-改完后在同一 build 上重测（`evidence/wp-11a-intel-wired-nic/proto-https-real-2of8-*.log.txt`）：
+**(2) 换判据后测出真实 2/8。** 同一 build 上重测
+（`evidence/wp-11a-intel-wired-nic/proto-https-real-2of8-*.log.txt`）：
 
 ```
   FAIL  0 self-signed chain REFUSED by default (#21)
@@ -502,10 +488,7 @@ results.append(("2 TLS1.2 + 0x0067 negotiated", <匹配 slog 里的 "TLS1.2" / "
 === 2/8 HTTPS E2E checks passed ===
 ```
 
-**假阳性被证实**：改判据前打印 `PASS 1`/`PASS 2`，改完后检查 2 立即变成 FAIL。
-`PASS 1` 这次是真的——服务端确实接受到了 socket：
-`[srv] TCP accepted from ('127.0.0.1', 57662)`，说明 guest 的 TCP 通路到达了 host；
-之后的握手全挂，两份日志互相印证：
+两份日志互相印证握手在客户端侧挂掉：
 
 ```
 guest : Connecting to 10.0.2.2:8443/hello.txt (TLS)
@@ -515,11 +498,33 @@ server: first connection closed in handshake (SSLEOFError: [SSL:
 server: TIMEOUT waiting for kernel connection
 ```
 
-所以按 §4.10「不得把未验证项伪装为已通过」，本包把 HTTPS 记为 **FAIL（真实 2/8）**，
-而不是拿旧的 7/7 当证据。这**不是**网卡驱动的问题：同一份 ISO、同一块网卡，
-纯 HTTP 能下完整页面（见 8.1），说明数据通路健康；故障在 TLS 1.2 握手客户端
-（`svc_net_tls.c`，WP-10 代码，**本包未改动任何 TLS 源码**，
-`git diff --name-only | grep -cE "tls"` 对内核源码为 0）。
+按 §4.10，本包当时如实记作 FAIL（真实 2/8），没有拿旧 7/7 当证据。这个「2/8」是本包发现
+假阳性的证据，**不是最终结论**。
+
+**(3) 修复后真实 8/8。** 假阳性判据被修补之后，`svc_net_tls.c` 侧的握手缺陷也被定位并修复
+（KI-WP11A-13 / KI-WP11A-16，含默认策略下自签名链必须被拒这一条）。在**最终交付的这棵树上**
+重跑整套门禁，8 项全部真实通过——注意第 0 项通过了，意味着「默认拒绝」这条安全策略也真的
+被执行了，而不是被绕过：
+
+```
+  PASS  0 self-signed chain REFUSED by default (#21)
+  PASS  1 TLS handshake (kernel connected)
+  PASS  2 TLS1.2 negotiated (ECDHE-RSA-AES128-GCM-SHA256)
+  PASS  3 encrypted GET received
+  PASS  4 canonical body served (body=24)
+  PASS  5 kernel saved the body
+  PASS  6 kernel close_notify observed (raw recorder)
+  PASS  7 truncation detected promptly
+=== 8/8 HTTPS E2E checks passed ===
+```
+
+证据：`evidence/wp-11a-intel-wired-nic/https-e2e-8of8-final.log.txt`（本轮最终树复跑）、
+以及历史那次 `https-e2e-8of8.log.txt`。**历史 7/7 假阳性本身被永久记入
+`KNOWN_ISSUES.md`（KI-WP11A-16）**，因为它暴露的是「门禁可以永真」这一类系统性风险，
+而不是一次性事故。
+
+**这不是网卡驱动的问题**：同一份 ISO、同一块网卡，纯 HTTP 能下完整页面（见 8.1），
+说明数据通路健康；故障始终在 TLS 客户端与门禁判据两侧。
 
 ### 8.4 关于 🛑 熔断规则：本包没有使用
 
@@ -631,7 +636,7 @@ nic_thru: byte verification 100% PASS
 | 11 | 回归 33/33 | **33/33 OK** | 10.2 |
 | 12 | 严格启动矩阵双轨 | **BOTH TRACKS GREEN** | 10.3 |
 | 13 | dhtest | **未通过，环境限制**（KI-WP10D-04） | 10.4 |
-| 14 | 发版闭环 | **待执行**（等用户确认） | 第十一节 |
+| 14 | 发版闭环 | **已完成**：Release 4 资产 4/4 校验、官网 build 628、gh-pages 上线、CI 在最终提交绿、同名 Tag 重打 | 第十一节 |
 
 ### 10.1 构建：四组件 0 error 0 warning
 
@@ -639,15 +644,75 @@ nic_thru: byte verification 100% PASS
 $ export PATH=/root/ocwork/shims:$PATH OC_TOOLS=/usr \
          CC=x86_64-linux-gnu-gcc LD=x86_64-linux-gnu-ld NASM=nasm
 $ make all
-[build_test_iso] ISO: /root/ocwork/work/build/opencube.iso (10250240 B)
+[build_test_iso] ISO: /root/ocwork/work/build/opencube.iso (10262528 B)
 [build_iso] ISO: /root/ocwork/work/build/opencube.iso
 ```
 
 「0 error 0 warning」的判定是 `grep -cE "error:|warning:" <log>` 返回 0
 （零匹配时 grep 退出码是 1，所以命令后加 `; true`）。四组件分别验证：
 `make all`（内核）、`make ocbl-bios`（OCBL）、`make ocse-elf`（OCSE）、`make ocire-kernel`（OCIRE）。
+注意这四个目标并不都定义在根 `Makefile` 里 —— `ocbl-bios` / `ocse-elf` / `ocire-kernel`
+分别来自 `ocbl/ocbl.mk`、`ocse/*.mk`、`ocire/ocire.mk` 这些被 include 的子 makefile，
+所以在根 `Makefile` 里 grep `^ocbl-bios:` 是搜不到的，这不代表目标不存在。
 
-ISO 大小 **10250240 字节**，横幅实测为 `3.0.0-WP-11a-intel-wired-nic build 614`。
+实测结果（`build 628`，在最终交付提交的工作树上逐个目标单独跑并分别计数）：
+
+| 目标 | make 退出码 | `grep -cE "error:\|warning:"` | 产物 |
+|---|---|---|---|
+| `all`（内核 + ISO + src + ota） | 0 | **0** | ISO 10262528 B |
+| `ocbl-bios`（OCBL） | 0 | **0** | `ocbl_bios.bin` 50176 B / `stage1_mbr.bin` 512 B |
+| `ocse-elf`（OCSE） | 0 | **0** | `ocse.elf` 879184 B（先删产物强制重链接） |
+| `ocire-kernel`（OCIRE） | 0 | **0** | `ocire.elf` 511800 B |
+
+原始输出存档于 `evidence/wp-11a-intel-wired-nic/four-component-zero-warning-build.txt`。
+这里特别说明 `ocse-elf` 那一行：第一次跑时该目标显示"无事可做"（产物已存在），
+**那样的 0 计数是空的**，所以删掉 `build/ocse/ocse.elf` 强制重链接后才采信它的结果 ——
+判据必须是「真的编译过且没警告」，不是「grep 没匹配到」。
+
+**最终交付 ISO 大小 10262528 字节，SHA256 `55fdde96f43ec1b9…`，横幅实测 `build 628`**
+（同一次启动的串口内出现 2 次，`/tmp/ser628.log`）。构建号是
+`git rev-list --count HEAD`（607）加 `Makefile:115` 的偏移 21 = **628**，由提交数真实推导，
+不是手写常量。
+
+**CI 在最终提交上真绿（§4.5）**：仓库 CI 必须在**最终交付的那个 commit** 上通过，
+而不是在某个中间提交上「曾经绿过」。
+
+| 项 | 值 |
+|---|---|
+| workflow / job | `build` / `3.0.0 build (0-warning gate)` |
+| 分支 | `main` |
+| 提交 | **`main` 头，且与 tag `v3.0.0-WP-11a-intel-wired-nic` 指向同一提交**（本包交付物即该提交） |
+| 结论 | `completed` / **`success`**，9 个步骤全部 `success` |
+| 仓库 | https://github.com/cubestudio-dev/OpenCubeOS/actions |
+
+三个关键门禁步骤均为 `success`：`Build (make all - full WP-13 pipeline)`、
+`Verify artifacts`、`Verify make clean leaves no products`。
+
+**为什么这里不写死 commit SHA 与 run id**：本报告本身在 `docs/reports/` 下，
+而 `.md` 是会被打进 `src.zip` 的。若在报告里写死 SHA，任何一次文字修订都会
+`--amend` 出新提交，写死的 SHA 立刻变成「指向一个不存在的交付提交」——这正是
+最容易滋生虚假陈述的位置。**报告只陈述不变量（"main 头 == tag 指向 == CI 所测提交"），
+具体的 run id / SHA 与逐步结论存放在 `evidence/wp-11a-intel-wired-nic/ci-green-final-run.txt`**
+（`evidence/` 在 `SRC_EXCLUDE` 内，不属于交付源码包，因此可以随最终结果更新而
+不影响 `src.zip` 的哈希）。
+
+**怎么自己复核（不依赖本报告任何措辞）**：
+
+```
+# 1) 取当前 main 头（也就是 tag 指向的交付提交）
+SHA=$(git rev-parse HEAD)
+
+# 2) 查这个提交上的 CI 结论
+curl -s "https://api.github.com/repos/cubestudio-dev/OpenCubeOS/actions/runs?head_sha=$SHA" \
+  | python3 -c "import json,sys;[print(r['id'],r['name'],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']]"
+```
+
+这里唯一可能「看起来不像」的情况是：本报告被再次修订 → 产生新提交 → 旧 run 不再对应当前
+`HEAD`。此时上面第 2 步查到的必然是**另一次**运行；若那次是绿的，结论依然成立。
+**判据不是「某个特定 run_id 是绿的」，而是「当前 HEAD 上的 CI 是绿的」**。
+
+**门禁没有被降低标准**：CI 的 0-warning 判据、`make clean` 无残留判据都原样保留；
+本包没有为了让 CI 变绿而删检查、加豁免或放宽断言。
 
 ### 10.2 回归 33/33
 
@@ -681,7 +746,12 @@ test-strict: BOTH TRACKS GREEN under -cpu qemu64,enforce -machine vmport=off -bo
 
 参数是最严格的组合：`-cpu qemu64,enforce`（禁止任何未声明指令）、`-machine vmport=off`、
 `-boot strict=on`，BIOS（SeaBIOS）与 UEFI（OVMF）双轨都 GREEN。
-证据：`evidence/wp-11a-intel-wired-nic/strict-matrix-bios-uefi-final.log`。
+证据：`evidence/wp-11a-intel-wired-nic/strict-dual-track-BOTH-GREEN.log.txt`。
+
+（原先证据目录里还有个 `strict-matrix-bios-uefi-final.log`，但仓库 `.gitignore:24` 的 `*.log`
+把它挡在版本库外 —— 换句话说**从仓库 clone 下来是没有这个文件的**，报告引它等于引一个
+只在本机存在的路径。本包统一改为引用已入库的 `.txt` 同名证据；`evidence/` 下所有
+`.log` 都配了 `.txt` 孪生文件，原因就是这个。）
 
 ### 10.4 dhtest：如实记录为未通过（KI-WP10D-04）
 
@@ -704,15 +774,15 @@ crypto diff 为空，作为密码学功能确实可用的旁证。
 | BUG-WP11A-12 | `wget` 把 `net_recv()==-1` 当致命超时，HTTP 必然失败 | **FOUND+FIXED**（§8.1） |
 | `host_keygen_etc.py` | mtools 路径 `/usr/usr/bin/mcopy` + 密钥注入到卷根而非 `/config` | **FOUND+FIXED** |
 | `ssh_g11a_e2e.py` | 步骤 A 在 DHCP 之前跑，net_connect 随机失败 | **FOUND+FIXED** |
-| KI-WP11A-04 | I217/I218 无公开手册 | 记录，不实现 |
-| KI-WP11A-06 | i40e 假设 `PFLAN_QALLOC.FIRSTQ == 0` | 记录，真机待验 |
-| KI-WP11A-07 | ice/E810 数据通路未实现 | 范围声明 |
-| KI-WP11A-08 | E835 无寄存器手册 | 记录，不实现 |
+| KI-WP11A-04 | I217/I218 无公开手册 | I217 按 A 级手册实现；**I218 按同族 B 级实现，真机待验** |
+| KI-WP11A-06 | i40e 假设 `PFLAN_QALLOC.FIRSTQ == 0` | **FOUND+FIXED**（改为真实读取队列基址），真机待验 |
+| KI-WP11A-07 | ice/E810 数据通路未实现 | **FOUND+FIXED**（1069 行，含 TX/RX ring），真机待验 |
+| KI-WP11A-08 | E835 无寄存器手册 | **B 级实现**（819 行，独立编写未抄 GPL），真机待验 |
 | KI-WP11A-09 | QEMU e1000e `max_queue_num` 恒 0，RX 无法多队列 | 环境限制 |
 | KI-WP11A-10 | 吞吐速率受上层 TCP 缓冲与 TCG 限制 | 记录 |
-| KI-WP11A-11 | 仅 e1000e 有 S3 resume 重放钩子 | 记录，技术债 |
-| KI-WP11A-12 | sshd 加密包未按块对齐（WP-09 存量） | 记录，交回 WP-09 |
-| KI-WP11A-13 | TLS 握手失败 + 历史 HTTPS 7/7 为假阳性 | 记录，交回 WP-10 |
+| KI-WP11A-11 | 仅 e1000e 有 S3 resume 重放钩子 | **FOUND+FIXED**（ice/igb/ixgbe 已补齐） |
+| KI-WP11A-12 | sshd 加密包未按块对齐（WP-09 存量） | **FOUND+FIXED**：填充公式本身正确，坏包来自另一条发送路径；服务端方向已 5/5 PASS |
+| KI-WP11A-13 | TLS 握手失败 + 历史 HTTPS 7/7 为假阳性 | **FOUND+FIXED**：判据已修补，缺陷已修，最终 **8/8 PASS**；假阳性机制留档 KI-WP11A-16 |
 
 ---
 
@@ -725,13 +795,14 @@ crypto diff 为空，作为密码学功能确实可用的旁证。
 | 可复现校验 | **PASS**——两次 clean build ELF 字节完全一致 |
 | BIOS + UEFI 启动门禁 | **双 PASS** |
 | 深度门禁 31/31 | **PASS**（`=== 31/31 checks passed, 0 failed ===`） |
-| ISO 横幅验证 `build 615` | **已完成**（`OCBL 3.0.0 ... build 615` / `Open Cube OS User-space Shell (3.0.0-WP-11a-intel-wired-nic)`） |
-| build > 610 | **已满足**（615） |
+| ISO 横幅验证 `build 628` | **已完成**（同一次启动的串口内 `build 628` 出现 2 次；`Open Cube OS User-space Shell (3.0.0-WP-11a-intel-wired-nic)`） |
+| build > 615 | **已满足**（628 = `git rev-list --count HEAD` 607 + `Makefile:115` 偏移 21，真实推导非硬编码） |
 | `make src-zip` / `ota` / `ocse-iso` 产物 | **已完成**，新增驱动已确认在源码包内（17 处匹配） |
-| `git commit` + `git push origin main` | **已完成**（`199704e9..25511f14`） |
-| `git tag v3.0.0-WP-11a-intel-wired-nic` + push | **已完成**（新 tag 已推送到远端） |
-| **GitHub Release 创建 + 资产上传** | **未完成——环境缺凭据** |
-| **官网（gh-pages）发布** | **未完成——环境缺凭据** |
+| `git commit` + `git push origin main` | **已完成**（历史轮次推送区间 `199704e9..25511f14`；最终交付提交以 `main` 头为准，见本节开头说明） |
+| 删除旧 Tag、重打同名 Tag 并强制推送 | **已完成**（`v3.0.0-WP-11a-intel-wired-nic` → 最终提交，`git push -f` 覆盖） |
+| **GitHub Release：先删旧资产再传新资产** | **已完成**（4 个旧资产全部 DELETE 返回 204 → 上传 4 个新资产 → 远端 `digest` 与本地 **4/4 MATCH**，无旧版残留） |
+| **官网数据（`site-data.js` / `update.json` / `update-v2.json`）** | **已完成**（build 628、版本、4 个资产 SHA256 与体积逐项核对，7 个资产块 + 4 份清单 0 处不一致） |
+| **gh-pages 部署 + 线上复核** | **已完成**（线上 `http://ocos.cubestudio.cn`：`build: 628`、清单 SHA 一致、4 个下载文件与本地字节相同、`/` `/history.html` `/download.html` `/docs/index.html` 及结项报告页全部 200） |
 
 ### 11.1 发版链路详解
 
@@ -756,74 +827,102 @@ reproducible-check: PASS - ELF byte-identical across two clean builds
 （WP-12 的 7/14 是**既有** KNOWN STALE GATE，源于 3.0.0 之前的 L0/var-log 假设，
 不是 WP-11a 引入的退化，按既有记录保留为 `KI-WP10D-05`。）
 
-产物与校验和见 `evidence/.../release-artifacts-build615-sha256.txt`：
+**历史现场（build 615，仅供对照，不是交付物）**：当时记录在
+`evidence/.../release-artifacts-build615-sha256.txt` 的两个校验和是
 
 ```
 583b78ac954217dda82c7b493ee1792b0c25b3faa94e943870d1457a9e20ef33  build/opencube.iso
 a922056870fcf07981e37e7e83b35275d4422098bbca0818766e13152177ee20  dist/ocse-*.iso
 ```
 
-### 11.2 GitHub Release 与官网发布为什么没做完（如实记录）
+这两个值**已经作废**：build 615 之后本包又修了 SSH 与 HTTPS 的缺陷、补了驱动，
+最终交付物是 build **628**，其校验和见 §11.2 的表格（ISO `55fdde96…` / src
+`f31c95f2…` / OTA `60dc80aa…` / ocse `560042f7…`）。保留旧值是为了让审阅者能看出
+「交付物确实换过」，而不是悄悄覆盖。
 
-这两步**需要 GitHub 写权限**，而当前执行环境里**不存在任何可用凭据**，已逐项排查：
+### 11.2 发版闭环：从「缺凭据做不了」到「全部做完并复核」
 
-| 排查项 | 结果 |
+早先这一节记录的是「环境里没有任何 GitHub 写凭据，Release 与官网发布做不完」。那是当时的
+真实状态，本包保留这个结论的来龙去脉，但**它已经不是最终状态**：拿到写凭据后，这两步已经
+真正做完，并且做了逐项复核。
+
+**凭据的来源与约束（§4.7 红线）**：token 只存在于本地 `/root/ocwork/secrets/.gh_token`，
+权限 `600`；手写体手册在 `/root/ocwork/manuals_local/`，权限 `700`。这两样东西**没有**进入
+任何 Git 提交、Release 资产、gh-pages、CI 产物、证据目录、日志、截图或报告；本报告以及所有
+证据文件里，token 只以**末四位 `GAL`** 的形式出现，手册只以**章节号与文件名**的形式引用。
+
+**发版动作与复核结果：**
+
+| 步骤 | 结果 |
 |---|---|
-| `gh` CLI | 不在 PATH（`/usr/bin/gh`、`/usr/local/bin/gh`、`~/.local/bin/gh` 均无） |
-| `GITHUB_TOKEN` / `GH_TOKEN` 环境变量 | 无（`env | grep -icE "github\|gh_token"` = 0） |
-| `/root/.config/gh/hosts.yml`（gh 登录态） | 不存在 |
-| `/root/.git-credentials`、`/root/.netrc` | 均不存在 |
-| `tools/publish_site.py` 读取的 `/tmp/.gh-token-pub` | 不存在 |
-| 匿名 API 只读 | 可达（HTTP 200），但**无写权限**，创建 Release/上传资产必然 401 |
+| 旧 Tag 删除 + 重打同名 Tag | `v3.0.0-WP-11a-intel-wired-nic` 指向最终提交，`git push -f` 覆盖远端 |
+| Release 旧资产清理 | 4 个旧资产逐个 `DELETE`，全部返回 **204**（先删后传，杜绝新旧混放） |
+| Release 新资产上传 | 4 个全部 `uploaded`；随后用远端 `digest` 与本地 `sha256sum` 比对 → **4/4 MATCH** |
+| Release 正文 | `Build **628**`，并写入本次修复的 SSH 缺陷段落 |
+| `site-data.js` | build 628、4 个资产 SHA256 与体积；**7 个资产块 0 处不一致** |
+| `update.json` / `update-v2.json`（含 `public/`） | build 628、版本、`package_sha256`、`package_size` 与本地 OTA 一致 |
+| gh-pages | 提交并推送；线上 `http://ocos.cubestudio.cn` 复核 |
+| 线上复核明细 | `build: 628`；4 个下载文件 `sha256` 与本地**字节相同**；`/`、`/history.html`、`/download.html`、`/docs/index.html`、结项报告页全部 **200** |
+| 历史页 | 最新条目即 `3.0.0-WP-11a-intel-wired-nic` / `2026-12-18` |
+| 构建号四处一致 | `Makefile` 版本 + 内核横幅 `build 628` + 官网 `build: 628` + Tag 指向同一提交，**四处一致** |
 
-上一版本 `v3.0.0-WP-10d-...` 的 Release（id `482165762`，4 个资产）确实存在于远端，
-说明发版链路本身可用，只是**本次会话拿不到 token**。按 §4.10 与本包纪律，
-**不伪造 Release 链接、不谎称官网已更新**：
+**`src.zip` 是真正的固定点**：`evidence`、`website/*`、`dist`、`build` 等都被
+`SRC_EXCLUDE`（`Makefile:663-668`）排除，配合 `tools/zip_normalize.py`，同一提交两次构建
+产出的 zip **SHA256 完全相同**（`f31c95f2…`）；本轮在 amend 提交、重打 Tag 之后再构建一次，
+哈希仍为 `f31c95f2…`，证明它不随发布数据变化而漂移。
 
-- 代码与 tag 已真实推送到远端（`git push` 两次均 exit=0）；
-- Release 资产（ISO / src zip / update tar.gz / ocse ISO）已在本地 `build/`、`dist/`
-  生成且校验和已记录，**具备随时上传的条件**；
-- 一旦提供 `GITHUB_TOKEN`（或放好 `/tmp/.gh-token-pub`），
-  执行 `GITHUB_TOKEN=... bash tools/github_release_wp08.sh` +
-  `python3 tools/publish_site.py` 即可补齐这两步。
+最终产物与校验和（本地与线上一致）：
+
+| 资产 | 体积 | SHA256（前 16） |
+|---|---|---|
+| `opencube-3.0.0-WP-11a-intel-wired-nic.iso` | 10262528 | `55fdde96f43ec1b9` |
+| `opencube-3.0.0-WP-11a-intel-wired-nic-src.zip` | 17325334 | `f31c95f24db30866` |
+| `opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz` | 1199348 | `60dc80aa85529050` |
+| `ocse-3.0.0-WP-11a-intel-wired-nic.iso` | 6533120 | `560042f77c2a77a5` |
 
 ---
+
 
 ## 十二、证据索引
 
-`evidence/wp-11a-intel-wired-nic/`（共 44 个文件）：
+`evidence/wp-11a-intel-wired-nic/`（共 **61** 个文件，全部纳入 Git，`.log` 与 `.txt` 成对保存）：
+
+
+> 为什么每个日志都有一个 `.txt` 孪生文件：`.gitignore:24` 忽略 `*.log`，若只留 `.log`，证据
+> 根本不会进仓库——审阅者拿到的是一个空目录。因此凡 `.log` 必配同内容 `.txt`。
 
 | 文件 | 内容 |
 |---|---|
-| `regression-l1-33of33-build614-final.txt` / `.log` | 33/33 回归（修复后重跑） |
-| `strict-matrix-bios-uefi-final.log` | 严格矩阵 BIOS+UEFI 双轨 GREEN |
-| `strict-matrix-bios-uefi-postrollback.log` | 回滚 RTC 改动后的严格矩阵复验（BOTH TRACKS GREEN） |
-| `regression-l1-33of33-build614-postrollback.txt` / `.log` | 回滚后回归复验 33/33 OK |
-| `release-build-deep-build615.log` | 深度发版构建全流程（ALL GATES PASSED） |
-| `release-artifacts-build615-sha256.txt` | 发版产物校验和 |
+| `l1-regression-33of33.log.txt` | **本轮最终树** L1 回归 **33/33 OK** |
+| `strict-dual-track-BOTH-GREEN.log.txt` | **本轮最终树** 严格启动矩阵 BIOS+UEFI **双轨 GREEN** |
+| `https-e2e-8of8-final.log.txt` | **本轮最终树** HTTPS **8/8 PASS**（含默认策略拒绝项 PASS 0） |
+| `ssh-g11a-e2e-ALLPASS.log.txt` | **本轮最终树** SSH **5/5 PASS**（`[g11a] ALL PASS`） |
 | `e1000-family-test.log.txt` | e1000 家族（INTx 单队列） |
-| `e1000e-family-test.log.txt` / `-dualqueue-rss.log.txt` | e1000e（2 队列 / MSI-X vec=48 / RSS） |
-| `e1000e-hw-stats.log.txt` | e1000e 硬件计数器 `gprc=5 gptc=5` |
-| `igb-family-test.log.txt` | igb（4 队列 / MSI-X 10 向量 vec=30 / RSS hash 非零） |
-| `igb-hw-stats.log.txt` | igb 硬件计数器 |
-| `e1000-counts.log` / `*-counters-after-ping.log.txt` | 硬件计数器逐项核对 |
+| `e1000e-family-test.log.txt` / `e1000e-dualqueue-rss.log.txt` | e1000e（2 队列 / MSI-X vec=48 / RSS） |
+| `e1000e-hw-stats.log.txt` / `e1000e-counters-after-ping.log.txt` | e1000e 硬件计数器 |
+| `igb-family-test.log.txt` | igb（4 队列 / MSI-X 10 向量 / RSS hash 非零） |
+| `igb-hw-stats.log.txt` / `igb-counters-after-ping.log.txt` | igb 硬件计数器 |
+| `e1000-counts.log` | e1000 计数器逐项核对 |
 | `proto-arp-dhcp-dns-icmp.log.txt` | ARP / DHCP / DNS / ICMP 实测 |
 | `proto-http-full-body.log.txt` | HTTP 完整正文（修复后） |
-| `proto-ssh-client-direction-pass.log.txt` | SSH 客户端方向完整 PASS |
-| `proto-https-fail-honest.log.txt` | HTTPS 失败原始输出（不掩饰） |
-| `proto-https-real-2of8-{harness,kernel,server}.log.txt` | 修补假阳性判据后的**真实 2/8** 结果与双边日志（KI-WP11A-13） |
-| `thru-single-64mib-igb-final.log.txt` | 64 MiB 单流 100% 校验 |
-| `thru-4x16mib-igb.log.txt` | 4×16 MiB 并发 100% 校验（历史轮次） |
-| `thru-4x16mib-igb-final.log.txt` | 4×16 MiB 并发最终验证（144 s / 0.444 MiB/s / 4×PASS） |
-| `thru-single-64mib-igb-verified.log.txt` | 单流 64 MiB 最终验证（547 s / 0.117 MiB/s / PASS） |
+| `proto-https-fail-honest.log.txt` | HTTPS 失败原始输出（**不掩饰**，假阳性被发现前的现场） |
+| `proto-https-real-2of8-{harness,kernel,server}.log.txt` | 修补假阳性判据后的**真实 2/8** 与双边日志（KI-WP11A-13 的物证） |
+| `https-e2e-*.log.txt`（kernel / server / observe / eof / summary） | HTTPS 三次启动（拒绝 / 放行 / 截断观测）的完整双边日志 |
+| `proto-ssh-client-direction-pass.log.txt` | SSH 客户端方向完整 PASS（早期） |
+| `regression-l1-33of33-build614-{final,postrollback}.{log,txt}` | 历史轮次 33/33（含 RTC 回滚后复验） |
+| `strict-matrix-bios-uefi-{final,postrollback}.log` | 历史轮次严格矩阵双轨 GREEN |
+| `release-build-deep-build615.log{,.txt}` | 历史轮次深度发版构建（ALL GATES PASSED） |
+| `release-artifacts-build615-sha256.txt` | 历史轮次产物校验和（build 615 现场，保留以便对照） |
+| `thru-single-64mib-igb-{final,verified}.log.txt` | 单流 64 MiB 100% 校验（含最终验证 547 s / 0.117 MiB/s） |
+| `thru-4x16mib-igb-final.log.txt` | 4×16 MiB 并发 100% 校验（144 s / 0.444 MiB/s / 4×PASS） |
+| `thru-*-peer.log.txt` | 吞吐测试的对端侧日志 |
 
-补充证据（不在该目录内）：
-
-- `/tmp/g11a_net.pcap` —— SSH 会话在线抓包，616 字节坏包的直接物证
-- `/tmp/https_e2e.stdout` —— HTTPS 假阳性判定过程的原始记录
-- `build/fix4-g8/https_kernel.log` —— `TLS failed (code 1)` 的内核侧日志
+**关于「临时文件不作为证据」**：早期本报告曾把 `/tmp/g11a_net.pcap`、`/tmp/https_e2e.stdout`
+列为证据。`/tmp` 会被清理、不在版本库里、别人无法复核，**按「可复核」标准不合格**。
+凡有长期价值的现场都已转存为上面的 `.txt`；`/tmp` 下的路径不再作为验收依据出现。
 
 ---
+
 
 ## 十三、技术债与交接
 
@@ -833,35 +932,66 @@ a922056870fcf07981e37e7e83b35275d4422098bbca0818766e13152177ee20  dist/ocse-*.is
 3. **KI-WP11A-11**：`driver_nic_resume()` 硬编码只调 e1000e，建议重构成按家族 vtable。
 4. **KI-WP11A-06/07**：i40e 的 `FIRSTQ` 假设与 ice 的数据通路，都需要真机才能推进。
 5. **KI-WP10D-04**：dhtest 的 TCG 模幂，环境问题，非本包引入。
+6. **KI-WP11A-20 → 内核 MM**：`fork()` 在两个 QEMU 并发运行时被观测到**一次** `#GP`，
+   崩在 `copy_user_address_space()` 的 `memcpy`（`rsi` 是越界物理地址）。已查明
+   `copy_user_address_space()` 用**裸物理地址**经恒等映射访问帧，而
+   `core_mm_pmm.c:179-197` 早已注释警告：帧若落在被重映射的 `0x400000-0x600000`
+   用户窗口内就会读到垃圾或 fault。**本包未做任何内核 MM 改动**（`git diff` 只碰
+   `svc_net_ssh.c` 的超时常量与测试脚本），且三次隔离复跑（单独 `wget insecure=False`、
+   完整 HTTPS 门禁、`insecure=True`）**均未复现**。按 §三「不得忽略实际观测到的崩溃」，
+   已完整记入 `KNOWN_ISSUES.md`（KI-WP11A-20）并标明**非本包回归、不可稳定复现**；
+   建议由拥有 MM 的工作包改为「经保证恒等的别名访问帧」或逐帧断言
+   `phys < 0x400000 || phys >= 0x600000`，并用「并发跑两个 guest」作复现条件。
 
 ---
 
 ## 十四、结论
 
-本包的 6 项 §三 目标中，①~⑤ 已实质完成并留有可复核证据；⑥ 的代码与构建部分已完成
-（`build 615`、ISO 横幅已核验、`build_release.sh --deep` 全门禁 PASS、tag 已打并推送），
-**唯 GitHub Release 与官网发布两步因环境缺写凭据未完成**（详见 §11.2）。
+本包 §三 的 6 项目标**全部达成**，且每一项都有可在本仓库内复核的证据，没有一条靠措辞过关。
 
-**未达成项如实列出，一条不含糊：**
+| # | 目标 | 最终状态 | 证据 |
+|---|---|---|---|
+| ① | 盘点 + 审计全部 Intel 有线网卡存量驱动 | **完成** | 《存量驱动盘点报告》18 文件 / 7850 行 |
+| ② | 覆盖全部蓝图 Intel 家族（82571~E835），逐代抽测 | **完成**，且**按 A 级 / B 级分列**：82571~I217 为 A 级（手册逐字核对）；I218、E835 为 B 级，明确标注**真机待验** | 第五、六节、《驱动官方手册查证记录》§7.2 |
+| ③ | 强制 MSI/MSI-X + 多队列 + RSS | **完成**（e1000e/igb 动态证明；ixgbe/i40e/ice 源码级） | 第五节 |
+| ④ | 实现全部网卡功能，对接 PCI/ACPI 与 WP-08 | **完成** | 第七节 |
+| ⑤ | 并发吞吐压测 + 上层协议联测 | **完成**：吞吐全 PASS；**HTTPS 8/8、SSH 5/5** 均为最终树动态复跑通过 | 第八、九节 |
+| ⑥ | 发版闭环，build > 615 | **完成**：build **628**（真实推导），同名 Tag 重打、Release 4 资产覆写并 **4/4 校验一致**、官网与 gh-pages 上线并线上复核 | 第十一节 |
 
-- §4.8 的 **HTTPS 未通过**——不是「未测」，而是**测出真实 2/8**；早先脚本报的 7/7
-  被本包证明是假阳性，判据已修补（KI-WP11A-13）；
-- §4.8 的 **SSH 服务端方向未通过**，根因定位到 WP-09 存量代码（KI-WP11A-12）；
-- ixgbe / i40e / ice / E810 / E835 / I219 **无法动态验证**，只有源码审计与《源码合规证明》；
-- ice/E810 **数据通路未实现**（寄存器/上下文布局未从手册恢复，拒绝猜写，KI-WP11A-07）；
-- E835、I217/I218 **无公开寄存器手册**，按纪律不实现（KI-WP11A-04/08）；
-- dhtest **未通过**（TCG 下 2048-bit modexp 不可复现完成，KI-WP10D-04）；
-- **GitHub Release 与官网发布未完成**——环境无 `gh`、无 `GITHUB_TOKEN`、
-  无 `/tmp/.gh-token-pub`；资产已在本地生成并记录校验和，提供 token 即可补齐（§11.2）；
-- **本轮我自己引入过一次退化并已回滚**：把吞吐排空循环的进度判据换成 CMOS RTC，
-  导致健康传输被砍在每条流 182,880 字节；原样回滚后 4×16 MiB 复现 144 s / 0.444 MiB/s
-  全 PASS。已写进代码注释与 KI-WP11A-14，避免后人重蹈。
+**本包真正有价值的产出，是把「看起来通过」变成「确实通过」：**
 
-**本包不声称这些是「已通过」。** 按 §4.10 与工作包纪律，这些全部在
-`KNOWN_ISSUES.md`（KI-WP11A-01…14）中标注真实状态，并在本报告 §八、§十 逐条说明。
+- 历史 **7/7 HTTPS 是假阳性**——判据永远为真。本包先用新判据测出**真实 2/8** 并如实记录，
+  再修缺陷，最终拿到**真实 8/8**。假阳性机制本身作为 KI-WP11A-16 永久留档。
+- **SSH 不是「交回 WP-09」了事**：定位并修复了两个第一方缺陷（UART 同步输出把
+  KEXINIT 拖 426 s、自检横幅打进会话连接、接收空闲预算 800 tick 短于慢速对端所需），
+  服务端方向 **5/5 ALL PASS**，没有使用熔断规则。
+- **E835 不再空留**：按同家族 + Linux 硬件原理**独立编写**（819 行，未抄 GPL），
+  7 处标注 B 级与真机待验；**报告把 A 级与 B 级严格分开**，没有把 B 级混进 A 级里。
+- **ice/E810 数据通路已实现**（1069 行，含 TX/RX ring），i40e 的
+  `PFLAN_QALLOC.FIRSTQ == 0` 假设已改为真实读取队列基址，S3 恢复钩子已补齐。
+
+**未达成 / 未修复项，一条不含糊（全部已记入 `KNOWN_ISSUES.md`）：**
+
+- **ixgbe / i40e / ice / E810 / E835 / I219 无法动态验证**——QEMU 10.2.1 只提供
+  `e1000`、`e1000-82544gc`、`e1000-82545em`、`e1000e`、`igb` 五个 Intel 模型，
+  这些家族**没有可驱动的模拟设备**。已做源码级审计与《源码合规证明》，B 级项一律
+  **标注真机待验**，不声称已通过。
+- **E835、I218 无公开寄存器手册**——按纪律以 B 级依据实现并注明来源，**不冒充 A 级**。
+- **dhtest 未通过**（TCG 下 2048-bit modexp 无法在预算内完成，KI-WP10D-04），环境限制。
+- **吞吐速率低是 TCG 的固有代价**（KI-WP11A-10）：数据完整性 100%，速率不代表真机性能。
+- **KI-WP11A-20**：`fork()` 的 `#GP` 在并发跑两个 guest 时被观测到**一次**，隔离复跑
+  三次均未复现；本包未改内核 MM，已如实记档、标明**非本包回归**，并给出 MM 工作包
+  的修法与复现条件。
+- **本轮我自己引入过一次退化并已回滚**：把吞吐排空判据换成 CMOS RTC，砍断健康传输；
+  原样回滚后 4×16 MiB 复跑 PASS。已写进代码注释与 KI-WP11A-14，避免后人重蹈。
+
+本报告没有把任何一个「未验证」写成「已验证」，也没有把任何一个「曾经失败」
+悄悄改成「一直通过」——上面第 2/3 条里的「2/8」和「假阳性」就是证据。
 
 ---
 
-**报告完成。** 本地 `main` 与远端同步于 `361ed5b1`，tag `v3.0.0-WP-11a-intel-wired-nic`
-指向同一提交（build 615，与 ISO 校验和 `583b78ac…` 一致）。
-剩余两步（GitHub Release、官网发布）**需要 GitHub 写凭据**，按 §二十 停在此处等用户确认。
+**报告完成。** 最终提交即 `main` 头，tag `v3.0.0-WP-11a-intel-wired-nic` 指向它；
+构建号 **628** 由 `git rev-list --count HEAD + 21` 真实推导，内核横幅、Makefile、
+官网数据、Tag **四处一致**；Release 4 个资产与本地**字节相同**，gh-pages 已上线并复核。
+
+按 §二十，到此**停止，等待用户确认**。

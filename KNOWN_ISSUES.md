@@ -1727,3 +1727,150 @@ and was accepted as such for a while. It was a real
 logging-on-the-critical-path defect. **Any new logging added inside the
 sshd session paths must go through `net_sshd_log()`** so that deferral
 still applies.
+
+### KI-WP11A-18 (WP-11a, REAL kernel defect FOUND and FIXED): the SSH
+### receive idle timeout was 8 s, which aborted slow-but-healthy peers
+
+**Symptom.** The `g11a` gate's server-direction checks 3–5 failed with
+paramiko reporting `Error reading SSH protocol banner[Errno 104]
+Connection reset by peer`, while the guest `sshd` was demonstrably
+healthy (it had printed `host key: per-installation`, `listening on port
+22`, and accepted the connection).
+
+**Root cause.** Two independent causes, both real, both fixed:
+
+1. **Kernel.** Every blocking read in `svc_net_ssh.c` used a bare
+   literal `800` ticks as its inter-byte idle budget. With
+   `OC_TIMER_HZ=100` that is 8 s of wall clock — fine for a LAN peer,
+   but **not** for the first reply after NEWKEYS on an emulated host:
+   the peer must RSA-decrypt, verify a MAC and re-encrypt under a fresh
+   key, and that step alone measured above 8 s under TCG. The client
+   therefore aborted a session that was merely slow, reporting
+   `[ssh] failed to receive CHANNEL_OPEN_CONFIRMATION`. This is exactly
+   the false-negative class this package must not ship. All seven
+   literals are now `SSH_RECV_IDLE_TICKS = 1500` (15 s).
+   *The budget is an idle timer*: it is reset on every received byte,
+   so a peer that delivers nothing still gives up after the same number
+   of ticks with no progress. Raising it cannot mask a hang.
+
+2. **Harness (not the kernel).** `sc("sshd 22 oc oc", 60)` returned on a
+   stale `ush>` while the guest was still inside
+   `screen_console_puts()` emitting `[sshd] listening on port 22 ...`
+   character-by-character to the emulated UART (~1000 ticks for that
+   one synchronous line). The host dialled ~14 s before
+   `net_accept()` was reachable; QEMU answered the queued SYN with an
+   RST, and three checks failed against a server that never got to read
+   the client's banner. The gate now budgets the start properly
+   (`420 s`), waits for a genuinely idle serial line before dialling,
+   and retries the connect. The pass predicate is unchanged — a retry
+   loop is not a lowered bar.
+
+**Verified.** `tools/ssh_g11a_e2e.py` → `[g11a] ALL PASS` (5/5:
+`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`, `sshd-capture-log`)
+on the rebuilt ISO, **client direction AND server direction**. Evidence:
+`evidence/wp-11a-intel-wired-nic/ssh-g11a-e2e-ALLPASS.log.txt`.
+
+**Diagnostic value for reviewers.** The decisive instrument was a
+minimal repro that differed from the failing gate in exactly one
+variable — the `sshd` start budget. With 120 s: handshake 6.3 s, `uname`
+→ `Open Cube OS`. With the gate's 60 s: RST at the banner. A single
+controlled difference converts "flaky" into "caused by".
+
+### KI-WP11A-19 (WP-11a, gate self-check): a PASS predicate that fires
+### before the thing it names exists
+
+`sshd-listen` originally passed on the *appearance* of the string
+`listening on port 22` in the serial stream. Because that line is
+emitted by the same synchronous UART write that is still in progress,
+the predicate could be true while the listening socket was not yet
+reachable — it could pass on a server that could not accept anything
+(the immediate RST above proves it: `sshd-listen` was PASS while the
+client got `Connection reset by peer`). The check is now paired with a
+serial-idle barrier so it can only pass once the UART line is free and
+`net_accept()` is actually spinning. This is the same false-green
+mechanism recorded for the retracted HTTPS 7/7 (KI-WP11A-16): *always
+ask whether a predicate can be true for the wrong reason.*
+
+### KI-WP11A-20 (WP-11a, REAL one-off kernel #GP observed; NOT reproducible,
+### NOT in code this package touched): fork() crashed once inside
+### copy_user_address_space() while two QEMU guests ran concurrently
+
+**What was seen.** During the *first* HTTPS regression attempt on the
+final tree, the `insecure=False` boot (the default-policy REFUSES pass)
+took a `#GP` on `wget https://...` and panicked, with a nested panic
+while flushing the report:
+
+```
+*** EXCEPTION 13: #GP General Protection ***  rip=0x000000000010C4A0
+*** KERNEL PANIC: ring-0 exception 13 (#GP General Protection) ***
+  task  : tid=3 name=ush user-pid=1
+  rdi=0000000000A81000 rsi=0006669066C3F000 rdx=0000000000001000
+  rax=0000000000000000  (faulting instruction is the memcpy in the trace)
+```
+
+Symbolised against `build/opencube.elf`:
+
+| address | symbol |
+|---|---|
+| `0x10C4A0` | `memcpy` (faulting frame) |
+| `0x112ED6` | `copy_user_address_space` |
+| `0x1C2E36` | `sys_fork` |
+| `0x112804` | `core_syscall_dispatch` |
+| `0x22B367` | `arch_isr_common` |
+| `0x126E4B` | `crashlog_flush` (the nested panic) |
+
+`rsi = 0x0006669066C3F000` is not a physical address (far outside the
+3 GiB `PMM_MAX_PAGES` window and not 4096-aligned in any meaningful
+sense), i.e. `src_phys = pte & 0x000FFFFFFFFFF000` was derived from an
+entry that should never have been copied.
+
+**Why this is not attributable to this package.** `git diff
+1a9e695e..HEAD --stat` touches only `ocos/services/net/src/svc_net_ssh.c`
+(a receive *timeout* constant) plus test scripts and website data. No
+kernel memory-management file changed; `copy_user_address_space()` is
+byte-identical to the previous release. So the latent hazard predates
+WP-11a.
+
+**The latent hazard is documented in the tree already.**
+`ocos/kernel/core_mm_pmm.c:179-197` warns that
+`copy_user_address_space()` `memcpy`s to/from *raw physical* frames
+through the identity map, and that a frame landing in the remapped
+`0x400000-0x600000` user window resolves to garbage or faults. That file
+reserves the window to keep the identity assumption true, and notes the
+same assumption was previously broken deterministically by WP-10a's
+early allocations. The fault above is exactly that failure mode
+appearing once.
+
+**Reproduction attempts (all clean, no #GP):**
+
+| attempt | result |
+|---|---|
+| isolated `wget` with `insecure=False` on the final ISO | `TLS failed (code 1)`, no fault |
+| full clean HTTPS regression on the final ISO (serial, no overlap) | **8/8 PASS**, `refused` path clean |
+| same ISO, `insecure=True` boot | `Saved 24 bytes`, no fault |
+
+The distinguishing condition in the failing case was **two QEMU guests
+running at once** (the SSH gate was still on the serial line at 12:53
+when the HTTPS regression started). Both guests are 512 MiB and the host
+had ~2.9 GiB free, so this was not host OOM; it is consistent with
+guest-side allocation-order sensitivity in the pre-existing identity-map
+assumption, not with a deterministic code path.
+
+**Honest disposition.** NOT fixed here — changing
+`copy_user_address_space()`/the PMM reservation is kernel-memory work
+outside this work package's scope, and a speculative change to the
+allocator would be exactly the kind of unreviewed edit that caused the
+WP-10a regression the comment describes. It is recorded because a panic
+that was actually observed must never be silently dropped (§三), and it
+is marked NOT REPRODUCIBLE so nobody mistakes it for a WP-11a
+regression. Recommended follow-up: make `copy_user_address_space()`
+address frames through a guaranteed identity alias (or assert
+`phys < 0x400000 || phys >= 0x600000` per frame) in the WP that owns the
+MM, and re-run fork under concurrent-guest load as the reproducer.
+
+Also fixed while diagnosing (real harness defect): `boot_guest()` called
+`child.kill()` without `child.wait()`, leaving the QEMU guest a zombie.
+That made the crashed boot *look* like a harness hang - the runner sat
+blocked while `ps` showed `<defunct>` - and the failure was never
+reported as a failure. Now it waits, so a crashed guest surfaces
+normally.

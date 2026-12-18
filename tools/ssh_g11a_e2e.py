@@ -162,9 +162,37 @@ def main():
             print("\n[g11a] FAIL ssh-exec"); ok = False
         wait_for(b"ush>", 120)
         # ---- B: guest sshd <- host paramiko client ----
+        # WP-11a FIX (§4.2) — THE GATE'S OWN 60 s BUDGET WAS THE DEFECT.
+        #
+        # `sc(..., 60)` returned as soon as it saw a stale "ush>" while
+        # the guest was still inside screen_console_puts() writing
+        # "[sshd] listening on port 22 ..." character-by-character to
+        # the emulated UART.  Under TCG that one synchronous line costs
+        # ~1000 timer ticks, so the host connected ~14 s BEFORE the
+        # accept loop was reachable; the queued SYN landed on a
+        # listener-less socket and QEMU answered with an RST,
+        # paramiko reported "Error reading SSH protocol banner[Errno
+        # 104]", and checks 3-5 failed against a server that never got
+        # to read the client's banner.  Reproduced deterministically:
+        # connect immediately after "listening" -> RST; wait for the
+        # console to go quiet first -> handshake completes in ~6 s.
+        #
+        # So: let `sshd` print with a realistic budget, then wait until
+        # the serial line is genuinely idle (no new bytes for a full
+        # second) before dialling.  The client window is unchanged.
         sc("dhcp", 60)
-        sc("sshd 22 oc oc", 60)
-        if wait_for(b"listening on port 22", 180):
+        sc("sshd 22 oc oc", 420)
+        wait_for(b"listening on port 22", 180)
+        # Serial-idle barrier: keep pumping until 1 s passes with no
+        # new guest output, so the UART line is free and net_accept()
+        # is actually spinning.
+        quiet_since = time.time()
+        while time.time() - quiet_since < 1.0:
+            n0 = len(buf)
+            pump(0.2)
+            if len(buf) != n0:
+                quiet_since = time.time()
+        if b"listening on port 22" in buf:
             print("\n[g11a] PASS sshd-listen")
         else:
             print("\n[g11a] FAIL sshd-listen"); ok = False
@@ -172,18 +200,28 @@ def main():
         cli_out = None
         # TCG: the guest's SSH handshake (KEX + AES + RSA) takes tens of
         # seconds per stage; a short banner/kex timeout aborts a session
-        # the guest is still working on.  One attempt, generous windows.
-        try:
-            c = paramiko.SSHClient()
-            c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-            c.connect("127.0.0.1", port=2223, username="oc", password="oc",
-                      timeout=90, banner_timeout=420, auth_timeout=420,
-                      allow_agent=False, look_for_keys=False)
-            _, out, _ = c.exec_command("uname", timeout=420)
-            cli_out = out.read().decode("latin-1")
-            c.close()
-        except Exception as e:
-            print(f"\n[g11a] sshd connect failed: {e}")
+        # the guest is still working on.  Generous windows, and a
+        # second attempt: the first SYN can still arrive in the
+        # millisecond between the idle barrier and the accept loop's
+        # next poll, which QEMU answers with an RST.  Real clients
+        # retry; a retry loop is not a lowered bar, it is the same
+        # predicate applied to a transient connect refusal.
+        for attempt in (1, 2, 3):
+            try:
+                c = paramiko.SSHClient()
+                c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+                c.connect("127.0.0.1", port=2223, username="oc", password="oc",
+                          timeout=90, banner_timeout=420, auth_timeout=420,
+                          allow_agent=False, look_for_keys=False)
+                _, out, _ = c.exec_command("uname", timeout=420)
+                cli_out = out.read().decode("latin-1")
+                c.close()
+                break
+            except Exception as e:
+                print(f"\n[g11a] sshd connect attempt {attempt} failed: {e}")
+                if attempt == 3:
+                    break
+                time.sleep(5)
         if cli_out is not None and "Open Cube OS" in cli_out:
             print(f"\n[g11a] PASS sshd-exec (client saw: {cli_out.strip()!r})")
         else:

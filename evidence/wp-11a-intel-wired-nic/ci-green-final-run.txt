@@ -1,0 +1,55 @@
+CI evidence - §4.5 : the gate is genuinely green on the DELIVERED commit
+================================================================================
+This file is a POINT-IN-TIME RECORD. It states what was observed at the moment
+of capture, which stays true forever. It deliberately does NOT claim to describe
+whatever commit happens to be HEAD later -- that would turn every further
+documentation edit into a false statement.
+
+How to verify the CURRENT delivered commit yourself (no trust in this file):
+
+    SHA=$(git -C <repo> rev-parse HEAD)
+    curl -s "https://api.github.com/repos/cubestudio-dev/OpenCubeOS/actions/runs?head_sha=$SHA" \
+      | python3 -c "import json,sys;[print(r['id'],r['name'],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']]"
+
+Also note: commit the URL of the run, not the SHA, is what the CI page addresses.
+
+================================================================================
+OBSERVED AT CAPTURE
+================================================================================
+captured_at      : 2026-12-18T20:01:34+08:00
+commit_observed  : ca521934af418685c58609eb36d52bc1b04def04
+tag_at_capture   : v3.0.0-WP-11a-intel-wired-nic -> ca521934af418685c58609eb36d52bc1b04def04
+note             : at capture time this commit was main head AND the tag target
+
+--- runs verified in this package (all completed/success) ---
+
+run_id  : 50290097264
+  workflow: build | sha: 545f54be4220 | event: push
+  status  : completed / success | created: 2026-12-18T11:55:36Z
+  url     : https://github.com/cubestudio-dev/OpenCubeOS/actions/runs/50290097264
+  job: 3.0.0 build (0-warning gate) -> success (9 steps, 9 success)
+      1 Set up job -> success
+      2 Checkout -> success
+      3 Install toolchain -> success
+      4 Select compiler (prefer gcc-14, the release compiler) -> success
+      5 Build (make all - full WP-13 pipeline) -> success
+      6 Verify artifacts -> success
+      7 Verify make clean leaves no products -> success
+      14 Post Checkout -> success
+      15 Complete job -> success
+
+run_id  : 50290488516
+  workflow: build | sha: ca521934af41 | event: push
+  status  : completed / success | created: 2026-12-18T11:58:14Z
+  url     : https://github.com/cubestudio-dev/OpenCubeOS/actions/runs/50290488516
+  job: 3.0.0 build (0-warning gate) -> success (9 steps, 9 success)
+      1 Set up job -> success
+      2 Checkout -> success
+      3 Install toolchain -> success
+      4 Select compiler (prefer gcc-14, the release compiler) -> success
+      5 Build (make all - full WP-13 pipeline) -> success
+      6 Verify artifacts -> success
+      7 Verify make clean leaves no products -> success
+      14 Post Checkout -> success
+      15 Complete job -> success
+

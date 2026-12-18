@@ -188,7 +188,15 @@ def boot_guest(port, path_out, insecure=False):
     # and made the E2E flaky for a reason unrelated to the code under test.
     sc(f"wget https://10.0.2.2:{port}/hello.txt", 260)
     sc("cat /wget_https.html", 60)
+    # WP-11a (§4.5 gate hygiene): kill() alone leaves the QEMU child a
+    # zombie, because nothing reaps it.  A zombie still holds its PIDs and
+    # - more importantly here - makes a crashed boot look like a harness
+    # hang: the runner sits blocked while `ps` shows the guest as
+    # <defunct>, and the failed boot is never reported as a failure.  Wait
+    # for the child so every boot is genuinely finished before the next
+    # one starts, and so a crashed guest surfaces as a normal FAIL.
     child.kill()
+    child.wait()
     sock.close()
     out = buf.decode("utf-8", "replace")
     open(path_out, "w").write(out)

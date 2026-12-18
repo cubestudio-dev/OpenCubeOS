@@ -88,6 +88,25 @@
  * counted after every completed NEWKEYS; 64 MiB). */
 #define SSH_REKEY_THRESHOLD (64ULL * 1024ULL * 1024ULL)
 
+/* WP-11a FIX (§4.2) — RECEIVE IDLE TIMEOUT WAS TOO SHORT FOR A SLOW PEER.
+ *
+ * Every blocking read in this file used a bare literal `800` ticks as its
+ * inter-byte idle budget.  With OC_TIMER_HZ=100 that is 8 s of wall clock,
+ * which is a fine bound for a LAN peer but NOT for the first reply after
+ * NEWKEYS on an emulated host: the peer has to RSA-decrypt, verify a MAC
+ * and re-encrypt with a fresh key, and under QEMU TCG that step alone was
+ * measured above 8 s.  The symptom was a channel-open that never got its
+ * CONFIRMATION: "[ssh] failed to receive CHANNEL_OPEN_CONFIRMATION" with
+ * the peer still computing, so the client aborted a session that was only
+ * slow - the exact false-negative class this package must not ship.
+ *
+ * The budget is an IDLE timer, not a total deadline: it is reset on every
+ * byte received, so raising it cannot mask a dead peer (a connection that
+ * delivers nothing still gives up after this many ticks with no progress).
+ * 1500 ticks = 15 s keeps that property while covering the observed
+ * post-NEWKEYS latency with margin. */
+#define SSH_RECV_IDLE_TICKS 1500
+
 /* Encrypted packet framing lives further down the file; the strict-kex
  * reset, the SERVICE_REQUEST dance (BUG-0235) and the rekey path (BUG-0219)
  * use it right after NEWKEYS. */
@@ -197,7 +216,7 @@ static int net_ssh_recv_packet_unencrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 
         if (got > 0) { n += got; start = core_timer_ticks(); }
         else {
             net_poll();
-            if (core_timer_ticks() - start > 800) return -1;
+            if (core_timer_ticks() - start > SSH_RECV_IDLE_TICKS) return -1;
         }
     }
     int pkt_len = ((int)len_buf[0] << 24) | ((int)len_buf[1] << 16) |
@@ -216,7 +235,7 @@ static int net_ssh_recv_packet_unencrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 
         if (r > 0) { got += r; start = core_timer_ticks(); }
         else {
             net_poll();
-            if (core_timer_ticks() - start > 800) {
+            if (core_timer_ticks() - start > SSH_RECV_IDLE_TICKS) {
                 mem_pmm_free_frame((u64)(uintptr_t)body);
                 return -1;
             }
@@ -264,7 +283,7 @@ static int net_ssh_recv_version(net_ssh_ctx_t *ctx) {
             start = core_timer_ticks();
         } else {
             net_poll();
-            if (core_timer_ticks() - start > 800) return -1;
+            if (core_timer_ticks() - start > SSH_RECV_IDLE_TICKS) return -1;
         }
     }
     if (n < 2 || n >= (int)sizeof(ctx->server_banner) - 1 ||
@@ -1197,7 +1216,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
                 net_ssh_debug("[ssh] SERVICE_ACCEPT received");
                 break;
             }
-            if (core_timer_ticks() - svc_start > 2 * 800) break;
+            if (core_timer_ticks() - svc_start > 2 * SSH_RECV_IDLE_TICKS) break;
         }
     }
 
@@ -1533,7 +1552,7 @@ int net_ssh_recv_packet_encrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 *payload,
         if (got > 0) { n += got; start = core_timer_ticks(); }
         else {
             net_poll();
-            if (core_timer_ticks() - start > 800) return -1;
+            if (core_timer_ticks() - start > SSH_RECV_IDLE_TICKS) return -1;
         }
     }
 
@@ -1576,7 +1595,7 @@ int net_ssh_recv_packet_encrypted(net_ssh_ctx_t *ctx, u8 *msg_type, u8 *payload,
         if (r > 0) { n += r; start = core_timer_ticks(); }
         else {
             net_poll();
-            if (core_timer_ticks() - start > 800) return -1;
+            if (core_timer_ticks() - start > SSH_RECV_IDLE_TICKS) return -1;
         }
     }
 

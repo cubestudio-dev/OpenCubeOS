@@ -1,0 +1,38 @@
+四组件 0 error 0 warning 实证 (build 628)
+captured_at: 2026-12-18T17:49:54+08:00
+commit: a98e15d6684b38955c933e035f2dd090e4d0a42a
+
+===== target: all =====
+make exit: 0
+error|warning count: 0
+--- tail ---
+  ISO    : /root/ocwork/work/build/opencube.iso
+  SRC    : /root/ocwork/work/dist/OpenCubeOS-src-3.0.0-WP-11a-intel-wired-nic.zip
+  OTA    : /root/ocwork/work/dist/OpenCubeOS-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+
+===== target: ocbl-bios =====
+make exit: 0
+error|warning count: 0
+--- tail ---
+ocbl-bios: /root/ocwork/work/build/ocbl/ocbl_bios.bin (50176 bytes)
+ocbl-bios: /root/ocwork/work/build/ocbl/stage1_mbr.bin (512 bytes, disk flavor)
+
+===== target: ocse-elf =====
+make exit: 0
+error|warning count: 0
+--- tail ---
+
+===== target: ocire-kernel =====
+make exit: 0
+error|warning count: 0
+--- tail ---
+ocire-kernel: /root/ocwork/work/build/ocire/ocire.elf (511800 bytes)
+
+===== target: ocse-elf (forced relink, elf removed first) =====
+make exit: 0
+error|warning count: 0
+ocse.elf size: 879184 B
+
+===== 结论 =====
+四组件 (all / ocbl-bios / ocse-elf / ocire-kernel) 均 make exit 0，
+每个日志 grep -cE 'error:|warning:' 均为 0。判定方法见 §10.1。

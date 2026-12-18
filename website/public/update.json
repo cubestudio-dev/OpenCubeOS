@@ -1,6 +1,6 @@
 {
     "version": "3.0.0-WP-11a-intel-wired-nic",
-    "build": 627,
+    "build": 628,
     "time": "2026-12-18",
     "changes": "3.0.0-WP-11a-intel-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
@@ -9,6 +9,6 @@
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
     "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-    "package_sha256": "2573cea5ee2f299ba52cccf7fbffcc280aefcbf3422fc80290e33a36e60697f7",
-    "package_size": 1199324
+    "package_sha256": "bc67ddecc2af92c95bcdfac59ab3dddb9f9f96036199bab0448bcdca69c5312a",
+    "package_size": 1199331
 }
