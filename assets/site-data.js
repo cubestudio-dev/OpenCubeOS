@@ -10,7 +10,7 @@
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
   version: "3.0.0-WP-11a-intel-wired-nic",
-  build: 627,
+  build: 628,
   date: "2026-12-18",
   changes: "3.0.0-WP-11a-intel-wired-nic release - see the GitHub release note for the change list",
   description: {
@@ -22,21 +22,21 @@ window.SITE_DATA = {
       name: "opencube-3.0.0-WP-11a-intel-wired-nic.iso",
       size: 10262528,
       size_h: "9.8 MiB",
-      sha256: "86f58fd8d5a7acf3511aa098f324d3b24bd990ca6918e8c4f23b10ddf21beb4c",
+      sha256: "55fdde96f43ec1b973414a7dbfdd77fd94e021b86cbed8493c3800c5bfe43acf",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso"
     },
     src: {
       name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
-      size: 17320290,
+      size: 17321651,
       size_h: "16.5 MiB",
-      sha256: "86573d9a79765dee6d8bbd4969cb4b7393b19c9689410ddd30e81ca93e23aeb8",
+      sha256: "aedebb6bb142f2e1deca23ba26155b795de07870be1ec91911815fef30728494",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
     },
     ota: {
       name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-      size: 1199324,
+      size: 1199334,
       size_h: "1.1 MiB",
-      sha256: "2573cea5ee2f299ba52cccf7fbffcc280aefcbf3422fc80290e33a36e60697f7",
+      sha256: "eaf2eea7156340ed5bc6a55835ee516ddf39e7034e4f697df306088b0006283f",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
     }
   },
@@ -51,9 +51,9 @@ window.SITE_DATA = {
     assets: {
       opencube: {
         name: "opencube-3.0.0-WP-11a-intel-wired-nic.iso",
-        size: 10262528,
-        size_h: "9.8 MiB",
-        sha256: "86f58fd8d5a7acf3511aa098f324d3b24bd990ca6918e8c4f23b10ddf21beb4c",
+        size: 1199334,
+        size_h: "1.1 MiB",
+        sha256: "eaf2eea7156340ed5bc6a55835ee516ddf39e7034e4f697df306088b0006283f",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso"
       },
       ocse: {
@@ -65,16 +65,16 @@ window.SITE_DATA = {
       },
       ota: {
         name: "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
-        size: 1199324,
+        size: 1199334,
         size_h: "1.1 MiB",
-        sha256: "2573cea5ee2f299ba52cccf7fbffcc280aefcbf3422fc80290e33a36e60697f7",
+        sha256: "eaf2eea7156340ed5bc6a55835ee516ddf39e7034e4f697df306088b0006283f",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz"
       },
       src: {
         name: "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
-        size: 17320290,
+        size: 17321651,
         size_h: "16.5 MiB",
-        sha256: "86573d9a79765dee6d8bbd4969cb4b7393b19c9689410ddd30e81ca93e23aeb8",
+        sha256: "aedebb6bb142f2e1deca23ba26155b795de07870be1ec91911815fef30728494",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip"
       }
     }
