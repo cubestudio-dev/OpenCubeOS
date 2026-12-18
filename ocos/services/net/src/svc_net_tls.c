@@ -214,39 +214,60 @@ static int net_tls_host_is_ip_literal(const char *h) {
     return octets == 4;
 }
 
+/* Read exactly len bytes, tolerating the socket layer's short-wait returns.
+ *
+ * WP-11a HTTPS fix (real defect, found by packet capture):
+ * net_recv() has three outcomes, documented in svc_net_core.c:
+ *     n > 0  bytes delivered
+ *     n == 0 the peer closed (clean FIN, receive buffer drained)
+ *     n == -1 "no data YET" - the normal outcome of its short 100-tick
+ *             wait window, NOT an error and NOT end-of-stream.
+ *
+ * This function previously treated -1 as fatal and 0 as "retry", i.e.
+ * exactly inverted.  With net_poll() accounting for only ONE frame per
+ * invocation, a ServerHello that spans several frames is never complete
+ * on the first call, so read_exact(5) got -1 and bailed out immediately:
+ * the 260-byte ClientHello DID reach the server (verified: filter-dump
+ * shows "[P.] seq 1:261 length 260"), and the kernel then sent FIN ~7 ms
+ * later while the server's 1438-byte ServerHello was still on the wire.
+ * The server logged SSLEOFError and the client logged code 1.  Both sides
+ * blamed the other; only the pcap showed the truth.
+ *
+ * Correct handling: -1 keeps polling until the deadline (EOF only if TCP
+ * is no longer ESTABLISHED, which distinguishes "peer gone" from "slow"),
+ * and 0 is a real peer close -> EOF/truncation for the record layer. */
 static int net_tcp_read_exact(int sock, void *buf, int len) {
     u8 *p = (u8 *)buf;
     int got = 0;
+    u32 spins = 0;
     u64 deadline = core_timer_ticks() + 1500;   /* 15 s at 100 Hz */
     while (got < len) {
         int n = net_recv(sock, p + got, len - got);
-        if (n < 0) {
-#if TLS_DBG
-            {
-                char pb[64]; char t2[16];
-                strcpy(pb, l0_tr_("net_tls_tls_dbg_read_exact_net_recv_error_n"));
-                u64_to_str((u64)(-n), t2); strcat(pb, t2);
-                strcat(pb, " got="); u64_to_str((u64)got, t2); strcat(pb, t2);
-                strcat(pb, "/"); u64_to_str((u64)len, t2); strcat(pb, t2);
-                screen_console_puts(pb); screen_console_puts("\n");
-            }
-#endif
-            /* BUG-0228 (A14-42): classify the wait failure.  net_recv waits
-             * up to 15 s and returns -1 both for "no data yet" and for "the
-             * peer is gone".  Ask the TCP state: still ESTABLISHED = plain
-             * timeout; anything else (peer FIN observed and the receive
-             * buffer drained, RST, fully closed) is EOF - after a FIN no
-             * further bytes can arrive, which is exactly the truncation
-             * signal the record layer must report (TLS_READ_EOF). */
-            if (!net_tcp_established(sock)) return TLS_READ_EOF;
-            return TLS_READ_TIMEOUT;
-        }
-        if (n == 0) {
-            if (core_timer_ticks() > deadline) return TLS_READ_TIMEOUT;
-            net_poll();
+        if (n > 0) {
+            got += n;
             continue;
         }
-        got += n;
+        if (n == 0) {
+            /* Peer sent FIN and we drained the buffer: no more bytes can
+             * arrive.  A partial read here is a truncated record. */
+            TLS_DBG_P("read_exact: peer closed (FIN) mid-record");
+            return TLS_READ_EOF;
+        }
+        /* n < 0: "no data yet".  Decide only between "wait longer" and
+         * "the peer is gone" - never bail out on the first empty poll. */
+        if (!net_tcp_established(sock)) {
+            TLS_DBG_P("read_exact: not ESTABLISHED, treating as EOF");
+            return TLS_READ_EOF;
+        }
+        /* core_timer_ticks() advances from the timer IRQ and can freeze
+         * inside a long cli section (K-09 in svc_net_core.c), so the tick
+         * bound alone could spin forever.  Cap the iteration count as
+         * well; each iteration polls one frame. */
+        if (core_timer_ticks() > deadline || spins++ > 200000) {
+            TLS_DBG_P("read_exact: deadline expired");
+            return TLS_READ_TIMEOUT;
+        }
+        net_poll();
     }
     return got;
 }

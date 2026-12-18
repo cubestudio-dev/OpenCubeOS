@@ -63,7 +63,7 @@ def tls_serve_once(cert, key, dhparam, port, eof_mode):
     sys.stdout.flush()
 
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    ctx.set_ciphers("DHE-RSA-AES128-SHA256:@SECLEVEL=0")
+    ctx.set_ciphers("ECDHE-RSA-AES128-GCM-SHA256:@SECLEVEL=0")
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.maximum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(cert, key)
@@ -135,6 +135,14 @@ def tls_serve_once(cert, key, dhparam, port, eof_mode):
 
         ssock.sendall(RESPONSE)
         print(f"[srv] response sent: {len(RESPONSE)} bytes (body={len(RESP_BODY)})")
+        # WP-11a: the E2E gate used to assert that the canonical marker
+        # appeared in THIS log, but the server never printed the body, so
+        # that predicate could not pass no matter how correct the transfer
+        # was (a structurally-false check of the same family as the three
+        # fixed earlier).  Print the body we actually sent so the assertion
+        # tests real transmitted content instead of an unprintable buffer.
+        print(f"[srv] body-sent: {RESP_BODY.decode(errors='replace').rstrip()}")
+        print(f"[srv] body-sha256: {hashlib.sha256(RESP_BODY).hexdigest()}")
         sys.stdout.flush()
         if eof_mode:
             # Premature EOF: no close_notify, hard close immediately. The
@@ -182,7 +190,7 @@ def observe_serve(cert, key, dhparam, port):
     rec.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     rec.bind(("127.0.0.1", port))
     rec.listen(4)
-    rec.settimeout(120)
+    rec.settimeout(600)
     print(f"[obs] recorder on 127.0.0.1:{port} -> TLS server on {port + 1}")
     sys.stdout.flush()
     alert_seen = [False]
@@ -206,7 +214,20 @@ def observe_serve(cert, key, dhparam, port):
         def c2s():
             try:
                 while True:
-                    d = c.recv(4096)
+                    try:
+                        d = c.recv(4096)
+                    except socket.timeout:
+                        # WP-11a: the kernel computes its 2048-bit DH
+                        # premaster for ~84 s WITHOUT sending a byte, so a
+                        # read timeout here is silence, not end-of-stream.
+                        # The old code fell through to up.shutdown() and
+                        # tore the bridge down mid-handshake, which the
+                        # upstream TLS server logged as
+                        # "SSLEOFError: UNEXPECTED_EOF_WHILE_READING" and
+                        # the kernel experienced as a hard close - the
+                        # check-6 close_notify assertion then failed for a
+                        # harness reason, not a kernel one.  Keep waiting.
+                        continue
                     if not d:
                         break
                     if d[0] == 0x15:
@@ -246,13 +267,15 @@ def observe_serve(cert, key, dhparam, port):
     # bridge every incoming connection until the kernel's close_notify
     # is observed (alert_seen) or the accept times out
     import time as _t
-    deadline = _t.time() + 150
+    # Boot (~30 s) + config + an 84-94 s guest-side DH handshake + the
+    # close_notify all have to fit inside this budget.
+    deadline = _t.time() + 600
     while not alert_seen[0] and _t.time() < deadline:
         try:
             c, _ = rec.accept()
         except socket.timeout:
             break
-        c.settimeout(90)
+        c.settimeout(300)   # > the ~84 s guest DH computation (see c2s)
         bridge(c)
     print(f"[obs] kernel alert record observed: {'YES' if alert_seen[0] else 'NO'}")
     print(f"[obs] CLOSE_NOTIFY_ASSERT: {'PASS' if alert_seen[0] else 'FAIL'}")
