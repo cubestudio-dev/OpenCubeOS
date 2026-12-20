@@ -3,7 +3,11 @@
 
 # Open Cube OS
 
-**⚠️注意，该项目目前暂时可能停止开发，在未来可能终止开发。但仍有可能继续开发⚠️ - ⚠️Note, this project may temporarily stop development for now, and it might be terminated in the future. But there's still a chance it could continue⚠️**
+⚠️Project Status / 项目状态⚠️
+
+Open Cube OS 当前处于开发暂停状态（2026-12-20 起），暂停原因为维护者环境问题。已发布版本、文档与 Release 资产保持可用，但暂不接受新功能合并与问题修复承诺。恢复开发时将在此处更新。
+
+Open Cube OS is currently in a development pause (effective 2026-12-20) due to maintainer environment issues. Released versions, documentation, and release assets remain available, but no commitment is made for new features or bug fixes during the pause. This notice will be updated when development resumes.**
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
