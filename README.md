@@ -2,7 +2,9 @@
 <div align="center">
 
 # Open Cube OS
+
 **⚠️注意，该项目目前暂时可能停止开发，在未来可能终止开发。但仍有可能继续开发⚠️ - ⚠️Note, this project may temporarily stop development for now, and it might be terminated in the future. But there's still a chance it could continue⚠️**
+
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
 Current release: **3.0.0-WP-severe-fix-and-closure** - the severe-fix
