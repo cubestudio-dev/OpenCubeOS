@@ -138,6 +138,25 @@ typedef struct {
 
 static pci_vec_slot_t g_vectors[BUS_PCI_MSI_VEC_COUNT];
 
+/* WP-11b: INTx routing bookkeeping - one slot per legacy IRQ line. The
+ * kernel dispatcher allows a chain of handlers per line, but this table
+ * only tracks what was claimed THROUGH THIS INTERFACE, so release knows
+ * exactly which (handler, ctx) pair to take off the line. A line that is
+ * already claimed here is refused (-2) rather than silently stacked: two
+ * bus-layer users on one line is a firmware routing conflict that must be
+ * visible, not hidden. */
+#define BUS_PCI_INTX_LINES 16
+
+typedef struct {
+    u8   used;
+    u8   bus, dev, func, line;
+    bus_pci_irq_fn_t fn;
+    void *ctx;
+    char owner[16];
+} pci_intx_slot_t;
+
+static pci_intx_slot_t g_intx[BUS_PCI_INTX_LINES];
+
 /* ------------------------------------------------------------------ */
 /* ECAM discovery (spec 4.1): MCFG, no hardcoded address               */
 /* ------------------------------------------------------------------ */
@@ -504,10 +523,17 @@ static void record_device(u8 bus, u8 dev, u8 func) {
     bus_pci_read_config8(bus, dev, func, BUS_PCI_CFG_HEADER_TYPE, &ht);
     d->header_type = ht;
 
+    /* PCI Local Bus Spec 3.0, type-0 header: 0x3C Interrupt Line (the
+     * routing value the firmware left), 0x3D Interrupt Pin (1..4 = INTA#..
+     * INTD#), 0x3E Min_Gnt, 0x3F Max_Lat.  The WP-09a code took the pin
+     * byte into irq_line and Min_Gnt into irq_pin; the device-tree IRQ
+     * resource therefore carried the pin number, and the WP-11b INTx path
+     * bound the RTL8139 handler to "line 1" (= INTA) where nothing ever
+     * fires (live-caught under QEMU). */
     u32 irq = 0;
     bus_pci_read_config(bus, dev, func, 0x3C, &irq);
-    d->irq_line = (u8)((irq >> 8) & 0xFFu);
-    d->irq_pin  = (u8)((irq >> 16) & 0xFFu);
+    d->irq_line = (u8)(irq & 0xFFu);            /* 0x3C */
+    d->irq_pin  = (u8)((irq >> 8) & 0xFFu);      /* 0x3D */
 
     /* Subsystem IDs live at 0x2C for type 0 and 0x2C for type 1 too. */
     u32 subsys = 0;
@@ -1009,6 +1035,35 @@ int bus_pci_irq_alloc(const bus_pci_dev_t *dev, int table_index,
     return (int)vector;
 }
 
+int bus_pci_irq_alloc_intx(const bus_pci_dev_t *dev, bus_pci_irq_fn_t handler,
+                          void *ctx, const char *owner)
+{
+    if (!dev || !handler) return -1;
+    /* Line 0 is the PIT timer line; a PCI function is never routed to it. */
+    if (dev->irq_line == 0 || dev->irq_line >= BUS_PCI_INTX_LINES) return -1;
+
+    u8 line = dev->irq_line;
+    pci_intx_slot_t *s = &g_intx[line];
+    if (s->used) return -2;
+    if (arch_irq_register_handler((int)line, handler, ctx) != 0) return -3;
+
+    s->used = 1;
+    s->bus = dev->bus;
+    s->dev = dev->dev;
+    s->func = dev->func;
+    s->line = line;
+    s->fn = handler;
+    s->ctx = ctx;
+    if (owner) {
+        strncpy(s->owner, owner, sizeof(s->owner) - 1);
+        s->owner[sizeof(s->owner) - 1] = 0;
+    } else {
+        s->owner[0] = 0;
+    }
+    g_stats.intx_bound++;
+    return (int)line;
+}
+
 int bus_pci_irq_free_vector(int vector) {
     int i = vec_slot(vector);
     if (i < 0) return -1;
@@ -1016,8 +1071,22 @@ int bus_pci_irq_free_vector(int vector) {
     return 0;
 }
 
+/* WP-11b: take the device's INTx handler off its line, if it owns one. */
+static void intx_release(const bus_pci_dev_t *dev) {
+    for (int i = 1; i < BUS_PCI_INTX_LINES; i++) {
+        pci_intx_slot_t *s = &g_intx[i];
+        if (!s->used) continue;
+        if (s->bus != dev->bus || s->dev != dev->dev || s->func != dev->func) continue;
+        (void)arch_irq_unregister_handler((int)s->line, s->fn, s->ctx);
+        memset(s, 0, sizeof(*s));
+        return;
+    }
+}
+
 int bus_pci_irq_free(const bus_pci_dev_t *dev) {
     if (!dev) return -1;
+
+    intx_release(dev);
 
     u8 p = dev->cap_msix ? dev->cap_msix : dev->cap_msi;
     if (p) {

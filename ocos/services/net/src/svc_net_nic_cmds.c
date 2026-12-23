@@ -173,6 +173,35 @@ static int driver_nic_family_test(driver_nic_type_t type, const char *testname) 
 
 /* ---- per-family test commands ---- */
 
+/* WP-11b: the C+ descriptor-ring family (rtl8168 / rtl8125 / rtl8126 /
+ * rtl810x test commands) takes an optional "mq on|off" argument.  It asks
+ * every chip of the family that is up to switch its RX layout (four queues
+ * + RSS, or one queue) at the next poll tick; this is the escape hatch for
+ * a machine where the not-yet-hardware-verified multi-queue path
+ * misbehaves.  Returns 1 when the argument was consumed (the caller must
+ * not run the ARP test), -1 on a bad argument, 0 when it is absent. */
+static int nic_rtl_mq_arg(const char *args, const char *testname) {
+    if (!args || args[0] == 0 || strncmp(args, "mq", 2) != 0) return 0;
+    int enable;
+    if (strcmp(args, "mq on") == 0) enable = 1;
+    else if (strcmp(args, "mq off") == 0) enable = 0;
+    else {
+        char usage[128];
+        strcpy(usage, l0_tr_("net_nic_cmds_rtl_mq_usage"));
+        screen_console_puts(usage);
+        return -1;
+    }
+    int n = rtl8169_set_multiqueue(enable);
+    char line[160];
+    char nb[12];
+    strcpy(line, "["); strcat(line, testname); strcat(line, "]");
+    strcat(line, l0_tr_(enable ? "net_nic_cmds_rtl_mq_on" : "net_nic_cmds_rtl_mq_off"));
+    u64_to_str((u64)n, nb); strcat(line, nb);
+    strcat(line, l0_tr_("net_nic_cmds_rtl_mq_next"));
+    screen_console_puts(line);
+    return 1;
+}
+
 int nic_cmd_e1000e_test(const char *args) {
     (void)args;
     return driver_nic_family_test(NIC_TYPE_E1000E, "e1000e_test");
@@ -190,16 +219,24 @@ int nic_cmd_rtl8139_test(const char *args) {
     return driver_nic_family_test(NIC_TYPE_RTL8139, "rtl8139_test");
 }
 int nic_cmd_rtl8168_test(const char *args) {
-    (void)args;
+    int mq = nic_rtl_mq_arg(args, "rtl8168_test");
+    if (mq) return mq < 0 ? 1 : 0;
     return driver_nic_family_test(NIC_TYPE_RTL8168, "rtl8168_test");
 }
 int nic_cmd_rtl8125_test(const char *args) {
-    (void)args;
+    int mq = nic_rtl_mq_arg(args, "rtl8125_test");
+    if (mq) return mq < 0 ? 1 : 0;
     return driver_nic_family_test(NIC_TYPE_RTL8125, "rtl8125_test");
 }
 int nic_cmd_rtl810x_test(const char *args) {
-    (void)args;
+    int mq = nic_rtl_mq_arg(args, "rtl810x_test");
+    if (mq) return mq < 0 ? 1 : 0;
     return driver_nic_family_test(NIC_TYPE_RTL810X, "rtl810x_test");
+}
+int nic_cmd_rtl8126_test(const char *args) {
+    int mq = nic_rtl_mq_arg(args, "rtl8126_test");
+    if (mq) return mq < 0 ? 1 : 0;
+    return driver_nic_family_test(NIC_TYPE_RTL8126, "rtl8126_test");
 }
 int nic_cmd_bcm57xx_test(const char *args) {
     (void)args;
@@ -313,6 +350,9 @@ int nic_cmd_nic_rtl8125(const char *args) {
 }
 int nic_cmd_nic_rtl810x(const char *args) {
     (void)args; rtl810x_print_state(); return 0;
+}
+int nic_cmd_nic_rtl8126(const char *args) {
+    (void)args; rtl8126_print_state(); return 0;
 }
 int nic_cmd_nic_bcm57xx(const char *args) {
     (void)args; bcm57xx_print_state(); return 0;

@@ -24,6 +24,7 @@ int nic_cmd_nic_rtl8139(const char *args);
 int nic_cmd_nic_rtl8168(const char *args);
 int nic_cmd_nic_rtl8125(const char *args);
 int nic_cmd_nic_rtl810x(const char *args);
+int nic_cmd_nic_rtl8126(const char *args);   /* WP-11b */
 int nic_cmd_nic_bcm57xx(const char *args);
 /* nic_cmds.c - tests */
 int nic_cmd_e1000e_test(const char *args);
@@ -33,6 +34,7 @@ int nic_cmd_rtl8139_test(const char *args);
 int nic_cmd_rtl8168_test(const char *args);
 int nic_cmd_rtl8125_test(const char *args);
 int nic_cmd_rtl810x_test(const char *args);
+int nic_cmd_rtl8126_test(const char *args);  /* WP-11b */
 int nic_cmd_bcm57xx_test(const char *args);
 int nic_cmd_other_nic_test(const char *args);
 int nic_cmd_nic_rw_test(const char *args);

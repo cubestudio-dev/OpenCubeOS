@@ -1,26 +1,38 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
 /*
- * Open Cube OS - WP-10b
- * File: drivers/nic/driver_nic_rtl8139.c
- * Purpose: Realtek RTL8139 10/100 NIC driver (PCI 10EC:8139) for the
- *          WP-10b nic framework.  Also matches the PCI-bridged variants
- *          10EC:8138 (TP-Link) and 1113:1211 (Accton).
+ * Open Cube OS - WP-10b + WP-11b-realtek-wired-nic
+ * File: drivers/net/drv_net_rtl8139.c
+ * Purpose: Realtek RTL8139 family (8139 / 8139A / 8139B / 8139C / 8139D /
+ *          8100 / 8101; PCI 10EC:8139 and 10EC:8138, plus the Accton clone
+ *          1113:1211) 10/100 NIC driver for the WP-10b nic framework.
  *
- * Programming model (RTL8139 datasheet / OSDev reference):
+ * Programming model (non-Plus mode; RTL8139C(L) Datasheet Rev. 1.6,
+ * JATR-1076-21 - sections cited per definition below):
  *   - BAR0 (I/O space, 0x100 bytes) is the register window; the driver
- *     uses I/O ports (inb/outb/inw/inl/outl).
+ *     uses I/O ports (inb/outb/inw/outw/inl/outl).  [section 5 register map]
  *   - Four fixed TX descriptor slots (TSAD0-3 / TSD0-3).
  *   - One contiguous RX ring buffer (64 KiB + 16 wrap) with a read
  *     pointer (CAPR); each packet is prefixed with a 4-byte header
  *     (status 16b + length 16b).
- *   - Polling mode: IMR = 0.
+ *   - WP-11b: interrupts.  The RTL8139 has NO MSI / MSI-X capability; it
+ *     signals through the legacy INTx pin.  The handler is bound through
+ *     the WP-09a bus interface (bus_pci_irq_alloc_intx).  It acknowledges
+ *     (write-1-to-clear) the cause and masks ROK until the timer-context
+ *     poller has drained the ring: the line is level-triggered, so leaving
+ *     ROK armed with an unread frame in the buffer would re-enter forever.
+ *     No frame is copied in interrupt context.
+ *
+ * What this chip does NOT have (hardware, not driver): VLAN tag insertion
+ * and checksum / segmentation offload exist only in the 8139C+ "Plus"
+ * descriptor-ring mode, which is a different programming model (Linux
+ * 8139cp.c).  QEMU's rtl8139 model implements the non-Plus mode only.
  */
-#include "drv_net_api.h"
 #include "drv_net_api.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
 #include "core_mm_pmm.h"
+#include "bus_pci.h"        /* WP-11b: bus_pci_find() + bus_pci_irq_alloc_intx() */
 
 #include <stdint.h>
 #include "drv_framework.h"
@@ -34,22 +46,31 @@ static inline u8   inb_p(u16 port)         { u8 r; __asm__ volatile("inb %1,%0" 
 static inline u16  inw_p(u16 port)         { u16 r; __asm__ volatile("inw %1,%0" : "=a"(r) : "Nd"(port)); return r; }
 static inline u32  inl_p(u16 port)         { u32 r; __asm__ volatile("inl %1,%0" : "=a"(r) : "Nd"(port)); return r; }
 
-/* ---- Register offsets (I/O space; per Linux 8139too / datasheet) ---- */
-#define R8139_IDR0     0x00   /* MAC, 6 bytes */
+/* ---- Register offsets (I/O space) ----
+ * RTL8139C(L) Datasheet Rev. 1.6, section 5 "Registers Description"
+ * (6.x = the per-register section quoted next to each define). */
+#define R8139_IDR0     0x00   /* 6.1/5: ID registers 0-5 (station address) */
+#define R8139_MAR0     0x08   /* 5: multicast registers 0-7 (4-byte write only) */
 #define R8139_TSD0     0x10   /* TX status desc 0..3 (4B each) */
 #define R8139_TSAD0    0x20   /* TX start address desc 0..3 (4B each) */
 #define R8139_RBSTART  0x30   /* RX buffer start (4B) */
-#define R8139_CR       0x37   /* command (1B) */
-#define R8139_CAPR     0x38   /* current address of packet read (2B) */
-#define R8139_IMR      0x3C   /* interrupt mask (2B) */
-#define R8139_ISR      0x3E   /* interrupt status (2B) */
-#define R8139_TCR      0x40   /* transmit config (4B) */
-#define R8139_RCR      0x44   /* receive config (4B) */
-#define R8139_MSR      0x58   /* media status (1B) */
-#define R8139_TP_POLL  0xD9   /* transmit poll (normal queue = bit 6) */
-#define R8139_CONFIG1  0x52
+#define R8139_CR       0x37   /* 6.4 command (1B) */
+#define R8139_CAPR     0x38   /* 5: current address of packet read (2B) */
+#define R8139_IMR      0x3C   /* 6.5 interrupt mask (2B) */
+#define R8139_ISR      0x3E   /* 6.6 interrupt status (2B) */
+#define R8139_TCR      0x40   /* 6.7 transmit config (4B) */
+#define R8139_RCR      0x44   /* 6.8 receive config (4B) */
+#define R8139_MPC      0x4C   /* 5: missed packet counter (24 bits, write clears) */
+#define R8139_CFG9346  0x50   /* 6.9: 93C46 command (unlocks Config0-5 / BMCR / IDR writes) */
+#define R8139_CONFIG1  0x52   /* 6.11 */
+#define R8139_MSR      0x58   /* 6.12 media status (1B) */
+#define R8139_BMCR     0x62   /* 6.18 basic mode control (2B) */
+#define R8139_BMSR     0x64   /* 6.19 basic mode status (2B) */
+#define R8139_ANAR     0x66   /* 6.20 auto-negotiation advertisement (2B) */
+#define R8139_ANLPAR   0x68   /* 6.21 link partner ability (2B) */
+#define R8139_TP_POLL  0xD9   /* 5: transmit poll (normal queue = bit 6) */
 
-/* CR bits */
+/* CR bits (6.4) */
 #define R8139_CR_RST   0x10
 #define R8139_CR_RE    0x08
 #define R8139_CR_TE    0x04
@@ -63,24 +84,86 @@ static inline u32  inl_p(u16 port)         { u32 r; __asm__ volatile("inl %1,%0"
 #define R8139_TSD_OWN  0x00002000u   /* bit 13: handed back to host */
 #define R8139_TSD_SIZE 0x00001FFFu   /* bits 0-12 */
 
-/* ISR bits */
-#define R8139_ISR_ROK   0x01
-#define R8139_ISR_TOK   0x04
-#define R8139_ISR_RXOVW 0x10   /* BUG-0330: RX buffer overrun */
-#define R8139_ISR_FOVW  0x40   /* BUG-0330: RX FIFO overflow */
-#define R8139_ISR_ALL   0xFFFF
+/* ISR / IMR bits (6.5 / 6.6) */
+#define R8139_ISR_SERR   0x8000
+#define R8139_ISR_TIMOUT 0x4000
+#define R8139_ISR_LENCHG 0x2000   /* cable length change */
+#define R8139_ISR_FOVW   0x40     /* BUG-0330: RX FIFO overflow */
+#define R8139_ISR_LINKCHG 0x20    /* packet underrun / link change */
+#define R8139_ISR_RXOVW  0x10     /* BUG-0330: RX buffer overrun */
+#define R8139_ISR_TERR   0x08
+#define R8139_ISR_TOK    0x04
+#define R8139_ISR_RERR   0x02
+#define R8139_ISR_ROK    0x01
+#define R8139_ISR_ALL    0xFFFF
 
-/* RCR bits */
+/* RCR bits (6.8) */
 #define R8139_RCR_AAP  0x00000001u   /* accept all physical */
 #define R8139_RCR_APM  0x00000002u   /* accept physical match */
 #define R8139_RCR_AM   0x00000004u   /* accept multicast */
 #define R8139_RCR_AB   0x00000008u   /* accept broadcast */
-#define R8139_RCR_WRAP 0x00000080u
-#define R8139_RCR_FTH  (0x7u << 13)  /* FIFO threshold: none (store all) */
+/* RCR bits 12-11 RBLEN1,0 select the ring size the CHIP wraps at
+ * (datasheet 6.8, text lines 1015-1019: 00 = 8k + 16, 01 = 16k + 16,
+ * 10 = 32K + 16, 11 = 64K + 16 byte).  The driver owns a 64 KiB + 16 ring
+ * and advances CAPR with 64 KiB arithmetic, so the chip must be told the
+ * same size.  The WP-10b code never wrote these bits: the chip wrapped at
+ * 8 KiB + 16 while the driver read linearly to 64 KiB, so every 8 KiB of
+ * traffic desynchronised CAPR, hit a "bad header" and soft-reset the RX
+ * path - harmless for ARP and pings, fatal for bulk TCP (live-caught by
+ * the WP-11b throughput test: the transfer stalled after 8640 bytes). */
+#define R8139_RCR_RBLEN_64K (0x3u << 11)
+#define R8139_RCR_FTH  (0x7u << 13)  /* early Rx threshold 111: no threshold (6.8) */
 
-#define R8139_RX_RING  65536   /* datasheet: 64 KiB + 16 wrap */
-#define R8139_RX_WRAP  16
+/* The receive configuration the driver programs at every (re)start: own
+ * unicast, multicast (hash table) and broadcast, 64 KiB + 16 ring.  The
+ * WRAP bit (7) stays 0 - "invalid when Rx buffer is selected to 64K bytes"
+ * (6.8, text line 1043): at this size the chip wraps a packet that crosses
+ * the ring end back to the ring start. */
+static inline u32 driver_nic_rtl8139_rcr(void) {
+    return R8139_RCR_APM | R8139_RCR_AM | R8139_RCR_AB |
+           R8139_RCR_RBLEN_64K | R8139_RCR_FTH;
+}
+
+/* 9346CR (6.9) */
+#define R8139_CFG9346_LOCK    0x00
+#define R8139_CFG9346_UNLOCK  0xC0
+
+/* MSR bits (6.12) */
+#define R8139_MSR_TXFCE  0x80   /* Tx flow control enable */
+#define R8139_MSR_RXFCE  0x40   /* Rx flow control enable */
+#define R8139_MSR_SPEED10 0x08   /* 1 = 10 Mbps, 0 = 100 Mbps */
+#define R8139_MSR_LINKB  0x04   /* inverse of link: 0 = link OK */
+
+/* BMCR bits (6.18) */
+#define R8139_BMCR_RESET  0x8000
+#define R8139_BMCR_SPD100 0x2000
+#define R8139_BMCR_ANE    0x1000   /* auto-negotiation enable */
+#define R8139_BMCR_RANEG  0x0200   /* restart auto-negotiation */
+#define R8139_BMCR_DUPLEX 0x0100
+
+/* BMSR bits (6.19) */
+#define R8139_BMSR_ANEG_DONE 0x0020
+#define R8139_BMSR_LINK     0x0004   /* 1 = valid link established */
+
+/* ANLPAR / ANAR bits (6.20 / 6.21) */
+#define R8139_AN_PAUSE 0x0400
+#define R8139_AN_TXFD  0x0100
+#define R8139_AN_TX    0x0080
+#define R8139_AN_10FD  0x0040
+#define R8139_AN_10    0x0020
+#define R8139_AN_CSMA  0x0001
+
+#define R8139_RX_RING 65536   /* datasheet: 64 KiB + 16 wrap */
+#define R8139_RX_WRAP 16
 #define R8139_TX_SLOTS 4
+
+/* WP-11b: causes that are armed when the INTx line is bound.  TOK is
+ * deliberately NOT armed: send() is synchronous (it waits for the slot's
+ * TOK itself and acknowledges it), so a transmit interrupt would only add
+ * a per-frame interrupt with nothing to do. */
+#define R8139_IMR_ARMED \
+    (R8139_ISR_ROK | R8139_ISR_RERR | R8139_ISR_RXOVW | R8139_ISR_FOVW | \
+     R8139_ISR_LINKCHG | R8139_ISR_TERR | R8139_ISR_SERR | R8139_ISR_TIMOUT)
 
 typedef struct {
     u16  io;
@@ -93,6 +176,12 @@ typedef struct {
     u8   tx_cur;               /* next TX slot */
     u8  *tx_bufs[R8139_TX_SLOTS];  /* identity-mapped DMA buffers */
     u64  tx_packets, rx_packets;
+    /* ---- WP-11b ---- */
+    int  irq_line;             /* legacy IRQ line bound, -1 = polling */
+    volatile u8  rx_irq_masked; /* ROK masked until the poller drains */
+    volatile u8  rx_ovw_pending;/* overflow seen by the handler */
+    volatile u32 irq_rx_count, irq_err_count, irq_ovw_count, link_chg_count;
+    u64  rx_missed;            /* MPC accumulator (read-clear) */
 } driver_nic_rtl8139_dev_t;
 
 static driver_nic_rtl8139_dev_t g_rtl8139;
@@ -104,23 +193,206 @@ static int driver_nic_rtl8139_ops_send(driver_nic_device_t *dev, const void *buf
 static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *dev, void *buf, int maxlen);
 static int driver_nic_rtl8139_ops_link(driver_nic_device_t *dev);
 static int driver_nic_rtl8139_ops_mac(driver_nic_device_t *dev, u8 mac[6]);
+static int driver_nic_rtl8139_ops_set_mac(driver_nic_device_t *dev, const u8 mac[6]);
+static int driver_nic_rtl8139_write_mac(driver_nic_rtl8139_dev_t *d, const u8 mac[6]);
+static int driver_nic_rtl8139_mac_valid(const u8 *m);
 
 static const driver_nic_ops_t driver_nic_rtl8139_nic_ops = {
     .send        = driver_nic_rtl8139_ops_send,
     .recv        = driver_nic_rtl8139_ops_recv,
     .link_status = driver_nic_rtl8139_ops_link,
     .get_mac     = driver_nic_rtl8139_ops_mac,
+    .set_mac     = driver_nic_rtl8139_ops_set_mac,
 };
 
+static int driver_nic_rtl8139_get_queue_info(driver_nic_device_t *dev, nic_queue_info_t *out);
+static int driver_nic_rtl8139_get_irq_info(driver_nic_device_t *dev, nic_irq_info_t *out);
+
+static const driver_nic_ops_ext_t g_rtl8139_ext_ops = {
+    .get_queue_info = driver_nic_rtl8139_get_queue_info,
+    .get_irq_info   = driver_nic_rtl8139_get_irq_info,
+};
+
+/* Ethernet CRC-32 (reflected polynomial 0xEDB88320, no final inversion):
+ * the multicast hash index is the top 6 bits of this value over the
+ * 6-byte address (8139too __set_rx_mode: bit_nr = ether_crc(addr) >> 26). */
+static u32 driver_nic_rtl8139_eth_crc(const u8 *addr) {
+    u32 crc = 0xFFFFFFFFu;
+    for (int b = 0; b < 6; b++) {
+        crc ^= addr[b];
+        for (int i = 0; i < 8; i++) {
+            u32 mask = (crc & 1u) ? 0xEDB88320u : 0u;
+            crc = (crc >> 1) ^ mask;
+        }
+    }
+    return crc;
+}
+
+/* Multicast hash filter (MAR0-7, 64-bit) + the AcceptMulticast bit.
+ * An empty list writes an all-zero table and drops the accept bit, so the
+ * chip never filters multicast through the power-on table contents.  The
+ * MAR registers only accept 4-byte writes (datasheet section 5). */
+static void driver_nic_rtl8139_set_multicast(driver_nic_rtl8139_dev_t *d,
+                                             const u8 *addrs, int count) {
+    u32 filter[2] = { 0, 0 };
+    for (int i = 0; addrs && i < count; i++) {
+        u32 bit_nr = driver_nic_rtl8139_eth_crc(addrs + i * 6) >> 26;
+        filter[bit_nr >> 5] |= 1u << (bit_nr & 31u);
+    }
+    outl_p(d->io + R8139_MAR0 + 0, filter[0]);
+    outl_p(d->io + R8139_MAR0 + 4, filter[1]);
+    u32 rcr = inl_p(d->io + R8139_RCR);
+    if (count > 0) rcr |= R8139_RCR_AM;
+    else          rcr &= ~R8139_RCR_AM;
+    outl_p(d->io + R8139_RCR, rcr);
+}
+
 static void driver_nic_rtl8139_pci_enable(driver_nic_rtl8139_dev_t *d) {
-    u32 cs = driver_pci_read_config(d->bus, d->dev, d->func, 0x04);
-    cs = (cs & 0xFFFF0000) | 0x0107;   /* IO | MEM | BM | SERR# */
-    driver_pci_write_config(d->bus, d->dev, d->func, 0x04, cs);
+    const bus_pci_dev_t *bdev = bus_pci_find(d->bus, d->dev, d->func);
+    if (bdev) { (void)bus_pci_enable_device(bdev); return; }
+    /* Not in the bus table: the command register is still reachable
+     * through the one bus accessor (IO + MEM + bus master). */
+    u16 cmd = 0;
+    if (bus_pci_read_config16(d->bus, d->dev, d->func, BUS_PCI_CFG_COMMAND, &cmd) != 0) return;
+    cmd |= (u16)(BUS_PCI_CMD_IO | BUS_PCI_CMD_MEMORY | BUS_PCI_CMD_MASTER);
+    (void)bus_pci_write_config16(d->bus, d->dev, d->func, BUS_PCI_CFG_COMMAND, cmd);
+}
+
+/* ---- WP-11b: hardware counters ------------------------------------------------ */
+/* MPC is a 24-bit count of frames discarded on RX FIFO overflow; writing
+ * any value clears it.  The driver accumulates it, the same read-clear
+ * discipline Linux ethtool stats apply to RTL8139 counters. */
+static void driver_nic_rtl8139_update_stats(driver_nic_rtl8139_dev_t *d) {
+    if (!d->up) return;
+    u32 missed = inl_p(d->io + R8139_MPC) & 0x00FFFFFFu;
+    if (missed) {
+        d->rx_missed += missed;
+        outl_p(d->io + R8139_MPC, 0);
+    }
+}
+
+/* ---- WP-11b: interrupt handling ---------------------------------------------------- */
+/* Runs in interrupt context on the legacy INTx line (shared with whatever
+ * else the firmware routed to it, so an empty cause is simply "not ours").
+ * Acknowledge the cause (write-1-to-clear deasserts the level) and keep
+ * ROK masked while a frame is still in the buffer; the actual frame copy
+ * happens in recv() from the net poller. */
+static void driver_nic_rtl8139_irq_handler(void *ctx, struct arch_irq_frame *f) {
+    (void)f;
+    driver_nic_rtl8139_dev_t *d = (driver_nic_rtl8139_dev_t *)ctx;
+    if (!d || !d->up) return;
+
+    u16 imr = inw_p(d->io + R8139_IMR);
+    u16 isr = (u16)(inw_p(d->io + R8139_ISR) & imr);
+    if (!isr) return;
+
+    if (isr & R8139_ISR_ROK) {
+        d->rx_irq_masked = 1;            /* flag first: the poller may preempt */
+        outw_p(d->io + R8139_IMR, (u16)(imr & ~(u16)R8139_ISR_ROK));
+        d->irq_rx_count++;
+    }
+    if (isr & (R8139_ISR_RXOVW | R8139_ISR_FOVW)) {
+        d->rx_ovw_pending = 1;           /* the soft reset runs in recv() */
+        d->irq_ovw_count++;
+    }
+    if (isr & (R8139_ISR_RERR | R8139_ISR_TERR | R8139_ISR_SERR | R8139_ISR_TIMOUT))
+        d->irq_err_count++;
+    if (isr & R8139_ISR_LINKCHG)
+        d->link_chg_count++;
+    outw_p(d->io + R8139_ISR, isr);      /* W1C */
+}
+
+/* Re-arm ROK once the poller found the buffer empty.  A frame that arrived
+ * while ROK was masked raises the line again right here (the ISR bit is
+ * always set), so nothing waits on the next tick in that case. */
+static void driver_nic_rtl8139_rx_irq_reenable(driver_nic_rtl8139_dev_t *d) {
+    if (!d->rx_irq_masked) return;
+    d->rx_irq_masked = 0;
+    if (inw_p(d->io + R8139_ISR) & R8139_ISR_ROK) {
+        /* still unread frames: leave ROK masked, let the caller drain first */
+        d->rx_irq_masked = 1;
+        return;
+    }
+    u16 imr = inw_p(d->io + R8139_IMR);
+    outw_p(d->io + R8139_IMR, (u16)(imr | R8139_ISR_ROK));
+}
+
+/* Bind the INTx line through the WP-09a bus interface.  RTL8139 has no MSI
+ * capability at all (no capability list on this generation of silicon), so
+ * this is the only interrupt route the chip offers.  Failing to get a
+ * line is reported as polling - never as a working interrupt. */
+static void driver_nic_rtl8139_irq_setup(driver_nic_rtl8139_dev_t *d) {
+    d->irq_line = -1;
+    d->rx_irq_masked = 0;
+    outw_p(d->io + R8139_IMR, 0);
+    outw_p(d->io + R8139_ISR, R8139_ISR_ALL);
+
+    const bus_pci_dev_t *bdev = bus_pci_find(d->bus, d->dev, d->func);
+    if (!bdev) return;
+    int line = bus_pci_irq_alloc_intx(bdev, driver_nic_rtl8139_irq_handler, d, "rtl8139");
+    if (line < 0) return;
+    d->irq_line = line;
+    outw_p(d->io + R8139_IMR, (u16)R8139_IMR_ARMED);
+}
+
+/* ---- WP-11b: link partner / speed / duplex ---------------------------------- */
+/* Speed comes from the chip's own MSR (the resolved media), duplex and the
+ * flow-control state from the NWay registers: BMSR reports whether
+ * negotiation completed, ANLPAR what the link partner can do (6.12, 6.19,
+ * 6.21). */
+static void driver_nic_rtl8139_link_info(driver_nic_rtl8139_dev_t *d,
+                                         int *speed, int *full_duplex,
+                                         int *aneg_done, u16 *lpa) {
+    u8 msr = inb_p(d->io + R8139_MSR);
+    u16 bmcr = inw_p(d->io + R8139_BMCR);
+    u16 bmsr = inw_p(d->io + R8139_BMSR);
+    u16 lp = inw_p(d->io + R8139_ANLPAR);
+    if (speed) *speed = (msr & R8139_MSR_SPEED10) ? 10 : 100;
+    if (aneg_done) *aneg_done = (bmsr & R8139_BMSR_ANEG_DONE) ? 1 : 0;
+    if (full_duplex) {
+        if (bmcr & R8139_BMCR_ANE)
+            *full_duplex = ((lp & R8139_AN_TXFD) || ((lp & 0x01C0) == 0x0040)) ? 1 : 0;
+        else
+            *full_duplex = (bmcr & R8139_BMCR_DUPLEX) ? 1 : 0;
+    }
+    if (lpa) *lpa = lp;
+}
+
+/* Station-address validity: not the all-zero address and not a group
+ * address (bit 0 of the first octet). */
+static int driver_nic_rtl8139_mac_valid(const u8 *m) {
+    if (m[0] & 0x01u) return 0;
+    return (m[0] | m[1] | m[2] | m[3] | m[4] | m[5]) != 0;
+}
+
+/* Program IDR0-5 (6.1: "The ID registers 0-5 are only permitted to
+ * read/write by 4-byte access"; writable behind the 9346CR unlock, 6.9).
+ * The access shape is the one Linux 8139too uses (rtl8139_hw_start and
+ * rtl8139_set_mac_address, 8139too.c:1397-1398 / 2247-2248): one 32-bit
+ * write of the first four octets, then one 32-bit write whose low half is
+ * IDR4-5 (the reserved bytes 6-7 are written as zero, as there).
+ * WP-11b self-caught: an earlier comment claimed Linux writes the
+ * registers byte by byte - that was memory, not the source; the source
+ * was re-read before this comment was allowed to stand.
+ * Succeeds only when the registers read back the value. */
+static int driver_nic_rtl8139_write_mac(driver_nic_rtl8139_dev_t *d, const u8 mac[6]) {
+    outb_p(d->io + R8139_CFG9346, R8139_CFG9346_UNLOCK);
+    outl_p(d->io + R8139_IDR0,
+           (u32)mac[0] | ((u32)mac[1] << 8) | ((u32)mac[2] << 16) | ((u32)mac[3] << 24));
+    outl_p(d->io + R8139_IDR0 + 4, (u32)mac[4] | ((u32)mac[5] << 8));
+    u8 rd[6];
+    for (int i = 0; i < 6; i++) rd[i] = inb_p(d->io + R8139_IDR0 + i);
+    outb_p(d->io + R8139_CFG9346, R8139_CFG9346_LOCK);
+    for (int i = 0; i < 6; i++) {
+        if (rd[i] != mac[i]) return -1;
+    }
+    return 0;
 }
 
 static int driver_nic_rtl8139_setup(driver_nic_rtl8139_dev_t *d, u8 bus, u8 dev, u8 func) {
     memset(d, 0, sizeof(*d));
     d->bus = bus; d->dev = dev; d->func = func;
+    d->irq_line = -1;
 
     /* BAR0 must be I/O space for this driver. */
     u32 bar0_raw = driver_pci_read_config(bus, dev, func, 0x10);
@@ -132,14 +404,24 @@ static int driver_nic_rtl8139_setup(driver_nic_rtl8139_dev_t *d, u8 bus, u8 dev,
     d->io = (u16)(bar0_raw & 0xFFFC);
     driver_nic_rtl8139_pci_enable(d);
 
-    /* MAC from IDR0-5. */
-    for (int i = 0; i < 6; i++)
-        d->mac[i] = inb_p(d->io + R8139_IDR0 + i);
-
-    /* Software reset, then wait for it to clear. */
+    /* Software reset, then wait for it to clear (6.4: IDR0-5 and MAR0-7 are
+     * not touched by the software reset). */
     outb_p(d->io + R8139_CR, R8139_CR_RST);
     for (int t = 0; t < 100000; t++) {
         if (!(inb_p(d->io + R8139_CR) & R8139_CR_RST)) break;
+    }
+
+    /* Station address from IDR0-5 (autoloaded from the EEPROM Ethernet-ID
+     * field, 6.1).  Without a usable address - an unprogrammed EEPROM leaves
+     * all zeroes - a locally administered one tied to the PCI position is
+     * programmed into the chip (the rule Linux 8139too follows with a random
+     * address); the probe fails when the chip does not keep it. */
+    for (int i = 0; i < 6; i++)
+        d->mac[i] = inb_p(d->io + R8139_IDR0 + i);
+    if (!driver_nic_rtl8139_mac_valid(d->mac)) {
+        const u8 gen[6] = { 0x02, 0x00, 0x5e, bus, dev, (u8)(func + 1u) };
+        if (driver_nic_rtl8139_write_mac(d, gen) != 0) return -1;
+        for (int i = 0; i < 6; i++) d->mac[i] = gen[i];
     }
 
     /* RX ring: one contiguous 64 KiB buffer (+16 wrap) from PMM.  The
@@ -167,7 +449,6 @@ static int driver_nic_rtl8139_setup(driver_nic_rtl8139_dev_t *d, u8 bus, u8 dev,
 
     /* Unlock config registers then mask interrupts (polling). */
     outb_p(d->io + R8139_CONFIG1, inb_p(d->io + R8139_CONFIG1) & ~0x80);
-    outw_p(d->io + R8139_IMR, 0);
 
     /* TX DMA buffers: identity-mapped PMM memory.  (Static .bss lives in
      * the -2 GiB kernel segment under -mcmodel=kernel; truncating those
@@ -190,12 +471,28 @@ static int driver_nic_rtl8139_setup(driver_nic_rtl8139_dev_t *d, u8 bus, u8 dev,
      * the NIC now accepts its own unicast (APM), multicast (AM) and
      * broadcast (AB) frames, which cuts the RX pressure that fed the
      * never-handled overflow flags. */
-    outl_p(d->io + R8139_RCR,
-           R8139_RCR_APM | R8139_RCR_AM |
-           R8139_RCR_AB | R8139_RCR_WRAP | R8139_RCR_FTH);
+    outl_p(d->io + R8139_RCR, driver_nic_rtl8139_rcr());
 
     /* Acceptable transmit config: IFG normal + DMA burst max. */
     outl_p(d->io + R8139_TCR, 0x03000800u);
+
+    /* WP-11b: deterministic multicast table (empty list until the stack
+     * joins a group), flow-control enable (MSR bits 7/6, valid in
+     * full-duplex NWay operation) and auto-negotiation made sure to be on
+     * (BMCR writes go behind the 9346CR unlock, 6.9). */
+    driver_nic_rtl8139_set_multicast(d, NULL, 0);
+    outb_p(d->io + R8139_MSR, (u8)(inb_p(d->io + R8139_MSR) | R8139_MSR_TXFCE | R8139_MSR_RXFCE));
+    {
+        u16 bmcr = inw_p(d->io + R8139_BMCR);
+        if (!(bmcr & R8139_BMCR_ANE)) {
+            outb_p(d->io + R8139_CFG9346, R8139_CFG9346_UNLOCK);
+            outw_p(d->io + R8139_BMCR,
+                   (u16)(R8139_BMCR_ANE | R8139_BMCR_RANEG |
+                         R8139_BMCR_SPD100 | R8139_BMCR_DUPLEX));
+            outb_p(d->io + R8139_CFG9346, R8139_CFG9346_LOCK);
+        }
+    }
+    outl_p(d->io + R8139_MPC, 0);
 
     /* Enable TX + RX. */
     outb_p(d->io + R8139_CR, R8139_CR_TE | R8139_CR_RE);
@@ -250,6 +547,11 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev) {
     nd.device_id = (u16)(ids >> 16);
     nd.priv = &g_rtl8139;
     int idx = nic_dev_add(&nd, &driver_nic_rtl8139_nic_ops);
+    if (idx >= 0) nic_dev_set_ext(idx, &g_rtl8139_ext_ops);
+
+    /* WP-11b: arm the INTx route only after the device is registered, so
+     * a cause raised immediately finds a live device. */
+    driver_nic_rtl8139_irq_setup(&g_rtl8139);
 
     char line[96];
     char n[24];
@@ -257,14 +559,14 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev) {
     u64_to_hex(bus, n, 2);  strcat(line, n); strcat(line, ":");
     u64_to_hex(dev, n, 2);  strcat(line, n); strcat(line, ".");
     u64_to_hex(func, n, 1); strcat(line, n);
-    strcat(line, " io=0x");
+    strcat(line, l0_tr_("net_rtl8139_rtl_io"));
     u64_to_hex(g_rtl8139.io, n, 4); strcat(line, n);
-    strcat(line, " mac=");
+    strcat(line, l0_tr_("net_rtl8139_rtl_mac"));
     for (int k = 0; k < 6; k++) {
         u64_to_hex(g_rtl8139.mac[k], n, 2); strcat(line, n);
         if (k < 5) strcat(line, ":");
     }
-    strcat(line, (idx >= 0) ? " [registered]\n" : " [registry full]\n");
+    strcat(line, (idx >= 0) ? l0_tr_("net_rtl8139_rtl_registered") : l0_tr_("net_rtl8139_rtl_registry_full"));
     screen_console_puts(line);
     return idx >= 0 ? 0 : -1;
 }
@@ -340,14 +642,31 @@ static void driver_nic_rtl8139_rx_reset(driver_nic_rtl8139_dev_t *d) {
         if (!(inb_p(d->io + R8139_CR) & R8139_CR_RST)) break;
     }
     outl_p(d->io + R8139_RBSTART, d->rx_buf_phys);
-    outl_p(d->io + R8139_RCR,
-           R8139_RCR_APM | R8139_RCR_AM |
-           R8139_RCR_AB | R8139_RCR_WRAP | R8139_RCR_FTH);
+    outl_p(d->io + R8139_RCR, driver_nic_rtl8139_rcr());
     outl_p(d->io + R8139_TCR, 0x03000800u);
     d->capr = 0;
     outw_p(d->io + R8139_CAPR, 0);
     outb_p(d->io + R8139_CR, R8139_CR_TE | R8139_CR_RE);
     outw_p(d->io + R8139_ISR, R8139_ISR_ALL);
+    /* WP-11b: the reset also cleared IMR - re-arm if a line is bound. */
+    if (d->irq_line >= 0) {
+        d->rx_irq_masked = 0;
+        outw_p(d->io + R8139_IMR, (u16)R8139_IMR_ARMED);
+    }
+    /* WP-11b: a soft reset restores the power-on multicast table and MSR. */
+    driver_nic_rtl8139_set_multicast(d, NULL, 0);
+    outb_p(d->io + R8139_MSR, (u8)(inb_p(d->io + R8139_MSR) | R8139_MSR_TXFCE | R8139_MSR_RXFCE));
+}
+
+/* Advance CAPR past a packet: 4-byte aligned, into the wrap area as the
+ * datasheet requires (CAPR + length + 4, mod ring size), then acknowledge
+ * the receive cause. */
+static void driver_nic_rtl8139_rx_advance(driver_nic_rtl8139_dev_t *d, u16 plen) {
+    u32 new_capr = ((u32)d->capr + plen + 4 + 3u) & ~3u;
+    if (new_capr > R8139_RX_RING) new_capr -= R8139_RX_RING;
+    d->capr = (u16)new_capr;
+    outw_p(d->io + R8139_CAPR, (u16)(d->capr - R8139_RX_WRAP));
+    outw_p(d->io + R8139_ISR, R8139_ISR_ROK);
 }
 
 static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
@@ -358,12 +677,22 @@ static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *ndev, void *buf, int
     /* BUG-0330 (A8-12): detect + acknowledge the RX overflow flags. */
     u16 isr = inw_p(d->io + R8139_ISR);
     if (isr & (R8139_ISR_RXOVW | R8139_ISR_FOVW)) {
-        outw_p(d->io + R8139_ISR, isr & (R8139_ISR_RXOVW | R8139_ISR_FOVW));
+        outw_p(d->io + R8139_ISR, (u16)(isr & (R8139_ISR_RXOVW | R8139_ISR_FOVW)));
+        driver_nic_rtl8139_rx_reset(d);
+        return 0;
+    }
+    /* WP-11b: the same overflow reported by the handler (which already
+     * acknowledged the bits, so the test above cannot see them). */
+    if (d->rx_ovw_pending) {
+        d->rx_ovw_pending = 0;
         driver_nic_rtl8139_rx_reset(d);
         return 0;
     }
 
-    if (inb_p(d->io + R8139_CR) & R8139_CR_BUFE) return 0;   /* no data */
+    if (inb_p(d->io + R8139_CR) & R8139_CR_BUFE) {
+        driver_nic_rtl8139_rx_irq_reenable(d);
+        return 0;   /* no data */
+    }
 
     u32 hdr = *(volatile u32 *)(d->rx_ring + d->capr);
     u16 status = (u16)(hdr & 0xFFFF);
@@ -374,21 +703,30 @@ static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *ndev, void *buf, int
         return 0;
     }
 
+    /* The header counts the four CRC octets: the frame handed to the stack
+     * omits them (8139too.c:1971-1975 "Omit the four octet CRC from the
+     * length"; the RUNT definition of datasheet 6.1 also counts the CRC:
+     * "media header + data + CRC < 64 bytes").  A full-size segment is
+     * 1518 with and 1514 without them, which is exactly ETH_FRAME_MAX. */
+    if (plen < 4) {
+        driver_nic_rtl8139_rx_reset(d);      /* shorter than a frame + CRC */
+        return 0;
+    }
     u32 off = (u32)d->capr + 4;   /* skip the 4-byte header */
-    int copy = plen;
-    if (copy > maxlen) copy = maxlen;
+    int copy = (int)plen - 4;
+    if (copy > maxlen) {
+        /* larger than the caller's buffer: consume it, but never hand out a
+         * truncated frame as if it were whole */
+        driver_nic_rtl8139_rx_advance(d, plen);
+        return 0;
+    }
     for (int i = 0; i < copy; i++) {
         ((u8 *)buf)[i] = d->rx_ring[(off + i) & (R8139_RX_RING - 1)];
     }
 
-    /* Advance CAPR past the packet, 4-byte aligned, into the wrap area
-     * as the datasheet requires (CAPR + length + 4, mod ring size). */
-    u32 new_capr = ((u32)d->capr + plen + 4 + 3u) & ~3u;
-    if (new_capr > R8139_RX_RING) new_capr -= R8139_RX_RING;
-    d->capr = (u16)new_capr;
-    outw_p(d->io + R8139_CAPR, (u16)(d->capr - R8139_RX_WRAP));
-    outw_p(d->io + R8139_ISR, R8139_ISR_ROK);
+    driver_nic_rtl8139_rx_advance(d, plen);
     d->rx_packets++;
+    driver_nic_rtl8139_rx_irq_reenable(d);
     return copy;
 }
 
@@ -409,9 +747,56 @@ static int driver_nic_rtl8139_ops_mac(driver_nic_device_t *ndev, u8 mac[6]) {
     return 0;
 }
 
+/* WP-11b: station-address write (6.1 + 6.9: the ID registers are writable
+ * behind the 9346CR unlock only).  The value is read back from the chip
+ * before it is accepted. */
+static int driver_nic_rtl8139_ops_set_mac(driver_nic_device_t *ndev, const u8 mac[6]) {
+    (void)ndev;
+    driver_nic_rtl8139_dev_t *d = &g_rtl8139;
+    if (!d->up || !mac || !driver_nic_rtl8139_mac_valid(mac)) return -1;
+    if (driver_nic_rtl8139_write_mac(d, mac) != 0) return -1;
+    for (int i = 0; i < 6; i++) d->mac[i] = mac[i];
+    return 0;
+}
+
+/* ---- WP-11b extension getters (spec 七) ---- */
+static int driver_nic_rtl8139_get_queue_info(driver_nic_device_t *ndev, nic_queue_info_t *out) {
+    (void)ndev;
+    if (!out || !g_rtl8139.up) return -1;
+    out->num_tx_queues = 1;        /* four TX slots, one transmit unit */
+    out->num_rx_queues = 1;        /* one contiguous RX ring buffer */
+    out->num_msix_vectors = 0;     /* no MSI-X capability on this silicon */
+    out->rss_enabled = 0;
+    out->rss_table_size = 0;
+    out->rss_key_len = 0;
+    out->rss_type = 0;
+    for (int q = 0; q < NIC_MAX_QUEUES; q++) {
+        out->queue_rx[q] = (q == 0) ? g_rtl8139.rx_packets : 0;
+        out->queue_tx[q] = (q == 0) ? g_rtl8139.tx_packets : 0;
+    }
+    return 0;
+}
+
+static int driver_nic_rtl8139_get_irq_info(driver_nic_device_t *ndev, nic_irq_info_t *out) {
+    (void)ndev;
+    if (!out || !g_rtl8139.up) return -1;
+    if (g_rtl8139.irq_line >= 0) {
+        out->mode = BUS_PCI_IRQ_INTX;
+        out->vector = (u8)g_rtl8139.irq_line;
+        out->num_vectors = 1;
+        strcpy(out->mode_name, "intx");
+    } else {
+        out->mode = BUS_PCI_IRQ_NONE;
+        out->vector = 0;
+        out->num_vectors = 0;
+        strcpy(out->mode_name, "polling");
+    }
+    return 0;
+}
+
 void driver_nic_rtl8139_print_state(void) {
     driver_nic_rtl8139_dev_t *d = &g_rtl8139;
-    char line[128];
+    char line[256];   /* the interrupt line carries six counters after six labels */
     char n[24];
     if (!d->up) {
         screen_console_puts(l0_tr_("net_rtl8139_rtl_not_present"));
@@ -421,16 +806,115 @@ void driver_nic_rtl8139_print_state(void) {
     u64_to_hex(d->bus, n, 2); strcat(line, n); strcat(line, ":");
     u64_to_hex(d->dev, n, 2); strcat(line, n); strcat(line, ".");
     u64_to_hex(d->func, n, 1); strcat(line, n);
-    strcat(line, " io=0x");
+    strcat(line, l0_tr_("net_rtl8139_rtl_io"));
     u64_to_hex(d->io, n, 4); strcat(line, n);
-    strcat(line, " link=");
+    strcat(line, l0_tr_("net_rtl8139_rtl_link"));
     strcat(line, (driver_nic_rtl8139_ops_link(NULL) == 1) ? "up" : "down");
-    strcat(line, " tx=");
+    strcat(line, l0_tr_("net_rtl8139_rtl_tx"));
     u64_to_str(d->tx_packets, n); strcat(line, n);
-    strcat(line, " rx=");
+    strcat(line, l0_tr_("net_rtl8139_rtl_rx"));
     u64_to_str(d->rx_packets, n); strcat(line, n);
     strcat(line, "\n");
     screen_console_puts(line);
+
+    /* WP-11b: the real interrupt state - mode, line and the causes the
+     * handler actually took (all counted by the handler itself). */
+    driver_nic_rtl8139_update_stats(d);
+    strcpy(line, l0_tr_("net_rtl8139_rtl_irq_mode"));
+    strcat(line, (d->irq_line >= 0) ? "intx" : "polling");
+    strcat(line, l0_tr_("net_rtl8139_rtl_irq_line"));
+    u64_to_str((u64)(d->irq_line >= 0 ? d->irq_line : 0), n); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8139_rtl_irq_rx"));
+    u64_to_str(d->irq_rx_count, n); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8139_rtl_irq_err"));
+    u64_to_str(d->irq_err_count, n); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8139_rtl_irq_ovw"));
+    u64_to_str(d->irq_ovw_count, n); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8139_rtl_irq_lchg"));
+    u64_to_str(d->link_chg_count, n); strcat(line, n);
+    strcat(line, "\n");
+    screen_console_puts(line);
+
+    {
+        int speed = 0, fd = 0, aneg = 0;
+        u16 lpa = 0;
+        u8 msr = inb_p(d->io + R8139_MSR);
+        driver_nic_rtl8139_link_info(d, &speed, &fd, &aneg, &lpa);
+        strcpy(line, l0_tr_("net_rtl8139_rtl_link_speed"));
+        u64_to_str((u64)speed, n); strcat(line, n);
+        strcat(line, l0_tr_("net_rtl8139_rtl_link_duplex"));
+        strcat(line, fd ? "full" : "half");
+        strcat(line, l0_tr_("net_rtl8139_rtl_link_aneg"));
+        strcat(line, aneg ? "done" : "idle");
+        strcat(line, l0_tr_("net_rtl8139_rtl_link_lpa"));
+        u64_to_hex(lpa, n, 4); strcat(line, n);
+        strcat(line, l0_tr_("net_rtl8139_rtl_pause"));
+        strcat(line, (msr & R8139_MSR_TXFCE) ? "tx" : "-");
+        strcat(line, "/");
+        strcat(line, (msr & R8139_MSR_RXFCE) ? "rx" : "-");
+        strcat(line, "/");
+        strcat(line, (lpa & R8139_AN_PAUSE) ? "peer" : "-");
+        strcat(line, "\n");
+        screen_console_puts(line);
+    }
+
+    strcpy(line, l0_tr_("net_rtl8139_rtl_rx_missed"));
+    u64_to_str(d->rx_missed, n); strcat(line, n);
+    strcat(line, "\n");
+    screen_console_puts(line);
+
+    {
+        nic_queue_info_t qi;
+        nic_irq_info_t ii;
+        if (driver_nic_rtl8139_get_queue_info(NULL, &qi) == 0) {
+            strcpy(line, l0_tr_("net_rtl8139_rtl_queues"));
+            u64_to_str(qi.num_rx_queues, n); strcat(line, n);
+            strcat(line, l0_tr_("net_rtl8139_rtl_queues_tx"));
+            u64_to_str(qi.num_tx_queues, n); strcat(line, n);
+            strcat(line, l0_tr_("net_rtl8139_rtl_queues_msix"));
+            u64_to_str(qi.num_msix_vectors, n); strcat(line, n);
+            strcat(line, l0_tr_("net_rtl8139_rtl_queues_rss"));
+            strcat(line, qi.rss_enabled ? "on" : "off");
+            strcat(line, "\n");
+            screen_console_puts(line);
+        }
+        if (driver_nic_rtl8139_get_irq_info(NULL, &ii) == 0) {
+            strcpy(line, l0_tr_("net_rtl8139_rtl_irq_query"));
+            strcat(line, ii.mode_name);
+            strcat(line, l0_tr_("net_rtl8139_rtl_irq_vec"));
+            u64_to_hex(ii.vector, n, 2); strcat(line, n);
+            strcat(line, l0_tr_("net_rtl8139_rtl_irq_nvec"));
+            u64_to_str(ii.num_vectors, n); strcat(line, n);
+            strcat(line, "\n");
+            screen_console_puts(line);
+        }
+    }
+    screen_console_puts(l0_tr_("net_rtl8139_rtl_hw_limits"));
+}
+
+/* ---- WP-11b: S3 resume replay ----
+ * The platform reset wipes the device's register state; the RX ring and
+ * the TX buffers live in RAM and survive.  Re-program the device against
+ * the SAME buffers - no reallocation, no re-probe.  Frames that were in
+ * the ring before the sleep are stale (the chip's write pointer is back
+ * at the origin after reset), so the read cursor restarts at 0. */
+void driver_nic_rtl8139_resume(void) {
+    driver_nic_rtl8139_dev_t *d = &g_rtl8139;
+    if (!d->up) return;
+    const bus_pci_dev_t *bdev = bus_pci_find(d->bus, d->dev, d->func);
+    if (bdev) d->io = (u16)(bdev->bar[0].base & 0xFFFCu);
+    driver_nic_rtl8139_pci_enable(d);
+    d->rx_irq_masked = 0;
+    d->rx_ovw_pending = 0;
+    /* driver_nic_rtl8139_rx_reset() redoes RBSTART / RCR / TCR / CAPR /
+     * IMR / multicast / MSR; the hardware reset also clears the TX
+     * slots, so the ring cursor starts over from slot 0. */
+    driver_nic_rtl8139_rx_reset(d);
+    d->tx_cur = 0;
+    for (int i = 0; i < R8139_TX_SLOTS; i++) {
+        outl_p(d->io + R8139_TSAD0 + i * 4, 0);
+        outl_p(d->io + R8139_TSD0 + i * 4, 0);
+    }
 }
 
 /* ---- v2.0.0 file-local driver identity (collected at boot) ---- */

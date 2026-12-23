@@ -21,6 +21,25 @@ How a network family joins the net service.
   TCP/UDP, DHCP, DNS, the firewall/netfilter, TLS, SSH/sshd, and
   the L1SVC category 3/8 surfaces.
 
+## The Realtek wired families (3.0.0-WP-11b)
+
+`drv_net_rtl8139.c` (non-Plus RTL8139/8100) and
+`drv_net_rtl8169.c` (the C+ descriptor-ring chips: RTL8169/8110,
+RTL8168B..FP, RTL8125A/B/BP/D, RTL8126A, RTL810x) register four
+`"nic"` drivers - `rtl8168`, `rtl8125`, `rtl8126`, `rtl810x` - plus
+`rtl8139`.  Rules the two files follow:
+
+- Interrupts and the register window come from the WP-09a bus
+  interface (`bus_pci_find`, `bus_pci_irq_alloc`,
+  `bus_pci_irq_alloc_intx`); no vector, line or BAR address is
+  hard-coded.
+- Every user-visible string goes through `l0_tr_()` with keys in
+  `etc/i18n/l0/{en,zh}.json`; no raw English label is printed.
+- New ops are appended to `svc_sysapi_l1svc.h` (the single source),
+  never renumbered: `L1SVC_NIC_RTL8126 23`, `L1SVC_NIC_RTL8126_TEST 24`.
+- `ifconfig hw <mac>` reaches the driver through
+  `driver_nic_set_mac()`; a driver without the op reports "not set".
+
 ## The wireless layer
 
 `wifi` (status / scan / test / sdio) reports per-family state and

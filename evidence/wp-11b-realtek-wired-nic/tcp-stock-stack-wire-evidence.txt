@@ -1,0 +1,76 @@
+WP-11b TCP-stack investigation record (collected 2026-12-24 from the
+loop logs of the 4-stream reproduction; verbatim slices, nothing edited)
+Loop: scripts/repro_4x16.sh -> fresh VM per iteration, `ping 10.0.2.2`
+then N x `nic_thru 10.0.2.2 8902 <mib> 4`, host CPU burner on where noted.
+A. One stream (guest 10.0.2.15:40000 <-> peer 10.0.2.2:8902), stock TCP stack,
+   4 streams x 4 MiB under a host CPU burner.  G>H = guest to host.
+   Produced by: python3 pcap_tcp.py snap-b.pcap --list <range>
+   (the 15 MB capture itself is not kept; G>H seq numbers are the guest's).
+
+--- 1. the 8-byte request is sent twice at seq 0x1001, 1 ms apart (packets 13, 17);
+   the guest then continues at seq 0x1011 although the peer acknowledged 8 bytes (packets 10..19)
+     10 1798027708.336 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=S   seq=00001000 ack=00000000 plen=0 win=8192 csum=ok len=78
+     11 1798027708.336 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=SA  seq=00177001 ack=00001001 plen=0 win=65535 csum=ok len=60
+     12 1798027708.338 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001001 ack=00177002 plen=0 win=8192 csum=ok len=60
+     13 1798027708.339 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=PA  seq=00001001 ack=00177002 plen=8 win=8192 csum=ok len=62
+     14 1798027708.339 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00177002 ack=00001009 plen=0 win=65535 csum=ok len=60
+     15 1798027708.339 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00177002 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+     16 1798027708.339 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=001775a2 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+     17 1798027708.340 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=PA  seq=00001001 ack=00177002 plen=8 win=8192 csum=ok len=62
+     18 1798027708.340 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00177b42 ack=00001009 plen=20 win=65535 csum=ok len=74
+     19 1798027708.341 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001775a2 plen=0 win=6752 csum=ok len=60
+
+--- 2. the guest advertises win=1356 and re-sends the stale request at win=1356;
+   the peer sends exactly 1356 bytes (plen=1356 = the whole window); the guest's
+   next ACK still says ack=00190ab6 - the exactly-filling segment was dropped
+   without an ACK - and the window jumps to 5452 (packets 697..719) (packets 693..719)
+    693 1798027708.371 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=0018ff76 plen=0 win=4236 csum=ok len=60
+    694 1798027708.371 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=0018ff76 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    695 1798027708.371 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00190516 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    696 1798027708.371 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00190516 plen=0 win=2796 csum=ok len=60
+    697 1798027708.371 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00190ab6 plen=0 win=1356 csum=ok len=60
+    698 1798027708.371 G>H TCP 10.0.2.15:40001 > 10.0.2.2:8902 fl=A   seq=00001009 ack=0019f962 plen=0 win=4256 csum=ok len=60
+    699 1798027708.371 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40001 fl=A   seq=0019f962 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    700 1798027708.371 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40001 fl=A   seq=0019ff02 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    701 1798027708.372 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=PA  seq=00001009 ack=00190ab6 plen=8 win=1356 csum=ok len=62
+    702 1798027708.372 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00190ab6 ack=00001011 plen=1356 win=65535 csum=ok len=1410
+    703 1798027708.372 G>H TCP 10.0.2.15:40001 > 10.0.2.2:8902 fl=A   seq=00001009 ack=0019ff02 plen=0 win=2816 csum=ok len=60
+    704 1798027708.372 G>H TCP 10.0.2.15:40001 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001a04a2 plen=0 win=1376 csum=ok len=60
+    705 1798027708.372 G>H TCP 10.0.2.15:40002 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001af362 plen=0 win=4256 csum=ok len=60
+    706 1798027708.372 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40002 fl=A   seq=001af362 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    707 1798027708.372 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40002 fl=A   seq=001af902 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    708 1798027708.372 G>H TCP 10.0.2.15:40002 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001af902 plen=0 win=2816 csum=ok len=60
+    709 1798027708.372 G>H TCP 10.0.2.15:40002 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001afea2 plen=0 win=1376 csum=ok len=60
+    710 1798027708.372 G>H TCP 10.0.2.15:40003 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001bed62 plen=0 win=4256 csum=ok len=60
+    711 1798027708.372 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40003 fl=A   seq=001bed62 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    712 1798027708.372 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40003 fl=A   seq=001bf302 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+    713 1798027708.372 G>H TCP 10.0.2.15:40003 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001bf302 plen=0 win=2816 csum=ok len=60
+    714 1798027708.373 G>H TCP 10.0.2.15:40003 > 10.0.2.2:8902 fl=A   seq=00001009 ack=001bf8a2 plen=0 win=1376 csum=ok len=60
+    715 1798027708.374 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00190ab6 plen=0 win=5452 csum=ok len=60
+    716 1798027708.374 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00191002 ack=00001011 plen=1440 win=65535 csum=ok len=1494
+    717 1798027708.374 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=001915a2 ack=00001011 plen=1440 win=65535 csum=ok len=1494
+    718 1798027708.374 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00190ab6 plen=0 win=5452 csum=ok len=60
+    719 1798027708.374 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00190ab6 plen=0 win=5452 csum=ok len=60
+
+--- 3. the stalled stream's steady state: every ~0.587 s the guest re-sends the
+   same 8 bytes at seq 0x1009 (KI-WP11B-08), the peer answers a duplicate ACK
+   and two 1440-byte segments, and only one of them is accepted per round (packets 7723..7740)
+   7723 1798027719.289 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=PA  seq=00001009 ack=001964b6 plen=8 win=8192 csum=ok len=62
+   7724 1798027719.289 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=001964b6 ack=00001011 plen=1440 win=65535 csum=ok len=1494
+   7725 1798027719.289 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00196a56 plen=0 win=6752 csum=ok len=60
+   7726 1798027719.289 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00196a56 plen=0 win=8192 csum=ok len=60
+   7727 1798027719.289 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=001981f6 ack=00001011 plen=1440 win=65535 csum=ok len=1494
+   7728 1798027719.289 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=A   seq=00001011 ack=00196a56 plen=0 win=8192 csum=ok len=60
+   7729 1798027719.877 G>H TCP 10.0.2.15:40000 > 10.0.2.2:8902 fl=PA  seq=00001009 ack=00196a56 plen=8 win=8192 csum=ok len=62
+   7730 1798027719.877 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40000 fl=A   seq=00198796 ack=00001011 plen=0 win=65535 csum=ok len=60
+   7731 1798027720.327 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40003 fl=A   seq=0030b102 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7732 1798027720.327 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40002 fl=A   seq=002fb702 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7733 1798027720.327 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40001 fl=A   seq=002ec842 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7734 1798027720.328 G>H TCP 10.0.2.15:40003 > 10.0.2.2:8902 fl=A   seq=00001009 ack=0030b6a2 plen=0 win=6752 csum=ok len=60
+   7735 1798027720.328 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40003 fl=A   seq=0030b6a2 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7736 1798027720.328 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40003 fl=A   seq=0030bc42 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7737 1798027720.328 G>H TCP 10.0.2.15:40002 > 10.0.2.2:8902 fl=A   seq=00001009 ack=002fbca2 plen=0 win=6752 csum=ok len=60
+   7738 1798027720.328 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40002 fl=A   seq=002fbca2 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7739 1798027720.328 H>G TCP 10.0.2.2:8902 > 10.0.2.15:40002 fl=A   seq=002fc242 ack=00001009 plen=1440 win=65535 csum=ok len=1494
+   7740 1798027720.328 G>H TCP 10.0.2.15:40001 > 10.0.2.2:8902 fl=A   seq=00001009 ack=002ecde2 plen=0 win=6752 csum=ok len=60
+

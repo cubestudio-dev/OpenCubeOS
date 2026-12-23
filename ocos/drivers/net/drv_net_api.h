@@ -44,11 +44,18 @@ typedef enum {
     NIC_TYPE_I40E    = 11,   /* X710 / XL710 / XXV710 */
     NIC_TYPE_ICE     = 12,   /* E810 */
     NIC_TYPE_E835    = 13,   /* E835 (800-series, PCI id 1248/1249/124a/1256) */
+    NIC_TYPE_RTL8126 = 14,   /* WP-11b: RTL8126A 5GbE (PCI id 10EC:8126) */
+    /* Bound for registration checks: the real last enumerator.  A new
+     * family must be APPENDED above this line (never renumbered), so
+     * NIC_TYPE_LAST always names the end of the list. */
+    NIC_TYPE_LAST    = NIC_TYPE_RTL8126
 } driver_nic_type_t;
 
 /* Per-driver operations.  send/recv are mandatory; link_status/get_mac
  * may be NULL (the framework then reports -1 / returns the MAC captured
- * at registration time). */
+ * at registration time).  set_mac is optional too (WP-11b): NULL when the
+ * silicon has no writable station address; it must return 0 only after
+ * reading the new address back from the device. */
 typedef struct driver_nic_device driver_nic_device_t;
 
 typedef struct driver_nic_ops {
@@ -56,6 +63,7 @@ typedef struct driver_nic_ops {
     int (*recv)(driver_nic_device_t *dev, void *buf, int maxlen);
     int (*link_status)(driver_nic_device_t *dev);
     int (*get_mac)(driver_nic_device_t *dev, u8 mac[6]);
+    int (*set_mac)(driver_nic_device_t *dev, const u8 mac[6]);
 } driver_nic_ops_t;
 
 /* One registered NIC.  name/type/mac/pci ids describe the hardware;
@@ -89,6 +97,7 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev);
 int rtl8168_init(driver_pci_dev_t *pdev);
 int rtl8125_init(driver_pci_dev_t *pdev);
 int rtl810x_init(driver_pci_dev_t *pdev);
+int rtl8126_init(driver_pci_dev_t *pdev);   /* WP-11b: RTL8126A 5GbE */
 int bcm57xx_init(driver_pci_dev_t *pdev);
 
 /* Best-effort probe for the remaining legacy families: 3Com 3c59x,
@@ -101,6 +110,14 @@ void other_nics_print_state(void);
  * programming after an ACPI S3 resume (platform reset wiped the
  * device's register state; rings/buffers in RAM survived). */
 void driver_nic_resume(void);
+
+/* WP-11b spec 4.4: S3 resume replay hooks for the Realtek wired families
+ * (same shape as the Intel hooks above). */
+void driver_nic_rtl8139_resume(void);
+void driver_nic_rtl8168_resume(void);
+void driver_nic_rtl8125_resume(void);
+void driver_nic_rtl810x_resume(void);
+void driver_nic_rtl8126_resume(void);
 
 
 #ifdef __cplusplus

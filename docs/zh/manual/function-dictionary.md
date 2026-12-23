@@ -2,12 +2,12 @@
 # 功能字典 — Open Cube OS 3.0.0 的全部命令
 
 本页是 3.0.0 用户面的完整、无遗漏索引：
-**311 条命令 = 300 个已注册程序 + 11 个 ush 内建命令**。
+**326 条命令 = 314 个已注册程序 + 12 个 ush 内建命令**。
 下列每个程序都可以在 `ush>` 提示符下按拼写原样输入
 （它位于内核注册表 `OC_USERPROGS[]` 中，由
 `tools/gen_userprogs.py` 从 `ocos/l1apps/` 生成）。
 
-每条命令的详细说明位于 [commands/](commands/index.md)（293 个页面，
+每条命令的详细说明位于 [commands/](commands/index.md)（314 个页面，
 每命令一页）。本字典补充了那些页面没有在每条目旁逐一写明的
 内容：**隐藏语法** —— 能够工作但注册表提示或 `help`
 中没有展示的 flag、子命令与参数形式。
@@ -257,9 +257,10 @@ ush> help --wp       the mega group renders FIRST
 | [ixgbe](commands/ixgbe.md) | Intel ixgbe NIC 状态 | 无参数 |
 | [rtl810x](commands/rtl810x.md) | Realtek rtl810x NIC 状态 | 无参数 |
 | [rtl8125](commands/rtl8125.md) | Realtek rtl8125 NIC 状态 | 无参数 |
+| [rtl8126](commands/rtl8126.md) | Realtek rtl8126（5GbE）NIC 状态 | 无参数 |
 | [rtl8139](commands/rtl8139.md) | Realtek rtl8139 NIC 状态 | 无参数 |
 | [rtl8168](commands/rtl8168.md) | Realtek rtl8168 NIC 状态 | 无参数 |
-| bcm57xx_test … rtl8168_test (8) | 每驱动自测 | 无参数 |
+| bcm57xx_test … rtl8168_test (9) | 每驱动自测 | 无参数；Realtek C+ 系列的四个自测（`rtl810x_test`、`rtl8125_test`、`rtl8126_test`、`rtl8168_test`）接受 `mq on\|off`，在“4 个 RX 队列 + RSS”与单队列之间切换 |
 | [bt](commands/bt.md) | 蓝牙状态 | ⚑ 子词：`bt usb`（HCI-USB 传输）、`bt uart`（H4 UART）、`bt test`（流程自测） |
 | [nic_rw_test](commands/nic_rw_test.md) | NIC 环回测试 | 无参数 |
 | [other_nic_test](commands/other_nic_test.md) | 其他 NIC 驱动测试（3c59x/nForce/Atheros/Marvell） | 无参数 |

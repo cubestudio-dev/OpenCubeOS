@@ -38,9 +38,13 @@ int nic_dev_add(driver_nic_device_t *dev, const driver_nic_ops_t *ops) {
     if (!dev || !ops || !ops->send || !ops->recv) return -1;
     if (!dev->name[0]) return -1;
     /* WP-11a: the old bound was the last enum value (NIC_TYPE_OTHER), so
-     * every family added after it would have been rejected here.  Bound
-     * by the real last enumerator instead. */
-    if (dev->type < NIC_TYPE_E1000E || dev->type > NIC_TYPE_ICE) return -1;
+     * every family added after it would have been rejected here.
+     * WP-11b: the WP-11a replacement compared against NIC_TYPE_ICE, but
+     * NIC_TYPE_E835 (13) sorts after NIC_TYPE_ICE (12) - so the e835
+     * driver could never register a card.  The bound is now the
+     * NIC_TYPE_LAST sentinel, i.e. the real last enumerator, and stays
+     * right whatever gets appended. */
+    if (dev->type < NIC_TYPE_E1000E || dev->type > NIC_TYPE_LAST) return -1;
 
     for (int i = 0; i < NIC_MAX_DEVICES; i++) {
         if (g_nic_devs[i].present) continue;
@@ -149,6 +153,24 @@ int driver_nic_get_mac(driver_nic_device_t *dev, u8 mac[6]) {
     return 0;
 }
 
+/* WP-11b (spec 4.7): station-address write.  A multicast/broadcast
+ * address (bit 0 of the first octet) and the all-zero address are not
+ * station addresses and are refused before the driver is involved.  The
+ * registry copy is the source for the framework get_mac fallback, so it
+ * is refreshed only when the silicon accepted the value. */
+int driver_nic_set_mac(driver_nic_device_t *dev, const u8 mac[6]) {
+    if (!dev || !dev->present || !mac) return -1;
+    if (!dev->ops || !dev->ops->set_mac) return -1;
+    if (mac[0] & 0x01) return -1;                 /* group bit set */
+    if (!(mac[0] | mac[1] | mac[2] | mac[3] | mac[4] | mac[5])) return -1;
+    spin_lock(&g_nic_data_lock);
+    int rc = dev->ops->set_mac(dev, mac);
+    spin_unlock(&g_nic_data_lock);
+    if (rc != 0) return -1;
+    for (int k = 0; k < 6; k++) dev->mac[k] = mac[k];
+    return 0;
+}
+
 int driver_nic_num_devices(void) {
     int n = 0;
     for (int i = 0; i < NIC_MAX_DEVICES; i++)
@@ -222,7 +244,7 @@ int nic_svc_probe_all(void) {
      * declarations (was a hardcoded function-pointer table).  Order
      * below is the historical mainstream-first priority. */
     static const char *const order[] = {
-        "e1000e", "igb", "rtl8168", "rtl8125", "rtl810x",
+        "e1000e", "igb", "rtl8168", "rtl8125", "rtl8126", "rtl810x",
         "rtl8139", "bcm57xx", "ixgbe", "i40e", "ice", "e835", "other",
     };
     for (unsigned k = 0; k < sizeof(order) / sizeof(order[0]); k++) {
@@ -247,15 +269,23 @@ int nic_svc_probe_all(void) {
  * calling them all unconditionally safe and keeps the dispatcher free of
  * a second copy of the probe-priority logic.
  *
- * Families without a hook (rtl*, bcm57xx) only get the generic PCI
- * command restore from driver_pci_restore_commands(); that limitation is
- * recorded in KNOWN_ISSUES (KI-WP11A-15) rather than silently ignored. */
+ * Families without a hook (bcm57xx) only get the generic PCI command
+ * restore from driver_pci_restore_commands(); that limitation is
+ * recorded in KNOWN_ISSUES rather than silently ignored.
+ *
+ * WP-11b: the four Realtek wired families got their hooks (the RTL8139
+ * one had been the remaining half of KI-WP11A-11). */
 void driver_nic_resume(void) {
     driver_nic_e1000e_resume();
     driver_nic_igb_resume();
     driver_nic_ixgbe_resume();
     driver_nic_i40e_resume();
     driver_nic_ice_resume();
+    driver_nic_rtl8139_resume();
+    driver_nic_rtl8168_resume();
+    driver_nic_rtl8125_resume();
+    driver_nic_rtl8126_resume();
+    driver_nic_rtl810x_resume();
 }
 
 /* ---- v2.0.0 file-local service identity ---- */

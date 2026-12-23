@@ -254,6 +254,10 @@ The following is the verbatim `#define` set from
 #define L1SVC_NIC_RW_TEST      18   /* nic_rw_test             */
 #define L1SVC_NIC_WIFI         19   /* wifi [status|scan|...]  */
 #define L1SVC_NIC_BT           20   /* bt [status|usb|test]    */
+#define L1SVC_NIC_I40E         21   /* i40e (X710/XL710)       */
+#define L1SVC_NIC_ICE          22   /* ice (E810)              */
+#define L1SVC_NIC_RTL8126       23   /* rtl8126 (WP-11b)        */
+#define L1SVC_NIC_RTL8126_TEST  24   /* rtl8126_test (WP-11b)   */
 #define L1SVC_SND_SOUND        1   /* sound                   */
 #define L1SVC_SND_HDA          2   /* hda                     */
 #define L1SVC_SND_AC97         3   /* ac97                    */
@@ -499,6 +503,10 @@ ixgbe 10FB/1563, rtl8139 10EC:8139, rtl8168 8168/8161, rtl8125
 | 18 | `L1SVC_NIC_RW_TEST` | `nic_rw_test` | NIC loopback frame test |
 | 19 | `L1SVC_NIC_WIFI` | `wifi` | wireless status; `wifi scan` (passive beacon scan, honest "no radio" under QEMU), `wifi test` (core + per-family selftest), `wifi sdio` (SDHCI bus state + selftest) |
 | 20 | `L1SVC_NIC_BT` | `bt` | Bluetooth status; `bt usb` (HCI-USB), `bt uart` (H4), `bt test` (flow selftest) |
+| 21 | `L1SVC_NIC_I40E` | `i40e` | Intel X710/XL710 status: queues, RSS, MSI-X, counters (WP-11a) |
+| 22 | `L1SVC_NIC_ICE` | `ice` | Intel E810 status (WP-11a) |
+| 23 | `L1SVC_NIC_RTL8126` | `rtl8126` | Realtek RTL8126A 5GbE status (WP-11b) |
+| 24 | `L1SVC_NIC_RTL8126_TEST` | `rtl8126_test [mq on|off]` | RTL8126 family test; `mq on|off` switches the queue layout of every C+ family chip that is up (WP-11b) |
 
 ### 4.4 snd (cat 4) - services/audio
 

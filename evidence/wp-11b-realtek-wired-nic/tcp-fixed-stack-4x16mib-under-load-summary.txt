@@ -1,0 +1,19 @@
+WP-11b TCP-stack investigation record (collected 2026-12-24 from the
+loop logs of the 4-stream reproduction; verbatim slices, nothing edited)
+Loop: scripts/repro_4x16.sh -> fresh VM per iteration, `ping 10.0.2.2`
+then N x `nic_thru 10.0.2.2 8902 <mib> 4`, host CPU burner on where noted.
+
+FIXED stack, no trace patch, burner on, 16 MiB/stream.
+Iteration 3 stopped in the fork-time kernel fault of KI-WP11B-11 (see below).
+
+iter 1: pass=3 failed=0 started=3 dbg=0 txincons=0 kernelfault=0 mib_per_stream=16 rate_mib_per_s=[12.800, 12.800, 9.142] -> OK
+iter 2: pass=3 failed=0 started=3 dbg=0 txincons=0 kernelfault=0 mib_per_stream=16 rate_mib_per_s=[12.800, 12.800, 9.142] -> OK
+iter 3: pass=0 failed=0 started=1 dbg=0 txincons=0 kernelfault=3 mib_per_stream=? rate_mib_per_s=[-] -> KERNEL FAULT
+   *** EXCEPTION 13: #GP General Protection ***
+   *** KERNEL PANIC: ring-0 exception 13 (#GP General Protection) ***
+   *** KERNEL PANIC: ring-0 exception 13 (#GP General Protection) ***
+     policy: HALT - system stopped (safe halt loop)
+   [runner] TIMEOUT for 'ping 10.0.2.2'
+iter 4: pass=3 failed=0 started=3 dbg=0 txincons=0 kernelfault=0 mib_per_stream=16 rate_mib_per_s=[12.800, 12.800, 9.142] -> OK
+iter 5: pass=3 failed=0 started=3 dbg=0 txincons=0 kernelfault=0 mib_per_stream=16 rate_mib_per_s=[12.800, 16.000, 9.142] -> OK
+iter 6: pass=3 failed=0 started=3 dbg=0 txincons=0 kernelfault=0 mib_per_stream=16 rate_mib_per_s=[12.800, 12.800, 9.142] -> OK

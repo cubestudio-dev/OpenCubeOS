@@ -381,6 +381,7 @@ other           -        legacy     -     legacy  other/virtual NICs (netfilter,
 rtl8139         -        legacy     -     legacy  Realtek 8139
 rtl810x         -        legacy     -     legacy  Realtek 810x Fast
 rtl8125         -        legacy     -     legacy  Realtek 8125 2.5GbE
+rtl8126         -        legacy     -     legacy  Realtek 8126 5GbE
 rtl8168         -        legacy     -     legacy  Realtek 8168/8111
 rtlwifi         -        legacy     -     legacy  Realtek wireless (rtlwifi PCI/USB family)
 ahci            -        legacy     -     legacy  SATA AHCI
@@ -918,6 +919,8 @@ rtl810x
 rtl810x_test
 rtl8125
 rtl8125_test
+rtl8126
+rtl8126_test
 rtl8139
 rtl8139_test
 rtl8168

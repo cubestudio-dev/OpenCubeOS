@@ -3086,8 +3086,12 @@ static u64 sys_netclose(u64 sock, u64 a2, u64 a3, u64 a4) {
 static u64 sys_netcmd(u64 op, u64 arg, u64 out, u64 cap) {
     char argbuf[250];
     if (!valid_user_ptr(out) || cap == 0 || cap > 8192) return (u64)-1;
-    if (op == 1 || op == 3) {
-        argbuf[0] = 0;               /* ifconfig / netstat: no argument */
+    if (op == 3) {
+        argbuf[0] = 0;               /* netstat: no argument */
+    } else if (op == 1) {
+        /* WP-11b: ifconfig takes "hw <aa:bb:cc:dd:ee:ff" (station-address
+         * write); no argument still means status only. */
+        if (copy_user_str(arg, argbuf, sizeof(argbuf)) < 0) argbuf[0] = 0;
     } else if (op == 2 || op == 4) { /* ping / wget: host (+ port/path) */
         if (copy_user_str(arg, argbuf, sizeof(argbuf)) < 0) return (u64)-1;
     } else {

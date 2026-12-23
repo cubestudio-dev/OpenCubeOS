@@ -2384,6 +2384,10 @@ typedef enum {
 #define NET_RECV_WAIT_TICKS 100
 
 #define TCP_RTX_BUF_SIZE 4096
+/* WP-11b: receive bytes never advertised to the peer; they back the
+ * "tiny non-zero window" an almost full rx_buf advertises (64 bytes), so
+ * that window can always be honoured (net_tcp_send_raw). */
+#define TCP_RX_HEADROOM 64
 /* WP-09 fix: out-of-order receive cache sizing */
 #define TCP_OOO_MAX 4
 #define TCP_OOO_SEG 1024
@@ -2422,6 +2426,16 @@ typedef struct {
      * Nagle / peer zero window / cwnd). rtx_sent therefore equals the
      * in-flight byte count at all times. */
     int rtx_sent;
+    /* WP-11b: 1 while a thread-context send sequence (queued flush, SYN,
+     * FIN) owns this connection's send state. The timer-interrupt poll
+     * never touches a busy connection: its flush and RTO sweep skip it
+     * and a frame addressed to it is put aside for the next poll
+     * (net_poll). Before this flag the interrupt could land between a
+     * thread's transmit and its rtx_sent bookkeeping, transmit the same
+     * bytes a second time and slide the ACK under the thread's feet:
+     * rtx_sent stayed 8 with an empty queue and every RTO re-sent 8 stale
+     * bytes of the request (live-caught on the RTL8139 4-stream gate). */
+    volatile u8 tx_busy;
     u32 rtx_seq;         /* seq of first byte in rtx_buf */
     int rtt_measured;    /* have we measured RTT yet */
     u32 srtt;            /* smoothed RTT in ticks */
@@ -2474,6 +2488,52 @@ static net_tcp_conn_t *net_tcp_find_conn(u32 ip, u16 local_port, u16 remote_port
         }
     }
     return NULL;
+}
+
+/* WP-11b: thread-context send sequences versus the interrupt-context poll.
+ *
+ * net_poll() runs on the thread (accept/connect wait loops, net_recv) and
+ * from the 10 ms timer interrupt (net_timer_cb). The interrupt side mutates
+ * a connection's send state too (ACK slide, queue nudger, RTO sweep), and a
+ * thread send sequence updates that state step by step across its transmit.
+ * An interrupt landing in between used to transmit the same bytes twice and
+ * to slide the ACK under the thread, leaving rtx_sent at 8 over an empty
+ * queue (every RTO re-sent 8 stale bytes; live-caught on the RTL8139
+ * 4-stream gate). The rules that close it:
+ *   - a thread-context flush/SYN/FIN sequence owns the connection (tx_busy);
+ *   - the interrupt poll skips an owned connection in the nudger and the
+ *     RTO sweep, and puts a frame addressed to it aside for the next poll
+ *     (net_poll), so the frame is processed in order once the owner is
+ *     done - never dropped, never applied to half-updated state. */
+static u32 g_net_poll_in_irq;   /* net_poll() is running from the timer */
+
+static void net_tcp_tx_own(net_tcp_conn_t *c) {
+    u64 irq_flags;
+    __asm__ volatile("pushfq; pop %0; cli" : "=r"(irq_flags) :: "memory");
+    c->tx_busy = 1;
+    if (irq_flags & 0x200) __asm__ volatile("sti" ::: "memory");
+}
+
+static void net_tcp_tx_release(net_tcp_conn_t *c) {
+    u64 irq_flags;
+    __asm__ volatile("pushfq; pop %0; cli" : "=r"(irq_flags) :: "memory");
+    c->tx_busy = 0;
+    if (irq_flags & 0x200) __asm__ volatile("sti" ::: "memory");
+}
+
+/* Is `len` bytes at `ip` (an IPv4 datagram, no Ethernet header) a TCP
+ * segment whose connection is owned by a thread-context send sequence? */
+static int net_tcp_frame_owned(const u8 *ip, int len) {
+    if (len < 24 || (ip[0] >> 4) != 4 || ip[9] != 6) return 0;   /* IPv4, proto TCP */
+    u32 ihl = (u32)(ip[0] & 0x0F) * 4u;
+    if (ihl < 20 || ihl + 4u > (u32)len) return 0;
+    u32 src_be;
+    memcpy(&src_be, ip + 12, 4);
+    u16 dport_be, sport_be;
+    memcpy(&dport_be, ip + ihl, 2);
+    memcpy(&sport_be, ip + ihl + 2, 2);
+    net_tcp_conn_t *c = net_tcp_find_conn(ntohl(src_be), ntohs(dport_be), ntohs(sport_be));
+    return (c != NULL && c->tx_busy) ? 1 : 0;
 }
 
 static net_tcp_conn_t *net_tcp_alloc_conn(void) {
@@ -2747,13 +2807,23 @@ static int net_tcp_send_raw(net_tcp_conn_t *c, u8 flags, const void *data, int l
      * rx_buf) instead of the send window. The old code never shrank the
      * advertised window, so the peer kept a full send pipeline running
      * while our rx buffer was already full. With a truthful window the
-     * peer throttles itself before we ever have to drop a segment. */
-    u32 rcv_free = (u32)sizeof(c->rx_buf) - (u32)(c->rx_len < 0 ? 0 : c->rx_len);
+     * peer throttles itself before we ever have to drop a segment.
+     *
+     * WP-11b: keep TCP_RX_HEADROOM bytes out of the advertised window. The
+     * "tiny non-zero window" below is then always backed by real space:
+     * before, a peer that filled the window to the last byte could send 64
+     * more bytes into a full buffer - the segment was dropped without an
+     * ACK and the peer needed a full RTO to resume (4-stream gate: one
+     * segment per RTO). */
+    u32 rx_held = (u32)(c->rx_len < 0 ? 0 : c->rx_len);
+    u32 rcv_free = ((u32)sizeof(c->rx_buf) > rx_held + TCP_RX_HEADROOM)
+                 ? ((u32)sizeof(c->rx_buf) - rx_held - TCP_RX_HEADROOM) : 0u;
     u16 win = (u16)(rcv_free > 65535 ? 65535 : rcv_free);
     if (win == 0) {
         /* Advertise a tiny non-zero window: keeps the window open in the
          * peer's eyes so it resumes on the next window update instead of
-         * falling into a 5s+ zero-window probe loop. */
+         * falling into a 5s+ zero-window probe loop.  TCP_RX_HEADROOM
+         * bytes are reserved for exactly these bytes (WP-11b). */
         win = 64;
     }
     h->window = htons(win);
@@ -2826,10 +2896,17 @@ int net_tcp_connect(u32 dst_ip, u16 dst_port) {
     c->rtx_retransmitted = 0;
     memset(c->rtx_sacked, 0, sizeof(c->rtx_sacked));
 
-    /* Send SYN with options. */
+    /* Send SYN with options.
+     * WP-11b: own the connection until the SYN's sequence accounting is
+     * done. An interrupt poll between the transmit and `our_seq += 1`
+     * used to process the SYN-ACK against the pre-SYN our_seq, reject it
+     * ("ack != our_seq") and leave connect() waiting for the peer's SYN
+     * retransmission - longer than this stack's 300-tick budget. */
+    net_tcp_tx_own(c);
     net_tcp_send_raw(c, TCP_SYN, NULL, 0);
     c->our_seq += 1;
     c->driver_snd_una = c->our_seq;
+    net_tcp_tx_release(c);
 
     g_stats.net_tcp_connections++;
 
@@ -2895,6 +2972,11 @@ static void net_tcp_check_rto(void) {
     for (int i = 0; i < TCP_MAX_CONNS; i++) {
         net_tcp_conn_t *c = &g_tcp_conns[i];
         if (!c->in_use) continue;
+        /* WP-11b: a thread-context send sequence owns the connection - the
+         * interrupt must not retransmit (or retire) under its feet. Its
+         * RTO cannot have expired inside the microseconds the sequence
+         * takes; the next sweep sees the connection again. */
+        if (c->tx_busy) continue;
         /* BUG-0208: retire TIME_WAIT connections once the 10 s dwell
          * (rto_deadline holds the TIME_WAIT start tick) expires. */
         if (c->state == TCP_TIME_WAIT) {
@@ -2993,7 +3075,7 @@ static void net_tcp_check_rto(void) {
  * may open window/cwnd). Nagle rule (conservative, RFC 1122 4.2.3.4 /
  * RFC 9293 3.7.2): with unacked data in flight only FULL segments are
  * sent; when nothing is in flight even a small tail goes out immediately. */
-static void net_tcp_flush_queued(net_tcp_conn_t *c) {
+static void net_tcp_flush_body(net_tcp_conn_t *c) {
     if (!c->in_use) return;
     if (c->state != TCP_ESTABLISHED && c->state != TCP_CLOSE_WAIT) return;
     u32 mss = (c->mss > 0) ? (u32)c->mss : 1460u;
@@ -3058,6 +3140,35 @@ static void net_tcp_flush_queued(net_tcp_conn_t *c) {
          * ACK (which flushes again) instead of pushing tiny segments. */
         if (seg < (int)mss) break;
     }
+}
+
+/* WP-11b: entry point of the queued flush, context aware.
+ *
+ * The body above transmits and then accounts the transmitted bytes in
+ * rtx_sent/our_seq; interrupts stay enabled across net_tcp_send_raw
+ * (an ARP miss may wait for a reply).  The timer poll runs in interrupt
+ * context and flushes too (the queue nudger below, the ACK path), so an
+ * interrupt landing between a thread's transmit and its bookkeeping used to
+ * transmit the same bytes a second time and slide the ACK under the
+ * thread: the thread then counted the bytes again, rtx_sent stayed 8 over
+ * an empty queue and the RTO sweep re-sent 8 stale bytes every RTO
+ * (live-caught on the RTL8139 4-stream gate: "NUDGE-IN-TX", "SLIDE-IN-TX",
+ * "TXEND rtx_len=0 rtx_sent=8").
+ *
+ * Rule: a thread-context flush owns the connection (tx_busy) for the whole
+ * body.  An interrupt-context flush never touches an owned connection -
+ * the thread's own loop is about to send everything anyway. */
+static void net_tcp_flush_queued(net_tcp_conn_t *c) {
+    if (g_net_poll_in_irq) {
+        if (c->tx_busy) return;
+        net_tcp_flush_body(c);
+        return;
+    }
+    /* single thread context: it cannot find the flag set by itself */
+    if (c->tx_busy) return;
+    net_tcp_tx_own(c);
+    net_tcp_flush_body(c);
+    net_tcp_tx_release(c);
 }
 
 int net_tcp_send(int sock, const void *data, int len) {
@@ -3146,9 +3257,15 @@ int net_tcp_close(int sock) {
             /* Flush whatever is still queued so the FIN follows ALL data
              * (bounded effort — the close wait loop below also polls). */
             net_tcp_flush_queued(c);
+            /* WP-11b: own the connection for the FIN's sequence
+             * accounting and the state change: an interrupt poll in
+             * between consumed the peer's ACK of the FIN while the state
+             * still said ESTABLISHED (see net_tcp_tx_own). */
+            net_tcp_tx_own(c);
             net_tcp_send_raw(c, TCP_FIN | TCP_ACK, NULL, 0);
             c->our_seq += 1;
             c->state = TCP_FIN_WAIT_1;
+            net_tcp_tx_release(c);
             /* #28 (WP-fix-p2-p3-cleanup): bound the FIN_WAIT_1/CLOSING
              * linger — a silently-dead peer must not hold the slot
              * forever (the RTO sweep reclaims it on expiry). */
@@ -3160,9 +3277,11 @@ int net_tcp_close(int sock) {
              * then send our FIN and go to LAST_ACK (previously never
              * entered). */
             net_tcp_flush_queued(c);
+            net_tcp_tx_own(c);                      /* WP-11b, as above */
             net_tcp_send_raw(c, TCP_FIN | TCP_ACK, NULL, 0);
             c->our_seq += 1;
             c->state = TCP_LAST_ACK;
+            net_tcp_tx_release(c);
             /* #28: same linger bound for the passive-close tail. */
             c->rto_deadline = core_timer_ticks() + TCP_FIN_TIMEOUT_TICKS;
             break;
@@ -3606,7 +3725,15 @@ void net_tcp_handle_packet(u32 src_ip, const void *data, int len) {
                  * print costs ~4 ms at 115200 baud, throttling transfers to
                  * ~35 KB/s and starving the poll loop.  Removed; the dup /
                  * ooo paths below still report anomalies. */
-                if (c->rx_len + payload_len < (int)sizeof(c->rx_buf)) {
+                /* WP-11b: "<=" - a segment that fills rx_buf to its last
+                 * byte is inside the window this stack advertised (the
+                 * peer sends up to the exact free space, e.g. a 1356-byte
+                 * segment for a 1356-byte window). The strict "<" dropped
+                 * it without an ACK, every later full-size segment was
+                 * out of order (too large for the cache below) and the
+                 * stream crawled at one segment per peer RTO (live-caught
+                 * on the RTL8139 4-stream gate). */
+                if (c->rx_len + payload_len <= (int)sizeof(c->rx_buf)) {
                     memcpy(c->rx_buf + c->rx_len, payload, payload_len);
                     c->rx_len += payload_len;
                     c->our_ack = seq + payload_len;
@@ -3616,7 +3743,7 @@ void net_tcp_handle_packet(u32 src_ip, const void *data, int len) {
                         drained = 0;
                         for (int k = 0; k < c->ooo_count; k++) {
                             if (c->ooo_seq[k] == c->our_ack && c->ooo_len[k] > 0) {
-                                if (c->rx_len + c->ooo_len[k] < (int)sizeof(c->rx_buf)) {
+                                if (c->rx_len + c->ooo_len[k] <= (int)sizeof(c->rx_buf)) {
                                     memcpy(c->rx_buf + c->rx_len, c->ooo_data[k], c->ooo_len[k]);
                                     c->rx_len += c->ooo_len[k];
                                     c->our_ack += c->ooo_len[k];
@@ -4917,6 +5044,11 @@ void net_init(void) {
 }
 
 static int g_net_polling = 0;  /* WP-09-FIX BUG-002: reentrancy guard */
+/* WP-11b: the one TCP frame put aside by the loop below while its
+ * connection was owned by a thread-context send sequence (net_poll runs
+ * under the reentrancy guard, so a single slot is enough). */
+static u8 g_tcp_deferred[ETH_FRAME_MAX];
+static int g_tcp_defer_len;
 
 void net_poll(void) {
     if (!g_nic_ok) return;
@@ -4954,6 +5086,19 @@ void net_poll(void) {
     /* BUG-0210: evict timed-out IP fragment-reassembly slots. */
     net_ip_frag_gc();
     u8 buf[ETH_FRAME_MAX];
+    /* WP-11b: a TCP frame put aside because a thread-context send sequence
+     * owned its connection (see the loop below) goes first, before anything
+     * read from the ring, so the connection sees its segments in order. */
+    if (g_tcp_defer_len > 0) {
+        if (net_tcp_frame_owned(g_tcp_deferred, g_tcp_defer_len)) {
+            /* still owned (cannot last long): leave the ring to the next
+             * poll rather than reorder the connection's segments */
+            g_net_polling = 0;
+            return;
+        }
+        net_ip_handle_packet(g_tcp_deferred, g_tcp_defer_len);
+        g_tcp_defer_len = 0;
+    }
     for (int i = 0; i < 8; i++) {
         int len = 0;
         int polled_nic = 0;
@@ -4985,6 +5130,17 @@ void net_poll(void) {
         if (ethertype == ETH_TYPE_ARP) {
             net_arp_handle_packet((const net_arp_pkt_t *)payload, payload_len);
         } else if (ethertype == ETH_TYPE_IP) {
+            /* WP-11b: the connection is inside a thread-context send
+             * sequence (tx_busy): the interrupt cannot wait for it, and
+             * processing the frame against half-updated state corrupted
+             * the send accounting. Put it aside for the next poll and stop
+             * reading the ring, so nothing overtakes it. */
+            if (net_tcp_frame_owned((const u8 *)payload, payload_len) &&
+                payload_len <= (int)sizeof(g_tcp_deferred)) {
+                memcpy(g_tcp_deferred, payload, (usize)payload_len);
+                g_tcp_defer_len = payload_len;
+                break;
+            }
             net_ip_handle_packet(payload, payload_len);
         }
     }
@@ -5037,14 +5193,62 @@ static void format_mac(const u8 *mac, char *out) {
     }
 }
 
+/* WP-11b: one hex digit of a station address written as text, -1 when the
+ * character is not one. */
+static int net_hex_nibble(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+/* WP-11b: "aa:bb:cc:dd:ee:ff" -> 6 bytes; -1 on any other shape. */
+static int net_parse_mac_str(const char *s, u8 mac[6]) {
+    if (!s || strlen(s) != 17) return -1;
+    for (int i = 0; i < 6; i++) {
+        int hi = net_hex_nibble(s[i * 3]), lo = net_hex_nibble(s[i * 3 + 1]);
+        if (hi < 0 || lo < 0) return -1;
+        if (i < 5 && s[i * 3 + 2] != ':') return -1;
+        mac[i] = (u8)((hi << 4) | lo);
+    }
+    return 0;
+}
+
 int net_cmd_ifconfig(const char *args) {
-    (void)args;
-    char buf[80];
+    char buf[96];
     char ipstr[20], macstr[24];
 
     if (!g_nic_ok) {
         screen_console_puts(l0_tr_("net_core_no_nic_detected"));
         return 0;
+    }
+
+    /* WP-11b (spec 4.7): "ifconfig hw <aa:bb:cc:dd:ee:ff" writes the station
+     * address through the active driver and switches the stack's own source
+     * address to it.  A driver without a station-address write (or an address
+     * with the group bit set, or all zero) is refused and reported as "not
+     * set" - nothing is changed in that case.  Peers keep the old entry in
+     * their ARP caches until it ages out: the stack sends no gratuitous ARP. */
+    if (args && strncmp(args, "hw", 2) == 0) {
+        u8 mac[6];
+        char hwbuf[256];        /* the failure notice alone is 126 bytes in Chinese */
+        driver_nic_device_t *nd = driver_nic_active();
+        int rc = -1;
+        if (args[2] == ' ' && net_parse_mac_str(args + 3, mac) == 0 && nd) rc = driver_nic_set_mac(nd, mac);
+        strcpy(hwbuf, l0_tr_("net_core_ifconfig_hw_prefix"));
+        if (rc == 0) {
+            for (int k = 0; k < 6; k++) g_mac[k] = mac[k];
+            /* format_mac() appends with strcat(): the target must start empty
+             * (live-caught: an uninitialised macstr made the second
+             * "ifconfig hw" copy stack garbage until the kernel stack ended
+             * in a triple fault) */
+            macstr[0] = 0;
+            format_mac(g_mac, macstr);
+            strcat(hwbuf, macstr);
+            strcat(hwbuf, l0_tr_("net_core_ifconfig_hw_ok"));
+        } else {
+            strcat(hwbuf, l0_tr_("net_core_ifconfig_hw_failed"));
+        }
+        screen_console_puts(hwbuf);
     }
 
     /* BUG-035 FIX: Remove e1000 debug register dump from ifconfig.
@@ -5430,7 +5634,14 @@ int net_cmd_firewall_ct(const char *args) {
 /* WP-09: tcpstats command — show TCP reliability stats */
 int net_cmd_tcpstats(const char *args) {
     (void)args;
-    char buf[120]; char n[20];
+    /* WP-11b: 120 was too small. The line built below is 24 fixed bytes
+     * plus eleven numbers and three option words; with every number at
+     * u64 width and a 30-character localised congestion-control text it
+     * is 295 bytes, and a typical ESTABLISHED/TIME_WAIT row already
+     * exceeded 120 (live-caught on the RTL8139 4-stream gate: `tcpstats`
+     * right after a transfer faulted in memcpy with a text fragment as
+     * the destination pointer). */
+    char buf[320]; char n[20];
     screen_console_puts(l0_tr_("net_core_tcp_reliability_stats"));
     for (int i = 0; i < TCP_MAX_CONNS; i++) {
         net_tcp_conn_t *c = &g_tcp_conns[i];
@@ -7191,7 +7402,9 @@ int net_cmd_nic_thru(const char *args) {
 /* Periodic timer callback for network polling. */
 static void net_timer_cb(void *ctx) {
     (void)ctx;
+    g_net_poll_in_irq = 1;      /* WP-11b: this poll runs on the interrupt */
     net_poll();
+    g_net_poll_in_irq = 0;
 }
 
 void net_start_timer(void) {

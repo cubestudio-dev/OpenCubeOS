@@ -99,7 +99,7 @@ SEABIOS_DIR  ?= $(OC_TOOLS)/share/seabios
 # release builds ran with the WP-04 default still set, so the shipped
 # ISO banners say 3.0.0-WP04 - a build-parameter miss, fixed here for
 # every future build (the released artifacts themselves stay as-is).
-OC_RELEASE_VERSION ?= 3.0.0-WP-11a-intel-wired-nic
+OC_RELEASE_VERSION ?= 3.0.0-WP-11b-realtek-wired-nic
 # BUG-0347 (RUNTIME): monotonic build id baked into the kernel and
 # published by the server-side version.json - makes the update check a
 # numeric comparison instead of a string equality (see svc_selfhost_update.h).
@@ -499,6 +499,13 @@ $(GRUB_DATA_OBJ): $(GRUB_DATA_C) $(OC_ROOT)/ocos/kernel/core_boot_grubdata.h | $
 # WP06g2: the kernel links the L0 i18n tables - regenerate them
 # before the kernel builds (object -MMD deps then ride
 # incremental resource changes).
+# WP-11b: the variable must be defined BEFORE this rule is read - rule
+# prerequisites are expanded at parse time, so the later `:=` left this
+# dependency empty and `make all` never regenerated the table (live-caught:
+# 76 new keys stayed untranslated in a clean build).  The target is the
+# OC_ROOT-absolute path, the same name the object rule depends on, so the
+# table is regenerated before core_lib_i18n_data.o compiles, not after it.
+L0_I18N_GEN := $(OC_ROOT)/ocos/kernel/core_lib_i18n_data.c
 $(KERNEL): $(BASE_ELF) $(GRUB_DATA_OBJ) $(L0_I18N_GEN) $(IME_PHRASE_GEN) $(OC_ROOT)/ocos/kernel/arch/x86_64/linker.ld | $(BUILD)
 	$(LD) $(LDFLAGS) -o $@ $(KERNEL_OBJ) $(GRUB_DATA_OBJ)
 	strip --strip-debug $@
@@ -829,8 +836,8 @@ $(IME_PHRASE_GEN) $(OC_ROOT)/ocos/services/display/interface/svc_display_pinyin_
 # committed like userprogs_data.h, so the KERNEL_C wildcard
 # always sees it; this rule keeps it fresh.  Idempotent emit
 # (mtime kept when unchanged).
-L0_I18N_GEN := ocos/kernel/core_lib_i18n_data.c
-$(L0_I18N_GEN): etc/i18n/l0/en.json etc/i18n/l0/zh.json tools/gen_l0_i18n.py
+# L0_I18N_GEN is defined next to the kernel rule above (WP-11b).
+$(L0_I18N_GEN): $(OC_ROOT)/etc/i18n/l0/en.json $(OC_ROOT)/etc/i18n/l0/zh.json $(OC_ROOT)/tools/gen_l0_i18n.py
 	python3 $(OC_ROOT)/tools/gen_l0_i18n.py
 
 l0-i18n: $(L0_I18N_GEN)

@@ -29,6 +29,7 @@ static int nic_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_NIC_RTL8168:       fn = nic_cmd_nic_rtl8168; break;
         case L1SVC_NIC_RTL8125:       fn = nic_cmd_nic_rtl8125; break;
         case L1SVC_NIC_RTL810X:       fn = nic_cmd_nic_rtl810x; break;
+        case L1SVC_NIC_RTL8126:       fn = nic_cmd_nic_rtl8126; break;
         case L1SVC_NIC_BCM57XX:       fn = nic_cmd_nic_bcm57xx; break;
         case L1SVC_NIC_E1000E_TEST:   fn = nic_cmd_e1000e_test; break;
         case L1SVC_NIC_IGB_TEST:      fn = nic_cmd_igb_test; break;
@@ -37,6 +38,7 @@ static int nic_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_NIC_RTL8168_TEST:  fn = nic_cmd_rtl8168_test; break;
         case L1SVC_NIC_RTL8125_TEST:  fn = nic_cmd_rtl8125_test; break;
         case L1SVC_NIC_RTL810X_TEST:  fn = nic_cmd_rtl810x_test; break;
+        case L1SVC_NIC_RTL8126_TEST:  fn = nic_cmd_rtl8126_test; break;
         case L1SVC_NIC_BCM57XX_TEST:  fn = nic_cmd_bcm57xx_test; break;
         case L1SVC_NIC_OTHER_TEST:    fn = nic_cmd_other_nic_test; break;
         case L1SVC_NIC_RW_TEST:       fn = nic_cmd_nic_rw_test; break;

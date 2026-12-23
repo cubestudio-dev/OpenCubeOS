@@ -20,6 +20,23 @@
   DHCP、DNS、防火墙/netfilter、TLS、SSH/sshd，以及 L1SVC 类别
   3/8 表面。
 
+## Realtek 有线网卡系列（3.0.0-WP-11b）
+
+`drv_net_rtl8139.c`（非 Plus 的 RTL8139/8100）与 `drv_net_rtl8169.c`
+（C+ 描述符环芯片：RTL8169/8110、RTL8168B..FP、RTL8125A/B/BP/D、
+RTL8126A、RTL810x）注册四个 `"nic"` 驱动 —— `rtl8168`、`rtl8125`、
+`rtl8126`、`rtl810x` —— 外加 `rtl8139`。两个文件遵守的规则：
+
+- 中断与寄存器窗口一律来自 WP-09a 总线接口（`bus_pci_find`、
+  `bus_pci_irq_alloc`、`bus_pci_irq_alloc_intx`）；向量号、中断线、
+  BAR 地址都不写死。
+- 所有用户可见字符串经 `l0_tr_()` 翻译，键在
+  `etc/i18n/l0/{en,zh}.json`；不打印裸英文标签。
+- 新操作只追加到 `svc_sysapi_l1svc.h`（唯一来源），从不重排编号：
+  `L1SVC_NIC_RTL8126 23`、`L1SVC_NIC_RTL8126_TEST 24`。
+- `ifconfig hw <mac>` 经 `driver_nic_set_mac()` 到达驱动；不支持的
+  驱动如实报告“未写入”。
+
 ## 无线层
 
 `wifi`（status / scan / test / sdio）报告每家族状态与来自

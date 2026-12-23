@@ -1,0 +1,20 @@
+WP-11b TCP-stack investigation record (collected 2026-12-24 from the
+loop logs of the 4-stream reproduction; verbatim slices, nothing edited)
+Loop: scripts/repro_4x16.sh -> fresh VM per iteration, `ping 10.0.2.2`
+then N x `nic_thru 10.0.2.2 8902 <mib> 4`, host CPU burner on where noted.
+
+STOCK stack with the first trace patch (net_core_dbg_patch.py), burner on, 4 MiB/stream.
+dbg = DBG- trace lines; CONNTMO = net_tcp_connect timed out in SYN_SENT.
+
+iter 1: pass=3 failed=0 started=3 dbg=12 txincons=0 kernelfault=0 mib_per_stream=4 rate_mib_per_s=[0.470, 0.484, 0.484] -> OK
+iter 2: pass=2 failed=0 started=3 dbg=12 txincons=0 kernelfault=0 mib_per_stream=4 rate_mib_per_s=[0.470, 0.484] -> REPRO
+   [runner] TIMEOUT for 'nic_thru 10.0.2.2 8902 4 4'
+   [runner] TIMEOUT for 'tcpstats'
+   [runner] TIMEOUT for 'rtl8139'
+iter 3: pass=3 failed=0 started=3 dbg=12 txincons=0 kernelfault=0 mib_per_stream=4 rate_mib_per_s=[0.470, 0.457, 0.470] -> OK
+iter 4: pass=2 failed=1 started=3 dbg=9 txincons=0 kernelfault=0 mib_per_stream=4 rate_mib_per_s=[0.470, 0.484] -> REPRO
+   DBG-CONNTMO 0000012D 00000001
+   nic_thru: stream 0 connect FAILED
+iter 5: pass=0 failed=0 started=3 dbg=4 txincons=0 kernelfault=0 mib_per_stream=? rate_mib_per_s=[-] -> REPRO
+   [runner] TIMEOUT for 'nic_thru 10.0.2.2 8902 4 4'
+   [runner] TIMEOUT for 'nic_thru 10.0.2.2 8902 4 4'

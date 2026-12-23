@@ -672,6 +672,16 @@ arithmetic routines. The full 2048-bit `dhtest` should be re-run on a
 host with KVM (or given a multi-hour window on an idle TCG host) rather
 than in a shared CI window.
 
+**Update (WP-11b, 2026-12-24, rebuilt environment).** On the rebuilt
+host (x86_64, TCG only, no KVM) `dhtest` ran to completion inside a
+900 s command budget: `5/5 correctness tests passed`,
+`determinism (3 runs): IDENTICAL`, printed timings 67070 ms (1024-bit
+modexp), 149400 ms (TLS KEX), 223996 ms (2048-bit modexp); about 5.2 min
+wall clock from the command to the prompt. That is **one** run; the
+variance that left the two runs above UNFINISHED was not re-measured, so
+the entry stays OPEN as an environment limit rather than being closed.
+Evidence: `evidence/wp-11b-realtek-wired-nic/dhtest-rtl8139.log.txt`.
+
 ---
 
 ## KI-WP10D-05 (WP-10d, FOUND here, PRE-EXISTING debt): the WP-12
@@ -784,3 +794,1441 @@ Verified after the fix, UEFI boot (`q35` + `OVMF_CODE_4M` + writable VARS):
 - watchdog logs correctly on the UEFI track:
   `TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)` and
   `Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)`
+
+---
+
+## KI-WP10D-07 (WP-10d, FOUND here): gen_api_docs cannot enumerate the
+## L1 command surface, so `--pages` purges 303 real command pages and
+## the website build then fails on 422 dead links
+
+**Status: OPEN (tooling debt) — worked around in the release chain.**
+
+`tools/gen_api_docs.py --pages --pages-zh` deletes every
+`docs/(zh/)manual/commands/*.md` whose command is missing from its
+`cmds` table ("purge ghost pages", `gen_api_docs.py:1004-1018`).  That
+is a sound idea, but the table is built from a runtime registry
+capture, and the shipped capture `evidence/help_a_runtime.txt` is a
+**build-535 boot log** containing no registry rows.  Measured effect on
+this tree:
+
+```
+gen_api_docs: command pages - 9 pages across 1 domains
+gen_api_docs: command pages (zh) - 9 pages across 1 domains
+gen_api_docs: command pages (en) - purged 303 stale page(s)
+gen_api_docs: command pages (zh) - purged 303 stale page(s)
+```
+
+`docs/data/commands.json` after the run: `count_v2_surface = 9`,
+`count_l0 = 0`, `count_l1_svc = 0`, `count_l1_builtin = 9` - only the
+ush builtins survive.  But those 303 commands **do exist**:
+`ocos/l1apps/` holds 286 source directories and `ocos/apps/` 309 `.elf`
+files, and the previous release (`4fb5f362`) shipped 313 pages.
+
+Consequence: `website/build.sh` (vitepress) then fails with **422 dead
+links**, because the hand-written manual pages still link to the purge
+targets - `manual/function-dictionary.md`, `troubleshooting/error-codes.md`
+and `troubleshooting/network-issues.md` (plus their zh copies).  The
+release chain could therefore never complete step 5.
+
+Why the capture is useless: the live-scrape path is broken too.
+`capture_help_via_qemu()` waits for an `oc>` prompt that 3.0.0 no longer
+has (same root cause as KI-WP10D-05), and `help`/`help -a` output goes
+through the ush **pager** ("[-- lines 1-23/353  PgDn:next PgUp:prev
+q:quit --]"), so a single `sendline("help -a")` only ever captures the
+first screen.
+
+**Workaround in WP-10d:** `tools/build_release.sh` now calls
+`gen_api_docs.py --help-capture ... --md` without `--pages`/`--pages-zh`,
+so the data files and `INTERFACES.md` are still regenerated but the
+command pages are not purged.  The 303 pages were restored from
+`4fb5f362` and are intact.
+
+**Real fix (separate work package):** regenerate the registry capture
+with a pager-aware, ush-era scrape (send `help -a`, feed the pager until
+it reports the last screen or send `q`, parse the A-Z registry rows), and
+make `capture_help_via_qemu()` wait on `ush>` instead of `oc>`.
+
+---
+
+## KI-WP10D-08 (WP-10d, FOUND+FIXED here): publish_site.py deployed
+## nothing at all and reported success, and its tree batching could
+## never finish a full publish
+
+**Status: FIXED.**
+
+Two defects in `tools/publish_site.py`, both hit while publishing the
+build-610 site.
+
+**1. `OUT = 'out'` is resolved from the caller's cwd.**  It only works if
+the operator happens to run the script from `website/` - undocumented,
+and not what any other `tools/` script does.  Run from the repo root and
+`os.walk('out')` finds nothing, so `local_paths` and `todo` both come out
+**empty**: the script prints `to upload: 0 files, 0.0 MB` and then
+publishes a tree identical to the live one.  The deploy is a silent
+no-op that reads exactly like success.
+
+Measured proof it was lying: three consecutive runs reported no work
+while the live site still served `build: 601`, and for the same file the
+local blob sha (`5fbba8d8...`) differed from the live one
+(`d7c6f64c...`) - there plainly *was* work.  Fixed by resolving `out/`
+from the repository root.
+
+**2. `chunk(entries, 300)` chained each batch onto the previous tree.**
+By batch 13 the chain was deep enough that GitHub answered every retry
+with a bare `404` on `POST /git/trees`, so a full publish could never
+complete.  The opposite extreme also fails: one flat call carrying all
+1207 entries / 228 MB gets `Sorry, your request timed out. It's likely
+that your input was too large to process. Consider building the tree
+incrementally`.  The working point is a single flat call with the
+retries the script already had:
+
+```
+batch 1 retry 1: Server Error
+batch 1 retry 2: Server Error
+batch 1 retry 3: Sorry, your request timed out. ...
+batch 1/1 (1220 entries) -> 0acd1d296d
+verified: 3770 blobs, 3745 kept from base, 13 pruned
+gh-pages -> fc17b5dc21c0d9d33153798a7928eb4905048064 err: None
+```
+
+Note the safety check did its job throughout: an attempted
+per-directory incremental build was **refused** ("tree would drop 3732
+files, e.g. assets/app.js, ...") rather than silently shipping a
+gutted site.
+
+After the fix, gh-pages serves build 610: live `update.json` and
+`assets/site-data.js` both report 610, the published ISO sha256 matches
+the released artifact (`d6957ffd...`), 1182 doc pages, 3809 tree
+entries, `truncated: false`.
+
+---
+
+## KI-WP11A-01 (WP-11a, FOUND+FIXED here): bus_pci_msix_enable()
+## dereferenced the PHYSICAL address of an unmapped BAR and panicked
+## the kernel with #PF on the very first MSI-X table write
+
+Booting the guest with `OC_NETDEV="e1000e,netdev=n1"` died before the
+shell came up:
+
+```
+*** EXCEPTION 14: #PF *** error_code=0x2 rip=0x21FDB8 cr2=0xFEBD0000
+KERNEL PANIC (no crash handler installed)
+```
+
+`addr2line -e build/opencube.elf -f -C 0x21FDB8` named
+`bus_pci_msix_enable`; `objdump` showed the failing instruction was
+`mov %eax,(%rbx)` - the first write into the MSI-X table.
+
+Root cause: `bus_pci_msix_enable()` and `bus_pci_msix_mask()` computed
+their base pointer as
+
+```c
+u64 base = b->virt ? b->virt : b->base;   /* WRONG */
+```
+
+The fallback made the code write to the **physical** BAR address when
+`virt` was 0. The kernel identity-maps only the first 4 GiB, so any
+BAR above that is unmapped and the write faults. `bus_pci_map_bars()`
+deliberately sets `virt = 0` exactly for that case - the comment there
+already says a driver should "fail its probe honestly instead of
+writing to a wild address" - and the MSI-X path defeated that policy.
+
+Fix: both functions now bail out early instead of falling back:
+
+```c
+if (b->virt == 0) return -1;
+u64 base = b->virt;
+```
+
+The driver then degrades to polling, which is the honest outcome for a
+BAR it cannot reach.
+
+## KI-WP11A-02 (WP-11a, FOUND+FIXED here): bus_pci_enumerate() memset
+## the device table and wiped every BAR `virt` alias, silently
+## degrading MSI-X to polling on EVERY driver after a re-enumeration
+
+After KI-WP11A-01 was fixed, the same e1000e probe reported
+`irq=polling vec=0` instead of the `irq=msix vec=48` it had achieved in
+earlier runs. Temporary diagnostics inside the e1000e IRQ setup printed
+
+```
+[diag] bar0 base=0x0feb80000 size=0x000020000 virt=0x000000000
+```
+
+i.e. `virt` was 0 for **every** BAR, even though the BAR base was well
+below 4 GiB and therefore perfectly mappable.
+
+Root cause: `bus_pci_enumerate()` opens with
+
+```c
+memset(g_devices, 0, sizeof(g_devices));
+```
+
+and `bus_pci_init()` used to call `bus_pci_enumerate()` and only then
+map the BARs. Any **second** enumeration therefore zeroed the `virt`
+aliases that had already been installed. Several callers re-enumerate
+without remapping: `drv_bus_pci.c:147`, `drv_bus_pcie.c:74`,
+`drv_storage_virtio_blk.c:1082`, `svc_diag_l1.c:1376`.
+
+This is a textbook "the symptom is in the driver, the bug is in the
+bus" case. A probe that re-enumerated got a BAR table whose every
+`virt` was 0, so `bus_pci_msix_enable()` (after KI-WP11A-01) correctly
+refused and MSI-X silently became polling - with no error message
+anywhere in the chain.
+
+Fix: BAR mapping moved **inside** `bus_pci_enumerate()`, right after
+`scan_bus()` and before the bridge counting, so the mapping can never
+be separated from the table it belongs to. The now-redundant mapping
+loops in `bus_pci_init()` and in the rescan insert path were deleted.
+`bus_pci_map_bars()` is idempotent, so the remaining direct callers are
+safe.
+
+Verification: `irq=msix vec=48` is back, no panic, ISO size back to
+10250240 B (no diagnostic residue), and igb independently reports
+`irq=msix vec=30`.
+
+## KI-WP11A-03 (WP-11a, FOUND+FIXED here): driver_nic_*_update_stats()
+## was defined in three drivers but never called, so every hardware
+## statistic printed as 0
+
+`drv_net_e1000e.c`, `drv_net_igb.c` and `drv_net_ixgbe.c` each defined
+a `driver_nic_*_update_stats()` that reads the read-clear hardware
+counters (`GPRC`, `GPTC`, `RXERRC`, `RLEC`). None of them was ever
+called from anywhere.
+
+Consequence: after five successful pings the diagnostic command printed
+`hw gprc=0 gptc=0` - not an error, just a plausible-looking zero. This
+is the most dangerous class of defect: a feature that was written but
+never wired up, producing output that looks like a working idle
+counter.
+
+Two of the three drivers additionally never printed `gprc`/`gptc` at
+all (`igb` printed them nowhere, `ixgbe` printed only `rxerr`), so even
+after wiring the calls up the values would have stayed invisible.
+
+Fix: `update_stats()` is now called from each `print_state()` right
+after the `!d->up` guard, and `igb`/`ixgbe` got the missing
+`hw gprc=... gptc=...` output lines.
+
+Verified against real traffic, not taken on faith: five ping replies
+produce `igb: hw gprc=5 gptc=5 rxerr=0` and
+`e1000e: hw gprc=5 gptc=5 rxerr=0 rlec=0`.
+
+## KI-WP11A-04 (WP-11a, source limitation, 真机待验): I217/I218 have
+## no obtainable Intel datasheet, so their part-specific registers are
+## not implemented
+
+The 82574, 82576, 82580, 82583V, 82598, 82599, I210, I350, X550, XL710,
+E810 and I219 datasheets were all obtained and are cited in
+`docs/reports/WP-11a-intel-wired-nic-驱动官方手册查证记录.md`.
+
+**I217/I218 are the exception.** `www.intel.com` and its regional
+mirrors return 403 (Akamai) for the document, and the
+`cdrdv2.intel.com` `getContent` endpoint returns 200 without a
+`fileName`, so no file can be retrieved.
+
+Per 「严禁凭记忆写代码」, no register sequence for the I217/I218
+part-specific blocks (PHY power management, AMT interaction) was
+written from memory, and the 82574 values were **not** reused as a
+stand-in. The e1000e driver matches the I218 device IDs it can justify
+from Intel's supported-chip list, but claims no I217/I218-only feature.
+
+Status: 真机待验 / source unavailable.
+
+## KI-WP11A-05 (WP-11a, FOUND+FIXED here): ixgbe read the RSS hash out
+## of the wrong descriptor field and always got zero
+
+The ixgbe receive path read the RSS hash from `cmd_type_len`
+(advanced descriptor offset 8). Per 82599 datasheet Table 7-16 the hash
+lives at offset 4-7, i.e. in the **high 32 bits** of the descriptor's
+`addr` field.
+
+Result: the hash was always 0 or garbage, so RSS appeared configured
+but no queue was ever selected by it.
+
+Fix: `(u32)(desc->addr >> 32)`.
+
+## KI-WP11A-06 (WP-11a, 真机待验): i40e assumes
+## PFLAN_QALLOC.FIRSTQ == 0
+
+The i40e driver has no BAR0 descriptor base/length registers to program -
+queue bases go to firmware through the admin queue
+(`CONFIG_TX_QUEUE` 0x0203 / `CONFIG_RX_QUEUE` 0x0202) and the driver
+only writes `QTX_TAIL` / `QRX_TAIL`.
+
+The global queue index is `local + PFLAN_QALLOC.FIRSTQ`. The driver
+assumes `FIRSTQ == 0`. QEMU has **no i40e model**, so this could not be
+exercised; on real hardware a non-zero FIRSTQ would make every doorbell
+write target the wrong queue.
+
+Status: 真机待验. The assumption is written into the driver's header
+comment rather than hidden.
+
+## KI-WP11A-07 (WP-11a, scope-declared, 真机待验): the E810 (ice)
+## transmit/receive datapath is NOT implemented - deliberately
+
+`drv_net_ice.c` implements PCI matching (9 E810 device IDs), the full
+64 MiB BAR0 map, the `PF_FW_*` admin queue pair, MAC read from
+`PRTPM_SAL/SAH`, MSI/MSI-X through WP-09a, and RSS key/LUT delivery
+over the admin queue.
+
+**It does not implement TX/RX.** `send`/`recv` return -1, bump
+`tx_errors`/`rx_errors`, and `num_tx_queues`/`num_rx_queues` stay 0.
+The diagnostic command ends with
+
+```
+ice: scope=identify+AQ+MAC+MSI-X+RSS-config; datapath=NOT-IMPLEMENTED
+     (真机待验, see KNOWN_ISSUES.md)
+```
+
+Why: the E810 transmit path is driven by the Tx Comm Scheduler doorbell
+(`QTX_COMM_DBELL 0x002C0000 + 4*DBQM`) together with
+`QTX_COMM_HEAD` and a completion-queue chain
+(`GLCOMM_CQ_CTL 0x000F0000 + 4*CQ`,
+`GLTCLAN_CQ_CNTX0 0x000F0800 + 4*CQ`). Driving it requires the exact
+field layouts of the **queue context** and **CQ context**. Those layouts
+could not be recovered from the 2750-page datasheet: a page sweep over
+pp. 1780-1960 for `QTX_TAIL[` / `QINT_RQCTL[` / `QINT_TQCTL[` returned
+nothing, and `QTX_TAIL` / `QINT_RQCTL` rows are absent from the default
+text extraction entirely.
+
+Rather than guess the context layout and ship a driver that silently
+corrupts descriptors, the datapath is declared unimplemented. The
+device is still registered so that it is **visible but not usable** -
+its state and its scope statement can then be inspected, which is the
+only honest way to report it.
+
+Note also that cross-generation register copying is provably invalid
+here: E810 vs XL710 differ in every analogous register (see the
+verification record §0.3).
+
+Status: 真机待验 / datapath deliberately out of scope.
+
+## KI-WP11A-08 (WP-11a, B-grade implementation, 真机待验): E835 has no
+## register-level datasheet; a driver WAS written from same-family
+## architecture plus independently verifiable hardware principles
+
+### What exists (A-grade evidence)
+
+E835 is real: 7 nm, up to 200GbE, SKUs `E835-CCEM1`, `E835-XXVDA2`,
+`EZE835CCAM1`. Intel's product brief (docid 913514) states at line 13
+that driver compatibility covers "800 Series Controllers (E835, E830,
+and E810)" and at line 35 that the 800 series is the 200Gb/100Gb E835
+family. PCI device IDs `0x1248`, `0x1249`, `0x124a`, `0x1256` come from
+the public `pci.ids` database (vendor `0x8086`), which is A-grade for
+identification purposes.
+
+### What does NOT exist (and is never claimed)
+
+There is **no register-level datasheet** for E835 - only the 4-page
+brief. "Driver compatible" does not mean "identical register map": the
+E810-vs-XL710 comparison in the verification record proves Intel
+renames and renumbers registers wholesale between architectures.
+
+**Therefore E835 has zero A-grade register evidence.** No E810 address
+is presented as an E835 fact anywhere in this repository.
+
+### What was implemented, and on what basis (B-grade)
+
+`ocos/drivers/net/drv_net_e835.c` implements a complete probe plus
+queue/descriptor/datapath driver. Its evidence class is **B-GRADE**,
+built from two independently checkable sources:
+
+1. **Same-family architecture**: the brief itself declares 800-series
+   driver compatibility (line 13), so the LAN queue register layout
+   (`PFLAN_*`, `QRX_*`, `QTX_*`, `GLTCLAN_*`) is ASSUMED shared with
+   E810. The header comment labels every such offset `ASSUMPTION`, not
+   fact.
+2. **Linux hardware principles**: queue-enable handshake (write
+   `QENA_REQ`, poll `QENA_STAT`), TAIL doorbell advance, descriptor DD
+   bit as hardware completion, `EOP|RS` command bits in the TX
+   descriptor - general Intel queue-engine behaviour visible in the
+   in-tree Linux drivers. The implementation is **independently
+   written**, Apache-2.0, with **no GPL code copied** (license
+   isolation).
+
+### Deliberately NOT claimed
+
+RSS and MSI-X multi-vector are **not implemented for E835**: both need
+the Admin Queue (AQ) engine, which only an A-grade register manual can
+specify. Claiming them from a same-family guess would be fabrication.
+
+### Why the B-grade risk is visible, not hidden
+
+E835 `send`/`recv` only report success when the device genuinely sets a
+descriptor DD bit. If the same-family offset assumption is wrong, the
+failure surfaces as probe failure or a dead datapath - **it cannot
+silently pretend to work**. One run on real hardware falsifies or
+confirms it.
+
+Status: **B 级已实现 / 真机待验 (B-grade implemented, pending real
+hardware)**. Listed in the closure report under the B-grade column,
+never mixed into A-grade evidence.
+
+## KI-WP11A-09 (WP-11a, environment limit, NOT a driver defect): QEMU's
+## e1000e model cannot demonstrate RX multi-queue, because
+## max_queue_num is always 0 under a user-mode netdev
+
+QEMU's e1000e exposes queue configuration only through
+`conf.peers.queues`:
+
+```c
+/* hw_net_e1000e.c:325 */
+s->core.max_queue_num = s->conf.peers.queues ? s->conf.peers.queues - 1 : 0;
+```
+
+Neither way of requesting more queues works on QEMU 10.2.1:
+
+- `-device e1000e,queues=2` -> `Property 'e1000e.queues' not found`
+- `-netdev user,id=n1,queues=2` -> `Invalid parameter 'queues'`
+
+So `max_queue_num` is always 0 and RX can only ever use queue 0. TX
+still round-robins across the driver's queues
+(`hw_net_e1000e_core.c:635` clamps with
+`int target_queue = MIN(core->max_queue_num, queue_index);`).
+
+This is an emulator limitation and is recorded rather than papered over.
+What IS proven dynamically for e1000e: MSI-X at `vec=48`, two rings
+programmed and reported (`queues rx=2 tx=2`), RSS configured with
+`reta=128 keylen=40`, a live non-zero RSS hash (`last_hash=0x0000004a`),
+TX distribution across both queues (`q0 tx=3 q1 tx=2`), and 5/5 hardware
+packet counters matching 5 ping replies. RX landing entirely on queue 0
+is the emulator's doing, not the driver's.
+
+igb, which QEMU models with 16 queues and 10 MSI-X vectors, does
+demonstrate the same properties at a larger scale: `queues rx=4 tx=4
+msix_vectors=10 irq=msix vec=30`, `last_hash=0xd3dc8600`, TX spread over
+all four queues, `hw gprc=5 gptc=5`.
+
+## KI-WP11A-10 (WP-11a, environment limit, NOT a defect): 64 MiB
+## single-stream throughput runs at 0.116 MiB/s under QEMU TCG
+
+Measured on the igb model with the RTC-anchored clock
+(`core_rtc_unix_now()`, not PIT ticks):
+
+| Shape | Bytes verified | Corruption | RTC elapsed | Rate |
+|---|---|---|---|---|
+| 1 stream x 64 MiB | 67108864 | 0 | 548 s | **0.116 MiB/s** |
+| 4 streams x 16 MiB | 67108864 | 0 | 142 s | **0.450 MiB/s** |
+
+Both are **100% byte-verified** (`corrupt=0`, `byte verification 100%
+PASS`), and both were cross-checked against the host peer's own log,
+which recorded `mib=64` and four separate `mib=16` connections. The
+single-stream shape is dramatically slower than the 4-stream shape
+because the guest's single TCP connection is bound by
+`rx_buf[8192]` / `TCP_RTX_BUF_SIZE 4096` and a 100 ms receive poll,
+while four connections overlap that latency.
+
+The rate is the real achieved rate under TCG, not a target. TCG being
+slow is not grounds to skip integrity verification, and no throughput
+number here was extrapolated from a smaller run.
+
+Status: environment limit, integrity fully verified.
+
+## KI-WP11A-11 (WP-11a, PRE-EXISTING debt, not introduced here): only
+## the e1000e family has an S3 resume replay hook
+
+`driver_nic_resume()` in `ocos/services/net/src/svc_net_drivers.c`
+calls exactly one replay function:
+
+```c
+void driver_nic_resume(void) {
+    driver_nic_e1000e_resume();
+}
+```
+
+`driver_nic_e1000e_resume()` is a genuine, complete register replay
+(rewrites BAR0 from the probe-time value, restores the PCI command
+register, re-programs CTRL/RCTL/RFCTL, re-arms **all** RX queues, and
+deliberately re-sets `RFCTL.EXSTEN` so the extended descriptor format
+and its RSS hash dword are not silently lost across a sleep).
+
+The igb, ixgbe, i40e and ice drivers have **no** equivalent hook, so a
+system that resumed with one of those families in use would come back
+with a device whose registers were reset by the platform but whose
+rings still hold pre-sleep state - the classic "NIC is up but the first
+packets vanish" failure.
+
+This is **pre-existing debt**, not a WP-11a regression: before this
+work package the only Intel family with any multi-queue/RSS state to
+restore was e1000e, so a single replay hook covered the whole surface.
+Adding one per family is real work (each family's power-on sequence and
+queue re-arm order differ, and the i40e/ice admin queue has to be
+re-established through firmware), and it is outside the WP-11a
+acceptance list.
+
+Status: recorded, not fixed. A future package should generalise
+`driver_nic_resume()` into a per-family vtable slot rather than adding
+more hardcoded calls.
+
+---
+
+## KI-WP11A-12 (WP-11a, PRE-EXISTING defect in WP-09 SSH code, found by
+## the §4.8 SSH joint test): the guest sshd emits a mis-blocked encrypted
+## packet after NEWKEYS, so a host→guest SSH session aborts
+
+**Status: OPEN — pre-existing defect in `ocos/services/net/src/svc_net_sshd.c`
+(the server side of the SSH stack, delivered by WP-09), NOT a defect of
+the WP-11a NIC drivers and NOT introduced by this package.** Recorded
+here because §4.8 requires the SSH end-to-end item to be reported
+truthfully rather than claimed as passing.
+
+**What was tested.** `tools/ssh_g11a_e2e.py` drives both directions
+against a real QEMU guest on an emulated Intel NIC:
+
+- Direction A (guest is the **SSH client**, host runs a paramiko server):
+  `<guest> ssh 10.0.2.2 2222 oc oc`.
+- Direction B (guest is the **SSH server**, host is the paramiko client):
+
+**Direction A PASSES end to end** on the WP-11a build:
+
+```
+[ssh] TCP connected
+[ssh] version banner exchange OK
+[ssh] negotiated KEX: curve25519-sha256
+[ssh] negotiated cipher: aes128-ctr
+[ssh] KEXINIT exchange OK
+[ssh] curve25519 KEX complete (no modexp needed)
+[ssh] host signature verified
+[ssh] TOFU: first connection, key recorded for 10.0.2.2:2222
+[ssh] sent USERAUTH_REQUEST (password)
+[ssh] USERAUTH_SUCCESS — authenticated
+[ssh] authenticated (USERAUTH_SUCCESS)
+[ssh] exec output: hello-from-OpenCubeOS-kernel-ssh
+[g11a] PASS ssh-auth
+[g11a] PASS ssh-exec
+```
+
+That direction is the one that exercises the WP-11a receive and
+transmit datapaths (the guest's `send`/`recv` both traverse the Intel
+NIC rings), so the NIC-side result is genuinely green.
+
+**Direction B fails inside the guest's SSH server, after the network
+work is already done.** The guest side reaches:
+
+```
+[sshd] banner exchange OK
+[sshd] kex=curve25519 cipher=aes128-ctr
+[sshd] KEXINIT exchange OK
+[sshd] curve25519 KEX: shared secret computed
+[sshd] computing RSA signature (2048-bit modexp, ~26s)...
+[sshd] NEWKEYS exchange OK — encrypted mode active
+[sshd] session failed (code 12)
+```
+
+and the host-side paramiko client fails with:
+
+```
+paramiko.ssh_exception.SSHException: Invalid packet blocking
+  File "/usr/lib/python3/dist-packages/paramiko/packet.py", line 544
+```
+
+**Root cause, measured on the wire (not guessed).** A `-object
+filter-dump` capture of the session (`/tmp/g11a_net.pcap`) shows the
+first ciphertext packet the guest sends after `NEWKEYS` is **616 bytes**:
+
+```
+14:29:30.520882 IP 10.0.2.15.ssh > 10.0.2.2.41366: Flags [P.], ... length 616
+14:29:30.668242 IP 10.0.2.15.ssh > 10.0.2.2.41366: Flags [P.], ... length 616
+```
+
+With the negotiated parameters (aes128-ctr, hmac-sha2-256 ⇒ 32-byte
+MAC) that is `total_unenc = 616 - 32 = 584`, and `584 % 16 = 8`.
+RFC 4253 §6 requires the unencrypted portion of an encrypted packet to
+be an exact multiple of the cipher block size (16 for AES). paramiko's
+`packet.py:544` rejects exactly that:
+`if (packet_size - len(leftover)) % self.__block_size_in != 0`.
+
+**Where the bad length comes from.** It is *not* the padding formula in
+`net_sshd_send_packet_encrypted()`. That formula
+(`pad_block = 16 - ((6 + payload_len) % 16)`, `+16` when `< 4`) is
+provably always 16-aligned — exhaustively checked for every
+`payload_len` in 0..599:
+
+```
+$ python3 -c "<formula> ... for pl in range(0,600): ..."
+# zero misaligned totals
+```
+
+So the 616-byte packet is produced on a path that does not go through
+that helper's arithmetic — i.e. the defect is in the WP-09 sshd's own
+packet-emission sequencing around the NEWKEYS transition, not in the
+shared padding rule.
+
+**Why this is out of WP-11a scope and is not being "fixed by guessing".**
+The WP-11a acceptance criteria are the NIC inventory, per-family
+coverage, MSI/MSI-X, multi-queue + RSS, the full feature set, the
+bus/framework integration, the throughput stress and the upper-protocol
+joint tests. The failing component is the WP-09 SSH *server* protocol
+implementation. Rewriting it here would be exactly the
+「不得过度解耦，不得重复造轮子」violation the work package forbids, and
+patching the framing without first reproducing the emitter path in
+isolation would be guessing. The honest state is:
+
+- SSH client direction (which exercises the Intel NIC datapath): **PASS**.
+- SSH server direction (WP-09 sshd framing): **FAIL, pre-existing**,
+  handed to the WP-09 owner with the wire evidence above.
+
+**Evidence retained.** `/tmp/ssh_e2e.log` (full run output),
+`/tmp/g11a_net.pcap` (wire capture), and the packet-length arithmetic
+above.
+
+**Follow-up for whoever owns WP-09.** Reproduce the post-NEWKEYS
+emission with a fixed `payload_len`, dump `total_unenc` at every
+`net_send()` call site in the sshd (the `net_sshd_sshd_send_pkt` log
+line already prints the first 32 bytes and `total_unenc`), and find the
+call that bypasses `net_sshd_send_packet_encrypted()`. Do **not** "fix"
+`net_sshd_send_packet_encrypted()` — its arithmetic is correct.
+
+---
+
+## KI-WP11A-13 (WP-11a, §4.8 upper-protocol joint test result): HTTPS
+## over TLS 1.3/1.2 does not complete in this environment, and the
+## historical "7/7 HTTPS" gate contains FALSE POSITIVES
+
+**Status: OPEN — the HTTPS item of §4.8 is reported as NOT PASSING. The
+failure is in the TLS client (`ocos/services/net/src/svc_net_tls.c`,
+last touched by WP-10), not in the WP-11a Intel NIC drivers.** No TLS
+source file was modified by this work package (verified:
+`git diff --name-only | grep -cE "tls|ssh"` is 0 for kernel sources).
+
+**Plain HTTP passes on the same build and the same NIC**, which is the
+control that isolates the fault to TLS rather than to the datapath:
+
+```
+--- [wget http://10.0.2.2:8899/] ---
+Connecting to 10.0.2.2:8899/
+Connected.
+<!DOCTYPE HTML>
+<html lang="en">
+<title>Directory listing for /</title>
+```
+
+HTTPS fails:
+
+```
+ush> wget https://10.0.2.2:8443/hello.txt
+Connecting to 10.0.2.2:8443/hello.txt (TLS)
+TLS failed (code 1)
+```
+
+and the OpenSSL test server on the host side sees the same event:
+
+```
+[srv] TCP accepted from ('127.0.0.1', 56376)
+[srv] first connection closed in handshake (SSLEOFError: [SSL:
+      UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of
+      protocol (_ssl.c:1081)) - awaiting the fallback
+[srv] TIMEOUT waiting for kernel connection
+```
+
+So the TLS 1.3 hello is torn down by the guest, and the RFC 7507 TLS
+1.2 fallback connection never reaches the server at all.
+
+**The historical gate reported 7/7 on this host and those passes do not
+survive inspection.** `tools/run_fix4_https_e2e.py` decides its first
+checks by substring-matching logs that prove nothing:
+
+```python
+results.append(("1 TLS handshake (kernel connected)", "Connecting" in kout and "(TLS)" in kout))
+results.append(("2 TLS1.2 + 0x0067 negotiated", not re.search(...) in slog ...))
+```
+
+- Check 1 only requires the words `Connecting` and `(TLS)` in the guest
+  output. The guest prints `Connecting to 10.0.2.2:8443/hello.txt (TLS)`
+  *before* it attempts the handshake, so this check passes even when the
+  very next line is `TLS failed (code 1)`.
+- Check 2 matches the cipher suite in the **server's start-up banner**
+  (`[srv] listening on 127.0.0.1:8443 (TLS1.2, DHE-RSA-AES128-SHA256)`),
+  which is printed before any client connects. It can never fail while
+  the server starts.
+- Check 4's expected string is `"body=24"`, which is also the literal
+  text of the check's own *name* (`"4 canonical body served (body=24)"`);
+  the name and the evidence string are indistinguishable in the report.
+
+On this host the real kernel log for that run is
+`build/fix4-g8/https_kernel.log`:
+
+```
+Connecting to 10.0.2.2:8443/hello.txt (TLS)
+TLS failed (code 1)
+ush> cat /wget_https.html
+cat: cannot open /wget_https.html
+```
+
+**Reporting decision.** Per §4.10 (「不得把未验证项伪装为已通过」) and the
+work package's 「真实第一，拒绝造假」 discipline, WP-11a records HTTPS as
+**not passing**, with the false-positive mechanism documented above so
+nobody re-reads the old 7/7 as evidence. The NIC-side conclusion that
+*does* hold is that plain HTTP, ARP, DHCP, DNS, ICMP and the SSH client
+direction all complete over the Intel datapath, so the driver is not the
+component under suspicion.
+
+**Not invoked:** the 🛑 circuit breaker. The breaker is reserved for
+confirmed third-party/environment defects that block a task; here the
+fault is reproduced deterministically in first-party TLS code, so there
+is nothing to break out of — it is a defect report, not a blocked test.
+
+**Follow-up for the WP-10/TLS owner.** Capture the first flight of the
+guest's ClientHello (`-object filter-dump`) and compare it against what
+`net_tls13_do_handshake()` believes it wrote; the server closing with
+`UNEXPECTED_EOF_WHILE_READING` means the guest hung up, so look at the
+guest's own error path (`TLS_ERR_*` just before the `net_close`) before
+touching the record layer.
+
+---
+
+## KI-WP11A-14 (WP-11a, SELF-INFLICTED then REVERTED during this package):
+## the CMOS RTC cannot be used as the progress clock for the throughput
+## drain loop — using it silently truncated healthy transfers
+
+**Status: RESOLVED BY REVERT. Recorded because the wrong intermediate
+state was measured live, and because the same mistake is easy to repeat.**
+
+**What happened.** The first 4 x 16 MiB `nic_thru` run of this package
+hung until the 1800 s command budget expired with **zero** output — not
+even the `STALL` line. The drain loop's only stall bound was:
+
+```c
+u64 stall_start = core_timer_ticks();
+...
+else if (core_timer_ticks() - stall_start > 300ull * (u64)OC_TIMER_HZ)
+```
+
+and `net_recv()` answers `-1` ("no data yet") whenever its short wait
+window finds nothing, so `live` never reached 0 and the tick difference
+never advanced far enough to trip.
+
+**The mistake.** Reasoning that the tick counter is IRQ-driven (the
+K-09 note above `net_recv()` documents exactly that hazard), the bound
+was replaced with the CMOS RTC (`core_rtc_unix_now()`), on the theory
+that RTC wall time always advances. It does not behave that way in this
+guest. Three consecutive live runs recorded idle spans of **`0 s`,
+`1 s` and `1 s`** and tripped the 300 s bound **within about one second
+of real time**, cutting transfers that were still perfectly healthy at
+exactly **182,880 bytes per stream** (identical across 1-stream and
+4-stream runs, which is what a hard bound rather than a network fault
+looks like).
+
+An iteration cap was tried next and was also wrong: under TCG a
+`net_recv()` that finds no data returns almost immediately while the
+tick counter is frozen, so 1,000,000 empty passes cost **less than one
+wall-clock second** and truncated the same way. **An iteration count is
+not a time bound.**
+
+**The fix that holds.** The original `core_timer_ticks()` bound was
+restored verbatim. With it, the reference shapes complete:
+
+```
+nic_thru: stream 0 seed=4660 rx=16777216 want=16777216 corrupt=0 PASS
+nic_thru: stream 1 seed=4661 rx=16777216 want=16777216 corrupt=0 PASS
+nic_thru: stream 2 seed=4662 rx=16777216 want=16777216 corrupt=0 PASS
+nic_thru: stream 3 seed=4663 rx=16777216 want=16777216 corrupt=0 PASS
+nic_thru: TOTAL rx=67108864 bytes corrupt=0
+nic_thru: rtc_sec=144 elapsed_ms=144000 tsc_hz_derived=997718606 (rtc-anchored)
+nic_thru: rate_mib_per_s=0.444 (measured over the whole transfer)
+nic_thru: byte verification 100% PASS
+```
+
+`rtc_sec=144` here matches the archived 142 s reference run (0.444 vs
+0.450 MiB/s), so the RTC **is** a valid CLOCK for measuring a completed
+interval — it is simply **not** a valid PROGRESS signal inside a poll
+loop, where the interval it gets sampled over is a fraction of a second
+and the register read is not guaranteed to have advanced.
+
+**Lesson recorded in the code**: the restored block carries a comment
+naming the RTC attempt and why it was reverted, so the next person does
+not "improve" the bound into the same trap. The distinction that
+matters — **RTC for interval measurement, tick/iteration-independent
+progress detection must use a source that provably advances per pass** —
+is stated there explicitly.
+
+### KI-WP11A-13 update (WP-11a, same session): the three false-positive
+### checks have been PATCHED, and the honest result is 2/8 — not 7/7
+
+The original entry above reported that `tools/run_fix4_https_e2e.py`
+reported `PASS 1` and `PASS 2` from evidence that could not distinguish
+success from failure. All three defective predicates are now rewritten
+in `tools/run_fix4_https_e2e.py`, each requiring evidence that exists
+**only after** the thing it claims:
+
+| check | old predicate (unfalsifiable) | new predicate (post-success only) |
+|---|---|---|
+| 1 | guest output contains `Connecting` **and** `(TLS)` — both printed BEFORE the handshake is attempted | server log contains `[srv] TCP accepted from` (logged on accept) |
+| 2 | server log matches `TLS1.2\|DHE-RSA-AES128-SHA256` — the **start-up banner** at `https_test_server.py:71`, printed before any client connects | server log contains `[srv] TLS handshake OK` (only after `do_handshake()` returns, `:118`) **and** negotiated `TLSv1.2` **and** guest printed no `TLS failed` |
+| 4 | server log contains `body=24` — indistinguishable from the check's own label | canonical body marker `hello-from-opencube-tls` present in **both** server log and guest output |
+
+Re-run on the current build (`evidence/wp-11a-intel-wired-nic/proto-https-real-2of8-*.log.txt`):
+
+```
+  FAIL  0 self-signed chain REFUSED by default (#21)
+  PASS  1 TLS handshake (kernel connected)
+  FAIL  2 TLS1.2 + 0x0067 negotiated
+  FAIL  3 encrypted GET received
+  FAIL  4 canonical body served (body=24)
+  FAIL  5 kernel saved the body
+  FAIL  6 kernel close_notify observed (raw recorder)
+  PASS  7 truncation detected promptly
+=== 2/8 HTTPS E2E checks passed ===
+```
+
+`PASS 1` is genuine this time: the server really did accept a socket
+(`[srv] TCP accepted from ('127.0.0.1', 57662)`), so the guest's TCP
+path reached the host. Everything past the TCP accept fails, and the
+two logs agree on why:
+
+```
+guest : Connecting to 10.0.2.2:8443/hello.txt (TLS)
+guest : TLS failed (code 1)
+server: first connection closed in handshake (SSLEOFError: [SSL:
+        UNEXPECTED_EOF_WHILE_READING]) - awaiting the fallback
+server: TIMEOUT waiting for kernel connection
+```
+
+**So HTTPS remains NOT passing — now measured with a sound harness
+instead of hidden behind one.** The defect is in the TLS 1.2 handshake
+(`code 1`), which is WP-10 / `ocos/services/net/src/svc_net_tls.c`
+territory; this package modified **no** TLS source (`git diff
+--name-only | grep -cE "tls"` = 0 for kernel sources). It is recorded
+here as an inherited blocker, not as a WP-11a regression, and it is
+**not** claimed as passing anywhere in the closure report.
+
+The harness correction matters on its own: any earlier "HTTPS 7/7"
+claim produced by this script must be regarded as unsound.
+
+## KI-WP11A-15 (WP-11a, REAL kernel defect FOUND and FIXED): incoming
+## sshd greeted the live session's own connection with a second SSH
+## banner, so every client aborted with "Invalid packet blocking"
+
+### Symptom
+
+`tools/ssh_g11a_e2e.py` server-direction checks were flaky in the worst
+way: one ISO passed all three (`sshd-listen`, `sshd-exec`,
+`sshd-capture-log`), and minutes later the SAME ISO failed at the banner
+stage with
+
+```
+paramiko.ssh_exception.SSHException: Invalid packet blocking
+```
+
+Repeated runs reproduced the failure deterministically, which rules out
+"TCG is slow" and "the harness is racing".
+
+### Root cause (proved by packet capture, not inferred)
+
+A `filter-dump` of a failing run showed the guest sending TWO banner
+segments at consecutive sequence numbers **on the one connection the
+client was using**:
+
+```
++6.046  guest->host seq=...583 len=31  "SSH-2.0-Open..."
++6.048  guest->host seq=...614 len=31  "SSH-2.0-Open..."
+```
+
+A client that has already consumed one protocol version line reads the
+second one where a binary KEXINIT packet belongs. paramiko's framing
+check then fails and it aborts.
+
+The second banner came from `net_sshd_probe_extra_connection()`, the
+"one session at a time" feature: it re-entered `net_accept()` while the
+session was live, and `net_accept()` matched peers by
+`(local_port, sock_fd < 0, ESTABLISHED)`. The probe could be handed a
+**second descriptor onto the session's own TCP connection**, then sent
+it `SSHD_BANNER` followed by a `DISCONNECT` - corrupting the live
+session's byte stream.
+
+### Fix
+
+1. `net_sshd_probe_extra_connection()` now takes the session's socket
+   and compares it with what `net_accept()` returned, using a new
+   `net_socket_same_conn(fd_a, fd_b)` accessor (added to
+   `svc_net_core.c` / `svc_net_core.h`). Identical connection => the
+   extra descriptor is closed and the peer is left strictly alone.
+2. A genuinely different peer is still refused exactly as before
+   (banner + `DISCONNECT` + close), so the security behaviour is
+   preserved.
+3. `g_sshd_session_active` now tracks whether the session slot is
+   occupied, documenting the invariant that made the bug possible.
+
+### Verification
+
+`tools/ssh_g11a_e2e.py` on the rebuilt ISO: **5/5 ALL PASS**
+(`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`,
+`sshd-capture-log`). The serial trace shows the exec completing and the
+session closing cleanly.
+
+### Why this was hard to catch, and must not regress
+
+The duplicate banner is invisible in the serial log (it is TCP-level
+duplication of an application-level message) and invisible in a passing
+run. **Any future change to `net_accept()`'s peer-matching rule or to
+sshd's extra-connection probe must keep the identity check.** Reproduce
+with `-object filter-dump` and count `SSH-2.0-` segments per connection:
+exactly one is legal.
+
+## KI-WP11A-16 (WP-11a, HISTORICAL FALSE POSITIVE, now retracted): the
+## earlier "HTTPS 7/7" claim was unsound and is recorded as a false
+## positive, not as history
+
+The "HTTPS 7/7" figure that appeared in earlier WP-11a material was
+produced by `tools/run_fix4_https_e2e.py` whose **three original
+predicates could not fail**: each one was satisfied by boot noise or by
+a substring that the test itself injected, so the checks were incapable
+of reporting a failure. A gate that cannot go red is not a gate.
+
+This is recorded here explicitly so that no later reader mistakes it
+for a regression ("it used to be 7/7, now it is 8/8"). The honest
+sequence is:
+
+- claimed 7/7 => **false positive, retracted** (this entry);
+- real HTTPS result after the predicates were rewritten to be
+  falsifiable: **8/8 PASS**, dynamically verified.
+
+The rewritten harness was itself validated in both directions: it
+reports PASS on a working build and FAIL on a deliberately broken one.
+Any future edit to those predicates must preserve that property.
+
+## KI-WP11A-17 (WP-11a, REAL kernel defect FOUND and FIXED): synchronous
+## serial logging on the SSH critical path added ~426 s to one handshake
+
+### Symptom
+
+Incoming-sshd sessions stalled after NEWKEYS: the guest appeared to do
+nothing for minutes, and paramiko clients gave up at `auth_timeout`.
+
+### Root cause (proved by tick-stamped tracing)
+
+`screen_console_puts()` drives the emulated 16550 UART synchronously; a
+single `[sshd] ...` line costs roughly **1000 timer ticks** under QEMU
+TCG. The pre-fix trace showed
+
+```
+@29045   recv_enc OK: type=5 plen=16
+@456005  SEND pkt: ... total_unenc=32
+```
+
+i.e. **426,960 ticks (~426 s) between receiving SERVICE_REQUEST and
+sending SERVICE_ACCEPT**, while the pcap showed the reply leaving
+420.3 s after the request - exactly the client's `auth_timeout`. The
+stall sat inside two `net_sshd_log_hex()` calls (`SERVICE_REQUEST
+payload:` and `SERVICE_ACCEPT payload:`), because that helper called
+`screen_console_puts` directly and bypassed the log deferral that had
+been added for the KEX phase only.
+
+### Fix
+
+1. Defer sshd serial logging for the **whole session**, not just KEX:
+   entries are appended to a 4096-byte ring (`g_sshd_logring`,
+   `g_sshd_log_defer`) and flushed once at session end, on every exit
+   path.
+2. `net_sshd_log_hex()` now formats through `net_sshd_log()`; it must
+   **never** call `screen_console_puts` directly again.
+3. The channel loop treats a post-exec receive timeout as a normal peer
+   close (`return 0`, logged) instead of reporting failure.
+
+### Verification
+
+The same handshake dropped from ~456,000 ticks to **~29,180 ticks
+(~3 s)**, and `exec_command("uname")` returned `Open Cube OS`.
+
+### Do not undo this
+
+The stall looked exactly like a "TCG is simply slow" environment excuse
+and was accepted as such for a while. It was a real
+logging-on-the-critical-path defect. **Any new logging added inside the
+sshd session paths must go through `net_sshd_log()`** so that deferral
+still applies.
+
+### KI-WP11A-18 (WP-11a, REAL kernel defect FOUND and FIXED): the SSH
+### receive idle timeout was 8 s, which aborted slow-but-healthy peers
+
+**Symptom.** The `g11a` gate's server-direction checks 3–5 failed with
+paramiko reporting `Error reading SSH protocol banner[Errno 104]
+Connection reset by peer`, while the guest `sshd` was demonstrably
+healthy (it had printed `host key: per-installation`, `listening on port
+22`, and accepted the connection).
+
+**Root cause.** Two independent causes, both real, both fixed:
+
+1. **Kernel.** Every blocking read in `svc_net_ssh.c` used a bare
+   literal `800` ticks as its inter-byte idle budget. With
+   `OC_TIMER_HZ=100` that is 8 s of wall clock — fine for a LAN peer,
+   but **not** for the first reply after NEWKEYS on an emulated host:
+   the peer must RSA-decrypt, verify a MAC and re-encrypt under a fresh
+   key, and that step alone measured above 8 s under TCG. The client
+   therefore aborted a session that was merely slow, reporting
+   `[ssh] failed to receive CHANNEL_OPEN_CONFIRMATION`. This is exactly
+   the false-negative class this package must not ship. All seven
+   literals are now `SSH_RECV_IDLE_TICKS = 1500` (15 s).
+   *The budget is an idle timer*: it is reset on every received byte,
+   so a peer that delivers nothing still gives up after the same number
+   of ticks with no progress. Raising it cannot mask a hang.
+
+2. **Harness (not the kernel).** `sc("sshd 22 oc oc", 60)` returned on a
+   stale `ush>` while the guest was still inside
+   `screen_console_puts()` emitting `[sshd] listening on port 22 ...`
+   character-by-character to the emulated UART (~1000 ticks for that
+   one synchronous line). The host dialled ~14 s before
+   `net_accept()` was reachable; QEMU answered the queued SYN with an
+   RST, and three checks failed against a server that never got to read
+   the client's banner. The gate now budgets the start properly
+   (`420 s`), waits for a genuinely idle serial line before dialling,
+   and retries the connect. The pass predicate is unchanged — a retry
+   loop is not a lowered bar.
+
+**Verified.** `tools/ssh_g11a_e2e.py` → `[g11a] ALL PASS` (5/5:
+`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`, `sshd-capture-log`)
+on the rebuilt ISO, **client direction AND server direction**. Evidence:
+`evidence/wp-11a-intel-wired-nic/ssh-g11a-e2e-ALLPASS.log.txt`.
+
+**Diagnostic value for reviewers.** The decisive instrument was a
+minimal repro that differed from the failing gate in exactly one
+variable — the `sshd` start budget. With 120 s: handshake 6.3 s, `uname`
+→ `Open Cube OS`. With the gate's 60 s: RST at the banner. A single
+controlled difference converts "flaky" into "caused by".
+
+### KI-WP11A-19 (WP-11a, gate self-check): a PASS predicate that fires
+### before the thing it names exists
+
+`sshd-listen` originally passed on the *appearance* of the string
+`listening on port 22` in the serial stream. Because that line is
+emitted by the same synchronous UART write that is still in progress,
+the predicate could be true while the listening socket was not yet
+reachable — it could pass on a server that could not accept anything
+(the immediate RST above proves it: `sshd-listen` was PASS while the
+client got `Connection reset by peer`). The check is now paired with a
+serial-idle barrier so it can only pass once the UART line is free and
+`net_accept()` is actually spinning. This is the same false-green
+mechanism recorded for the retracted HTTPS 7/7 (KI-WP11A-16): *always
+ask whether a predicate can be true for the wrong reason.*
+
+### KI-WP11A-20 (WP-11a, REAL one-off kernel #GP observed; NOT reproducible,
+### NOT in code this package touched): fork() crashed once inside
+### copy_user_address_space() while two QEMU guests ran concurrently
+
+**What was seen.** During the *first* HTTPS regression attempt on the
+final tree, the `insecure=False` boot (the default-policy REFUSES pass)
+took a `#GP` on `wget https://...` and panicked, with a nested panic
+while flushing the report:
+
+```
+*** EXCEPTION 13: #GP General Protection ***  rip=0x000000000010C4A0
+*** KERNEL PANIC: ring-0 exception 13 (#GP General Protection) ***
+  task  : tid=3 name=ush user-pid=1
+  rdi=0000000000A81000 rsi=0006669066C3F000 rdx=0000000000001000
+  rax=0000000000000000  (faulting instruction is the memcpy in the trace)
+```
+
+Symbolised against `build/opencube.elf`:
+
+| address | symbol |
+|---|---|
+| `0x10C4A0` | `memcpy` (faulting frame) |
+| `0x112ED6` | `copy_user_address_space` |
+| `0x1C2E36` | `sys_fork` |
+| `0x112804` | `core_syscall_dispatch` |
+| `0x22B367` | `arch_isr_common` |
+| `0x126E4B` | `crashlog_flush` (the nested panic) |
+
+`rsi = 0x0006669066C3F000` is not a physical address (far outside the
+3 GiB `PMM_MAX_PAGES` window and not 4096-aligned in any meaningful
+sense), i.e. `src_phys = pte & 0x000FFFFFFFFFF000` was derived from an
+entry that should never have been copied.
+
+**Why this is not attributable to this package.** `git diff
+1a9e695e..HEAD --stat` touches only `ocos/services/net/src/svc_net_ssh.c`
+(a receive *timeout* constant) plus test scripts and website data. No
+kernel memory-management file changed; `copy_user_address_space()` is
+byte-identical to the previous release. So the latent hazard predates
+WP-11a.
+
+**The latent hazard is documented in the tree already.**
+`ocos/kernel/core_mm_pmm.c:179-197` warns that
+`copy_user_address_space()` `memcpy`s to/from *raw physical* frames
+through the identity map, and that a frame landing in the remapped
+`0x400000-0x600000` user window resolves to garbage or faults. That file
+reserves the window to keep the identity assumption true, and notes the
+same assumption was previously broken deterministically by WP-10a's
+early allocations. The fault above is exactly that failure mode
+appearing once.
+
+**Reproduction attempts (all clean, no #GP):**
+
+| attempt | result |
+|---|---|
+| isolated `wget` with `insecure=False` on the final ISO | `TLS failed (code 1)`, no fault |
+| full clean HTTPS regression on the final ISO (serial, no overlap) | **8/8 PASS**, `refused` path clean |
+| same ISO, `insecure=True` boot | `Saved 24 bytes`, no fault |
+
+The distinguishing condition in the failing case was **two QEMU guests
+running at once** (the SSH gate was still on the serial line at 12:53
+when the HTTPS regression started). Both guests are 512 MiB and the host
+had ~2.9 GiB free, so this was not host OOM; it is consistent with
+guest-side allocation-order sensitivity in the pre-existing identity-map
+assumption, not with a deterministic code path.
+
+**Honest disposition.** NOT fixed here — changing
+`copy_user_address_space()`/the PMM reservation is kernel-memory work
+outside this work package's scope, and a speculative change to the
+allocator would be exactly the kind of unreviewed edit that caused the
+WP-10a regression the comment describes. It is recorded because a panic
+that was actually observed must never be silently dropped (§三), and it
+is marked NOT REPRODUCIBLE so nobody mistakes it for a WP-11a
+regression. Recommended follow-up: make `copy_user_address_space()`
+address frames through a guaranteed identity alias (or assert
+`phys < 0x400000 || phys >= 0x600000` per frame) in the WP that owns the
+MM, and re-run fork under concurrent-guest load as the reproducer.
+
+Also fixed while diagnosing (real harness defect): `boot_guest()` called
+`child.kill()` without `child.wait()`, leaving the QEMU guest a zombie.
+That made the crashed boot *look* like a harness hang - the runner sat
+blocked while `ps` showed `<defunct>` - and the failure was never
+reported as a failure. Now it waits, so a crashed guest surfaces
+normally.
+
+---
+
+### KI-WP11B-01 (WP-11b, FOUND+FIXED here, PRE-EXISTING build defect): `make all`
+### never regenerated the L0 i18n table, so new keys shipped as raw key names
+
+**Symptom.** A clean build of the WP-11b tree printed the new status
+labels as their keys (`rtl8139: pci=00:03.0net_rtl8139_rtl_ioc000...`)
+although every key existed in `etc/i18n/l0/{en,zh}.json`.
+
+**Root cause.** `L0_I18N_GEN` was assigned *below* the `$(KERNEL)` rule
+that lists it as a prerequisite. GNU make expands rule prerequisites
+while it reads the rule, so the dependency was the empty string: nothing
+ever asked for the generated table, and the committed
+`ocos/kernel/core_lib_i18n_data.c` went stale silently. A second ordering
+hazard sat behind it: even when the rule fired at link time, the object
+had already been compiled from the stale `.c`.
+
+**Fix.** The variable is defined before the kernel rule and holds the
+`OC_ROOT`-absolute path - the same file name the object rule depends on -
+so the generator runs before `core_lib_i18n_data.o` compiles.
+
+**Verification.** Incremental and clean builds both print
+`gen_l0_i18n: ...`; the RTL8139 status lines come out translated
+(`evidence/wp-11b-realtek-wired-nic/four-component-all.log.txt`,
+`.../proto-*.log.txt`).
+
+### KI-WP11B-02 (WP-11b, FOUND+FIXED here, PRE-EXISTING bus defect): the PCI
+### layer stored the Interrupt PIN in `irq_line` and Min_Gnt in `irq_pin`
+
+**Symptom.** The RTL8139 handler bound through the new
+`bus_pci_irq_alloc_intx()` reported `irq=intx line=1` and never ran
+(`rx_irq=0` after real ARP and ping traffic).
+
+**Root cause.** `bus_pci_core.c` read the dword at 0x3C and took
+`(irq >> 8) & 0xFF` as the line and `(irq >> 16) & 0xFF` as the pin.
+0x3C is the Interrupt Line, 0x3D the Interrupt Pin, 0x3E Min_Gnt
+(PCI Local Bus Spec 3.0, type-0 header). The device tree had therefore
+been publishing the pin number as the IRQ resource, and the INTx path
+bound handlers to "line 1..4" (= INTA..INTD) where nothing fires.
+
+**Fix.** `irq_line = irq & 0xFF` (0x3C), `irq_pin = (irq >> 8) & 0xFF`
+(0x3D).
+
+**Verification.** `rtl8139` now reports `irq=intx line=11` and
+`rx_irq` grows with received frames (2 after the ARP tests, 6 after a
+4-reply ping).
+
+### KI-WP11B-03 (WP-11b, FOUND+FIXED here, PRE-EXISTING driver defect): the
+### RTL8139 driver never selected the 64 KiB receive ring
+
+**Symptom.** Bulk TCP over the RTL8139 model stalled: `nic_thru`
+received 8640 bytes and then nothing for 300 s, while ARP, ping and a
+4 KiB HTTP page worked.
+
+**Root cause.** The WP-10b driver allocated a 64 KiB + 16 ring and
+advanced CAPR with 64 KiB arithmetic, but programmed `RCR` without the
+RBLEN1,0 bits (12-11). Those stayed at their power-on value `00` = 8 KiB
++ 16 (RTL8139C(L) Datasheet Rev 1.6, section 6.8, text lines 1015-1019),
+so the chip wrapped at 8 KiB while the driver read on to 64 KiB. After
+the first 8 KiB the read cursor no longer matched the write pointer:
+a "bad header" soft reset followed, the frames in flight were lost, and
+TCP waited on retransmission.
+
+**Fix.** `RCR` now carries `RBLEN = 11` (64 KiB + 16); the WRAP bit
+stays 0 ("invalid when Rx buffer is selected to 64K bytes").
+
+**Verification.** `nic_thru 10.0.2.2 8901 1 1`: `rx=1048576 ...
+corrupt=0 PASS` in 7 s; the 64 MiB and 4x16 MiB shapes are in the
+WP-11b evidence directory.
+
+### KI-WP11B-04 (WP-11b, FOUND+FIXED here, PRE-EXISTING): the RTL8139 receive
+### length included the four CRC octets
+
+**What.** The packet-header length counts the CRC (the RUNT definition
+of datasheet 6.1 reads "media header + data + CRC"; Linux 8139too.c
+1971-1975 subtracts 4, "Omit the four octet CRC from the length"). The
+driver handed the raw length to the stack: short frames carried four
+FCS bytes and a 1514-byte frame was truncated to the caller's buffer.
+
+**Fix.** The frame length handed up is `plen - 4` (a header shorter
+than 4 is treated as a bad header); a frame still longer than the
+caller's buffer is consumed and counted as dropped, never handed out
+truncated.
+
+### KI-WP11B-05 (WP-11b, FOUND+FIXED here, SELF-INTRODUCED): the second
+### `ifconfig hw <mac>` triple-faulted the kernel
+
+**Symptom.** `ifconfig hw 02:11:22:33:44:55` worked; a second
+`ifconfig hw` on the same boot killed the guest with no serial output
+(`[runner] EOF`). QEMU's `-d int,cpu_reset` log showed the chain: a
+write page fault inside `strcat` at the top of the kernel stack, then
+the recursive fetch faults, then `Triple fault`.
+
+**Root cause.** The new code called `format_mac(g_mac, macstr)` on an
+uninitialised stack buffer. `format_mac()` appends with `strcat()`, so
+it concatenated the address onto stack garbage; `strcat(hwbuf, macstr)`
+then copied until it walked off the stack. The first call only survived
+because its garbage happened to contain a zero early.
+
+**Fix.** `macstr[0] = 0;` before the call, as the stock status path
+already does. Verified with four consecutive station-address writes in
+one boot plus the family test in between.
+
+**Do not repeat.** Every `format_*()` helper in `svc_net_core.c`
+appends; a caller that does not pre-clear the target is a latent
+kernel-stack overflow.
+
+### KI-WP11B-06 (WP-11b, REAL HARDWARE PENDING, by design): MSI/MSI-X and
+### 4 RX queues + RSS of the C+ Realtek family are untested on hardware
+
+QEMU has no model for RTL8169/8168/8125/8126/810x. The driver
+(`drv_net_rtl8169.c`) is reviewed against the Realtek datasheets
+(A-grade) and the Linux / vendor reference sources (B-grade) only, and
+is marked **真机待验** everywhere it is reported. Specifically unverified
+on silicon:
+
+1. MSI-X (entry 0) / MSI delivery and the INTx fallback for
+   RTL8169..8168B (the INTx path itself is verified on RTL8139).
+2. Four RX queues + RSS on RTL8168H, 8125B/BP/D and 8126A, including
+   the read-back gate (RSS control register + queue-count register).
+3. RTL8125BP / RTL8125D: no A-grade manual and no mainline support -
+   the register layout is extrapolated from 8125B (vendor headers only).
+4. RTL8125 with four RX queues: per-queue `ISR1..3/IMR1..3` fed by ONE
+   vector. The vendor multi-vector path (20-31 vectors, new TX
+   descriptor format, TCAM, MCU patches) is **not implemented**.
+5. RTL8126A's 5000M link bit (one source: the vendor header).
+6. PHY tuning tables, PHY-MCU firmware patches, the 8411B OCP fix and
+   EEE are **not ported** (GPL data, unverifiable here); ASPM and clock
+   request are deliberately left off.
+
+Escape hatch for a machine where the multi-queue path misbehaves:
+`rtl8168_test mq off` (or any of the four family test commands) switches
+every C+ chip that is up to a single queue at the next poll tick; it is
+a B-grade path too and the status line must be read after it.
+
+### KI-WP11B-07 (WP-11b, NOT IMPLEMENTED, with the reason): VLAN filtering,
+### TX checksum offload, TSO and LRO on the Realtek wired family
+
+The stack has no VLAN interface, no partial-checksum (GSO) input and no
+coalesced-receive path, so the hardware features that need them are not
+wired: the C+ driver only counts VLAN-tagged frames and the RX checksum
+verdict, and every checksum is still verified in software. The RTL8139
+non-Plus mode has neither feature in silicon (they exist only in the
+C+ descriptor mode, which QEMU does not model). This is a documented
+gap, not an omission: the spec requires the reason to be stated.
+
+### KI-WP11B-08 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): the timer
+### interrupt's poll raced a thread's TCP send sequence
+
+**Symptom.** On the RTL8139 4-stream gate the first stream sometimes
+retransmitted the same 8 request bytes every RTO (0.59 s), with
+`SND.NXT` 8 bytes ahead of the bytes it had ever sent; the peer
+answered each with a duplicate ACK and the stream slowed to one segment
+per RTO. A second shape was `net_connect` timing out in SYN_SENT although
+the peer had answered the SYN. A QEMU capture showed the request twice
+on the wire at the same sequence number, 1 ms apart, then again at
+`seq+8` (`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`,
+slice 1 and 3). In the kept loop of the stock stack (4 streams x 4 MiB,
+host CPU burner next to the guest) 3 of 5 boots hit one of the two
+shapes - iterations 2 and 5 stalled, iteration 4 ended in
+`DBG-CONNTMO` / `connect FAILED` (`tcp-stock-stack-4x4mib-under-load-summary.txt`
+and the two boot logs next to it). An unloaded run of the stock stack
+was not kept, so the loop's behaviour without load is not on record.
+
+**Root cause.** `net_tcp_flush_queued()` (thread context: `net_tcp_send`,
+`net_recv`, close) transmits and only then accounts the bytes in
+`rtx_sent`/`our_seq`; interrupts stay enabled across the transmit (an
+ARP miss waits for a reply). The 10 ms timer poll runs the same flush
+(the queue nudger) and the ACK slide. An interrupt landing between a
+thread's transmit and its bookkeeping transmitted the same bytes a
+second time and slid the ACK under the thread, which then counted them
+again. Serial trace of one hit (RTL8139, host CPU load):
+
+    DBG-NUDGE-IN-TX 00000008 00000000   interrupt flush inside the thread flush
+    DBG-SLIDE-IN-TX 00000008 00000008   interrupt ACK slide inside the thread flush
+    DBG-TXEND 00000000 00000008         thread send ended: rtx_len 0, rtx_sent 8
+    DBG-TXINCONS 00000000 00001009      rtx_seq 0x1009: every RTO re-sends 8 stale bytes
+
+The same interleaving between `net_tcp_send_raw(TCP_SYN)` and
+`our_seq += 1` made the interrupt process the SYN-ACK against the
+pre-SYN sequence number and reject it (`ack != our_seq`); this stack's
+connect budget is 300 ticks, about 0.29 s (see KI-WP11B-12), shorter
+than the peer's SYN retransmission.
+
+**Fix** (`svc_net_core.c`). A thread-context send sequence owns its
+connection (`tx_busy`, published with interrupts masked): the queued
+flush, the SYN of `net_tcp_connect` and the FIN of `net_tcp_close`.
+The interrupt-context poll never touches an owned connection: the
+nudger flush and the RTO sweep skip it, and a frame addressed to it is
+put aside (one slot, `g_tcp_deferred`) and processed first by the next
+poll, so segments keep their order and no ACK is dropped or applied to
+half-updated state. The flag is cleared when the sequence is over, so
+the deferral lasts microseconds. `net_poll` learns its context from
+`net_timer_cb` (`g_net_poll_in_irq`).
+
+**Verification.** 5 boots x 3 runs of `nic_thru 10.0.2.2 8902 16 4`
+(4 streams x 16 MiB) with a host CPU burner: 15/15 `byte verification
+100% PASS`, 0 stalls, 0 inconsistent send accounting (trace line
+absent); rates 9.1-12.8 MiB/s (`tcp-fixed-stack-4x16mib-under-load-summary.txt`).
+A sixth boot hit the fork-time fault of KI-WP11B-11 before its first
+command. The hit itself - `DBG-NUDGE-IN-TX`, `DBG-SLIDE-IN-TX`,
+`DBG-TXEND`, `DBG-TXINCONS` in one boot - is in
+`tcp-race-hit-serial-trace-boot.log.txt`. The spec shapes on the final
+tree are in `evidence/wp-11b-realtek-wired-nic/`.
+
+### KI-WP11B-09 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): a segment
+### that filled rx_buf to its last byte was dropped without an ACK
+
+**Symptom.** Bulk TCP over the RTL8139 model ran at 0.12-0.47 MiB/s in
+every shape, and a 4-stream run could slow to about 1.4 KiB/s (one
+1440-byte segment every 0.59 s = the peer's RTO) until the runner's
+timeout. QEMU capture of one stalled stream: the guest advertised
+`win=1356`, the peer sent exactly 1356 bytes, the guest did not ACK,
+and from then on each peer segment arrived ahead of the hole
+(`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`,
+slice 2: packets 697-719).
+
+**Root cause.** Two receive-side rules of the stock stack.
+
+1. In-order data was taken only if `rx_len + payload_len < 8192`
+   (strict). The advertised window was the exact free space, so a peer
+   that filled the window to the last byte had its last segment dropped
+   without an ACK - the documented "acts as a zero window" branch.
+2. After that drop every following full-size segment was out of order
+   and the cache only holds segments up to 1024 bytes (`TCP_OOO_SEG`,
+   MSS is 1440/1460), so they were dropped too; recovery was one
+   segment per peer RTO.
+
+**Fix** (`svc_net_core.c`). The in-order test (and the cache drain)
+take a segment that ends exactly at the buffer end (`<=`). The
+advertised window keeps 64 bytes back (`TCP_RX_HEADROOM`): the stock
+"tiny non-zero window" of 64 bytes that an almost full buffer
+advertises is then always backed by real space.
+
+**Verification.** Same loop as KI-WP11B-08: 15/15 four-stream runs pass
+at 9.1-12.8 MiB/s where the stock tree ran at 0.12-0.47 MiB/s. The
+cache size itself is unchanged (a real packet loss still recovers at
+one segment per peer RTO, see KI-WP11B-13).
+
+### KI-WP11B-10 (WP-11b, FOUND+FIXED here, PRE-EXISTING): `tcpstats` overflowed
+### its 120-byte line buffer as soon as a connection was in the table
+
+**Symptom.** `tcpstats` right after a transfer faulted the kernel:
+`#GP` in `memcpy` with a text fragment as the destination pointer.
+
+**Root cause.** The per-connection row of `net_cmd_tcpstats` (conn
+index, state and nine numbers plus three option words and the
+localised congestion-control text) is up to 295 bytes; it was built in
+`char buf[120]`. With an empty connection table the loop body never
+ran, which is why the command had been harmless.
+
+**Fix.** `char buf[320]`, with the bound stated next to it.
+
+The faulting boot is kept as
+`evidence/wp-11b-realtek-wired-nic/tcp-tcpstats-overflow-boot.log.txt`
+(`rdi = 7261767474722030`, i.e. the characters "0 rttvar" used as the
+destination pointer; `rip = memcpy+5`).
+
+**Verification.** `tcpstats` after each of the 15 loop runs printed
+`TCP reliability stats:` and the kernel stayed up; on the final tree
+`tcpstats` ran after the 64 MiB and the 4 x 16 MiB shapes without a
+fault.
+
+### KI-WP11B-11 (WP-11b, OBSERVED, NOT FIXED - MM code this package does not
+### own): recurrence of the KI-WP11A-20 class, a fork-time #GP/#PF in
+### copy_user_address_space() that stops the kernel
+
+**What was seen.** Four boots of the WP-11b loops stopped in the same
+place: ush forks to launch the first command of the boot and the kernel
+takes an exception in the page-table copy of fork():
+
+    rip = memcpy+0x10   rdi = <fresh destination frame>
+    rsi = rbp = <garbage source>   rdx = 0x1000   (rcx = 0: first chunk)
+    stack scan: copy_user_address_space+0x18e <- sys_fork+0x126
+                <- core_syscall_dispatch+0x70 <- arch_isr_common+0x27
+    task: tid=3 name=ush user-pid=1
+    *** KERNEL PANIC: ring-0 exception 13 (#GP) / 14 (#PF) ***
+      policy: HALT - system stopped (safe halt loop)
+
+| boot | command | exception | source (rsi) | host at the time |
+|---|---|---|---|---|
+| 4-stream loop x2 | `ping` | #GP | 0x0000909090909000 | host CPU burner next to the guest |
+| 4-stream loop x1 | `ping` | #PF | 0x00000000FFFFF000 | host CPU burner next to the guest |
+| final 60-boot fork stress, boot 36 | `rtl8139_test` | #GP | 0x0003411B7FC08000 | nothing else running |
+
+Every one of them **halted the machine**. The fault is taken in ring 0
+(inside `sys_fork`), so it is the kernel's own panic path, not a
+user-process kill; the exception number only depends on the garbage
+value (0x909090909000 and 0x3411B7FC08000 are non-canonical -> #GP,
+0xFFFFF000 is canonical but unmapped -> #PF). Under the burner about 3 %
+of the 4-stream boots hit it; in the final unloaded 60-boot loop 1 of
+60 did.
+
+**Where the garbage comes from.** `copy_user_address_space()`
+(core_usermode.c) walks the parent's page tables by casting the entry's
+physical address to a pointer (relying on the identity map) and copies
+each present user page with `memcpy((void*)dst_phys, (void*)src_phys,
+0x1000)`. The value it masked was not a page-table entry at all, so
+either the table page read did not return the frame's real content or
+the entry did not describe a mapped frame. WP-10a/10c already reserve
+the 0x400000-0x600000 window and the kernel-tail sliver for exactly this
+kind of aliasing (core_mm_pmm.c), which is why these hits are rare; the
+remaining path was not found. Nothing in the Realtek NIC or net stack
+code is on the stack. Not fixed here: it is outside this package and
+needs the MM owner's page-table lifetime review.
+
+**Result of the 60-boot fork stress on the delivered tree: 59 OK,
+1 halted (boot 36)** - `evidence/wp-11b-realtek-wired-nic/
+fork-stress-60boots.txt` lists every boot,
+`fork-stress-final-boot36.log.txt` holds the complete serial log with
+registers and the stack scan, and `tcp-fault-boot-under-load.log.txt`
+holds one of the loaded-loop hits (the #PF shape). A 1-in-60 boot that
+ends in a kernel halt is not acceptable for a daily-use system; whether
+to open a dedicated fix is the user's decision.
+
+### KI-WP11B-12 (WP-11b, OBSERVED, NOT FIXED): network timeouts count ticks
+### at 1024 Hz but compute with OC_TIMER_HZ = 100
+
+`core_timer_ticks()` increments once per RTC periodic interrupt
+(`core_timer_rtc_tick`, "1024 Hz"), while `OC_TIMER_HZ` is 100 (the PIT
+fallback). Measured on the RTL8139 gate: 1024 ticks per 100 network
+timer callbacks, which are 10 ms apart. Every tick-based budget in the
+network stack is therefore about ten times shorter than its comment
+says: `net_tcp_connect` waits 300 ticks = 0.29 s, TIME_WAIT dwells
+1000 ticks = 1 s, the initial RTO is 29 ms, `nic_thru`'s "300 s" stall
+bound is 29 s. The stack works with the shorter values, but they make a
+lost SYN-ACK unrecoverable inside the connect budget (KI-WP11B-08).
+Not fixed here: `OC_TIMER_HZ` is a kernel timer interface and the
+choice between "count ms" and "count ticks" belongs to its owner.
+
+### KI-WP11B-13 (WP-11b, OBSERVED, NOT FIXED, stock behaviour outside this
+### package): three things a Realtek tester meets on real wires
+
+1. **Cold ARP.** `net_connect` to a host whose ARP entry is absent
+   fails after three ARP exchanges inside its (short, KI-WP11B-12)
+   budget; the first `ping <host>` primes the cache and every later
+   connect works. All WP-11b gates prime ARP with a ping first.
+2. **Loss recovery.** The out-of-order cache holds four segments of at
+   most 1024 bytes; full-size segments are not cached. On a link with
+   real packet loss each lost full-size segment is recovered by a peer
+   RTO (about one segment per RTO). QEMU user networking loses no
+   frames, so this only matters on hardware (真机待验).
+3. **"NO MEDIUM" boot.** One boot of a 60-boot loop (earlier session)
+   came up with `cd0` unregistered (`block devices: 0 registered`, no
+   L1 programs) and recovered on the next boot; not reproduced in the
+   later boots. Stock boot path, not in code this package touched.

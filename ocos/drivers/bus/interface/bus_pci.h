@@ -356,7 +356,32 @@ int bus_pci_msix_enable(const bus_pci_dev_t *dev, int table_index, u8 vector);
 /* Mask/unmask one MSI-X table entry (Vector Control bit 0). */
 int bus_pci_msix_mask(const bus_pci_dev_t *dev, int table_index, int masked);
 
-/* Release: disable MSI/MSI-X on the device and free the vector. */
+/* WP-11b: legacy INTx routing for a device with neither MSI nor MSI-X
+ * (PCI Local Bus Spec 3.0 2.2.6 "INTx# Signalling"; the pin is read from
+ * configuration offset 0x3D, the line from 0x3C - both published by the
+ * firmware before the kernel boots, see bus_pci_dev_t).
+ *
+ * Binds `handler` on the legacy IRQ line named in the device's Interrupt
+ * Line register; the kernel IRQ dispatcher owns the line (it unmasks the
+ * controller and calls every handler on the line, so a handler must check
+ * its device and return when nothing is pending).
+ *
+ * Returns the IRQ line number (1..15) on success; -1 when the device has
+ * no usable line, -2 when the line is already claimed through this
+ * interface, -3 when the kernel refused the registration.  Line 0 counts
+ * as "not assigned": it is the PIT timer line on every PC and no PCI
+ * function is routed to it.
+ *
+ * This is an explicit call, deliberately NOT folded into
+ * bus_pci_irq_alloc(): a driver asks for it when (and only when) its
+ * silicon has no MSI capability, so the MSI/MSI-X callers keep exactly
+ * the behaviour they have today. */
+int bus_pci_irq_alloc_intx(const bus_pci_dev_t *dev, bus_pci_irq_fn_t handler,
+                           void *ctx, const char *owner);
+
+/* Release: disable MSI/MSI-X on the device and free the vector; for a
+ * device routed through bus_pci_irq_alloc_intx() the handler is removed
+ * from the legacy IRQ line instead. */
 int bus_pci_irq_free(const bus_pci_dev_t *dev);
 int bus_pci_irq_free_vector(int vector);
 
@@ -408,6 +433,7 @@ typedef struct {
     u32 msix_programmed;
     u32 hotplug_inserts;
     u32 hotplug_removes;
+    u32 intx_bound;       /* WP-11b: INTx handlers bound through bus_pci_irq_alloc_intx() */
     u32 devnode_ok;      /* devices published into the WP-08 tree */
     u32 devnode_fail;    /* registration refused (tree full, dup name) */
     /* MSI-MSIX introspection (diagnostics only): the last programmed

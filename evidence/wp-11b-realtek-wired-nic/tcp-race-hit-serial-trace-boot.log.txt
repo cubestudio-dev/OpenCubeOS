@@ -1,0 +1,567 @@
+[runner] netdev model: rtl8139
+[runner] starting QEMU: opencube.iso
+[runner] will run 6 command(s): ['ping 10.0.2.2', 'nic_thru 10.0.2.2 8902 4 4', 'nic_thru 10.0.2.2 8902 4 4', 'nic_thru 10.0.2.2 8902 4 4', 'tcpstats', 'rtl8139']
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 49664 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-11b-realtek-wired-nic build 633)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D480
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] scanning BIOS drives (boot=0xE0)
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 7C 00 48 09 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=2172400
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=510032
+[0;1HOpen Cube OS Boot Loader (3.0.0-WP-11b-realtek-wired-nic build 633)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (cd0)[0m[5;1HOCIRE recovery (cd0)[6;1HShutdown[2;1HBooting Open Cube OS (cd0) in 10s                                             [2;1HBooting Open Cube OS (cd0) in 9s                                              [2;1HBooting Open Cube OS (cd0) in 8s                                              [2;1HBooting Open Cube OS (cd0) in 7s                                              [2;1HBooting Open Cube OS (cd0) in 6s                                              [2;1HBooting Open Cube OS (cd0) in 5s                                              [2;1HBooting Open Cube OS (cd0) in 4s                                              [2;1HBooting Open Cube OS (cd0) in 3s                                              [2;1HBooting Open Cube OS (cd0) in 2s                                              [2;1HBooting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 117
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x00226EF0 size=2172400
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-11b-realtek-wired-nic kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-11b-realtek-wired-nic]    Open Cube OS - L0 kernel (3.0.0-WP-11b-realtek-wired-nic)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 3060 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.033] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.034] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.034] console input line editor......................... OK
+[00:00:00.035] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.037] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.039] exception self-test............................... OK
+[00:00:00.041] PMM (physical memory manager)..................... OK
+[00:00:00.041] VMM (virtual memory manager)...................... OK
+[00:00:00.044] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.046] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.048] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.050] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=42 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.16.3-debian-1.16.3-2 (04/01/2014)
+  System  : QEMU Standard PC (i440FX + PIIX, 1996) (pc-i440fx-10.0)
+  Chassis : QEMU
+[00:00:00.080] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.089] AML interpreter self-test (9/9)................... OK
+[00:00:00.093] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.096] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.104] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.106] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.108] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.112] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.115] P2SB bridge....................................... FAIL
+[00:00:00.116] PCH GPIO controller............................... FAIL
+[00:00:00.263] PCH SPI flash controller.......................... FAIL
+[00:00:00.266] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.270] 16550 UART: configured + transmitted.............. OK
+[00:00:00.271] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.282] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.289] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.296] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.299] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.301] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.304] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.306] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.309] VFS (virtual file system)......................... OK
+[00:00:00.311] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc100
+virtio-blk: no virtio-blk PCI function found (vendor 0x1AF4, device 0x1040-0x107F / 0x1001)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.899] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.901] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.915] USB hosts up: 0................................... OK
+[00:00:00.917] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.921] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.931] FAT32 (R/W) + exFAT (R/W) + ext4 (RO/RW) + NTFS (R/W) drivers. OK
+[00:00:00.934] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 2 block device(s) for a real file system
+[vfs] mounting cd0 -> / (fat32)
+fat32: invalid BPB
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (exfat)
+exfat: not an exFAT volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (ext4)
+ext4: not an ext4 volume (bad magic)
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (ntfs)
+ntfs: not an NTFS volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (iso9660)
+[vfs] mounted cd0 -> / in 2 ms
+vfs: mounted iso9660 at /
+root: mounted iso9660 from cd0 at / (physical medium)
+[vfs] mounting cd0p1 -> /bootmedia (fat32)
+fat32: invalid BPB
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (exfat)
+exfat: not an exFAT volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (ext4)
+ext4: not an ext4 volume (bad magic)
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (ntfs)
+ntfs: not an NTFS volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (iso9660)
+iso9660: cannot read the volume descriptorvfs_mount: fs mount failed
+[00:00:00.996] root: / is a real iso9660 medium.................. OK
+[00:00:01.005] L1 apps: 314 program(s) on disk at /l1apps........ OK
+    config: root medium is read-only, using compiled defaults
+[00:00:01.009] system config (/config/opencube.conf, root-partition). OK
+    [sdhci] hotplug subscribed
+[00:00:01.017] LAPIC (local APIC)................................ OK
+rtl8139: 10/100 at 00:03.0 io=0xc000 mac=52:54:00:12:34:56 [registered]
+[00:00:01.036] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.040] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.043] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.044] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.048] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.072] sound: no sound card present (probe OK)........... OK
+    block devices: 2 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.086] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128671 free
+[00:00:01.094] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.119] boot complete..................................... OK
+[00:00:01.123] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.129] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.133] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 28232 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=0 polls=0 xfers=0 retries=0 drops=0 wait_ms=0
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-11b-realtek-wired-nic)
+Type 'help' for built-in commands.
+
+ush> [runner] boot complete (12553 chars)
+[runner] sending: ping 10.0.2.2
+ping 10.0.2.2
+PING 10.0.2.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+ush> [runner] got 96 chars for 'ping 10.0.2.2'
+[runner] sending: nic_thru 10.0.2.2 8902 4 4
+nic_thru 10.0.2.2 8902 4 4
+DBG-CONNOK 00000000 00000002
+DBG-TXEND 00000008 00000008
+DBG-CONNOK 00000001 00000001
+DBG-TXEND 00000008 00000008
+DBG-CONNOK 00000002 00000000
+DBG-NUDGE-IN-TX 00000008 00000000
+DBG-SLIDE-IN-TX 00000008 00000008
+DBG-TXEND 00000000 00000008
+DBG-TXINCONS 00000000 00001009
+DBG-CONNOK 00000003 00000001
+DBG-TXEND 00000008 00000008
+DBG-TMR100 00000825 00000064
+DBG-TMR100 00000C25 000000C8
+DBG-TMR100 00001025 0000012C
+DBG-TMR100 00001425 00000190
+DBG-TMR100 00001825 000001F4
+DBG-TMR100 00001C25 00000258
+DBG-TMR100 00002025 000002BC
+DBG-TMR100 00002425 00000320
+DBG-TMR100 00002825 00000384
+DBG-TMR100 00002C25 000003E8
+DBG-TMR100 00003025 0000044C
+DBG-TMR100 00003425 000004B0
+DBG-TMR100 00003825 00000514
+DBG-TMR100 00003C25 00000578
+DBG-TMR100 00004025 000005DC
+DBG-TMR100 00004425 00000640
+DBG-TMR100 00004825 000006A4
+DBG-TMR100 00004C25 00000708
+DBG-TMR100 00005025 0000076C
+DBG-TMR100 00005425 000007D0
+DBG-TMR100 00005825 00000834
+DBG-TMR100 00005C25 00000898
+DBG-TMR100 00006025 000008FC
+DBG-TMR100 00006425 00000960
+DBG-TMR100 00006825 000009C4
+DBG-TMR100 00006C25 00000A28
+DBG-TMR100 00007025 00000A8C
+DBG-TMR100 00007425 00000AF0
+DBG-TMR100 00007825 00000B54
+DBG-TMR100 00007C25 00000BB8
+DBG-TMR100 00008025 00000C1C
+DBG-TMR100 00008425 00000C80
+DBG-TMR100 00008825 00000CE4
+DBG-TMR100 00008C25 00000D48
+DBG-TMR100 00009025 00000DAC
+DBG-TMR100 00009425 00000E10
+DBG-TMR100 00009825 00000E74
+DBG-TMR100 00009C25 00000ED8
+DBG-TMR100 0000A025 00000F3C
+DBG-TMR100 0000A425 00000FA0
+DBG-TMR100 0000A825 00001004
+DBG-TMR100 0000AC25 00001068
+DBG-TMR100 0000B025 000010CC
+DBG-TMR100 0000B425 00001130
+DBG-TMR100 0000B825 00001194
+DBG-TMR100 0000BC25 000011F8
+DBG-TMR100 0000C025 0000125C
+DBG-TMR100 0000C425 000012C0
+DBG-TMR100 0000C825 00001324
+DBG-TMR100 0000CC25 00001388
+DBG-TMR100 0000D025 000013EC
+DBG-TMR100 0000D425 00001450
+DBG-TMR100 0000D825 000014B4
+DBG-TMR100 0000DC25 00001518
+DBG-TMR100 0000E025 0000157C
+DBG-TMR100 0000E425 000015E0
+DBG-TMR100 0000E825 00001644
+DBG-TMR100 0000EC25 000016A8
+DBG-TMR100 0000F025 0000170C
+DBG-TMR100 0000F425 00001770
+DBG-TMR100 0000F825 000017D4
+DBG-TMR100 0000FC25 00001838
+DBG-TMR100 00010025 0000189C
+DBG-TMR100 00010425 00001900
+DBG-TMR100 00010825 00001964
+DBG-TMR100 00010C25 000019C8
+DBG-TMR100 00011025 00001A2C
+DBG-TMR100 00011425 00001A90
+DBG-TMR100 00011825 00001AF4
+DBG-TMR100 00011C25 00001B58
+DBG-TMR100 00012025 00001BBC
+DBG-TMR100 00012425 00001C20
+DBG-TMR100 00012825 00001C84
+DBG-TMR100 00012C25 00001CE8
+DBG-TMR100 00013025 00001D4C
+DBG-TMR100 00013425 00001DB0
+DBG-TMR100 00013825 00001E14
+DBG-TMR100 00013C25 00001E78
+DBG-TMR100 00014025 00001EDC
+DBG-TMR100 00014425 00001F40
+DBG-TMR100 00014825 00001FA4
+DBG-TMR100 00014C25 00002008
+DBG-TMR100 00015025 0000206C
+DBG-TMR100 00015425 000020D0
+DBG-TMR100 00015825 00002134
+DBG-TMR100 00015C25 00002198
+DBG-TMR100 00016025 000021FC
+DBG-TMR100 00016425 00002260
+DBG-TMR100 00016825 000022C4
+DBG-TMR100 00016C25 00002328
+DBG-TMR100 00017025 0000238C
+DBG-TMR100 00017425 000023F0
+DBG-TMR100 00017825 00002454
+DBG-TMR100 00017C25 000024B8
+DBG-TMR100 00018025 0000251C
+DBG-TMR100 00018425 00002580
+DBG-TMR100 00018825 000025E4
+DBG-TMR100 00018C25 00002648
+DBG-TMR100 00019025 000026AC
+DBG-TMR100 00019425 00002710
+DBG-TMR100 00019825 00002774
+DBG-TMR100 00019C25 000027D8
+DBG-TMR100 0001A025 0000283C
+DBG-TMR100 0001A425 000028A0
+DBG-TMR100 0001A825 00002904
+DBG-TMR100 0001AC25 00002968
+DBG-TMR100 0001B025 000029CC
+DBG-TMR100 0001B425 00002A30
+DBG-TMR100 0001B825 00002A94
+DBG-TMR100 0001BC25 00002AF8
+DBG-TMR100 0001C025 00002B5C
+DBG-TMR100 0001C425 00002BC0
+DBG-TMR100 0001C825 00002C24
+DBG-TMR100 0001CC25 00002C88
+DBG-TMR100 0001D025 00002CEC
+DBG-TMR100 0001D425 00002D50
+DBG-TMR100 0001D825 00002DB4
+DBG-TMR100 0001DC25 00002E18
+DBG-TMR100 0001E025 00002E7C
+DBG-TMR100 0001E425 00002EE0
+DBG-TMR100 0001E825 00002F44
+DBG-TMR100 0001EC25 00002FA8
+DBG-TMR100 0001F025 0000300C
+DBG-TMR100 0001F425 00003070
+DBG-TMR100 0001F825 000030D4
+DBG-TMR100 0001FC25 00003138
+DBG-TMR100 00020025 0000319C
+DBG-TMR100 00020425 00003200
+DBG-TMR100 00020825 00003264
+DBG-TMR100 00020C25 000032C8
+DBG-TMR100 00021025 0000332C
+DBG-TMR100 00021425 00003390
+DBG-TMR100 00021825 000033F4
+DBG-TMR100 00021C25 00003458
+DBG-TMR100 00022025 000034BC
+DBG-TMR100 00022425 00003520
+DBG-TMR100 00022825 00003584
+DBG-TMR100 00022C25 000035E8
+DBG-TMR100 00023025 0000364C
+DBG-TMR100 00023425 000036B0
+DBG-TMR100 00023825 00003714
+DBG-TMR100 00023C25 00003778
+DBG-TMR100 00024025 000037DC
+DBG-TMR100 00024425 00003840
+DBG-TMR100 00024825 000038A4
+DBG-TMR100 00024C25 00003908
+DBG-TMR100 00025025 0000396C
+DBG-TMR100 00025425 000039D0
+DBG-TMR100 00025825 00003A34
+DBG-TMR100 00025C25 00003A98
+DBG-TMR100 00026025 00003AFC
+DBG-TMR100 00026425 00003B60
+DBG-TMR100 00026825 00003BC4
+DBG-TMR100 00026C25 00003C28
+DBG-TMR100 00027025 00003C8C
+DBG-TMR100 00027425 00003CF0
+DBG-TMR100 00027825 00003D54
+DBG-TMR100 00027C25 00003DB8
+DBG-TMR100 00028025 00003E1C
+DBG-TMR100 00028425 00003E80
+DBG-TMR100 00028825 00003EE4
+DBG-TMR100 00028C25 00003F48
+DBG-TMR100 00029025 00003FAC
+DBG-TMR100 00029425 00004010
+DBG-TMR100 00029825 00004074
+DBG-TMR100 00029C25 000040D8
+DBG-TMR100 0002A025 0000413C
+DBG-TMR100 0002A425 000041A0
+DBG-TMR100 0002A825 00004204
+DBG-TMR100 0002AC25 00004268
+DBG-TMR100 0002B025 000042CC
+DBG-TMR100 0002B425 00004330
+DBG-TMR100 0002B825 00004394
+DBG-TMR100 0002BC25 000043F8
+DBG-TMR100 0002C025 0000445C
+DBG-TMR100 0002C425 000044C0
+DBG-TMR100 0002C825 00004524
+DBG-TMR100 0002CC25 00004588
+DBG-TMR100 0002D025 000045EC
+DBG-TMR100 0002D425 00004650
+DBG-TMR100 0002D825 000046B4
+DBG-TMR100 0002DC25 00004718
+DBG-TMR100 0002E025 0000477C
+DBG-TMR100 0002E425 000047E0
+DBG-TMR100 0002E825 00004844
+DBG-TMR100 0002EC25 000048A8
+DBG-TMR100 0002F025 0000490C
+DBG-TMR100 0002F425 00004970
+DBG-TMR100 0002F825 000049D4
+DBG-TMR100 0002FC25 00004A38
+DBG-TMR100 00030025 00004A9C
+DBG-TMR100 00030425 00004B00
+DBG-TMR100 00030825 00004B64
+DBG-TMR100 00030C25 00004BC8
+DBG-TMR100 00031025 00004C2C
+DBG-TMR100 00031425 00004C90
+DBG-TMR100 00031825 00004CF4
+DBG-TMR100 00031C25 00004D58
+DBG-TMR100 00032025 00004DBC
+[runner] TIMEOUT for 'nic_thru 10.0.2.2 8902 4 4'
+[runner] sending: nic_thru 10.0.2.2 8902 4 4
+DBG-TMR100 00032425 00004E20
+DBG-TMR100 00032825 00004E84
+DBG-TMR100 00032C25 00004EE8
+DBG-TMR100 00033025 00004F4C
+DBG-TMR100 00033425 00004FB0
+DBG-TMR100 00033825 00005014
+DBG-TMR100 00033C25 00005078
+DBG-TMR100 00034025 000050DC
+DBG-TMR100 00034425 00005140
+DBG-TMR100 00034825 000051A4
+DBG-TMR100 00034C25 00005208
+DBG-TMR100 00035025 0000526C
+DBG-TMR100 00035425 000052D0
+DBG-TMR100 00035825 00005334
+DBG-TMR100 00035C25 00005398
+DBG-TMR100 00036025 000053FC
+DBG-TMR100 00036425 00005460
+DBG-TMR100 00036825 000054C4
+DBG-TMR100 00036C25 00005528
+DBG-TMR100 00037025 0000558C
+DBG-TMR100 00037425 000055F0
+DBG-TMR100 00037825 00005654
+DBG-TMR100 00037C25 000056B8
+DBG-TMR100 00038025 0000571C
+DBG-TMR100 00038425 00005780
+DBG-TMR100 00038825 000057E4
+DBG-TMR100 00038C25 00005848
+DBG-TMR100 00039025 000058AC
+DBG-TMR100 00039425 00005910
+DBG-TMR100 00039825 00005974
+DBG-TMR100 00039C25 000059D8
+DBG-TMR100 0003A025 00005A3C
+DBG-TMR100 0003A425 00005AA0
+DBG-TMR100 0003A825 00005B04
+DBG-TMR100 0003AC25 00005B68
+DBG-TMR100 0003B025 00005BCC
+DBG-TMR100 0003B425 00005C30
+DBG-TMR100 0003B825 00005C94
+DBG-TMR100 0003BC25 00005CF8
+DBG-TMR100 0003C025 00005D5C
+DBG-TMR100 0003C425 00005DC0
+DBG-TMR100 0003C825 00005E24
+DBG-TMR100 0003CC25 00005E88
+DBG-TMR100 0003D025 00005EEC
+DBG-TMR100 0003D425 00005F50
+DBG-TMR100 0003D825 00005FB4
+DBG-TMR100 0003DC25 00006018
+DBG-TMR100 0003E025 0000607C
+DBG-TMR100 0003E425 000060E0
+DBG-TMR100 0003E825 00006144
+DBG-TMR100 0003EC25 000061A8
+DBG-TMR100 0003F025 0000620C
+DBG-TMR100 0003F425 00006270
+DBG-TMR100 0003F825 000062D4
+DBG-TMR100 0003FC25 00006338
+DBG-TMR100 00040025 0000639C
+DBG-TMR100 00040425 00006400
+DBG-TMR100 00040825 00006464
+DBG-TMR100 00040C25 000064C8
+DBG-TMR100 00041025 0000652C
+DBG-TMR100 00041425 00006590
+DBG-TMR100 00041825 000065F4
+DBG-TMR100 00041C25 00006658
+DBG-TMR100 00042025 000066BC
+DBG-TMR100 00042425 00006720
+DBG-TMR100 00042825 00006784
+DBG-TMR100 00042C25 000067E8
+DBG-TMR100 00043025 0000684C
+DBG-TMR100 00043425 000068B0
+DBG-TMR100 00043825 00006914
+DBG-TMR100 00043C25 00006978
+DBG-TMR100 00044025 000069DC
+DBG-TMR100 00044425 00006A40
+DBG-TMR100 00044825 00006AA4
+DBG-TMR100 00044C25 00006B08
+DBG-TMR100 00045025 00006B6C
+DBG-TMR100 00045425 00006BD0
+DBG-TMR100 00045825 00006C34
+DBG-TMR100 00045C25 00006C98
+DBG-TMR100 00046025 00006CFC
+DBG-TMR100 00046425 00006D60
+DBG-TMR100 00046825 00006DC4
+DBG-TMR100 00046C25 00006E28
+DBG-TMR100 00047025 00006E8C
+DBG-TMR100 00047425 00006EF0
+DBG-TMR100 00047825 00006F54
+DBG-TMR100 00047C25 00006FB8
+DBG-TMR100 00048025 0000701C
+DBG-TMR100 00048425 00007080
+DBG-TMR100 00048825 000070E4
+DBG-TMR100 00048C25 00007148
+DBG-TMR100 00049025 000071AC
+DBG-TMR100 00049425 00007210
+DBG-TMR100 00049825 00007274
+DBG-TMR100 00049C25 000072D8
+DBG-TMR100 0004A025 0000733C
+DBG-TMR100 0004A425 000073A0
+DBG-TMR100 0004A825 00007404
+DBG-TMR100 0004AC25 00007468
+DBG-TMR100 0004B025 000074CC
+DBG-TMR100 0004B425 00007530
+DBG-TMR100 0004B825 00007594
+DBG-TMR100 0004BC25 000075F8
+DBG-TMR100 0004C025 0000765C
+DBG-TMR100 0004C425 000076C0
+DBG-TMR100 0004C825 00007724
+DBG-TMR100 0004CC25 00007788
+DBG-TMR100 0004D025 000077EC
+DBG-TMR100 0004D425 00007850
+DBG-TMR100 0004D825 000078B4
+DBG-TMR100 0004DC25 00007918
+DBG-TMR100 0004E025 0000797C
+DBG-TMR100 0004E425 000079E0
+DBG-TMR100 0004E825 00007A44
+DBG-TMR100 0004EC25 00007AA8
+DBG-TMR100 0004F025 00007B0C
+DBG-TMR100 0004F425 00007B70
+DBG-TMR100 0004F825 00007BD4
+DBG-TMR100 0004FC25 00007C38

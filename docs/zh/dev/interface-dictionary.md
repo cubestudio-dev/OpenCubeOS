@@ -249,6 +249,10 @@ op define = 228 条 `L1SVC_*` define。
 #define L1SVC_NIC_RW_TEST      18   /* nic_rw_test             */
 #define L1SVC_NIC_WIFI         19   /* wifi [status|scan|...]  */
 #define L1SVC_NIC_BT           20   /* bt [status|usb|test]    */
+#define L1SVC_NIC_I40E         21   /* i40e (X710/XL710)       */
+#define L1SVC_NIC_ICE          22   /* ice (E810)              */
+#define L1SVC_NIC_RTL8126       23   /* rtl8126 (WP-11b)        */
+#define L1SVC_NIC_RTL8126_TEST  24   /* rtl8126_test (WP-11b)   */
 #define L1SVC_SND_SOUND        1   /* sound                   */
 #define L1SVC_SND_HDA          2   /* hda                     */
 #define L1SVC_SND_AC97         3   /* ac97                    */
@@ -495,6 +499,10 @@ Atheros AR81xx/Marvell）+ 无线家族
 | 18 | `L1SVC_NIC_RW_TEST` | `nic_rw_test` | NIC 环回帧测试 |
 | 19 | `L1SVC_NIC_WIFI` | `wifi` | 无线状态；`wifi scan`（被动信标扫描，QEMU 下诚实的 "no radio"）、`wifi test`（核心 + 各家族自检）、`wifi sdio`（SDHCI 总线状态 + 自检） |
 | 20 | `L1SVC_NIC_BT` | `bt` | 蓝牙状态；`bt usb`（HCI-USB）、`bt uart`（H4）、`bt test`（流自检） |
+| 21 | `L1SVC_NIC_I40E` | `i40e` | Intel X710/XL710 状态：队列、RSS、MSI-X、计数器（WP-11a） |
+| 22 | `L1SVC_NIC_ICE` | `ice` | Intel E810 状态（WP-11a） |
+| 23 | `L1SVC_NIC_RTL8126` | `rtl8126` | Realtek RTL8126A 5GbE 状态（WP-11b） |
+| 24 | `L1SVC_NIC_RTL8126_TEST` | `rtl8126_test [mq on|off]` | RTL8126 家族测试；`mq on|off` 让所有在线的 C+ 家族芯片切换队列布局（WP-11b） |
 
 ### 4.4 snd（cat 4）—— services/audio
 

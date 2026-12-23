@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED index (tools/gen_api_docs.py --pages). -->
 
-# Shell command reference (312 commands)
+# Shell command reference (334 commands)
 
 Grouped by the v2 home that registers each command - the tree
 structure is the domain structure. Inside a running system use
 `help -a` (alphabetical) or `help -w` (by work package).
 
-## Other (301)
+## Other (323)
 <a id="other"></a>
 
 - [ab_partition_test](ab_partition_test.md) - ring-3 half of the v2.2.0 `ab_partition_test` command
@@ -20,6 +20,8 @@ structure is the domain structure. Inside a running system use
 - [acpipow](acpipow.md) - ring-3 half of the v2.2.0 `acpipow` command
 - [acpitest](acpitest.md) - ring-3 half of the v2.2.0 `acpitest` command
 - [ahci](ahci.md) - ring-3 half of the v2.2.0 `ahci` command
+- [ahci_status](ahci_status.md) - ring-3 half of the v2.2.0 `ahci_test` command
+- [ahci_stress](ahci_stress.md) - ring-3 half of the v2.2.0 `ahci_test` command
 - [ahci_test](ahci_test.md) - ring-3 half of the v2.2.0 `ahci_test` command
 - [arp](arp.md) - ring-3 half of the v2.2.0 `arp` command
 - [ata](ata.md) - ring-3 half of the v2.2.0 `ata` command
@@ -29,6 +31,7 @@ structure is the domain structure. Inside a running system use
 - [badapp](badapp.md) - legacy flat L1 program
 - [bcm57xx](bcm57xx.md) - ring-3 half of the v2.2.0 `bcm57xx` command
 - [bcm57xx_test](bcm57xx_test.md) - ring-3 half of the v2.2.0 `bcm57xx_test` command
+- [boot-ui](boot-ui.md) - ring-3 L1 app
 - [bt](bt.md) - ring-3 half of the v2.2.0 `bt` command
 - [cat](cat.md) - ring-3 L1 app
 - [checkupdate](checkupdate.md) - ring-3 half of the v2.2.0 `checkupdate` command
@@ -85,6 +88,8 @@ structure is the domain structure. Inside a running system use
 - [es1370_test](es1370_test.md) - ring-3 half of the v2.2.0 `es1370_test` command
 - [exc](exc.md) - ring-3 half of the v2.2.0 `exc` command
 - [exec_test](exec_test.md) - legacy flat L1 program
+- [ext4_joint_stress](ext4_joint_stress.md) - ring-3 L1 app
+- [ext4_verify](ext4_verify.md) - ring-3 L1 app
 - [fatmount](fatmount.md) - ring-3 half of the v2.2.0 `fatmount` command
 - [fatstat](fatstat.md) - ring-3 half of the v2.2.0 `fatstat` command
 - [fdref_test](fdref_test.md) - legacy flat L1 program
@@ -127,6 +132,8 @@ structure is the domain structure. Inside a running system use
 - [i2cget](i2cget.md) - ring-3 half of the v2.2.0 `i2cget` command
 - [i2cset](i2cset.md) - ring-3 half of the v2.2.0 `i2cset` command
 - [i2ctest](i2ctest.md) - ring-3 half of the v2.2.0 `i2ctest` command
+- [i40e](i40e.md) - ring-3 L1 app
+- [ice](ice.md) - ring-3 L1 app
 - [ifconfig](ifconfig.md) - ring-3 L1 app
 - [igb](igb.md) - ring-3 half of the v2.2.0 `igb` command
 - [igb_test](igb_test.md) - ring-3 half of the v2.2.0 `igb_test` command
@@ -140,6 +147,7 @@ structure is the domain structure. Inside a running system use
 - [irtest](irtest.md) - ring-3 half of the v2.2.0 `irtest` command
 - [ixgbe](ixgbe.md) - ring-3 half of the v2.2.0 `ixgbe` command
 - [ixgbe_test](ixgbe_test.md) - ring-3 half of the v2.2.0 `ixgbe_test` command
+- [json_tool](json_tool.md) - ring-3 L1 app
 - [kill](kill.md) - ring-3 L1 app
 - [l1test](l1test.md) - ring-3 L1 app
 - [lang](lang.md) - ring-3 half of the v2.2.0 `lang` command
@@ -158,6 +166,7 @@ structure is the domain structure. Inside a running system use
 - [mkdir](mkdir.md) - ring-3 L1 app
 - [mkfs.exfat](mkfs-exfat.md) - ring-3 half of the v2.2.0 `mkfs.exfat` command
 - [mkfs.ext4](mkfs-ext4.md) - ring-3 half of the v2.2.0 `mkfs.ext4` command
+- [mkfs.fat](mkfs-fat.md) - ring-3 L1 app
 - [mkfs.fat32](mkfs-fat32.md) - ring-3 half of the v2.2.0 `mkfs.fat32` command
 - [mmap_multi](mmap_multi.md) - legacy flat L1 program
 - [mmap_test](mmap_test.md) - legacy flat L1 program
@@ -172,8 +181,13 @@ structure is the domain structure. Inside a running system use
 - [netstat](netstat.md) - ring-3 L1 app
 - [nf_test](nf_test.md) - ring-3 half of the v2.2.0 `nf_test` command
 - [nic_rw_test](nic_rw_test.md) - ring-3 half of the v2.2.0 `nic_rw_test` command
+- [nic_thru](nic_thru.md) - ring-3 L1 app
 - [nice](nice.md) - ring-3 half of the v2.2.0 `nice` command
 - [nvme](nvme.md) - ring-3 half of the v2.2.0 `nvme` command
+- [nvme_conc](nvme_conc.md) - ring-3 L1 app
+- [nvme_fault](nvme_fault.md) - ring-3 L1 app
+- [nvme_status](nvme_status.md) - ring-3 L1 app
+- [nvme_stress](nvme_stress.md) - ring-3 L1 app
 - [nvme_test](nvme_test.md) - ring-3 half of the v2.2.0 `nvme_test` command
 - [other_nic_test](other_nic_test.md) - ring-3 half of the v2.2.0 `other_nic_test` command
 - [p0leak](p0leak.md) - legacy flat L1 program
@@ -214,6 +228,8 @@ structure is the domain structure. Inside a running system use
 - [rtl810x_test](rtl810x_test.md) - ring-3 half of the v2.2.0 `rtl810x_test` command
 - [rtl8125](rtl8125.md) - ring-3 half of the v2.2.0 `rtl8125` command
 - [rtl8125_test](rtl8125_test.md) - ring-3 half of the v2.2.0 `rtl8125_test` command
+- [rtl8126](rtl8126.md) - ring-3 L1 app
+- [rtl8126_test](rtl8126_test.md) - ring-3 L1 app
 - [rtl8139](rtl8139.md) - ring-3 half of the v2.2.0 `rtl8139` command
 - [rtl8139_test](rtl8139_test.md) - ring-3 half of the v2.2.0 `rtl8139_test` command
 - [rtl8168](rtl8168.md) - ring-3 half of the v2.2.0 `rtl8168` command
@@ -224,6 +240,7 @@ structure is the domain structure. Inside a running system use
 - [sb16_test](sb16_test.md) - ring-3 half of the v2.2.0 `sb16_test` command
 - [sched](sched.md) - ring-3 L1 app
 - [scsi](scsi.md) - ring-3 half of the v2.2.0 `scsi` command
+- [scsi_stress](scsi_stress.md) - ring-3 L1 app
 - [scsitest](scsitest.md) - ring-3 half of the v2.2.0 `scsitest` command
 - [sed](sed.md) - ring-3 L1 app
 - [select_test](select_test.md) - legacy flat L1 program
@@ -256,7 +273,10 @@ structure is the domain structure. Inside a running system use
 - [tcpcc_test](tcpcc_test.md) - ring-3 half of the v2.2.0 `tcpcc_test` command
 - [tcpstats](tcpstats.md) - ring-3 half of the v2.2.0 `tcpstats` command
 - [tcptest](tcptest.md) - ring-3 half of the v2.2.0 `tcptest` command
+- [test_bss](test_bss.md) - ring-3 L1 app
+- [test_min](test_min.md) - ring-3 L1 app
 - [timer](timer.md) - ring-3 half of the v2.2.0 `timer` command
+- [tm-vm](tm-vm.md) - ring-3 L1 app
 - [top](top.md) - ring-3 L1 app
 - [touch](touch.md) - ring-3 L1 app
 - [touchpad](touchpad.md) - ring-3 half of the v2.2.0 `touchpad` command
@@ -299,6 +319,8 @@ structure is the domain structure. Inside a running system use
 - [uvc](uvc.md) - ring-3 half of the v2.2.0 `uvc` command
 - [uvctest](uvctest.md) - ring-3 half of the v2.2.0 `uvctest` command
 - [vi](vi.md) - ring-3 L1 app
+- [virtio_blk_conc](virtio_blk_conc.md) - ring-3 L1 app
+- [virtio_blk_stress](virtio_blk_stress.md) - ring-3 L1 app
 - [virtio_blk_test](virtio_blk_test.md) - ring-3 half of the v2.2.0 `virtio_blk_test` command
 - [virtio_snd_test](virtio_snd_test.md) - ring-3 half of the v2.2.0 `virtio_snd_test` command
 - [virtiosnd](virtiosnd.md) - ring-3 half of the v2.2.0 `virtiosnd` command

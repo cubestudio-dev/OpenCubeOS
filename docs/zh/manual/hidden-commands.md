@@ -74,7 +74,7 @@ ring-3 探针形式链接。它们都是普通的注册表命令 —— 在
 
 | 命令 | 测试内容 | 运行 | 健康输出 |
 |---------|---------------|-----|----------------|
-| `e1000e_test`, `igb_test`, `ixgbe_test`, `bcm57xx_test`, `rtl810x_test`, `rtl8125_test`, `rtl8139_test`, `rtl8168_test` (8) | 每驱动寄存器探针 + 环回 | `<name>_test` | PASS，或无卡时如实的 `init failed` |
+| `e1000e_test`, `igb_test`, `ixgbe_test`, `bcm57xx_test`, `rtl810x_test`, `rtl8125_test`, `rtl8126_test`, `rtl8139_test`, `rtl8168_test` (9) | 每驱动寄存器探针 + 环回；Realtek C+ 系列的四个自测还接受 `mq on\|off`（该家族的多队列开关） | `<name>_test` | PASS，或无卡时如实跳过 |
 | `nic_rw_test` | 经块无关 API 的 NIC 帧环回 | `nic_rw_test` | PASS；无卡时 `no NICs registered => SKIP` |
 | `other_nic_test` | 尽力而为的家族（3c59x / nForce / Atheros AR81xx / Marvell） | `other_nic_test` | PASS 或如实跳过 |
 

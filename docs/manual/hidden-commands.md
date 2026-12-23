@@ -74,7 +74,7 @@ Backing tooling: `tools/make_update_pkg.sh` (package builder) and
 
 | Command | What it tests | Run | Healthy output |
 |---------|---------------|-----|----------------|
-| `e1000e_test`, `igb_test`, `ixgbe_test`, `bcm57xx_test`, `rtl810x_test`, `rtl8125_test`, `rtl8139_test`, `rtl8168_test` (8) | per-driver register probe + loopback | `<name>_test` | PASS, or honest `init failed` when the card is absent |
+| `e1000e_test`, `igb_test`, `ixgbe_test`, `bcm57xx_test`, `rtl810x_test`, `rtl8125_test`, `rtl8126_test`, `rtl8139_test`, `rtl8168_test` (9) | per-driver register probe + loopback; the four Realtek C+ tests also take `mq on\|off` (the family's multi-queue switch) | `<name>_test` | PASS, or an honest skip when the card is absent |
 | `nic_rw_test` | NIC frame loopback through the block-neutral API | `nic_rw_test` | PASS; `no NICs registered => SKIP` when none |
 | `other_nic_test` | the best-effort families (3c59x / nForce / Atheros AR81xx / Marvell) | `other_nic_test` | PASS or honest skip |
 

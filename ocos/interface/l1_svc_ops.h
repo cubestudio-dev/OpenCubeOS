@@ -92,6 +92,8 @@
 #define L1SVC_NIC_BT           20   /* bt [status|usb|test]    */
 #define L1SVC_NIC_I40E         21   /* i40e (X710/XL710)       */
 #define L1SVC_NIC_ICE          22   /* ice (E810)              */
+#define L1SVC_NIC_RTL8126       23   /* rtl8126 (WP-11b)        */
+#define L1SVC_NIC_RTL8126_TEST  24   /* rtl8126_test (WP-11b)   */
 #define L1SVC_SND_SOUND        1   /* sound                   */
 #define L1SVC_SND_HDA          2   /* hda                     */
 #define L1SVC_SND_AC97         3   /* ac97                    */

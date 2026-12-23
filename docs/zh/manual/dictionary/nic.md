@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# 应用字典 - 网卡 (20)
+# 应用字典 - 网卡 (22)
 
 ### bcm57xx
 
@@ -275,6 +275,52 @@ ush>
 rtl8125_test
 [rtl8125_test] device not present in this environment => SKIPPED (needs real hardware; no fake
     output is produced for absent devices)
+ush> 
+```
+
+### rtl8126
+
+| 字段 | 值 |
+|---|---|
+| 名称 | rtl8126 |
+| 分类 | 网卡 |
+| 功能 | RTL8126 网卡状态 |
+| 用法 | `rtl8126` |
+| 来源 | `ocos/services/net/src/svc_net_nic_cmds.c`（命令体），经 `svc_net_nic_l1.c` 分发 |
+
+**实际执行示例**（QEMU 没有 RTL8126 模型，命令如实报告设备不存在，不输出编造的状态；
+真机上的输出尚待验证——真机待验）：
+
+```
+rtl8126
+rtl8126: not present
+ush> 
+```
+
+### rtl8126_test
+
+| 字段 | 值 |
+|---|---|
+| 名称 | rtl8126_test |
+| 分类 | 网卡 |
+| 功能 | RTL8126 驱动测试，兼作 C+ 家族的多队列开关 |
+| 用法 | `rtl8126_test [mq on\|off]` |
+| 来源 | `ocos/services/net/src/svc_net_nic_cmds.c`（命令体），经 `svc_net_nic_l1.c` 分发 |
+
+`mq on` / `mq off` 让 C+ 描述符环家族（rtl8168 / rtl8125 / rtl8126 / rtl810x）中每一颗已启动的芯片
+从下一个轮询节拍起改用「4 个接收队列 + RSS」或单队列，并打印切换了几颗芯片。在尚未经过硬件验证的
+多队列路径出问题的机器上，这是退路。其他参数只打印用法行。
+
+**实际执行示例**（QEMU 中没有 RTL8126 设备：测试跳过、不输出假结果；开关报告 0 颗芯片）：
+
+```
+rtl8126_test
+[rtl8126_test] device not present in this environment => SKIPPED (needs real hardware; no fake
+    output is produced for absent devices)
+ush> rtl8126_test mq on
+[rtl8126_test] multi-queue=on scheduled for 0 device(s), applies on the next poll tick (see the family status command)
+ush> rtl8126_test mq bogus
+usage: <rtl family>_test [mq on|off]
 ush> 
 ```
 

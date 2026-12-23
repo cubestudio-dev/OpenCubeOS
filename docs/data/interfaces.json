@@ -1,6 +1,6 @@
 {
- "declared_total": 114,
- "l1_official_count": 235,
+ "declared_total": 117,
+ "l1_official_count": 237,
  "l1svc_categories": 20,
  "v1_declaration_entries": 278,
  "v1_survivors_public": 263,
@@ -67,6 +67,7 @@
    "driver_nic_recv",
    "driver_nic_link_status",
    "driver_nic_get_mac",
+   "driver_nic_set_mac",
    "driver_nic_num_devices",
    "driver_nic_get_device",
    "driver_nic_find_by_type",
@@ -82,6 +83,8 @@
    "driver_nic_rtl8139_print_state",
    "rtl8168_print_state",
    "rtl8125_print_state",
+   "rtl8126_print_state",
+   "rtl8169_set_multiqueue",
    "rtl810x_print_state",
    "bcm57xx_print_state"
   ],

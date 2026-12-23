@@ -15,9 +15,17 @@ drives the kernel TLS 1.2 client (wget https) inside QEMU:
       kernel fail PROMPTLY instead of hanging
 
 Usage: python3 tools/run_fix4_https_e2e.py [outlog]
-Exit code: number of failed checks."""
+Exit code: number of failed checks.
+
+WP-11b: OC_NETDEV selects the QEMU NIC model the gate boots with
+(default e1000); the Realtek wired package runs the same gate with
+OC_NETDEV=rtl8139 so the upper-protocol joint test really rides the
+Realtek driver.  The model in use is printed on the first log line."""
 import os, re, socket, subprocess, sys, time
 import pexpect
+
+# WP-11b: QEMU NIC model under test (the variable tools/qemu_runner.py reads).
+NETDEV_MODEL = os.environ.get("OC_NETDEV", "e1000").strip() or "e1000"
 
 OC_TOOLS = os.environ.get("OC_TOOLS", os.path.expanduser("~/opt/extract"))
 def _oc_tools_layout(root):
@@ -117,7 +125,7 @@ def boot_guest(port, path_out, insecure=False):
         "-m","512M","-cdrom",f"{ROOT}/build/opencube.iso","-boot","d",
         "-L",os.path.join(_OC_SHAREDIR, "qemu"),"-L",os.path.join(_OC_SHAREDIR, "seabios"),
         "-vga","std","-display","none","-monitor","none","-no-reboot",
-        "-drive","if=ide,format=raw,file=%s/build/etc.img" % ROOT,"-netdev","user,id=n1","-device","e1000,netdev=n1",
+        "-drive","if=ide,format=raw,file=%s/build/etc.img" % ROOT,"-netdev","user,id=n1","-device",f"{NETDEV_MODEL},netdev=n1",
         "-serial",f"unix:{ser},server=on,wait=on",
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     sock = None
@@ -240,6 +248,7 @@ def reset_etc_img():
 
 
 def main():
+    print(f"[netdev model] {NETDEV_MODEL}")
     cert, key, dh = make_certs()
     results = []
 
@@ -365,7 +374,7 @@ def main():
                 "-m","512M","-cdrom",f"{ROOT}/build/opencube.iso","-boot","d",
                 "-L",os.path.join(_OC_SHAREDIR, "qemu"),"-L",os.path.join(_OC_SHAREDIR, "seabios"),
                 "-vga","std","-display","none","-monitor","none","-no-reboot",
-                "-drive","if=ide,format=raw,file=%s/build/etc.img" % ROOT,"-netdev","user,id=n1","-device","e1000,netdev=n1",
+                "-drive","if=ide,format=raw,file=%s/build/etc.img" % ROOT,"-netdev","user,id=n1","-device",f"{NETDEV_MODEL},netdev=n1",
                 "-serial",f"unix:{ser},server=on,wait=on",
             ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
             sock = None

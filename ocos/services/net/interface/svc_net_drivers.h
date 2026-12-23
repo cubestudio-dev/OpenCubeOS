@@ -16,10 +16,12 @@
  *   e1000e   Intel 82574/82540-family PCIe/PCI GbE   (8086:10D3, 100E, 100F, 10EA, 15B8)
  *   igb      Intel 82575/82576 server GbE            (8086:10C9, 1521)
  *   ixgbe    Intel 82598/82599 10GbE                 (8086:10FB, 1563)
- *   rtl8139  Realtek RTL8139 100M                    (10EC:8139)
- *   rtl8168  Realtek RTL8168/8111 GbE                (10EC:8168, 8161)
- *   rtl8125  Realtek RTL8125 2.5G                    (10EC:8125)
- *   rtl810x  Realtek RTL810x 100M                    (10EC:8136, 8137)
+ *   rtl8139  Realtek RTL8139/8139D/8100 100M (10EC:8139, 8138; 1113:1211)
+ *   rtl8168  Realtek RTL8169/8110 + RTL8168/8111 B~FP + RTL8117
+ *            (10EC:8168 and every revision ID in the r8169 PCI table)
+ *   rtl8125  Realtek RTL8125A/B/BP/D 2.5G   (10EC:8125, 3000)
+ *   rtl8126  Realtek RTL8126A 5G            (10EC:8126)   WP-11b
+ *   rtl810x  Realtek RTL810x 100M           (10EC:8136)
  *   bcm57xx  Broadcom BCM57xx/BCM440x GbE            (14E4:16xx, 17xx, 440x)
  *   other    3c59x / nForce / Atheros AR81xx / Marvell (best-effort detect)
  *
@@ -79,6 +81,14 @@ int  driver_nic_link_status(driver_nic_device_t *dev);
 /* Station address: 0 on success, -1 on error. */
 int  driver_nic_get_mac(driver_nic_device_t *dev, u8 mac[6]);
 
+/* WP-11b (spec 4.7 "MAC 读写"): write the station address of a
+ * registered NIC through its driver.  Returns 0 only when the driver
+ * confirmed the new address on the device; -1 when the driver has no
+ * set_mac operation or the device refused the value.  The registry's
+ * MAC copy is updated on success, so later get_mac calls agree with the
+ * silicon. */
+int  driver_nic_set_mac(driver_nic_device_t *dev, const u8 mac[6]);
+
 /* ---- Registry helpers ---- */
 int  driver_nic_num_devices(void);
 driver_nic_device_t *driver_nic_get_device(int idx);
@@ -109,6 +119,13 @@ void driver_nic_ice_print_state(void);
 void driver_nic_rtl8139_print_state(void);
 void rtl8168_print_state(void);
 void rtl8125_print_state(void);
+void rtl8126_print_state(void);   /* WP-11b */
+/* WP-11b: switch the RX layout of every up chip of the C+ descriptor-ring
+ * family (rtl8168/rtl8125/rtl8126/rtl810x): 1 = four RX queues + RSS on
+ * the chips that have them, 0 = one queue.  The re-initialisation runs in
+ * the polled path at the next tick.  Returns how many devices will
+ * switch. */
+int rtl8169_set_multiqueue(int enable);
 void rtl810x_print_state(void);
 void bcm57xx_print_state(void);
 

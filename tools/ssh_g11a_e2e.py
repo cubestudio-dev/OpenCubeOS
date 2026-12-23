@@ -17,6 +17,10 @@ network stack, an unhealthy harness channel.
 import os, sys, time, subprocess, socket
 import paramiko
 
+# WP-11b: QEMU NIC model under test (default e1000; the Realtek wired
+# package runs this gate with OC_NETDEV=rtl8139).
+NETDEV_MODEL = os.environ.get("OC_NETDEV", "e1000").strip() or "e1000"
+
 OC_TOOLS = os.environ.get("OC_TOOLS", os.path.expanduser("~/opt/extract"))
 def _oc_tools_layout(root):
     """Resolve the toolchain layout.
@@ -51,6 +55,7 @@ if not os.path.exists(QEMU):
 
 def main():
     iso = sys.argv[1]
+    print(f"[g11a] netdev model: {NETDEV_MODEL}", flush=True)
     # host ssh server for test A
     server = subprocess.Popen(
         ["python3", "tools/paramiko_sshd.py", "2222"],
@@ -70,7 +75,7 @@ def main():
         "-display", "none", "-monitor", "none", "-no-reboot", "-snapshot",
         "-netdev", "user,id=n1,hostfwd=tcp::2223-:22",
         "-object", "filter-dump,id=f0,netdev=n1,file=/tmp/g11a_net.pcap",
-        "-device", "e1000,netdev=n1",
+        "-device", f"{NETDEV_MODEL},netdev=n1",
         "-drive", "if=ide,format=raw,file=build/etc.img",
         "-serial", f"unix:{ser},server=on,wait=on",
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
