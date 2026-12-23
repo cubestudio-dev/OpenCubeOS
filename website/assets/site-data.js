@@ -11,7 +11,7 @@
 window.SITE_DATA = {
   version: "3.0.0-WP-11b-realtek-wired-nic",
   build: 634,
-  date: "2026-12-24",
+  date: "2026-12-23",
   changes: "3.0.0-WP-11b-realtek-wired-nic release - see the GitHub release note for the change list",
   description: {
     en: "3.0.0-WP-11b-realtek-wired-nic release - see the GitHub release note for the change list",
@@ -47,7 +47,7 @@ window.SITE_DATA = {
      in assets/app.js). */
   dev: {
     version: "3.0.0-WP-11b-realtek-wired-nic",
-    date: "2026-12-24",
+    date: "2026-12-23",
     assets: {
       opencube: {
         name: "opencube-3.0.0-WP-11b-realtek-wired-nic.iso",

@@ -31,11 +31,12 @@ title: History — the complete version archive
 &gt; **截图纪律不变**：有真实截图的页放图；没有的页**如实写"没有"**并说明是
 &gt; 截图采集空缺还是该版本在当前工具链不可编译 —— **绝不用新版本画面冒充，也不放占位图**。
 
-## All 120 versions
+## All 121 versions
 
 | Date | Version | Page |
 |---|---|---|
-| 2026-12-10 | **3.0.0-WP-fs-unification-rebase (CURRENT)** | [打开](./3-0-0-wp-fs-unification-rebase) |
+| 2026-12-23 | **3.0.0-WP-11b-realtek-wired-nic (CURRENT)** | [打开](./3-0-0-wp-11b-realtek-wired-nic) |
+| 2026-12-10 | 3.0.0-WP-fs-unification-rebase | [打开](./3-0-0-wp-fs-unification-rebase) |
 | 2026-12-09 | 3.0.0-WP-10b-storage-nvme | [打开](./3-0-0-wp-10b-storage-nvme) |
 | 2026-12-09 | v3.0.0-WP-10a-storage-ata-ahci | [打开](./3-0-0-wp-10a-storage-ata-ahci) |
 | 2026-12-06 | v3.0.0-WP-legacy-tech-debt-cleanup | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) |

@@ -1,7 +1,7 @@
 {
     "version": "3.0.0-WP-11b-realtek-wired-nic",
     "build": 634,
-    "time": "2026-12-24",
+    "time": "2026-12-23",
     "changes": "3.0.0-WP-11b-realtek-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
         "en": "3.0.0-WP-11b-realtek-wired-nic release. See the GitHub release note for the full change list, new interfaces and known issues.",

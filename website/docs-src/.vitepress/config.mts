@@ -158,7 +158,8 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'The complete version archive', link: '/history/' },
-            { text: 'CURRENT — 3.0.0-WP-fs-unification-rebase', link: '/history/3-0-0-wp-fs-unification-rebase' },
+            { text: 'CURRENT — 3.0.0-WP-11b-realtek-wired-nic', link: '/history/3-0-0-wp-11b-realtek-wired-nic' },
+            { text: '3.0.0-WP-fs-unification-rebase', link: '/history/3-0-0-wp-fs-unification-rebase' },
             { text: 'v3.0.0-WP-10b-storage-nvme', link: '/history/3-0-0-wp-10b-storage-nvme' },
             {
               text: 'Deep pages (WP-01 … WP-08a)',
