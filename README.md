@@ -5,30 +5,21 @@
 
 ⚠️ Project Status / 项目状态 ⚠️
 
-OpenCubeOS 当前处于开发暂停状态（自 UTC+8 2026-12-20 起），暂停原因为维护者环境问题。已发布版本、文档与 Release 等资产保持可用，但暂停期间暂不接受新功能合并与问题修复承诺。
-预计将于 UTC+8 2027-01-20 左右恢复开发，届时将更新本通知。CubeStudio 团队将持续维护 OpenCubeOS，项目不会终止开发。
+OpenCubeOS 曾因维护者环境问题自 UTC+8 2026-12-20 起暂停开发，现处于**开发准备/恢复中**状态（自 UTC+8 2026-12-23 起）：开发环境已重建并通过基线验证（四组件构建零错误零警告、L1 回归 33/33、严格矩阵 BIOS+UEFI 双绿），下一工作包 WP-11b-realtek-wired-nic 尚未开始。已发布版本、文档与 Release 等资产保持可用。本通知将随实际状态更新。CubeStudio 团队将持续维护 OpenCubeOS，项目不会终止开发。
 
-OpenCubeOS is currently in a development pause (effective 2026-12-20, UTC+8) due to maintainer environment issues. Released versions, documentation, and release assets remain available, but no commitment is made for new features or bug fixes during this period.
-Development is expected to resume around 2027-01-20 (UTC+8). This notice will be updated accordingly. The CubeStudio team remains committed to OpenCubeOS — the project will not be discontinued.
+OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues and is now in **development preparation / recovery** (since 2026-12-23, UTC+8): the development environment has been rebuilt and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); the next work package, WP-11b-realtek-wired-nic, has not started. Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS — the project will not be discontinued.
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-severe-fix-and-closure** - the severe-fix
-and closure line, five field-reported defects root-caused and closed:
-the **VMware boot crawl** (un-paced port-I/O poll loops + a false
-"command dropped" verdict retry storm - every hot poll is now paced by
-a zero-port-I/O TSC pause, the drop verdict is wall-clock gated; QEMU
-measured 446x fewer port I/Os per boot), the **K-08 banner race**
-(closed by construction - 20/20 consecutive boots with the real
-version string), the **K-09 E2E "network" failures** (misdiagnosed -
-the kernel stack proved healthy with its own counters; the real
-defects were the test harness and a COM1 RX edge-loss window, now
-fixed - HTTPS E2E 8/8, SSH outbound green), the **K-10 OCIRE UEFI
-death** (the wrong PE behind the BOOTX64.EFI entry - the OCIRE battery
-14/14 for the first time), and the **update full chain**
-(the L1 update wizard -> OTA download -> A/B slot -> flash, proven
-end-to-end with a byte-identical flash proof, plus the RFC 2131 DHCP
-retransmission the wizard used to trip over). A pure L0
+Current release: **3.0.0-WP-11a-intel-wired-nic** - the
+Intel wired NIC line: every register constant of the Intel wired NIC
+drivers is traceable to a manual address and line number (e1000e,
+igb, ixgbe, i40e, ice; I217 supported on verified same-layout
+evidence), E835 implemented as an explicitly B-grade driver because
+Intel published no register manual for it, and two real
+protocol-stack defects found and fixed (synchronous SSH session
+logging on the critical path, and sshd's session probe greeting a
+live session with a second banner). A pure L0
 service kernel (no shell, no TUI, no IME in L0) with the driver
 framework (device tree, power hooks, hotplug, failure isolation,
 deterministic init order), **269 ring-3 programs** under

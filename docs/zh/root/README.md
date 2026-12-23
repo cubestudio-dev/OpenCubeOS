@@ -5,8 +5,8 @@
 
 **一个从零写起、直接启动进 Ring 3 的 x86_64 内核。**
 
-当前发布：**3.0.0-WP-boot-stack-vmware-and-nak-rebase**——OCBL
-引导加载器（引导链 NAK 重构）+ VMware 串口/VGA/EFER 独立性修复（F1–F4，双固件轨严格矩阵启动）、纯 L0 服务内核（L0 里没有 shell、没有 TUI、没有
+当前发布：**3.0.0-WP-11a-intel-wired-nic**——Intel
+有线网卡包：Intel 有线网卡驱动中的每一个寄存器常量都可追溯到手册地址与行号（e1000e、igb、ixgbe、i40e、ice；I217 基于经验证的同布局证据支持），E835 因 Intel 未发布寄存器手册而以明确的 B 级方式实现，协议栈中发现并修复了两个真实缺陷（同步日志位于入站 SSH 关键路径，以及 sshd 的会话探测向活会话发出第二个 banner）。纯 L0 服务内核（L0 里没有 shell、没有 TUI、没有
 IME）、`ocos/l1apps/` 下的 **301 个 Ring-3 程序**——现在围绕
 **8 个合并大应用**组织（`update` / `disk-tool` / `net-tool` /
 `sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`），每一个
