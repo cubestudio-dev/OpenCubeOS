@@ -1,0 +1,4 @@
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso            10309632 bytes  server digest sha256:64472c21bd9c37b42616212ce56c639347511014a8b227009bfdcca9b7be1c5d  MATCHES-LOCAL
+ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso                 5326848 bytes  server digest sha256:765df8f4c2979fad8885cf7e75fb3455eac7e14584e146047ccb4108667830ff  MATCHES-LOCAL
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz   1215454 bytes  server digest sha256:d3aae25a7d3ec41751d8643fe42dd30fe3a00121da240d7174c491b702f3f5c8  MATCHES-LOCAL
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip        17584419 bytes  server digest sha256:d83d0caa4562bfc7957d5881cb75c56a05e50959ebbddee1cd7f0033adef8262  MATCHES-LOCAL

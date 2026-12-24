@@ -1,0 +1,31 @@
+1) download page assets (HTTP GET, sha256 of the received bytes)
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso        HTTP 200  10309632 bytes  IDENTICAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip    HTTP 200  17584419 bytes  IDENTICAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz HTTP 200   1215454 bytes  IDENTICAL
+   ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso            HTTP 200   5326848 bytes  IDENTICAL
+2) site data files against the local tree
+   assets/site-data.js    HTTP 200  IDENTICAL
+   assets/history-data.js HTTP 200  IDENTICAL
+   update.json            HTTP 200  IDENTICAL
+   update-v2.json         HTTP 200  IDENTICAL
+3) pages
+   /                                                HTTP 200  version-string-present=False
+   /history.html                                    HTTP 200  version-string-present=False
+   /download.html                                   HTTP 200  version-string-present=False
+   /docs/index.html                                 HTTP 200  version-string-present=True
+   /docs/history/3-0-0-wp-11b-realtek-wired-nic-fix1.html HTTP 200  version-string-present=True
+   /docs/history/3-0-0-wp-11b-realtek-wired-nic-fix1 HTTP 200  version-string-present=True
+   /docs/                                           HTTP 200  version-string-present=True
+   /assets/site-data.js                             HTTP 200  version-string-present=True
+   /assets/history-data.js                          HTTP 200  version-string-present=True
+   /update.json                                     HTTP 200  version-string-present=True
+   /update-v2.json                                  HTTP 200  version-string-present=True
+4) GitHub Release (token last4=JGAL)
+   API HTTP 200
+   release id 496320128, draft=False, prerelease=False, published_at=2026-12-24T15:57:18Z, tag=v3.0.0-WP-11b-realtek-wired-nic-fix1
+   ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso              5326848 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip     17584419 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz   1215454 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso         10309632 bytes digest MATCHES-LOCAL
+   assets: 4
+RESULT: ALL MATCH

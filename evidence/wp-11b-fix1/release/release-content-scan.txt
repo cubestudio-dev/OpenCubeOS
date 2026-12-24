@@ -1,0 +1,4 @@
+content scan for token plaintext and the private mirror name (counts only; run before the closing commit)
+evidence/wp-11b-fix1/** + the closing report: 426 files, 15113044 bytes; token hits (FyqA, nWFk, JGAL order): [0, 0, 0]; files with the private mirror name: 0
+the published site as built (website/out): 3939 files, 270096967 bytes; token hits: [0, 0, 0]; private mirror name: 0
+the release note and the Releases API pages 1-2 (release bodies + asset lists): 3 files, 1049851 bytes; token hits: [0, 0, 0]; private mirror name: 0

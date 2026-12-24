@@ -1,0 +1,55 @@
+WP-11b-fix1 private mirror sync - two attempts on 2026-12-25
+
+=== first attempt (00:22:19 +0800): REJECTED, non-fast-forward. The local remote-tracking ref
+    refs/remotes/private/main was 58ff4ef24 (the mirror head recorded on 2026-12-24 08:10); the
+    mirror's main had moved to ad1d21359 at 08:19 that day (the last WP-11b sync, whose record was
+    only in that package's final reply). Nothing was written to the mirror. The fetch that followed
+    needed 4 attempts (3 x 'GnuTLS recv error (-110): The TLS connection was non-properly
+    terminated'); then the same sync was built on the fetched head. Raw log, URL redacted:
+    private mirror sync at 2026-12-25 00:22:19 +0800
+    previous mirror head: 58ff4ef24650039166ce48a4a1c8014a1df78800 (snapshot of public f5beb94)
+    public commit: fcd092bbbff90903712638b587e1b96573c61315 (release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT)
+    public tree: 103077fe284266f2f0076ec4463af9abb1e5be74
+    new mirror commit: e1b347f2f3b975b5d17df90d7089f4c4dd9d65cf
+    oc-os tree of the new commit: 103077fe284266f2f0076ec4463af9abb1e5be74 (== public tree: checked)
+    paths that differ: 465
+    message:
+      mirror: public main fcd092b (release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT)
+      
+      Mirror of the public fcd092b commit.
+      fcd092bbbff90903712638b587e1b96573c61315 ("release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT"): snapshot of the public main branch at this commit.
+      
+      Range: f5beb94..fcd092b (13 public commit(s)).
+      Path set: 465 path(s) differ between the previous snapshot tree and this one (first: INTERFACES.md KNOWN_ISSUES.md Makefile README.md docs/data/commands.json docs/data/interfaces.json docs/data/stats.json docs/dev/e2e-suites.md docs/history/3-0-0-wp-11b-realtek-wired-nic-fix1.md docs/history/index.md docs/manual/commands/index.md docs/manual/commands/nic_offload.md ...).
+      Acceptance: the committed oc-os/ tree equals the public fcd092b tree (hash 103077fe284266f2f0076ec4463af9abb1e5be74).
+    $ git push <private mirror> e1b347f2f3b975b5d17df90d7089f4c4dd9d65cf:refs/heads/main   (askpass, token not on the command line)
+    To https://github.com/<private-mirror>.git
+     ! [rejected]            e1b347f2f3b975b5d17df90d7089f4c4dd9d65cf -> main (non-fast-forward)
+    error: failed to push some refs to 'https://github.com/<private-mirror>.git'
+    hint: Updates were rejected because the tip of your current branch is behind
+    hint: its remote counterpart. If you want to integrate the remote changes,
+    hint: use 'git pull' before pushing again.
+    hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+    push exit=1
+
+=== second attempt (00:31:32 +0800), on the fetched head: pushed. Raw log, URL redacted:
+private mirror sync at 2026-12-25 00:31:32 +0800
+previous mirror head: ad1d21359a442bbe721f6e0c81bb4a007c99cfe1 (snapshot of public 6d1ffd6)
+public commit: fcd092bbbff90903712638b587e1b96573c61315 (release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT)
+public tree: 103077fe284266f2f0076ec4463af9abb1e5be74
+new mirror commit: 5472d5f6493fdee4f8204c3708d4d01d5967c491
+oc-os tree of the new commit: 103077fe284266f2f0076ec4463af9abb1e5be74 (== public tree: checked)
+paths that differ: 462
+message:
+  mirror: public main fcd092b (release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT)
+  
+  Mirror of the public fcd092b commit.
+  fcd092bbbff90903712638b587e1b96573c61315 ("release(website): 3.0.0-WP-11b-realtek-wired-nic-fix1 history page, index "All 122 versions", sidebar CURRENT"): snapshot of the public main branch at this commit.
+  
+  Range: 6d1ffd6..fcd092b (12 public commit(s)).
+  Path set: 462 path(s) differ between the previous snapshot tree and this one (first: INTERFACES.md KNOWN_ISSUES.md Makefile README.md docs/data/commands.json docs/data/interfaces.json docs/data/stats.json docs/dev/e2e-suites.md docs/history/3-0-0-wp-11b-realtek-wired-nic-fix1.md docs/history/index.md docs/manual/commands/index.md docs/manual/commands/nic_offload.md ...).
+  Acceptance: the committed oc-os/ tree equals the public fcd092b tree (hash 103077fe284266f2f0076ec4463af9abb1e5be74).
+$ git push <private mirror> 5472d5f6493fdee4f8204c3708d4d01d5967c491:refs/heads/main   (askpass, token not on the command line)
+To https://github.com/<private-mirror>.git
+   ad1d21359..5472d5f64  5472d5f6493fdee4f8204c3708d4d01d5967c491 -> main
+push exit=0

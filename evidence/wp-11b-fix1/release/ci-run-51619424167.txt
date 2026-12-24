@@ -1,0 +1,21 @@
+CI run (fetched 2026-12-24T16:18Z from the GitHub API; commit fffb87b1ad95ce4c40c8be4d9fac85421053b7d4)
+id: 51619424167
+name: build
+event: push
+head_branch: main
+head_sha: fffb87b1ad95ce4c40c8be4d9fac85421053b7d4
+status: completed
+conclusion: success
+created_at: 2026-12-24T15:55:36Z
+updated_at: 2026-12-24T15:57:32Z
+html_url: https://github.com/cubestudio-dev/OpenCubeOS/actions/runs/51619424167
+job: 159551249706 | 3.0.0 build (0-warning gate) | success
+   step: Set up job                                              success
+   step: Checkout                                                success
+   step: Install toolchain                                       success
+   step: Select compiler (prefer gcc-14, the release compiler)   success
+   step: Build (make all - full WP-13 pipeline)                  success
+   step: Verify artifacts                                        success
+   step: Verify make clean leaves no products                    success
+   step: Post Checkout                                           success
+   step: Complete job                                            success

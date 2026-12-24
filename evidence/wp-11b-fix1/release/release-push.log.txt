@@ -1,0 +1,77 @@
+push at 2026-12-24 23:32:38 +0800
+local: bfeb8552bac33e9b132b7ef9423690e16ee3628a main, tag target bf562a63cd68e3ff77c7dfe35f26bc4c15e47e17 (annotated tag object ff56008bb4815b9f75a77403e885db6b912caea3)
+remote before: main 6d1ffd635588135e3b0f08c0362e1757012a35b5, tag 
+$ git push origin main
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   6d1ffd635..bfeb8552b  main -> main
+push main exit=0
+$ git push origin v3.0.0-WP-11b-realtek-wired-nic-fix1
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ * [new tag]             v3.0.0-WP-11b-realtek-wired-nic-fix1 -> v3.0.0-WP-11b-realtek-wired-nic-fix1
+push tag exit=0
+remote after: bfeb8552bac33e9b132b7ef9423690e16ee3628a	 ff56008bb4815b9f75a77403e885db6b912caea3	 
+
+docs correction at 2026-12-24 23:37:47 +0800: local dd7b99e82a953464f8cbf023099edce162364cda main
+$ git push origin main
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   bfeb8552b..dd7b99e82  main -> main
+push main exit=0
+remote after: dd7b99e82a953464f8cbf023099edce162364cda
+
+website data at 2026-12-24 23:39:00 +0800: local c9de397c290ed3101dd4b2e766ec37daf9a45f84 main
+$ git push origin main
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   dd7b99e82..c9de397c2  main -> main
+push main exit=0
+remote after: c9de397c290ed3101dd4b2e766ec37daf9a45f84
+
+tag re-pointed at 2026-12-24 23:39:03 +0800 to the website-data commit (README corrected, source zip re-cut); the Release had not been created yet
+local: tag target c9de397c290ed3101dd4b2e766ec37daf9a45f84 (annotated tag object 15e346452ffa79cf011a2ad4be1f496147747854)
+remote before: ff56008bb4815b9f75a77403e885db6b912caea3
+$ git push --force origin refs/tags/v3.0.0-WP-11b-realtek-wired-nic-fix1
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': Failed to connect to github.com port 443 after 129862 ms: Could not connect to server
+push tag exit=128
+remote after: ff56008bb4815b9f75a77403e885db6b912caea3
+
+retry 1 at 2026-12-24 23:41:21 +0800 after the connect timeout above (network)
+$ git push --force origin refs/tags/v3.0.0-WP-11b-realtek-wired-nic-fix1
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ + ff56008bb...15e346452 v3.0.0-WP-11b-realtek-wired-nic-fix1 -> v3.0.0-WP-11b-realtek-wired-nic-fix1 (forced update)
+push tag exit=0
+remote after: 15e346452ffa79cf011a2ad4be1f496147747854
+
+retry 2 at 2026-12-24 23:43:53 +0800 after the connect timeout above (network)
+$ git push --force origin refs/tags/v3.0.0-WP-11b-realtek-wired-nic-fix1
+Everything up-to-date
+push tag exit=0
+remote after: 15e346452ffa79cf011a2ad4be1f496147747854
+
+retry 3 at 2026-12-24 23:45:46 +0800 after the connect timeout above (network)
+$ git push --force origin refs/tags/v3.0.0-WP-11b-realtek-wired-nic-fix1
+Everything up-to-date
+push tag exit=0
+remote after: 15e346452ffa79cf011a2ad4be1f496147747854
+
+docs + website data at 2026-12-24 23:52:47 +0800: local fffb87b1a main (f1efa5802 KNOWN_ISSUES, fffb87b1a site-data)
+$ git push origin main (attempt 1)
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': GnuTLS recv error (-110): The TLS connection was non-properly terminated.
+push main exit=128
+$ git push origin main (attempt 2)
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   c9de397c2..fffb87b1a  main -> main
+push main exit=0
+main pushed on attempt 2: fffb87b1ad95ce4c40c8be4d9fac85421053b7d4
+tag re-pointed again at 2026-12-24 23:55:35 +0800 to the website-data commit after the KNOWN_ISSUES correction (Release still not created); local tag object 70cd9a3789e7ebe22a33575463ee782ab6412795 -> fffb87b1ad95ce4c40c8be4d9fac85421053b7d4
+remote before: 
+$ git push --force origin refs/tags/v3.0.0-WP-11b-realtek-wired-nic-fix1 (attempt 1)
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ + 15e346452...70cd9a378 v3.0.0-WP-11b-realtek-wired-nic-fix1 -> v3.0.0-WP-11b-realtek-wired-nic-fix1 (forced update)
+push tag exit=0
+tag pushed on attempt 1: 70cd9a3789e7ebe22a33575463ee782ab6412795
+
+history page at 2026-12-25 00:15:49 +0800: local fcd092bbb main
+$ git push origin main (attempt 1)
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   fffb87b1a..fcd092bbb  main -> main
+push main exit=0
+main pushed on attempt 1: fcd092bbbff90903712638b587e1b96573c61315
