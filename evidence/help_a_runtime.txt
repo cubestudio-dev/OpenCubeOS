@@ -1,5 +1,5 @@
 # Open Cube OS ring-3 program registry, captured live: help -a
-ring-3 program registry (A-Z, 314 programs):
+ring-3 program registry (A-Z, 316 programs):
   ab_partition_test  [ota]  A/B partition test
   abcfg  [block]  A/B slot configuration
   abdisk  [block]  A/B slot disk tool
@@ -170,8 +170,10 @@ ring-3 program registry (A-Z, 314 programs):
   net-tool  [mega]  network wizard (no args) or verbatim net+wireless ops
   netstat  [net]  socket/connection statistics
   nf_test  [net]  netfilter test
+  nic_offload  [l1]  NIC hardware offload: status, on/off, TSO test, selftest
   nic_rw_test  [nic]  NIC loopback test
   nic_thru  [l1]  NIC throughput stress (1 x 64 MiB, or 4 x 16 MiB with 4 streams)
+  nic_vlan  [l1]  802.1Q VLAN of the network stack: tag <vid>, filter on|off|add|del
   nice  [core]  priority demo
   nvme  [block]  NVMe controller status
   nvme_conc  [block]  NVMe multi-queue concurrency test

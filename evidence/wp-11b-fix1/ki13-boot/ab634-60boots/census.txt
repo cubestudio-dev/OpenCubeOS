@@ -1,0 +1,4 @@
+build 634: 48 boot logs; NORMAL=47 NO-MEDIUM=0 ZERO-PROGRAMS=1 OTHER=0
+boots that reached the L1 enumeration: 48; without programs: 1 (2.1 %)
+  ZERO-PROGRAMS      /home/z/projects/OpenCubeOS/download/evidence/fix1-ab634-60boots/forkloop-011.log.txt
+  NORMAL+PANIC       /home/z/projects/OpenCubeOS/download/evidence/fix1-ab634-60boots/forkloop-048.log.txt

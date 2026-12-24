@@ -1,0 +1,13 @@
+iter 1 14:41:02-14:41:21 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 2 14:41:21-14:41:39 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 3 14:41:39-14:41:58 FAIL  2 connect-failed-lines
+iter 4 14:41:58-14:42:17 PASS rate_mib_per_s=12.800 0 connect-failed-lines
+iter 5 14:42:17-14:42:35 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 6 14:42:35-14:42:54 PASS rate_mib_per_s=12.800 0 connect-failed-lines
+iter 7 14:42:54-14:43:13 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 8 14:43:13-14:43:31 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 9 14:43:31-14:43:53 PASS rate_mib_per_s=9.142 0 connect-failed-lines
+iter 10 14:43:53-14:44:11 PASS rate_mib_per_s=12.800 0 connect-failed-lines
+iter 11 14:44:11-14:44:29 PASS rate_mib_per_s=16.000 0 connect-failed-lines
+iter 12 14:44:29-14:44:49 PASS rate_mib_per_s=10.666 0 connect-failed-lines
+RESULT: iterations=12 fails=1

@@ -205,3 +205,71 @@ The shared patterns every suite inherits
   after an HMP screendump -> functional rounds never take
   screenshots; flapping checks re-run isolated
   (`wp10_native_manual.py`).
+
+## 9. NIC frame offload and tick units (WP-11b-fix1) - what the rtl8139
+## model can show
+
+QEMU's `rtl8139` is the only Realtek model, and it emulates the C+
+descriptor mode (QEMU reports PCI revision 0x20): tag insertion, transmit
+checksum offload and large send can therefore be verified dynamically on
+that one chip. Everything of the RTL8169/8168/8125/8126 family is
+source-reviewed against the datasheets only (KNOWN_ISSUES.md,
+KI-WP11B-06 and KI-WP11B-07).
+
+| Check | How | The line it must print |
+|---|---|---|
+| Software completion and 802.1Q helpers | `nic_offload selftest` (one boot, `OC_NETDEV=rtl8139`) | three `=> PASS` lines (tag insert/extract, TCP completion, UDP completion) |
+| Transmit checksum + segmentation | `nic_offload on all`, `nic_offload tso-test`, `dns example.com`, `nic_thru`; capture on the netdev (`-object filter-dump`), verified with `evidence/wp-11b-fix1/scripts/pcap_verify.py` | `bad_ip=0 bad_l4=0`, `tso_seq_continuous=yes`, each burst's `max_payload` equal to its MSS |
+| Receive poll trace | `rtl8139` after traffic | `rx poll trace` lines (index, action, length, status word) |
+| 802.1Q end to end | `evidence/wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`: two guests on a socket netdev, static addresses, distinct MACs | `E2E step: ... => PASS` x 13 (S0-S6: untagged baseline, hardware tag + hardware strip, VID filter drop and admit, tagged replies, software tag + strip, tags off) |
+| First connect after a mode switch | `evidence/wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp` (control: `np`) | `failed_connects=0` on every boot |
+| Tick unit | `evidence/wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`: guest A against a guest frozen with the monitor (`stop`), so nothing answers | `ms per tick` about 10 and the wall times of the ARP, ICMP and connect waits equal to their comments |
+| Fork-stress audit | `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` over the logs of `fix1_accept_loop.sh` | one `CLEAN` line per boot; the last two lines give the launches really made and the panics |
+| Boot census | `evidence/wp-11b-fix1/scripts/fix1_boot_census.py <build> <dir-or-log>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` counts; a boot without programs is never a pass |
+| 4 x 16 MiB gate verdict | `evidence/wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4` (peer `thru_srv.py` on port 8901) | the verdict is in the logs, never the runner's exit code: guest `byte verification 100% PASS`, four `complete` lines in the peer log, no `connect FAILED` (KI-WP11B-17) |
+
+`ping` on this stack always sends four echoes; a missing answer costs
+3 s each (300 ticks at 100 Hz).
+
+## 10. Operational notes changed by WP-11b-fix1
+
+- `nic_offload on ...` switches the RTL8139 to its C+ datapath (the chip
+  is reset); `nic_offload off` returns to the non-Plus path. Offload is
+  off by default; the stack completes in software whatever the device
+  does not take, so the frame on the wire is identical either way.
+- `nic_vlan tag <vid>` tags every transmitted frame (hardware when
+  `nic_offload on vlan` was given, software otherwise). `nic_vlan filter
+  on` receives only the VIDs added with `nic_vlan filter add` - add them
+  first; untagged frames are never filtered.
+- A TCP frame that arrives for a connection while a thread is inside a
+  send sequence on it is put aside by the 10 ms interrupt poll and
+  processed by the next poll (KI-WP11B-17). A thread's own nested poll -
+  the ARP resolve inside a send - still reads the ring and processes a
+  frame of that owner there; otherwise the ARP reply queued behind it
+  would never be read.
+- A boot that prints `NO MEDIUM` or `L1 apps: 0 program(s)` has no L1
+  programs (`ush: command not found` for everything): a stock boot
+  anomaly (KI-WP11B-13, item 3; on 2026-12-24: 6 of 136 boots inside the
+  fix1 regression chain, 0 of 96 in the re-runs afterwards, 1 of 48 of the
+  previous release's ISO in the same loop). Such a boot is "not run" for
+  every loop and gate; boot again, and count it in the record
+  (`evidence/wp-11b-fix1/scripts/fix1_boot_census.py`).
+- `evidence/wp-11b-fix1/scripts/fix1_fork_loop.sh` prints `forks=<its
+  argument>` for every boot, boots without programs included. Count what
+  happened with `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
+  before quoting a fork-stress number.
+- The joint test's HTTP line: on the read-only root `wget` always falls
+  back to the console and prints only the body bytes that came with the
+  headers (KI-WP11B-20). When the server sends the body in a segment of
+  its own the line ends after `cannot create file, printing to console:`
+  although the exchange completed; keep a capture (`OC_PCAP`) of the step
+  so the exchange itself is on record.
+- `g6_test` T5 fails on every boot from the CD alone (`g6_test: T5 FAIL`
+  and `failed tests = 1` in the deep gate's log since build 605) while both
+  gates stay green: check 25's pattern accepts any `=PASS=` line of another
+  sub-test, and the L1 battery is a liveness battery. Read the g6 tally
+  before quoting 31/31 or 33/33 (KI-WP11B-21; one probe boot in
+  `evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`: the root is the CD,
+  `mkdir /tmp/g6a` answers `cannot create`).
+- On the Q35 machine no L1 program starts at all (KI-WP11B-19), so a boot
+  gate there can only check the shell banner.

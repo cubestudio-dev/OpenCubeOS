@@ -1,0 +1,28 @@
+--- [run g6_test] ---
+run g6_test
+g6_test: start
+started pid=47
+g6_test: T2 fork-mmap-inherit start
+S0
+S1
+S2
+SP
+SC
+g6_test: =PASS=
+g6_test: T5 per-proc-cwd start
+g6_test: T5 FAIL
+g6_test: T1 exit0-reap start
+[user] process 50 exited (code=42)
+g6_test: =PASS=
+g6_test: T3 write2-no-reader start
+g6_test: =PASS=
+g6_test: T4 sig-restorer start
+g6_test: T4 handler entered
+g6_test: T4 back from handler
+g6_test: =PASS=
+g6_test: T7 solib-reject start
+g6_test: =PASS=
+g6_test: T6 solib-window start
+g6_test: T6 dlopen count = 3957g6_test: =PASS=
+g6_test: failed tests = 1g6_test: FAIL
+

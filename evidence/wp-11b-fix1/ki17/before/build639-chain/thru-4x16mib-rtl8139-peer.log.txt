@@ -1,0 +1,7 @@
+[14:33:39] thru_srv listening on 127.0.0.1:8901
+[14:33:53] accept from 127.0.0.1:38508
+[14:33:53] accept from 127.0.0.1:38516
+[14:33:54] accept from 127.0.0.1:38532
+[14:33:59] serve 127.0.0.1 closed before the request (0 bytes)
+[14:33:59] serve 127.0.0.1 seed=4661 mib=16 sent=1556480 broken
+[14:33:59] serve 127.0.0.1 seed=4660 mib=16 sent=1572864 broken

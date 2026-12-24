@@ -1,0 +1,30 @@
+# text rendering of the binary capture iter-16.pcap (sha256 c45bf16ee98e59ea38aa1e8c510f977c44eedc67b5b5f86e486662c4efc1ab0b, 21162 bytes) by
+# scripts/pcap_verify.py; the binary file itself is not in the tree.
+# pcap_verify exit code: 0
+arp            len=  60 ip=- l4=-
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/tcp         len=  78 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  62 ip=ok l4=ok
+ip/tcp         len=  78 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  62 ip=ok l4=ok
+ip/tcp         len=  78 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+ip/tcp         len=  60 ip=ok l4=ok
+kinds: arp=1 ip/icmp=4 ip/tcp=20
+frames=25 bad_ip=0 bad_l4=0 vlan=0 tso_bursts=0 tso_segments=0 tso_seq_continuous=yes tso_max_payload=0 vlan_tci=-

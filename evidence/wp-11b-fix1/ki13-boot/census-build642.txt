@@ -1,0 +1,12 @@
+build 642: 236 boot logs; NORMAL=226 NO-MEDIUM=3 ZERO-PROGRAMS=3 OTHER=4
+boots that reached the L1 enumeration: 232; without programs: 6 (2.6 %)
+  OTHER              /home/z/projects/OpenCubeOS/download/evidence/fix1/build-iso-rebuild.log.txt
+  OTHER              /home/z/projects/OpenCubeOS/download/evidence/fix1/build-iso.log.txt
+  OTHER              /home/z/projects/OpenCubeOS/download/evidence/fix1/four-component-all.log.txt
+  OTHER              /home/z/projects/OpenCubeOS/download/evidence/fix1/strict-dual-track.log.txt
+  NO-MEDIUM          /home/z/projects/OpenCubeOS/download/evidence/fix1-thru4-final-load/iter-21.log.txt
+  ZERO-PROGRAMS      /home/z/projects/OpenCubeOS/download/evidence/fix1/fix1-ki11-final-60boots/forkloop-004.log.txt
+  ZERO-PROGRAMS      /home/z/projects/OpenCubeOS/download/evidence/fix1/fix1-ki11-final-60boots/forkloop-011.log.txt
+  NO-MEDIUM          /home/z/projects/OpenCubeOS/download/evidence/fix1/fix1-ki11-final-60boots/forkloop-032.log.txt
+  ZERO-PROGRAMS      /home/z/projects/OpenCubeOS/download/evidence/fix1/ki12-connect-stress-cp20/boot013.log.txt
+  NO-MEDIUM          /home/z/projects/OpenCubeOS/download/evidence/fix1/ki12-connect-stress-np12/boot007.log.txt

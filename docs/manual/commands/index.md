@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED index (tools/gen_api_docs.py --pages). -->
 
-# Shell command reference (334 commands)
+# Shell command reference (336 commands)
 
 Grouped by the v2 home that registers each command - the tree
 structure is the domain structure. Inside a running system use
 `help -a` (alphabetical) or `help -w` (by work package).
 
-## Other (323)
+## Other (325)
 <a id="other"></a>
 
 - [ab_partition_test](ab_partition_test.md) - ring-3 half of the v2.2.0 `ab_partition_test` command
@@ -180,8 +180,10 @@ structure is the domain structure. Inside a running system use
 - [net-tool](net-tool.md) - ring-3 L1 app
 - [netstat](netstat.md) - ring-3 L1 app
 - [nf_test](nf_test.md) - ring-3 half of the v2.2.0 `nf_test` command
+- [nic_offload](nic_offload.md) - ring-3 L1 app
 - [nic_rw_test](nic_rw_test.md) - ring-3 half of the v2.2.0 `nic_rw_test` command
 - [nic_thru](nic_thru.md) - ring-3 L1 app
+- [nic_vlan](nic_vlan.md) - ring-3 L1 app
 - [nice](nice.md) - ring-3 half of the v2.2.0 `nice` command
 - [nvme](nvme.md) - ring-3 half of the v2.2.0 `nvme` command
 - [nvme_conc](nvme_conc.md) - ring-3 L1 app

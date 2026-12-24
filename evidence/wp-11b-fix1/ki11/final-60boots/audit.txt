@@ -1,0 +1,64 @@
+fork-stress audit of /home/z/projects/OpenCubeOS/download/evidence/fix1/fix1-ki11-final-60boots  (60 boot logs, command = stats)
+boot  build  programs-on-disk  sent  not-found  ran  FORKDBG  panics  lost-prompts  verdict
+  001    642               316    60          0    60        0       0              0  CLEAN
+  002    642               316    60          0    60        0       0              0  CLEAN
+  003    642               316    60          0    60        0       0              0  CLEAN
+  004    642                 0    60         60     0        0       0              0  NO PROGRAMS (no launch, no fork happened)
+  005    642               316    60          0    60        0       0              0  CLEAN
+  006    642               316    60          0    60        0       0              0  CLEAN
+  007    642               316    60          0    60        0       0              0  CLEAN
+  008    642               316    60          0    60        0       0              0  CLEAN
+  009    642               316    60          0    60        0       0              0  CLEAN
+  010    642               316    60          0    60        0       0              0  CLEAN
+  011    642                 0    60         60     0        0       0              0  NO PROGRAMS (no launch, no fork happened)
+  012    642               316    60          0    60        0       0              0  CLEAN
+  013    642               316    60          0    60        0       0              0  CLEAN
+  014    642               316    60          0    60        0       0              0  CLEAN
+  015    642               316    60          0    60        0       0              0  CLEAN
+  016    642               316    60          0    60        0       0              0  CLEAN
+  017    642               316    60          0    60        0       0              0  CLEAN
+  018    642               316    60          0    60        0       0              0  CLEAN
+  019    642               316    60          0    60        0       0              0  CLEAN
+  020    642               316    60          0    60        0       0              0  CLEAN
+  021    642               316    60          0    60        0       0              0  CLEAN
+  022    642               316    60          0    60        0       0              0  CLEAN
+  023    642               316    60          0    60        0       0              0  CLEAN
+  024    642               316    60          0    60        0       0              0  CLEAN
+  025    642               316    60          0    60        0       0              0  CLEAN
+  026    642               316    60          0    60        0       0              0  CLEAN
+  027    642               316    60          0    60        0       0              0  CLEAN
+  028    642               316    60          0    60        0       0              0  CLEAN
+  029    642               316    60          0    60        0       0              0  CLEAN
+  030    642               316    60          0    60        0       0              0  CLEAN
+  031    642               316    60          0    60        0       0              0  CLEAN
+  032    642               no     60         60     0        0       0              0  NO PROGRAMS (no launch, no fork happened)
+  033    642               316    60          0    60        0       0              0  CLEAN
+  034    642               316    60          0    60        0       0              0  CLEAN
+  035    642               316    60          0    60        0       0              0  CLEAN
+  036    642               316    60          0    60        0       0              0  CLEAN
+  037    642               316    60          0    60        0       0              0  CLEAN
+  038    642               316    60          0    60        0       0              0  CLEAN
+  039    642               316    60          0    60        0       0              0  CLEAN
+  040    642               316    60          0    60        0       0              0  CLEAN
+  041    642               316    60          0    60        0       0              0  CLEAN
+  042    642               316    60          0    60        0       0              0  CLEAN
+  043    642               316    60          0    60        0       0              0  CLEAN
+  044    642               316    60          0    60        0       0              0  CLEAN
+  045    642               316    60          0    60        0       0              0  CLEAN
+  046    642               316    60          0    60        0       0              0  CLEAN
+  047    642               316    60          0    60        0       0              0  CLEAN
+  048    642               316    60          0    60        0       0              0  CLEAN
+  049    642               316    60          0    60        0       0              0  CLEAN
+  050    642               316    60          0    60        0       0              0  CLEAN
+  051    642               316    60          0    60        0       0              0  CLEAN
+  052    642               316    60          0    60        0       0              0  CLEAN
+  053    642               316    60          0    60        0       0              0  CLEAN
+  054    642               316    60          0    60        0       0              0  CLEAN
+  055    642               316    60          0    60        0       0              0  CLEAN
+  056    642               316    60          0    60        0       0              0  CLEAN
+  057    642               316    60          0    60        0       0              0  CLEAN
+  058    642               316    60          0    60        0       0              0  CLEAN
+  059    642               316    60          0    60        0       0              0  CLEAN
+  060    642               316    60          0    60        0       0              0  CLEAN
+boots: 60 | clean boots (every command ran, no panic, no lost prompt): 57 | boots without programs: 3 | other: 0
+launches (each one a fork of the shell process): 3420 of 3600 sent; kernel panics: 0; lost prompts: 0

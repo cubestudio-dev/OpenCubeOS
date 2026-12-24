@@ -848,6 +848,30 @@ with a pager-aware, ush-era scrape (send `help -a`, feed the pager until
 it reports the last screen or send `q`, parse the A-Z registry rows), and
 make `capture_help_via_qemu()` wait on `ush>` instead of `oc>`.
 
+**Update (WP-11b, 2026-12-24) - resolved for this tree.**
+`evidence/help_a_runtime.txt` is a pager-aware `help -a` capture of the
+delivered build again (header 314 programs, 314 rows). With it supplied as
+both `--help-capture` and `--l1-registry`, `gen_api_docs.py --md --pages
+--pages-zh` merged "314 listed programs + 9 hidden entries" into a
+334-row table and regenerated 334 pages per language with nothing purged
+(21 pages per language were missing before - `nic_thru`, `i40e`, `ice`,
+`nvme_*` and others - and were added). Two things the entry above did not
+see:
+
+* the purge was caused by the missing `--l1-registry` argument as much as
+  by the stale capture: `make api-docs` passes it, the `--pages` run and
+  step 5 of `build_release.sh` did not;
+* step 5 therefore also rewrote `docs/data/commands.json`,
+  `INTERFACES.md` ("command homes: 9 total") and the website's stats block
+  ("commands: 9") on every release run - the committed files and the
+  published site carried that state from WP-10d until now.
+  `build_release.sh` now passes the registry; the files and the site
+  read 334 again.
+
+Still open from the "real fix" list: `capture_help_via_qemu()` inside the
+generator (the `--qemu` path) waits on a prompt 3.0.0 no longer has; it
+was not touched.
+
 ---
 
 ## KI-WP10D-08 (WP-10d, FOUND+FIXED here): publish_site.py deployed
@@ -1993,8 +2017,10 @@ one boot plus the family test in between.
 appends; a caller that does not pre-clear the target is a latent
 kernel-stack overflow.
 
-### KI-WP11B-06 (WP-11b, REAL HARDWARE PENDING, by design): MSI/MSI-X and
-### 4 RX queues + RSS of the C+ Realtek family are untested on hardware
+### KI-WP11B-06 (WP-11b: REAL HARDWARE PENDING -> WP-11b-fix1: FORMAL
+### ENVIRONMENT-LIMIT RECORD; still REAL HARDWARE PENDING and NOT PASSED):
+### MSI/MSI-X, four RX queues + RSS and the RTL8169/8168/8125/8126/810x
+### generations
 
 QEMU has no model for RTL8169/8168/8125/8126/810x. The driver
 (`drv_net_rtl8169.c`) is reviewed against the Realtek datasheets
@@ -2015,22 +2041,161 @@ on silicon:
 6. PHY tuning tables, PHY-MCU firmware patches, the 8411B OCP fix and
    EEE are **not ported** (GPL data, unverifiable here); ASPM and clock
    request are deliberately left off.
+7. The frame offloads of this family (KI-WP11B-07): both TX descriptor
+   generations, receive de-tagging and the receive checksum verdict.
+
+**The record (WP-11b-fix1, spec 4.7).** Three attempts on different
+paths were made for each item; every reason is the emulator's verbatim
+answer, kept under `evidence/wp-11b-fix1/env-limit/`. A source compliance
+proof follows each item. **Every item stays 真机待验; none of them is
+reported as passed.**
+
+*A. MSI / MSI-X delivery*
+
+| path | what was tried | verbatim outcome |
+|---|---|---|
+| 1 - other device parameters | `qemu-system-x86_64 -L <qemu> -L <seabios> -device rtl8169,netdev=n1` (then `rtl8168`, `rtl8125`, `rtl8126`, `rtl810x`) | `qemu-system-x86_64: -device rtl8169,netdev=n1: 'rtl8169' is not a valid device model name`, `exit=1` - same for the other four names; `-device help` lists one Realtek model, `name "rtl8139", bus PCI` (`qemu-device-probe.txt`) |
+| 2 - the one Realtek model there is | boot the ISO on `-device rtl8139`, read the driver's interrupt state | `rtl8139: irq=intx line=11`, `queues rx=1 tx=1 msix_vectors=0 rss=off`, `hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS` - the chip has no MSI capability, so the driver's MSI/MSI-X branch cannot be entered with it (`rtl8139-model-lines.txt`) |
+| 3 - another bus configuration | PCIe machine with a generic device: `OC_EXTRA_QEMU_ARGS="-M q35 -device pci-testdev"`, then `lspci`, `rtl8168`, `rtl8125`, `rtl8126`, `rtl810x` | on the release build (642) the shell comes up (`System  : QEMU Standard PC (Q35 + ICH9, 2009)`), the medium is the ICH9 AHCI CD `sda` (`block devices: 1 registered`), and every one of the commands answers `ush: command not found` - on Q35 no L1 program starts at all, although the boot log says `L1 apps: 316 program(s) on disk at /l1apps........ OK` (KI-WP11B-19; the previous release behaves the same way). Nothing can be observed about a device binding on this path: 真机待验 (`env-limit/q35-pci-testdev-boot.log.txt`). |
+
+Compliance proof: clauses M01-M07 of
+`source-compliance-check.txt` (all anchors found) - early revisions clear
+Config2.MSIEnable under config unlock and take INTx only [r8169:5139-5147;
+Config2 at 0x53: RTL8169 DS register map; the bit itself, "MSIEnable =
+(1 << 5), 8169 only", is B grade - r8169:420, the datasheet text has no
+MSI bit]; 8168C and later allow every
+interrupt type with exactly one vector and fall back to INTx
+[r8169:5149-5153, 4910]; IntrMask / IntrStatus at 0x3C / 0x3E and every
+mask bit position against the RTL8169 datasheet interrupt chapter (A
+grade); the per-queue status / mask registers of 8168H and 8125 against
+the vendor headers [r8168 r8168.h:1315-1328, r8125 r8125.h:1464-1465].
+
+*B. Four RX queues + RSS*
+
+| path | what was tried | verbatim outcome |
+|---|---|---|
+| 1 - other device parameters | the five family names | as in A.1 (`qemu-device-probe.txt`) |
+| 2 - the one Realtek model there is | `-device rtl8139` | `queues rx=1 tx=1 ... rss=off` - a single-queue chip; there is no multi-queue datapath to run (`rtl8139-model-lines.txt`) |
+| 3 - another test method | the only multi-queue NIC models QEMU has are Intel's: `OC_NETDEV=igb`, then `igb`, `igb_test` | on the release build (642) `lspci` shows `00:03.0 8086:10c9 ... MSI-X(10)`, `igb` reports `queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30` and `rss=on reta=128 keylen=40`, and `igb_test` passes its three checks - the generic queue / RSS / MSI-X framework runs on Intel's model; the RTL8168H / 8125 registers are not touched by it: 真机待验 (`env-limit/igb-model-queues.log.txt`). |
+
+Compliance proof: clauses Q01-Q05 - the chip set [r8168 r8168_n.c
+"HwSuppNumRxQueues = 4", r8125 r8125_n.c, r8126 r8126_n.c], the 8168H
+key / control / queue-count registers through ERI and the table at 0x90
+[r8168 r8168.h], the 8125 registers at 0x4500-0x4800 [r8125
+r8125.h:1506-1509], 8126 on the 8125 addresses [r8126 r8126.h], the
+40-byte key.
+
+*C. The RTL8169/8168/8125/8126/810x generations*
+
+| path | what was tried | verbatim outcome |
+|---|---|---|
+| 1 - other device parameters | the five family names | as in A.1 (`qemu-device-probe.txt`) |
+| 2 - a device with the wrong PCI ID | QEMU has no device with a Realtek ID; `pci-testdev` (1b36:0005) was attached to see whether anything binds | on the release build (642) the shell comes up (`System  : QEMU Standard PC (Q35 + ICH9, 2009)`), the medium is the ICH9 AHCI CD `sda` (`block devices: 1 registered`), and every one of the commands answers `ush: command not found` - on Q35 no L1 program starts at all, although the boot log says `L1 apps: 316 program(s) on disk at /l1apps........ OK` (KI-WP11B-19; the previous release behaves the same way). Nothing can be observed about a device binding on this path: 真机待验 (`env-limit/q35-pci-testdev-boot.log.txt`). |
+| 3 - another test method | mechanical source check instead of a boot (`fix1_compliance_check.py`: every clause must be found in this tree AND in its reference, otherwise MISSING and a non-zero exit), plus the RTL8139 C+ mode as the nearest relative that an emulator can run - results on it are not transferred to other chips | 48 clauses, `MISSING anchors: 0`; the XID table holds all 47 active mainline entries with the same version numbers and order (`source-compliance-check.txt`) |
+
+Compliance proof: clauses G01-G05, K01-K22 and K30-K38 (48 clauses with M01-M07 and Q01-Q05; re-run on the release tree `26764375b`, `MISSING anchors: 0`; chip table, the 8126A
+5000M bits, Rx status bits, CR / TPPoll / TCR / RCR / RDSAR / RMS, the
+two TX descriptor generations, C+CR bits, TAVA / PID / IPF / TCPF, the
+MaxTxPacketSize bound, "no LRO", "no VID filter register").
+
+**What the compliance check found, and its fix.** The two later
+RTL8168CP rows of the XID table were swapped against the mainline table:
+XID 0x3c9 is VER_23 = `rtl_hw_start_8168cp_2`, the second 0x3c8 (mask
+0x7c8) is VER_24 = `rtl_hw_start_8168cp_3` [r8169:2299-2300, 3838-3839].
+Fixed in WP-11b-fix1; it only takes effect on real hardware: 真机待验.
 
 Escape hatch for a machine where the multi-queue path misbehaves:
 `rtl8168_test mq off` (or any of the four family test commands) switches
 every C+ chip that is up to a single queue at the next poll tick; it is
 a B-grade path too and the status line must be read after it.
 
-### KI-WP11B-07 (WP-11b, NOT IMPLEMENTED, with the reason): VLAN filtering,
-### TX checksum offload, TSO and LRO on the Realtek wired family
+### KI-WP11B-07 (WP-11b: NOT IMPLEMENTED -> WP-11b-fix1: IMPLEMENTED - stack
+### interface and RTL8139 C+ mode verified on QEMU, RTL8169 family from the
+### datasheets, 真机待验): VLAN tag handling, VID filter, TX checksum offload,
+### TSO and LRO on the Realtek wired family
 
-The stack has no VLAN interface, no partial-checksum (GSO) input and no
-coalesced-receive path, so the hardware features that need them are not
-wired: the C+ driver only counts VLAN-tagged frames and the RX checksum
-verdict, and every checksum is still verified in software. The RTL8139
-non-Plus mode has neither feature in silicon (they exist only in the
-C+ descriptor mode, which QEMU does not model). This is a documented
-gap, not an omission: the spec requires the reason to be stated.
+The supplementary spec of WP-11b-fix1 calls this item "KI-WP11B-13"
+(section 三 and 4.4 of that spec); in this file it has always been
+KI-WP11B-07.
+
+**What exists since WP-11b-fix1.**
+
+- Stack interface `services/net/interface/svc_net_offload.h` (NAK name
+  `svc_<net>_<offload>`; declarations only, implemented in
+  `services/net/src/svc_net_offload.c`): capability bits, a per-frame
+  transmit request (`vlan_tag` / `vlan_tci`, `csum_ip` / `csum_l4`,
+  `tso` / `mss`), a per-frame receive report (tag, checksum verdict),
+  the VID filter and counters. A driver takes part through five optional
+  hooks of `driver_nic_ops_ext_t`. Whatever the device does not take, the
+  stack completes in software (`svc_net_offload_sw_complete`,
+  `svc_net_offload_vlan_insert` / `_extract`), so the frame on the wire
+  is complete on every path. Commands: `nic_offload` (status / on / off /
+  tso-test / selftest) and `nic_vlan` (tag / filter).
+- RTL8139 (PCI revision >= 0x20): the C+ descriptor datapath - C+CR
+  RxVLAN / RxChkSum, Tx descriptors with TAGC + VLAN_TAG,
+  IPCS / TCPCS / UDPCS and LGSEN + MSS. It is switched on only on
+  request (`nic_offload on ...`); the non-Plus path stays the default.
+  There is no VID filter register in this silicon: the filter is done by
+  the stack (with the filter on, only the VIDs in the table are
+  received).
+- RTL8169/8110, RTL8168/8111, RTL8125, RTL8126 (`drv_net_rtl8169.c`):
+  both descriptor generations - IPCS / UDPCS / TCPCS and LGSEN + MSS per
+  the RTL8169 datasheet (A grade), IPv4 / TCP / UDP checksum and "giant
+  send IPv4" per the mainline driver for 8102E and 8168C onward
+  (B grade) - gated per descriptor; one descriptor per frame, so a
+  large-send frame is limited to MaxTxPacketSize (8064 B, 4992 B from
+  the 8111E-VL on). Receive de-tagging and the receive checksum verdict
+  are reported as the C+CR read-back shows them.
+- LRO: no chip of either family coalesces received segments in silicon
+  (neither datasheet lists it, neither reference driver implements it),
+  so the capability bit is not advertised.
+
+**Dynamically verified on QEMU's `rtl8139`** - the only Realtek model,
+and it emulates the C+ mode (it reports revision 0x20). The numbers below
+are from the run on the released code
+(`evidence/wp-11b-fix1/ki13/offload-cplus/cplus.log.txt` and
+`cplus.pcap.txt`). Evidence in
+`evidence/wp-11b-fix1/ki13/offload-cplus/` and `evidence/wp-11b-fix1/ki13/vlan-two-guests/`:
+`nic_offload selftest` 3/3 (tag insert/extract, software TCP and UDP
+completion); with every offload on, a DNS query and a 1 MiB TCP transfer
+whose every frame the device checksummed (992 frames by the driver's
+counter), and the peer received the byte stream intact; two large-send
+frames (MSS 1460 / 8192 B and MSS 512 / 4096 B) left the device as
+6 + 8 segments with continuous sequence numbers; 2002 frames of the
+guest in the capture, `bad_ip=0 bad_l4=0`; a VLAN tag of VID 100 on four
+frames. Two guests on a socket netdev (`fix1_vlan_two_vm.py`, 13 steps
+S0-S6): untagged baseline, hardware tag + hardware strip, VID filter
+drop and admit, tagged replies dropped and admitted by the other side,
+software tag + software strip with both NICs back in non-Plus mode,
+tags off.
+
+**Not emulable - environment-limit records, not "passed":** (a) the
+RTL8169 family offload: three attempts and the clause-by-clause
+compliance check in KI-WP11B-06 (clauses K01-K22 of
+`evidence/wp-11b-fix1/env-limit/source-compliance-check.txt`; the RTL8139 C+
+register facts of the dynamically verified part are clauses K30-K38 of the same
+file), 真机待验;
+(b) the receive checksum verdict of the RTL8139: QEMU's model writes no
+PID / IPF / TCPF bits, so the driver reports `checked=0` for every frame
+(`rx(csum checked-bad/vlan)=0-0/...` in the transcripts), 真机待验;
+(c) LRO: none in silicon.
+
+**Found and fixed while verifying it.** (1) `nic_vlan filter add <vid>`
+took the VID from the wrong word of the argument line and always
+printed the usage. (2) The tag word of a C+ receive descriptor was read
+before the status word showed the descriptor complete; QEMU's model
+writes the status word first and the tag word right after it, so one
+de-tagged frame of a run was reported as untagged and passed the VID
+filter (the two-guest test, S4, "one reply of four passed"). The tag
+word is read only after OWN is seen clear now. (3) The software VLAN tag
+insertion overwrote the EtherType instead of moving it. (4) The software
+completion looked for the EtherType at the wrong offset.
+
+**Environment facts relied upon, not defects:** QEMU user-mode
+networking drops 802.1Q-tagged frames, so a tagging guest gets no answer
+from the host (the two-guest VLAN test uses a socket netdev instead).
+The SYN of a connect is not retransmitted while `net_connect()` waits
+for the SYN-ACK (stock behaviour, unchanged; see KI-WP11B-08).
 
 ### KI-WP11B-08 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): the timer
 ### interrupt's poll raced a thread's TCP send sequence
@@ -2091,6 +2256,16 @@ command. The hit itself - `DBG-NUDGE-IN-TX`, `DBG-SLIDE-IN-TX`,
 `tcp-race-hit-serial-trace-boot.log.txt`. The spec shapes on the final
 tree are in `evidence/wp-11b-realtek-wired-nic/`.
 
+**Correction (WP-11b-fix1, see KI-WP11B-17).** The "put aside" part of
+this fix never ran: `net_tcp_frame_owned()` looked its connection up with
+the two ports swapped and matched nothing, so the interrupt poll kept
+processing frames of owned connections. The nudger and RTO rules (they
+test `tx_busy` directly) worked. The second shape above - a SYN-ACK
+rejected inside `net_tcp_connect()` - therefore stayed open at about one
+connect in 70; the 15/15 verification above could not tell
+the difference: at about one failed connect in 70, 15 boots of four connects pass
+by probability alone (about 40 %). Fixed in WP-11b-fix1.
+
 ### KI-WP11B-09 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): a segment
 ### that filled rx_buf to its last byte was dropped without an ACK
 
@@ -2149,9 +2324,12 @@ destination pointer; `rip = memcpy+5`).
 `tcpstats` ran after the 64 MiB and the 4 x 16 MiB shapes without a
 fault.
 
-### KI-WP11B-11 (WP-11b, OBSERVED, NOT FIXED - MM code this package does not
-### own): recurrence of the KI-WP11A-20 class, a fork-time #GP/#PF in
+### KI-WP11B-11 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### recurrence of the KI-WP11A-20 class, a fork-time #GP/#PF in
 ### copy_user_address_space() that stops the kernel
+
+**Resolution (WP-11b-fix1) - root cause, fix and measurement are at the end
+of this entry.** The text below is the WP-11b observation, kept as written.
 
 **What was seen.** Four boots of the WP-11b loops stopped in the same
 place: ush forks to launch the first command of the boot and the kernel
@@ -2201,8 +2379,72 @@ holds one of the loaded-loop hits (the #PF shape). A 1-in-60 boot that
 ends in a kernel halt is not acceptable for a daily-use system; whether
 to open a dedicated fix is the user's decision.
 
-### KI-WP11B-12 (WP-11b, OBSERVED, NOT FIXED): network timeouts count ticks
-### at 1024 Hz but compute with OC_TIMER_HZ = 100
+**Root cause (WP-11b-fix1) - measured.** `__boot_pd` of
+`core_boot_entry.S` is four 4 KiB page-directory tables (16 KiB, the 4 GiB
+identity map) with the static 32 KiB boot stack directly above them, so the
+tail of page directory #3 (the 3-4 GiB window) ends exactly at
+`__boot_stack_bottom`. The same place overflowed before (the K-11 comment
+there: a 16 KiB stack, 528 bytes of headroom on a failing boot; fixed then
+by doubling the stack). After the PMM and heap are up, `kmain` calls
+`aml_load_table_phys(acpi_dsdt_phys())` and the AML interpreter nests
+methods: one level costs 1824 bytes (on the build 642 kernel ELF:
+`exec_one_term` frame 1040 + `call_method` 752 + `exec_range` 32;
+`AML_MAX_CALL_DEPTH` is 16), up to 29184 bytes of nesting on a 32768-byte
+stack. A watermark probe in two instrumented boots before the fix read the
+same number: `first-fork lowest=0x...3eb050 used_of_stack=32688
+headroom=80` (`evidence/wp-11b-fix1/ki11/stack-watermark/`). A timer
+interrupt that arrives at that depth pushes its own frames below the stack
+bottom, into the tail of page directory #3. In the two instrumented boots
+that hit, the entries 56 to 152 bytes below the stack bottom held
+`core_sched_tick+0x2b` / `+0x1eb`, `arch_isr_common+0x27` and two
+addresses inside the boot stack - return addresses of the timer interrupt
+path itself, checked against the kernel ELF of the very debug ISO that ran
+(`evidence/wp-11b-fix1/ki11/hit-debug5-boot12-symbol-check.txt`,
+`hit-debug6-boot8-symbol-check.txt`). The kernel's own LAPIC entry there
+(re-mapped later by `arch_lapic.c`; inferred, since it lies inside the
+overwritten range yet was not reported damaged) keeps working, but every
+later user address space copies the damaged directory, and the page-table
+walk of `copy_user_address_space()` follows text addresses as if they were
+page tables - the #GP/#PF of the table above. It is not an allocator fault:
+a shadow of every PMM allocation and free of two instrumented runs showed no
+double allocation and no free of an unowned frame
+(`evidence/wp-11b-fix1/ki11/pmm-shadow-debug5/`, `pmm-shadow-debug6/`; 60
+boots each, one hit each: boot 12 and boot 8). The "nothing else running"
+boot 36 of the table needed no host load: 80 bytes of headroom fail as soon
+as one interrupt lands at the deepest point. Measured on this QEMU machine
+only; other firmware (other DSDTs, other nesting depths) was not measured.
+
+**Fix.** Right after `mem_vmm_init()` `kmain` moves off the static
+stack: it takes 128 KiB of PMM memory for a new kernel stack with an
+unmapped guard page below it and continues in `kmain_late()` on it
+(`arch_boot_run_on_stack`, `arch_boot_stack.S`). On the same boot the
+ACPI recursion then uses 32576 of those bytes with 94400 bytes left
+(the static stack had 1344 bytes left at its deepest point).
+
+**Measured.** On the released code (build 642), two runs of 60 boots x 60
+launches, every boot's complete serial log kept and audited line by line
+(`fix1_fork_audit.py`; the loop script's own `forks=60` is its argument, not
+a count). Second run, made on its own: 60 boots, every boot ran all 60
+launches - 3600 forks, 0 kernel panics, 0 lost prompts
+(`evidence/wp-11b-fix1/ki11/final-60boots-rerun/`). First run, inside the
+full regression chain: 60 boots, of which 3 came up without programs
+(KI-WP11B-13 item 3: boots 4 and 11 with `L1 apps: 0 program(s)`, boot 32
+with `NO MEDIUM`; no launch, so no fork happened in them) and 57 ran all 60
+launches - 3420 forks, 0 panics, 0 lost prompts
+(`evidence/wp-11b-fix1/ki11/final-60boots/`). Together: 120 boots, 3 without
+programs, 7020 forks, 0 halts. On the fix as first built (an instrumented
+build): 59 of 60 boots ran 60 launches (3540, no report), 1 boot came up
+without programs (`evidence/wp-11b-fix1/ki11/intermediate-60boots/`). Before
+the fix the same loop reported the damaged page directory in 1 of 56 boots
+that had programs (`pmm-shadow-debug5/`) and in 1 of 55 (`pmm-shadow-debug6/`).
+Not masked by luck: the distance to the overflow went from 80 bytes to 94 KiB.
+
+**What is NOT claimed.** The recursion depth of the AML interpreter is
+unchanged (16 levels, about 1.8 KiB per level); with the new stack it is
+no longer near any limit, but the interpreter was not made iterative.
+
+### KI-WP11B-12 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### network timeouts counted ticks at 1024 Hz but compute with OC_TIMER_HZ = 100
 
 `core_timer_ticks()` increments once per RTC periodic interrupt
 (`core_timer_rtc_tick`, "1024 Hz"), while `OC_TIMER_HZ` is 100 (the PIT
@@ -2213,22 +2455,476 @@ says: `net_tcp_connect` waits 300 ticks = 0.29 s, TIME_WAIT dwells
 1000 ticks = 1 s, the initial RTO is 29 ms, `nic_thru`'s "300 s" stall
 bound is 29 s. The stack works with the shorter values, but they make a
 lost SYN-ACK unrecoverable inside the connect budget (KI-WP11B-08).
-Not fixed here: `OC_TIMER_HZ` is a kernel timer interface and the
-choice between "count ms" and "count ticks" belongs to its owner.
+
+**Fix (WP-11b-fix1).** One unit under both tick sources: the tick counter
+is derived from the millisecond counter (`g_tick_count = g_boot_ms /
+OC_TIMER_MS_PER_TICK` in `core_timer.c`, one tick per 10 ms) instead of
+being incremented once per RTC interrupt. The RTC rate is now private to
+`core_timer.c`; nothing else was changed, no budget constant was touched.
+
+**Measured before and after** with the same script on the previously
+delivered code (6d1ffd635, build 637) and on the fixed code - two
+guests on a socket netdev, the peer frozen with the QEMU monitor so that
+nothing answers; wall time of each command (`fix1_tick_timing.py`;
+`evidence/wp-11b-fix1/ki12/ki12-tick-before-6d1ffd63.*` and
+`ki12-tick-after-7d6cc6f9a.*`):
+
+| what is waited for | comment in the code | before | after |
+|---|---|---|---|
+| the kernel's own counters (`stats`) | 1 tick = 10 ms | 1023.96 ticks per second | 100.02 ticks per second |
+| ICMP echo wait, 4 x 3000 ms | 3 s each | 1.26 s | 13.04 s |
+| ARP resolve, 4 x 300 ticks | "3 seconds at 100Hz = 300 ticks" | 1.26 s | 12.91 s |
+| TCP connect, 300 ticks | "3 second timeout" | 0.33 s | 3.04 s |
+| DHCP, 3 x 800 ms | wall-clock ms | 2.51 s | 2.56 s |
+
+DHCP was already wall-clock (it converts with `core_timer_now_ms()`), and
+is unchanged - shown as the control. ARP, ICMP, TCP and DNS now wait what
+their comments say. After the fix a first `nic_thru` connect right after
+`dhcp` - to a host whose ARP entry does not exist yet - passed in every
+boot of the stress loop (`fix1_connect_stress.sh`: 12 boots x 2 connects
+in non-Plus mode, 12 x 2 in C+ mode), which also retires item 1 of
+KI-WP11B-13.
+
+The protocol joint test after the fix (ARP / DHCP / DNS / ICMP / HTTP,
+then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
 
 ### KI-WP11B-13 (WP-11b, OBSERVED, NOT FIXED, stock behaviour outside this
 ### package): three things a Realtek tester meets on real wires
 
 1. **Cold ARP.** `net_connect` to a host whose ARP entry is absent
-   fails after three ARP exchanges inside its (short, KI-WP11B-12)
+   failed after three ARP exchanges inside its (short, KI-WP11B-12)
    budget; the first `ping <host>` primes the cache and every later
    connect works. All WP-11b gates prime ARP with a ping first.
+   Resolved by the KI-WP11B-12 fix (WP-11b-fix1): with the real 3 s
+   budget the connect succeeds without a priming ping.
 2. **Loss recovery.** The out-of-order cache holds four segments of at
    most 1024 bytes; full-size segments are not cached. On a link with
    real packet loss each lost full-size segment is recovered by a peer
    RTO (about one segment per RTO). QEMU user networking loses no
    frames, so this only matters on hardware (真机待验).
-3. **"NO MEDIUM" boot.** One boot of a 60-boot loop (earlier session)
-   came up with `cd0` unregistered (`block devices: 0 registered`, no
-   L1 programs) and recovered on the next boot; not reproduced in the
-   later boots. Stock boot path, not in code this package touched.
+3. **Boot without programs.** One boot of a 60-boot loop (earlier
+   session) came up with `cd0` unregistered (`block devices: 0
+   registered`, no L1 programs) and recovered on the next boot. The
+   WP-11b-fix1 loops of 2026-12-24 (`fix1_boot_census.py`, boot logs of
+   the release build 642: `evidence/wp-11b-fix1/ki13-boot/census-build642.txt`)
+   show it in two shapes - `root: NO MEDIUM - mounted empty ramfs at /`
+   (no block device registered) and `cd0` registered and the iso9660
+   volume mounted as root but `L1 apps: 0 program(s) on disk at
+   /l1apps` - and in both, `ush: command not found` for every L1 program
+   while the next boot is normal:
+   - release build 642, inside the regression chain: 6 of 136 boots
+     (4.4 %): fork-stress boots 4, 11, 32; connect-stress boots cp 13 and
+     np 7; iteration 21 of the loaded 4 x 16 MiB loop;
+   - release build 642, the re-runs made afterwards with nothing else on
+     the host: 0 of 96 boots (60-boot fork stress, 32 connect-stress
+     boots, protocol and VLAN re-runs);
+   - the instrumented and intermediate fix1 builds of the same day
+     (unfixed source plus debug output, and the first fixed build): 7 of
+     120 boots in the fork loops with the PMM shadow, 1 of 60 on the first
+     fixed build, 2 of 168 in the 4 x 16 MiB loops of that afternoon;
+   - **the previous release (build 634) in the same loop in the same
+     time window** (`evidence/wp-11b-fix1/ki13-boot/ab634-60boots/`): 1 of
+     48 boots (boot 11, `L1 apps: 0 program(s)`) - the loop was stopped
+     by hand after boot 48, which took the KI-WP11B-11 halt; the WP-11b
+     60-boot loop of the same morning had 0 of 60.
+   So it is a stock boot defect that the previous release shows as well
+   under these conditions, not something WP-11b-fix1 introduced; its
+   frequency varied between 0 % and 4 % from loop to loop on the same
+   ISO. Boot path (medium probe, L1 enumeration), not in code this
+   package touched; root cause not searched here (the logs differ from a
+   normal boot only after the driver stage: the IDE CD is not registered,
+   silently - `ATA/IDE PIO driver (LBA28) ... OK` is printed either
+   way). A boot like this counts as "not run" in any loop, never as a
+   pass; the fork-stress counts above (`fix1_fork_audit.py`) exclude it
+   from the launches.
+4. **A refused connect waits the full budget.** `net_tcp_connect()` only
+   checks for ESTABLISHED inside its 300-tick wait, so a peer that
+   answers a SYN with RST is reported as `connect FAILED` after the whole
+   3 s (0.29 s before the KI-WP11B-12 fix). Stock behaviour, not
+   changed.
+
+### KI-WP11B-14 (WP-11b: taken for an environment and budget problem ->
+### WP-11b-fix1: FOUND+FIXED, a real defect in the tree since BUG-0075): the
+### per-installation SSH host key generation never ended, so the SSH
+### end-to-end gate failed on every factory-fresh config volume
+
+**Symptom (WP-11b).** In the final batch `tools/ssh_g11a_e2e.py` reported
+`FAIL sshd-listen` and `FAIL sshd-exec` on the `rtl8139` model: the
+guest printed
+
+    [sshd] host key generation running in background (sshd-hkgen); Ctrl+C stops WAITING only
+    [sshd] generating per-installation host key (RSA-2048, one-time)...
+
+and never reached `[sshd] listening on port 22` inside the gate's
+listen budget of 600 s. Evidence:
+`evidence/wp-11b-realtek-wired-nic/ssh-g11a-e2e-rtl8139-fresh-volume.log.txt`.
+
+**What WP-11b concluded, wrongly.** "An emulator-and-budget problem":
+the keygen takes long under TCG and a 600 s budget cannot cover it. The
+one measurement of WP-11b was stopped at 0 min 00 s and proves nothing
+(`fresh-keygen-timing/`); the ">300 s" was a comment, never a reading.
+
+**What WP-11b-fix1 found first (still wrong).** The listen budget was
+raised to 3600 s and the prime search was given a sieve. The gate on
+build 640 then printed `generating per-installation host key` for 67
+minutes and `[g11a] FAIL sshd-listen` when the 3600 s were over
+(`evidence/wp-11b-fix1/ki14/before-build640-3600s-timeout.log.txt`). No
+budget would ever have covered it.
+
+**Root cause (WP-11b-fix1).** Three defects in `svc_net_sshd.c`, all as
+old as the per-installation keygen (BUG-0075, 2026-10-06), and each one
+of them alone stops the generation for good. No run on record ever
+generated a host key in the guest (the success line `host key generation
+took ...` appears in no earlier log).
+
+1. `be_shr1()` shifted the other way: towards the most significant byte,
+   a doubling that puts a zero into bit 0. Every "halve until odd" loop
+   of the keygen therefore ran forever - inside `rsa_probable_prime()`
+   (p-1 is always even) and, had it ever got there, inside
+   `rsa_modinv_e65537()`. An instrumented build printed `MR test 1
+   start` and nothing else for six minutes; the host-side replica of the
+   loop with the helper as it stood is still looping after 100001 shifts,
+   with a real right shift it ends after 5.
+2. `rsa_probable_prime()` computed "p-1" with `be_inc()`. With p+1 the
+   exponent is (p+1)/2^s, a number below p-1 that no Fermat identity
+   makes 1: a true prime never passes (host-side replica of the function
+   once the halving loop works: 12 of 12 true primes rejected as the line
+   stood, 12 of 12 accepted with p-1).
+3. `rsa_modinv_e65537()` used the "+ modulus, then halve" step of the
+   binary extended gcd, which is exact only for an odd modulus; phi is
+   even. With the halving fixed it returns a wrong d for every pair
+   (host-side replica: 200 of 200).
+
+They were found one by one: by reading the function while the 3600 s gate
+was running, and each next one only after the previous one was fixed and
+the guest still did not finish. Every one was confirmed on the host with
+an exact replica of the code before anything was changed.
+
+**Fix (WP-11b-fix1).** `be_shr1()` halves; `be_dec()` gives p-1
+(`be_inc()` had no other caller and is gone); `rsa_modinv_e65537()`
+computes e^-1 modulo m, the odd part of phi = 2^a * m, by the binary
+extended gcd and lifts it bit by bit to d*e = 1 (mod 2^a) (the C function
+of the tree, compiled for the host from the source text: right for 805 of
+805 prime pairs of 1024, 256 and 40 bits and the tiny ones, and refusing
+the two pairs with 65537 | phi - `evidence/wp-11b-fix1/ki14/host-validation.txt`);
+a pair whose phi is
+divisible by 65537 gets new primes instead of a failed key. From the
+earlier fix1 commit around it: the prime search sieves a batch of 2048
+consecutive odd candidates against every prime below 65536 before any
+Miller-Rabin round, the guest reports the real cost of the generation
+(ms and the number of Miller-Rabin tests), the host key path is `/etc`
+with the legacy `/config` read as fallback, and the gate's listen budget
+is 3600 s.
+
+**Measured (TCG, this host, no KVM).** On the release build (642), a factory-fresh config volume, RTL8139 model: `[sshd] host key generation took 10570 ms, Miller-Rabin tests p/q: 29/33`, then `listening on port 22`, and all five checks of `tools/ssh_g11a_e2e.py` PASS (ssh-auth, ssh-exec, sshd-listen, sshd-exec, sshd-capture-log; the whole gate 8 min 28 s, most of it the guest's one 2048-bit signature under TCG). A first measurement on the first fixed build read 4400 ms with 14/23 tests; the per-round cost differed between the two runs (about 65 ms vs about 115 ms per round) and the reason was not found. Evidence: `evidence/wp-11b-fix1/ki14/`. On real hardware the generation is expected to take well under a second - an inference, not measured.
+
+**Also passing, unchanged.** With keys provisioned by the repository's
+own tool `python3 tools/host_keygen_etc.py` (host-generated host key,
+client identity and authorized_keys written into `build/etc.img
+::/config/`), the guest reports `[sshd] host key: per-installation (1
+authorized key)` at once and the gate passes without any generation
+(WP-11a 5/5 and the WP-11b record were made that way).
+
+### KI-WP11B-15 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### `ifconfig` and `netstat` packet counters stayed 0 on every registered
+### NIC driver
+
+**Symptom.** After DHCP, a DNS query, four pings and an HTTP download,
+`ifconfig` on the `rtl8139` model printed `RX packets: 0  TX packets: 0`
+while the driver itself had counted `tx=20 rx=17` (`rtl8139`). Evidence:
+`evidence/wp-11b-realtek-wired-nic/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`.
+
+**Why.** `g_stats.rx_packets` / `tx_packets` are incremented only in the
+legacy paths (`net_virtio_recv`, `e1000_send` in `svc_net_core.c`). The
+registered-driver path returns early from `eth_send()` through
+`driver_nic_send()` and receives through `driver_nic_recv()` in
+`net_poll()` without touching the counters, so every PCI NIC driver has
+shown 0 / 0 since the drivers moved to the registry. The per-driver
+counters (`rtl8139`, `rtl8168`, `e1000e` status commands) are real.
+
+**Fix (WP-11b-fix1).** The two choke points through which every
+registered driver moves frames now count: `net_stats_count_tx()` in
+`driver_nic_send()` and `driver_nic_send_offload()`,
+`net_stats_count_rx()` in `driver_nic_recv()` and
+`driver_nic_recv_offload()`, and the driver's error returns are counted
+as TX errors. The legacy virtio / e1000 helpers keep their own counting,
+so nothing is counted twice.
+
+**Measured (WP-11b-fix1, release build 642, `rtl8139` model, after DHCP, a DNS
+query, a ping and a 1 MiB TCP transfer; `evidence/wp-11b-fix1/ki15/`).** The
+driver's own status line and the two commands agree:
+
+```
+rtl8139: pci=00:03.0 io=0xc000 link=up tx=1000 rx=742
+rtl8139: rx_missed=0
+  RX packets: 742  TX packets: 1000
+  TX: 1000 packets, 60618 bytes
+  RX: 742 packets, 1089932 bytes
+  TX errors (driver): 0
+```
+
+The peer (`thru_srv.py`) logged `sent=1048576 complete`. Still as before and
+out of scope: `netstat` prints `ARP requests: 0` although ARP requests went
+out - a third, older counter. One non-zero exit on the same capture is
+recorded as it happened: `pcap_verify.py` exits 1 with `bad_l4=2` because the
+two DNS queries the guest sent carry UDP checksum 0 (no checksum, which IPv4
+UDP allows; see KI-WP11B-18). That is not a packet counter and not a
+regression of this package.
+
+### KI-WP11B-16 (WP-11b, FOUND+FIXED here, release tooling): `publish_site.py`
+### deleted the gh-pages `downloads/` although `--prune-stale` was not given
+
+**Symptom.** The WP-11b site publish printed "WARNING: 60 stale paths on
+gh-pages are absent from .../website/out; pass --prune-stale to remove
+them" and then, in the same run, "60 pruned". The 60 paths were 47
+hashed chunk files of the previous docs build and all 13 files of
+`downloads/` - the live release assets (WP-10c-fix1, WP-11a and the four
+WP-11b files that had been put there a few minutes earlier). `out/` never
+contains `downloads/`, so every publish would have removed them; a
+`curl` of the download URLs returned 404 for the minutes in between.
+
+**Root cause.** The branch that prints the warning (`elif stale:`) did not
+clear the `stale` list, and the loop that builds the tree entries adds a
+deletion entry (`'sha': None`) for every item of that list, so an "add or
+replace only" publish deleted the stale paths anyway. The tree-loss check
+that guards the publish treats a path in `stale` as deliberately pruned,
+so it raised no objection.
+
+**Fix** (`tools/publish_site.py`): the warning branch sets `stale = []`.
+
+**Recovery.** The 13 download files were restored from the previous
+gh-pages head with their own blob shas (`gh_ghpages_restore.py --prefix
+downloads/`, gh-pages `8c7e6f99` -> `5603d46a`); the four WP-11b files
+and the older ones download again with HTTP 200 and the sha256 of the
+local build (`evidence/wp-11b-realtek-wired-nic/release-online-roundtrip.txt`).
+The 47 obsolete chunk files were left removed, which is what a rebuild is
+supposed to do.
+
+### KI-WP11B-17 (WP-11b-fix1: FOUND by the fix1 regression, FIXED here; the
+### defect came in with WP-11b): `net_tcp_frame_owned()` looked its connection
+### up with the ports swapped, so the frame deferral of KI-WP11B-08 never ran
+### and the SYN-ACK race stayed open
+
+**Symptom.** The fix1 regression gate `nic_thru 10.0.2.2 <port> 16 4`
+(4 streams x 16 MiB, every byte verified) failed intermittently on the
+release candidate `7d6cc6f9a` (build 639):
+
+    nic_thru: stream N connect FAILED
+
+N was 1 or 2, never the first stream; `nic_thru` stops at the first
+failure, so no byte moved in such a boot. 3 of 53 boots: 14:33:53 in the
+regression chain, 1 of 12 in a reproduction loop, 1 of 40 in a loop that
+dumped the stack's state through the QEMU monitor; one more of the same
+shape on the intermediate build 637 at 13:32 (report section 6.7 first
+called it "one observation, not reproduced" - that was wrong, see below).
+Every capture shows the same picture: the host answered the SYN within a
+millisecond, the guest never ACKed that SYN-ACK, the connection stayed
+SYN_SENT until the 3 s budget, and libslirp retransmits a SYN-ACK only
+after about 6 s. Driver and stack counters equal the wire (`rx` counts
+every frame including the SYN-ACK, `rx_missed=0`; bad-checksum,
+netfilter-drop and deferral counters all 0): the frame was delivered and
+then not applied. Evidence:
+`evidence/wp-11b-fix1/ki17/before/` (boot logs, captures, monitor dumps).
+
+**Root cause (measured).** Counter instrumentation without any serial
+output in the hot paths, run under host CPU load, reproduced the failure
+2 of 30 boots (`ki17/before/dbg2-load/`). Its rows read: SYN-ACK reaching
+the TCP input on a SYN_SENT connection 3, rejected for `ack != our_seq` 1,
+connect timeouts 1, **frames put aside 0 - in all about 80 instrumented
+boots**. The SYN-ACK had been processed while `our_seq` was still the
+pre-SYN value, inside `net_tcp_connect()` between the transmission of
+the SYN and `our_seq += 1`: exactly the second shape of KI-WP11B-08,
+which the ownership written there was supposed to close.
+
+It did not close it, because `net_tcp_frame_owned()` read the segment's
+source port into `dport_be` and its destination port into `sport_be` and
+passed both to `net_tcp_find_conn(ip, local_port, remote_port)` in that
+order: it asked for a connection whose local port is the peer's port. No
+inbound segment can match that; the function returned 0 for every frame.
+So the interrupt poll never put anything aside, and a 10 ms timer poll
+landing in the few hundred microseconds between the SYN's transmission
+and its bookkeeping processed the SYN-ACK against 0x1000 instead of
+0x1001 and dropped it. The frequency follows from the window: about one
+connect in 70 (3 of 212 connects on build 639), and never stream 0 in the
+five kept hits.
+
+**Fix (WP-11b-fix1, `svc_net_core.c`).** Two changes, both in the
+WP-11b code:
+
+1. The ports are read and passed the way `net_tcp_handle_packet()` does:
+   source port = `remote_port`, destination port = `local_port`.
+2. The deferral applies to the interrupt poll only. A thread-context poll
+   that meets an owned connection is nested inside the owner's own
+   sequence - `net_arp_resolve()` polls while the owner's transmit waits
+   for the ARP reply. Had the deferral applied there too (the lookup fixed
+   alone), the owner would put its own connection's frame aside, return
+   without reading the ring, and never read the ARP reply queued behind
+   it: the resolve would time out after 3 s at every ARP cache expiry
+   (300 s) in a long session. This was found by reading the code before
+   the release build, not by a failure on record.
+
+**Verification.**
+
+- Forced race window (debug patch v3, `evidence/wp-11b-fix1/scripts/`):
+  `net_tcp_connect()` waits 25 ms with interrupts enabled between the SYN
+  and `our_seq += 1`, so the real timer poll meets the SYN-ACK inside the
+  window; nothing else is forced. Pre-fix source: 3 of 3 boots
+  `stream 0 connect FAILED` (rows: 1 SYN-ACK read, 0 put aside, 1
+  rejected). Fixed source: 3 of 3 `byte verification 100% PASS` (rows: 4
+  SYN-ACKs put aside, 4 processed, 0 rejected) (`ki17/ab/`).
+- Release candidate with the lookup fix, instrumented, host CPU load,
+  same loop that failed 2 of 30 before: 30 of 30 PASS.
+- Release build `26764375b` (build 642, the released code), host CPU load, the
+  same loop: `RESULT: iterations=30 fails=1` - 29 iterations `PASS` with
+  `0 connect-failed-lines`, and iteration 21 is a boot that came up with
+  `root: NO MEDIUM` (`block devices: 0 registered`, KI-WP11B-13 item 3), so no
+  connect was attempted in it
+  (`evidence/wp-11b-fix1/ki17/after/final-build-load/`). Not one
+  `stream N connect FAILED` in the 29 real runs; the unfixed instrumented
+  build failed 2 of 30 in this loop.
+
+**Not changed.** `net_tcp_connect()` still sends the SYN once and waits
+300 ticks (KI-WP11B-08, stock behaviour): a SYN-ACK that is really lost is
+not recovered inside the budget. With the race closed, no such case is on
+record.
+
+### KI-WP11B-18 (WP-11b-fix1: OBSERVED, NOT FIXED; allowed by RFC 768): IPv4 UDP
+### datagrams leave the guest without a checksum unless checksum offload is on
+
+**Observation.** `pcap_verify.py` on the KI-WP11B-15 capture of the release
+build (642) exits 1 with `bad_l4=2`: the two DNS queries the guest sent
+carry UDP checksum 0 (`evidence/wp-11b-fix1/ki15/ki15-counters.pcap.txt`).
+The send path does it on purpose: `net_udp_send()` puts 0 into the checksum
+field unless the active device computes the checksum in hardware, in which
+case the field carries the pseudo-header sum for the device
+(`svc_net_core.c`; the raw DHCP frames are sent without a checksum too).
+The stack has sent UDP this way since before WP-11b. IPv4 allows it (RFC
+768: "An all zero transmitted checksum value means that the transmitter
+generated no checksum"); the receive side (BUG-0072) accepts 0 and
+verifies every non-zero checksum.
+
+**Effect.** A receiver that insists on a UDP checksum drops such a
+datagram. The peers of the regression (QEMU's user-mode resolver and the
+test servers) accept them, so every DNS lookup of the regression is
+answered. The capture checker does not treat 0 as "no checksum", so a
+capture of a boot without offload shows these frames as `bad_l4`; with
+`nic_offload on csum` on a device that computes it, the frames carry a
+valid checksum (`bad_l4=0` in `evidence/wp-11b-fix1/ki13/offload-cplus/`).
+
+**Not fixed here.** Whether the software path should always compute the
+UDP checksum (one pass over each datagram) is left for the next work
+package; it is not a regression and it is not part of KI-WP11B-15.
+
+### KI-WP11B-19 (WP-11b-fix1: OBSERVED, NOT FIXED; the previous release behaves the
+### same): on the Q35 machine no L1 program starts - "command not found" for
+### every program although the programs are listed on disk
+
+**Symptom.** Release build 642 booted on `-M q35 -device pci-testdev` (the
+third path of the environment-limit record above): `lspci`, `rtl8168`,
+`rtl8125`, `rtl8126`, `rtl810x` and `rtl8139` all answer
+`ush: command not found`, although the boot log says
+`L1 apps: 316 program(s) on disk at /l1apps........ OK` and
+`root: mounted iso9660 from sda at / (physical medium)`
+(`evidence/wp-11b-fix1/env-limit/q35-pci-testdev-boot.log.txt`). The same
+ISO runs every one of them on the default `pc` machine.
+
+**Not a regression of this package.** The previous release (build 634)
+booted the same way answers the same for `lspci`, `rtl8139` and `echo`, with
+`L1 apps: 314 program(s) on disk at /l1apps........ OK`
+(`evidence/wp-11b-fix1/ki13-boot/q35-pci-testdev-boot-build634.log.txt`).
+The generic device is not the cause: without `pci-testdev`, plain `-M q35`,
+build 642 answers the same for `lspci`, `echo` and `rtl8139`
+(`evidence/wp-11b-fix1/ki13-boot/q35-no-testdev-boot-build642.log.txt`).
+
+**What the logs show.** On Q35 the medium is the ICH9 AHCI CD, registered as
+`sda` (`block devices: 1 registered`;
+`ata_dma: no PCI IDE controller with BMDMA found - drives stay on PIO`); on
+the `pc` machine it is the IDE CD `cd0` (`block devices: 2 registered`). The
+directory scan of `/l1apps` succeeds and the shell comes up, but reading a
+program file fails, so `l1_disk_load()` returns NULL and the shell reports
+"command not found" (`ocos/services/l1/interface/svc_l1_disk.h`). The release
+boot gates look for the shell banner only, which appears - so the UEFI (Q35)
+boot gate passes on a system where no program can be started.
+
+**Not fixed here.** Found while recording the environment-limit attempts; it
+belongs to the AHCI / `sda` block path and the ISO9660 read path, not to the
+Realtek work. Consequence as observed: the Q35 / UEFI configuration is not
+usable beyond the shell built-ins.
+
+### KI-WP11B-20 (WP-11b-fix1: OBSERVED, NOT FIXED; stock `wget`): the console
+### fallback of `wget` prints only the body bytes that arrived together with the
+### headers
+
+**Observation.** In the protocol joint test of the final chain (release build
+642) `wget http://10.0.2.2:8899/` printed `Connected.` and
+`wget: cannot create file, printing to console:` and then nothing
+(`evidence/wp-11b-fix1/regression/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`).
+The same command printed the whole 233-byte test page in the two runs made
+right afterwards (`evidence/wp-11b-fix1/regression/wget-rerun.log.txt` with the
+capture - GET, reply, `frames=9 bad_ip=0 bad_l4=0`, the server logged
+`"GET / HTTP/1.0" 200 -` - and `regression/proto-arp-dhcp-dns-icmp-http-rtl8139-rerun.log.txt`).
+That is 1 of 3 runs on 2026-12-24.
+
+**Cause (read in `net_cmd_wget()`, `svc_net_core.c`).** The root is read-only,
+so the save always takes the console fallback. The fallback prints
+`body_received` bytes - the body bytes that came in the first `net_recv()`
+together with the headers - and returns; the rest of the body (Phase 2) is
+read only on the file path. When the server sends the body in a segment of
+its own (python's `http.server` writes headers and body separately; whether
+the two are coalesced on the wire depends on timing), `body_received` is 0
+and nothing is printed although the HTTP exchange itself completed (the
+headers were received and `Content-Length` parsed).
+
+**Not fixed here.** Not a regression: `net_cmd_wget()` is not touched by
+this package, and the same command printed its body in the WP-11b run. The
+joint test's HTTP line therefore reads: headers received in 3 of 3 runs, body
+printed in 2 of 3.
+
+
+### KI-WP11B-21 (WP-11b-fix1: OBSERVED, NOT FIXED; older than this package):
+### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
+### alone, and neither regression gate reports it
+
+**Observation.** The deep gate of the release build
+(`tools/run_fix4_regression.py`, inside
+`evidence/wp-11b-fix1/release/release-build-deep-build642.log.txt` at
+`--- [run g6_test] ---`) prints `g6_test: T5 per-proc-cwd start`,
+`g6_test: T5 FAIL` and ends `g6_test: failed tests = 1` / `g6_test: FAIL`,
+in the same run that the gate reports as
+`=== 31/31 checks passed, 0 failed ===`. The L1 battery
+(`tools/l1_regression_ush.py`) logs the same lines and still records
+`g6_test OK` and `33/33 OK`.
+
+**Since when.** Committed logs in this tree: `g6_test: failed tests = 0`
+in the 2026-11-28 release regression
+(`evidence/wp-severe-fix-and-closure/release/regression-31.txt`), and
+`failed tests = 1` from build 605 on
+(`evidence/wp-10d-storage-sd-mmc-and-partition/regression-l1-33of33-build605.txt`,
+then WP-11a build 614, WP-11b build 634 and the fix1 builds 639 and 642).
+No log from between those two dates is in the tree, so the first failing
+commit is not pinned.
+
+**Cause (measured in one boot of the release ISO;
+`evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`,
+`scripts/fix1_g6_t5_probe.py`).** T5 starts with `mkdir("/tmp/g6a")`,
+`mkdir("/tmp/g6b")` and `chdir("/tmp/g6a")` and takes its `t5_pfail`
+branch when the `chdir` fails. On a boot from the CD without a disk `mount`
+prints `VFS mount table: / iso9660 (dev=cd0)`; `ls /tmp` lists nothing and
+`mkdir /tmp/g6a` answers `mkdir: cannot create '/tmp/g6a'` (so does
+`mkdir /zz1`). The two `mkdir` calls fail silently, the `chdir` fails and
+the test stops before it reaches the per-process check. In the 2026-11-28
+log the root was a ramfs (`vfs: mounted ramfs at /`).
+
+**What this does and does not say.** The other six sub-tests (T1, T2, T3,
+T4, T6, T7) print `=PASS=`. BUG-0278 itself - the cwd is per process - is
+not verified by this test since build 605, in either direction: T5 never
+reaches it. Whether the root should be writable again when no medium holds
+a writable file system (a mount-policy decision), or the test should create
+its directories under a path that exists, is not decided here. Nothing in
+`g6_test.asm` or in the mount code is changed by this package.
+
+**Why the gates are green.** The deep gate's check is
+`("g6_test full chain pass", "run g6_test", r"failed tests = 0|g6_test.*PASS|g6_test.*all.*pass|\bT7\b.*=PASS=|\b=PASS=")`:
+any `=PASS=` line of another sub-test satisfies it. The L1 battery is a
+liveness battery by design (`OK` = the command was found, the shell still
+answers, no panic text); it does not read a program's own verdict.

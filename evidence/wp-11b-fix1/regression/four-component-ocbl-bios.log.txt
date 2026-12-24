@@ -1,0 +1,18 @@
+# cwd: /home/z/projects/OpenCubeOS/work/OpenCubeOS
+# $ make ocbl-bios
+ld -n -nostdlib -T /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocbl/linker_bios.ld \
+              -z max-page-size=0x1000 -z noexecstack -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.elf \
+              /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios/core_head.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios/tramp_data.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios/ocbl_bios_asm.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_acpi.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_fs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_idt.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_load.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_main.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_menu.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_part.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_scan.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_serial.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_statemon.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_wdt.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/common/ocbl_idt_asm.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_chain.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_con_bios.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_disk.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_mmap.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_rsdp_bios.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_vbe.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/bios_impl/ocbl_vga.o
+strip --strip-debug /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.elf
+python3 -c "import sys; b=open('/home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.elf','rb').read(); print('ocbl: core.elf %d bytes' % len(b))"
+ocbl: core.elf 58656 bytes
+objcopy -O binary /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.elf /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.bin
+python3 /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocbl/build_image.py /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_eltorito.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.bin
+ocbl: image 49664 B (stage1 512 + core 49152B = 97 sectors) -> /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin
+nasm -f bin -D OCBL_MBR -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocbl/bios/ocbl_bios_stage1.asm
+python3 -c "import sys; b=open('/home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin','rb').read(); assert len(b)==512, 'stage1 mbr %d bytes' % len(b); print('ocbl: stage1 mbr 512B ok')"
+ocbl: stage1 mbr 512B ok
+ocbl-bios: /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin (49664 bytes)
+ocbl-bios: /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin (512 bytes, disk flavor)
+
+# make-exit=0

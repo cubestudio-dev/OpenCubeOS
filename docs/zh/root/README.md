@@ -5,20 +5,22 @@
 
 **一个从零写起、直接启动进 Ring 3 的 x86_64 内核。**
 
-当前发布：**3.0.0-WP-11b-realtek-wired-nic**——Realtek
-有线网卡包：RTL8139（8139 / 8139C / 8139D / 8100 系列，非 Plus 模式）与 C+
-描述符环家族（RTL8169/8110、RTL8168/8111 B~FP、RTL8125
-A/B/BP/D、RTL8126、RTL810x）。每一个寄存器常量都可追溯到
-Realtek 数据手册的章节（A 级，按章节与文本行引用），或
-Linux / 厂商参考源码的文件与行号（B 级，如实标注；未复制任何
-GPL 代码）；MSI/MSI-X 与 4 个 RX 队列 + RSS 经 WP-09a 总线接口
-接入。QEMU 只有 RTL8139 模型：链路检测、MAC 读写、收发环、
-帧收发、INTx 中断以及 64 MiB / 4×16 MiB 吞吐都在其上实测；其余
-Realtek 家族只做了源码级审查，**真机待验**。RTL8139 四流并发门
-抓出并修复了三处存量 TCP 栈缺陷（定时器轮询与线程发送序列
-竞态、恰好装满接收缓冲的段被丢弃且不回 ACK、`tcpstats` 行缓冲
-溢出）。纯 L0 服务内核（L0 里没有 shell、没有 TUI、没有
-IME）、`ocos/l1apps/` 下的 **314 个 Ring-3 程序**（`help -a`
+当前发布：**3.0.0-WP-11b-realtek-wired-nic-fix1**——Realtek
+有线网卡包的补充整改包。它关掉了上一个版本的五个已知问题和它自己的
+全量回归抓出的两处缺陷，每一项都有实测的根因：约每 60 次启动有 1 次
+在 `fork` 时停机（32 KiB 的静态引导栈在 ACPI 解释器递归最深时只剩
+80 字节，定时器中断的帧压进了页目录；现在 `kmain` 在 PMM 起来之后
+立刻离开静态栈——120 次启动的 fork 压力测试里 0 停机）；网络超时按
+1024 Hz 的 tick 计数、却按 100 Hz 的预算换算（现在是 10 ms 一个
+tick，与每一处注释一致）；`ifconfig` / `netstat` 的包计数恒为 0
+（现在在驱动出入口计数，与驱动自己的计数相等）；经网络栈接口的
+VLAN / 发送校验和 / TSO 卸载、RTL8139 的 C+ 模式与 RTL8169 家族
+（QEMU 有模型的部分才做了动态验证，其余只做了源码级核对，**真机
+待验**）；全新配置卷上的 SSH（客户机的按安装生成主机密钥从不
+结束——大整数辅助函数里的三处缺陷，全部修复）；以及 TCP 连接归属
+检查里写反的端口查找，它让 4 流吞吐门禁约 5% 的启动失败。纯 L0 服务
+内核（L0 里没有 shell、没有 TUI、没有
+IME）、`ocos/l1apps/` 下的 **316 个 Ring-3 程序**（`help -a`
 列出）——现在围绕
 **8 个合并大应用**组织（`update` / `disk-tool` / `net-tool` /
 `sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`），每一个
@@ -49,10 +51,10 @@ Open Cube OS 是 **L0 + L1**：
   的 `oc>` 恢复 shell、内核内 TUI、输入法引擎）；L0 在
   `L0 ready, waiting for L1` 完成启动，把机器交给默认的
   Ring-3 入口。
-- **L1 使用服务。** `ocos/l1apps/` 下的 314 个 Ring-3 程序
+- **L1 使用服务。** `ocos/l1apps/` 下的 316 个 Ring-3 程序
   （一条命令 = 一个应用 = 一个文件夹，`help -a` 全部列出）：
   默认启动项是 `ush`
-  用户 shell（**326 条命令 = 314 个注册表应用 + 12 个
+  用户 shell（**328 条命令 = 316 个注册表应用 + 12 个
   内建，L0 里零条命令**；9 个 TUI 子启动器文件夹在默认的
   `CONFIG_TUI=n` 配置下不构建）、TUI 桌面、编辑器、中文控制台 +
   拼音 IME——以及给整个命令面装上按意图驱动前门的 8 个
@@ -61,8 +63,8 @@ Open Cube OS 是 **L0 + L1**：
   通过 `abdisk` 修复缺失的 A/B 磁盘）、`direct` 显式透传，
   以及零功能损失的经典逐字分发。
 
-- **不是 Linux 分支。** Apache 2.0 下横跨 897 个文件的
-  205,365 行原创 C/汇编（验证：见下文*数据*）。
+- **不是 Linux 分支。** Apache 2.0 下横跨 902 个文件的
+  207,642 行原创 C/汇编（验证：见下文*数据*）。
 - **PC 平台走到哪就启动到哪：** 经 OCBL 的单一混合 BIOS +
   UEFI ISO——树内引导加载器（512 字节实模式 stage 1 /
   EFI 入口、16→32→64 位长模式、动态磁盘扫描）——512 MiB
@@ -85,9 +87,9 @@ Open Cube OS 是 **L0 + L1**：
 ```
 L0  OCOS (ocos/)          kernel + drivers + root services + the
                           numbered L1SVC ABI - no shell, no TUI
-L1  the world (ocos/l1apps/)  314 programs: ush, TUI, editor, IME,
+L1  the world (ocos/l1apps/)  316 programs: ush, TUI, editor, IME,
                           one command per app, and the 8 merged
-                          mega-apps (326 commands total, all listed)
+                          mega-apps (328 commands total, all listed)
 ```
 
 ## 亮点
@@ -103,7 +105,7 @@ L1  the world (ocos/l1apps/)  314 programs: ush, TUI, editor, IME,
 | USB | UHCI、OHCI、EHCI、xHCI；大容量存储、HID、串口、音频类 |
 | 媒体 | HDA / AC97 / SB16 / ES1370 / virtio sound；带 MJPEG 的 UVC 摄像头 |
 | 平台 | ACPI（FADT/DSDT/MCFG、真实 AML 遍历器、S3 挂起/恢复）、Intel TCO + ACPI WDAT 硬件看门狗、HPET、i2c/SMBus |
-| Shell | ush（Ring 3，默认启动项）：314 个注册表应用 + 12 个内建，带管道/重定向/环境变量/别名/作业；L0 里零条命令 |
+| Shell | ush（Ring 3，默认启动项）：316 个注册表应用 + 12 个内建，带管道/重定向/环境变量/别名/作业；L0 里零条命令 |
 | 大应用 | 8 个合并应用（`update`、`disk-tool`、`net-tool`、`sound-tool`、`files`、`sysdiag`、`hwinfo`、`power`）：带跨域修复的意图向导 + `direct` 透传 + 经典逐字分发；破坏性路径由重输 + y/N 双重确认防护 |
 | TUI | 桌面、任务栏、菜单、表单、编辑器、系统应用——依托 L1SVC tui 服务的 Ring-3 程序，外加中文控制台层（16x16 字体、拼音 IME） |
 | 可靠性 | 崩溃转储到串口 + /etc crashlog、带轮转 + 级别 + 过滤的内核日志、健康监视器（CPU/内存/任务/IO + JSON 导出）、带 SHA256 + 签名与回滚的 OTA |
@@ -124,7 +126,7 @@ qemu-system-x86_64 -m 512M -cdrom build/opencube.iso \
 # inside the guest (the default boot entry is the ring-3 ush shell)
 ush> hwinfo            (wizard: what hardware is this machine?)
 ush> update            (wizard: network -> A/B -> DNS -> check -> install)
-ush> help -a           (all 314 registry programs)
+ush> help -a           (all 316 registry programs)
 ush> dhcp
 ush> ping 10.0.2.2
 ush> lsblk             (or: disk-tool, and pick it from the menu)
@@ -166,13 +168,13 @@ Release 与私有镜像持有逐字节一致的副本。
 （`make api-docs` 写 `docs/data/*.json`；每项都引用了 README
 验证命令）：
 
-- **源代码**：897 个文件 205,365 行——ocos/（内核、
+- **源代码**：902 个文件 207,642 行——ocos/（内核、
   驱动、服务、接口、l1apps）+ ocbl/ + ocire/，含头文件、
   排除生成的数据块（生成器口径：
   `tools/gen_api_docs.py` 的 `STAT_DIRS`/`STAT_EXCLUDE`）。
   验证：
   `python3 tools/gen_api_docs.py && python3 -c "import json;d=json.load(open('docs/data/stats.json'));print(sum(v['lines'] for v in d['dirs'].values()))"`
-- **命令**：共 326 条——314 个 Ring-3 注册表应用（一条命令 = 一个应用 =
+- **命令**：共 328 条——316 个 Ring-3 注册表应用（一条命令 = 一个应用 =
   `ocos/l1apps/` 下一个文件夹，含 8 个合并大应用，`help -a` 全部列出）
   + 12 个
   ush 内建 + L0 里 0 条。9 个 TUI 子启动器文件夹（`tui`、`tui-test`/

@@ -1,0 +1,21 @@
+debug ISO  : fix1-dbg5.iso
+iso sha256 : b92b85043a0f4afc66d9b729aeab1c9995601dfe63fd77a57a4c872e399e042b
+kernel ELF: embedded at ISO offset 0x1a2000, 2183984 bytes, carved out for nm/readelf
+
+that build: __boot_stack_bottom=0x3d2000 __boot_stack_top=0x3da000 (32768 bytes) __end_of_kernel=0x3dc000
+            __boot_pd=0x3ce000 (4 tables of 4 KiB; table #3, the 3-4 GiB window, ends at 0x3d2000 = the stack bottom)
+            core_sched_tick=0x10fd10 arch_isr_common=0x22a9e0 exec_one_term=0x2180c0
+
+hit log forkloop-012.log.txt: 4 distinct damaged entries.  Each line was captured twice by the
+serial log; 'in 60 forks' below means every one of that boot's 60 forks saw the same entry:
+entry position: table #3 occupies the 4 KiB that end exactly at __boot_stack_bottom;
+pd[511] is its last 8 bytes (stack bottom - 8); pd[N] is 8*(512-N) bytes below the stack bottom.
+  pd[493]=0x00010fd3b  in 60 forks  core_sched_tick+0x2b
+                 section: .text+0xfcfb           in the boot stack range: no; entry sits 152 bytes below the stack bottom
+  pd[499]=0x00022aa07  in 60 forks  arch_isr_common+0x27
+                 section: .text+0x12a9c7         in the boot stack range: no; entry sits 104 bytes below the stack bottom
+  pd[504]=0x0003d230f  in 60 forks  __boot_stack_bottom+0x30f
+                 section: .bss+0xed30f           in the boot stack range: yes (stack bottom + 0x30f); entry sits 64 bytes below the stack bottom
+  pd[505]=0x0003d2317  in 60 forks  __boot_stack_bottom+0x317
+                 section: .bss+0xed317           in the boot stack range: yes (stack bottom + 0x317); entry sits 56 bytes below the stack bottom
+

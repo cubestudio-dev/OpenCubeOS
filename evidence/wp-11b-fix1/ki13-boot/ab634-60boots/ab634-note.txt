@@ -1,0 +1,4 @@
+A/B loop of the previous release (build 634) - stopped by hand after boot 48.
+Boot 48 took the KI-WP11B-11 halt (#GP General Protection, rip=0x000000000010BFA0, task ush) on its 4th launch;
+after a panic each remaining command only waits for its 60 s timeout (56 left), so the loop was killed
+at 22:53:09 and boots 49-60 were not run.  The audit and the census below are over the 48 boots that ran.

@@ -1,0 +1,19 @@
+boot complete at 13.1 s
+$ dhcp
+ 20: 34 56 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+  30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+DHCP success: IP=10.0.2.15
+  mask=255.255.255.0
+  gateway=10.0.2.2
+  DNS=10.0.2.3
+  [13 s wall] MR test 1 start ms 1208
+$ ps
+ps
+TID  STATE  PRI  CPU(ticks)  NAME
+0    RUN   31    976          idle
+1    READY 31    14          usb-poll
+2    READY 31    12351          sdhci-poll
+3    READY 15    106          ush
+4    RUN   15    1          ush
+5    READY 15    232688          sshd-hkgen
+done=False at 374 s

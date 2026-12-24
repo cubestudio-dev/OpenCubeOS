@@ -1,0 +1,10 @@
+1) the halving loop of rsa_probable_prime() on p-1 of an odd p (always even)
+   helper as it stood : still looping after 100001 shifts, r = 00000000000000000000000000000000
+   helper as it is now : ended after 5 shifts, r = 00000000000000000091a2b3c4855e6f
+2) the Miller-Rabin test of rsa_probable_prime() on 12 true primes
+   pm1 = p+1 (be_inc, as it stood): 12 of 12 rejected
+   pm1 = p-1 (be_dec, as it is now): 12 of 12 accepted
+3) the C functions of the tree, compiled for the host (gcc -O1) from the source text
+   be_shr1(): 2006 values of 2048 bits (incl. 2, 4, 8, 512, 2^2047, 0xF90C0): wrong = 0
+   rsa_modinv_e65537(): 807 prime pairs (1024-bit, 256-bit, 40-bit, tiny, and two with 65537 | phi):
+      d*e == 1 (mod phi) and 0 <= d < phi: 805 | wrong: 0 | correctly refused: 2

@@ -1,0 +1,4 @@
+iter 1 16:51:48-16:52:05 FAIL  2 connect-failed-lines
+iter 2 16:52:05-16:52:22 FAIL  2 connect-failed-lines
+iter 3 16:52:22-16:52:39 FAIL  2 connect-failed-lines
+RESULT: iterations=3 fails=3

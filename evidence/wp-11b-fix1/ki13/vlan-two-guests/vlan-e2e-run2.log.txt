@@ -1,0 +1,143 @@
+[B] starting: -m 512M -cdrom /tmp/render/fix1-iso-under-test.iso -boot d -no-reboot -L /home/z/my-project/download/toolchain/usr/share/qemu -L /home/z/my-project/download/toolchain/usr/share/seabios -vga std -display none -serial mon:stdio -netdev socket,id=n0,listen=127.0.0.1:4601 -object filter-dump,id=f0,netdev=n0,file=/home/z/projects/OpenCubeOS/download/evidence/fix1-ki13-vlan-2vm/vlan-e2e-run2.B.pcap -device rtl8139,netdev=n0,mac=52:54:00:0a:0b:02
+[B] booting
+[B] boot complete
+[B] $ ip 192.168.77.2 255.255.255.0 192.168.77.1
+[B] IP set.
+[A] starting: -m 512M -cdrom /tmp/render/fix1-iso-under-test.iso -boot d -no-reboot -L /home/z/my-project/download/toolchain/usr/share/qemu -L /home/z/my-project/download/toolchain/usr/share/seabios -vga std -display none -serial mon:stdio -netdev socket,id=n0,connect=127.0.0.1:4601 -object filter-dump,id=f0,netdev=n0,file=/home/z/projects/OpenCubeOS/download/evidence/fix1-ki13-vlan-2vm/vlan-e2e-run2.A.pcap -device rtl8139,netdev=n0,mac=52:54:00:0a:0b:01
+[A] booting
+[A] boot complete
+[A] $ ip 192.168.77.1 255.255.255.0 192.168.77.2
+[A] IP set.
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S0 baseline untagged ping A -> B                               => PASS
+[B] $ nic_offload on vlan
+[B] offload: set 0x00000003 -> enabled=0x00000003 (rtl8139)
+[A] $ nic_offload on vlan
+[A] offload: set 0x00000003 -> enabled=0x00000003 (rtl8139)
+[A] $ nic_vlan tag 100
+[A] offload: vlan tx tci=0x00000064 filter=off
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S1 hardware tag VID 100 (A) + hardware strip (B)               => PASS
+[B] $ nic_offload status
+[B] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000003
+offload: vlan tx tci=0x00000000 filter=off
+offload: tx hw vlan=0 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=4 sw=0 filtered=0 csum-bad=0
+[A] $ nic_offload status
+[A] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000003
+offload: vlan tx tci=0x00000064 filter=off
+offload: tx hw vlan=4 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=0 sw=0 filtered=0 csum-bad=0
+E2E step: S1 B counted the de-tagged frames (rx vlan hw >= 4)            => PASS
+E2E step: S1 A counted hardware-tagged frames (tx hw vlan >= 4)          => PASS
+[B] $ nic_vlan filter add 200
+[B] offload: vlan tx tci=0x00000000 filter=off 200
+[B] $ nic_vlan filter on
+[B] offload: vlan tx tci=0x00000000 filter=on 200
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  timeout
+  timeout
+  timeout
+  timeout
+E2E step: S2 B's VID filter (200 only) drops VID 100                     => PASS
+[B] $ nic_offload status
+[B] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000003
+offload: vlan tx tci=0x00000000 filter=on 200
+offload: tx hw vlan=0 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=8 sw=0 filtered=4 csum-bad=0
+E2E step: S2 B counted the filtered frames (filtered >= 4)               => PASS
+[B] $ nic_vlan filter add 100
+[B] offload: vlan tx tci=0x00000000 filter=on 200 100
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S3 B admits VID 100                                            => PASS
+[B] $ nic_vlan tag 200
+[B] offload: vlan tx tci=0x000000c8 filter=on 200 100
+[A] $ nic_vlan filter add 100
+[A] offload: vlan tx tci=0x00000064 filter=off 100
+[A] $ nic_vlan filter on
+[A] offload: vlan tx tci=0x00000064 filter=on 100
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  timeout
+  timeout
+  timeout
+  timeout
+E2E step: S4 A's filter (100 only) drops B's VID 200 replies             => PASS
+[A] $ nic_offload status
+[A] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000003
+offload: vlan tx tci=0x00000064 filter=on 100
+offload: tx hw vlan=16 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=4 sw=0 filtered=4 csum-bad=0
+E2E step: S4 A counted the filtered frames (filtered >= 4)               => PASS
+[A] $ nic_vlan filter add 200
+[A] offload: vlan tx tci=0x00000064 filter=on 100 200
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S4 A admits VID 200                                            => PASS
+[A] $ nic_offload off
+[A] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
+offload: vlan tx tci=0x00000064 filter=on 100 200
+offload: tx hw vlan=20 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=8 sw=0 filtered=4 csum-bad=0
+[B] $ nic_offload off
+[B] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
+offload: vlan tx tci=0x000000c8 filter=on 200 100
+offload: tx hw vlan=8 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=20 sw=0 filtered=4 csum-bad=0
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S5 software tag (A) + software strip (B), non-Plus             => PASS
+[A] $ nic_offload status
+[A] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
+offload: vlan tx tci=0x00000064 filter=on 100 200
+offload: tx hw vlan=20 csum=0 tso=0; sw vlan=4 csum-completed=0
+offload: rx vlan hw=8 sw=4 filtered=4 csum-bad=0
+E2E step: S5 A counted software-tagged frames (sw vlan >= 4)             => PASS
+[A] $ nic_vlan tag off
+[A] offload: vlan tx tci=0x00000000 filter=on 100 200
+[B] $ nic_vlan tag off
+[B] offload: vlan tx tci=0x00000000 filter=on 200 100
+[A] $ ping 192.168.77.2
+[A] PING 192.168.77.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+E2E step: S6 tags off, untagged ping again                               => PASS
+[A] $ nic_offload status
+[A] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
+offload: vlan tx tci=0x00000000 filter=on 100 200
+offload: tx hw vlan=20 csum=0 tso=0; sw vlan=4 csum-completed=0
+offload: rx vlan hw=8 sw=4 filtered=4 csum-bad=0
+[B] $ nic_offload status
+[B] offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
+offload: vlan tx tci=0x00000000 filter=on 200 100
+offload: tx hw vlan=8 csum=0 tso=0; sw vlan=4 csum-completed=0
+offload: rx vlan hw=20 sw=4 filtered=4 csum-bad=0
+[A] capture frames: A arp untagged=1 A ip untagged=8 A ip vlan0064=24 B arp untagged=1 B ip untagged=16 B ip vlan00c8=12
+[B] capture frames: A arp untagged=1 A ip untagged=8 A ip vlan0064=24 B arp untagged=1 B ip untagged=16 B ip vlan00c8=12
+E2E result: failed steps = 0

@@ -1,0 +1,64 @@
+fork-stress audit of /home/z/projects/OpenCubeOS/download/evidence/fix1-ki11-fix-60boots  (60 boot logs, command = stats)
+boot  build  programs-on-disk  sent  not-found  ran  FORKDBG  panics  lost-prompts  verdict
+  001    637               no     60         60     0        0       0              0  NO PROGRAMS (no launch, no fork happened)
+  002    637               314    60          0    60        0       0              0  CLEAN
+  003    637               314    60          0    60        0       0              0  CLEAN
+  004    637               314    60          0    60        0       0              0  CLEAN
+  005    637               314    60          0    60        0       0              0  CLEAN
+  006    637               314    60          0    60        0       0              0  CLEAN
+  007    637               314    60          0    60        0       0              0  CLEAN
+  008    637               314    60          0    60        0       0              0  CLEAN
+  009    637               314    60          0    60        0       0              0  CLEAN
+  010    637               314    60          0    60        0       0              0  CLEAN
+  011    637               314    60          0    60        0       0              0  CLEAN
+  012    637               314    60          0    60        0       0              0  CLEAN
+  013    637               314    60          0    60        0       0              0  CLEAN
+  014    637               314    60          0    60        0       0              0  CLEAN
+  015    637               314    60          0    60        0       0              0  CLEAN
+  016    637               314    60          0    60        0       0              0  CLEAN
+  017    637               314    60          0    60        0       0              0  CLEAN
+  018    637               314    60          0    60        0       0              0  CLEAN
+  019    637               314    60          0    60        0       0              0  CLEAN
+  020    637               314    60          0    60        0       0              0  CLEAN
+  021    637               314    60          0    60        0       0              0  CLEAN
+  022    637               314    60          0    60        0       0              0  CLEAN
+  023    637               314    60          0    60        0       0              0  CLEAN
+  024    637               314    60          0    60        0       0              0  CLEAN
+  025    637               314    60          0    60        0       0              0  CLEAN
+  026    637               314    60          0    60        0       0              0  CLEAN
+  027    637               314    60          0    60        0       0              0  CLEAN
+  028    637               314    60          0    60        0       0              0  CLEAN
+  029    637               314    60          0    60        0       0              0  CLEAN
+  030    637               314    60          0    60        0       0              0  CLEAN
+  031    637               314    60          0    60        0       0              0  CLEAN
+  032    637               314    60          0    60        0       0              0  CLEAN
+  033    637               314    60          0    60        0       0              0  CLEAN
+  034    637               314    60          0    60        0       0              0  CLEAN
+  035    637               314    60          0    60        0       0              0  CLEAN
+  036    637               314    60          0    60        0       0              0  CLEAN
+  037    637               314    60          0    60        0       0              0  CLEAN
+  038    637               314    60          0    60        0       0              0  CLEAN
+  039    637               314    60          0    60        0       0              0  CLEAN
+  040    637               314    60          0    60        0       0              0  CLEAN
+  041    637               314    60          0    60        0       0              0  CLEAN
+  042    637               314    60          0    60        0       0              0  CLEAN
+  043    637               314    60          0    60        0       0              0  CLEAN
+  044    637               314    60          0    60        0       0              0  CLEAN
+  045    637               314    60          0    60        0       0              0  CLEAN
+  046    637               314    60          0    60        0       0              0  CLEAN
+  047    637               314    60          0    60        0       0              0  CLEAN
+  048    637               314    60          0    60        0       0              0  CLEAN
+  049    637               314    60          0    60        0       0              0  CLEAN
+  050    637               314    60          0    60        0       0              0  CLEAN
+  051    637               314    60          0    60        0       0              0  CLEAN
+  052    637               314    60          0    60        0       0              0  CLEAN
+  053    637               314    60          0    60        0       0              0  CLEAN
+  054    637               314    60          0    60        0       0              0  CLEAN
+  055    637               314    60          0    60        0       0              0  CLEAN
+  056    637               314    60          0    60        0       0              0  CLEAN
+  057    637               314    60          0    60        0       0              0  CLEAN
+  058    637               314    60          0    60        0       0              0  CLEAN
+  059    637               314    60          0    60        0       0              0  CLEAN
+  060    637               314    60          0    60        0       0              0  CLEAN
+boots: 60 | clean boots (every command ran, no panic, no lost prompt): 59 | boots without programs: 1 | other: 0
+launches (each one a fork of the shell process): 3540 of 3600 sent; kernel panics: 0; lost prompts: 0

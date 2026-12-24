@@ -1,0 +1,70 @@
+四组件 0 error 0 warning 实证
+captured_at: 2026-12-24T20:37:52.309263+08:00
+commit: 26764375be9cc9300972b4118764bf3ff8e3e4a5 (git rev-list --count HEAD = 621, worktree dirty (uncommitted WP changes))
+
+===== target: all =====
+$ make all
+make exit: 0
+error count: 0
+warning count: 0
+log: four-component-all.log.txt (758 lines)
+--- tail ---
+[make_update_pkg] package size: 1215374
+ota: /home/z/projects/OpenCubeOS/work/OpenCubeOS/dist/OpenCubeOS-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz
+make all: full pipeline done
+  kernel : /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.elf
+  ISO    : /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso
+  SRC    : /home/z/projects/OpenCubeOS/work/OpenCubeOS/dist/OpenCubeOS-src-3.0.0-WP-11b-realtek-wired-nic-fix1.zip
+  OTA    : /home/z/projects/OpenCubeOS/work/OpenCubeOS/dist/OpenCubeOS-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz
+# make-exit=0
+
+===== target: ocbl-bios (forced relink, artefact removed first) =====
+$ make ocbl-bios
+make exit: 0
+error count: 0
+warning count: 0
+log: four-component-ocbl-bios.log.txt (18 lines)
+--- tail ---
+python3 /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocbl/build_image.py /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_eltorito.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/core.bin
+ocbl: image 49664 B (stage1 512 + core 49152B = 97 sectors) -> /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin
+nasm -f bin -D OCBL_MBR -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocbl/bios/ocbl_bios_stage1.asm
+python3 -c "import sys; b=open('/home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin','rb').read(); assert len(b)==512, 'stage1 mbr %d bytes' % len(b); print('ocbl: stage1 mbr 512B ok')"
+ocbl: stage1 mbr 512B ok
+ocbl-bios: /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/ocbl_bios.bin (49664 bytes)
+ocbl-bios: /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocbl/stage1_mbr.bin (512 bytes, disk flavor)
+# make-exit=0
+
+===== target: ocse-elf (forced relink, artefact removed first) =====
+$ make ocse-elf
+make exit: 0
+error count: 0
+warning count: 0
+log: four-component-ocse-elf.log.txt (105 lines)
+--- tail ---
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocse/boot/boot.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/boot.o
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocse/boot/long_mode_init.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/long_mode_init.o
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocse/boot/multiboot2_header.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/multiboot2_header.o
+ld -n -nostdlib -T /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocse/linker_ocse.ld \
+      -z max-page-size=0x1000 -z noexecstack \
+      -Map=/home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse.map -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse.elf /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/main.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_crash.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_health.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_power.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_rtc.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_sched.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_state_stub.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_sync.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_timer.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/core/core_watchdog.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_config.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_gzip.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_klog.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_log.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_string.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/lib/lib_tar.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/mem/mem_heap.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/mem/mem_pmm.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/mem/mem_vmm.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_exceptions.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_idt.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_irq.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_lapic.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_multiboot2.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/acpi/driver_acpi.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/acpi/driver_acpi_aml.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/acpi/driver_acpi_power.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_ahci.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_ata.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_ata_dma.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_blk.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_cache.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_nvme.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_part.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/block/driver_block_virtio_blk.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_console.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_console_in.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_fb.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_font.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_font_data.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/display/screen_serial_in.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/i2c/driver_i2c.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/i2c/driver_i2c_dw.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/i2c/driver_i2c_i801.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/i2c/driver_smbus.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/input/driver_input_i2chid.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/input/driver_input_keyboard.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/input/driver_input_ps2mouse.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/pci/driver_pci.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/pci/driver_pcie.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/time/driver_cmos_rtc.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/time/driver_hpet.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/time/driver_pmtimer.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/time/driver_tsc.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/usb/driver_usb.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/usb/driver_usb_ehci.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/usb/driver_usb_hid.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/usb/driver_usb_ohci.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/drivers/usb/driver_usb_xhci.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_exfat.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_ext4.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_fat32.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_ntfs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_ramfs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/fs/fs_vfs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/l1/l1_ext.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/l1/l1_selftest.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/chinese/chinese_font.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/chinese/chinese_font_data.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/chinese/console_cn.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/chinese/encoding.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/chinese/render_cn.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_atapi.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_cl.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_detect.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_disk.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_ext4w.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_gui.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_i18n.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_inst.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_iso.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_main.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_mkfs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_part.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_sha256.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_wizard.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/ocse_wzctl.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_abi_probe.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_acpi_s3.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_acpi_s3_resume.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_context_switch.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_exc_exit.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_idt_load.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/kernel/arch/x86_64/arch_idt_stub.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/boot.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/long_mode_init.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocse/boot/multiboot2_header.o
+ocse: elf 872472 bytes
+# make-exit=0
+
+===== target: ocire-kernel (forced relink, artefact removed first) =====
+$ make ocire-kernel
+make exit: 0
+error count: 0
+warning count: 0
+log: four-component-ocire-kernel.log.txt (8 lines)
+--- tail ---
+# cwd: /home/z/projects/OpenCubeOS/work/OpenCubeOS
+# $ make ocire-kernel
+ld -n -nostdlib -T /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocire/linker_ocire.ld \
+      -z max-page-size=0x1000 -z noexecstack -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire.elf /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_acpi.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_ata.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_bootsvc.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_cn.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_console.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_disk.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_ed25519.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_fat.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_font.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_fs_ext.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_idt.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_input.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_kexec.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_main.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_mb2.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_menu.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_ntfs.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_ocbl.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_recover.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_sha256.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_sha512.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_shell.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_update.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_util.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_wdt.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/generated/ocire_cn_font_data.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/generated/ocire_ed25519_pub.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_boot.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_kexec_jump.o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_mb2_header.o
+strip --strip-debug /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire.elf
+ocire-kernel: /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire.elf (510032 bytes)
+# make-exit=0
+
+===== 结论 =====
+四组件 (all / ocbl-bios / ocse-elf / ocire-kernel) 的完整日志见同目录 four-component-*.log.txt；
+判定: 每个 make exit 0 且 error:|warning: 计数均为 0

@@ -1,0 +1,21 @@
+boot 1: first-connect=PASS pass_lines=2 failed_connects=0
+boot 2: first-connect=PASS pass_lines=2 failed_connects=0
+boot 3: first-connect=PASS pass_lines=2 failed_connects=0
+boot 4: first-connect=PASS pass_lines=2 failed_connects=0
+boot 5: first-connect=PASS pass_lines=2 failed_connects=0
+boot 6: first-connect=PASS pass_lines=2 failed_connects=0
+boot 7: first-connect=PASS pass_lines=2 failed_connects=0
+boot 8: first-connect=PASS pass_lines=2 failed_connects=0
+boot 9: first-connect=PASS pass_lines=2 failed_connects=0
+boot 10: first-connect=PASS pass_lines=2 failed_connects=0
+boot 11: first-connect=PASS pass_lines=2 failed_connects=0
+boot 12: first-connect=PASS pass_lines=2 failed_connects=0
+boot 13: first-connect= pass_lines=0 failed_connects=0
+boot 14: first-connect=PASS pass_lines=2 failed_connects=0
+boot 15: first-connect=PASS pass_lines=2 failed_connects=0
+boot 16: first-connect=PASS pass_lines=2 failed_connects=0
+boot 17: first-connect=PASS pass_lines=2 failed_connects=0
+boot 18: first-connect=PASS pass_lines=2 failed_connects=0
+boot 19: first-connect=PASS pass_lines=2 failed_connects=0
+boot 20: first-connect=PASS pass_lines=2 failed_connects=0
+mode=cp boots=20 first-connect pass=19 fail=1 both-connects-clean pass=19 fail=1

@@ -1,0 +1,8 @@
+kernel ELF : opencube.elf
+elf sha256 : a96c7dae0bde9c76793976698cabceaff919edc0febfb062995741e8add51245
+source    : objdump -d of that ELF; a frame = return address (8) + pushed registers + 'sub $N,%rsp'
+exec_one_term      0x219bc0-0x21b990  pushes=6  sub $0x3d8 (984)  frame=1040 bytes; calls itself at 25 sites
+call_method        0x21b9f0-0x21bc70  pushes=6  sub $0x2b8 (696)  frame=752 bytes
+exec_range.isra.0  0x21b990-0x21b9f0  pushes=3  sub $0x0 (0)  frame=32 bytes
+one nested AML method level = exec_one_term frame + call_method frame + exec_range frame = 1824 bytes
+AML_MAX_CALL_DEPTH (bus_acpi_aml.h) = 16 -> up to 29184 bytes of nesting alone

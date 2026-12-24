@@ -197,3 +197,62 @@ QEMU 场景重跑（QEMU 在 HMP 截屏后丢弃串口 RX 字节 ——
 - 已知的抖动来源：QEMU 在 HMP 截屏后间歇性丢弃串口
   RX -> 功能轮次从不截图；抖动的检查被隔离重跑
   （`wp10_native_manual.py`）。
+
+## 9. NIC 帧卸载与时钟单位（WP-11b-fix1）—— rtl8139 模型能验证的部分
+
+QEMU 只有 `rtl8139` 这一个 Realtek 模型，而它模拟了 C+ 描述符模式
+（QEMU 报告 PCI 修订号 0x20）：因此标签插入、发送校验和卸载与大包分段
+可以在这一个芯片上动态验证。RTL8169/8168/8125/8126 家族的同类功能
+只对照数据手册做了源码级审查（KNOWN_ISSUES.md 的 KI-WP11B-06 与
+KI-WP11B-07）。
+
+| 检查项 | 做法 | 必须出现的输出行 |
+|---|---|---|
+| 软件补全与 802.1Q 辅助函数 | `nic_offload selftest`（一次启动，`OC_NETDEV=rtl8139`） | 三行 `=> PASS`（标签插入/剥离、TCP 补全、UDP 补全） |
+| 发送校验和 + 分段 | `nic_offload on all`、`nic_offload tso-test`、`dns example.com`、`nic_thru`；在 netdev 上抓包（`-object filter-dump`），用 `evidence/wp-11b-fix1/scripts/pcap_verify.py` 校验 | `bad_ip=0 bad_l4=0`、`tso_seq_continuous=yes`，每一批的 `max_payload` 等于其 MSS |
+| 接收轮询记录 | 流量之后执行 `rtl8139` | `rx poll trace` 行（下标、动作、长度、状态字） |
+| 802.1Q 端到端 | `evidence/wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`：两台客户机经 socket netdev 相连，静态地址，不同 MAC | `E2E step: ... => PASS` × 13（S0–S6：无标签基线、硬件打标签 + 硬件剥标签、VID 过滤丢弃与放行、带标签的回复、软件打标签 + 剥标签、关闭标签） |
+| 模式切换后的首次连接 | `evidence/wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp`（对照组 `np`） | 每次启动 `failed_connects=0` |
+| 时钟单位 | `evidence/wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`：客户机 A 对一台被 monitor（`stop`）冻结的客户机，因而无人应答 | `ms per tick` 约为 10，ARP、ICMP、连接等待的实际耗时与注释一致 |
+| fork 压力测试的审计 | 对 `fix1_accept_loop.sh` 的日志执行 `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` | 每次启动一行 `CLEAN`；最后两行是真正发生的启动次数与停机数 |
+| 启动计数 | `evidence/wp-11b-fix1/scripts/fix1_boot_census.py <build> <目录或日志>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` 计数；没有程序的启动从不记为通过 |
+| 4 × 16 MiB 门禁的判定 | `evidence/wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4`（对端 `thru_srv.py` 监听 8901） | 判定看日志，不看 runner 的退出码：客户机 `byte verification 100% PASS`、对端日志四行 `complete`、没有 `connect FAILED`（KI-WP11B-17） |
+
+本网络栈的 `ping` 固定发 4 个回显；每个无应答耗 3 秒（100 Hz 下 300 个 tick）。
+
+## 10. WP-11b-fix1 改变的运维要点
+
+- `nic_offload on ...` 把 RTL8139 切到 C+ 数据通路（芯片会复位）；
+  `nic_offload off` 回到非 Plus 通路。卸载默认关闭；设备没有接手的
+  部分由网络栈用软件补全，所以无论哪条路径，上线帧都完全一致。
+- `nic_vlan tag <vid>` 给所有发送帧打标签（给过 `nic_offload on vlan`
+  时由硬件完成，否则由软件完成）。`nic_vlan filter on` 之后只接收
+  已用 `nic_vlan filter add` 添加的 VID——请先添加；无标签帧从不被过滤。
+- 线程在某连接的发送序列里时到达的 TCP 报文，由 10 ms 中断轮询暂存、
+  下一次轮询再处理（KI-WP11B-17）。线程自己的嵌套轮询（发送里的
+  ARP 解析）仍然读环，属于该连接的报文在那里直接处理；否则排在它
+  后面的 ARP 应答永远读不到。
+- 启动时打印 `NO MEDIUM` 或 `L1 apps: 0 program(s)` 的那次启动没有 L1
+  程序（`ush: command not found`）：这是存量的启动异常（KI-WP11B-13
+  第 3 条；2026-12-24：全量回归链内 136 次启动里 6 次，之后重跑的 96 次里
+  0 次，上一个发布版本的 ISO 在同一循环的 48 次里 1 次）。对任何循环和
+  门禁，这样的启动记为"未运行"：重新启动，并在记录里计数
+  （`evidence/wp-11b-fix1/scripts/fix1_boot_census.py`）。
+- `evidence/wp-11b-fix1/scripts/fix1_fork_loop.sh` 对每次启动都打印
+  `forks=<它的参数>`，没有程序的启动也不例外。引用 fork 压力测试的数字
+  之前，先用 `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
+  数一遍。
+- 协议联测的 HTTP 一行：根文件系统只读时 `wget` 总是回退到控制台，只
+  打印与首部一起到达的正文（KI-WP11B-20）。服务器把正文放在单独一段里
+  发送时，这一行到 `cannot create file, printing to console:` 就结束了，
+  而交换本身是完成了的；给这一步留一份抓包（`OC_PCAP`），交换本身才有
+  记录可查。
+- `g6_test` 的 T5 在只从光盘启动的每一次启动里都失败（从 build 605 起，
+  深度门禁的日志里都是 `g6_test: T5 FAIL` 与 `failed tests = 1`），而两道
+  门禁都是绿的：第 25 项检查的模式把别的子测试的 `=PASS=` 行也算作通过，
+  L1 电池是存活性电池。引用 31/31 或 33/33 之前，先读 g6 的汇总行
+  （KI-WP11B-21；一次带探针的启动在
+  `evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`：根是光盘，
+  `mkdir /tmp/g6a` 回答 `cannot create`）。
+- q35 机型上没有任何 L1 程序能启动（KI-WP11B-19），那里的启动门禁只能
+  检查 shell 的横幅。

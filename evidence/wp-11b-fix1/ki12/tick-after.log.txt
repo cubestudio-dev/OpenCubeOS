@@ -1,0 +1,58 @@
+[B] starting
+[B] boot complete
+[B] $ ip 192.168.78.2 255.255.255.0 192.168.78.1   (wall 0.04 s)
+IP set.
+[A] starting
+[A] boot complete
+[A] $ ip 192.168.78.1 255.255.255.0 192.168.78.2   (wall 0.04 s)
+IP set.
+[A] $ ping 192.168.78.2   (wall 0.12 s)
+PING 192.168.78.2 ...
+  reply received
+  reply received
+  reply received
+  reply received
+check: warm ping answered 4x => yes
+[A] $ stats   (wall 0.03 s)
+ticks=135  ms=1356  IRQ0=0  IRQ1=0  soft=0  one=0
+[B] frozen (monitor 'stop'): every frame from A now goes unanswered
+[A] $ ping 192.168.78.2   (wall 12.11 s)
+PING 192.168.78.2 ...
+  timeout
+  timeout
+  timeout
+  timeout
+[A] $ ping 192.168.78.3   (wall 13.03 s)
+PING 192.168.78.3 ...
+  timeout
+  timeout
+  timeout
+  timeout
+[A] $ wget http://192.168.78.2/   (wall 3.11 s)
+Connecting to 192.168.78.2:80/
+connect failed
+[A] $ dhcp   (wall 2.69 s)
+Sending DHCP discover...
+DHCP DISCOVER hex:
+  00: 01 01 06 00 12 34 56 78 00 00 80 00 00 00 00 00 
+  10: 00 00 00 00 00 00 00 00 00 00 00 00 52 54 00 0a 
+  20: 0c 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+  30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[dhcp] retransmitting DISCOVER...
+[dhcp] retransmitting DISCOVER...
+DHCP failed (timeout)
+[A] $ stats   (wall 0.03 s)
+ticks=3169  ms=31694  IRQ0=0  IRQ1=0  soft=0  one=0
+
+== timer counters of the kernel itself
+stats before: ticks=135 ms=1356 | after: ticks=3169 ms=31694
+during the waits (ms): 30338 | ticks: 3034 | ms per tick: 10.00 | ticks per second: 100.01
+
+== wall-clock durations on guest A (expected = the comment at 100 Hz)
+ICMP echo wait, 4 x 3000 ms (frozen peer)                  wall= 12.11 s expected= 12.0 s ratio=1.01 [4]
+ARP resolve wait, 4 x 300 ticks (no such host)             wall= 13.03 s expected= 12.0 s ratio=1.09 [4]
+TCP connect wait, 300 ticks (frozen peer, ARP cached)      wall=  3.11 s expected=  3.0 s ratio=1.04 [connect failed]
+DHCP, 3 x 800 ms wall-clock ms (no server)                 wall=  2.69 s expected=  2.4 s ratio=1.12 [True]
+
+== SYN retransmissions of the connect (A's capture): 1 SYN frames
+   SYN times since the first one: 0.000

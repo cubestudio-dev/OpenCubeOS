@@ -1,0 +1,11 @@
+# text rendering of the binary capture iter-3.pcap (sha256 b8f45a62cada79032e66adc7dffdee58ddb52bb8a19ea82b50dc74afb18e8145, 1070 bytes) by
+# scripts/pcap_verify.py; the binary file itself is not in the tree.
+# pcap_verify exit code: 0
+arp            len=  60 ip=- l4=-
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/icmp        len=  74 ip=ok l4=ok
+ip/tcp         len=  78 ip=ok l4=ok
+kinds: arp=1 ip/icmp=4 ip/tcp=1
+frames=6 bad_ip=0 bad_l4=0 vlan=0 tso_bursts=0 tso_segments=0 tso_seq_continuous=yes tso_max_payload=0 vlan_tci=-

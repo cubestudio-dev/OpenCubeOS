@@ -1,0 +1,27 @@
+# WP-11b-fix1 4.7: what the ONLY Realtek model in QEMU (rtl8139) reports on the ISO under test
+# source transcript: evidence/fix1-ki13-offload/cplus.log.txt (one boot, OC_NETDEV=rtl8139, commands: rtl8139, nic_offload status)
+# date of the transcript: 2026-12-24 14:00 +0800; lines below are verbatim from its OUTPUT SUMMARY section
+
+rtl8139: pci=00:03.0 io=0xc000 link=up tx=1002 rx=752
+rtl8139: irq=intx line=11 rx_irq=10 err_irq=0 ovw_irq=0 link_irq=0
+rtl8139: speed=100 duplex=full aneg=done lpa=0x05e1 pause=tx/rx/peer
+rtl8139: rx_missed=0
+rtl8139: queues rx=1 tx=1 msix_vectors=0 rss=off
+rtl8139: irq query: intx vec=0x0b vectors=1
+offload: mode=c+ (descriptor rings) caps=0x007f enabled=0x007f tx(csum/tso/vlan)=992/2/4 rx(csum checked-bad/vlan)=0-0/0 rx-error-status=0
+rtl8139: offload: rx poll trace (oldest first):[i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600]
+rtl8139: offload: rx poll trace (oldest first):[i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600]
+rtl8139: hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS (single queue in silicon)
+rtl8139: pci=00:03.0 io=0xc000 link=up tx=1002 rx=752
+rtl8139: irq=intx line=11 rx_irq=10 err_irq=0 ovw_irq=0 link_irq=0
+rtl8139: speed=100 duplex=full aneg=done lpa=0x05e1 pause=tx/rx/peer
+rtl8139: rx_missed=0
+rtl8139: queues rx=1 tx=1 msix_vectors=0 rss=off
+rtl8139: irq query: intx vec=0x0b vectors=1
+offload: mode=non-plus (C+ off) caps=0x007f enabled=0x0000 tx(csum/tso/vlan)=992/2/4 rx(csum checked-bad/vlan)=0-0/0 rx-error-status=0
+rtl8139: offload: rx poll trace (oldest first):[i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600]
+rtl8139: offload: rx poll trace (oldest first):[i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600] [i=14 act=0 len=0 dw0=80000600]
+rtl8139: hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS (single queue in silicon)
+
+# and the offload capability line:
+offload: dev='rtl8139' caps=0x0000007f enabled=0x00000000
