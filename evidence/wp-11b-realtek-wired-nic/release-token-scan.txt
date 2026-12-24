@@ -1,0 +1,23 @@
+Token and document non-exposure check of the public repository (run 2026-12-24 08:09:09 +0800)
+repository: public main working clone at HEAD f5beb9490aa45d0ef54d5ba423b327cb437de840 (main, pushed); tag v3.0.0-WP-11b-realtek-wired-nic -> 8c257b83af6134f5410e04d51dca5cfe3ba742c7
+
+1) scan_objects_for_tokens.py <.git>: every object of the object database (reachable or not) is streamed
+   through a byte scanner; only hit counts are printed. Token labels: 1 = last4 FyqA (unusable),
+   2 = last4 nWFk (private mirror), 3 = last4 JGAL (public repository).
+   objects in the database: 86994
+   OCOS_TOKEN_1 last4=FyqA hits=0
+   OCOS_TOKEN_2 last4=nWFk hits=0
+   OCOS_TOKEN_3 last4=JGAL hits=0
+   scanned_bytes=11164490342 git_exit=0
+   (A first attempt with the working tree path instead of the .git directory scanned 0 bytes and exited 128;
+    it is not counted - the lines above are from the run that really scanned.)
+
+2) file names ever added on any ref (branches, remotes, tags):
+   distinct paths on all refs: 25788
+   spec file (basename exactly WP-11b-realtek-wired-nic.md): 0
+   *.pdf:                        0
+   reference sources (work/refs, r8169_main.c, 8139too.c, r8125*, r8168.h, r8126*): 0
+   token-like file names (github_pat, gh_token, gh-token): 0
+
+3) release note body and the release evidence logs: grep for token prefixes
+   matches: 0 file(s)

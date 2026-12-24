@@ -1,0 +1,20 @@
+private mirror sync at 2026-12-24 08:10:34 +0800
+previous mirror head: bc790dde699e4f9060d90eccb1d70e755ab9a0fa (snapshot of public cdc6d306)
+public commit: f5beb9490aa45d0ef54d5ba423b327cb437de840 (release(wp-11b): release evidence, publish_site prune fix (KI-WP11B-16), closing report release section)
+public tree: ff0fccc2af000385f425d84202c83a7995d3abba
+new mirror commit: 58ff4ef24650039166ce48a4a1c8014a1df78800
+oc-os tree of the new commit: ff0fccc2af000385f425d84202c83a7995d3abba (== public tree: checked)
+paths that differ: 166
+message:
+  mirror: public main f5beb94 (release(wp-11b): release evidence, publish_site prune fix (KI-WP11B-16), closing report release section)
+  
+  Mirror of the public f5beb94 commit.
+  f5beb9490aa45d0ef54d5ba423b327cb437de840 ("release(wp-11b): release evidence, publish_site prune fix (KI-WP11B-16), closing report release section"): snapshot of the public main branch at this commit.
+  
+  Range: cdc6d306..f5beb94 (3 public commit(s)).
+  Path set: 166 path(s) differ between the previous snapshot tree and this one (first: INTERFACES.md KNOWN_ISSUES.md Makefile README.md docs/data/commands.json docs/data/interfaces.json docs/data/stats.json docs/dev/interface-dictionary.md docs/drivers/network.md docs/history/3-0-0-wp-11b-realtek-wired-nic.md docs/history/index.md docs/l1/driver-nic.md ...).
+  Acceptance: the committed oc-os/ tree equals the public f5beb94 tree (hash ff0fccc2af000385f425d84202c83a7995d3abba).
+$ git push <private mirror> 58ff4ef24650039166ce48a4a1c8014a1df78800:refs/heads/main   (askpass, token not on the command line)
+To https://<private-mirror-url>
+   bc790dde6..58ff4ef24  58ff4ef24650039166ce48a4a1c8014a1df78800 -> main
+push exit=0
