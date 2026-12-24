@@ -14,8 +14,9 @@ OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer enviro
 
 Current release: **3.0.0-WP-11b-realtek-wired-nic-fix1** - the
 supplementary package of the Realtek wired NIC release. It closes the
-five known issues of that release and two defects its own regression
-found, each with a measured root cause: about one boot in sixty halted
+five known issues of that release, the swapped port lookup its own
+regression caught, and two swapped XID rows the source-compliance
+check found, each with a measured root cause: about one boot in sixty halted
 in `fork` (the 32 KiB static boot stack had 80 bytes left under the
 ACPI interpreter's recursion and a timer interrupt's frames ran into the
 page directory; `kmain` now leaves the static stack right after the
@@ -29,9 +30,11 @@ only where QEMU has a model, everything else source-checked and
 **pending verification on real hardware** (真机待验)); SSH on a
 factory-fresh volume (the guest's per-installation host key
 generation never ended - three defects in the big-integer helpers, all
-fixed); and a swapped port lookup in the TCP connection-ownership
-check that made the 4-stream throughput gate fail in about 5 per cent
-of boots. A pure L0
+fixed); the swapped port lookup, which made the 4-stream
+throughput gate fail in about 5 per cent of boots; and two rows of
+the RTL8168CP XID table swapped against the mainline table (found by
+the source-compliance check; takes effect on real hardware only).
+A pure L0
 service kernel (no shell, no TUI, no IME in L0) with the driver
 framework (device tree, power hooks, hotplug, failure isolation,
 deterministic init order), **316 ring-3 programs** listed by
