@@ -119,31 +119,29 @@ def main() -> int:
     with open(auth_path, "wb") as f:
         f.write(authorized)
 
-    ok = True
-    # WP-11a FIX: the guest reads its SSH material from /config/... on the
-    # /etc volume (svc_net_sshd.c: SSHD_HOST_KEY_PATH "/config/ssh_host_key",
-    # SSHD_AUTHORIZED_KEYS "/config/ssh_authorized_keys"), NOT from the
-    # volume root.  The old code copied them to "::/" , so the files were
-    # present on the FAT image (mdir showed them) but net_sshd_hostkey_ensure()
-    # never found them and the guest always fell back to generating an
-    # RSA-2048 key under TCG - minutes of work, which made the host->guest
-    # sshd e2e fail with "Error reading SSH protocol banner".  Put them
-    # where the guest actually looks.
+    # WP-11a FIX: the guest reads its SSH material from the /etc volume
+    # (svc_net_sshd.c: SSHD_HOST_KEY_PATH "/etc/ssh_host_key",
+    # SSHD_AUTHORIZED_KEYS "/etc/ssh_authorized_keys"; svc_net_ssh.c:
+    # SSH_CLIENT_KEY_PATH "/etc/ssh_client_key").  WP-11b-fix1 moved the
+    # paths there from /config/ - the pre-real-root location, which is
+    # still read as a fallback, so this tool writes /etc/ only.
+    # net_sshd_hostkey_ensure() loads the key, verifies it with its
+    # own m^d^e==m self-test and reports "host key: per-installation".
+    # The /etc directory exists on the volume (the Makefile creates it
+    # with the default opencube.conf); create it for an image that lacks it.
     mmd = os.path.join(_MT_BINDIR, "mmd")
-    os.system(f"{mmd} -i {IMG} ::/config >/dev/null 2>&1")
-    for src, dst in ((OUT, "::/config/ssh_host_key"),
-                     (CLIENT_OUT, "::/config/ssh_client_key"),
-                     (auth_path, "::/config/ssh_authorized_keys")):
-        r = os.system(f"{MCOPY} -o -n -i {IMG} {src} {dst}")
-        if r != 0:
+    os.system(f"{mmd} -i {IMG} ::/etc >/dev/null 2>&1")
+    for src, dst in ((OUT, "::/etc/ssh_host_key"),
+                     (CLIENT_OUT, "::/etc/ssh_client_key"),
+                     (auth_path, "::/etc/ssh_authorized_keys")):
+        rc = os.system(f"{MCOPY} -i {IMG} {src} {dst}")
+        if rc != 0:
             print(f"[keygen] mcopy failed for {dst}")
-            ok = False
-    if ok:
-        print(f"[keygen] injected host/client/authorized_keys into {IMG} ::/config/")
-        os.system(f"{MDIR} -i {IMG} ::/")
-        os.system(f"{MDIR} -i {IMG} ::/config")
+            return 2
+        print(f"[keygen] injected host/client/authorized_keys into {IMG} ::/etc/")
+    os.system(f"{MDIR} -i {IMG} ::/etc")
     os.unlink(auth_path)
-    return 0 if ok else 1
+    return 0
 
 
 if __name__ == "__main__":

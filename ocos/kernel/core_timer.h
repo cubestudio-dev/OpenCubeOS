@@ -50,7 +50,11 @@ const char *core_timer_source(void);
 /* Monotonic time since timer init, in milliseconds. */
 u64 core_timer_now_ms(void);
 
-/* Total tick count since timer init. */
+/* Total tick count since timer init, in units of 1/OC_TIMER_HZ (100 Hz,
+ * 10 ms) under BOTH tick sources.  WP-11b-fix1 (KI-WP11B-12): the RTC
+ * heartbeat interrupts at 1024 Hz, but that rate is private to
+ * core_timer.c - a caller converts with OC_TIMER_HZ and never with an
+ * interrupt rate. */
 u64 core_timer_ticks(void);
 
 /* Format a timestamp into HH:MM:SS.mmm (12 bytes + null). */

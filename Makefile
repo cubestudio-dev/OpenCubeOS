@@ -99,7 +99,7 @@ SEABIOS_DIR  ?= $(OC_TOOLS)/share/seabios
 # release builds ran with the WP-04 default still set, so the shipped
 # ISO banners say 3.0.0-WP04 - a build-parameter miss, fixed here for
 # every future build (the released artifacts themselves stay as-is).
-OC_RELEASE_VERSION ?= 3.0.0-WP-11b-realtek-wired-nic
+OC_RELEASE_VERSION ?= 3.0.0-WP-11b-realtek-wired-nic-fix1
 # BUG-0347 (RUNTIME): monotonic build id baked into the kernel and
 # published by the server-side version.json - makes the update check a
 # numeric comparison instead of a string equality (see svc_selfhost_update.h).
@@ -567,17 +567,15 @@ $(ETC_IMG): $(OC_ROOT)/etc/opencube.conf $(ETC_LANG_SRC) | $(BUILD)
 	@# reads it.
 	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mmd e:etc 2>/dev/null || true
 	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(OC_ROOT)/etc/opencube.conf e:etc/opencube.conf
-	@# WP-legacy-tech-debt-cleanup / K-09: ship a READY SSH host key.
-	@# svc_net_sshd.c generates one in-guest when /etc/ssh_host_key is
-	@# missing, but that Miller-Rabin loop takes >900 s under QEMU TCG
-	@# (measured), so every test run stalled before listen() and the
-	@# inbound-SSH gate could never pass.  The key is deterministic
-	@# (fixed project seed) so two clean builds still produce identical
-	@# ISOs; the guest's load path verifies it with the same m^d^e==m
-	@# check before trusting it, and a real install still regenerates by
-	@# deleting this file.
-	python3 $(OC_ROOT)/tools/gen_ssh_host_key.py $(BUILD)/ssh_host_key.bin
-	PATH=$(MT_STAGE)$$PATH MTOOLSRC=$(BUILD)/mtoolsrc mcopy $(BUILD)/ssh_host_key.bin e:etc/ssh_host_key
+	@# WP-11b-fix1 (KI-WP11B-14): no SSH host key is shipped on the volume
+	@# any more.  K-09 used to drop a key derived from a fixed public seed
+	@# into /etc/ssh_host_key so test runs skipped the in-guest keygen; the
+	@# guest never read it (it looked in /config/) and, now that sshd
+	@# reads /etc/, loading it would hand every installation the same
+	@# world-known private host key - the BUG-0075 problem.  sshd generates
+	@# the per-installation key on first start and saves it to
+	@# /etc/ssh_host_key; tools/host_keygen_etc.py provisions keys on the
+	@# host for test volumes that must not pay that first-boot cost.
 	@if [ -n "$(ETC_LANG_SRC)" ]; then \
 	   IMG=$(abspath $(ETC_IMG)); \
 	   PATH=$(MT_STAGE)$$PATH mmd -i $$IMG ::lang 2>/dev/null || true; \

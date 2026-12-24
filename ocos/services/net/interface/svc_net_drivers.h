@@ -63,7 +63,7 @@
 #ifndef OC_NIC_H
 #define OC_NIC_H
 
-#include "drv_net_api.h"
+#include "drv_net_api.h"   /* carries svc_net_offload.h (KI-WP11B-13) */
 
 
 /* ---- Framework API (L1 extension surface) ---- */
@@ -74,6 +74,32 @@ void nic_svc_init(void);
 /* Send / receive one Ethernet frame through a driver. */
 int  driver_nic_send(driver_nic_device_t *dev, const void *buf, int len);
 int  driver_nic_recv(driver_nic_device_t *dev, void *buf, int maxlen);
+
+/* WP-11b-fix1 (KI-WP11B-15): packet accounting of the registered-driver
+ * path.  driver_nic_send()/driver_nic_recv() report every frame here;
+ * the counters live in the network core (svc_net_core.c, the struct
+ * net_get_stats() hands out) so ifconfig/netstat agree with the
+ * drivers' own counters.  Counted: a positive send/recv result as one
+ * packet of that length, a negative send as one tx error. */
+void net_stats_count_tx(int len);
+void net_stats_count_rx(int len);
+void net_stats_count_tx_error(void);
+
+/* WP-11b-fix1 (KI-WP11B-13): hardware offload path (contract:
+ * svc_net_offload.h).  driver_nic_send_offload() returns -1 when the
+ * device cannot take the request; driver_nic_recv_offload() fills `rx`
+ * and falls back to the plain recv for a device without the hook. */
+const driver_nic_ops_ext_t *driver_nic_ext(driver_nic_device_t *dev);
+int  driver_nic_send_offload(driver_nic_device_t *dev, const void *buf, int len,
+                             const svc_net_offload_tx_t *req);
+int  driver_nic_recv_offload(driver_nic_device_t *dev, void *buf, int maxlen,
+                             svc_net_offload_rx_t *rx);
+u32  nic_get_offload_caps(int index);
+u32  nic_get_offload(int index);
+/* Same as nic_set_offload() for a resolved device, taken under the NIC
+ * data lock (a driver may reset its chip inside the hook). */
+u32  driver_nic_set_offload(driver_nic_device_t *dev, u32 enable);
+u32  nic_set_offload(int index, u32 enable);
 
 /* Link state: 1 up, 0 down, -1 unknown. */
 int  driver_nic_link_status(driver_nic_device_t *dev);

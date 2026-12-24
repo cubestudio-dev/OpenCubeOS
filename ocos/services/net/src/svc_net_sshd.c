@@ -62,21 +62,47 @@
  * a MITM could impersonate any sshd.
  *
  * Now each role has its own, per-installation secret under /etc:
- *   /config/ssh_host_key        512 bytes: n[256] || d[256]  (e fixed 65537)
+ *   /etc/ssh_host_key           512 bytes: n[256] || d[256]  (e fixed 65537);
+ *                               legacy location /config/ is still read first for it
  *     - loaded if present; otherwise GENERATED on first sshd start
  *       (Miller-Rabin RSA-2048, seeded from the CSPRNG) and saved.
  *     - if /etc is unavailable, sshd falls back to the embedded key
  *       and says so loudly (legacy behavior, not silently trusted).
- *   /config/ssh_authorized_keys one 512-hex-digit modulus per line
+ *   /etc/ssh_authorized_keys    one 512-hex-digit modulus per line (legacy:
+ *                               /etc/ssh_authorized_keys)
  *     - publickey auth ONLY accepts signatures under these moduli;
  *       no file (or empty) => publickey is refused entirely and only
  *       password auth remains.
- *   /config/ssh_client_key      512 bytes: n[256] || d[256]
+ *   /etc/ssh_client_key      512 bytes: n[256] || d[256]
  *     - used by the SSH CLIENT (net_ssh.c) for publickey auth; absent
  *       => client falls back to password auth (see net_ssh.c).
  * ============================================================ */
-#define SSHD_HOST_KEY_PATH     "/config/ssh_host_key"
-#define SSHD_AUTHORIZED_KEYS   "/config/ssh_authorized_keys"
+#define SSHD_HOST_KEY_PATH     "/etc/ssh_host_key"
+#define SSHD_HOST_KEY_PATH_OLD  "/config/ssh_host_key"
+#define SSHD_AUTHORIZED_KEYS    "/etc/ssh_authorized_keys"
+#define SSHD_AUTHORIZED_KEYS_OLD "/config/ssh_authorized_keys"
+
+/* WP-11b-fix1 (KI-WP11B-14): where the per-installation files live.  The
+ * real-root work package moved the system configuration to /etc
+ * (svc_fs_config_backend.c reads /etc/opencube.conf) but these paths kept
+ * the pre-real-root /config location.  Consequences on a fresh root:
+ * the key the build dropped into /etc/ssh_host_key was never read, and
+ * a generated key was written to a directory that does not exist on a
+ * fresh root ("host key generated (RAM only ...)"), so the minutes-long
+ * first-boot keygen ran again on every sshd start instead of once per
+ * installation.  /etc comes first; the legacy /config paths are still
+ * honoured, so volumes provisioned by tools/host_keygen_etc.py keep
+ * working.  The build no longer ships a key: a private host key derived
+ * from a public fixed seed is the BUG-0075 universal-key problem again.
+ * Returns the descriptor and, through `used`, the path that answered. */
+static int net_sshd_open_config(const char *primary, const char *legacy, int flags,
+                                const char **used) {
+    int fd = fs_vfs_open(primary, flags);
+    if (fd >= 0) { if (used) *used = primary; return fd; }
+    fd = fs_vfs_open(legacy, flags);
+    if (fd >= 0) { if (used) *used = legacy; return fd; }
+    return -1;
+}
 
 /* forward decl: logging and the ^C cancel hook live further down */
 static void net_sshd_log(const char *msg);
@@ -192,30 +218,101 @@ static int rsa_probable_prime(const u8 *p_in, int len) {
     return 1;
 }
 
+/* ---- prime search prefilter (WP-11b-fix1, KI-WP11B-14) ------------------
+ *
+ * Cost model of the RSA-2048 host key generation.  Per Miller-Rabin round
+ * a 1024-bit candidate costs one 1024-bit modular exponentiation; under
+ * the QEMU TCG interpreter that is on the order of ten seconds (a 2048-bit
+ * modexp is ~26 s in the same interpreter, see the KEX timings in
+ * net_sshd_send_kexdh_reply()).  A random odd 1024-bit number has an odd
+ * prime factor below 65536 with probability about 90 per cent (Mertens'
+ * theorem: the fraction of odd numbers free of odd prime factors <= B
+ * tends to 2*e^-gamma / ln B = 10.1 per cent at B = 2^16), and the old
+ * search only divided by the odd numbers up to 1000 (16.3 per cent of the
+ * candidates survived), so most of the keygen time went into proving
+ * obvious composites composite in Miller-Rabin: about 58 first-round tests
+ * per prime with trial division to 1000, about 36 with the sieve to 65536
+ * (density of primes among the survivors: e^gamma * ln B / ln N).
+ *
+ * The search now takes a random odd 1024-bit starting point and sieves a
+ * batch of 2048 consecutive odd candidates against every prime below 65536
+ * (a byte map over the batch; for each prime the first hit follows from
+ * the starting point's residue, the rest at stride p).  Only the survivors
+ * reach rsa_probable_prime(), which is unchanged: 16 fixed Miller-Rabin
+ * bases as before.  The candidates are the consecutive odd numbers of the
+ * batch, so the result is a uniformly random 1024-bit prime with the top
+ * two bits set, as before. */
+#define RSA_SIEVE_BOUND  65536
+#define RSA_SIEVE_BATCH  2048
+static u32 g_rsa_composite[RSA_SIEVE_BOUND / 32];   /* 1 = composite index */
+static u16 g_rsa_primes[8200];                     /* odd primes < bound */
+static int g_rsa_prime_count;
+static int g_rsa_sieve_ready;
+static int g_rsa_mr_tests;         /* Miller-Rabin tests of the current search */
+
+static void rsa_sieve_init(void) {
+    if (g_rsa_sieve_ready) return;
+    for (u32 i = 2; i * i < RSA_SIEVE_BOUND; i++) {
+        if ((g_rsa_composite[i >> 5] >> (i & 31)) & 1) continue;
+        for (u32 j = i * i; j < RSA_SIEVE_BOUND; j += i)
+            g_rsa_composite[j >> 5] |= 1u << (j & 31);
+    }
+    int n = 0;
+    for (u32 i = 3; i < RSA_SIEVE_BOUND; i += 2) {
+        if ((g_rsa_composite[i >> 5] >> (i & 31)) & 1) continue;
+        g_rsa_primes[n++] = (u16)i;
+    }
+    g_rsa_prime_count = n;
+    g_rsa_sieve_ready = 1;
+}
+
 /* Generate one 1024-bit prime with the top two bits set (so p*q is
- * exactly 2048 bits). Blocks in QEMU for a while (~seconds); callers
- * print a notice. */
+ * exactly 2048 bits).  Slow under the TCG interpreter; the caller
+ * prints a notice and runs it in a background thread. */
 static int rsa_gen_prime(u8 *out_be, int len) {
+    static u8 sieve[RSA_SIEVE_BATCH];   /* 1 = divisible by a sieving prime */
+    u8 base[128];
     u8 cand[128];
+    rsa_sieve_init();
+    g_rsa_mr_tests = 0;
     for (;;) {
-        crypto_random(cand, len);
-        cand[0] |= 0xC0;          /* 1024-bit value, n=p*q exactly 2048 bits */
-        cand[len - 1] |= 0x01;    /* odd */
-        cand[len - 1] &= 0xFE | 0x01;  /* keep odd (no-op, documentation) */
-        /* small-prime trial division up to 1000 for speed */
-        int small_prime_divides = 0;
-        for (int sp = 3; sp <= 1000; sp += 2) {
-            /* mod via repeated subtraction is too slow; use 32-bit windows:
-             * compute cand mod sp from the byte stream */
-            u32 rem = 0;
-            for (int i = 0; i < len; i++) rem = (rem * 256 + cand[i]) % (u32)sp;
-            if (rem == 0) { small_prime_divides = 1; break; }
+        crypto_random(base, len);
+        /* top two bits set; the top byte stays below 0xFF so that
+         * base + 2*(BATCH-1) can never leave the 1024-bit range */
+        base[0] = 0xC0 | (base[0] & 0x3E);
+        base[len - 1] |= 0x01;    /* odd */
+        memset(sieve, 0, sizeof(sieve));
+        for (int i = 0; i < g_rsa_prime_count; i++) {
+            u32 p = g_rsa_primes[i];
+            u32 r = 0;
+            for (int b = 0; b < len; b++) r = (r * 256u + base[b]) % p;
+            /* candidates are base + 2k; the first multiple of p among
+             * them is at k = (p - r) * ((p + 1) / 2) mod p, i.e.
+             * 2k = -r (mod p) */
+            u32 k = (u32)((((p - r) % p) * ((p + 1) / 2)) % p);
+            for (; k < RSA_SIEVE_BATCH; k += p) sieve[k] = 1;
         }
-        if (small_prime_divides) continue;
-        if (rsa_probable_prime(cand, len)) {
-            memcpy(out_be, cand, len);
-            return 0;
+        for (int k = 0; k < RSA_SIEVE_BATCH; k++) {
+            if (sieve[k]) continue;
+            memcpy(cand, base, len);
+            /* cand = base + 2k (big-endian add; 2k < 4096) */
+            u32 v = ((u32)cand[len - 2] << 8) | cand[len - 1];
+            v += 2u * (u32)k;
+            cand[len - 1] = (u8)(v & 0xFF);
+            cand[len - 2] = (u8)((v >> 8) & 0xFF);
+            u32 carry = v >> 16;
+            for (int b = len - 3; b >= 0 && carry; b--) {
+                u32 x = cand[b] + carry;
+                cand[b] = (u8)(x & 0xFF);
+                carry = x >> 8;
+            }
+            g_rsa_mr_tests++;
+            if (rsa_probable_prime(cand, len)) {
+                memcpy(out_be, cand, len);
+                return 0;
+            }
         }
+        /* no prime in this batch: a fresh random starting point */
     }
 }
 
@@ -297,11 +394,11 @@ static int rsa_pair_selftest(const u8 *n_be, const u8 *d_be) {
     return (rec[255] == 0x02) ? 1 : 0;
 }
 
-/* Load /config/ssh_host_key. Returns 0 when a valid key was loaded into
+/* Load the host key file (/etc, or the legacy /config). Returns 0 when a valid key was loaded into
  * g_hk_n/g_hk_d. NEW-01: split out of net_sshd_hostkey_ensure() so the
  * fast path (key already on disk) stays synchronous. */
 static int net_sshd_hostkey_load(void) {
-    int fd = fs_vfs_open(SSHD_HOST_KEY_PATH, VFS_O_RDONLY);
+    int fd = net_sshd_open_config(SSHD_HOST_KEY_PATH, SSHD_HOST_KEY_PATH_OLD, VFS_O_RDONLY, 0);
     if (fd < 0) return -1;
     u8 buf[512];
     int n = fs_vfs_read(fd, buf, 512);
@@ -332,9 +429,16 @@ static void net_sshd_hkgen_thread(void *arg) {
     u8 p_be[128], q_be[128];
     u64 p_word[16], q_word[16], prod_word[32];
     u8 n_be[256], phi_be[256], d_be[256];
+    /* WP-11b-fix1 (KI-WP11B-14): report the real cost of the generation
+     * so the first-boot duration is on record (ms since the start, and
+     * the number of Miller-Rabin tests the sieved search needed). */
+    u64 t_start = core_timer_ticks();
+    int p_tests = 0, q_tests = 0;
     for (;;) {
         if (rsa_gen_prime(p_be, 128) != 0) { g_hk_state = HK_STATE_FAILED; return; }
+        p_tests = g_rsa_mr_tests;
         if (rsa_gen_prime(q_be, 128) != 0) { g_hk_state = HK_STATE_FAILED; return; }
+        q_tests = g_rsa_mr_tests;
         if (memcmp(p_be, q_be, 128) == 0) continue;
         /* n = p*q */
         crypto_bn_from_be(p_word, 16, p_be, 128);
@@ -357,22 +461,38 @@ static void net_sshd_hkgen_thread(void *arg) {
     memcpy(g_hk_d, d_be, 256);
     g_hk_ready = 1;
     g_hk_custom = 1;
+    {
+        char line[96], num[12];
+        strcpy(line, l0_tr_("net_sshd_keygen_time"));
+        u64_to_str((core_timer_ticks() - t_start) * 1000 / (u64)OC_TIMER_HZ, num);
+        strcat(line, num);
+        strcat(line, l0_tr_("net_sshd_keygen_mr"));
+        u64_to_str((u64)p_tests, num); strcat(line, num);
+        strcat(line, "/");
+        u64_to_str((u64)q_tests, num); strcat(line, num);
+        net_sshd_log(line);
+    }
     /* persist */
-    int fd = fs_vfs_open(SSHD_HOST_KEY_PATH, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC);
+    const char *key_path = 0;
+    int fd = net_sshd_open_config(SSHD_HOST_KEY_PATH, SSHD_HOST_KEY_PATH_OLD,
+                                  VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC, &key_path);
     if (fd >= 0) {
         u8 buf[512];
         memcpy(buf, n_be, 256);
         memcpy(buf + 256, d_be, 256);
         fs_vfs_write(fd, buf, 512);
         fs_vfs_close(fd);
-        net_sshd_log("host key generated and saved to " SSHD_HOST_KEY_PATH);
+        char line[96];
+        strcpy(line, l0_tr_("net_sshd_hostkey_saved"));
+        strcat(line, key_path);
+        net_sshd_log(line);
     } else {
         net_sshd_log("host key generated (RAM only: /etc not writable)");
     }
     g_hk_state = HK_STATE_READY;   /* publish LAST — key material is final */
 }
 
-/* Load /config/ssh_host_key; if missing, start background generation and
+/* Load the host key file (/etc, or the legacy /config); if missing, start background generation and
  * WAIT pollably for it (NEW-01). Returns:
  *    0  key ready (loaded or generated)
  *   -1  key unobtainable (generation/spawn failed) — sshd refuses to
@@ -418,7 +538,8 @@ static int net_sshd_hostkey_ensure(void) {
 /* Load the authorized public key moduli. */
 static void net_sshd_authkeys_reload(void) {
     g_auth_count = 0;
-    int fd = fs_vfs_open(SSHD_AUTHORIZED_KEYS, VFS_O_RDONLY);
+    int fd = net_sshd_open_config(SSHD_AUTHORIZED_KEYS, SSHD_AUTHORIZED_KEYS_OLD,
+                                  VFS_O_RDONLY, 0);
     if (fd < 0) return;   /* no file => publickey auth disabled */
     static u8 buf[4096];
     int n = fs_vfs_read(fd, buf, (int)sizeof(buf) - 1);
@@ -1661,7 +1782,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
         /* RFC 4252 §7: boolean TRUE, string algo, string blob, string sig.
          * BUG-0075 FIX (A14-24): the client's key is no longer compared
          * against the EMBEDDED public key (which the whole world has);
-         * its modulus must appear in /config/ssh_authorized_keys (one
+         * its modulus must appear in /etc/ssh_authorized_keys (one
          * 512-hex-digit modulus per line). No file / no match =>
          * publickey auth is refused; password auth remains available. */
         if (off + 1 + 4 > plen) return -1;
@@ -1705,7 +1826,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
             memcpy(client_n, nb, 256);
             have_client_n = 1;
         } while (0);
-        /* match against /config/ssh_authorized_keys moduli */
+        /* match against /etc/ssh_authorized_keys moduli */
         int blob_ok = 0;
         const u8 *auth_n = NULL;
         if (have_client_n) {
@@ -1718,7 +1839,7 @@ static int net_sshd_do_userauth(net_sshd_ctx_t *ctx, u8 payload[], int plen) {
             }
         }
         if (!blob_ok)
-            net_sshd_log("publickey: client key NOT in /config/ssh_authorized_keys (or file absent)");
+            net_sshd_log("publickey: client key NOT in " SSHD_AUTHORIZED_KEYS " (or " SSHD_AUTHORIZED_KEYS_OLD ", or file absent)");
         int sig_ok = 0;
         if (blob_ok && off + 4 <= plen) {
             int slen = (int)net_sshd_read_u32(payload + off); off += 4;

@@ -14,6 +14,7 @@
 #include "svc_net_core.h"
 #include "drv_bus_pci.h"
 #include "svc_net_drivers.h"   /* WP-10b: NIC driver framework (e1000e/igb/rtl8139/...) */
+#include "svc_net_offload.h"  /* WP-11b-fix1 (KI-WP11B-13): VLAN / TX checksum / TSO offload */
 #include "svc_crypto_core.h"   /* #26: crypto_random for the server-side ISN */
 #include "core_mm_heap.h"
 #include "core_lib_log.h"
@@ -137,6 +138,12 @@ static u16 checksum_fold(u32 sum) {
         sum = (sum & 0xFFFF) + (sum >> 16);
     }
     return (u16)sum;
+}
+
+/* WP-11b-fix1 (KI-WP11B-13): the same summing routine for the software
+ * completion of an offloaded checksum (svc_net_offload.c). */
+u16 net_internet_checksum(const void *data, int len, u32 sum) {
+    return internet_checksum(data, len, sum);
 }
 
 /* ============================================================
@@ -1039,30 +1046,122 @@ typedef struct __attribute__((packed)) {
     u16 ethertype;
 } eth_hdr_t;
 
-static int eth_send(const u8 *dst, u16 ethertype, const void *payload, int len) {
+static int eth_send_req(const u8 *dst, u16 ethertype, const void *payload, int len,
+                        const svc_net_offload_tx_t *req) {
     if (!g_nic_ok) return -1;
     /* P0-7 FIX: bound payload to the Ethernet MTU (1500). */
     if (len < 0) return -1;
     if (len > 1500) len = 1500;
-    u8 frame[ETH_FRAME_MAX];
+    driver_nic_device_t *nd = driver_nic_active();
+    /* WP-11b-fix1 (KI-WP11B-13): an 802.1Q tag the device cannot insert
+     * in hardware is written here, behind the source address.  The four
+     * extra bytes stay inside the Ethernet MTU for tagged frames. */
+    int hl = svc_net_offload_tx_hdr_len(nd);
+    u8 frame[ETH_FRAME_MAX + 4];
     eth_hdr_t *eh = (eth_hdr_t *)frame;
     memcpy(eh->dst, dst, 6);
     memcpy(eh->src, g_mac, 6);
-    eh->ethertype = htons(ethertype);
-    int total = 14 + len;
-    if (total < 60) total = 60;  /* minimum frame size */
-    memcpy(frame + 14, payload, len);
-    for (int i = 14 + len; i < total; i++) frame[i] = 0;
-    /* WP-10b: route through the nic framework when one of the WP-10b
-     * drivers owns the hardware. */
-    {
-        driver_nic_device_t *nd = driver_nic_active();
-        if (nd) return driver_nic_send(nd, frame, total);
+    if (hl == 18) {
+        eh->ethertype = htons(SVC_NET_VLAN_TPID);
+        u16 tci = svc_net_offload_vlan_tx_get();
+        frame[14] = (u8)(tci >> 8);
+        frame[15] = (u8)tci;
     }
+    frame[hl - 2] = (u8)(ethertype >> 8);
+    frame[hl - 1] = (u8)ethertype;
+    int total = hl + len;
+    if (total < 60) total = 60;  /* minimum frame size */
+    memcpy(frame + hl, payload, len);
+    for (int i = hl + len; i < total; i++) frame[i] = 0;
+    /* WP-10b: route through the nic framework when one of the WP-10b
+     * drivers owns the hardware.  KI-WP11B-13: `req` lists the work the
+     * upper layer left to the device; svc_net_offload_send() hands it to
+     * the driver or completes it in software. */
+    if (nd) return svc_net_offload_send(nd, frame, total, (int)sizeof(frame), req);
     if (g_use_virtio) {
         return net_virtio_send(frame, total);
     }
     return e1000_send(frame, total);
+}
+
+static int eth_send(const u8 *dst, u16 ethertype, const void *payload, int len) {
+    return eth_send_req(dst, ethertype, payload, len, 0);
+}
+
+/* ============================================================
+ * WP-11b-fix1 (KI-WP11B-13): TSO diagnostic
+ * ============================================================ */
+/* One TCP frame of up to 8 KiB payload handed to the active device as a
+ * single large-send request (LGSEN + MSS).  The device segments it and
+ * computes the checksums of every segment; a capture of the wire shows
+ * the segments.  This is a diagnostic path that exercises the TSO flag
+ * end to end - the TCP data path itself keeps sending MSS-sized segments
+ * (its retransmit buffer holds 4 KiB). */
+int net_offload_tso_test(int mss, int payload_len) {
+    driver_nic_device_t *dev = driver_nic_active();
+    if (!dev || !g_nic_ok) return 0;
+    if (!(svc_net_offload_enabled(dev) & SVC_NET_OFFLOAD_TSO)) return 0;
+    if (mss < 64 || mss > 1460) return -1;
+    if (payload_len <= 0 || payload_len > 8192) return -1;
+    int total = 14 + 20 + 20 + payload_len;
+    u8 *frame = (u8 *)kmalloc((usize)total);
+    if (!frame) return -1;
+    memset(frame, 0, (usize)total);
+
+    u32 dst_ip = g_gateway ? g_gateway : IP4(10, 0, 2, 2);
+    u8 dst_mac[6];
+    static const u8 bcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    if (net_arp_resolve(dst_ip, dst_mac) != 0) memcpy(dst_mac, bcast, 6);
+    memcpy(frame, dst_mac, 6);
+    memcpy(frame + 6, g_mac, 6);
+    frame[12] = 0x08; frame[13] = 0x00;
+
+    u8 *iph = frame + 14;
+    iph[0] = 0x45;
+    iph[2] = (u8)((total - 14) >> 8); iph[3] = (u8)(total - 14);
+    iph[8] = 64;
+    iph[9] = IP_PROTO_TCP;
+    iph[12] = (u8)(g_ip >> 24); iph[13] = (u8)(g_ip >> 16);
+    iph[14] = (u8)(g_ip >> 8);  iph[15] = (u8)g_ip;
+    iph[16] = (u8)(dst_ip >> 24); iph[17] = (u8)(dst_ip >> 16);
+    iph[18] = (u8)(dst_ip >> 8);  iph[19] = (u8)dst_ip;
+    /* checksum left to the device */
+
+    u8 *th = frame + 34;
+    th[0] = 0x04; th[1] = 0xD2;                 /* src port 1234 */
+    th[2] = 0x00; th[3] = 0x09;                 /* dst port 9 (discard) */
+    th[4] = 0; th[5] = 0; th[6] = 0x11; th[7] = 0x11;   /* seq */
+    th[8] = 0; th[9] = 0; th[10] = 0; th[11] = 0;      /* ack */
+    th[12] = 0x50; th[13] = 0x18;                /* data offset 20, PSH|ACK */
+    th[14] = 0x10; th[15] = 0;                  /* window 4096 */
+    /* the pseudo-header sum the device finishes per segment */
+    {
+        svc_net_offload_tx_t preq;
+        u16 psum = 0;
+        if (svc_net_offload_tx_prepare(IP_PROTO_TCP, g_ip, dst_ip,
+                                       20 + payload_len, &preq)) {
+            /* prepare() answered for checksum offload; reuse its sum */
+            psum = preq.l4_partial;
+        } else {
+            u8 ph[12];
+            ph[0] = iph[12]; ph[1] = iph[13]; ph[2] = iph[14]; ph[3] = iph[15];
+            ph[4] = iph[16]; ph[5] = iph[17]; ph[6] = iph[18]; ph[7] = iph[19];
+            ph[8] = 0; ph[9] = IP_PROTO_TCP;
+            ph[10] = (u8)((20 + payload_len) >> 8);
+            ph[11] = (u8)(20 + payload_len);
+            psum = (u16)~net_internet_checksum(ph, 12, 0);
+        }
+        th[16] = (u8)psum; th[17] = (u8)(psum >> 8);
+    }
+    for (int i = 0; i < payload_len; i++) frame[54 + i] = (u8)(i * 7 + 3);
+
+    svc_net_offload_tx_t req;
+    memset(&req, 0, sizeof(req));
+    req.tso = 1;
+    req.mss = (u16)mss;
+    int rc = svc_net_offload_send(dev, frame, total, total, &req);
+    kfree(frame);
+    return rc < 0 ? -1 : payload_len;
 }
 
 /* ============================================================
@@ -1383,7 +1482,19 @@ static void net_netfilter_send_icmp_unreachable(u32 src_ip, const void *orig_pkt
 /* BUG-0217: rate-limited ICMP port-unreachable, defined near the ICMP layer. */
 static void net_icmp_send_port_unreachable(u32 dst_ip, const void *orig_pkt, int orig_len);
 
+static int net_ip_send_req(u32 dst_ip, u8 protocol, const void *payload, int len,
+                           const svc_net_offload_tx_t *req);
+
 static int net_ip_send(u32 dst_ip, u8 protocol, const void *payload, int len) {
+    return net_ip_send_req(dst_ip, protocol, payload, len, 0);
+}
+
+/* WP-11b-fix1 (KI-WP11B-13): `req` carries the checksums the active
+ * device will compute (svc_net_offload_tx_prepare()).  The IPv4 header
+ * checksum is then left for the device too; if the device does not take
+ * the request, svc_net_offload_send() computes everything in software. */
+static int net_ip_send_req(u32 dst_ip, u8 protocol, const void *payload, int len,
+                           const svc_net_offload_tx_t *req) {
     /* P2-08 FIX: use a consistent IP payload MTU. The Ethernet frame
      * payload is 1500 bytes (ETH_FRAME_MAX 1514 - 14 eth header). The
      * IP header is 20 bytes, so the IP *payload* MTU is 1500 - 20 = 1480
@@ -1441,9 +1552,10 @@ static int net_ip_send(u32 dst_ip, u8 protocol, const void *payload, int len) {
         iph->src_ip = htonl(g_ip);
         iph->dst_ip = htonl(dst_ip);
         iph->checksum = 0;
-        iph->checksum = internet_checksum(iph, 20, 0);
+        if (!req || !req->csum_ip)
+            iph->checksum = internet_checksum(iph, 20, 0);
         memcpy(buf + 20, payload, len);
-        return eth_send(bcast, ETH_TYPE_IP, buf, 20 + len);
+        return eth_send_req(bcast, ETH_TYPE_IP, buf, 20 + len, req);
     }
     if ((dst_ip & g_mask) != (g_ip & g_mask)) {
         /* WP-09: Use routing table first, then fall back to default gateway */
@@ -1472,11 +1584,12 @@ static int net_ip_send(u32 dst_ip, u8 protocol, const void *payload, int len) {
     iph->src_ip = htonl(g_ip);
     iph->dst_ip = htonl(dst_ip);
     iph->checksum = 0;
-    iph->checksum = internet_checksum(iph, 20, 0);
+    if (!req || !req->csum_ip)
+        iph->checksum = internet_checksum(iph, 20, 0);
 
     memcpy(buf + 20, payload, len);
 
-    return eth_send(dst_mac, ETH_TYPE_IP, buf, 20 + len);
+    return eth_send_req(dst_mac, ETH_TYPE_IP, buf, 20 + len, req);
 }
 
 /* WP-09 mainstream: Netfilter firewall subsystem
@@ -2299,9 +2412,14 @@ int net_udp_send(u32 dst_ip, u16 dst_port, u16 src_port, const void *data, int l
     h->src_port = htons(src_port);
     h->dst_port = htons(dst_port);
     h->length = htons((u16)(8 + len));
-    h->checksum = 0;
+    /* WP-11b-fix1 (KI-WP11B-13): the stack sends UDP without a checksum
+     * (0) unless the active device computes it in hardware; then the field
+     * carries the pseudo-header sum for the device. */
+    svc_net_offload_tx_t oreq;
+    int hw = svc_net_offload_tx_prepare(IP_PROTO_UDP, g_ip, dst_ip, 8 + len, &oreq);
+    h->checksum = hw ? oreq.l4_partial : 0;
     memcpy(buf + 8, data, len);
-    return net_ip_send(dst_ip, IP_PROTO_UDP, buf, 8 + len);
+    return net_ip_send_req(dst_ip, IP_PROTO_UDP, buf, 8 + len, hw ? &oreq : 0);
 }
 
 int net_udp_handle_packet(u32 src_ip, const void *data, int len) {
@@ -2829,9 +2947,18 @@ static int net_tcp_send_raw(net_tcp_conn_t *c, u8 flags, const void *data, int l
     h->window = htons(win);
     h->urgent = 0;
     if (len > 0 && data) memcpy(buf + hdr_len, data, len);
+    /* WP-11b-fix1 (KI-WP11B-13): when the active device computes the
+     * TCP checksum in hardware, the field carries the pseudo-header sum
+     * and the device finishes it; otherwise the stack computes it here
+     * exactly as before. */
+    svc_net_offload_tx_t oreq;
+    int hw = svc_net_offload_tx_prepare(IP_PROTO_TCP, g_ip, c->remote_ip,
+                                        hdr_len + len, &oreq);
     h->checksum = 0;
-    h->checksum = net_tcp_checksum(g_ip, c->remote_ip, h, hdr_len + len);
-    return net_ip_send(c->remote_ip, IP_PROTO_TCP, h, hdr_len + len);
+    if (hw) h->checksum = oreq.l4_partial;
+    else h->checksum = net_tcp_checksum(g_ip, c->remote_ip, h, hdr_len + len);
+    return net_ip_send_req(c->remote_ip, IP_PROTO_TCP, h, hdr_len + len,
+                           hw ? &oreq : 0);
 }
 
 /* BUG-0207: is a local TCP port already taken? Defined after the listener
@@ -4979,6 +5106,46 @@ void net_get_stats(net_stats_t *out) {
     *out = g_stats;
 }
 
+/* WP-11b-fix1 (KI-WP11B-15): packet accounting of the registered-driver
+ * path.  eth_send() returns through driver_nic_send() and net_poll()
+ * receives through driver_nic_recv(); neither reached the counter
+ * updates of the legacy virtio/e1000 helpers, so ifconfig and netstat
+ * showed 0 packets on every driver that had moved to the registry while
+ * the drivers' own counters were real.  The NIC framework now reports
+ * every frame it hands to, or takes from, a driver here - at the same
+ * point where the drivers count (a positive send/recv result, and a
+ * negative send as an error) - so the global counters and the
+ * per-driver counters agree.  Interrupts are masked around the
+ * increments: the timer-IRQ poller and task-context senders both count. */
+static inline u64 net_stats_lock(void) {
+    u64 flags;
+    __asm__ volatile("pushfq; pop %0; cli" : "=r"(flags) :: "memory");
+    return flags;
+}
+static inline void net_stats_unlock(u64 flags) {
+    if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
+}
+
+void net_stats_count_tx(int len) {
+    u64 flags = net_stats_lock();
+    g_stats.tx_packets++;
+    g_stats.tx_bytes += (u64)(len > 0 ? len : 0);
+    net_stats_unlock(flags);
+}
+
+void net_stats_count_rx(int len) {
+    u64 flags = net_stats_lock();
+    g_stats.rx_packets++;
+    g_stats.rx_bytes += (u64)(len > 0 ? len : 0);
+    net_stats_unlock(flags);
+}
+
+void net_stats_count_tx_error(void) {
+    u64 flags = net_stats_lock();
+    g_stats.tx_errors++;
+    net_stats_unlock(flags);
+}
+
 /* ============================================================
  * Network init and poll
  * ============================================================ */
@@ -5111,7 +5278,9 @@ void net_poll(void) {
             driver_nic_device_t *nd = driver_nic_get_device(k);
             if (!nd) continue;
             polled_nic = 1;
-            len = driver_nic_recv(nd, buf, sizeof(buf));
+            /* WP-11b-fix1 (KI-WP11B-13): VLAN de-tagging (hardware or the
+             * stack) and the VID filter happen here. */
+            len = svc_net_offload_recv(nd, buf, sizeof(buf));
             if (len > 0) break;
         }
         if (!polled_nic) {

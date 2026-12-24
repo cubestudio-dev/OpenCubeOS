@@ -23,10 +23,14 @@
  *     ROK armed with an unread frame in the buffer would re-enter forever.
  *     No frame is copied in interrupt context.
  *
- * What this chip does NOT have (hardware, not driver): VLAN tag insertion
- * and checksum / segmentation offload exist only in the 8139C+ "Plus"
- * descriptor-ring mode, which is a different programming model (Linux
- * 8139cp.c).  QEMU's rtl8139 model implements the non-Plus mode only.
+ * C+ mode (WP-11b-fix1, KI-WP11B-13): the RTL8139C+ descriptor-ring mode
+ * (datasheet 9.2) carries the hardware offloads - VLAN tag insertion and
+ * de-tagging, IPv4/TCP/UDP checksum offload, TCP large send.  The driver
+ * boots in non-Plus mode exactly as before and switches a chip that
+ * reports PCI revision >= 0x20 (RTL8139C+, the 8139cp criterion) to C+
+ * mode when offload is switched on (svc_net_offload.h).  QEMU's rtl8139
+ * model emulates both modes, so the C+ path is verified there; on
+ * RTL8139C(L) silicon without C+ mode the capability set is empty.
  */
 #include "drv_net_api.h"
 #include "core_console_screen.h"
@@ -114,6 +118,13 @@ static inline u32  inl_p(u16 port)         { u32 r; __asm__ volatile("inl %1,%0"
 #define R8139_RCR_RBLEN_64K (0x3u << 11)
 #define R8139_RCR_FTH  (0x7u << 13)  /* early Rx threshold 111: no threshold (6.8) */
 
+/* The C+ mode receive filter: the same unicast/multicast/broadcast
+ * acceptance without the non-Plus ring-size bits (the receive ring is the
+ * descriptor ring in C+ mode). */
+static inline u32 driver_nic_rtl8139_rcr_cplus(void) {
+    return R8139_RCR_APM | R8139_RCR_AM | R8139_RCR_AB | R8139_RCR_FTH;
+}
+
 /* The receive configuration the driver programs at every (re)start: own
  * unicast, multicast (hash table) and broadcast, 64 KiB + 16 ring.  The
  * WRAP bit (7) stays 0 - "invalid when Rx buffer is selected to 64K bytes"
@@ -127,6 +138,47 @@ static inline u32 driver_nic_rtl8139_rcr(void) {
 /* 9346CR (6.9) */
 #define R8139_CFG9346_LOCK    0x00
 #define R8139_CFG9346_UNLOCK  0xC0
+
+/* ---- C+ mode registers (datasheet 9.2 and 6.33-6.35) ---------------- */
+#define R8139_CPLUSCMD  0xE0   /* C+CR: 6.33, word access only */
+#define R8139_RDSAR     0xE4   /* receive descriptor start address (64-bit, 0xE4-0xEB): 6.34 */
+#define R8139_ETTHR     0xEC   /* early TX threshold: 6.35 (bits 7-6 = normal mode) */
+/* C+CR bits (6.33) */
+#define R8139_CP_MULRW  0x0008u  /* MulRW: PCI multiple read/write */
+#define R8139_CP_RXCSUM 0x0020u  /* RxChkSum: receive checksum offload */
+#define R8139_CP_RXVLAN 0x0040u  /* RxVLAN: receive VLAN de-tagging */
+#define R8139_CP_RXEN   0x0002u  /* C+Rx */
+#define R8139_CP_TXEN   0x0001u  /* C+Tx */
+
+#define R8139_CP_DESCS  64      /* up to 64 consecutive descriptors per ring (9.2) */
+
+/* Tx/Rx descriptor word 0 (9.2.1 / 9.2.2) */
+#define R8139_DSC_OWN   0x80000000u  /* OWN */
+#define R8139_DSC_EOR   0x40000000u  /* EOR */
+#define R8139_DSC_FS    0x20000000u  /* FS */
+#define R8139_DSC_LS    0x10000000u  /* LS */
+#define R8139_TX_LGSEN  0x08000000u  /* LGSEN: large send (MSS in bits 26-16) */
+#define R8139_TX_MSS_SHIFT 16
+#define R8139_TX_MSS_MASK  0x07FFu
+#define R8139_TX_IPCS   0x00040000u  /* IPCS: bit 18 */
+#define R8139_TX_UDPCS  0x00020000u  /* UDPCS: bit 17 */
+#define R8139_TX_TCPCS  0x00010000u  /* TCPCS: bit 16 */
+#define R8139_TX_TAGC   0x00020000u  /* TAGC: word 1 bit 17 */
+#define R8139_TX_STATUS_TES 0x00800000u  /* transmit error summary */
+/* Rx status descriptor (OWN = 0) */
+#define R8139_RX_LEN    0x00001FFFu  /* frame length incl. CRC */
+#define R8139_RX_RES    0x00100000u  /* receive error summary */
+#define R8139_RX_PID1   0x00020000u  /* protocol id 1 */
+#define R8139_RX_PID0   0x00010000u  /* protocol id 0 */
+#define R8139_RX_IPF    0x00008000u  /* IP checksum failure */
+#define R8139_RX_UDPF   0x00004000u  /* UDP checksum failure */
+#define R8139_RX_TCPF   0x00002000u  /* TCP checksum failure */
+#define R8139_RX_TAVA   0x00010000u  /* word 1 bit 16: VLAN tag available */
+#define R8139_RX_TAG_MASK 0x0000FFFFu
+#define R8139_CP_RX_BUF (1536)     /* buffer size written into every Rx descriptor */
+#define R8139_CP_TX_MAX 8300   /* largest large-send frame: 8 KiB payload + headers
+                                * (14 + 20 + 20 + 8192 = 8246, the largest frame
+                                * net_offload_tso_test builds) */
 
 /* MSR bits (6.12) */
 #define R8139_MSR_TXFCE  0x80   /* Tx flow control enable */
@@ -182,6 +234,24 @@ typedef struct {
     volatile u8  rx_ovw_pending;/* overflow seen by the handler */
     volatile u32 irq_rx_count, irq_err_count, irq_ovw_count, link_chg_count;
     u64  rx_missed;            /* MPC accumulator (read-clear) */
+    /* ---- C+ mode (KI-WP11B-13) ---- */
+    u8   revision;             /* PCI revision ID (>= 0x20: RTL8139C+) */
+    u8   cp_mode;               /* 1: the C+ descriptor datapath is running */
+    u32  cp_enabled;            /* offload bits in force */
+    u8  *cp_tx_ring;            /* one descriptor in use, EOR set (1 page) */
+    u8  *cp_rx_ring;            /* R8139_CP_DESCS descriptors (1 page) */
+    u8  *cp_tx_buf;             /* frame buffer behind the Tx descriptor */
+    u8  *cp_rx_buf[R8139_CP_DESCS];
+    int  cp_rx_cur;             /* descriptor the poller reads next */
+    u64  cp_tx_csum, cp_tx_tso, cp_tx_vlan;       /* Tx offload frames */
+    u64  cp_rx_csum_checked, cp_rx_csum_bad, cp_rx_vlan;
+    u64  cp_rx_res, cp_tx_err, cp_rx_underrun;
+    /* last 8 C+ receive polls: descriptor index, both descriptor words
+     * and what the poller did with them (diagnostics for the `rtl8139`
+     * printout; OWN still set = the poller found nothing) */
+    u32  cp_rx_tr[8][2];      /* [n][0] = descriptor word 0 as read,
+                                 [n][1] = index | action << 8 | length << 16 */
+    u8   cp_rx_tr_n;
 } driver_nic_rtl8139_dev_t;
 
 static driver_nic_rtl8139_dev_t g_rtl8139;
@@ -196,6 +266,10 @@ static int driver_nic_rtl8139_ops_mac(driver_nic_device_t *dev, u8 mac[6]);
 static int driver_nic_rtl8139_ops_set_mac(driver_nic_device_t *dev, const u8 mac[6]);
 static int driver_nic_rtl8139_write_mac(driver_nic_rtl8139_dev_t *d, const u8 mac[6]);
 static int driver_nic_rtl8139_mac_valid(const u8 *m);
+static int driver_nic_rtl8139_cp_send(driver_nic_rtl8139_dev_t *d, const void *buf, int len,
+                                      const svc_net_offload_tx_t *req);
+static int driver_nic_rtl8139_cp_recv(driver_nic_rtl8139_dev_t *d, void *buf, int maxlen,
+                                      svc_net_offload_rx_t *rx);
 
 static const driver_nic_ops_t driver_nic_rtl8139_nic_ops = {
     .send        = driver_nic_rtl8139_ops_send,
@@ -205,12 +279,24 @@ static const driver_nic_ops_t driver_nic_rtl8139_nic_ops = {
     .set_mac     = driver_nic_rtl8139_ops_set_mac,
 };
 
+static u32 driver_nic_rtl8139_ops_offload_caps(driver_nic_device_t *ndev);
+static u32 driver_nic_rtl8139_ops_offload_get(driver_nic_device_t *ndev);
+static u32 driver_nic_rtl8139_ops_offload_set(driver_nic_device_t *ndev, u32 enable);
+static int driver_nic_rtl8139_ops_send_offload(driver_nic_device_t *ndev, const void *buf,
+                                              int len, const svc_net_offload_tx_t *req);
+static int driver_nic_rtl8139_ops_recv_offload(driver_nic_device_t *ndev, void *buf, int maxlen,
+                                               svc_net_offload_rx_t *rx);
 static int driver_nic_rtl8139_get_queue_info(driver_nic_device_t *dev, nic_queue_info_t *out);
 static int driver_nic_rtl8139_get_irq_info(driver_nic_device_t *dev, nic_irq_info_t *out);
 
 static const driver_nic_ops_ext_t g_rtl8139_ext_ops = {
     .get_queue_info = driver_nic_rtl8139_get_queue_info,
     .get_irq_info   = driver_nic_rtl8139_get_irq_info,
+    .get_offload_caps = driver_nic_rtl8139_ops_offload_caps,
+    .get_offload      = driver_nic_rtl8139_ops_offload_get,
+    .set_offload      = driver_nic_rtl8139_ops_offload_set,
+    .send_offload     = driver_nic_rtl8139_ops_send_offload,
+    .recv_offload     = driver_nic_rtl8139_ops_recv_offload,
 };
 
 /* Ethernet CRC-32 (reflected polynomial 0xEDB88320, no final inversion):
@@ -402,6 +488,10 @@ static int driver_nic_rtl8139_setup(driver_nic_rtl8139_dev_t *d, u8 bus, u8 dev,
         return -1;
     }
     d->io = (u16)(bar0_raw & 0xFFFC);
+    /* KI-WP11B-13: the revision tells RTL8139C+ (0x20 and later, C+ mode)
+     * from RTL8139C(L) and older parts (non-Plus mode only). */
+    /* offset 0x08: class(31:24) subclass(23:16) prog IF(15:8) revision(7:0) */
+    d->revision = (u8)(driver_pci_read_config(bus, dev, func, 0x08) & 0xFFu);
     driver_nic_rtl8139_pci_enable(d);
 
     /* Software reset, then wait for it to clear (6.4: IDR0-5 and MAR0-7 are
@@ -574,7 +664,9 @@ int driver_nic_rtl8139_init(driver_pci_dev_t *pdev) {
 static int driver_nic_rtl8139_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
     (void)ndev;
     driver_nic_rtl8139_dev_t *d = &g_rtl8139;
-    if (!d->up || len <= 0 || len > 1790) return -1;   /* datasheet max TX frame */
+    if (!d->up) return -1;
+    if (d->cp_mode) return driver_nic_rtl8139_cp_send(d, buf, len, 0);
+    if (len <= 0 || len > 1790) return -1;   /* datasheet max TX frame */
 
     int slot = d->tx_cur;
     /* BUG-0125 FIX (A8-4): the old wait was dead logic - the condition
@@ -673,6 +765,7 @@ static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *ndev, void *buf, int
     (void)ndev;
     driver_nic_rtl8139_dev_t *d = &g_rtl8139;
     if (!d->up) return -1;
+    if (d->cp_mode) return driver_nic_rtl8139_cp_recv(d, buf, maxlen, 0);
 
     /* BUG-0330 (A8-12): detect + acknowledge the RX overflow flags. */
     u16 isr = inw_p(d->io + R8139_ISR);
@@ -728,6 +821,372 @@ static int driver_nic_rtl8139_ops_recv(driver_nic_device_t *ndev, void *buf, int
     d->rx_packets++;
     driver_nic_rtl8139_rx_irq_reenable(d);
     return copy;
+}
+
+/* ---- C+ mode: hardware offload datapath (WP-11b-fix1, KI-WP11B-13) -------
+ *
+ * Descriptor rings per datasheet 9.2.  One Tx descriptor is used at a
+ * time (send is synchronous, as in non-Plus mode) and carries EOR so the
+ * chip's ring pointer returns to it after every frame; the receive ring
+ * has R8139_CP_DESCS one-page buffers, re-armed by the poller as it
+ * drains them.
+ *
+ * Initialization order: C+CR first (enable the C+ functions, 6.33
+ * "Recommendation to C+ mode programming"), then the descriptor start
+ * addresses, then CR transmit/receive.  Linux 8139cp programs the ring
+ * addresses after C+CR as well because TxAddr is reset on some silicon
+ * when C+ mode Tx is enabled (B-grade, cp_start_hw).
+ */
+static u16 driver_nic_rtl8139_swap16(u16 v) {
+    return (u16)((v >> 8) | (v << 8));
+}
+
+/* Everything this driver implements on C+ silicon.  No LRO: the
+ * RTL8139C(L)+ datasheet has no receive coalescing feature (9.2.2 lists
+ * the checksum verdict and the VLAN tag as the only receive offloads). */
+#define R8139_CP_CAPS (SVC_NET_OFFLOAD_TX_VLAN_TAG | SVC_NET_OFFLOAD_RX_VLAN_STRIP | \
+                      SVC_NET_OFFLOAD_TX_CSUM_IP | SVC_NET_OFFLOAD_TX_CSUM_TCP | \
+                      SVC_NET_OFFLOAD_TX_CSUM_UDP | SVC_NET_OFFLOAD_RX_CSUM | \
+                      SVC_NET_OFFLOAD_TSO)
+
+static u32 driver_nic_rtl8139_cplus_caps(const driver_nic_rtl8139_dev_t *d) {
+    /* PCI revision >= 0x20 is the RTL8139C+ (the 8139cp binding rule;
+     * QEMU's model reports 0x20).  Earlier silicon has no C+ mode. */
+    return (d->revision >= 0x20) ? R8139_CP_CAPS : 0;
+}
+
+/* Rings and buffers, allocated once and kept across mode switches.
+ * Every pointer is allocated when still NULL, so a partial failure can be
+ * retried.  Returns -1 while anything is missing. */
+static int driver_nic_rtl8139_cplus_alloc(driver_nic_rtl8139_dev_t *d) {
+    if (!d->cp_tx_ring) d->cp_tx_ring = (u8 *)mem_pmm_alloc_frame();
+    if (!d->cp_rx_ring) d->cp_rx_ring = (u8 *)mem_pmm_alloc_frame();
+    if (!d->cp_tx_buf)
+        d->cp_tx_buf = (u8 *)mem_pmm_alloc_contig(
+            (R8139_CP_TX_MAX + PMM_PAGE_SIZE - 1) / PMM_PAGE_SIZE);
+    for (int i = 0; i < R8139_CP_DESCS; i++)
+        if (!d->cp_rx_buf[i]) d->cp_rx_buf[i] = (u8 *)mem_pmm_alloc_frame();
+    if (!d->cp_tx_ring || !d->cp_rx_ring || !d->cp_tx_buf) return -1;
+    for (int i = 0; i < R8139_CP_DESCS; i++)
+        if (!d->cp_rx_buf[i]) return -1;
+    return 0;
+}
+
+/* (Re)arm one receive descriptor: buffer size in the low 13 bits, OWN
+ * handed to the NIC, EOR on the last entry (9.2.2 "Rx Command Descriptor"). */
+static void driver_nic_rtl8139_cp_arm_rx(driver_nic_rtl8139_dev_t *d, int i) {
+    volatile u32 *desc = (volatile u32 *)d->cp_rx_ring + i * 4;
+    desc[1] = 0;
+    desc[2] = (u32)(uintptr_t)d->cp_rx_buf[i];
+    desc[3] = 0;
+    desc[0] = R8139_DSC_OWN |
+              ((i == R8139_CP_DESCS - 1) ? R8139_DSC_EOR : 0) |
+              R8139_CP_RX_BUF;
+}
+
+/* Bring the chip up in C+ mode.  `enable` is the offload set to switch on
+ * (bits of svc_net_offload.h); it is masked against the silicon set. */
+static int driver_nic_rtl8139_cplus_start(driver_nic_rtl8139_dev_t *d, u32 enable) {
+    if (driver_nic_rtl8139_cplus_alloc(d) != 0) return -1;
+
+    /* Stop: no interrupts, transmitter and receiver off, software reset. */
+    outw_p(d->io + R8139_IMR, 0);
+    outw_p(d->io + R8139_ISR, (u16)R8139_ISR_ALL);
+    outb_p(d->io + R8139_CR, 0);
+    outw_p(d->io + R8139_CPLUSCMD, 0);
+    outb_p(d->io + R8139_CR, R8139_CR_RST);
+    for (int t = 0; t < 100000; t++) {
+        if (!(inb_p(d->io + R8139_CR) & R8139_CR_RST)) break;
+    }
+    outb_p(d->io + R8139_CONFIG1, inb_p(d->io + R8139_CONFIG1) & ~0x80);
+
+    d->cp_enabled = enable & driver_nic_rtl8139_cplus_caps(d);
+    d->cp_mode = 0;              /* only set once the chip is configured */
+    d->cp_rx_cur = 0;
+    d->rx_irq_masked = 0;
+    d->rx_ovw_pending = 0;
+
+    /* C+CR: C+ transmit/receive always; de-tagging and the receive
+     * checksum verdict only when they were asked for.  MulRW as 8139cp. */
+    u32 cpcmd = R8139_CP_TXEN | R8139_CP_RXEN | R8139_CP_MULRW;
+    if (d->cp_enabled & SVC_NET_OFFLOAD_RX_VLAN_STRIP) cpcmd |= R8139_CP_RXVLAN;
+    if (d->cp_enabled & SVC_NET_OFFLOAD_RX_CSUM) cpcmd |= R8139_CP_RXCSUM;
+    outw_p(d->io + R8139_CPLUSCMD, (u16)cpcmd);
+
+    /* Descriptor start addresses (normal priority ring only). */
+    outl_p(d->io + R8139_TSAD0, (u32)(uintptr_t)d->cp_tx_ring);
+    outl_p(d->io + R8139_TSAD0 + 4, 0);
+    outl_p(d->io + R8139_TSAD0 + 8, 0);
+    outl_p(d->io + R8139_TSAD0 + 12, 0);
+    outl_p(d->io + R8139_RDSAR, (u32)(uintptr_t)d->cp_rx_ring);
+    outl_p(d->io + R8139_RDSAR + 4, 0);
+
+    /* Descriptors: Tx empty (the owner writes it per frame), Rx all armed. */
+    memset(d->cp_tx_ring, 0, PMM_PAGE_SIZE);
+    for (int i = 0; i < R8139_CP_DESCS; i++) driver_nic_rtl8139_cp_arm_rx(d, i);
+
+    outl_p(d->io + R8139_TCR, 0x03000800u);
+    outl_p(d->io + R8139_RCR, driver_nic_rtl8139_rcr_cplus());
+    outl_p(d->io + R8139_MPC, 0);
+    driver_nic_rtl8139_set_multicast(d, NULL, 0);
+    outb_p(d->io + R8139_MSR, (u8)(inb_p(d->io + R8139_MSR) | R8139_MSR_TXFCE | R8139_MSR_RXFCE));
+
+    outw_p(d->io + R8139_ISR, (u16)R8139_ISR_ALL);
+    outb_p(d->io + R8139_CR, R8139_CR_TE | R8139_CR_RE);
+    if (d->irq_line >= 0)
+        outw_p(d->io + R8139_IMR, (u16)R8139_IMR_ARMED);
+
+    d->cp_mode = 1;
+    return 0;
+}
+
+/* Build the two descriptor words of a transmit offload request.  Pure
+ * function of the request: also the unit the self-test compares against
+ * the datasheet bit positions. */
+static void driver_nic_rtl8139_cp_desc_words(const svc_net_offload_tx_t *req, u32 len,
+                                              u32 *w0, u32 *w1) {
+    u32 dw0 = R8139_DSC_OWN | R8139_DSC_EOR | R8139_DSC_FS | R8139_DSC_LS | (len & 0xFFFFu);
+    u32 dw1 = 0;
+    if (req) {
+        if (req->tso) {
+            /* Large-send descriptor format: LGSEN and the MSS in bits
+             * 26-16 (no IPCS/TCPCS bits - that field is the MSS here). */
+            dw0 |= R8139_TX_LGSEN |
+                   (((u32)(req->mss) & R8139_TX_MSS_MASK) << R8139_TX_MSS_SHIFT);
+        } else {
+            if (req->csum_ip) dw0 |= R8139_TX_IPCS;
+            if (req->csum_l4) dw0 |= (req->l4_proto == 17) ? R8139_TX_UDPCS : R8139_TX_TCPCS;
+        }
+        if (req->vlan_tag) {
+            /* the VLAN_TAG field holds the TCI in wire byte order read as a
+             * little-endian word: the swapped value (8139cp TxVlanTag,
+             * QEMU's model agrees) */
+            dw1 |= R8139_TX_TAGC | (u32)driver_nic_rtl8139_swap16(req->vlan_tci);
+        }
+    }
+    *w0 = dw0;
+    *w1 = dw1;
+}
+
+/* Transmit one frame through the single Tx descriptor.  Synchronous: the
+ * descriptor must have returned (OWN cleared) before it is reused. */
+static int driver_nic_rtl8139_cp_send(driver_nic_rtl8139_dev_t *d, const void *buf, int len,
+                                     const svc_net_offload_tx_t *req) {
+    if (len <= 0 || len > R8139_CP_TX_MAX) return -1;
+    volatile u32 *desc = (volatile u32 *)d->cp_tx_ring;
+    int free = 0;
+    for (int t = 0; t < 1000000; t++) {
+        if (!(desc[0] & R8139_DSC_OWN)) { free = 1; break; }
+    }
+    if (!free) return -1;          /* the chip still owns the descriptor */
+    memcpy(d->cp_tx_buf, buf, (usize)len);
+    u32 dw0, dw1;
+    driver_nic_rtl8139_cp_desc_words(req, (u32)len, &dw0, &dw1);
+    desc[1] = dw1;
+    desc[2] = (u32)(uintptr_t)d->cp_tx_buf;
+    desc[3] = 0;
+    /* OWN last: it is the hand-over to the NIC */
+    __asm__ volatile("" ::: "memory");
+    desc[0] = dw0;
+    /* Normal-priority poll (TP_POLL bit 6, datasheet section 5). */
+    outb_p(d->io + R8139_TP_POLL, 0x40);
+    int done = 0;
+    for (int t = 0; t < 4000000; t++) {
+        if (!(desc[0] & R8139_DSC_OWN)) { done = 1; break; }
+    }
+    if (!done) return -1;
+    if (desc[0] & R8139_TX_STATUS_TES) d->cp_tx_err++;
+    if (req) {
+        if (req->tso) d->cp_tx_tso++;
+        else if (req->csum_ip || req->csum_l4) d->cp_tx_csum++;
+        if (req->vlan_tag) d->cp_tx_vlan++;
+    }
+    d->tx_packets++;
+    return len;
+}
+
+/* Poll one receive descriptor.  A frame that arrived tagged was de-tagged
+ * by the chip when RxVLAN is on; the TCI and the checksum verdict come
+ * from the status descriptor (9.2.2 "Rx Status Descriptor"). */
+static int driver_nic_rtl8139_cp_recv(driver_nic_rtl8139_dev_t *d, void *buf, int maxlen,
+                                      svc_net_offload_rx_t *rx) {
+    if (rx) memset(rx, 0, sizeof(*rx));
+    /* The handler saw RxUnd / overflow: descriptors were exhausted.  The
+     * chip resumes by itself once this poller re-arms the descriptors as
+     * it drains them - no reset in C+ mode (a reset leaves C+ mode). */
+    if (d->rx_ovw_pending) {
+        d->rx_ovw_pending = 0;
+        d->cp_rx_underrun++;
+    }
+    int i = d->cp_rx_cur;
+    volatile u32 *desc = (volatile u32 *)d->cp_rx_ring + i * 4;
+    u32 dw0 = desc[0];
+    u32 dw1 = 0;
+    int act = 0;                        /* 0 nothing, 1 frame, 2 error, 3 too long */
+    u32 got = 0;
+    int ret;
+    if (dw0 & R8139_DSC_OWN) {
+        ret = 0;
+        goto traced;
+    }
+    /* The status word says the NIC has finished this descriptor.  The tag
+     * word is read only NOW: a NIC that writes the status word first and
+     * the tag word right after it (QEMU's model does, back to back) would
+     * otherwise be caught between the two writes and a de-tagged frame
+     * would be reported as untagged - live-caught by the two-guest VLAN
+     * test as "one reply of four passed the VID filter". */
+    dw1 = desc[1];
+    u32 len = dw0 & R8139_RX_LEN;
+    int copy = (int)len - 4;            /* the length counts the CRC */
+    if ((dw0 & R8139_RX_RES) || copy <= 0) {
+        act = 2;
+        d->cp_rx_res++;
+        driver_nic_rtl8139_cp_arm_rx(d, i);
+        d->cp_rx_cur = (i + 1) % R8139_CP_DESCS;
+        ret = 0;
+        goto traced;
+    }
+    if (copy > maxlen) {
+        /* larger than the caller's buffer: consume it, but never hand
+         * out a truncated frame as if it were whole */
+        act = 3;
+        driver_nic_rtl8139_cp_arm_rx(d, i);
+        d->cp_rx_cur = (i + 1) % R8139_CP_DESCS;
+        ret = 0;
+        goto traced;
+    }
+    memcpy(buf, d->cp_rx_buf[i], (usize)copy);
+    if (rx) {
+        /* PID1/PID0 (9.2.2): (0,1) TCP/IP and (1,0) UDP/IP carry a
+         * transport verdict; (1,1) a bare IP frame and (0,0) a non-IP
+         * frame carry none. */
+        u32 pid = dw0 & (R8139_RX_PID1 | R8139_RX_PID0);
+        if (pid == R8139_RX_PID0 || pid == R8139_RX_PID1) {
+            rx->csum_valid = 1;
+            rx->csum_ip_bad = (dw0 & R8139_RX_IPF) ? 1 : 0;
+            rx->csum_l4_bad = (dw0 & (R8139_RX_TCPF | R8139_RX_UDPF)) ? 1 : 0;
+            d->cp_rx_csum_checked++;
+            if (rx->csum_ip_bad || rx->csum_l4_bad) d->cp_rx_csum_bad++;
+        }
+        if (dw1 & R8139_RX_TAVA) {
+            rx->vlan_tagged = 1;
+            rx->vlan_tci = driver_nic_rtl8139_swap16((u16)(dw1 & R8139_RX_TAG_MASK));
+            d->cp_rx_vlan++;
+        }
+    }
+    driver_nic_rtl8139_cp_arm_rx(d, i);
+    d->cp_rx_cur = (i + 1) % R8139_CP_DESCS;
+    d->rx_packets++;
+    act = 1;
+    got = (u32)copy;
+    ret = copy;
+traced:
+    {
+        int t = d->cp_rx_tr_n & 7;
+        d->cp_rx_tr[t][0] = dw0;
+        d->cp_rx_tr[t][1] = (u32)i | ((u32)act << 8) | (got << 16);
+        d->cp_rx_tr_n++;
+    }
+    driver_nic_rtl8139_rx_irq_reenable(d);
+    return ret;
+}
+
+/* Back to the non-Plus datapath against the buffers of the first bring-up
+ * (no reallocation): software reset, then the same register replay the
+ * S3 resume uses, plus the station address the reset reloaded from the
+ * EEPROM and the auto-negotiation setting. */
+static void driver_nic_rtl8139_nonplus_restart(driver_nic_rtl8139_dev_t *d) {
+    outw_p(d->io + R8139_IMR, 0);
+    outw_p(d->io + R8139_CPLUSCMD, 0);      /* leave C+ mode */
+    d->cp_mode = 0;
+    d->rx_irq_masked = 0;
+    d->rx_ovw_pending = 0;
+    outb_p(d->io + R8139_CR, R8139_CR_RST);
+    for (int t = 0; t < 100000; t++) {
+        if (!(inb_p(d->io + R8139_CR) & R8139_CR_RST)) break;
+    }
+    outb_p(d->io + R8139_CONFIG1, inb_p(d->io + R8139_CONFIG1) & ~0x80);
+    u8 idr[6];
+    for (int i = 0; i < 6; i++) idr[i] = inb_p(d->io + R8139_IDR0 + i);
+    if (memcmp(idr, d->mac, 6) != 0) (void)driver_nic_rtl8139_write_mac(d, d->mac);
+    /* RBSTART / RCR / TCR / CAPR / IMR / multicast / MSR, TX + RX on */
+    driver_nic_rtl8139_rx_reset(d);
+    d->tx_cur = 0;
+    for (int i = 0; i < R8139_TX_SLOTS; i++) {
+        outl_p(d->io + R8139_TSAD0 + i * 4, 0);
+        outl_p(d->io + R8139_TSD0 + i * 4, 0);
+    }
+    outb_p(d->io + R8139_CFG9346, R8139_CFG9346_UNLOCK);
+    if (!(inw_p(d->io + R8139_BMCR) & R8139_BMCR_ANE))
+        outw_p(d->io + R8139_BMCR,
+               (u16)(R8139_BMCR_ANE | R8139_BMCR_RANEG |
+                     R8139_BMCR_SPD100 | R8139_BMCR_DUPLEX));
+    outb_p(d->io + R8139_CFG9346, R8139_CFG9346_LOCK);
+    outl_p(d->io + R8139_MPC, 0);
+}
+
+/* ---- KI-WP11B-13: the offload operations of the registry ---- */
+static u32 driver_nic_rtl8139_ops_offload_caps(driver_nic_device_t *ndev) {
+    (void)ndev;
+    return driver_nic_rtl8139_cplus_caps(&g_rtl8139);
+}
+
+static u32 driver_nic_rtl8139_ops_offload_get(driver_nic_device_t *ndev) {
+    (void)ndev;
+    return g_rtl8139.cp_mode ? g_rtl8139.cp_enabled : 0;
+}
+
+static u32 driver_nic_rtl8139_ops_offload_set(driver_nic_device_t *ndev, u32 enable) {
+    (void)ndev;
+    driver_nic_rtl8139_dev_t *d = &g_rtl8139;
+    if (!d->up) return 0;
+    u32 want = enable & driver_nic_rtl8139_cplus_caps(d);
+    if (want == 0) {
+        if (d->cp_mode) driver_nic_rtl8139_nonplus_restart(d);
+        d->cp_enabled = 0;
+        return 0;
+    }
+    if (driver_nic_rtl8139_cplus_start(d, want) != 0) {
+        /* could not bring the chip up in C+ mode: leave it usable in the
+         * non-Plus mode */
+        driver_nic_rtl8139_nonplus_restart(d);
+        d->cp_enabled = 0;
+        return 0;
+    }
+    /* Report what the chip really holds: every bit read back from C+CR. */
+    u32 rd = inw_p(d->io + R8139_CPLUSCMD);
+    u32 ok = 0;
+    if ((rd & (R8139_CP_TXEN | R8139_CP_RXEN)) == (R8139_CP_TXEN | R8139_CP_RXEN))
+        ok |= R8139_CP_CAPS & ~(SVC_NET_OFFLOAD_RX_VLAN_STRIP | SVC_NET_OFFLOAD_RX_CSUM);
+    if (rd & R8139_CP_RXVLAN) ok |= SVC_NET_OFFLOAD_RX_VLAN_STRIP;
+    if (rd & R8139_CP_RXCSUM) ok |= SVC_NET_OFFLOAD_RX_CSUM;
+    d->cp_enabled = want & ok;
+    return d->cp_enabled;
+}
+
+static int driver_nic_rtl8139_ops_send_offload(driver_nic_device_t *ndev, const void *buf,
+                                               int len, const svc_net_offload_tx_t *req) {
+    (void)ndev;
+    driver_nic_rtl8139_dev_t *d = &g_rtl8139;
+    if (!d->up || !d->cp_mode || !req) return -1;
+    u32 need = 0;
+    if (req->vlan_tag) need |= SVC_NET_OFFLOAD_TX_VLAN_TAG;
+    if (req->csum_ip) need |= SVC_NET_OFFLOAD_TX_CSUM_IP;
+    if (req->csum_l4) need |= (req->l4_proto == 17) ? SVC_NET_OFFLOAD_TX_CSUM_UDP
+                                                    : SVC_NET_OFFLOAD_TX_CSUM_TCP;
+    if (req->tso) need |= SVC_NET_OFFLOAD_TSO;
+    if ((need & d->cp_enabled) != need) return -1;
+    return driver_nic_rtl8139_cp_send(d, buf, len, req);
+}
+
+static int driver_nic_rtl8139_ops_recv_offload(driver_nic_device_t *ndev, void *buf, int maxlen,
+                                               svc_net_offload_rx_t *rx) {
+    (void)ndev;
+    driver_nic_rtl8139_dev_t *d = &g_rtl8139;
+    if (!d->up || !rx) return -1;
+    if (d->cp_mode) return driver_nic_rtl8139_cp_recv(d, buf, maxlen, rx);
+    memset(rx, 0, sizeof(*rx));       /* non-Plus: no tag or verdict */
+    return driver_nic_rtl8139_ops_recv(ndev, buf, maxlen);
 }
 
 static int driver_nic_rtl8139_ops_link(driver_nic_device_t *ndev) {
@@ -889,6 +1348,65 @@ void driver_nic_rtl8139_print_state(void) {
             screen_console_puts(line);
         }
     }
+    /* KI-WP11B-13: the offload state - what the silicon offers, what is
+     * switched on (register read-back through the driver) and the frames
+     * the hardware path carried. */
+    {
+        char c[12];
+        strcpy(line, l0_tr_("net_rtl8139_rtl_offload_mode"));
+        strcat(line, d->cp_mode ? "c+ (descriptor rings)" : "non-plus (C+ off)");
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_caps"));
+        u64_to_hex(driver_nic_rtl8139_cplus_caps(d), c, 4); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_en"));
+        u64_to_hex(d->cp_mode ? d->cp_enabled : 0, c, 4); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_counts"));
+        u64_to_str(d->cp_tx_csum, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_slash"));
+        u64_to_str(d->cp_tx_tso, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_slash"));
+        u64_to_str(d->cp_tx_vlan, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_rx"));
+        u64_to_str(d->cp_rx_csum_checked, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_dash"));
+        u64_to_str(d->cp_rx_csum_bad, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_slash"));
+        u64_to_str(d->cp_rx_vlan, c); strcat(line, c);
+        strcat(line, l0_tr_("net_rtl8139_rtl_offload_res"));
+        u64_to_str(d->cp_rx_res, c); strcat(line, c);
+        strcat(line, "\n");
+        screen_console_puts(line);
+        /* The last 8 C+ receive polls, oldest first: descriptor index,
+         * action (0 = nothing, 1 = frame delivered, 2 = error status,
+         * 3 = longer than the caller's buffer), bytes delivered, and the
+         * status word as it was read. */
+        if (d->cp_rx_tr_n) {
+            for (int r = 0; r < 2; r++) {
+                char tr[200];
+                int any = 0;
+                strcpy(tr, l0_tr_("net_rtl8139_rtl_offload_trace"));
+                for (int k = 0; k < 4; k++) {
+                    int seq = (int)d->cp_rx_tr_n - 8 + r * 4 + k;
+                    if (seq < 0) continue;
+                    int t = seq & 7;
+                    u32 e = d->cp_rx_tr[t][1];
+                    if (any) strcat(tr, " ");
+                    any = 1;
+                    strcat(tr, "[i=");
+                    u64_to_str(e & 0xFFu, c); strcat(tr, c);
+                    strcat(tr, " act=");
+                    u64_to_str((e >> 8) & 0xFu, c); strcat(tr, c);
+                    strcat(tr, " len=");
+                    u64_to_str(e >> 16, c); strcat(tr, c);
+                    strcat(tr, " dw0=");
+                    u64_to_hex(d->cp_rx_tr[t][0], c, 8); strcat(tr, c);
+                    strcat(tr, "]");
+                }
+                if (!any) continue;
+                strcat(tr, "\n");
+                screen_console_puts(tr);
+            }
+        }
+    }
     screen_console_puts(l0_tr_("net_rtl8139_rtl_hw_limits"));
 }
 
@@ -906,6 +1424,11 @@ void driver_nic_rtl8139_resume(void) {
     driver_nic_rtl8139_pci_enable(d);
     d->rx_irq_masked = 0;
     d->rx_ovw_pending = 0;
+    if (d->cp_mode) {
+        /* KI-WP11B-13: the reset left the chip in non-Plus mode; bring the
+         * C+ datapath back with the same offload set. */
+        if (driver_nic_rtl8139_cplus_start(d, d->cp_enabled) == 0) return;
+    }
     /* driver_nic_rtl8139_rx_reset() redoes RBSTART / RCR / TCR / CAPR /
      * IMR / multicast / MSR; the hardware reset also clears the TX
      * slots, so the ring cursor starts over from slot 0. */

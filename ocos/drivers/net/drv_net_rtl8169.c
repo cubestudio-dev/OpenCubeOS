@@ -48,6 +48,36 @@
  * VERIFICATION.  QEMU has no model for any chip handled by this file, so
  * nothing below can be exercised in an emulator: it is source-reviewed
  * against the references and marked "真机待验" (pending real hardware).
+ *
+ * FRAME OFFLOADS (WP-11b-fix1, KI-WP11B-13; contract svc_net_offload.h).
+ *   Descriptor commands, one frame per descriptor:
+ *     - 802.1Q tag insertion:  opts2 bit 17 TAGC + VLAN_TAG 15:0 [8169 DS 9.1]
+ *     - receive de-tagging:    C+CR bit 6 RxVLAN, reported by TAVA (opts2
+ *                              bit 16) + VLAN_TAG in the receive status
+ *                              descriptor [8169 DS 6.24, 9.2]
+ *     - transmit checksum:     v0 (8169, 8110S..SC, 8168B, 810x before 8102E)
+ *                              opts1 bits 18 IPCS / 17 UDPCS / 16 TCPCS
+ *                              [8169 DS 9.1];
+ *                              v2 (8102E, 8168C and later) opts2 bit 29
+ *                              IPv4 CS / 30 TCP CS / 31 UDP CS + the transport
+ *                              header offset at bits 18..27 [r8169:509-524,
+ *                              4321-4343] (B grade: no A-grade manual covers
+ *                              this layout)
+ *     - segmentation (TSO):    v0: opts1 bit 27 LGSEN + MSS 26:16 [8169 DS
+ *                              9.1]; v2: opts1 bit 26 "giant send IPv4" +
+ *                              transport offset 18..24, MSS in opts2 18..28
+ *                              [r8169:4298-4317] (B grade)
+ *     - LRO: none - no chip of this family coalesces received segments in
+ *       silicon (the references implement none; receive checksumming is the
+ *       only receive offload).
+ *     - VID filter: no register exists for it in the manuals; the filter is
+ *       applied by the stack (svc_net_offload_vlan_filter_*).
+ *   The transmit requests are gated by rtl_ops_set_offload; when a bit is
+ *   not switched on the descriptor carries no command and the stack
+ *   computes everything in software - the frame on the wire is identical.
+ *   Receive de-tagging and the receive checksum verdict have no switch
+ *   short of a chip reset: they are reported as in force exactly as the
+ *   C+CR read-back shows them.
  */
 #include "drv_net_api.h"
 #include "core_console_screen.h"
@@ -370,6 +400,34 @@ static const rtl8169_xid_t g_rtl8169_xid_tbl[] = {
 #define R8169_TX1_TCP_CS  (1u << 30)
 #define R8169_TX1_UDP_CS  (1u << 31)
 #define R8169_TX_VLANTAG  (1u << 17)
+/* WP-11b-fix1 (KI-WP11B-13): names of the offload command bits above as
+ * they are written by this driver (layout v0 = the datasheet's "Normal"
+ * and "Large-Send" Tx descriptors [8169 DS 9.1], layout v2 = the mainline
+ * names for 8102E / 8168C and later [r8169:4321-4343]). */
+#define R8169_TX0_LGSEN   (1u << 27)   /* large send (TSO)            */
+#define R8169_TX0_MSS_SHIFT 16        /* MSS, 11 bits                */
+#define R8169_TX0_IP_CS   (1u << 18)   /* IPCS                        */
+#define R8169_TX0_UDP_CS  (1u << 17)   /* UDPCS                       */
+#define R8169_TX0_TCP_CS  (1u << 16)   /* TCPCS                       */
+#define R8169_TX1_GTSENV4 (1u << 26)   /* giant send, IPv4 (TSO)      */
+#define R8169_TX1_MSS_SHIFT 18        /* MSS, 11 bits, in opts2      */
+#define R8169_TX1_TCPHO_SHIFT 18      /* transport header offset, opts2 */
+#define R8169_TX1_IPV4_CS (1u << 29)   /* opts2                       */
+#define R8169_TX1_TCP_CS  (1u << 30)
+#define R8169_TX1_UDP_CS  (1u << 31)
+#define R8169_TX_MSS_MAX  0x07FFu
+/* One descriptor, so a large-send frame is bounded by what MaxTxPacketSize
+ * admits (128-byte units: 0x3f = 8064 B, 0x27 = 4992 B from the 8111E-VL)
+ * [8111B DS 2.21].  Bigger frames are refused and the stack sends them
+ * unsegmented. */
+#define R8169_OFFLOAD_TX_MAX 8064
+#define R8169_OFFLOAD_CAPS (SVC_NET_OFFLOAD_TX_VLAN_TAG | SVC_NET_OFFLOAD_RX_VLAN_STRIP | \
+                           SVC_NET_OFFLOAD_TX_CSUM_IP | SVC_NET_OFFLOAD_TX_CSUM_TCP | \
+                           SVC_NET_OFFLOAD_TX_CSUM_UDP | SVC_NET_OFFLOAD_RX_CSUM | \
+                           SVC_NET_OFFLOAD_TSO)
+#define R8169_OFFLOAD_TX_BITS (SVC_NET_OFFLOAD_TX_VLAN_TAG | SVC_NET_OFFLOAD_TX_CSUM_IP | \
+                               SVC_NET_OFFLOAD_TX_CSUM_TCP | SVC_NET_OFFLOAD_TX_CSUM_UDP | \
+                               SVC_NET_OFFLOAD_TSO)
 
 /* ---- Sizes ---- */
 #define R8169_MAX_RXQ        4
@@ -453,6 +511,11 @@ typedef struct {
     u8  reta_shadow[R8169_RETA_ENTRIES];
     /* feature / health counters */
     u64 csum_ok, csum_bad, vlan_rx, recoveries;
+    /* WP-11b-fix1 (KI-WP11B-13): frame offloads (see the file header) */
+    u32  offload_tx;                   /* SVC_NET_OFFLOAD_* transmit bits switched on */
+    u32  offload_tx_max;               /* bytes one large-send descriptor may carry */
+    u8  *offload_buf;                  /* DMA buffer for frames above R8169_MAX_FRAME */
+    u64  offload_tx_csum, offload_tx_tso, offload_tx_vlan;
     u64 hw_tx_packets, hw_rx_packets, hw_tx_errors, hw_rx_errors, hw_rx_missed;
     void *counters;                    /* tally dump buffer */
     u8  mc_hash;                       /* 1 = explicit multicast list in MAR0-7 */
@@ -823,6 +886,7 @@ static void rtl_chip_caps(driver_nic_rtl8169_dev_t *d) {
     /* TX checksum offload layout: v2 from 8102e and 8168c on [r8169:4360-4369] */
     d->csum_v2 = !(d->ver >= RTLV_8169S && d->ver <= RTLV_8169SC_B) &&
                  !(d->ver >= RTLV_8102E_A && d->ver <= RTLV_8168B_B);
+    d->offload_tx_max = R8169_OFFLOAD_TX_MAX;   /* lowered where MTPS says so */
     /* Four RX queues + RSS in silicon: RTL8168H incl. the 8168M revision
      * [r8168 r8168_n.c:26751-26776], RTL8125B [r8125 r8125_n.c:14476-14491],
      * RTL8126A [r8126 r8126_n.c:11256-11289].  RTL8125BP/D are taken from the
@@ -1131,6 +1195,7 @@ static void rtl_cfg_8168(driver_nic_rtl8169_dev_t *d) {
      * operation" [8111B DS 2.21].  0x3f = 8064 >> 7 on the earlier
      * revisions; 0x27 caps early transmit from the 8111E-VL on [r8169:230-237]. */
     rtl_wr8(d, R8169_MTPS, d->evl_up ? 0x27 : 0x3f);
+    d->offload_tx_max = (u32)(d->evl_up ? 0x27 : 0x3f) * 128u;
     switch (d->ver) {
     case RTLV_8102E_A:                                           /* [r8169:3562-3589] */
         rtl_aspm_latency(d, 0x27);
@@ -1977,22 +2042,23 @@ static int rtl_bring_up(driver_nic_rtl8169_dev_t *d, int full) {
 /* ================================================================== */
 #define R8169_TX_POLL_ITERS  2000000u   /* bounded wait for one TX descriptor to come back */
 
-/* One frame per TX descriptor on the single normal-priority ring.  The frame
- * is complete when handed over, so the descriptor carries no checksum or
- * segmentation offload (see the feature table in KNOWN_ISSUES: this stack
- * has no partial-checksum / GSO interface).  TX uses one queue although
- * 8168H and 8125 have a second ring: without a classification policy a
- * second ring would only reorder frames of one flow. */
-static int rtl_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
-    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
-    if (!d || !d->up || !buf || len <= 0 || len > R8169_MAX_FRAME) return -1;
-    if (d->need_recover || d->reinit_pending) rtl_reinit(d);
+/* One frame per TX descriptor on the single normal-priority ring.  A
+ * frame handed to rtl_ops_send() is complete, so its descriptor carries
+ * no command bit; the offload path (rtl_ops_send_offload) hands the
+ * descriptor the commands of the frame's request.  TX uses one queue
+ * although 8168H and 8125 have a second ring: without a classification
+ * policy a second ring would only reorder frames of one flow. */
 
+/* Copy `len` bytes into the DMA buffer `tb` and hand them to the chip on
+ * descriptor `tx_tail`: `opts1` are command bits OR-ed over OWN/FS/LS/EOR,
+ * `opts2` is the second descriptor word (tag, checksum and segmentation
+ * fields).  Returns `len`, or -1 when the descriptor never came back
+ * (the chip is then marked for recovery; the frame is not re-sent here). */
+static int rtl_tx_submit(driver_nic_rtl8169_dev_t *d, const u8 *data, int len, u8 *tb,
+                        u32 opts1, u32 opts2) {
     u32 slot = (u32)d->tx_tail;
     volatile u8 *desc = d->tx_descs + slot * 16u;
     volatile u32 *o1 = (volatile u32 *)desc;
-    u8 *tb = d->tx_bufs[slot];
-    if (!tb) return -1;
     for (u32 t = 0; t < R8169_TX_POLL_ITERS; t++) {
         if (!(*o1 & R8169_D_OWN)) break;
     }
@@ -2002,16 +2068,17 @@ static int rtl_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
         return -1;
     }
     u32 n = (u32)len;
-    memcpy(tb, buf, n);
+    memcpy(tb, data, n);
     if (n < 60) {                            /* runt frames are padded to 60 bytes (the 8125 family needs it [r8169:4258-4275]) */
         memset(tb + n, 0, 60 - n);
         n = 60;
     }
     __asm__ volatile("mfence" ::: "memory");
-    *(volatile u32 *)(desc + 4) = 0;        /* opts2: no VLAN tag, no offload */
+    *(volatile u32 *)(desc + 4) = opts2;
     *(volatile u64 *)(desc + 8) = (u64)(uintptr_t)tb;
     *(volatile u32 *)(desc + 0) = R8169_D_OWN | R8169_D_FS | R8169_D_LS |
-                                  ((slot == R8169_TX_DESCS - 1) ? R8169_D_EOR : 0u) | n;
+                                  ((slot == R8169_TX_DESCS - 1) ? R8169_D_EOR : 0u) |
+                                  opts1 | (n & 0xFFFFu);
     if (d->is8125) rtl_wr16(d, R8125_TXPOLL, 1u);             /* doorbell of TX queue 0 [r8169:4371-4377] */
     else rtl_wr8(d, R8169_TXPOLL, R8169_POLL_NPQ);            /* [8169 DS 6.5] */
 
@@ -2029,14 +2096,127 @@ static int rtl_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
     return len;
 }
 
+static int rtl_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
+    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
+    if (!d || !d->up || !buf || len <= 0 || len > R8169_MAX_FRAME) return -1;
+    if (d->need_recover || d->reinit_pending) rtl_reinit(d);
+    u8 *tb = d->tx_bufs[d->tx_tail];
+    if (!tb) return -1;
+    return rtl_tx_submit(d, (const u8 *)buf, len, tb, 0, 0);
+}
+
+/* ---- WP-11b-fix1 (KI-WP11B-13): frame offload operations ---------- */
+static u32 rtl_offload_rx_bits(driver_nic_rtl8169_dev_t *d) {
+    u16 cp = rtl_rd16(d, R8169_CPLUSCMD);            /* register read-back */
+    u32 b = 0;
+    if (cp & R8169_CP_RXVLAN) b |= SVC_NET_OFFLOAD_RX_VLAN_STRIP;
+    if (cp & R8169_CP_RXCSUM) b |= SVC_NET_OFFLOAD_RX_CSUM;
+    return b;
+}
+
+static u32 rtl_ops_offload_caps(driver_nic_device_t *ndev) {
+    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
+    if (!d || !d->up) return 0;
+    return R8169_OFFLOAD_CAPS;
+}
+
+static u32 rtl_ops_offload_get(driver_nic_device_t *ndev) {
+    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
+    if (!d || !d->up) return 0;
+    return d->offload_tx | rtl_offload_rx_bits(d);
+}
+
+/* Transmit requests are gated here (they are per-descriptor commands).
+ * Receive de-tagging and the receive checksum verdict are reported as the
+ * C+CR read-back shows them - this driver brings the chip up with RxChkSum
+ * on and never changes the two bits afterwards (switching them means a
+ * chip reset); the stack copes with both states of each. */
+static u32 rtl_ops_offload_set(driver_nic_device_t *ndev, u32 enable) {
+    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
+    if (!d || !d->up) return 0;
+    d->offload_tx = enable & R8169_OFFLOAD_TX_BITS;
+    return d->offload_tx | rtl_offload_rx_bits(d);
+}
+
+static u16 rtl_swap16(u16 v) { return (u16)((v >> 8) | (v << 8)); }
+
+static int rtl_ops_send_offload(driver_nic_device_t *ndev, const void *buf, int len,
+                                const svc_net_offload_tx_t *req) {
+    driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
+    if (!d || !d->up || !buf || len <= 0 || !req) return -1;
+    u32 need = 0;
+    if (req->vlan_tag) need |= SVC_NET_OFFLOAD_TX_VLAN_TAG;
+    if (req->csum_ip) need |= SVC_NET_OFFLOAD_TX_CSUM_IP;
+    if (req->csum_l4) need |= (req->l4_proto == 17) ? SVC_NET_OFFLOAD_TX_CSUM_UDP
+                                                    : SVC_NET_OFFLOAD_TX_CSUM_TCP;
+    if (req->tso) need |= SVC_NET_OFFLOAD_TSO;
+    if (need & ~d->offload_tx) return -1;   /* not switched on: software completes it */
+
+    const u8 *f = (const u8 *)buf;
+    u32 opts1 = 0, opts2 = 0;
+    int th = 0;                              /* transport header offset in the frame */
+    if (req->tso || req->csum_ip || req->csum_l4) {
+        int l2 = 14;
+        if (((f[12] << 8) | f[13]) == SVC_NET_VLAN_TPID) l2 = 18;   /* a tag the stack built */
+        if (len < l2 + 20 || (f[l2] >> 4) != 4) return -1;         /* IPv4 only */
+        int ihl = (f[l2] & 0x0Fu) * 4;
+        if (ihl < 20 || len < l2 + ihl) return -1;
+        th = l2 + ihl;
+        if (th > 0x3F) return -1;                                 /* GTTCPHO width */
+    }
+    u16 mss = req->mss;
+    if (req->tso) {
+        if (mss == 0 || mss > R8169_TX_MSS_MAX) return -1;
+        if (d->csum_v2) {                   /* giant send, IPv4 [r8169:4298-4317] */
+            opts1 = R8169_TX1_GTSENV4 | ((u32)th << 18);
+            opts2 = (u32)mss << R8169_TX1_MSS_SHIFT;
+        } else {                            /* large send [8169 DS 9.1] */
+            opts1 = R8169_TX0_LGSEN | ((u32)mss << R8169_TX0_MSS_SHIFT);
+        }
+    } else if (req->csum_ip || req->csum_l4) {
+        if (d->csum_v2) {
+            if (req->csum_ip) opts2 |= R8169_TX1_IPV4_CS;
+            if (req->csum_l4) opts2 |= (req->l4_proto == 17) ? R8169_TX1_UDP_CS
+                                                              : R8169_TX1_TCP_CS;
+            opts2 |= (u32)th << R8169_TX1_TCPHO_SHIFT;
+        } else {                            /* [8169 DS 9.1, normal Tx descriptor] */
+            if (req->csum_ip) opts1 |= R8169_TX0_IP_CS;
+            if (req->csum_l4) opts1 |= (req->l4_proto == 17) ? R8169_TX0_UDP_CS
+                                                              : R8169_TX0_TCP_CS;
+        }
+    }
+    if (req->vlan_tag) opts2 |= R8169_TX_VLANTAG | (u32)rtl_swap16(req->vlan_tci);
+
+    u8 *tb = d->tx_bufs[d->tx_tail];
+    if (len > R8169_MAX_FRAME) {            /* a large-send frame */
+        if (!req->tso || len > (int)d->offload_tx_max) return -1;
+        if (!d->offload_buf) d->offload_buf = (u8 *)(uintptr_t)mem_pmm_alloc_contig(
+            (R8169_OFFLOAD_TX_MAX + PMM_PAGE_SIZE - 1) / PMM_PAGE_SIZE);
+        if (!d->offload_buf) return -1;
+        if ((uintptr_t)d->offload_buf >> 32) return -1;    /* low memory only, see rtl_rings_alloc */
+        tb = d->offload_buf;
+    }
+    if (!tb) return -1;
+    if (d->need_recover || d->reinit_pending) rtl_reinit(d);
+    int rc = rtl_tx_submit(d, f, len, tb, opts1, opts2);
+    if (rc > 0) {
+        if (req->tso) d->offload_tx_tso++;
+        else if (req->csum_ip || req->csum_l4) d->offload_tx_csum++;
+        if (req->vlan_tag) d->offload_tx_vlan++;
+    }
+    return rc;
+}
+
 /* Service one RX queue.  Returns the frame length, 0 when the queue is
  * empty, -1 when a frame was taken off the ring but dropped (so the caller
  * keeps draining). */
-static int rtl_rx_one(driver_nic_rtl8169_dev_t *d, u32 q, void *buf, int maxlen) {
+static int rtl_rx_one(driver_nic_rtl8169_dev_t *d, u32 q, void *buf, int maxlen,
+                      svc_net_offload_rx_t *rx) {
     u32 idx = (u32)d->rx_head[q];
     volatile u8 *desc = rtl_rx_desc(d, q, idx);
     u32 status = *(volatile u32 *)(desc + d->rx_off_opts1);
     if (status & R8169_D_OWN) return 0;              /* nothing written back yet */
+    if (rx) memset(rx, 0, sizeof(*rx));             /* filled for a delivered frame only */
     __asm__ volatile("mfence" ::: "memory");         /* status first, payload after */
     int out = -1;
     if (status & R8169_RX_RES) {
@@ -2053,12 +2233,32 @@ static int rtl_rx_one(driver_nic_rtl8169_dev_t *d, u32 q, void *buf, int maxlen)
         if (n) memcpy(buf, rtl_rx_buf(d, q, idx), n);
         /* Hardware checksum verdict: PID1/PID0 and IPF/UDPF/TCPF are bits
          * 14..18 of the STATUS word [8111B DS descriptor table, text lines
-         * 3142-3152; r8169:4581-4589]; the VLAN tag flag is in opts2. */
+         * 3142-3152; r8169:4581-4589]; the VLAN tag flag is in opts2.
+         * PID1/PID0 = (1,0) UDP, (0,1) TCP, (1,1) IP: a TCP or UDP frame
+         * carries a transport verdict, a bare IP frame none. */
+        u32 opts2 = *(volatile u32 *)(desc + d->rx_off_opts2);
         if (status & (R8169_RX_PID0 | R8169_RX_PID1)) {
             if (status & (R8169_RX_IPF | R8169_RX_UDPF | R8169_RX_TCPF)) d->csum_bad++;
             else d->csum_ok++;
         }
-        if (*(volatile u32 *)(desc + d->rx_off_opts2) & R8169_RX_VLANTAG) d->vlan_rx++;
+        if (opts2 & R8169_RX_VLANTAG) d->vlan_rx++;
+        if (rx) {
+            /* WP-11b-fix1 (KI-WP11B-13): what the chip reported.  A frame
+             * that arrived 802.1Q tagged was de-tagged by the MAC when
+             * C+CR RxVLAN is on [8169 DS 6.24, 9.2]: the buffer holds the
+             * untagged frame, the tag (big endian in the descriptor, as
+             * on the wire) comes from opts2. */
+            u32 pid = status & (R8169_RX_PID0 | R8169_RX_PID1);
+            if (pid == R8169_RX_PID0 || pid == R8169_RX_PID1) {   /* TCP/IP, UDP/IP */
+                rx->csum_valid = 1;
+                rx->csum_ip_bad = (status & R8169_RX_IPF) ? 1 : 0;
+                rx->csum_l4_bad = (status & (R8169_RX_UDPF | R8169_RX_TCPF)) ? 1 : 0;
+            }
+            if (opts2 & R8169_RX_VLANTAG) {
+                rx->vlan_tagged = 1;
+                rx->vlan_tci = rtl_swap16((u16)(opts2 & 0xFFFFu));
+            }
+        }
         if (d->num_rx_queues > 1) {
             u32 h = *(volatile u32 *)(desc + d->rx_off_hash);
             if (!h) { rtl_spin(400); h = *(volatile u32 *)(desc + d->rx_off_hash); }   /* written just after the status [r8168 r8168_rss.c:440-446] */
@@ -2074,7 +2274,7 @@ static int rtl_rx_one(driver_nic_rtl8169_dev_t *d, u32 q, void *buf, int maxlen)
     return out;
 }
 
-static int rtl_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
+static int rtl_recv(driver_nic_device_t *ndev, void *buf, int maxlen, svc_net_offload_rx_t *rx) {
     driver_nic_rtl8169_dev_t *d = rtl_dev_of(ndev);
     if (!d || !d->up || !buf || maxlen <= 0) return -1;
     if (d->need_recover || d->reinit_pending) rtl_reinit(d);
@@ -2083,7 +2283,7 @@ static int rtl_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
         int drained_drop = 0;
         for (u32 k = 0; k < nq; k++) {              /* round-robin over the RX queues */
             u32 q = ((u32)d->rx_rr + k) % nq;
-            int r = rtl_rx_one(d, q, buf, maxlen);
+            int r = rtl_rx_one(d, q, buf, maxlen, rx);
             if (r > 0) {
                 d->rx_rr = (int)((q + 1u) % nq);
                 return r;
@@ -2095,6 +2295,20 @@ static int rtl_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
     }
     rtl_irq_rx_reenable(d);
     return 0;
+}
+
+static int rtl_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
+    return rtl_recv(ndev, buf, maxlen, 0);
+}
+
+/* WP-11b-fix1 (KI-WP11B-13): poll one frame and report the tag and the
+ * checksum verdict the chip wrote into its descriptor.  When the frame is
+ * still tagged (C+CR RxVLAN off) the stack removes the tag itself. */
+static int rtl_ops_recv_offload(driver_nic_device_t *ndev, void *buf, int maxlen,
+                                svc_net_offload_rx_t *rx) {
+    if (!rx) return rtl_recv(ndev, buf, maxlen, 0);
+    memset(rx, 0, sizeof(*rx));
+    return rtl_recv(ndev, buf, maxlen, rx);
 }
 
 static int rtl_ops_link(driver_nic_device_t *ndev) {
@@ -2168,8 +2382,14 @@ static const driver_nic_ops_t g_rtl8169_nic_ops = {
     .set_mac     = rtl_ops_set_mac,
 };
 static const driver_nic_ops_ext_t g_rtl8169_ext_ops = {
-    .get_queue_info = rtl_get_queue_info,
-    .get_irq_info   = rtl_get_irq_info,
+    .get_queue_info   = rtl_get_queue_info,
+    .get_irq_info     = rtl_get_irq_info,
+    /* WP-11b-fix1 (KI-WP11B-13) */
+    .get_offload_caps = rtl_ops_offload_caps,
+    .get_offload      = rtl_ops_offload_get,
+    .set_offload      = rtl_ops_offload_set,
+    .send_offload     = rtl_ops_send_offload,
+    .recv_offload     = rtl_ops_recv_offload,
 };
 
 /* ================================================================== */
@@ -2262,6 +2482,28 @@ static void rtl_print_state(driver_nic_rtl8169_dev_t *d, const char *family) {
     strcat(line, l0_tr_("net_rtl8169_hw_txerr")); u64_to_str(d->hw_tx_errors, n); strcat(line, n);
     strcat(line, l0_tr_("net_rtl8169_hw_rxerr")); u64_to_str(d->hw_rx_errors, n); strcat(line, n);
     strcat(line, l0_tr_("net_rtl8169_hw_missed")); u64_to_str(d->hw_rx_missed, n); strcat(line, n);
+    strcat(line, "\n");
+    screen_console_puts(line);
+
+    /* WP-11b-fix1 (KI-WP11B-13): offload state - what the silicon offers,
+     * which transmit requests are switched on (per-descriptor commands) and
+     * what the C+CR read-back reports for the receive side. */
+    strcpy(line, d->name);
+    strcat(line, l0_tr_("net_rtl8169_offload"));
+    strcat(line, l0_tr_("net_rtl8169_offload_caps"));
+    u64_to_hex((u64)R8169_OFFLOAD_CAPS, n, 4); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8169_offload_txen"));
+    u64_to_hex(d->offload_tx, n, 4); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8169_offload_rxen"));
+    u64_to_hex(rtl_offload_rx_bits(d), n, 4); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8169_offload_layout"));
+    strcat(line, d->csum_v2 ? "v2" : "v1");
+    strcat(line, l0_tr_("net_rtl8169_offload_counts"));
+    u64_to_str(d->offload_tx_csum, n); strcat(line, n);
+    strcat(line, "/"); u64_to_str(d->offload_tx_tso, n); strcat(line, n);
+    strcat(line, "/"); u64_to_str(d->offload_tx_vlan, n); strcat(line, n);
+    strcat(line, l0_tr_("net_rtl8169_offload_max"));
+    u64_to_str(d->offload_tx_max, n); strcat(line, n);
     strcat(line, "\n");
     screen_console_puts(line);
 }

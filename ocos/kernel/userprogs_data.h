@@ -358,9 +358,13 @@
 
 /* nf_test: shipped as /l1apps/nf_test.elf (2264 bytes) - not embedded */
 
+/* nic_offload: shipped as /l1apps/nic_offload.elf (2360 bytes) - not embedded */
+
 /* nic_rw_test: shipped as /l1apps/nic_rw_test.elf (2272 bytes) - not embedded */
 
 /* nic_thru: shipped as /l1apps/nic_thru.elf (2376 bytes) - not embedded */
+
+/* nic_vlan: shipped as /l1apps/nic_vlan.elf (2368 bytes) - not embedded */
 
 /* nice: shipped as /l1apps/nice.elf (2264 bytes) - not embedded */
 
@@ -2597,8 +2601,10 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "net-tool", (const u8 *)0, (const u8 *)0, 0, 0, "mega", "network wizard (no args) or verbatim net+wireless ops", "网络向导（无参数）或原样透传的网络+无线操作" },
     { "netstat", (const u8 *)0, (const u8 *)0, 0, 0, "net", "socket/connection statistics", "套接字/连接统计" },
     { "nf_test", (const u8 *)0, (const u8 *)0, 0, 0, "net", "netfilter test", "netfilter 测试" },
+    { "nic_offload", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "NIC hardware offload: status, on/off, TSO test, selftest", "网卡硬件卸载：状态、开/关、TSO 测试、自测" },
     { "nic_rw_test", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "NIC loopback test", "网卡回环测试" },
     { "nic_thru", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "NIC throughput stress (1 x 64 MiB, or 4 x 16 MiB with 4 streams)", "网卡吞吐压测（单流 64 MiB，或 4 并发 x 16 MiB）" },
+    { "nic_vlan", (const u8 *)0, (const u8 *)0, 0, 0, "l1", "802.1Q VLAN of the network stack: tag <vid>, filter on|off|add|del", "网络栈 802.1Q VLAN：tag <vid>、filter on|off|add|del" },
     { "nice", (const u8 *)0, (const u8 *)0, 0, 0, "core", "priority demo", "优先级演示" },
     { "nvme", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe controller status", "NVMe 控制器状态" },
     { "nvme_conc", (const u8 *)0, (const u8 *)0, 0, 0, "block", "NVMe multi-queue concurrency test", "NVMe 多队列并发测试" },
@@ -2742,5 +2748,5 @@ const struct oc_userprog_decl OC_USERPROGS[] = {
     { "wifi", (const u8 *)0, (const u8 *)0, 0, 0, "nic", "wireless status/scan", "无线状态/扫描" },
     { "write", (const u8 *)0, (const u8 *)0, 0, 0, "block", "write stdin to a file", "把标准输入写入文件" },
 };
-const u64 OC_USERPROGS_COUNT = 314;
-#define OC_USERPROGS_COUNT_LITERAL 314
+const u64 OC_USERPROGS_COUNT = 316;
+#define OC_USERPROGS_COUNT_LITERAL 316

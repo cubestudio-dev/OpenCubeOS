@@ -28,7 +28,7 @@
  *   - Host key: rsa-sha2-256 / rsa-sha2-512 (RFC 8332), ssh-rsa blobs.
  *     The signature over the exchange hash H is verified against the
  *     host key K_S BEFORE any key is used (RFC 4253 S8); RSA-2048 only.
- *   - Trust anchor: TOFU against /config/ssh_known_hosts ("<ip:port> <fp>"
+ *   - Trust anchor: TOFU against /etc/ssh_known_hosts ("<ip:port> <fp>"
  *     per line); a changed host key refuses the connection (possible
  *     MITM) instead of being silently accepted.
  *   - Key derivation: SHA-256 (RFC 4253 S7.2), not HMAC-SHA1
@@ -628,14 +628,25 @@ static int net_ssh_recv_kexdh_reply(net_ssh_ctx_t *ctx, int encrypted) {
  * printed (Trust On First Use display) but never recorded or checked.
  *
  * Now the SHA-256 fingerprint of the host key is persisted per
- * "<ip>:<port>" in /config/ssh_known_hosts (FAT32, survives reboots on a
+ * "<ip>:<port>" in /etc/ssh_known_hosts (FAT32, survives reboots on a
  * persistent disk):
  *   - first connection: record the key ("TOFU" — the user is the
  *     anchor, exactly like OpenSSH's known_hosts first use), and
  *   - later connections: a DIFFERENT key is a hard failure — the
  *     connection is refused with both fingerprints displayed, so a
  *     MITM key swap is detected instead of silently accepted. */
-#define SSH_KNOWN_HOSTS_PATH "/config/ssh_known_hosts"
+#define SSH_KNOWN_HOSTS_PATH     "/etc/ssh_known_hosts"
+#define SSH_KNOWN_HOSTS_PATH_OLD "/config/ssh_known_hosts"
+#define SSH_CLIENT_KEY_PATH      "/etc/ssh_client_key"
+#define SSH_CLIENT_KEY_PATH_OLD "/config/ssh_client_key"
+
+/* WP-11b-fix1 (KI-WP11B-14): /etc first, the pre-real-root /config
+ * location as the fallback (see net_sshd_open_config() in svc_net_sshd.c). */
+static int net_ssh_open_config(const char *primary, const char *legacy, int flags) {
+    int fd = fs_vfs_open(primary, flags);
+    if (fd >= 0) return fd;
+    return fs_vfs_open(legacy, flags);
+}
 
 /* BUG-0073: the <ip>:<port> anchor key for the CURRENT connection; set
  * by net_ssh_connect before the handshake, read by the TOFU check. */
@@ -670,12 +681,12 @@ static void ssh_kh_hostport(u32 ip, u16 port, char *out, int cap) {
     out[o] = 0;
 }
 
-/* Look up <ip>:<port> in /config/ssh_known_hosts.
+/* Look up <ip>:<port> in /etc/ssh_known_hosts.
  * Returns 0 = entry found, *out_fp holds the recorded fingerprint.
  *         1 = no entry for this host (first use)
  *        -1 = read error (treated as first use, with a notice) */
 static int ssh_kh_lookup(const char *hostport, u8 out_fp[32]) {
-    int fd = fs_vfs_open(SSH_KNOWN_HOSTS_PATH, VFS_O_RDONLY);
+    int fd = net_ssh_open_config(SSH_KNOWN_HOSTS_PATH, SSH_KNOWN_HOSTS_PATH_OLD, VFS_O_RDONLY);
     if (fd < 0) return 1;   /* no file yet = first use */
     static u8 khbuf[4096];
     int n = fs_vfs_read(fd, khbuf, (int)sizeof(khbuf) - 1);
@@ -711,9 +722,10 @@ nextline:
 }
 
 static void ssh_kh_record(const char *hostport, const u8 fp[32]) {
-    int fd = fs_vfs_open(SSH_KNOWN_HOSTS_PATH, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_APPEND);
+    int fd = net_ssh_open_config(SSH_KNOWN_HOSTS_PATH, SSH_KNOWN_HOSTS_PATH_OLD,
+                                 VFS_O_WRONLY | VFS_O_CREAT | VFS_O_APPEND);
     if (fd < 0) {
-        net_ssh_debug("[ssh] TOFU: cannot write /config/ssh_known_hosts (read-only fs?)");
+        net_ssh_debug("[ssh] TOFU: cannot write /etc/ssh_known_hosts (read-only fs?)");
         return;
     }
     char line[128];
@@ -819,7 +831,7 @@ static int net_ssh_verify_host_signature(net_ssh_ctx_t *ctx, const u8 hash[32]) 
     screen_console_puts(line);
 
     /* BUG-0073 FIX (A14-22): the signature alone proves nothing without
-     * an anchor. Compare the fingerprint against /config/ssh_known_hosts:
+     * an anchor. Compare the fingerprint against /etc/ssh_known_hosts:
      *   first use  -> record it (TOFU),
      *   match      -> continue,
      *   MISMATCH   -> refuse the connection (MITM detected). */
@@ -1232,8 +1244,8 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
      *   string session_id || byte 50 || string user || string "ssh-connection" ||
      *   string "publickey" || boolean TRUE || string algo || string blob
      * BUG-0075: the kernel signs with the per-installation client key
-     * from /config/ssh_client_key; the sshd trusts only moduli listed in
-     * ITS /config/ssh_authorized_keys. */
+     * from /etc/ssh_client_key; the sshd trusts only moduli listed in
+     * ITS /etc/ssh_authorized_keys. */
     if (ctx->auth_publickey) {
         u8 payload[1024];
         int p = 0;
@@ -1245,7 +1257,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
         blob[bp++] = 0; blob[bp++] = 0; blob[bp++] = 0; blob[bp++] = klen2;
         for (int i = 0; i < klen2; i++) blob[bp++] = kname[i];
         /* BUG-0075 FIX (A14-24): the client identity key comes from
-         * /config/ssh_client_key (n[256] || d[256], e fixed 65537). The old
+         * /etc/ssh_client_key (n[256] || d[256], e fixed 65537). The old
          * code signed with the EMBEDDED "universal" private key that
          * ships in the public source tree — with it, publickey auth was
          * world-access on any sshd that trusted it. No key file => the
@@ -1253,7 +1265,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
         u8 client_n[256], client_d[256];
         int have_client_key = 0;
         {
-            int kfd = fs_vfs_open("/config/ssh_client_key", VFS_O_RDONLY);
+            int kfd = net_ssh_open_config(SSH_CLIENT_KEY_PATH, SSH_CLIENT_KEY_PATH_OLD, VFS_O_RDONLY);
             if (kfd >= 0) {
                 u8 kb[512];
                 int kn = fs_vfs_read(kfd, kb, 512);
@@ -1266,7 +1278,7 @@ int net_ssh_connect(u32 ip, u16 port, const char *username, const char *password
             }
         }
         if (!have_client_key) {
-            net_ssh_debug("[ssh] no /config/ssh_client_key - publickey auth unavailable, use password");
+            net_ssh_debug("[ssh] no /etc/ssh_client_key - publickey auth unavailable, use password");
             return net_ssh_connect_fail(ctx, -14);
         }
         u8 e_m[4];

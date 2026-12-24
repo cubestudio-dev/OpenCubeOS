@@ -278,6 +278,65 @@ static void lib_log_stage_ts(const char *stage, const char *status) {
  * `exc` op share ONE counter - the exact v2.2.0 sharing between
  * kmain's boot test and the core/main.c shell command. */
 
+/* ---- WP-11b-fix1 (KI-WP11B-11): the boot stack takeover ----
+ *
+ * kmain starts on the 32 KiB static stack of core_boot_entry.S, and that
+ * stack sits directly above the boot page directories.  Measured on this
+ * tree: the DSDT load of the AML interpreter recurses to its call-depth
+ * limit (AML_MAX_CALL_DEPTH = 16 levels, about 1.8 KiB per level through
+ * exec_one_term/call_method/exec_range) and leaves EIGHTY BYTES of that
+ * stack - in every boot, not only in a failing one.  A timer tick that
+ * arrives while the recursion is that deep pushes its own frames below the
+ * stack bottom, i.e. into the tail of page directory #3, and replaces the
+ * entries of the 3..4 GiB MMIO window with return addresses.  The kernel
+ * repairs its own LAPIC entry (arch_lapic.c), but every user address space
+ * created afterwards copies the damaged directory, and fork()'s page-table
+ * walk then follows a text address as if it were a page table: the
+ * "#GP in copy_user_address_space" halt of about one boot in sixty
+ * (KI-WP11B-11; the same shape as the K-11 boot-stack overrun in
+ * core_boot_entry.S).
+ *
+ * The static stack is 32 KiB because the kernel image must end below
+ * 0x400000 (linker.ld), so it cannot simply grow.  As soon as the PMM and
+ * the VMM are up, kmain therefore takes over a large stack from RAM - with
+ * a guard page underneath, like every kthread stack - and continues the
+ * boot there.  The static stack then only carries the short early phase
+ * (measured: 1.5 KiB before this point). */
+#define BOOT_STACK_PAGES 32        /* 128 KiB: 4x the deepest measured boot */
+
+static void kmain_late(const char *cmdline);
+
+/* Never returns when the stack was taken over. */
+static void boot_stack_takeover(const char *cmdline) {
+    u64 base = mem_pmm_alloc_contig(BOOT_STACK_PAGES);
+    if (base == 0) {
+        klog_write(KLOG_WARN, "boot",
+                   "boot stack takeover: no %d contiguous pages, staying "
+                   "on the static 32 KiB stack", BOOT_STACK_PAGES);
+        return;
+    }
+    /* Guard page below the stack (WP-11-crash_recovery 4.4 rule): a boot
+     * chain that outgrows even this stack raises #PF on the unmapped page
+     * instead of overwriting whatever sits below it. */
+    mem_vmm_split_huge_page(mem_vmm_kernel_as(), base);
+    mem_vmm_unmap_page(mem_vmm_kernel_as(), base);
+    {
+        u64 probe;
+        if (mem_vmm_is_mapped(mem_vmm_kernel_as(), base, &probe))
+            klog_write(KLOG_WARN, "boot",
+                       "boot stack takeover: guard page unmap FAILED at 0x%lx "
+                       "(stack protection absent)", base);
+    }
+    {
+        /* arch_boot_stack.S */
+        extern void arch_boot_run_on_stack(u64 stack_top,
+                                           void (*fn)(const char *),
+                                           const char *arg);
+        arch_boot_run_on_stack(base + (u64)BOOT_STACK_PAGES * PMM_PAGE_SIZE,
+                               kmain_late, cmdline);
+    }
+}
+
 void kmain(u64 magic, u64 mbi_phys) {
     /* ---- 0. Serial console ---- */
     screen_serial_init();
@@ -502,6 +561,18 @@ void kmain(u64 magic, u64 mbi_phys) {
     mem_vmm_init();
     OC_LOG_OK2("VMM (virtual memory manager)");
 
+    /* WP-11b-fix1 (KI-WP11B-11): everything from here on runs on the
+     * large guarded stack (see boot_stack_takeover above).  kmain's own
+     * frame stays on the static stack and is abandoned there: the
+     * continuation receives every value it needs as an argument. */
+    boot_stack_takeover(mbi.cmdline);
+    /* Reached only when the takeover found no memory; then the old
+     * behaviour applies - the rest of the boot on the static stack. */
+    kmain_late(mbi.cmdline);
+}
+
+/* The boot from the heap init to the idle loop (was the tail of kmain). */
+static void kmain_late(const char *cmdline) {
     mem_heap_init();
     klog_grow();     /* WP-12: swap the bootstrap ring for the full 1024 */
 
@@ -864,10 +935,10 @@ void kmain(u64 magic, u64 mbi_phys) {
      * an explicit oc.splash=0/1 must not be undone by the file. */
     {
         int cmdline_says = 0;          /* 0 = not given, 1 = force on, -1 = force off */
-        if (mbi.cmdline) {
-            const char *p = mbi.cmdline;
+        if (cmdline) {
+            const char *p = cmdline;
             while (*p) {
-                if (p == mbi.cmdline || p[-1] == ' ') {
+                if (p == cmdline || p[-1] == ' ') {
                     if (strncmp(p, "oc.splash=0", 11) == 0) cmdline_says = -1;
                     else if (strncmp(p, "oc.splash=1", 11) == 0) cmdline_says = 1;
                 }
@@ -910,7 +981,7 @@ void kmain(u64 magic, u64 mbi_phys) {
      * mounts /ab/boot + /ab/a + /ab/b + /data.  For slot-B boots a
      * pessimistic bootfail marker is written here (removed again by
      * ota_update_confirm_boot() once the system is fully up). */
-    ota_ab_set_boot_slot_arg(mbi.cmdline);
+    ota_ab_set_boot_slot_arg(cmdline);
     /* WP-compat-and-security-hardening B2: arm the OCIRE recovery
      * disk(s) read-only UNCONDITIONALLY before any partition child
      * device exists.  Every L1 write surface (mkfs.*, disk_rw, fs
@@ -939,10 +1010,10 @@ void kmain(u64 magic, u64 mbi_phys) {
          * root=.  Route B keeps /boot on a small FAT32 partition and the
          * system tree on another, so "first mountable volume wins" would pick
          * the wrong one; the hint makes the choice explicit. */
-        if (mbi.cmdline) {
-            const char *p = mbi.cmdline;
+        if (cmdline) {
+            const char *p = cmdline;
             while (*p) {
-                if ((p == mbi.cmdline || p[-1] == ' ') &&
+                if ((p == cmdline || p[-1] == ' ') &&
                     strncmp(p, "ocos.root=", 10) == 0) {
                     char dev[32];
                     int k = 0;

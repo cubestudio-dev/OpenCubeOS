@@ -39,6 +39,8 @@ static int nic_l1_dispatch(u32 op, const char *arg, char *out, int cap) {
         case L1SVC_NIC_RTL8125_TEST:  fn = nic_cmd_rtl8125_test; break;
         case L1SVC_NIC_RTL810X_TEST:  fn = nic_cmd_rtl810x_test; break;
         case L1SVC_NIC_RTL8126_TEST:  fn = nic_cmd_rtl8126_test; break;
+        case L1SVC_NIC_OFFLOAD:       fn = nic_cmd_nic_offload; break;
+        case L1SVC_NIC_VLAN:          fn = nic_cmd_nic_vlan; break;
         case L1SVC_NIC_BCM57XX_TEST:  fn = nic_cmd_bcm57xx_test; break;
         case L1SVC_NIC_OTHER_TEST:    fn = nic_cmd_other_nic_test; break;
         case L1SVC_NIC_RW_TEST:       fn = nic_cmd_nic_rw_test; break;

@@ -14,8 +14,13 @@ same ISO answers 4/4 over a unix-socket serial) and the SSH handshakes
 then missed their windows - the same kernel, the same ISO, a healthy
 network stack, an unhealthy harness channel.
 """
-import os, sys, time, subprocess, socket
+import os, sys, time, subprocess, socket, re
 import paramiko
+
+# WP-11b-fix1 (KI-WP11B-14): seconds the gate gives the first-boot host key
+# generation on a factory-fresh config volume (TCG: minutes; hardware:
+# seconds).  Documented in docs/dev/e2e-suites.md and KNOWN_ISSUES.md.
+SSHD_KEYGEN_BUDGET = int(os.environ.get("OC_SSHD_KEYGEN_BUDGET", "3600"))
 
 # WP-11b: QEMU NIC model under test (default e1000; the Realtek wired
 # package runs this gate with OC_NETDEV=rtl8139).
@@ -187,7 +192,34 @@ def main():
         # second) before dialling.  The client window is unchanged.
         sc("dhcp", 60)
         sc("sshd 22 oc oc", 420)
-        wait_for(b"listening on port 22", 180)
+        # WP-11b-fix1 (KI-WP11B-14): a factory-fresh config volume carries no
+        # /config/ssh_host_key, so `sshd` first generates the per-installation
+        # RSA-2048 host key (Miller-Rabin prime search in the sshd-hkgen
+        # thread) and listens only afterwards.  Under the TCG interpreter that
+        # generation takes minutes (the old 600 s listen budget = 420 + 180 s
+        # here could never cover it), while on hardware it is seconds.  The
+        # gate now recognises the "generating in background" notice and gives
+        # the generation SSHD_KEYGEN_BUDGET seconds (3600, i.e. an hour,
+        # about four times the slowest run observed under TCG) on top of the
+        # command wait; the keygen line itself reports the real duration and
+        # is echoed into the evidence.  A volume that already has a key keeps
+        # the short budget (180 s).
+        keygen_s = None
+        if wait_for(b"host key generation running in background", 5):
+            print(f"\n[g11a] fresh config volume: host key being generated, "
+                  f"listening budget {SSHD_KEYGEN_BUDGET} s")
+            t_key = time.time()
+            wait_for(b"listening on port 22", SSHD_KEYGEN_BUDGET)
+            keygen_s = time.time() - t_key
+            # language-neutral: the guest may report in English or Chinese
+            m = re.search(r"(?:took |用时 )(\d+) (?:ms|毫秒)(?:, |，)Miller-Rabin "
+                         r"(?:tests p/q|测试次数 p/q): (\d+)/(\d+)", buf.decode("latin-1"))
+            if m:
+                print(f"\n[g11a] guest keygen report: {m.group(1)} ms, "
+                      f"Miller-Rabin tests p/q {m.group(2)}/{m.group(3)}; "
+                      f"waited {keygen_s:.0f} s of wall clock for the listener")
+        else:
+            wait_for(b"listening on port 22", 180)
         # Serial-idle barrier: keep pumping until 1 s passes with no
         # new guest output, so the UART line is free and net_accept()
         # is actually spinning.

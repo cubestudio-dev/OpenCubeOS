@@ -1,0 +1,4 @@
+{
+  "_hint": "NIC hardware offload: status, on/off, TSO test, selftest",
+  "svc_call_failed": ": service call failed (rc=-1)\n"
+}

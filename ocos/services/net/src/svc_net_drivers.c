@@ -101,6 +101,30 @@ int nic_get_queue_info(int index, nic_queue_info_t *out) {
     return g_nic_ext[d->index]->get_queue_info(d, out);
 }
 
+/* WP-11b-fix1 (KI-WP11B-13): the offload hooks of one device (NULL when
+ * the device has none). */
+const driver_nic_ops_ext_t *driver_nic_ext(driver_nic_device_t *dev) {
+    if (!dev || !dev->present || dev->index < 0 || dev->index >= NIC_MAX_DEVICES) return 0;
+    return g_nic_ext[dev->index];
+}
+
+u32 nic_get_offload_caps(int index) {
+    driver_nic_device_t *d = nic_ext_resolve(index);
+    if (!d || !driver_nic_ext(d) || !driver_nic_ext(d)->get_offload_caps) return 0;
+    return driver_nic_ext(d)->get_offload_caps(d);
+}
+
+u32 nic_get_offload(int index) {
+    driver_nic_device_t *d = nic_ext_resolve(index);
+    if (!d || !driver_nic_ext(d) || !driver_nic_ext(d)->get_offload) return 0;
+    return driver_nic_ext(d)->get_offload(d);
+}
+
+u32 nic_set_offload(int index, u32 enable) {
+    driver_nic_device_t *d = nic_ext_resolve(index);
+    return driver_nic_set_offload(d, enable);
+}
+
 int nic_get_irq_info(int index, nic_irq_info_t *out) {
     if (!out) return -1;
     memset(out, 0, sizeof(*out));
@@ -128,6 +152,9 @@ int driver_nic_send(driver_nic_device_t *dev, const void *buf, int len) {
     spin_lock(&g_nic_data_lock);
     int rc = dev->ops->send(dev, buf, len);
     spin_unlock(&g_nic_data_lock);
+    /* KI-WP11B-15: count after the lock, exactly where the drivers do. */
+    if (rc > 0) net_stats_count_tx(rc);
+    else if (rc < 0) net_stats_count_tx_error();
     return rc;
 }
 
@@ -137,6 +164,51 @@ int driver_nic_recv(driver_nic_device_t *dev, void *buf, int maxlen) {
     spin_lock(&g_nic_data_lock);
     int rc = dev->ops->recv(dev, buf, maxlen);
     spin_unlock(&g_nic_data_lock);
+    /* KI-WP11B-15: count after the lock, exactly where the drivers do. */
+    if (rc > 0) net_stats_count_rx(rc);
+    return rc;
+}
+
+/* WP-11b-fix1 (KI-WP11B-13): offload variants of send/recv.  Same
+ * single irqsave lock and the same accounting as the plain calls. */
+/* WP-11b-fix1 (KI-WP11B-13): switch offload bits on a device under the
+ * same data lock as send/recv: a driver may stop, reset and restart its
+ * chip here (the RTL8139 changes its datapath), and the interrupt-context
+ * poller must not touch the device half-way through that. */
+u32 driver_nic_set_offload(driver_nic_device_t *dev, u32 enable) {
+    if (!dev || !dev->present) return 0;
+    const driver_nic_ops_ext_t *ext = driver_nic_ext(dev);
+    if (!ext || !ext->set_offload) return 0;
+    spin_lock(&g_nic_data_lock);
+    u32 got = ext->set_offload(dev, enable);
+    spin_unlock(&g_nic_data_lock);
+    return got;
+}
+
+int driver_nic_send_offload(driver_nic_device_t *dev, const void *buf, int len,
+                            const svc_net_offload_tx_t *req) {
+    if (!dev || !dev->present || !dev->ops || !dev->ops->send) return -1;
+    if (!buf || len <= 0 || !req) return -1;
+    const driver_nic_ops_ext_t *ext = driver_nic_ext(dev);
+    if (!ext || !ext->send_offload) return -1;
+    spin_lock(&g_nic_data_lock);
+    int rc = ext->send_offload(dev, buf, len, req);
+    spin_unlock(&g_nic_data_lock);
+    if (rc > 0) net_stats_count_tx(rc);
+    return rc;
+}
+
+int driver_nic_recv_offload(driver_nic_device_t *dev, void *buf, int maxlen,
+                            svc_net_offload_rx_t *rx) {
+    if (!dev || !dev->present || !dev->ops || !dev->ops->recv) return -1;
+    if (!buf || maxlen <= 0 || !rx) return -1;
+    memset(rx, 0, sizeof(*rx));
+    const driver_nic_ops_ext_t *ext = driver_nic_ext(dev);
+    if (!ext || !ext->recv_offload) return driver_nic_recv(dev, buf, maxlen);
+    spin_lock(&g_nic_data_lock);
+    int rc = ext->recv_offload(dev, buf, maxlen, rx);
+    spin_unlock(&g_nic_data_lock);
+    if (rc > 0) net_stats_count_rx(rc);
     return rc;
 }
 

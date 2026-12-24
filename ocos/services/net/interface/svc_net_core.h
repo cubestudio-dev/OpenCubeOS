@@ -276,4 +276,14 @@ typedef struct {
 
 void net_get_stats(net_stats_t *out);
 
+/* WP-11b-fix1 (KI-WP11B-13): the stack's internet checksum for the
+ * software completion of an offloaded checksum (svc_net_offload.c). */
+u16 net_internet_checksum(const void *data, int len, u32 sum);
+/* One large TCP frame handed to the active device for segmentation
+ * (TSO): `payload` bytes in one descriptor with the given MSS.  Returns
+ * the number of bytes handed over, 0 when no device has TSO enabled,
+ * -1 on error.  Diagnostic path - the TCP data path sends MSS-sized
+ * segments. */
+int net_offload_tso_test(int mss, int payload_len);
+
 #endif /* OC_NET_H */

@@ -23,6 +23,7 @@
 #include "svc_net_drivers.h"
 #include "svc_net_wl_cmds.h"
 #include "svc_net_core.h"
+#include "svc_net_offload.h"   /* WP-11b-fix1 (KI-WP11B-13) */
 #include "core_kcap.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
@@ -356,6 +357,267 @@ int nic_cmd_nic_rtl8126(const char *args) {
 }
 int nic_cmd_nic_bcm57xx(const char *args) {
     (void)args; bcm57xx_print_state(); return 0;
+}
+
+/* ---- WP-11b-fix1 (KI-WP11B-13): offload control and diagnostics -------
+ * svc_net_offload.h is the contract; this is its user surface.  Every
+ * number printed comes from the device (register read-back through the
+ * driver) or from the stack's own counters - nothing is assumed. */
+/* leading decimal number at `s` (after blanks), -1 when there is none */
+static long off_atoi(const char *s) {
+    while (*s == ' ') s++;
+    if (*s < '0' || *s > '9') return -1;
+    long v = 0;
+    while (*s >= '0' && *s <= '9') { v = v * 10 + (*s - '0'); s++; }
+    return v;
+}
+
+static void off_hex8(char *line, u32 v) {
+    char n[16];
+    u64_to_hex(v, n, 8); strcat(line, n);
+}
+static void off_dec(char *line, u64 v) {
+    char n[24];
+    u64_to_str(v, n); strcat(line, n);
+}
+
+static void nic_offload_dump(void) {
+    char line[220];
+    for (int k = 0; k < NIC_MAX_DEVICES; k++) {
+        driver_nic_device_t *nd = driver_nic_get_device(k);
+        if (!nd) continue;
+        strcpy(line, l0_tr_("net_nic_cmds_offload_dev"));
+        strcat(line, "'"); strcat(line, nd->name); strcat(line, "'");
+        strcat(line, l0_tr_("net_nic_cmds_offload_caps")); off_hex8(line, nic_get_offload_caps(k));
+        strcat(line, l0_tr_("net_nic_cmds_offload_en")); off_hex8(line, nic_get_offload(k));
+        strcat(line, "\n");
+        screen_console_puts(line);
+    }
+    svc_net_offload_stats_t st;
+    svc_net_offload_get_stats(&st);
+    strcpy(line, l0_tr_("net_nic_cmds_offload_vlan"));
+    off_hex8(line, svc_net_offload_vlan_tx_get());
+    strcat(line, l0_tr_("net_nic_cmds_offload_filter"));
+    {
+        const svc_net_vlan_filter_t *f = svc_net_offload_vlan_filter_get();
+        strcat(line, f->enabled ? "on" : "off");
+        for (int i = 0; i < f->count; i++) {
+            strcat(line, l0_tr_("net_nic_cmds_offload_vids"));
+            off_dec(line, f->vid[i]);
+        }
+    }
+    strcat(line, "\n");
+    screen_console_puts(line);
+
+    strcpy(line, l0_tr_("net_nic_cmds_offload_tx"));
+    off_dec(line, st.tx_vlan_hw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_tx_csum")); off_dec(line, st.tx_csum_hw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_tx_tso")); off_dec(line, st.tx_tso_hw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_tx_sw")); off_dec(line, st.tx_vlan_sw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_tx_swc")); off_dec(line, st.tx_csum_sw_complete);
+    strcat(line, "\n");
+    screen_console_puts(line);
+
+    strcpy(line, l0_tr_("net_nic_cmds_offload_rx"));
+    off_dec(line, st.rx_vlan_hw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_rx_sw")); off_dec(line, st.rx_vlan_sw);
+    strcat(line, l0_tr_("net_nic_cmds_offload_rx_filt")); off_dec(line, st.rx_vlan_filtered);
+    strcat(line, l0_tr_("net_nic_cmds_offload_rx_bad")); off_dec(line, st.rx_csum_bad);
+    strcat(line, "\n");
+    screen_console_puts(line);
+}
+
+/* Standard verification: with a correct checksum inside, the one's
+ * complement sum of header (plus pseudo-header) is 0. */
+static int off_csum_ok(const void *data, int len) {
+    return net_internet_checksum(data, len, 0) == 0;
+}
+/* Transport checksums cover the pseudo-header as well, so the verification
+ * sums the pseudo-header into the initial value (RFC 1071 one's complement
+ * addition is associative). */
+static int off_csum_ph_ok(const u8 *ph, const u8 *l4, int len) {
+    u32 raw_ph = (u32)net_internet_checksum(ph, 12, 0) ^ 0xFFFFu;
+    return net_internet_checksum(l4, len, raw_ph) == 0;
+}
+
+static int nic_offload_selftest(void) {
+    u8 frame[96], ref[96];
+    int fails = 0;
+    char line[160];
+    for (int i = 0; i < 96; i++) frame[i] = (u8)(i * 13 + 1);
+    memcpy(ref, frame, 96);
+    /* 1. 802.1Q tag insert / extract round trip */
+    {
+        int n = svc_net_offload_vlan_insert(frame, 64, 0x0A2B, (int)sizeof(frame));
+        /* the tag is read BEFORE it is removed again */
+        int tag_ok = (n == 68) && (frame[12] == 0x81) && (frame[13] == 0x00) &&
+                     (frame[14] == 0x0A) && (frame[15] == 0x2B) &&
+                     (memcmp(frame + 16, ref + 12, 52) == 0);   /* EtherType + payload moved */
+        u16 tci = 0;
+        int m = (n > 0) ? svc_net_offload_vlan_extract(frame, n, &tci) : -1;
+        int ok = tag_ok && (m == 64) && (tci == 0x0A2B) &&
+                 (memcmp(frame, ref, 64) == 0);
+        int full = svc_net_offload_vlan_insert(frame, 64, 1, 66);   /* no room */
+        ok = ok && (full == -1) && (memcmp(frame, ref, 64) == 0);
+        strcpy(line, "[offload] "); strcat(line, l0_tr_("net_nic_cmds_offload_st_vlan"));
+        strcat(line, ok ? " => PASS\n" : " => FAIL\n");
+        screen_console_puts(line);
+        if (!ok) fails++;
+    }
+    /* 2/3. software completion of a checksum left to a device */
+    static const u8 proto[2] = { 6, 17 };
+    static const char *testname[2] = { "net_nic_cmds_offload_st_csum_tcp", "net_nic_cmds_offload_st_csum_udp" };
+    for (int t = 0; t < 2; t++) {
+        u8 *iph = frame + 14;
+        memcpy(frame, ref, 96);
+        memset(frame + 14, 0, 20 + 20 + 16);
+        iph[0] = 0x45;
+        iph[2] = 0; iph[3] = (u8)(20 + 20 + 16);
+        iph[8] = 64; iph[9] = proto[t];
+        iph[12] = 10; iph[15] = 15; iph[16] = 10; iph[19] = 2;
+        frame[12] = 0x08; frame[13] = 0x00;               /* EtherType IPv4 */
+        /* pseudo-header sum for the transport checksum field */
+        u8 ph[12];
+        memcpy(ph, iph + 12, 8);
+        ph[8] = 0; ph[9] = proto[t]; ph[10] = 0; ph[11] = 20 + 16;
+        u16 psum = (u16)~net_internet_checksum(ph, 12, 0);
+        frame[14 + 20 + 16] = (u8)psum; frame[14 + 20 + 17] = (u8)(psum >> 8);
+        svc_net_offload_tx_t req;
+        memset(&req, 0, sizeof(req));
+        req.csum_ip = 1; req.csum_l4 = 1; req.l4_proto = proto[t];
+        int rc = svc_net_offload_sw_complete(frame, 14 + 20 + 20 + 16, &req);
+        int ok = (rc == 0) && off_csum_ok(iph, 20) &&
+                 off_csum_ph_ok(ph, frame + 14 + 20, 20 + 16);
+        strcpy(line, "[offload] "); strcat(line, l0_tr_(testname[t]));
+        strcat(line, ok ? " => PASS\n" : " => FAIL\n");
+        screen_console_puts(line);
+        if (!ok) fails++;
+    }
+    return fails;
+}
+
+int nic_cmd_nic_offload(const char *args) {
+    char line[200];
+    if (!args || !args[0] || strcmp(args, "status") == 0) {
+        nic_offload_dump();
+        return 0;
+    }
+    if (strcmp(args, "selftest") == 0) return nic_offload_selftest();
+    if (strncmp(args, "tso-test", 8) == 0) {
+        long mss = 1460, bytes = 8192;
+        if (off_atoi(args + 8) > 0) {
+            mss = off_atoi(args + 8);
+            const char *q = args + 8;
+            while (*q == ' ') q++;
+            while (*q && *q != ' ') q++;
+            if (off_atoi(q) > 0) bytes = off_atoi(q);
+        }
+        if (mss > 100000) mss = 1460;
+        if (bytes > 1000000) bytes = 8192;
+        int rc = net_offload_tso_test((int)mss, (int)bytes);
+        strcpy(line, l0_tr_("net_nic_cmds_offload_tso")); off_dec(line, (u64)mss);
+        strcat(line, l0_tr_("net_nic_cmds_offload_tso_bytes")); off_dec(line, (u64)bytes);
+        if (rc == 0) strcat(line, l0_tr_("net_nic_cmds_offload_tso_none"));
+        else if (rc < 0) strcat(line, l0_tr_("net_nic_cmds_offload_tso_fail"));
+        else strcat(line, l0_tr_("net_nic_cmds_offload_tso_handed"));
+        strcat(line, "\n");
+        screen_console_puts(line);
+        return rc < 0 ? 1 : 0;
+    }
+    if (strncmp(args, "on ", 3) == 0) {
+        u32 mask = 0;
+        const char *p = args + 3;
+        int known = 0;
+        for (;;) {
+            while (*p == ' ') p++;
+            if (!*p) break;
+            int n = 0;
+            while (p[n] && p[n] != ' ') n++;
+            if (n == 3 && memcmp(p, "all", 3) == 0) { mask = 0xFFFFFFFFu; known = 1; }
+            else if (n == 4 && memcmp(p, "csum", 4) == 0) {
+                mask |= SVC_NET_OFFLOAD_TX_CSUM_IP | SVC_NET_OFFLOAD_TX_CSUM_TCP | SVC_NET_OFFLOAD_TX_CSUM_UDP; known = 1;
+            } else if (n == 4 && memcmp(p, "vlan", 4) == 0) {
+                mask |= SVC_NET_OFFLOAD_TX_VLAN_TAG | SVC_NET_OFFLOAD_RX_VLAN_STRIP; known = 1;
+            } else if (n == 6 && memcmp(p, "rxcsum", 6) == 0) { mask |= SVC_NET_OFFLOAD_RX_CSUM; known = 1; }
+            else if (n == 3 && memcmp(p, "tso", 3) == 0) { mask |= SVC_NET_OFFLOAD_TSO; known = 1; }
+            else if (n == 3 && memcmp(p, "off", 3) == 0) { mask = 0; known = 1; }
+            p += n;
+        }
+        if (!known) goto usage;
+        int any = 0;
+        for (int k = 0; k < NIC_MAX_DEVICES; k++) {
+            driver_nic_device_t *nd = driver_nic_get_device(k);
+            if (!nd) continue;
+            u32 got = svc_net_offload_enable(nd, mask);
+            strcpy(line, l0_tr_("net_nic_cmds_offload_result")); off_hex8(line, mask);
+            strcat(line, l0_tr_("net_nic_cmds_offload_result2")); off_hex8(line, got);
+            strcat(line, " ("); strcat(line, nd->name); strcat(line, ")\n");
+            screen_console_puts(line);
+            if (got) any = 1;
+        }
+        return any ? 0 : 1;
+    }
+    if (strcmp(args, "off") == 0) {
+        for (int k = 0; k < NIC_MAX_DEVICES; k++) {
+            driver_nic_device_t *nd = driver_nic_get_device(k);
+            if (nd) (void)svc_net_offload_enable(nd, 0);
+        }
+        nic_offload_dump();
+        return 0;
+    }
+usage:
+    screen_console_puts(l0_tr_("net_nic_cmds_offload_usage"));
+    return 1;
+}
+
+int nic_cmd_nic_vlan(const char *args) {
+    char line[220];
+    if (!args || !args[0] || strcmp(args, "status") == 0) {
+        const svc_net_vlan_filter_t *f = svc_net_offload_vlan_filter_get();
+        strcpy(line, l0_tr_("net_nic_cmds_offload_vlan"));
+        off_hex8(line, svc_net_offload_vlan_tx_get());
+        strcat(line, l0_tr_("net_nic_cmds_offload_filter"));
+        strcat(line, f->enabled ? "on" : "off");
+        for (int i = 0; i < f->count; i++) {
+            strcat(line, l0_tr_("net_nic_cmds_offload_vids"));
+            off_dec(line, f->vid[i]);
+        }
+        strcat(line, "\n");
+        screen_console_puts(line);
+        return 0;
+    }
+    /* parse "<word>[ <number>]" */
+    char word[16];
+    int n = 0;
+    while (args[n] && args[n] != ' ' && n < 15) { word[n] = args[n]; n++; }
+    word[n] = 0;
+    long num = off_atoi(args + n);
+    if (strcmp(args, "tag off") == 0 || (strcmp(word, "tag") == 0 && num == 0)) {
+        (void)svc_net_offload_vlan_tx_set(0);
+    } else if (strcmp(word, "tag") == 0 && num > 0 && num <= 4094) {
+        (void)svc_net_offload_vlan_tx_set((u16)num);
+    } else if (strcmp(args, "filter on") == 0) {
+        (void)svc_net_offload_vlan_filter_enable(1);
+    } else if (strcmp(args, "filter off") == 0) {
+        (void)svc_net_offload_vlan_filter_enable(0);
+    } else if (strncmp(args, "filter add ", 11) == 0 &&
+               (num = off_atoi(args + 11)) > 0 && num <= 4094) {
+        /* the VID is the SECOND word: "filter add <vid>" */
+        if (svc_net_offload_vlan_filter_add((u16)num) != 0) {
+            screen_console_puts(l0_tr_("net_nic_cmds_vlan_full"));
+            return 1;
+        }
+    } else if (strncmp(args, "filter del ", 11) == 0 &&
+               (num = off_atoi(args + 11)) > 0 && num <= 4094) {
+        if (svc_net_offload_vlan_filter_del((u16)num) != 0) {
+            screen_console_puts(l0_tr_("net_nic_cmds_vlan_notfound"));
+            return 1;
+        }
+    } else {
+        screen_console_puts(l0_tr_("net_nic_cmds_vlan_usage"));
+        return 1;
+    }
+    return nic_cmd_nic_vlan("");
 }
 
 /* ---- registration ---- */

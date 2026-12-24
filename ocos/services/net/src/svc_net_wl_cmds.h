@@ -31,6 +31,10 @@ int nic_cmd_e1000e_test(const char *args);
 int nic_cmd_igb_test(const char *args);
 int nic_cmd_ixgbe_test(const char *args);
 int nic_cmd_rtl8139_test(const char *args);
+/* WP-11b-fix1 (KI-WP11B-13): hardware offload control and 802.1Q VLAN
+ * configuration of the stack (contract: interface/svc_net_offload.h). */
+int nic_cmd_nic_offload(const char *args);
+int nic_cmd_nic_vlan(const char *args);
 int nic_cmd_rtl8168_test(const char *args);
 int nic_cmd_rtl8125_test(const char *args);
 int nic_cmd_rtl810x_test(const char *args);

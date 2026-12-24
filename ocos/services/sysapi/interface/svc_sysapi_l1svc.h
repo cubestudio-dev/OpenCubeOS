@@ -159,6 +159,8 @@
 #define L1SVC_NIC_ICE          22   /* ice (E810)              */
 #define L1SVC_NIC_RTL8126       23   /* rtl8126 (WP-11b)        */
 #define L1SVC_NIC_RTL8126_TEST  24   /* rtl8126_test (WP-11b)   */
+#define L1SVC_NIC_OFFLOAD       25   /* nic_offload (WP-11b-fix1 KI-13) */
+#define L1SVC_NIC_VLAN          26   /* nic_vlan    (WP-11b-fix1 KI-13) */
 
 /* ---- snd operations (services/snd) ---------------------------------
  * Mirrors the v1 oc> sound commands (17; bodies in services/snd/

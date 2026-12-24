@@ -335,7 +335,6 @@ static void core_timer_soft_and_sched(void) {
  * unregistering - just the accounting and the shared body. */
 void core_timer_rtc_tick(u8 regc) {
     if (!(regc & 0x40)) return;         /* only the periodic source */
-    g_tick_count++;
     /* 1024 Hz -> whole ms with the half-ns accumulator: each tick is
      * exactly 1 953 125 half-ns; a whole ms is 2 000 000.  The
      * remainder never accumulates error (pure rational arithmetic). */
@@ -344,13 +343,27 @@ void core_timer_rtc_tick(u8 regc) {
         g_rtc_sub -= HALF_NS_PER_MS;
         g_boot_ms++;
     }
+    /* WP-11b-fix1 (KI-WP11B-12): the tick counter advances in
+     * OC_TIMER_HZ units under BOTH tick sources.  It used to be
+     * incremented once per RTC interrupt here, i.e. 1024 times per
+     * second, while every reader of core_timer_ticks() in the tree
+     * (182 call sites: network budgets, select/poll timeouts, NVMe,
+     * AHCI, virtio-blk and igb deadlines, the KiB/s formulas) computes
+     * with OC_TIMER_HZ = 100.  Under the RTC heartbeat every such
+     * budget was therefore ten times shorter than its stated value
+     * (a "3 s" connect waited 0.29 s, the initial RTO was 29 ms).  The
+     * millisecond counter above is exact under either source, so the
+     * tick count is derived from it: one tick per OC_TIMER_MS_PER_TICK
+     * whole milliseconds.  Nothing outside this file may assume the
+     * interrupt rate. */
+    g_tick_count = g_boot_ms / OC_TIMER_MS_PER_TICK;
     core_timer_soft_and_sched();
 }
 
 /* The IRQ0 handler. Called from arch_irq_dispatch. */
 void core_timer_irq_handler(void *ctx, arch_irq_frame_t *f) {
     (void)ctx; (void)f;
-    g_tick_count++;
     g_boot_ms += OC_TIMER_MS_PER_TICK;
+    g_tick_count = g_boot_ms / OC_TIMER_MS_PER_TICK;   /* same unit as the RTC path */
     core_timer_soft_and_sched();
 }

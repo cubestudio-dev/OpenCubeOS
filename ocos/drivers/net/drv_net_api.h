@@ -14,6 +14,9 @@
 
 #include "types.h"
 #include "drv_bus_pci.h"
+/* WP-11b-fix1 (KI-WP11B-13): the offload request/report types of the
+ * optional operations below. */
+#include "svc_net_offload.h"
 
 /* ---- Registry limits ---- */
 #define NIC_MAX_DEVICES  8
@@ -165,6 +168,30 @@ typedef struct nic_irq_info {
 typedef struct driver_nic_ops_ext {
     int (*get_queue_info)(driver_nic_device_t *dev, nic_queue_info_t *out);
     int (*get_irq_info)(driver_nic_device_t *dev, nic_irq_info_t *out);
+    /* WP-11b-fix1 (KI-WP11B-13): hardware offload of VLAN tags, transmit
+     * checksums and segmentation (contract: svc_net_offload.h).
+     *   get_offload_caps - the SVC_NET_OFFLOAD_* bits the silicon and
+     *                      this driver support, independent of state;
+     *   get_offload      - the bits currently in force;
+     *   set_offload      - switch `enable` on (other bits off) and
+     *                      return the bits in force after a register
+     *                      read-back; a device may refuse bits, 0 = none;
+     *   send_offload     - transmit one frame applying `req`, return the
+     *                      frame length, or -1 when the request cannot be
+     *                      honoured in hardware (the stack then completes
+     *                      it in software);
+     *   recv_offload     - poll one frame and fill `rx` with the tag and
+     *                      checksum information the device reported
+     *                      (the frame itself is returned de-tagged).
+     * Drivers without the hooks leave them NULL: the accessors in
+     * services/net report no capability and the stack works in software. */
+    u32  (*get_offload_caps)(driver_nic_device_t *dev);
+    u32  (*get_offload)(driver_nic_device_t *dev);
+    u32  (*set_offload)(driver_nic_device_t *dev, u32 enable);
+    int  (*send_offload)(driver_nic_device_t *dev, const void *buf, int len,
+                         const svc_net_offload_tx_t *req);
+    int  (*recv_offload)(driver_nic_device_t *dev, void *buf, int maxlen,
+                         svc_net_offload_rx_t *rx);
 } driver_nic_ops_ext_t;
 
 /* Probe descriptor each nic driver declares in its own file:
@@ -190,6 +217,11 @@ int nic_dev_set_ext(int index, const driver_nic_ops_ext_t *ext);
  * can print "unsupported" instead of fabricating values. */
 int nic_get_queue_info(int index, nic_queue_info_t *out);
 int nic_get_irq_info(int index, nic_irq_info_t *out);
+/* WP-11b-fix1 (KI-WP11B-13): offload accessors, same convention (-1 /
+ * 0 = "unsupported" instead of invented values). */
+u32  nic_get_offload_caps(int index);
+u32  nic_get_offload(int index);
+u32  nic_set_offload(int index, u32 enable);
 
 #ifdef __cplusplus
 }
