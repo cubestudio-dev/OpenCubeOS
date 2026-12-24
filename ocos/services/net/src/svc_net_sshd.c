@@ -236,10 +236,13 @@ static int rsa_probable_prime(const u8 *p_in, int len) {
 /* ---- prime search prefilter (WP-11b-fix1, KI-WP11B-14) ------------------
  *
  * Cost model of the RSA-2048 host key generation.  Per Miller-Rabin round
- * a 1024-bit candidate costs one 1024-bit modular exponentiation; under
- * the QEMU TCG interpreter that is on the order of ten seconds (a 2048-bit
- * modexp is ~26 s in the same interpreter, see the KEX timings in
- * net_sshd_send_kexdh_reply()).  A random odd 1024-bit number has an odd
+ * a 1024-bit candidate costs one 1024-bit modular exponentiation
+ * (crypto_bn_mod_exp, Montgomery).  Measured in the guest under QEMU TCG
+ * (no KVM) on the development host: the first generated key needed 35
+ * composite tests and 2 x 16 confirmation rounds (67 rounds, 37 Miller-
+ * Rabin tests) in 4400 ms by the kernel's clock, about 65 ms a round
+ * (the keygen line below reports the time and the test counts for every
+ * key).  A random odd 1024-bit number has an odd
  * prime factor below 65536 with probability about 90 per cent (Mertens'
  * theorem: the fraction of odd numbers free of odd prime factors <= B
  * tends to 2*e^-gamma / ln B = 10.1 per cent at B = 2^16), and the old
@@ -253,8 +256,7 @@ static int rsa_probable_prime(const u8 *p_in, int len) {
  * batch of 2048 consecutive odd candidates against every prime below 65536
  * (a byte map over the batch; for each prime the first hit follows from
  * the starting point's residue, the rest at stride p).  Only the survivors
- * reach rsa_probable_prime(), which is unchanged: 16 fixed Miller-Rabin
- * bases as before.  The candidates are the consecutive odd numbers of the
+ * reach rsa_probable_prime(): 16 fixed Miller-Rabin bases.  The candidates are the consecutive odd numbers of the
  * batch, so the result is a uniformly random 1024-bit prime with the top
  * two bits set, as before. */
 #define RSA_SIEVE_BOUND  65536
