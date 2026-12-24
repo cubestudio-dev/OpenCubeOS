@@ -2462,28 +2462,32 @@ OC_TIMER_MS_PER_TICK` in `core_timer.c`, one tick per 10 ms) instead of
 being incremented once per RTC interrupt. The RTC rate is now private to
 `core_timer.c`; nothing else was changed, no budget constant was touched.
 
-**Measured before and after** with the same script on the previously
-delivered code (6d1ffd635, build 637) and on the fixed code - two
-guests on a socket netdev, the peer frozen with the QEMU monitor so that
-nothing answers; wall time of each command (`fix1_tick_timing.py`;
-`evidence/wp-11b-fix1/ki12/ki12-tick-before-6d1ffd63.*` and
-`ki12-tick-after-7d6cc6f9a.*`):
+**Measured before and after** with the same script, two guests on a
+socket netdev and the peer frozen with the QEMU monitor so that nothing
+answers (wall time of each command; `fix1_tick_timing.py`). Before: an
+ISO of the previously delivered source (6d1ffd635, the same source as the
+634 release). After: the release build 642
+(`evidence/wp-11b-fix1/ki12/ki12-tick-before-6d1ffd63.log.txt`,
+`ki12/tick-after.log.txt`):
 
 | what is waited for | comment in the code | before | after |
 |---|---|---|---|
-| the kernel's own counters (`stats`) | 1 tick = 10 ms | 1023.96 ticks per second | 100.02 ticks per second |
-| ICMP echo wait, 4 x 3000 ms | 3 s each | 1.26 s | 13.04 s |
-| ARP resolve, 4 x 300 ticks | "3 seconds at 100Hz = 300 ticks" | 1.26 s | 12.91 s |
-| TCP connect, 300 ticks | "3 second timeout" | 0.33 s | 3.04 s |
-| DHCP, 3 x 800 ms | wall-clock ms | 2.51 s | 2.56 s |
+| the kernel's own counters (`stats`) | 1 tick = 10 ms | 1023.96 ticks per second | 100.01 ticks per second |
+| ICMP echo wait, 4 x 3000 ms | 12.0 s | 1.26 s | 12.11 s |
+| ARP resolve, 4 x 300 ticks | "3 seconds at 100Hz = 300 ticks" | 1.26 s | 13.03 s |
+| TCP connect, 300 ticks | "3 second timeout" | 0.33 s | 3.11 s |
+| DHCP, 3 x 800 ms | wall-clock ms | 2.51 s | 2.69 s |
 
 DHCP was already wall-clock (it converts with `core_timer_now_ms()`), and
-is unchanged - shown as the control. ARP, ICMP, TCP and DNS now wait what
-their comments say. After the fix a first `nic_thru` connect right after
-`dhcp` - to a host whose ARP entry does not exist yet - passed in every
-boot of the stress loop (`fix1_connect_stress.sh`: 12 boots x 2 connects
-in non-Plus mode, 12 x 2 in C+ mode), which also retires item 1 of
-KI-WP11B-13.
+is unchanged - shown as the control. ARP, ICMP and TCP now wait what
+their comments say; the 1 to 9 per cent they wait beyond the comment was
+not attributed separately. After the fix a first `nic_thru` connect right
+after `dhcp` - to a host whose ARP entry does not exist yet - succeeded in
+every boot that attempted one, without a priming ping: two loops of 20
+boots in C+ mode and two of 12 boots in non-Plus mode, 62 of 62 connects
+(`fix1_connect_stress.sh`, `evidence/wp-11b-fix1/ki12/ki12-connect-stress-*/`;
+two boots of the 64 came up without programs or without a medium and
+attempted nothing). That also retires item 1 of KI-WP11B-13.
 
 The protocol joint test after the fix (ARP / DHCP / DNS / ICMP / HTTP,
 then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
@@ -2860,7 +2864,7 @@ usable beyond the shell built-ins.
 `wget: cannot create file, printing to console:` and then nothing
 (`evidence/wp-11b-fix1/regression/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`).
 The same command printed the whole 233-byte test page in the two runs made
-right afterwards (`evidence/wp-11b-fix1/regression/wget-rerun.log.txt` with the
+right afterwards (`evidence/wp-11b-fix1/regression/wget-rerun-wget.log.txt` with the
 capture - GET, reply, `frames=9 bad_ip=0 bad_l4=0`, the server logged
 `"GET / HTTP/1.0" 200 -` - and `regression/proto-arp-dhcp-dns-icmp-http-rtl8139-rerun.log.txt`).
 That is 1 of 3 runs on 2026-12-24.
