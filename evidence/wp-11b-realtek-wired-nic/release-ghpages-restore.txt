@@ -1,0 +1,15 @@
+old head d78f6f12cc2a: 3787 blobs; new head 8c7e6f99cd94: 3921 blobs; dropped by the publish: 13 (115.4 MB)
+    5199872  downloads/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+    6533120  downloads/ocse-3.0.0-WP-11a-intel-wired-nic.iso
+    5236736  downloads/ocse-3.0.0-WP-11b-realtek-wired-nic.iso
+   17060349  downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip
+    1172207  downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz
+   10176512  downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+   17330971  downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip
+    1199331  downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+   10262528  downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso
+   17500555  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip
+    1200767  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz
+   10274816  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic.iso
+   17825792  downloads/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img
+gh-pages head: 8c7e6f99cd94 -> 5603d46a897c8fd7c4bc2287fd45ca29a72f7219 (13 paths restored)

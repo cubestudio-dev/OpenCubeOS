@@ -131,6 +131,14 @@ def main():
         print('WARNING: %d stale paths on gh-pages are absent from %s; '
               'pass --prune-stale to remove them' % (len(stale), OUT),
               flush=True)
+        # WP-11b: without --prune-stale the stale list must not reach the
+        # deletion entries below. It used to: this branch warned and then
+        # left the list set, so an "add or replace only" publish deleted
+        # every stale path anyway - on the WP-11b release all 13 files of
+        # downloads/ (the live release assets, which out/ never contains) -
+        # right after printing that it would not. They were restored from
+        # the previous gh-pages head.
+        stale = []
     else:
         stale = []
     total_bytes = sum(len(d) for _r, d in todo)

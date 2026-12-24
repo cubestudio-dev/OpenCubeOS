@@ -189,6 +189,7 @@ used=236 en=1104 zh=1104 missing_en=0 missing_zh=0 only_en=0 only_zh=0
 | 20 | `tcpstats` 行缓冲 120 字节（存量缺陷） | 320 字节，注明 295 字节上界 | **修复 #19 后紧接 `tcpstats` 执行即 #GP 抓到** |
 | 21 | `tools/build_release.sh` 的启动门禁只给 QEMU 传一个数据目录：在解包式工具链里 PC BIOS 在 `usr/share/seabios/`，QEMU 报 `could not load PC BIOS 'bios-256k.bin'` 退出，门禁报「NO serial output」 | 存在时追加第二个 `-L` | **`build_release --deep` 第 3 步失败抓到**（同一 ISO 用两个 `-L` 手跑即通过） |
 | 22 | `tools/build_release.sh` 第 5 步生成文档数据时不带注册表抓取，把 `docs/data/commands.json`、`INTERFACES.md` 与官网统计块改成「9 条命令」（自 WP-10d 起每次发版都如此） | 与 `make api-docs` 一致，传 `--l1-registry` | **本轮发版构建后核对生成物时抓到**；重新生成后为 334 行 |
+| 23 | `tools/publish_site.py` 在没传 `--prune-stale` 时仍把陈旧路径放进删除列表，发布站点会删掉 gh-pages 的整个 `downloads/` | 告警分支清空待删列表 | **本轮发版时抓到**：官网下载 404 数分钟，按旧 blob 恢复后线上 4/4 一致 |
 
 ---
 

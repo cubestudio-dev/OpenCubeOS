@@ -280,12 +280,13 @@ QEMU 10.0.13 内置 `rtl8139` 设备模型，**8139 家族是本包唯一可以�
 | `etc/i18n/l0/{en,zh}.json` | 原地补齐 | 1028 → 1104 键，两份键集合一致 |
 | `Makefile` | 修缺陷 | `L0_I18N_GEN` 定义前移、目标改为绝对路径（§5）；版本号改为 `3.0.0-WP-11b-realtek-wired-nic` |
 | `tools/run_fix4_https_e2e.py`、`tools/ssh_g11a_e2e.py` | 增强 | 支持 `OC_NETDEV` 选择网卡模型，使上层协议联测可以跑在 Realtek 模型上 |
-| `tools/build_release.sh` | 修正 | 启动门禁在 seabios 目录存在时追加第二个 `-L`（解包式工具链的 PC BIOS 不在 qemu 数据目录里，之前门禁报 `NO serial output`） |
+| `tools/build_release.sh` | 修正 | 启动门禁在 seabios 目录存在时追加第二个 `-L`（解包式工具链的 PC BIOS 不在 qemu 数据目录里，之前门禁报 `NO serial output`）；第 5 步生成文档数据时带注册表抓取（之前每次发版把命令数据与官网统计改成「9 条命令」） |
+| `tools/publish_site.py` | 修正 | 未传 `--prune-stale` 时不再把「陈旧路径」放进删除列表（之前每次发布都删掉 gh-pages 的 `downloads/`，KI-WP11B-16） |
 | `docs/drivers/network.md`、`docs/l1/driver-nic.md` 及 zh 对应页 | 补充 | 家族表、功能、验证状态 |
 | `docs/manual/commands/`（英文 + 中文）与两份 `index.md` | 重新生成 | 由新的 `help -a` 抓取（314 行，行数 = 表头计数）经 `gen_api_docs.py --l1-registry … --pages --pages-zh` 生成；每种语言 334 页（314 个已列程序 + 9 个 `tui*` 名 + 内建行），其中新增 `rtl8126`、`rtl8126_test` 与此前缺页的 `ahci_status` |
 | `docs/manual/dictionary/nic.md` 及 zh 对应页、`hidden-commands.md` 及 zh 对应页 | 补充 | `rtl8126` / `rtl8126_test` 字典条目（实际执行示例；网卡条目 20 → 22）；每驱动自测清单 8 → 9 |
 | `evidence/help_a_runtime.txt` | 重新抓取 | `help -a` 的 314 行注册表（分页抓取，行数 = 表头计数） |
-| `KNOWN_ISSUES.md` | 追加 | KI-WP11B-01~15；KI-WP10D-04 补一条 dhtest 更新 |
+| `KNOWN_ISSUES.md` | 追加 | KI-WP11B-01~16；KI-WP10D-04 补一条 dhtest 更新；KI-WP10D-07 补「已解决」更新 |
 
 ### 7.2 四原则裁决的落实
 

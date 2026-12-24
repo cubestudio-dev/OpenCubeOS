@@ -1,0 +1,42 @@
+reading remote tree ...
+remote blobs: 3787
+WARNING: 60 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
+to upload: 1384 files, 243.5 MB
+blob cache entries: 0
+  50/1384
+  100/1384
+  150/1384
+  200/1384
+  250/1384
+  300/1384
+  350/1384
+  400/1384
+  450/1384
+  500/1384
+  550/1384
+  600/1384
+  650/1384
+  700/1384
+  750/1384
+  800/1384
+  850/1384
+  900/1384
+  950/1384
+  1000/1384
+  1050/1384
+  1100/1384
+  1150/1384
+  1200/1384
+  1250/1384
+  1300/1384
+  1350/1384
+  1384/1384
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1 retry 3: Server Error
+  batch 1/1 (1444 entries) -> 592f25d5d7
+new tree: 592f25d5d7019ad3ab1795f6fea3b504919ff646
+verified: 3921 blobs, 3727 kept from base, 60 pruned
+commit: 8c7e6f99cd94de900352ab6e631f37ae6b4600e7
+gh-pages -> 8c7e6f99cd94de900352ab6e631f37ae6b4600e7 err: None

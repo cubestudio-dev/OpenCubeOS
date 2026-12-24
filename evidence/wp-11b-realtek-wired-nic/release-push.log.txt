@@ -1,0 +1,15 @@
+push at 2026-12-24 07:37:14 +0800
+local: 8c257b83af6134f5410e04d51dca5cfe3ba742c7 main, tag 8c257b83af6134f5410e04d51dca5cfe3ba742c7 (annotated tag object f943cf059e9ca3e974458b4fce121128b11ea830)
+remote before: main cdc6d30608d88937c43718a025cc91708e224ce2
+$ git push origin main
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': Empty reply from server
+push main exit=128
+$ git push origin v3.0.0-WP-11b-realtek-wired-nic
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ * [new tag]             v3.0.0-WP-11b-realtek-wired-nic -> v3.0.0-WP-11b-realtek-wired-nic
+push tag exit=0
+retry at 07:38:02 after 'Empty reply from server' on the main push (network; the tag push of the same moment went through)
+$ git push origin main
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   cdc6d3060..8c257b83a  main -> main
+push main exit=0

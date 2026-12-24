@@ -2320,3 +2320,32 @@ counters (`rtl8139`, `rtl8168`, `e1000e` status commands) are real.
 **Not fixed here**: it is outside the Realtek package. The fix is two
 counting statements at the two call sites above; whether to take it is
 the user's decision.
+
+### KI-WP11B-16 (WP-11b, FOUND+FIXED here, release tooling): `publish_site.py`
+### deleted the gh-pages `downloads/` although `--prune-stale` was not given
+
+**Symptom.** The WP-11b site publish printed "WARNING: 60 stale paths on
+gh-pages are absent from .../website/out; pass --prune-stale to remove
+them" and then, in the same run, "60 pruned". The 60 paths were 47
+hashed chunk files of the previous docs build and all 13 files of
+`downloads/` - the live release assets (WP-10c-fix1, WP-11a and the four
+WP-11b files that had been put there a few minutes earlier). `out/` never
+contains `downloads/`, so every publish would have removed them; a
+`curl` of the download URLs returned 404 for the minutes in between.
+
+**Root cause.** The branch that prints the warning (`elif stale:`) did not
+clear the `stale` list, and the loop that builds the tree entries adds a
+deletion entry (`'sha': None`) for every item of that list, so an "add or
+replace only" publish deleted the stale paths anyway. The tree-loss check
+that guards the publish treats a path in `stale` as deliberately pruned,
+so it raised no objection.
+
+**Fix** (`tools/publish_site.py`): the warning branch sets `stale = []`.
+
+**Recovery.** The 13 download files were restored from the previous
+gh-pages head with their own blob shas (`gh_ghpages_restore.py --prefix
+downloads/`, gh-pages `8c7e6f99` -> `5603d46a`); the four WP-11b files
+and the older ones download again with HTTP 200 and the sha256 of the
+local build (`evidence/wp-11b-realtek-wired-nic/release-online-roundtrip.txt`).
+The 47 obsolete chunk files were left removed, which is what a rebuild is
+supposed to do.

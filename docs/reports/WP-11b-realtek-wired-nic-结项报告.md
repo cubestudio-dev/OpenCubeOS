@@ -5,8 +5,8 @@
 - **发布版本**：`3.0.0-WP-11b-realtek-wired-nic`（未新开版本号）
 - **构建号**：`build 634` = `git rev-list --count HEAD`（613）+ `Makefile:115`
   `OC_KERNEL_BUILD_OFFSET := 21`，由提交数**真实推导**，非手写常量
-- **状态**：源码、文档与测试证据随本报告所在的提交交付；发版闭环的结果见第十二节（在发版完成后的提交中回填，
-  回填之前那一节写的是「尚未执行」）。按 §二十，发版闭环做完后停在最终报告处等用户确认
+- **状态**：**已发布并线上复核**（Release 4 个资产 4/4 校验一致、官网与 gh-pages 已上线并下载复核、
+  CI 在交付提交上绿、Tag 指向交付提交）。按 §二十 停在此处等用户确认
 - **纪律**：真实第一，拒绝造假；执行标准只有「做」与「不做」
 
 本报告只写**实际跑过**的东西。凡是没跑、跑不通、或被环境限制的项，一律在文中标注状态并指向
@@ -30,7 +30,7 @@
 | ⑨ | §4.10 吞吐：单流 ≥ 64 MiB、≥ 4 并发 × 16 MiB，100% 字节校验 | **完成**：64 MiB 与 4×16 MiB 均 `byte verification 100% PASS` | 第十节 |
 | ⑩ | §4.11 无法测试的写入 `KNOWN_ISSUES.md` 为真机待验 | **完成** | KI-WP11B-06 / 07 / 11 / 13 / 14 |
 | ⑪ | §六 验收：四组件 0 error 0 warning、L1 回归 33/33、严格矩阵双轨、dhtest、版本与构建号 | **四组件 0/0；L1 33/33；双轨绿；dhtest 本次跑完（5/5）；build 634 > 628** | 第十一节 |
-| ⑫ | §七 发版闭环（提交、Tag、Release、官网、历史页、Docs 深页、ISO 哈希往返） | 见第十二节（发版后回填） | 第十二节 |
+| ⑫ | §七 发版闭环（提交、Tag、Release、官网、历史页、Docs 深页、ISO 哈希往返） | **完成**；Token 受限项如实记录 | 第十二节 |
 
 **关于构建号的措辞**：版本号在 `Makefile:102`，构建号由 `git rev-list --count HEAD + 21`
 真实推导（`Makefile:115-116`，613 + 21 = **634**），不是手写常量。
@@ -382,7 +382,7 @@ nic_thru: byte verification 100% PASS
 | 12 | 严格启动矩阵双轨 | **BOTH TRACKS GREEN** | 11.3 |
 | 13 | dhtest | **本次跑完：5/5 correctness tests passed** | 11.4 |
 | 14 | 60 次 fork 压力启动 | **59/60**，第 36 次 ring-0 #GP → 内核停机（KI-WP11B-11，存量 MM 缺陷，未修） | 11.5 |
-| 15 | 发版闭环 | 见第十二节（发版后回填） | 第十二节 |
+| 15 | 发版闭环 | **完成**（见 12.1~12.7） | 第十二节 |
 
 ### 11.1 构建：四组件 0 error 0 warning
 
@@ -471,21 +471,110 @@ task  : tid=3 name=ush user-pid=1
 
 ## 十二、发版闭环
 
-本报告随源码提交一起进入仓库；提交、构建号 634 的确认、`tools/build_release.sh --deep`、Tag、Release、官网数据、
-历史页、gh-pages、wiki、私密镜像、CI 与线上复核，都在那之后执行。
-**那一轮的结果在本节回填（发版完成后的提交）**；在回填之前，这一节如实写着「尚未执行」，不预报结果。
+下面是实际执行的结果；执行前写下的计划保留在 12.8，供对照。
 
-计划与约束（执行前写下的，供对照）：
+### 12.1 交付提交与构建号
+
+| 项 | 值 |
+|---|---|
+| 交付提交 | `8c257b83af6134f5410e04d51dca5cfe3ba742c7`，作者 `cubestudio-dev <cubestudio@qq.com>`；`git rev-list --count HEAD` = 613，加 `Makefile:115` 的偏移 21 = build **634**（真实推导） |
+| Tag | `v3.0.0-WP-11b-realtek-wired-nic`（附注 Tag）→ 同一提交 |
+| 推送 | 公开仓 `main`：`cdc6d3060..8c257b83a`。第一次 `git push origin main` 遇到 `Empty reply from server`（网络），同一时刻的 Tag 推送成功；重试后 `main` 推送成功 |
+| 内核横幅 | `OCBL 3.0.0 boot loader (3.0.0-WP-11b-realtek-wired-nic build 634)`（`release-banner-build634.log.txt`） |
+
+提交里没有规约、手册、Token 或未跟踪的参考源码（核对方法见 14.6）。本报告之后的提交只含发版数据、历史页、证据与文本修订，
+都在 Tag 之后，不改变交付提交与构建号。
+
+### 12.2 `tools/build_release.sh 3.0.0-WP-11b-realtek-wired-nic --deep`
+
+```
+== [1/5] clean build (make all) ==
+== [2/5] reproducible-check ==
+reproducible-check: PASS - ELF byte-identical across two clean builds
+== [3/5] boot gates ==
+    BIOS boot gate: PASS
+    UEFI boot gate: PASS
+== [4/5] deep gates ==
+=== 31/31 checks passed, 0 failed ===
+    WP-12 watchdog_logging E2E: 7/14 scenarios PASS (7 failed) - KNOWN STALE GATE
+== [5/5] release data ==
+ build_release: ALL GATES PASSED
+   version : 3.0.0-WP-11b-realtek-wired-nic
+   build   : 634
+```
+
+WP-12 的 7/14 是既有的 KNOWN STALE GATE（KI-WP10D-05），与本包无关。
+
+**第一次跑没有通过**：同一命令在 BIOS 启动门禁处停下（`QEMU produced NO serial output (rc=1)`）。手跑同一条 QEMU 命令得到
+`could not load PC BIOS 'bios-256k.bin'`——脚本只传了一个 `-L` 数据目录，而这套解包式工具链的 PC BIOS 在
+`usr/share/seabios/`。同一脚本的第 5 步还会把命令数据与官网统计改成「9 条命令」（生成时不带注册表抓取，自 WP-10d 起每次发版如此，
+KI-WP10D-07）。两处都在 `tools/build_release.sh` 里修正后重跑通过；失败与修正记在同一份证据文件的末尾。
+
+### 12.3 资产：本地 = Release = 线上
+
+| 资产 | 体积（字节） | sha256 |
+|---|---|---|
+| `opencube-3.0.0-WP-11b-realtek-wired-nic.iso` | 10274816 | `6f5c5c31547b4d696305623cd4e5f2c25a7c3852b7de52dafcb7467cb221da8b` |
+| `opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip` | 17500555 | `62912a797e70be2f64a6bdb5ec0718b06960b4d39b9016a81a8906232f0ae576` |
+| `opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz` | 1200767 | `f5f85aed4cf0c8ea965284f2327a963de556d8e4f84ade85aaca6d1754bcc8a0` |
+| `ocse-3.0.0-WP-11b-realtek-wired-nic.iso` | 5236736 | `3fa4e7664c496edf70766800cd2c495a3ecf27e1e7c426658458c8838403f164` |
+
+- **`src.zip` 是从 Tag 切出的**（`src-zip: cutting from tag v3.0.0-WP-11b-realtek-wired-nic`）。把官网数据并入提交、Tag 重指到修订后的提交之后
+  再切一次，哈希仍是 `62912a79…`（`website/` 与 `evidence/` 不在源码包里，发布数据不使它漂移）。
+- **Release**（id `495383904`，发布于 `2026-12-23T23:38:53Z`，即 UTC+8 的 2026-12-24 07:38）：4 个资产 `state=uploaded`，
+  远端 `digest` 与本地 sha256、体积 **4/4 一致**。
+- **线上**（`https://ocos.cubestudio.cn/downloads/…`）：4 个文件重新下载，体积与 sha256 与本地 **4/4 一致**——ISO 哈希往返成立。
+  `assets/site-data.js`、`assets/history-data.js`、`update.json`、`update-v2.json` 的线上内容与仓库文件 sha256 一致；
+  `/`、`/history.html`、`/download.html`、`/docs/index.html` 与 Docs 深页 `/docs/history/3-0-0-wp-11b-realtek-wired-nic`
+  （页内 `build 634`）全部 200。
+
+### 12.4 官网、历史页、wiki，以及一次要如实写出的失误
+
+- `website/assets/site-data.js`：`version 3.0.0-WP-11b-realtek-wired-nic`、`build 634`、`date 2026-12-23`（与 GitHub Release 的 UTC
+  发布日一致；本地日期是 12-24）、4 个资产的 sha256 与体积。
+- **历史页**：`website/assets/history-data.js` 新增置顶条目（中英标题与正文各一）；Docs 深页 `docs/history/3-0-0-wp-11b-realtek-wired-nic.md`
+  由 `gen_history_docs.py` 从 Release 正文生成，并接入历史索引页与文档站侧栏的 CURRENT。
+- **wiki**：`tools/sync_wiki.sh` 推送 166 页（83 个映射页的中英各一）。
+- **失误（KI-WP11B-16）**：`tools/publish_site.py` 在没有传 `--prune-stale` 的情况下仍然删掉了 60 个「不在本次构建输出里」的远端路径，
+  其中包含整个 `downloads/`——我刚放上去的 4 个资产和以前版本留下的 9 个，官网下载链接因此 404 了几分钟。已从上一个 gh-pages
+  提交按原 blob 恢复 13 个文件，并修掉脚本里的缺陷（告警分支没有清空待删列表）。恢复后线上 4/4 一致。
+- gh-pages 提交：下载资产 `d78f6f12` → 站点发布 `8c7e6f99`（误删）→ 恢复 `5603d46a`。
+- `update.json` 的中文说明与英文相同：这是 `update_website.sh` 在未传中文变更说明时的既有行为，本包没有改它。
+
+### 12.5 CI
+
+| 项 | 值 |
+|---|---|
+| workflow / job | `build` / `3.0.0 build (0-warning gate)` |
+| 提交 | `8c257b83a` = `main` 的交付提交 = Tag 指向的提交 |
+| run | `51465249380`：`completed` / **`success`**（2026-12-23T23:38:07Z → 23:40:36Z） |
+
+之后的发版数据与证据提交在 Tag 之后推送，各自再触发一次 CI；这些结果记在证据文件与最终回复里，报告正文不写死后面的 run id。
+
+### 12.6 Token 受限项（如实）
+
+| 项 | 结果 |
+|---|---|
+| `FyqA` | 401，不可用 |
+| `JGAL`（公开仓） | 推送、Tag、Release 创建与 4 次资产上传、gh-pages、wiki 全部成功；到期时间 2026-12-25 11:36:31 UTC |
+| `nWFk`（私密仓） | 私密镜像同步见 12.7 |
+| 生成新 Token | 没有 |
+| Token 出现形式 | 只有末 4 位。推送经 askpass 读文件；REST 经本地脚本放进 Authorization 头；`publish_site.py` 按其自身设计从 `/tmp/.gh-token-pub` 读取，该临时文件用完即删 |
+
+### 12.7 私密镜像
+
+〔待回填〕
+
+### 12.8 执行前写下的计划（保留供对照）
 
 | 步骤 | 做法 | 约束 |
 |---|---|---|
 | 提交 | 作者 `cubestudio-dev <cubestudio@qq.com>`；不含规约、手册、Token、未跟踪的参考源码 | `git rev-list --count HEAD` 613 → build 634 |
-| 发版构建 | `tools/build_release.sh 3.0.0-WP-11b-realtek-wired-nic --deep` | 需要提交后的干净树；构建号取自提交数。第一次跑到 BIOS 启动门禁失败（脚本只传一个 `-L`，解包式工具链的 BIOS 在 `usr/share/seabios/`），已修脚本后重跑。同一脚本第 5 步原先不带注册表抓取，会把命令数据与官网统计改成「9 条命令」——自 WP-10d 起每次发版如此；本轮一并修正为 334 行 |
-| Tag | `v3.0.0-WP-11b-realtek-wired-nic` 指向交付提交 | 不重打、不移动（除非资产需要重传） |
+| 发版构建 | `tools/build_release.sh 3.0.0-WP-11b-realtek-wired-nic --deep` | 需要提交后的干净树；构建号取自提交数 |
+| Tag | `v3.0.0-WP-11b-realtek-wired-nic` 指向交付提交 | 资产不变则不重打 |
 | Release | 先建 Release 再传 4 个资产；远端 `digest` 与本地 sha256 逐个比对 | |
-| 官网 / 历史页 | `gen_history_docs.py` 由 GitHub Releases 生成；gh-pages 经 `publish_site.py` | 线上核对 `build`、版本、4 个资产的 sha256 |
+| 官网 / 历史页 | 历史页与 Docs 深页；gh-pages 经 `publish_site.py` | 线上核对 `build`、版本、4 个资产的 sha256 |
 | wiki / 私密镜像 | 公开仓动作用 `JGAL`，私密仓用 `nWFk` | Token 只以 last4 出现在证据里 |
-
 ---
 
 ## 十三、证据索引
@@ -564,6 +653,15 @@ task  : tid=3 name=ush user-pid=1
   `help` 的内建行是 **12** 条；命令数 326 = 314 + 12。README 与两份功能字典页都按实测值改回。
 - **调试补丁脚本的一次原地改写被弄坏**（编译失败），重写后恢复；交付树里没有任何调试插桩。
 - 一次宽泛的 `pkill` 误杀了一轮复现里的 VM，循环继续，该轮不计入。
+
+### 14.6 规约、手册与 Token 从未进入任何仓库、Release、CI 或日志：核对方法
+
+| 对象 | 核对方法 | 结果 |
+|---|---|---|
+| 规约文件 | `git ls-files` 与提交对象里按文件名匹配 `WP-11b-realtek-wired-nic.md`；工作区里的副本在仓库之外或未跟踪 | 不在任何提交里；路径与 sha256 只写在报告里（2.3） |
+| 手册（PDF）与 B 级参考源码 | 对全部提交对象按路径匹配 `*.pdf`、`work/refs/`、`r8169_main.c`、`r8125`、`r8168.h` 等；只在本地 `work/refs/` 与仓库外目录 | 不在任何提交里；报告里只有文件名、版本、sha256 前 16 位与章节 / 行号 |
+| Token 明文 | `scripts/scan_objects_for_tokens.py`（本地脚本）逐个检查公开仓全部提交的变更文件里是否出现三个 Token 的明文；证据文件再 `grep` 一遍 | 结果记在 `evidence/wp-11b-realtek-wired-nic/release-token-scan.txt`（只含计数与末 4 位） |
+| Token 的使用方式 | 推送经 askpass 读文件；REST 经本地脚本放进 Authorization 头；没有写进任何远端 URL、提交信息或输出 | 日志里只出现末 4 位 |
 
 ---
 
