@@ -135,9 +135,6 @@ static u8 g_auth_n[8][256];
 static int g_auth_count = 0;
 
 /* ---- byte-array helpers (big-endian, fixed width) ---- */
-static void be_inc(u8 *a, int len) {
-    for (int i = len - 1; i >= 0; i--) if (++a[i] != 0) break;
-}
 static void be_dec(u8 *a, int len) {
     for (int i = len - 1; i >= 0; i--) if (a[i]-- != 0) break;
 }
@@ -155,9 +152,20 @@ static int be_bit(const u8 *a, int len, int bit) {
     if (bit < 0 || bit >= len * 8) return 0;
     return (a[len - 1 - bit / 8] >> (bit % 8)) & 1;
 }
+/* r = r / 2 (big-endian). Bit b of a byte moves to bit b-1; bit 0 of a
+ * byte becomes bit 7 of the next (less significant) byte.
+ * WP-11b-fix1 (KI-WP11B-14): this function shifted the other way round
+ * (each byte took the top bit of its less significant neighbour: a
+ * doubling that pushes a zero into bit 0), so every "halve until odd"
+ * loop of the keygen ran forever - r doubled to all-zero and bit 0 never
+ * became 1 (host-side replica of the loop with the helper as it stood:
+ * still looping after 100001 shifts; with a real right shift it ends
+ * after 5). The per-installation host key never got as far as a
+ * Miller-Rabin round. */
 static void be_shr1(u8 *a, int len) {
-    for (int i = 0; i < len - 1; i++) a[i] = (u8)((a[i] << 1) | (a[i + 1] >> 7));
-    a[len - 1] = (u8)(a[len - 1] << 1);
+    for (int i = len - 1; i > 0; i--)
+        a[i] = (u8)((a[i] >> 1) | ((a[i - 1] & 1) << 7));
+    a[0] >>= 1;
 }
 static int be_cmp(const u8 *a, const u8 *b, int len) {
     for (int i = 0; i < len; i++) {
@@ -192,7 +200,14 @@ static int rsa_probable_prime(const u8 *p_in, int len) {
     static u8 pm1[128];
     static u8 r[128];
     memcpy(pm1, p_in, len);
-    be_inc(pm1, len);                    /* pm1 = p-1 */
+    /* WP-11b-fix1 (KI-WP11B-14): p-1, as the Miller-Rabin test needs. The
+     * line read be_inc() since the per-installation keygen was written
+     * (BUG-0075). With p+1 the exponent is (p+1)/2^s, a number below p-1
+     * that no Fermat identity makes 1, so a true prime never passes
+     * (host-side replica of this function with a working halving loop:
+     * 12 of 12 true primes rejected as the line stood, 12 of 12 accepted
+     * with p-1). */
+    be_dec(pm1, len);                    /* pm1 = p-1 */
     int s = 0;
     memcpy(r, pm1, len);
     while (!be_bit(r, len, 0)) { be_shr1(r, len); s++; }
@@ -316,38 +331,55 @@ static int rsa_gen_prime(u8 *out_be, int len) {
     }
 }
 
-/* d = e^{-1} mod phi via binary extended gcd (phi is EVEN, e is odd:
- * use the (odd, even)-safe variant with modular halving). */
+/* d = e^{-1} mod phi for e = 65537 and phi = (p-1)(q-1), which is even.
+ *
+ * WP-11b-fix1 (KI-WP11B-14): the previous body halved with "+ phi" the
+ * way the binary extended gcd does for an ODD modulus, and that is not an
+ * exact step when phi is even: once be_shr1() really halved, it returned a
+ * wrong d for every pair (host-side replica of that body: 200 of 200).
+ * phi = 2^a * m
+ * with m odd, so the inverse is built in two parts:
+ *   1) d0 = e^{-1} mod m - binary extended gcd on the odd m;
+ *   2) d = d0 + t*m lifted bit by bit until d*e == 1 (mod 2^a): adding
+ *      2^i * m (m odd) flips bit i of d*e and no bit below it.
+ * d*e is then 1 modulo m and modulo 2^a, hence modulo phi, and d < phi.
+ * Returns -1 when e and m are not coprime (no inverse exists: pick other
+ * primes).
+ *
+ * Cost under the TCG interpreter: a few thousand passes over 256 bytes. */
 static int rsa_modinv_e65537(const u8 *phi_be, int len, u8 *d_out) {
-    static u8 u[257], v[257], x1[257], x2[257], t[257];
-    memset(u, 0, sizeof(u)); memset(v, 0, sizeof(v));
-    memset(x1, 0, sizeof(x1)); memset(x2, 0, sizeof(x2));
-    int W = len;                      /* working width (2048-bit phi) */
-    /* buffers are len+1 wide: (x + phi) can reach 2^2049 */
-    u[W] = 0; /* u = e = 65537 */
-    u[W - 1] = 0x01; u[W - 2] = 0x00; u[W - 3] = 0x01;   /* 0x010001 */
-    memcpy(v, phi_be, len); v[W] = 0;
-    x1[W] = 0; x1[W - 1] = 1;        /* x1 = 1 */
-    /* x2 = 0 */
+    static u8 m[257], u[257], v[257], x1[257], x2[257], t[257], d[257];
+    int W = len;
+    if (W < 4 || W > 256) return -1;
+    memcpy(m, phi_be, W); m[W] = 0;
+    if (be_is_zero(m, W)) return -1;            /* phi == 0: nothing to invert */
+    int a = 0;
+    while (!be_bit(m, W, 0)) { be_shr1(m, W); a++; }   /* phi = 2^a * m, m odd */
+    /* 1) d0 = e^{-1} mod m */
+    memset(u, 0, (usize)W + 1);
+    memset(v, 0, (usize)W + 1);
+    memset(x1, 0, (usize)W + 1);
+    memset(x2, 0, (usize)W + 1);
+    u[W - 1] = 0x01; u[W - 2] = 0x00; u[W - 3] = 0x01;      /* e = 65537 */
+    while (be_cmp(u, m, W) >= 0) be_sub(u, u, m, W);       /* u = e mod m */
+    memcpy(v, m, W); v[W] = 0;
+    x1[W - 1] = 1;                                          /* x1 = 1 */
+    /* x2 = 0; invariant: x1*e == u (mod m), x2*e == v (mod m) */
+    u8 tb[257];
     while (!be_is_zero(u, W) && !be_is_zero(v, W)) {
         while (!be_bit(u, W, 0)) {
             be_shr1(u, W);
             if (!be_bit(x1, W, 0)) be_shr1(x1, W);
-            else { /* x1 = (x1 + phi) / 2 */
-                be_add(t, x1, phi_be, W);
-                be_shr1(t, W);
-                memcpy(x1, t, W);
-            }
+            else { be_add(t, x1, m, W); be_shr1(t, W); memcpy(x1, t, W); }
         }
         while (!be_bit(v, W, 0)) {
             be_shr1(v, W);
             if (!be_bit(x2, W, 0)) be_shr1(x2, W);
-            else { be_add(t, x2, phi_be, W); be_shr1(t, W); memcpy(x2, t, W); }
+            else { be_add(t, x2, m, W); be_shr1(t, W); memcpy(x2, t, W); }
         }
         if (be_cmp(u, v, W) >= 0) {
             be_sub(u, u, v, W);
-            /* x1 = x1 - x2 mod phi */
-            u8 tb[257];
+            /* x1 = x1 - x2 (mod m) */
             memcpy(tb, x1, W); tb[W] = 0;
             int borrow = 0;
             for (int i = W - 1; i >= 0; i--) {
@@ -355,11 +387,11 @@ static int rsa_modinv_e65537(const u8 *phi_be, int len, u8 *d_out) {
                 borrow = dd < 0;
                 tb[i] = (u8)(dd & 0xFF);
             }
-            if (borrow) be_add(tb, tb, phi_be, W);
+            if (borrow) be_add(tb, tb, m, W);
             memcpy(x1, tb, W);
         } else {
             be_sub(v, v, u, W);
-            u8 tb[257];
+            /* x2 = x2 - x1 (mod m) */
             memcpy(tb, x2, W); tb[W] = 0;
             int borrow = 0;
             for (int i = W - 1; i >= 0; i--) {
@@ -367,18 +399,54 @@ static int rsa_modinv_e65537(const u8 *phi_be, int len, u8 *d_out) {
                 borrow = dd < 0;
                 tb[i] = (u8)(dd & 0xFF);
             }
-            if (borrow) be_add(tb, tb, phi_be, W);
+            if (borrow) be_add(tb, tb, m, W);
             memcpy(x2, tb, W);
         }
     }
-    /* u == 1 => x1 is the inverse; v == 1 => x2 */
+    /* u == 1 => x1 is the inverse; v == 1 => x2; anything else: gcd != 1 */
     int one_u = (u[W - 1] == 1 && be_is_zero(u, W - 1));
     int one_v = (v[W - 1] == 1 && be_is_zero(v, W - 1));
-    if (one_u) memcpy(d_out, x1, len);
-    else if (one_v) memcpy(d_out, x2, len);
+    if (one_u) memcpy(d, x1, W);
+    else if (one_v) memcpy(d, x2, W);
     else return -1;
-    /* sanity: e*d mod phi == 1 cannot be cheaply verified (even modulus);
-     * the handshake itself validates the pair (self-test below). */
+    /* 2) lift d = d0 + t*m to d*e == 1 (mod 2^a) */
+    for (int i = 0; i < a; i++) {
+        /* z = d * 65537 = (d << 16) + d, W + 2 bytes; only bit i is read */
+        u8 z[259];
+        memset(z, 0, sizeof(z));
+        for (int k = 0; k + 2 < W; k++) z[k] = d[k + 2];                 /* d << 16 */
+        u32 carry = 0;
+        for (int k = W + 1; k >= 2; k--) {                              /* + d */
+            u32 x = (u32)z[k] + d[k - 2] + carry;
+            z[k] = (u8)(x & 0xFF);
+            carry = x >> 8;
+        }
+        for (int k = 1; k >= 0 && carry; k--) {
+            u32 x = (u32)z[k] + carry;
+            z[k] = (u8)(x & 0xFF);
+            carry = x >> 8;
+        }
+        int want = (i == 0) ? 1 : 0;                                    /* 1 mod 2^(i+1) */
+        int bit = (z[W + 1 - i / 8] >> (i % 8)) & 1;
+        if (bit == want) continue;
+        /* d += m << i. Big-endian: byte k of (m << i) is byte k + i/8 of m
+         * (i % 8 bits up, the top bits of its right neighbour below). */
+        int by = i / 8, bi = i % 8;
+        carry = 0;
+        for (int k = W - 1; k >= 0; k--) {
+            u32 add = 0;
+            int src = k + by;
+            if (src < W) {
+                add = (u32)m[src] << bi;
+                if (bi && src + 1 < W) add |= (u32)m[src + 1] >> (8 - bi);
+            }
+            u32 x = (u32)d[k] + (add & 0xFF) + carry;
+            d[k] = (u8)(x & 0xFF);
+            carry = x >> 8;
+        }
+        /* d + (m << i) with t < 2^a stays below phi < 2^(8W): no carry out */
+    }
+    memcpy(d_out, d, W);
     return 0;
 }
 
@@ -452,10 +520,13 @@ static void net_sshd_hkgen_thread(void *arg) {
         crypto_bn_from_be(q_word, 16, q_be, 128);
         crypto_bn_mul(prod_word, p_word, q_word, 16);
         crypto_bn_to_be(prod_word, 32, phi_be, 256);
-        /* restore the primes (needed again? no — done) */
+        /* d = e^{-1} mod phi. For about one pair in 32768 the prime p or q
+         * is 1 modulo e = 65537, no inverse exists then: take other primes
+         * instead of leaving the installation without a host key
+         * (WP-11b-fix1, KI-WP11B-14). */
+        if (rsa_modinv_e65537(phi_be, 256, d_be) != 0) continue;
         break;
     }
-    if (rsa_modinv_e65537(phi_be, 256, d_be) != 0) { g_hk_state = HK_STATE_FAILED; return; }
     if (!rsa_pair_selftest(n_be, d_be)) { g_hk_state = HK_STATE_FAILED; return; }
     memcpy(g_hk_n, n_be, 256);
     memcpy(g_hk_d, d_be, 256);
