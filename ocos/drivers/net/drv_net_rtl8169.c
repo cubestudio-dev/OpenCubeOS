@@ -150,9 +150,14 @@ static const rtl8169_xid_t g_rtl8169_xid_tbl[] = {
     { 0x7c8, 0x280, RTLV_8168D_B,  "RTL8168d/8111d" },
     { 0x7cf, 0x28a, RTLV_8168DP_A, "RTL8168dp/8111dp" },
     { 0x7cf, 0x28b, RTLV_8168DP_B, "RTL8168dp/8111dp" },
-    { 0x7cf, 0x3c9, RTLV_8168CP_C, "RTL8168cp/8111cp" },
+    /* 8168CP: the two later revisions were swapped against the mainline
+     * table until WP-11b-fix1 (the compliance check compares every entry
+     * with r8169_main.c): 0x3c9 is VER_23 = rtl_hw_start_8168cp_2, the
+     * second 0x3c8 is VER_24 = rtl_hw_start_8168cp_3 [r8169:2299-2300,
+     * 3838-3839]. */
+    { 0x7cf, 0x3c9, RTLV_8168CP_B, "RTL8168cp/8111cp" },
     { 0x7cf, 0x3c8, RTLV_8168CP_A, "RTL8168cp/8111cp" },
-    { 0x7c8, 0x3c8, RTLV_8168CP_B, "RTL8168cp/8111cp" },
+    { 0x7c8, 0x3c8, RTLV_8168CP_C, "RTL8168cp/8111cp" },
     { 0x7cf, 0x3c0, RTLV_8168C_A,  "RTL8168c/8111c" },
     { 0x7cf, 0x3c2, RTLV_8168C_B,  "RTL8168c/8111c" },
     { 0x7cf, 0x3c3, RTLV_8168C_C,  "RTL8168c/8111c" },
