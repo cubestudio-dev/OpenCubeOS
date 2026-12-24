@@ -2622,7 +2622,10 @@ static net_tcp_conn_t *net_tcp_find_conn(u32 ip, u16 local_port, u16 remote_port
  *   - the interrupt poll skips an owned connection in the nudger and the
  *     RTO sweep, and puts a frame addressed to it aside for the next poll
  *     (net_poll), so the frame is processed in order once the owner is
- *     done - never dropped, never applied to half-updated state. */
+ *     done - never dropped, never applied to half-updated state.
+ *     Only the interrupt poll does: a thread poll that meets an owned
+ *     connection is nested inside the owner's own sequence and must keep
+ *     reading the ring (WP-11b-fix1, KI-WP11B-17). */
 static u32 g_net_poll_in_irq;   /* net_poll() is running from the timer */
 
 static void net_tcp_tx_own(net_tcp_conn_t *c) {
@@ -2647,9 +2650,18 @@ static int net_tcp_frame_owned(const u8 *ip, int len) {
     if (ihl < 20 || ihl + 4u > (u32)len) return 0;
     u32 src_be;
     memcpy(&src_be, ip + 12, 4);
-    u16 dport_be, sport_be;
-    memcpy(&dport_be, ip + ihl, 2);
-    memcpy(&sport_be, ip + ihl + 2, 2);
+    /* TCP source port = the peer's (our remote_port), destination port =
+     * ours (local_port) - the order net_tcp_handle_packet uses.
+     * WP-11b-fix1 (KI-WP11B-17): the two ports were read into the other's
+     * variable, so the lookup asked for local_port == the peer's port and
+     * no segment ever matched: nothing was ever put aside, and the very
+     * race the ownership exists for stayed open (a poll between the SYN's
+     * transmission and `our_seq += 1` rejected the SYN-ACK with
+     * "ack != our_seq"; caught live by the 4 x 16 MiB gate: about one
+     * connect in 70). */
+    u16 sport_be, dport_be;
+    memcpy(&sport_be, ip + ihl, 2);
+    memcpy(&dport_be, ip + ihl + 2, 2);
     net_tcp_conn_t *c = net_tcp_find_conn(ntohl(src_be), ntohs(dport_be), ntohs(sport_be));
     return (c != NULL && c->tx_busy) ? 1 : 0;
 }
@@ -5255,9 +5267,16 @@ void net_poll(void) {
     u8 buf[ETH_FRAME_MAX];
     /* WP-11b: a TCP frame put aside because a thread-context send sequence
      * owned its connection (see the loop below) goes first, before anything
-     * read from the ring, so the connection sees its segments in order. */
+     * read from the ring, so the connection sees its segments in order.
+     * WP-11b-fix1 (KI-WP11B-17): only the interrupt poll waits while the
+     * owner is still inside its sequence.  A thread-context poll that
+     * finds a connection owned is nested inside that very sequence
+     * (net_arp_resolve polls while the owner's transmit waits for the ARP
+     * reply): it processes the frame and keeps reading the ring, otherwise
+     * the reply queued behind it is never read and the owner's resolve
+     * would time out. */
     if (g_tcp_defer_len > 0) {
-        if (net_tcp_frame_owned(g_tcp_deferred, g_tcp_defer_len)) {
+        if (g_net_poll_in_irq && net_tcp_frame_owned(g_tcp_deferred, g_tcp_defer_len)) {
             /* still owned (cannot last long): leave the ring to the next
              * poll rather than reorder the connection's segments */
             g_net_polling = 0;
@@ -5303,8 +5322,10 @@ void net_poll(void) {
              * sequence (tx_busy): the interrupt cannot wait for it, and
              * processing the frame against half-updated state corrupted
              * the send accounting. Put it aside for the next poll and stop
-             * reading the ring, so nothing overtakes it. */
-            if (net_tcp_frame_owned((const u8 *)payload, payload_len) &&
+             * reading the ring, so nothing overtakes it.
+             * Interrupt polls only, for the reason given above the loop. */
+            if (g_net_poll_in_irq &&
+                net_tcp_frame_owned((const u8 *)payload, payload_len) &&
                 payload_len <= (int)sizeof(g_tcp_deferred)) {
                 memcpy(g_tcp_deferred, payload, (usize)payload_len);
                 g_tcp_defer_len = payload_len;
