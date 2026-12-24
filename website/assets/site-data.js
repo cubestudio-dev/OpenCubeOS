@@ -27,9 +27,9 @@ window.SITE_DATA = {
     },
     src: {
       name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip",
-      size: 17582527,
+      size: 17584216,
       size_h: "16.8 MiB",
-      sha256: "fcb63940e1c61df4e311ec86ed91444873a03a25f59eb48774b0cde87def1491",
+      sha256: "33842dab317cc042c29924b7afe9c5199a66a3d9d44cdf7016f211a7ca833ca3",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip"
     },
     ota: {
@@ -72,9 +72,9 @@ window.SITE_DATA = {
       },
       src: {
         name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip",
-        size: 17582527,
+        size: 17584216,
         size_h: "16.8 MiB",
-        sha256: "fcb63940e1c61df4e311ec86ed91444873a03a25f59eb48774b0cde87def1491",
+        sha256: "33842dab317cc042c29924b7afe9c5199a66a3d9d44cdf7016f211a7ca833ca3",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip"
       }
     }
