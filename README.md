@@ -3,10 +3,6 @@
 
 # Open Cube OS
 
-⚠️ Project Status / 项目状态 ⚠️
-
-OpenCubeOS 曾因维护者环境问题自 UTC+8 2026-12-20 起暂停开发；开发环境已于 UTC+8 2026-12-23 重建并通过基线验证（四组件构建零错误零警告、L1 回归 33/33、严格矩阵 BIOS+UEFI 双绿），2026-12-24 交付工作包 WP-11b-realtek-wired-nic（Realtek 有线网卡，见下方"当前发布"）。已发布版本、文档与 Release 等资产保持可用。本通知将随实际状态更新。CubeStudio 团队将持续维护 OpenCubeOS，项目不会终止开发。
-
 OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
