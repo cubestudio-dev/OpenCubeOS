@@ -1227,6 +1227,18 @@ static void kmain_late(const char *cmdline) {
             OC_LOG_FAIL2("kmalloc/kfree self-test");
         }
     }
+    /* ---- 14b. WP-11b-fix3 (KI-WP11B-28): scheduler yield self-test ----
+     * Every boot proves that a yield interrupted by a timer tick right
+     * after it popped its own tid does not orphan the yielding task (the
+     * sshd "never listening" of fix2).  Needs the tick running and the
+     * task table up - both are true here.  Bounded: on a broken kernel it
+     * costs the 2 s budget and reports FAIL; on a fixed one it takes a
+     * few ms. */
+    if (core_sched_yield_selftest() == 0) {
+        OC_LOG_OK2(l0_tr_("boot_main_sched_yield_selftest"));
+    } else {
+        OC_LOG_FAIL2(l0_tr_("boot_main_sched_yield_selftest"));
+    }
 
     /* ---- 15a. WP-08cd L1 extension self-test ---- */
     extern void ext_wp8cd_selftest(void);

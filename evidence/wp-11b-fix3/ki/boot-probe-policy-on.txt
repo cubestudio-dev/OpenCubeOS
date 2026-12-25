@@ -1,0 +1,87 @@
+# boot probe - the dispatcher interrupt policy of the first KI-WP11B-24 attempt (WP-11b-fix3)
+# ISO: build/opencube.iso of the tree at 8d54fd52e + fix3 with core_usermode.c entering non-masked syscalls with IF=1; sha256 8847acf6f8dda13bc8f2693163a7d319f043c116d34a1ed22277348ec7778c68
+# method: scripts/fix3_boot_probe.sh (tools/qemu_runner.py: boot, type 'hello', type 'uname -a'; OC_CMD_TIMEOUT=25) - 2026-12-26 03:45-03:54 (UTC+8)
+
+0
+03:43:21 boot 1: OK rc=0 1798227801-1798227787=14s
+03:43:35 boot 2: OK rc=0 1798227815-1798227801=14s
+03:43:48 boot 3: OK rc=0 1798227828-1798227815=13s
+03:44:02 boot 4: OK rc=0 1798227842-1798227828=14s
+03:44:15 boot 5: OK rc=0 1798227855-1798227842=13s
+03:44:29 boot 6: OK rc=0 1798227869-1798227855=14s
+03:44:43 boot 7: OK rc=0 1798227883-1798227869=14s
+03:44:56 boot 8: OK rc=0 1798227896-1798227883=13s
+03:45:10 boot 9: OK rc=0 1798227910-1798227896=14s
+03:45:24 boot 10: OK rc=0 1798227924-1798227910=14s
+03:45:37 boot 11: OK rc=0 1798227937-1798227924=13s
+03:45:51 boot 12: OK rc=0 1798227951-1798227937=14s
+03:46:04 boot 13: OK rc=0 1798227964-1798227951=13s
+03:46:18 boot 14: OK rc=0 1798227978-1798227964=14s
+03:46:32 boot 15: OK rc=0 1798227992-1798227978=14s
+03:46:46 boot 16: OK rc=0 1798228006-1798227992=14s
+03:46:59 boot 17: OK rc=0 1798228019-1798228006=13s
+03:47:13 boot 18: OK rc=0 1798228033-1798228019=14s
+03:47:26 boot 19: OK rc=0 1798228046-1798228033=13s
+03:47:40 boot 20: OK rc=0 1798228060-1798228046=14s
+03:47:53 boot 21: OK rc=0 1798228073-1798228060=13s
+03:48:07 boot 22: OK rc=0 1798228087-1798228073=14s
+03:48:21 boot 23: OK rc=0 1798228101-1798228087=14s
+03:48:35 boot 24: OK rc=0 1798228115-1798228101=14s
+03:49:39 boot 25: BAD rc=0 1798228179-1798228115=64s
+03:49:53 boot 26: OK rc=0 1798228193-1798228179=14s
+03:50:06 boot 27: OK rc=0 1798228206-1798228193=13s
+03:50:20 boot 28: OK rc=0 1798228220-1798228206=14s
+03:50:34 boot 29: OK rc=0 1798228234-1798228220=14s
+03:51:38 boot 30: BAD rc=0 1798228298-1798228234=64s
+03:51:52 boot 31: OK rc=0 1798228312-1798228298=14s
+03:52:06 boot 32: OK rc=0 1798228326-1798228312=14s
+03:52:20 boot 33: OK rc=0 1798228340-1798228326=14s
+03:52:33 boot 34: OK rc=0 1798228353-1798228340=13s
+03:52:47 boot 35: OK rc=0 1798228367-1798228353=14s
+03:53:01 boot 36: OK rc=0 1798228381-1798228367=14s
+03:53:15 boot 37: OK rc=0 1798228395-1798228381=14s
+03:53:29 boot 38: OK rc=0 1798228409-1798228395=14s
+03:53:42 boot 39: OK rc=0 1798228422-1798228409=13s
+03:53:57 boot 40: OK rc=0 1798228437-1798228422=15s
+SUMMARY: ok=38 bad=2 of 40
+
+[exited with code 0]
+
+## the two hung boots - last console lines
+--- probe-025.log.txt
+Open Cube OS User-space Shell (3.0.0-WP-11b-realtek-wired-nic-fix3)
+
+Type 'help' for built-in commands.
+
+--- [hello] ---
+<<TIMEOUT after 25s>>
+
+--- [uname -a] ---
+<<TIMEOUT after 25s>>
+--- probe-030.log.txt
+Open Cube OS User-space Shell (3.0.0-WP-11b-realtek-wired-nic-fix3)
+
+Type 'help' for built-in commands.
+
+--- [hello] ---
+<<TIMEOUT after 25s>>
+
+--- [uname -a] ---
+<<TIMEOUT after 25s>>
+
+## second capture (scripts/fix3_hang_gdb.py: same ISO rebuilt byte for byte; stop and read the task table through the gdbstub on a hang) - 04:08-04:24
+boot 55: HUNG (no answer within 25 s) - reading the task table
+gdbstub read failed: IndexError('tuple index out of range')
+SUMMARY: ok=54 hung=1 of 55 boots
+
+[exited with code 0]
+(the gdbstub read of the task table failed - a defect of the local reader script; only the serial transcript of the hung boot was kept:)
+--- observation: in this transcript the typed word is echoed by the guest (the per-byte
+--- echo runs in the serial interrupt handler), but the line is never executed and no
+--- prompt comes back: the input interrupt path was alive, the reading task was not.
+--- serial console (last 2500 chars) ---
+hello
+
+
+
+gdbstub read failed: IndexError('tuple index out of range')

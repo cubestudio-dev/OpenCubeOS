@@ -985,6 +985,21 @@ static void core_sched_reap_exited(void) {
     if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
 }
 
+/* KI-WP11B-28 (WP-11b-fix3): test hook for the yield race below.
+ * core_sched_yield() calls it at the first point where interrupts are
+ * enabled again after the yielding task found itself alone (it popped its
+ * own tid).  Before the fix that point lay between "popped itself -
+ * READY, on no queue" and "RUNNING again": a timer tick delivered exactly
+ * there switched away from a task that nothing would ever schedule again.
+ * The boot self-test (core_sched_yield_selftest) installs a hook that
+ * forces such a tick; NULL (the default) costs one load and branch. */
+typedef void (*core_sched_yield_gap_fn)(void);
+static core_sched_yield_gap_fn g_yield_gap_hook = 0;
+
+void core_sched_set_yield_gap_hook(core_sched_yield_gap_fn fn) {
+    g_yield_gap_hook = fn;
+}
+
 void core_sched_yield(void) {
     if (!g_current) return;
     /* BUG-028 FIX: Reap exited tasks before scheduling. */
@@ -992,27 +1007,39 @@ void core_sched_yield(void) {
     /* Move current task to ready queue and pick the next one.
      * BUG-0284 (A3-07): same invariant as core_sched_switch_to - the idle
      * task is never queued. core_sched_yield re-enters idle via the
-     * empty-queue paths below, not via the ready queue. */
+     * empty-queue paths below, not via the ready queue.
+     *
+     * KI-WP11B-28 (WP-11b-fix3): queueing ourselves and popping the next
+     * task are ONE cli window.  They used to be two: with interrupts on
+     * in between, a tick that arrived after the task had popped its own
+     * tid - READY and on no queue - saw a "not RUNNING" current, did not
+     * re-queue it and switched away.  The task was then READY and on no
+     * queue: never scheduled again, and once everything else blocked the
+     * machine idled on hlt.  Observed once in fix2 as KI-WP11B-28: `sshd`
+     * polling for its host key (net_poll + yield, five ticks at a time)
+     * never printed "listening" after the key was generated, while the
+     * guest used almost no CPU for 17 minutes.  A tick that becomes
+     * pending while interrupts are masked is delivered at the first sti,
+     * which is exactly this window's end; under a loaded host that is
+     * common.  The invariant now holds at every point where interrupts
+     * are on: the current task is RUNNING (on no queue), READY and queued,
+     * or BLOCKED/EXITED.  The window is a few queue operations long.
+     * BUG-0102 FIX (A3-01): if the pop returned OUR OWN tid (we were the
+     * only/highest ready task), keep running: restore TASK_RUNNING. */
+    u64 flags;
+    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
     if (g_current->state == TASK_RUNNING && g_current != g_idle_task) {
         g_current->state = TASK_READY;
         ready_push(g_current->tid);
     }
     tid_t next_tid = ready_pop_highest();
-    /* BUG-0102 FIX (A3-01): if the pop returned OUR OWN tid (we were the
-     * only/highest ready task), the old code called
-     * core_sched_switch_to(&g_tasks[g_current->tid]), which returns
-     * immediately (old == next) WITHOUT touching task state. We kept
-     * running with state == TASK_READY and NOT in any ready queue, so
-     * the next core_sched_tick saw state != TASK_RUNNING, refused to
-     * re-queue us (core_sched_tick only pushes TASK_RUNNING currents),
-     * and switched away - after that we were on no queue and in no
-     * RUNNING state: an orphan, never scheduled again. Restore
-     * TASK_RUNNING and keep the CPU instead (a yield with nobody else
-     * ready is a no-op). */
     if (next_tid == g_current->tid) {
         g_current->state = TASK_RUNNING;
+        __asm__ volatile("pushq %0; popfq" : : "r"(flags) : "memory");
+        if (g_yield_gap_hook) g_yield_gap_hook();
         return;
     }
+    __asm__ volatile("pushq %0; popfq" : : "r"(flags) : "memory");
     if (next_tid > 0) {
         core_sched_switch_to(&g_tasks[next_tid]);
     } else if (g_current->state != TASK_RUNNING) {
@@ -1021,11 +1048,65 @@ void core_sched_yield(void) {
     } else {
         /* BUG-0102 FIX (A3-01) second half: queue empty but we pushed
          * ourselves a moment ago and something already consumed the
-         * entry (e.g. the tick interleaved inside this window). Our
-         * state is TASK_READY but we are not queued - re-arm us as
-         * RUNNING or we orphan the same way. */
+         * entry (e.g. the tick interleaved inside this window). Our state
+         * is TASK_READY but we are not queued - re-arm us as RUNNING or we
+         * orphan the same way. */
         g_current->state = TASK_RUNNING;
     }
+}
+
+/* ---- KI-WP11B-28: boot self-test of the yield race ---------------------
+ * A thread of priority 10 yields SCHED_YIELD_TEST_ITERS times.  It is the
+ * only task at its priority, so each yield pops its own tid and reaches
+ * the hook, which forces a scheduler tick with an expired slice - the
+ * exact interleaving that orphaned the yielder before the fix (a tick
+ * delivered between "popped itself" and "RUNNING again").  The caller
+ * polls with yields under a tick budget: on a kernel with the race the
+ * thread stalls at iteration 1 and the budget runs out; on a fixed kernel
+ * each iteration is two context switches and the whole run takes a few
+ * milliseconds.  Returns 0 = passed, -1 = failed, -2 = could not run. */
+#define SCHED_YIELD_TEST_ITERS  64
+#define SCHED_YIELD_TEST_TICKS  200   /* 2 s @ 100 Hz */
+static volatile u32    g_yield_test_iters;
+static volatile int    g_yield_test_done;
+static volatile tid_t  g_yield_test_tid;
+
+static void yield_test_gap_forcer(void) {
+    if (g_yield_test_tid <= 0 || core_kthread_current_tid() != g_yield_test_tid)
+        return;
+    /* masked, as the IRQ0 handler would run it */
+    u64 flags;
+    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
+    g_current->ticks_remaining = 0;   /* the time slice has expired */
+    core_sched_tick();
+    __asm__ volatile("pushq %0; popfq" : : "r"(flags) : "memory");
+}
+
+static void yield_test_thread(void *arg) {
+    (void)arg;
+    for (u32 i = 0; i < SCHED_YIELD_TEST_ITERS; i++) {
+        g_yield_test_iters = i + 1;
+        core_sched_yield();
+    }
+    g_yield_test_done = 1;
+}
+
+int core_sched_yield_selftest(void) {
+    if (g_yield_test_tid != 0) return -2;       /* already running */
+    g_yield_test_iters = 0;
+    g_yield_test_done = 0;
+    tid_t a = core_kthread_create(yield_test_thread, (void *)0,
+                                  "sched-yieldtest", 10);
+    if (a < 0) return -2;
+    g_yield_test_tid = a;
+    core_sched_set_yield_gap_hook(yield_test_gap_forcer);
+    u64 t0 = core_timer_ticks();
+    while (!g_yield_test_done && (core_timer_ticks() - t0) < SCHED_YIELD_TEST_TICKS)
+        core_sched_yield();
+    core_sched_set_yield_gap_hook(0);
+    int rc = g_yield_test_done ? 0 : -1;
+    g_yield_test_tid = 0;
+    return rc;
 }
 
 void core_sched_get_stats(core_sched_stats_t *out) {

@@ -179,6 +179,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "boot_main_in_no_external_language_packs_built_in_en_zh", "i18n: no external language packs (built-in en/zh only)" },
     { "boot_main_pmm", "pmm: " },
     { "boot_main_registry_drv", "registry: drv=" },
+    { "boot_main_sched_yield_selftest", "scheduler yield self-test (forced tick after self-pop, task rescheduled)" },
     { "boot_main_sound", "sound: " },
     { "boot_main_system_tick", "system tick: " },
     { "boot_main_tsc_calibrated", "TSC calibrated @ " },
@@ -1201,7 +1202,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "wp_ush", "shell service commands (former ush SVC rows)" },
     { "wp_watchdog", "watchdog service" }
 };
-const int L0_I18N_EN_N = 1194;
+const int L0_I18N_EN_N = 1195;
 const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "audio_ac97_ac", "ac97: 8086:" },
     { "audio_ac97_ac_2", "AC'97: " },
@@ -1376,6 +1377,7 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "boot_main_in_no_external_language_packs_built_in_en_zh", "i18n: 无外部语言包（仅内置 en/zh）" },
     { "boot_main_pmm", "pmm: " },
     { "boot_main_registry_drv", "注册表: drv=" },
+    { "boot_main_sched_yield_selftest", "调度器让出自检（弹出自身后强制定时节拍，任务被重新调度）" },
     { "boot_main_sound", "音频: " },
     { "boot_main_system_tick", "系统时钟节拍: " },
     { "boot_main_tsc_calibrated", "TSC 已校准 @ " },
@@ -2398,4 +2400,4 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "wp_ush", "shell 服务命令（原 ush SVC 行）" },
     { "wp_watchdog", "看门狗服务" }
 };
-const int L0_I18N_ZH_N = 1194;
+const int L0_I18N_ZH_N = 1195;

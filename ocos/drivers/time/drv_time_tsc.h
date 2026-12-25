@@ -57,6 +57,13 @@ int  driver_tsc_calibrate_rtc(u64 *hz_out);
 int  driver_tsc_calibrated(u64 *hz_out, const char **source_out);
 const char* driver_tsc_source(void);
 
+/* KI-WP11B-24 (WP-11b-fix3): wall-clock deadline for a bounded wait that
+ * must also end while interrupts are masked (inside a syscall): 1 once
+ * `ms` milliseconds of TSC time have passed since `tsc_start` (a value of
+ * driver_tsc_read()), 0 while not, and always 0 without a cached
+ * calibration. */
+int  driver_tsc_deadline_ms(u64 tsc_start, u64 ms);
+
 /* Calibrate once against the best available reference (HPET, then PM
  * timer, then PIT) and cache the result.  Safe to call again. */
 void driver_tsc_autocalibrate(void);

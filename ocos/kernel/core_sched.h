@@ -161,6 +161,16 @@ typedef struct core_sched_stats {
 
 void core_sched_get_stats(core_sched_stats_t *out);
 
+/* KI-WP11B-28 (WP-11b-fix3): test hook called by core_sched_yield() at the
+ * first point with interrupts enabled after the yielder popped its own
+ * tid (NULL = no hook).  The boot self-test uses it to force a tick there. */
+typedef void (*core_sched_yield_gap_fn)(void);
+void core_sched_set_yield_gap_hook(core_sched_yield_gap_fn fn);
+
+/* KI-WP11B-28: boot self-test of the yield race - 0 = passed, -1 = failed
+ * (the yielder was not rescheduled within the tick budget), -2 = not run. */
+int core_sched_yield_selftest(void);
+
 /* WP-12-watchdog_logging: idle/total tick counters for the health
  * monitor's CPU usage sample (see core_sched_tick). */
 void core_sched_idle_counters(u64 *idle_ticks, u64 *total_ticks);

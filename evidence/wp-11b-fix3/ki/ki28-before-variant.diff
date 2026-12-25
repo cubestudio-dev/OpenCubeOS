@@ -1,0 +1,24 @@
+--- work/scratch-fix3/dbg-keep/core_sched.c.clean	2026-12-26 00:57:19.201331316 +0800
++++ work/OpenCubeOS/ocos/kernel/core_sched.c	2026-12-26 01:20:16.344214975 +0800
+@@ -1027,16 +1027,19 @@
+      * BUG-0102 FIX (A3-01): if the pop returned OUR OWN tid (we were the
+      * only/highest ready task), keep running: restore TASK_RUNNING. */
+     u64 flags;
+-    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
++    /* TEMP (KI-WP11B-28 before-evidence build): interrupts stay ON across
++     * self-queue + self-pop and the forced tick fires while READY/unqueued,
++     * i.e. exactly the fix2 window. */
++    __asm__ volatile("pushfq; popq %0" : "=r"(flags) :: "memory");
+     if (g_current->state == TASK_RUNNING && g_current != g_idle_task) {
+         g_current->state = TASK_READY;
+         ready_push(g_current->tid);
+     }
+     tid_t next_tid = ready_pop_highest();
+     if (next_tid == g_current->tid) {
+-        g_current->state = TASK_RUNNING;
+         __asm__ volatile("pushq %0; popfq" : : "r"(flags) : "memory");
+         if (g_yield_gap_hook) g_yield_gap_hook();
++        g_current->state = TASK_RUNNING;
+         return;
+     }
+     __asm__ volatile("pushq %0; popfq" : : "r"(flags) : "memory");

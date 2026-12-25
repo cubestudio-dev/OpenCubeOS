@@ -1,0 +1,24 @@
+# regression chain on the working tree BEFORE the release commits
+# banner 3.0.0-WP-11b-realtek-wired-nic-fix3, build 670; ISO sha256 f3b3442397641065c70fc279abbf316cd40d1bc231ec46523f2132a88e03ce20 (build/opencube.iso of 2026-12-26 04:27)
+# scripts/fix3_long_tests.sh (a copy of the fix2 aid), 2026-12-26 04:32-05:10 (UTC+8); this file is a transcript of the batch's stdout, written from the run's output
+#   (the complete logs of the steps were in the scratch directory of the session and are not committed)
+
+l1: exit=0 summary: 33/33 OK, 0 failure(s)                    (pc, e1000)                 finished 04:34:24
+l1-q35: exit=0 summary: 33/33 OK, 0 failure(s)                 (q35)                        finished 04:34:52
+l1-rtl: exit=0 summary: 33/33 OK, 0 failure(s)                 (rtl8139)                    finished 04:35:19
+strict: exit=0 test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each   finished 04:36:42
+deep: exit=0 === 35/35 checks passed, 0 failed ===            (pc)                         finished 04:37:08
+deep-rtl: exit=0 === 35/35 checks passed, 0 failed ===        (rtl8139)                    finished 04:37:32
+proto: exit=0   ARP / DHCP / DNS / ICMP(ping) / HTTP + tcpstats / ifconfig / netstat / rtl8139 on rtl8139   finished 04:37:51
+udp: runner exit=0; pcap verdict exit=0 - tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4; rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0)   finished 04:38:13
+wget: verdict exit=0 - printed 17943 of 17943 body bytes to the console; identical to the page (17943 bytes): True; saved 17943 bytes to /tmp/index.html   finished 04:39:07
+thru: verdict=0 - nic_thru single stream 64 MiB on rtl8139: rx=67108864 want=67108864 corrupt=0; rate_mib_per_s=16.000 (QEMU TCG); byte verification 100% PASS; peer: 1 stream served completely   finished 04:39:26
+thru4: verdict=0 - 4 streams x 16 MiB: each rx=16777216 want=16777216 corrupt=0 PASS; rate_mib_per_s=21.333; byte verification 100% PASS; peer: 4 streams served completely   finished 04:39:45
+https: exit=0 === 8/8 HTTPS E2E checks passed === (rtl8139)   finished 04:56:35
+ssh: exit=0 [g11a] ALL PASS (rtl8139, fresh volume)             finished 05:05:15
+dh: exit=0 5/5 correctness tests passed (2048/3072-bit Diffie-Hellman, rtl8139)   finished 05:10:02
+tcp: syn-drop: 0 failed connect(s); 1 PASS line(s); peer: 1 SYN dropped, 1 SYN answered | loss: 1 PASS line(s); peer: 7 dropped, 7 retransmitted   finished 05:10:52
+batch done
+
+# notes: 'Terminated' lines in the batch's stdout are the helper servers of a finished step being stopped, not a step failure; one BrokenPipe traceback comes from 'pcap lister | head -8' and is not a step failure.
+# the same chain is run again on the release build (see ../release-chain/).

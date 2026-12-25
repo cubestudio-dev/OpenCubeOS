@@ -23,11 +23,30 @@
 #include "core_console_screen.h"
 #include "core_kcap.h"   /* WP-11b-fix2: core_kcap_passthrough for the wget console fallback */
 #include "core_timer.h"
+#include "drv_time_tsc.h"   /* KI-WP11B-24: TSC wall clock for the bounded waits */
 #include "svc_net_tcp_cc.h"
 #include "svc_fs_vfs.h"   /* P1-3 FIX: for fs_vfs_open / VFS_O_WRONLY in net_cmd_wget */
 #include "core_registry.h"
 #include "core_lib_i18n.h"   /* WP-i18n-rebase-and-json-tool: l0_tr_() */
 #include "svc_time_rtc.h"     /* WP-11a 4.9: CMOS RTC wall clock for throughput timing */
+/* KI-WP11B-24 (WP-11b-fix3): every bounded wait in this file is ALSO
+ * bounded by the TSC wall clock.  A socket syscall runs with IF=0, so
+ * core_timer_ticks() stands still inside it: until now a reply that never
+ * came kept the caller waiting for as long as the peer pleased
+ * (g6_test T8: a connect to a silent host came back after 74.5 s instead
+ * of its 3 s budget, the whole system standing still in between).  The
+ * tick bound stays: it is the one that runs where ticks do advance
+ * (kernel threads, the L1SVC built-ins).  The tick expression is evaluated
+ * first, so nothing changes for a caller whose ticks already ran out. */
+static int net_wait_timed_out(u64 start_ticks, u64 tsc_start, u64 ticks) {
+    if ((core_timer_ticks() - start_ticks) >= ticks) return 1;
+    return driver_tsc_deadline_ms(tsc_start, ticks * 10u);
+}
+
+static int net_wait_ms_over(u64 start_ms, u64 tsc_start, u64 ms) {
+    if ((core_timer_now_ms() - start_ms) >= ms) return 1;
+    return driver_tsc_deadline_ms(tsc_start, ms);
+}
 
 /* Allocate identity-mapped memory for DMA (e1000 needs physical addresses).
  * kmalloc returns heap memory at 0xC0000000 which is NOT identity-mapped.
@@ -1431,8 +1450,9 @@ int net_arp_resolve(u32 ip, u8 *mac_out) {
 
     /* Wait for reply with timeout (3 seconds at 100Hz = 300 ticks). */
     u64 start = core_timer_ticks();
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
     int requests = 0;
-    while ((core_timer_ticks() - start) < 300) {
+    while (!net_wait_timed_out(start, start_tsc, 300)) {
         u64 now = core_timer_ticks();
         /* Bounded re-request: one request every 100 ticks, max 3 total. */
         if (requests < 3 && (u32)(now - start) >= (u32)requests * 100) {
@@ -2335,8 +2355,9 @@ int net_icmp_ping(u32 dst_ip, int timeout_ms) {
 
     /* Wait for reply. */
     u64 start = core_timer_ticks();
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
     u64 timeout_ticks = (u64)timeout_ms / 10;
-    while ((core_timer_ticks() - start) < timeout_ticks) {
+    while (!net_wait_timed_out(start, start_tsc, timeout_ticks)) {
         net_poll();
         if (g_ping_reply_received) return 0;
     }
@@ -3227,8 +3248,9 @@ int net_tcp_connect(u32 dst_ip, u16 dst_port) {
 
     /* Wait for SYN-ACK. */
     u64 start = core_timer_ticks();
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
     u32 syns_sent = 1;   /* the first SYN went out above */
-    while ((core_timer_ticks() - start) < 300) {  /* 3 second timeout */
+    while (!net_wait_timed_out(start, start_tsc, 300)) {  /* 3 second timeout */
         net_poll();
         if (c->state == TCP_ESTABLISHED) {
             return (int)(c - g_tcp_conns);
@@ -3247,7 +3269,10 @@ int net_tcp_connect(u32 dst_ip, u16 dst_port) {
          * out: a SYN or SYN-ACK lost once made the connect fail,
          * unrecoverable inside the budget. */
         if (c->state == TCP_SYN_SENT && syns_sent < TCP_SYN_MAX_SENDS &&
-            (core_timer_ticks() - start) >= (u64)syns_sent * TCP_SYN_RTO_TICKS) {
+            ((core_timer_ticks() - start) >= (u64)syns_sent * TCP_SYN_RTO_TICKS ||
+             /* KI-WP11B-24: inside a syscall the tick stands still; the
+              * TSC keeps the same 1 s cadence there */
+             driver_tsc_deadline_ms(start_tsc, (u64)syns_sent * (TCP_SYN_RTO_TICKS * 10u)))) {
             net_tcp_syn_retransmit(c);
             syns_sent++;
         }
@@ -3642,7 +3667,8 @@ int net_tcp_close(int sock) {
      * or CLOSED (passive). The slot is intentionally NOT released here;
      * the linger states keep replying to peer traffic until retired. */
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 100) {   /* 1 s @ 100 Hz */
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 100)) {   /* 1 s @ 100 Hz */
         net_poll();
         if (!c->in_use) break;                        /* retired */
         if (c->state == TCP_CLOSED) break;
@@ -4393,6 +4419,7 @@ int net_recv(int fd, void *buf, int len) {
          * bounded retry loop around this call, so shortening the inner
          * wait loses nothing and removes the multiplicative stall. */
         u64 start = core_timer_ticks();
+        u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
         u32 spins = 0;
         /* K-09: bound the wait by BOTH elapsed ticks and a plain iteration
          * count.  core_timer_ticks() advances from the timer IRQ, so a
@@ -4402,7 +4429,7 @@ int net_recv(int fd, void *buf, int len) {
          * KEXINIT cost 15263 ticks while net_poll accounted for only 47
          * of them, i.e. the loop was spinning without the clock moving.
          * The iteration cap makes the wait terminate regardless. */
-        while ((core_timer_ticks() - start) < NET_RECV_WAIT_TICKS &&
+        while (!net_wait_timed_out(start, start_tsc, NET_RECV_WAIT_TICKS) &&
                spins++ < 64) {
             net_poll();
             /* WP-legacy-tech-debt-cleanup / K-09: PUSH OUTSTANDING DATA
@@ -4482,7 +4509,8 @@ int net_recv(int fd, void *buf, int len) {
     } else {
         /* UDP: wait for data. */
         u64 start = core_timer_ticks();
-        while ((core_timer_ticks() - start) < 500) {
+        u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+        while (!net_wait_timed_out(start, start_tsc, 500)) {
             net_poll();
             if (g_sockets[fd].rx_len > 0) {
                 int n = g_sockets[fd].rx_len;
@@ -4708,7 +4736,8 @@ int net_dhcp_discover(void) {
 
         /* Wait for DHCPOFFER. */
         u64 start = core_timer_now_ms();
-        while ((core_timer_now_ms() - start) < DHCP_WAIT_MS) {
+        u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+        while (!net_wait_ms_over(start, start_tsc, DHCP_WAIT_MS)) {
             net_poll();
             if (g_dhcp_got_offer) { offer = 1; break; }
         }
@@ -4761,7 +4790,8 @@ int net_dhcp_discover(void) {
 
         /* Wait for DHCPACK. */
         u64 start = core_timer_now_ms();
-        while ((core_timer_now_ms() - start) < DHCP_WAIT_MS) {
+        u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+        while (!net_wait_ms_over(start, start_tsc, DHCP_WAIT_MS)) {
             net_poll();
             if (g_dhcp_got_ack) { acked = 1; break; }
         }
@@ -5058,7 +5088,8 @@ int net_dns_resolve(const char *name, u32 *net_ip_out) {
 
     /* Wait for response. */
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_got_response) {
             *net_ip_out = g_dns_result_ip;
@@ -5140,7 +5171,8 @@ int net_dns_resolve_aaaa(const char *name, u8 *ipv6_out) {
     net_udp_send(g_dns, DNS_PORT, net_dns_src_port, buf, pkt_len);
 
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_got_aaaa) {
             if (ipv6_out) memcpy(ipv6_out, g_dns_result_aaaa, 16);
@@ -5197,7 +5229,8 @@ int net_dns_resolve_mx(const char *name, u16 *pref_out, char *host_out,
     net_udp_bind(net_dns_src_port, net_dns_handler);
     net_udp_send(g_dns, DNS_PORT, net_dns_src_port, buf, pkt_len);
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_mx_count > 0) break;
     }
@@ -5223,7 +5256,8 @@ int net_dns_resolve_txt(const char *name, char *txt_out, int txt_len) {
     net_udp_bind(net_dns_src_port, net_dns_handler);
     net_udp_send(g_dns, DNS_PORT, net_dns_src_port, buf, pkt_len);
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_got_txt) break;
     }
@@ -5245,7 +5279,8 @@ int net_dns_resolve_ns(const char *name, char *ns_out, int ns_len) {
     net_udp_bind(net_dns_src_port, net_dns_handler);
     net_udp_send(g_dns, DNS_PORT, net_dns_src_port, buf, pkt_len);
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_got_ns) break;
     }
@@ -5268,7 +5303,8 @@ int net_dns_resolve_srv(const char *name, u16 *pri, u16 *wgt, u16 *port,
     net_udp_bind(net_dns_src_port, net_dns_handler);
     net_udp_send(g_dns, DNS_PORT, net_dns_src_port, buf, pkt_len);
     u64 start = core_timer_ticks();
-    while ((core_timer_ticks() - start) < 500) {
+    u64 start_tsc = driver_tsc_read();   /* KI-WP11B-24: the same wait, on the TSC wall clock */
+    while (!net_wait_timed_out(start, start_tsc, 500)) {
         net_poll();
         if (g_dns_got_srv) break;
     }

@@ -1,0 +1,5 @@
+# NOTE: this four-component run (2026-12-26 03:28-03:30) predates the TSC-bounded-wait change; every later build of the package was 0 errors / 0 warnings as well, and the release build was measured again (../release-chain/).
+all: exit=0 error=0 warning=0 lines=755 log=four-component-all.log.txt 8d54fd52e+worktree
+ocbl-bios: exit=0 error=0 warning=0 lines=42 log=four-component-ocbl-bios.log.txt 8d54fd52e+worktree
+ocse-elf: exit=0 error=0 warning=0 lines=101 log=four-component-ocse-elf.log.txt 8d54fd52e+worktree
+ocire-kernel: exit=0 error=0 warning=0 lines=34 log=four-component-ocire-kernel.log.txt 8d54fd52e+worktree

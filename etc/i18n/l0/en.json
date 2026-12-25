@@ -662,6 +662,7 @@
   "boot_main_block_devices": "block devices: ",
   "boot_main_disk_cache_slots_lru_write_back": "disk cache: 64 slots, LRU write-back",
   "boot_main_pmm": "pmm: ",
+  "boot_main_sched_yield_selftest": "scheduler yield self-test (forced tick after self-pop, task rescheduled)",
   "sched_kernel_stack_bounds_violated_on_switch_task": "kernel stack bounds violated on switch (task=",
   "audio_cmds_caps_rates_x": "caps: rates=0x",
   "audio_cmds_dma": "dma: ",

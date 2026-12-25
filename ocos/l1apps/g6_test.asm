@@ -14,6 +14,9 @@
 ;                 actually wakes up.
 ;   T2  BUG-0274  fork must inherit mmap_base: child's first mmap lands
 ;                 at parent's mmap + 1 page (not on top of it).
+;       KI-WP11B-23 (WP-11b-fix3) fork must inherit the mmap region
+;                 table too: mprotect and munmap on the inherited page
+;                 succeed in the child, and the parent's page survives.
 ;   T3  BUG-0276  write2 on a FULL pipe with NO reader must fail (-1),
 ;                 not block forever; the legal buffered write2 still works.
 ;   T4  BUG-0277  a signal handler that plain `ret`s must be caught by
@@ -25,6 +28,15 @@
 ;                 still maps, PMM stays healthy.
 ;   T6  BUG-0280  sys_map_solib: dlopen bump stops at the 0x3C000000
 ;                 window top (fail-closed), PMM stays healthy after.
+;   T8  KI-WP11B-24  a bounded wait inside a syscall must end: a TCP
+;                 connect to a silent host returns -1 after its 3 s
+;                 budget of WALL time.  A syscall runs with IF=0, so the
+;                 tick stands still inside it and cannot measure the
+;                 wait: the kernel bounds these waits by the TSC as well
+;                 (WP-11b-fix3), and the test measures the same way - the
+;                 TSC is calibrated against the tick counter in user
+;                 mode before the fork (until fix3 the wait ended only
+;                 when the peer pleased: 74.5 s measured on the fix2 tree).
 ;
 ; All strings are ASCII English (kernel rule 4).
 bits 64
@@ -35,6 +47,7 @@ global _start
 %define SYS_CLOSE    4
 %define SYS_STAT     5
 %define SYS_MKDIR    7
+%define SYS_RMDIR    8
 %define SYS_FORK     10
 %define SYS_WAIT4    12
 %define SYS_KILL     13
@@ -42,6 +55,7 @@ global _start
 %define SYS_EXIT2    16
 %define SYS_MMAP     30
 %define SYS_MUNMAP   31
+%define SYS_MPROTECT 32
 %define SYS_SIGNAL   40
 %define SYS_PIPE     20
 %define SYS_CHDIR    60
@@ -50,6 +64,10 @@ global _start
 %define SYS_WRITE2   72
 %define SYS_SELECT   80
 %define SYS_MAPSOLIB 90
+%define SYS_SOCKET     103
+%define SYS_NETCONNECT 105
+%define SYS_NETCLOSE   109
+%define SYS_UPTIME     75
 
 section .text
 print_str:
@@ -65,7 +83,11 @@ print_u64:
     sub rsp, 24
     lea rcx, [rsp+20]
     mov byte [rcx], 10
-    inc rcx
+    ; WP-11b-fix3 (KI-WP11B-31): the old `inc rcx` started the digits at
+    ; rsp+20, so the LAST digit overwrote the newline this routine had just
+    ; stored there and every number ran into the next line
+    ; ("... count = 3862g6_test: =PASS=").  The digits now start at rsp+19
+    ; and the newline at rsp+20 survives.
     mov rsi, 10
     mov rax, rdi
     test rax, rax
@@ -250,7 +272,38 @@ t2_begin:
     cmp byte [rbx], 0xAB         ; inherited page still holds the mark
     jne t2c_fail_mark
     mov byte [r13], 0xCD         ; legal-use: child writes its own page
+    ; KI-WP11B-23 (WP-11b-fix3): the inherited mapping must be in the
+    ; child's own region table (fork copies the table with the cursor),
+    ; so mprotect and munmap on it succeed in the child instead of
+    ; being rejected as a foreign range.
+    mov rbx, [rel t2_parent_addr]
+    mov rax, SYS_MPROTECT
+    mov rdi, rbx
+    mov rsi, 4096
+    mov rdx, 1                   ; PROT_READ
+    int 0x80
+    test rax, rax
+    jnz t2c_fail_mprot
+    mov rbx, [rel t2_parent_addr]
+    mov rax, SYS_MUNMAP
+    mov rdi, rbx
+    mov rsi, 4096
+    int 0x80
+    test rax, rax
+    jnz t2c_fail_munmap
     mov eax, 1
+    jmp child_finish
+t2c_fail_mprot:
+    lea rdi, [rel t2cf_mprot]
+    mov esi, t2cf_mprot_len
+    call print_str
+    xor eax, eax
+    jmp child_finish
+t2c_fail_munmap:
+    lea rdi, [rel t2cf_munmap]
+    mov esi, t2cf_munmap_len
+    call print_str
+    xor eax, eax
     jmp child_finish
 t2c_fail_bump:
     lea rdi, [rel t2cf_bump]
@@ -276,6 +329,16 @@ t2_parent:
     int 0x80
     mov rdi, r12                 ; collect() watches the READ end (r13 is closed now)
     call collect
+    ; KI-WP11B-23: the child unmapped the inherited page in ITS address
+    ; space; the parent's page is a deep copy and must be untouched.
+    mov rbx, [rel t2_parent_addr]
+    cmp byte [rbx], 0xAB
+    je t2p_own_ok
+    lea rdi, [rel t2pf_own]
+    mov esi, t2pf_own_len
+    call print_str
+    xor eax, eax
+t2p_own_ok:
     lea r14, [rel t2_result]
     mov r13d, t2_result_len
     call parent_tail
@@ -297,6 +360,23 @@ t5_begin:
     lea rdi, [rel t5_start]
     mov esi, t5_start_len
     call print_str
+    ; KI-WP11B-30 (WP-11b-fix3): the test must be re-runnable within one
+    ; boot.  A previous run leaves /tmp/g6b/sub1 and /tmp/g6a/sub2 behind,
+    ; and its own relative mkdir then failed (second run: "T5 child FAIL"
+    ; + "T5 parent FAIL").  Remove what an earlier run may have left; the
+    ; mkdirs below create the directories afresh.
+    lea rdi, [rel t5_b_sub1]
+    mov rax, SYS_RMDIR
+    int 0x80
+    lea rdi, [rel t5_a_sub2]
+    mov rax, SYS_RMDIR
+    int 0x80
+    lea rdi, [rel t5_dir_b]
+    mov rax, SYS_RMDIR
+    int 0x80
+    lea rdi, [rel t5_dir_a]
+    mov rax, SYS_RMDIR
+    int 0x80
     mov rax, SYS_MKDIR
     lea rdi, [rel t5_dir_a]
     int 0x80
@@ -415,6 +495,7 @@ t5_parent:
     lea r14, [rel t5_result]
     mov r13d, t5_result_len
     call parent_tail
+    call t5_cleanup
     jmp t1_begin
 t5p_fail:
     lea rdi, [rel t5pf]
@@ -424,7 +505,21 @@ t5p_fail:
     lea r14, [rel t5_result]
     mov r13d, t5_result_len
     call parent_tail
+    call t5_cleanup
     jmp t1_begin
+; KI-WP11B-30: leave nothing of T5 behind except its working directory
+; (the parent's cwd until it exits; the pre-clean above removes it).
+t5_cleanup:
+    lea rdi, [rel t5_b_sub1]
+    mov rax, SYS_RMDIR
+    int 0x80
+    lea rdi, [rel t5_a_sub2]
+    mov rax, SYS_RMDIR
+    int 0x80
+    lea rdi, [rel t5_dir_b]
+    mov rax, SYS_RMDIR
+    int 0x80
+    ret
 t5_pfail_sp:
     add rsp, 16
 t5_pfail:
@@ -867,13 +962,151 @@ t6_parent:
     lea r14, [rel t6_result]
     mov r13d, t6_result_len
     call parent_tail
-    jmp g6_done
+    jmp t8_begin
 t6_pfail_sp:
     add rsp, 16
 t6_pfail:
     inc r15
     lea rdi, [rel t6_result]
     mov esi, t6_result_len
+    call print_str
+    jmp t8_begin
+
+; ====================================================================
+; T8 - KI-WP11B-24: a tick-bounded wait inside a syscall must end
+; ====================================================================
+t8_begin:
+    lea rdi, [rel t8_start]
+    mov esi, t8_start_len
+    call print_str
+    sub rsp, 16
+    mov rdi, rsp
+    mov rax, SYS_PIPE
+    int 0x80
+    test rax, rax
+    jnz t8_pfail_sp
+    mov r12d, [rsp]
+    mov r13d, [rsp+4]
+    add rsp, 16
+    mov [rel g_result_wfd], r13
+    ; ---- calibrate the TSC against the tick counter: in user mode the
+    ; tick runs, so 1000 ms of uptime are 1000 ms of TSC time ----
+    push rbx
+    push r15
+    rdtsc
+    shl rdx, 32
+    or rax, rdx
+    mov r15, rax                  ; TSC a
+    mov rax, SYS_UPTIME
+    int 0x80
+    mov rbx, rax                  ; uptime t_a (ms)
+t8_cal:
+    mov rax, SYS_UPTIME
+    int 0x80
+    sub rax, rbx
+    cmp rax, 1000                 ; 1000 ms of tick time
+    jb t8_cal
+    rdtsc
+    shl rdx, 32
+    or rax, rdx
+    sub rax, r15                  ; TSC ticks in 1000 ms
+    xor rdx, rdx
+    mov rcx, 1000
+    div rcx
+    mov [rel g_tsc_per_ms], rax
+    pop r15
+    pop rbx
+    mov rax, SYS_FORK
+    int 0x80
+    test rax, rax
+    jnz t8_parent
+    ; ---- child ----
+    mov rdi, r12
+    mov rax, SYS_CLOSE
+    int 0x80
+    mov rax, SYS_SOCKET
+    mov rdi, 1                   ; SOCK_TCP
+    int 0x80
+    test rax, rax
+    js t8c_fail
+    mov rbx, rax                  ; socket
+    rdtsc
+    shl rdx, 32
+    or rax, rdx
+    mov r14, rax                  ; TSC at the start of the wait
+    ; 10.0.2.250 = an address of the default user-mode network that no
+    ; host answers; the connect must run out its 300-tick budget and
+    ; return -1 instead of never returning.
+    mov rax, SYS_NETCONNECT
+    mov rdi, rbx
+    mov rsi, 0xFA02000A           ; 10.0.2.250, little-endian
+    mov rdx, 9
+    int 0x80
+    cmp rax, -1
+    jne t8c_fail_ret
+    rdtsc
+    shl rdx, 32
+    or rax, rdx
+    sub rax, r14                  ; TSC ticks inside the syscall
+    xor rdx, rdx
+    mov rcx, [rel g_tsc_per_ms]
+    div rcx
+    mov r14, rax                  ; elapsed ms of wall clock inside the syscall
+    mov rax, SYS_NETCLOSE
+    mov rdi, rbx
+    int 0x80
+    cmp r14, 1500                 ; the 3 s budget, widely: the kernel's TSC
+    jb t8c_fail_ticks             ; clock and the tick counter differ by up to
+    cmp r14, 6000                 ; a sixth under TCG; a broken kernel waits 75 s
+    ja t8c_fail_late
+    lea rdi, [rel t8c_ok]
+    mov esi, t8c_ok_len
+    call print_str
+    mov rdi, r14
+    call print_u64
+    mov eax, 1
+    jmp child_finish
+t8c_fail_ret:
+    lea rdi, [rel t8c_ret]
+    mov esi, t8c_ret_len
+    call print_str
+    xor eax, eax
+    jmp child_finish
+t8c_fail_ticks:
+    lea rdi, [rel t8c_ticks]
+    mov esi, t8c_ticks_len
+    call print_str
+    mov rdi, r14
+    call print_u64
+    xor eax, eax
+    jmp child_finish
+t8c_fail_late:
+    lea rdi, [rel t8c_late]
+    mov esi, t8c_late_len
+    call print_str
+    mov rdi, r14
+    call print_u64
+    xor eax, eax
+    jmp child_finish
+t8c_fail:
+    xor eax, eax
+    jmp child_finish
+t8_parent:
+    mov rdi, r13
+    mov rax, SYS_CLOSE
+    int 0x80
+    mov rdi, r12                 ; collect() watches the READ end (r13 is closed now)
+    call collect
+    lea r14, [rel t8_result]
+    mov r13d, t8_result_len
+    call parent_tail
+    jmp g6_done
+t8_pfail_sp:
+    add rsp, 16
+t8_pfail:
+    inc r15
+    lea rdi, [rel t8_result]
+    mov esi, t8_result_len
     call print_str
     jmp g6_done
 
@@ -902,6 +1135,7 @@ g6_fail:
 
 section .data
 g_result_wfd:    dq 0
+g_tsc_per_ms:    dq 0        ; T8: TSC ticks per millisecond, calibrated in user mode
 g_res:           dd 0
 t2_parent_addr:  dq 0
 
@@ -916,6 +1150,18 @@ done_msg:      db "g6_test: failed tests = "
 done_len       equ $ - done_msg
 pass_msg:      db "g6_test: PASS", 10
 pass_len       equ $ - pass_msg
+t8_start:      db "g6_test: T8 syscall-tick-wait start", 10
+t8_start_len   equ $ - t8_start
+t8_result:     db "g6_test: T8 FAIL", 10
+t8_result_len  equ $ - t8_result
+t8c_ok:        db "g6_test: T8 connect to silent host returned -1 after "
+t8c_ok_len     equ $ - t8c_ok
+t8c_ret:       db "g6_test: T8 child FAIL connect did not return -1", 10
+t8c_ret_len    equ $ - t8c_ret
+t8c_ticks:     db "g6_test: T8 child FAIL connect ended before its budget of wall time, ms = ", 10
+t8c_ticks_len  equ $ - t8c_ticks
+t8c_late:       db "g6_test: T8 child FAIL connect ran long past its budget, ms = ", 10
+t8c_late_len   equ $ - t8c_late
 fail_msg:      db "g6_test: FAIL", 10
 fail_len       equ $ - fail_msg
 pt_pass_msg:   db "g6_test: =PASS=", 10
@@ -924,6 +1170,12 @@ t2cf_bump:     db "g6_test: T2 child FAIL bump", 10
 t2cf_bump_len  equ $ - t2cf_bump
 t2cf_mark:     db "g6_test: T2 child FAIL mark", 10
 t2cf_mark_len  equ $ - t2cf_mark
+t2cf_mprot:    db "g6_test: T2 child FAIL mprotect on inherited page", 10
+t2cf_mprot_len equ $ - t2cf_mprot
+t2cf_munmap:   db "g6_test: T2 child FAIL munmap on inherited page", 10
+t2cf_munmap_len equ $ - t2cf_munmap
+t2pf_own:      db "g6_test: T2 parent FAIL own page changed after child munmap", 10
+t2pf_own_len   equ $ - t2pf_own
 t5cf:          db "g6_test: T5 child FAIL", 10
 t5cf_len       equ $ - t5cf
 t5pf:          db "g6_test: T5 parent FAIL", 10

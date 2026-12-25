@@ -501,6 +501,18 @@ static u64 sys_fork(u64 a1, u64 a2, u64 a3, u64 a4) {
      * AND its allocation state, so copy both cursors. */
     child->mmap_base = parent->mmap_base;
     child->next_solib_addr = parent->next_solib_addr;
+    /* KI-WP11B-23 (WP-11b-fix3): inherit the mmap REGION TABLE with the
+     * cursor.  The child's address space is a deep copy, so every page the
+     * parent's table describes is mapped in the child too - but the table
+     * itself used to stay empty (it was added by BUG-0281 after BUG-0274
+     * made the cursors inherited).  In the child, munmap/mprotect on an
+     * inherited page were then rejected as "not this process's range", while
+     * the next mmap bumped past the very pages the absent entries should
+     * have described.  POSIX fork clones the address space AND its
+     * bookkeeping, so the table is copied like the cursors.  g6_test T2
+     * (mprotect + munmap on the inherited page in the child, parent's page
+     * unchanged) failed on the old kernel and passes with this copy. */
+    memcpy(child->mmap_regions, parent->mmap_regions, sizeof(child->mmap_regions));
     /* BUG-0278 FIX (A2-14): fork inherits the parent's per-process cwd. */
     memcpy(child->cwd, parent->cwd, USER_CWD_LEN);
     strncpy(child->name, parent->name, 31);

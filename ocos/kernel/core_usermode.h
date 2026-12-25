@@ -109,10 +109,13 @@ typedef struct {
 /* BUG-0281: per-process bookkeeping for the mmap window. mmap records
  * every allocation so munmap/mprotect can verify that the caller owns the
  * pages it tears down or re-protects (foreign/unmapped window ranges are
- * rejected instead of silently ignored). Regions are NOT inherited across
- * fork, matching sys_fork's documented non-inheritance of mmap_base
- * (A2-10): the child restarts the bump at USER_MMAP_BASE with an empty
- * table. start == 0 marks a free slot (the window starts at 0x3C000000). */
+ * rejected instead of silently ignored).
+ * KI-WP11B-23 (WP-11b-fix3): the table IS inherited across fork, together
+ * with mmap_base - sys_fork copies it right after the cursors (until then
+ * only the cursor was copied since BUG-0274/A2-10, so a child could not
+ * munmap/mprotect the pages it had inherited).  A fresh exec starts at
+ * USER_MMAP_BASE with an empty table. start == 0 marks a free slot (the
+ * window starts at 0x3C000000). */
 #define PROC_MAX_MMAP_REGIONS 16
 typedef struct {
     u64 start;   /* page-aligned VA of the region; 0 = slot free */

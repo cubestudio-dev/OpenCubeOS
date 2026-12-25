@@ -142,6 +142,20 @@ int driver_tsc_calibrated(u64 *hz_out, const char **source_out) {
 
 const char* driver_tsc_source(void) { return g_source; }
 
+/* KI-WP11B-24 (WP-11b-fix3): a wall-clock deadline for a bounded wait.
+ * A syscall runs with IF=0, so the timer tick does not advance inside one,
+ * and a wait bounded by core_timer_ticks() alone never times out there (it
+ * ends only when the event happens).  The TSC keeps counting with the
+ * interrupts masked: a wait that is ALSO bounded by this deadline ends on
+ * time.  Returns 0 while the time is not up, 1 when it is, and 0 for good
+ * when no calibration is cached (the caller's tick bound then governs,
+ * exactly as before). */
+int driver_tsc_deadline_ms(u64 tsc_start, u64 ms) {
+    u64 hz = 0;
+    if (driver_tsc_calibrated(&hz, (const char **)0) != 0 || !hz) return 0;
+    return (driver_tsc_read() - tsc_start) >= (hz / 1000u) * ms;
+}
+
 /* Cache the best available calibration: HPET first (most precise),
  * then the PM timer, then the RTC 1024 Hz system tick (B3: the early
  * kmain window - fast, ~31 ms, available before HPET/PM timer come

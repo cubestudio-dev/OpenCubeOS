@@ -1,0 +1,6 @@
+# boot probe - the final fix3 working-tree build (policy reverted, TSC-bounded waits); banner 3.0.0-WP-11b-realtek-wired-nic-fix3, build 670
+# ISO sha256: f3b3442397641065c70fc279abbf316cd40d1bc231ec46523f2132a88e03ce20; scripts/fix3_boot_probe.sh, 40 boots (boot, hello, uname -a; OC_CMD_TIMEOUT=25), 2026-12-26 05:11-05:24 (UTC+8)
+05:20:56 boot 39: OK rc=0 1798233656-1798233642=14s
+05:21:10 boot 40: OK rc=0 1798233670-1798233656=14s
+SUMMARY: ok=40 bad=0 of 40
+[exited with code 0]

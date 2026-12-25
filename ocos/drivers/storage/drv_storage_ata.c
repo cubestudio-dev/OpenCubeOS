@@ -136,14 +136,20 @@ static u8 driver_block_ata_drive_select(int drive) {
  * answers "not busy" at once (an empty unit's status reads clear) while
  * the channel is still resetting, the slave left selected; the next
  * select of the master on that channel was then dropped and the probe
- * read the empty unit's registers: signature 0/0.  A host that runs the
- * emulator's main loop thread late by more than the 90-250 us between
- * the two probes is enough.  Measured by delaying the emulator's
- * main-loop notifications: build 659 comes up NO MEDIUM at every delay
- * from 1.5 ms to 300 ms (7 of 8), the fixed build normally at all of
- * them (evidence/wp-11b-fix2/boot/).  The status wait on a unit WITH a
- * drive covers the reset already (BSY is visible there); the hole was
- * the select right after a probe of an empty unit.
+ * read the empty unit's registers: cylinder low/high 0xFF/0xFF - all
+ * ones, neither an ATA (0x00/0x00) nor an ATAPI (0x14/0xEB) signature.
+ * (Until WP-11b-fix3 this comment said "signature 0/0".  That value is
+ * what a channel with no drive at all answers - 0x1f4/0x1f5 in the
+ * trace; the channel that carries the drive answered 0xFF/0xFF on both
+ * selects, boot/injection/trace-build659-3000us.txt.)
+ * A host that runs the emulator's main loop thread late by more than
+ * the 90-250 us between the two probes is enough.  Measured by
+ * delaying the emulator's main-loop notifications: build 659 comes up
+ * NO MEDIUM at all 8 injected delays (1.5 ms to 300 ms), the fixed
+ * build normally at all of them (evidence/wp-11b-fix2/boot/).  The
+ * status wait on a unit WITH a drive covers the reset already (BSY is
+ * visible there); the hole was the select right after a probe of an
+ * empty unit.
  * The register is read back after the write: every unit of the channel
  * answers with the value written (bit 4 is the unit).  While it does
  * not match, the channel is busy and the write is repeated.

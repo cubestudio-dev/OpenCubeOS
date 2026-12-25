@@ -662,6 +662,7 @@
   "boot_main_block_devices": "块设备: ",
   "boot_main_disk_cache_slots_lru_write_back": "磁盘缓存: 64 个槽位, LRU 回写",
   "boot_main_pmm": "pmm: ",
+  "boot_main_sched_yield_selftest": "调度器让出自检（弹出自身后强制定时节拍，任务被重新调度）",
   "sched_kernel_stack_bounds_violated_on_switch_task": "任务切换时内核栈越界 (task=",
   "audio_cmds_caps_rates_x": "能力: 采样率=0x",
   "audio_cmds_dma": "dma: ",

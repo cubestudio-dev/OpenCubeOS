@@ -210,7 +210,7 @@
 
 /* g6_oom: shipped as /l1apps/g6_oom.elf (3392 bytes) - not embedded */
 
-/* g6_test: shipped as /l1apps/g6_test.elf (9416 bytes) - not embedded */
+/* g6_test: shipped as /l1apps/g6_test.elf (11744 bytes) - not embedded */
 
 /* g7mmap: shipped as /l1apps/g7mmap.elf (4920 bytes) - not embedded */
 
@@ -240,7 +240,7 @@
 
 /* heaptest: shipped as /l1apps/heaptest.elf (2264 bytes) - not embedded */
 
-/* hello: shipped as /l1apps/hello.elf (752 bytes) - not embedded */
+/* hello: shipped as /l1apps/hello.elf (784 bytes) - not embedded */
 
 /* help: shipped as /l1apps/help.elf (6640 bytes) - not embedded */
 
