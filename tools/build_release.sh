@@ -8,9 +8,12 @@
 #
 #            1. clean build (make all)             - 0 warnings gate
 #            2. reproducible-check                 - byte-identical gate
-#            3. boot gates (BIOS + UEFI banners)   - via QEMU
+#            3. boot gates (BIOS + UEFI, L1 program run on each) - via QEMU
 #            4. deep gates (regression 28, E2E 14) - optional --deep
 #            5. version the website data + docs data
+#            6. placeholder gate on the release documents - stops here
+#               when a document or page carries a marker of unfinished
+#               content, before the site build can bake it in
 #
 #          It does NOT push anything: review the outputs, then run the
 #          release chain (tag, Release upload, website, wiki, mirror)
@@ -45,17 +48,17 @@ git config user.name | grep -q cubestudio-dev \
     || { echo "build_release: git identity is not cubestudio-dev" >&2; exit 1; }
 
 # ---- 1. build --------------------------------------------------------
-echo "== [1/5] clean build (make all) =="
+echo "== [1/6] clean build (make all) =="
 make clean >/dev/null
 make -j"$(nproc)" all
 ls -l build/opencube.iso dist/*.zip dist/*-update.tar.gz 2>/dev/null || true
 
 # ---- 2. reproducibility ----------------------------------------------
-echo "== [2/5] reproducible-check =="
+echo "== [2/6] reproducible-check =="
 make reproducible-check
 
 # ---- 3. boot gates ---------------------------------------------------
-echo "== [3/5] boot gates =="
+echo "== [3/6] boot gates =="
 # `reproducible-check` above runs `make clean` twice and only rebuilds the
 # bare `kernel` target, so it DELETES the ISO that step 1 produced.  The
 # boot gates boot that ISO, so rebuild it here - without this the gate
@@ -105,40 +108,26 @@ SEABIOSDIR="$(dirname "$DATADIR")/seabios"
 [ -d "$SEABIOSDIR" ] || SEABIOSDIR=""
 export LD_LIBRARY_PATH="$OC_TOOLS/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-boot_banner() {
+# WP-11b-realtek-wired-nic-fix2 (KI-WP11B-19): the boot gate.  Until this
+# package it grepped two banner lines out of a serial log file - and the
+# banner is printed by ush itself, so a machine that came up with a shell
+# and could start NO L1 program at all (q35) passed.  The gate now drives
+# the booted system over its serial console (tools/boot_l1_gate.py, standard
+# library only): banner lines, the OCRMECL boot chain marker, L1 programs
+# counted on the medium, a real root medium, the "ush>" prompt, an L1
+# program really run (`hello`) and `uname -a` naming this tree's release.
+# Every line it judges comes from the console of THIS boot (BUG #63: the
+# gate used to grep a fixed /tmp/rel_boot.log, so a stale log from an
+# earlier run could pass it); the transcript is kept per mode under
+# evidence/ for the record.
+boot_gate() {   # boot_gate <bios|uefi> [gate arguments...]
     local mode="$1"; shift
-    # OVMF's PEI/DXE phase under pure TCG is slow: measured on this host the
-    # UEFI track needs ~100 s to reach the shell while the SeaBIOS track
-    # needs ~25 s.  A single 90 s budget made the UEFI gate fail as
-    # "no serial output" even though the guest booted fine (verified by
-    # hand: both gate strings present in the captured log, just later than
-    # 90 s).  Keep the tight budget for BIOS and give UEFI room.
-    local budget=90
-    [ "$mode" = "uefi" ] && budget=240
-    # BUG #63 FIX (P1, WP-fix-critical-security): the gate used a FIXED
-    # /tmp/rel_boot.log - a stale log from an earlier run satisfied the
-    # greps even when THIS QEMU invocation failed to boot (fake green),
-    # and the `|| true` swallowed the failure entirely.  The log is now
-    # FRESH per run (mktemp + cleanup trap): the greps can only pass on
-    # output produced by THIS boot.
-    local log
-    log="$(mktemp /tmp/rel_boot.XXXXXX.log)" || { echo "boot gate: mktemp failed" >&2; return 1; }
-    timeout "$budget" "$QEMU" -m 512 -cdrom build/opencube.iso \
-        -L "$DATADIR" ${SEABIOSDIR:+-L "$SEABIOSDIR"} \
-        -display none -serial "file:$log" "$@" \
-        >/dev/null 2>&1
-    local qemu_rc=$?
-    grep -aq "Type 'help' for built-in commands" "$log" \
-        && grep -aq "Open Cube OS User-space Shell" "$log"
-    local grep_rc=$?
-    if [ "$grep_rc" -ne 0 ] && [ ! -s "$log" ]; then
-        echo "boot gate ($mode): QEMU produced NO serial output (rc=$qemu_rc)" >&2
-    fi
-    rm -f "$log"
-    return "$grep_rc"
+    python3 tools/boot_l1_gate.py build/opencube.iso --mode "$mode" \
+        --qemu "$QEMU" --datadir "$DATADIR" ${SEABIOSDIR:+--seabiosdir "$SEABIOSDIR"} \
+        --log "evidence/release-boot-gate-$mode.log" "$@"
 }
-boot_banner "bios" && echo "    BIOS boot gate: PASS" \
-    || { echo "    BIOS boot gate: FAIL" >&2; exit 1; }
+boot_gate bios && echo "    BIOS boot gate: PASS (banner + L1 program run)" \
+    || { echo "    BIOS boot gate: FAIL (evidence/release-boot-gate-bios.log)" >&2; exit 1; }
 # UEFI via pflash (CODE + writable VARS copy): the plain -bios form
 # silently fails to run the payload on current OVMF builds.
 # OC_TOOLS is the QEMU tool root; when it is "/usr" the "$OC_TOOLS/usr/..."
@@ -163,15 +152,16 @@ OVMF_VARS="${OVMF_CODE/OVMF_CODE_/OVMF_VARS_}"
 echo "  OVMF CODE: $OVMF_CODE"
 echo "  OVMF VARS: $OVMF_VARS"
 cp -f "$OVMF_VARS" /tmp/rel_ovmf_vars.fd
-boot_banner "uefi" -machine q35 \
-    -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
-    -drive if=pflash,format=raw,file=/tmp/rel_ovmf_vars.fd \
-    && echo "    UEFI boot gate: PASS" \
-    || { echo "    UEFI boot gate: FAIL" >&2; exit 1; }
+# The UEFI track is the q35 machine - the one where, before this
+# package, no L1 program started at all.  The gate proves L1 runs on it.
+boot_gate uefi --machine q35 \
+    --pflash "$OVMF_CODE" /tmp/rel_ovmf_vars.fd \
+    && echo "    UEFI boot gate (q35): PASS (banner + L1 program run)" \
+    || { echo "    UEFI boot gate (q35): FAIL (evidence/release-boot-gate-uefi.log)" >&2; exit 1; }
 
 # ---- 4. deep gates (opt-in; release runs MUST use --deep) ------------
 if [ "$DEEP" = "1" ]; then
-    echo "== [4/5] deep gates =="
+    echo "== [4/6] deep gates =="
     python3 tools/run_fix4_regression.py build/opencube.iso \
         evidence/release_regression.log | tail -2
     # WP-12 watchdog/logging E2E is a PRE-3.0.0 gate: its assertions still
@@ -194,11 +184,11 @@ if [ "$DEEP" = "1" ]; then
         echo "    see $wp12_log for the per-scenario verdicts"
     fi
 else
-    echo "== [4/5] deep gates SKIPPED (run with --deep for a release) =="
+    echo "== [4/6] deep gates SKIPPED (run with --deep for a release) =="
 fi
 
 # ---- 5. website + docs data -------------------------------------------
-echo "== [5/5] release data =="
+echo "== [5/6] release data =="
 # The kernel banner, uname and the OTA manifest all compare build ids
 # NUMERICALLY (BUG-0347).  The kernel's id is `git rev-list --count HEAD`
 # + OC_KERNEL_BUILD_OFFSET (Makefile:115-116, the +21 alignment).  This
@@ -234,6 +224,30 @@ DATE=$(date -u +%F)
 # and committed, never purged by a release run.
 python3 tools/gen_api_docs.py --help-capture evidence/help_a_runtime.txt --l1-registry evidence/help_a_runtime.txt --md
 tools/update_website.sh "$VER" "$BUILD_NO" "$DATE"
+
+# ---- 6. release documents: placeholder gate --------------------------
+# WP-11b-fix2 (4.7).  In WP-11b-fix1 the first site publish built the
+# working-tree draft of the closing report into Docs and put it online:
+# nothing between the text and the site build could tell a finished page
+# from a draft.  The documents this release is about to build are read
+# first, and a marker of unfinished content (TODO, a 待定 note, a draft
+# note) stops the release HERE, before website/build.sh runs.  Scope: the
+# core document set (README, KNOWN_ISSUES, release / history / report
+# pages, the website's own pages and manifests) plus every document git
+# reports as changed since the nearest tag - committed or not, because
+# the working tree is what the build reads.  Legitimate mentions of a
+# marker word are recorded, with a reason, in tools/placeholder_allow.txt
+# and are printed on every run.  tools/publish_site.py runs the same gate
+# on the pages it is about to upload.
+echo "== [6/6] release documents: placeholder gate =="
+PLACEHOLDER_SINCE="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+if ! python3 tools/check_placeholders.py ${PLACEHOLDER_SINCE:+--since "$PLACEHOLDER_SINCE"}; then
+    echo "  placeholder gate: FAIL - a document or page of this release carries a marker" >&2
+    echo "  of unfinished content; nothing was built or published.  Fix the text, or record" >&2
+    echo "  a legitimate mention with its reason in tools/placeholder_allow.txt." >&2
+    exit 1
+fi
+
 website/build.sh
 
 echo "=============================================="
