@@ -29,6 +29,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -141,6 +142,35 @@ def main():
         stale = []
     else:
         stale = []
+
+    # WP-11b-fix2 (4.7): the placeholder gate, on the PAGES this publish is
+    # about to put online - every built .html/.htm/.md of `todo` (scripts,
+    # search indexes and vendored assets are not documents).  In
+    # WP-11b-fix1 the first site publish put the working-tree draft of the
+    # closing report online; this is the step that refuses exactly that.
+    # Exit 0 publishes nothing on a refusal: return 1 right here.
+    pages = sorted(r for r, _d in todo if r.endswith(('.html', '.htm', '.md')))
+    if pages:
+        fd, listfile = tempfile.mkstemp(prefix='oc-publish-pages-', suffix='.txt')
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(pages) + '\n')
+        try:
+            gate = subprocess.run(
+                [sys.executable,
+                 os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'check_placeholders.py'),
+                 '--root', OUT, '--no-core', '--list-file', listfile],
+                capture_output=True, text=True)
+        finally:
+            os.unlink(listfile)
+        sys.stdout.write(gate.stdout)
+        if gate.returncode != 0:
+            print('publish refused: %d page(s) about to go online carry a '
+                  'marker of unfinished content (gate exit %d). Nothing was '
+                  'uploaded.' % (len(pages), gate.returncode),
+                  flush=True)
+            return 1
+
     total_bytes = sum(len(d) for _r, d in todo)
     print('to upload: %d files, %.1f MB' % (len(todo), total_bytes / 1048576.0),
           flush=True)

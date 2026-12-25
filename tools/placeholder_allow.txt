@@ -1,0 +1,19 @@
+# Exemptions of tools/check_placeholders.py.
+#
+# One entry per line:  REGEX  # reason
+# A document line that matches REGEX is a reviewed, legitimate mention of
+# a marker word and is not a draft.  Every run REPORTS the exempted lines,
+# so an exemption stays visible.  Keep each REGEX as narrow as the sentence
+# it exempts; never exempt a bare marker word.
+
+# WP-11b-fix1 closing report - it describes the incident this gate exists
+# for (the working-tree draft of that report went online once), so the
+# word is the subject of three sentences, not a state of the document.
+本报告的草稿页在第一次站点发布时上线过 # fix1 report §一: the incident, past tense
+草稿页从发布完成（约 00:15）起在线上 # fix1 report §十五: the incident, past tense
+本报告的草稿页上线过 # fix1 report §十五 summary: the incident, past tense
+
+# Developer guide: the coding rule that forbids bare TODO comments quotes
+# the thing it forbids.
+不写不带 BUG- 编号或工作包引用的 ?// TODO # docs/zh/dev/coding-style.md
+No `?// TODO`? without a BUG- number # docs/dev/coding-style.md
