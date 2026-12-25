@@ -260,6 +260,11 @@ void user_task_launcher(void *arg);
 /* WP-08a: global process table (used by syscall.c) */
 extern user_proc_t g_procs[MAX_USER_PROCS];
 
+/* Pick the process-table slot for a process about to be created (the
+ * ONE selection rule for sys_fork and user_process_create).  Returns the
+ * slot index, or -1 when the table is full. */
+int user_process_alloc_slot(void);
+
 /* Copy all user-accessible pages from src_as to a new address space. */
 mem_vmm_as_t copy_user_address_space(mem_vmm_as_t src_as);
 

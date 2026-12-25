@@ -658,6 +658,37 @@ void user_process_reap_resources(user_proc_t *p, int exit_code) {
     }
 }
 
+/* WP-11b-realtek-wired-nic-fix2 (found by the strict verdict of
+ * pf_test): a dead-but-unwaited child is a ZOMBIE its parent may still
+ * wait for.  Both creation paths used to take the first !alive slot, so
+ * a child that died before its parent got around to wait - or before the
+ * parent forked its very next child - was overwritten by the next process
+ * and the parent's wait4(pid) returned -1 with the caller's status
+ * variable untouched (observed 3 times in 4 runs of a test that forks
+ * two children and waits each one by pid).
+ *
+ * A dead slot is freely reusable when
+ *   - it was never used (pid == 0),
+ *   - its exit status was collected (waited),
+ *   - it was orphan-detached (parent_tid == -1: no task can own it), or
+ *   - it has no user parent (parent_tid == 0: started by the kernel, no
+ *     user process can call wait4 for it).
+ * Only a zombie whose parent_tid names a task is held for that parent.
+ * When no free slot exists the table holds nothing but unwaited zombies
+ * of (possibly living) parents: the oldest - lowest pid - is reused, as
+ * before this fix, rather than refusing every process creation on the
+ * system (the table has 16 slots).  A fully-alive table gives -1. */
+int user_process_alloc_slot(void) {
+    int zombie = -1;
+    for (int i = 0; i < MAX_USER_PROCS; i++) {
+        user_proc_t *p = &g_procs[i];
+        if (p->alive) continue;
+        if (p->pid == 0 || p->waited || p->parent_tid <= 0) return i;
+        if (zombie < 0 || p->pid < g_procs[zombie].pid) zombie = i;
+    }
+    return zombie;
+}
+
 user_proc_t *user_process_current(void) {
     tid_t tid = core_kthread_current_tid();
     for (int i = 0; i < MAX_USER_PROCS; i++) {
@@ -1091,10 +1122,9 @@ pid_t user_process_create(const u8 *elf_data, u64 elf_size, const char *name) {
         hdr = ldso_hdr;
     }
 
-    int slot = -1;
-    for (int i = 0; i < MAX_USER_PROCS; i++) {
-        if (!g_procs[i].alive) { slot = i; break; }
-    }
+    /* WP-11b-fix2: the shared slot rule (never a zombie a parent may
+     * still wait for while a free slot exists). */
+    int slot = user_process_alloc_slot();
     if (slot < 0) {
         /* BUG-0134 FIX: say WHY the creation failed instead of a bare -1
          * ("failed to create process" gave the operator no clue that the

@@ -22,6 +22,21 @@
 #define PT_INDEX(v)   (((v) >> 12) & 0x1FF)
 
 #define PTE_ADDR_MASK 0x000FFFFFFFFFF000ULL
+/* WP-11b-fix2 (KI-WP11B-27): "same page-table frame" test for a
+ * page-directory entry of an address space against the kernel's entry.
+ * Only the frame address and the huge-page bit decide; the flag bits
+ * (Present/Write/User and the hardware-managed Accessed bit) are not
+ * part of ownership.  create_user_address_space() copies the kernel
+ * PD0 entries verbatim (X|0x7); the CPU then sets Accessed on the
+ * KERNEL's copy as soon as kernel code touches that 2 MiB region
+ * (X|0x27), while a user AS whose CR3 never ran through that region
+ * still holds X|0x7.  The old whole-value equality took that one-bit
+ * difference for "this AS owns the table" and handed the kernel's live
+ * page table back to the PMM (g6_oom run twice in one boot: the frame
+ * came back as a page directory, was zeroed, and the next kernel-mode
+ * access through it panicked).  A frame is owned by exactly one user,
+ * so equal frame address == the same table == kernel-owned. */
+#define PDE_SAME_FRAME(a, b) ((((a) ^ (b)) & (PTE_ADDR_MASK | 0x80)) == 0)
 #define PTE_FLAGS_MASK 0xFFF0000000000FFFULL
 
 /* Kernel virtual region: we map the kernel into every address space at
@@ -330,7 +345,8 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
 
     /* If pml4[0] points to the kernel's PDPT (same physical address),
      * this is a plain AS — don't free the shared PDPT subtree. */
-    int is_plain_as = (pml4[0] == mem_vmm_kern_pml4[0]);
+    /* KI-WP11B-27: frame comparison, not whole-value (Accessed bit). */
+    int is_plain_as = PDE_SAME_FRAME(pml4[0], mem_vmm_kern_pml4[0]);
 
     if (!is_plain_as && (pml4[0] & VMM_FLAG_PRESENT)) {
         u64 pdpt_phys = pml4[0] & PTE_ADDR_MASK;
@@ -340,12 +356,13 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
                              : 0;
 
         /* WP-09-FIX BUG-003: shape (b) — private PDPT, shared PD subtree. */
-        int is_priv_pdpt_as = (mem_vmm_kern_pdpt != 0 && pdpt[0] == mem_vmm_kern_pdpt[0]);
+        int is_priv_pdpt_as = (mem_vmm_kern_pdpt != 0 &&
+                               PDE_SAME_FRAME(pdpt[0], mem_vmm_kern_pdpt[0]));
 
         if (is_priv_pdpt_as) {
             for (int k = 0; k < 512; k++) {
                 if (!(pdpt[k] & VMM_FLAG_PRESENT)) continue;
-                if (pdpt[k] == mem_vmm_kern_pdpt[k]) continue;  /* shared with kernel */
+                if (PDE_SAME_FRAME(pdpt[k], mem_vmm_kern_pdpt[k])) continue;  /* shared with kernel */
                 if (pdpt[k] & 0x80) continue;           /* huge PDPT entry: not ours */
                 u64 pd_phys = pdpt[k] & PTE_ADDR_MASK;
                 u64 *pd = (u64*)pd_phys;
@@ -398,7 +415,11 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
 
             for (int k = 0; k < 512; k++) {
                 if (!(pd0[k] & VMM_FLAG_PRESENT)) continue;
-                if (kern_pd0 && pd0[k] == kern_pd0[k]) continue;  /* kernel-owned */
+                /* KI-WP11B-27: "equal" = same TABLE FRAME, Accessed bit
+                 * ignored.  The old whole-value test took the A bit the
+                 * CPU sets on the kernel's entry (X|0x27 vs X|0x7) for
+                 * "private to this AS" and freed the live kernel table. */
+                if (kern_pd0 && PDE_SAME_FRAME(pd0[k], kern_pd0[k])) continue;  /* kernel-owned */
 
                 if (pd0[k] & 0x80) {
                     /* Huge page (2 MiB = 512 × 4K pages).
@@ -450,7 +471,8 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
                              ? (u64*)(mem_vmm_kern_pdpt[k] & PTE_ADDR_MASK) : 0;
                 for (int l = 0; l < 512; l++) {
                     if (!(pd[l] & VMM_FLAG_PRESENT)) continue;
-                    if (kern_pd && pd[l] == kern_pd[l])
+                    /* KI-WP11B-27: same frame, Accessed bit ignored */
+                    if (kern_pd && PDE_SAME_FRAME(pd[l], kern_pd[l]))
                         continue;  /* verbatim kernel snapshot entry */
                     if (pd[l] & 0x80) continue;   /* huge: kernel-owned */
                     u64 pt_phys2 = pd[l] & PTE_ADDR_MASK;

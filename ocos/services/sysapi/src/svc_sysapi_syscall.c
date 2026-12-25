@@ -472,10 +472,9 @@ static u64 sys_fork(u64 a1, u64 a2, u64 a3, u64 a4) {
     if (!frame) return (u64)-1;
     arch_irq_frame_t *f = (arch_irq_frame_t*)frame;
 
-    int child_idx = -1;
-    for (int i = 0; i < MAX_USER_PROCS; i++) {
-        if (!g_procs[i].alive) { child_idx = i; break; }
-    }
+    /* WP-11b-fix2: the shared slot rule (user_process_alloc_slot) - a
+     * dead-but-unwaited child keeps its slot while a free one exists. */
+    int child_idx = user_process_alloc_slot();
     if (child_idx < 0) return (u64)-1;
 
     user_proc_t *child = &g_procs[child_idx];
