@@ -17,7 +17,7 @@
 | 4.8 回归、严格矩阵、dhtest | 电池 33/33 ×3；全量门禁 35/35 ×2；BIOS + UEFI × pc + q35 全绿；dhtest 5/5 | `release-chain/summary.txt`、`release-chain/l1-strict-battery-*.log.txt`、`release-chain/strict-four-track.log.txt` |
 | 4.8 吞吐 | 64 MiB 单流与 4 × 16 MiB，逐字节校验 100% | `release-chain/thru-single-64mib-rtl8139.log.txt`、`release-chain/thru-4x16mib-rtl8139.log.txt` |
 | 4.8 协议联合 | ARP / DHCP / DNS / ICMP / UDP / TCP / HTTP 通过；HTTPS 8/8；SSH 5/5 | `release-chain/` |
-| 4.8 发版闭环 | Release 497265711（四个资产与本地摘要一致）、gh-pages 下载件、站点发布、历史深度页、Docs 侧栏：完成。wiki、线上核对、私密镜像同步在本报告提交之后执行，结果见交付说明与 `release/` 的记录（§11.4） | `release/` |
+| 4.8 发版闭环 | Release 497265711（四个资产与本地摘要一致）、gh-pages 下载件、站点发布、历史深度页、Docs 侧栏：完成。wiki、线上核对、私密镜像同步在本报告提交之后执行，结论见交付说明；记录的所在见 §11.4 | `release/` |
 | 4.8 本地化扫描 | Token 明文 0 命中、私密镜像名 0、手册文件名 0、规约原文 0 行；Token 只输出 last4 | `release/release-content-scan.txt`、`release/release-names-scan.txt` |
 
 **没有达成的、需要用户决定的**：见 §十五。
@@ -127,6 +127,8 @@ fix1 的循环在宿主机负载下 2–4% 的启动没有块设备或 `L1 apps:
 
 **占位内容门禁。** `tools/check_placeholders.py`：句子级扫描（TODO、FIXME、TBD、DRAFT、`（待定）`、草稿标记等），范围是核心文档集加 `--since <上一个 Tag>` 的改动。它接在两处：`tools/build_release.sh` 的第 6 步（站点构建之前，命中即退出 1）和 `tools/publish_site.py` 的上传之前（对将要发布的页面）。证据：反向自测——带标记的样本被判出、不含标记的发行文档 PASS（`placeholder-gate/selftest-negative.txt`、`placeholder-gate/positive-release-documents.txt`）；发行构建的日志里是 `placeholder check: PASS - no marker in 314 file(s) (3 sentence(s) exempt by placeholder_allow.txt)`（3 条豁免是 fix1 报告里引用的“草稿页”字样，列在 `tools/placeholder_allow.txt`；本报告自己的三句也登记在那里——它们说的是门禁扫描什么、并引用被豁免的句子，每次运行都会被报告出来）。
 
+**门禁在发布流程里真实拦过一次。** 本报告页面上线之前的那次发布：`tools/publish_site.py` 对将要上传的页面运行门禁，判 FAIL（1242 个页面里 1 行），拒绝发布——一个字节都没有上传（`release/release-ghpages-publish-refused.txt`）。被判出的那一行就是本报告里描述门禁扫描范围的那句话：那个带括号的中文标记在 Markdown 里带着代码括号，渲染成 HTML 之后括号没了，与豁免条目对不上。这是豁免条目写得比句子窄，不是占位内容；把那一条改成同时匹配源文件与渲染后的写法（反引号可有可无）之后，门禁对 1247 个页面 PASS（8 条豁免），发布才重新进行。
+
 **CI 触发粒度。** 基线 `3043a0776` 之后到建立 Release 时共 11 个提交（收尾提交在后面，最终数字见 `release/ci-granularity.txt`）。每条推送命令只推一个提交（`git push <sha>:refs/heads/main`），上一次返回之后才开始下一条。两点如实说明：
 
 1. 推送之间**没有**做到每次间隔 60 s：前五次推送相隔 5–10 s，`96b998da5` 之后的两次相隔 4 s，只有后来的几次相隔几分钟到几小时（中间是工作）。平台对每一次推送各建了一个 run，“只有队头有 run”的情形没有在这些提交上出现——这是查询到的结果，不是设计出来的结果。
@@ -134,7 +136,7 @@ fix1 的循环在宿主机负载下 2–4% 的启动没有块设备或 `L1 apps:
 
 以上两列（API 的 run、reflog 的条目）并排在 `release/ci-granularity.txt` 里，由脚本从 API 与 git 生成；每个 run 另有 `release/release-ci-run-<id>.txt`。队头 run 覆盖最终提交：每个收尾提交推送后都记录它自己的 run，记录随下一个提交入库，最后一个提交的 run 记录在交付目录里（§11.4）。
 
-Release 正文里原先写的是“`96b998da5` 那次推送平台没有建 run——这是平台的行为”，与上面的事实不符；发现后改正了 Release 正文（只改正文，资产与 Tag 不动；记录在 `release/release-body-patch-497265711.txt`），发行说明的同一句一并改正。另有一次推送失败：`8f8d3c2b1` 的第一次推送被对端重置（`Recv failure: Connection reset by peer`，git rc=128，没有任何东西到达远端，没有条目），同一个提交约四分钟后重推成功并得到 run。
+Release 正文里原先写的是“`96b998da5` 那次推送平台没有建 run——这是平台的行为”，与上面的事实不符；发现后改正了 Release 正文（只改正文，资产与 Tag 不动；记录在 `release/release-body-patch-497265711.txt`），发行说明的同一句一并改正。另有一次推送失败：`8f8d3c2b1` 的第一次推送被对端重置（`Recv failure: Connection reset by peer`，git rc=128，没有任何东西到达远端，没有条目），同一个提交约四分钟后重推成功并得到 run。报告提交 `cc7b8cf5a` 的第一次推送连接 github.com 超时（131 s，git rc=128，没有任何东西到达远端，没有条目），约一分钟后重推成功。
 
 **Tag。** `v3.0.0-WP-11b-realtek-wired-nic-fix2` 只创建一次：附注标签对象 `386424bdc827706e2828213fd5e332b0e882c5f0`，指向 `dfdad0e69`（文档、证据与站点数据的提交），标签对象创建于 2026-12-25T11:36:03Z，在 `dfdad0e69` 推送（11:35:51Z）之后、Release 创建（11:43:02Z）之前推送，输出是 `* [new tag]`（`release/release-push.log.txt` 的 tag 一段）；API 读回的远端对象与本地相同。Release 创建之后没有移动过，之前也不存在同名的 Tag 或 Release——这个版本是第一次切出，没有需要覆盖的旧 Tag / Release；候选构建 659 没有 Tag、没有 Release，不残留。`git diff --stat 8f8d3c2b1..dfdad0e69 -- ocos ocbl ocire ocse tools tests include Makefile` 为空：Tag 的树与被测代码提交在所有编译路径上逐字节相同（`release/version-consistency.txt` 第 7 项）。Tag 之后的提交（含本报告）不改 Tag。
 
@@ -214,13 +216,12 @@ nic_thru: byte verification 100% PASS
 
 ### 11.4 报告提交之后才能做的收尾（线上核对、wiki、私密镜像、CI 记录）
 
-这几步只能在本报告提交之后做：线上要核对的是含本报告的站点，镜像要镜像的是含收尾记录的最终提交。所以本报告里**没有它们的结果**；它们的输出文件与结论在交付说明里，文件本体（除私密镜像的记录外）随收尾提交入库：
+这几步只能在本报告提交之后做：线上要核对的是含本报告的站点，镜像要镜像的是含收尾记录的最终提交。所以本报告里**没有它们的结果**。它们的记录分两处：
 
-- 站点再构建、再发布一次，使本报告页、历史深度页与历史索引上线：`release/release-site-build-final.txt`、`release/release-ghpages-publish-final.txt`；
-- 线上核对（只读一遍）：四个下载件与 `dist/` 逐字节相同（ISO 回环一致）、站点数据文件与本地相同、带版本的页面 HTTP 200、Release 的资产摘要：`release/release-online-check.txt`；
-- wiki 同步（`tools/sync_wiki.sh`）：`release/release-wiki-sync.txt`；
-- 每个收尾提交的 CI run：`release/release-ci-run-<id>.txt`、最终的 `release/ci-granularity.txt`；
-- 私密镜像同步是最后一步，它的记录只在交付目录里（镜像之后再提交记录会让镜像再次落后）。
+- 随收尾提交入库（站点发布之后只提交证据文件不需要再发布站点——站点不含 `evidence/`）：最终站点构建与发布 `release/release-site-build-final.txt`、`release/release-ghpages-publish-final.txt`；线上核对（只读一遍：四个下载件与 `dist/` 逐字节相同——ISO 回环一致、站点数据文件与本地相同、带版本的页面 HTTP 200、Release 的资产摘要）`release/release-online-check.txt`；wiki 同步（`tools/sync_wiki.sh`）`release/release-wiki-sync.txt`；CI run 记录 `release/release-ci-run-<id>.txt` 与最终的 `release/ci-granularity.txt`；
+- 只在交付目录 `/home/z/projects/OpenCubeOS/download/WP-11b-fix2/closing-records/`：最后一个提交自己的 CI run（它的记录入库需要再一个提交）与私密镜像同步（它是最后一步，镜像之后再提交会让镜像再次落后）。
+
+结论在交付说明里。
 
 ## 十二、本地化：手册、Token、规约
 
@@ -293,6 +294,7 @@ nic_thru: byte verification 100% PASS
 11. **历史页生成器的一次误操作（没有进入任何提交）。** 为生成历史深度页，我先把 `tools/gen_history_docs.py` 直接跑在 `docs/history/` 上，它在工作树里改写了 112 个手写的深度页（生成器输出比手写页内容少）。在提交之前从 git 恢复，改为生成到工作区临时目录、只拷贝本版本的一页。
 12. **站点发布脚本的 Token 文件。** `tools/publish_site.py` 从固定路径 `/tmp/.gh-token-pub` 读 Token；那个文件随 `/tmp` 下的目录被沙箱清掉了。为了发布，我把公开仓 Token 文件复制回那个路径（mode 600，只在沙箱本地）。
 13. **发行之后的一次多余重建。** 文档提交之后跑了 `make ota`，它在 `build/` 里重新生成了内核与 ISO，构建号是 661（比发行多一个提交）；那个 OTA 包（摘要 `fd74c3ad…`）与那个 ISO 没有被用于 Release，`build/opencube.iso` 已从 `dist` 恢复为发行 ISO，`build/opencube.elf` 仍是 661 的产物（没有用到）。Release 的四个资产都是 17:25（UTC+8）以构建 660 构建的那一批。
+14. **发布被门禁拒绝一次、发布被我停掉一次、一次推送连接超时。** 本报告提交之后的站点发布被占位内容门禁拒绝（§九：豁免条目比句子窄），改正后重来；随后的一次发布在读完远端树之后被我停掉（为了让报告的这一段补充先上线），没有上传任何东西，gh-pages 头没有变；报告提交的第一次推送连接 github.com 超时（131 s，git rc=128，没有任何东西到达远端），约一分钟后重推成功。
 
 ### 15.4 需要用户决定的事
 

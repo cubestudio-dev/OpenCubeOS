@@ -1,0 +1,16 @@
+reading remote tree ...
+remote blobs: 4007
+WARNING: 75 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
+placeholder check: 1242 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  | tools/check_placeholders.py：句子级扫描（TODO、FIXME、TBD、DRAFT、（待定）、草稿标记等），范围是核心文档集加 --since <
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: FAIL - 1 line(s) carry a marker of unfinished content
+  fix the text, or - when the line is legitimate prose - record it with its reason in /home/z/projects/OpenCubeOS/work/OpenCubeOS/tools/placeholder_allow.txt
+publish refused: 1242 page(s) about to go online carry a marker of unfinished content (gate exit 1). Nothing was uploaded.
+publish exit=1
