@@ -236,6 +236,70 @@ const fs_root_status_t *fs_root_get_status(void) {
     return &g_root_status;
 }
 
+/* ---- WP-11b-realtek-wired-nic-fix2 4.2: the temporary directory ----
+ *
+ * Until this package /tmp existed only where the medium happened to carry
+ * it.  On a boot from the release CD alone the root is iso9660, `mkdir
+ * /tmp/x` answered "cannot create", and every program that needs scratch
+ * space failed there - g6_test's T5 at its first mkdir, on every such boot
+ * since the real root replaced the seeded ramfs (KI-WP11B-21).  Tests
+ * that created /tmp themselves only papered over it for their own run.
+ *
+ * The system now provides /tmp by itself, in the boot flow, through the
+ * same fs_vfs_mount() path every other mount uses - the mount table gets a
+ * real entry, `mount` lists it, nothing is fabricated:
+ *   - writable root with /tmp: the real directory is used as it is;
+ *   - writable root without /tmp: the directory is created on the medium;
+ *   - read-only root (iso9660): an empty ramfs is mounted at /tmp.  A /tmp
+ *     the medium ships is shadowed for the session (the VFS keeps the old
+ *     node and restores it on unmount), so nothing on the medium changes.
+ */
+static int g_tmp_kind;
+
+int fs_root_mount_tmp(void) {
+    if (g_tmp_kind != FS_TMP_NONE) return 0;
+
+    int read_only = (strcmp(g_root_status.fs_type, "iso9660") == 0);
+    fs_vfs_stat_t st;
+    int have_dir = (fs_vfs_stat(FS_TMP_DIR, &st) == 0 && st.type == VFS_TYPE_DIR);
+
+    if (read_only) {
+        if (fs_vfs_mount("ramfs", FS_TMP_DIR, NULL) != 0) {
+            screen_console_puts(l0_tr_("fs_root_tmp_failed"));
+            return -1;
+        }
+        g_tmp_kind = FS_TMP_RAMFS;
+        screen_console_puts(l0_tr_("fs_root_tmp_ramfs"));
+        return 0;
+    }
+
+    if (have_dir) {
+        g_tmp_kind = FS_TMP_REAL_DIR;
+        screen_console_puts(l0_tr_("fs_root_tmp_real"));
+        return 0;
+    }
+    if (fs_vfs_mkdir(FS_TMP_DIR) == 0) {
+        g_tmp_kind = FS_TMP_REAL_DIR;
+        screen_console_puts(l0_tr_("fs_root_tmp_created"));
+        return 0;
+    }
+
+    /* The root is not read-only by name but refused the directory (a full
+     * or write-protected volume, or /tmp exists and is not a directory):
+     * fall back to the same ramfs, so scratch space exists either way. */
+    if (fs_vfs_mount("ramfs", FS_TMP_DIR, NULL) == 0) {
+        g_tmp_kind = FS_TMP_RAMFS;
+        screen_console_puts(l0_tr_("fs_root_tmp_ramfs"));
+        return 0;
+    }
+    screen_console_puts(l0_tr_("fs_root_tmp_failed"));
+    return -1;
+}
+
+int fs_root_tmp_kind(void) {
+    return g_tmp_kind;
+}
+
 int fs_root_is_real(void) {
     return g_root_status.mounted ? 1 : 0;
 }

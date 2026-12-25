@@ -86,46 +86,72 @@ static u8 driver_block_ata_drive_select(int drive) {
     return head;
 }
 
-/* Wait for BSY to clear. Returns 0 on success, -1 on timeout.
+/* Wait for BSY to clear and - with want_drq - for DRQ to be set.
+ * Returns 0 when the device is ready, 1 when no device answers on the
+ * channel (the status port reads all ones), -1 on error or timeout.
+ *
  * WP-compat-and-security-hardening B3: wall-clock bounded (TSC) -
- * the 100000-iteration cap is only the pre-calibration safety net
- * (on a hypervisor each inb is a VM exit, so iteration counts are
- * not a time bound at all).
+ * iteration counts are no time bound at all on a hypervisor (each inb
+ * is a VM exit).
  * WP-severe-fix-and-closure B-vmx1: PACED - one status read per ~50 us
- * of wall clock (zero-port TSC spin between reads).  B3 bounded the
- * wait TIME; this bounds the VM-EXIT COUNT, which is the actual
- * VMware boot-crawl driver: an un-paced poll does millions of port
- * reads ( = millions of exits) per second. */
-static int driver_block_ata_wait_bsy(u16 base) {
+ * of wall clock.  B3 bounded the wait TIME; this bounds the VM-EXIT
+ * COUNT, which is the actual VMware boot-crawl driver.
+ *
+ * WP-11b-realtek-wired-nic-fix2 (the boot that comes up without
+ * programs, KI-WP11B-13 item 3): two changes.
+ *   Budget: 100 ms -> 2 s.  QEMU applies a software reset (SRST) in a
+ *   bottom half, so the device really stays BSY until the emulator's
+ *   main loop runs.  On an overloaded host the whole emulator is not
+ *   scheduled for 100 ms and more at a time; the old wait then gave up
+ *   before the reset had been applied, the optical drive was not
+ *   detected, no block device was registered and the boot mounted an
+ *   empty ramfs ("root: NO MEDIUM"): measured 2-4 % of the boots in the
+ *   fix1 loops under load, 0 % with nothing else on the host.  A real
+ *   drive answers in microseconds, so the longer budget costs nothing.
+ *   Order: the status is read BEFORE the budget is judged on every
+ *   iteration, so a device that became ready while the vCPU was not
+ *   running is seen even when the wall clock has run out.
+ *   No device: a status of all ones is a floating bus (an empty drive
+ *   slot) - return at once instead of waiting out the budget; this also
+ *   takes ~190 ms off every boot (three empty slots on the pc machine). */
+#define ATA_WAIT_FAST_POLLS   16u       /* status reads before pacing starts */
+#define ATA_WAIT_BUDGET_MS    2000u     /* wall-clock budget of one wait */
+#define ATA_WAIT_MAX_POLLS    400000000ull   /* only for an uncalibrated TSC */
+
+static int driver_block_ata_wait(u16 base, int want_drq) {
     u64 t0 = driver_tsc_read();
     u64 hz = 0;
     (void)driver_tsc_calibrated(&hz, (const char **)0);
-    u64 budget = hz ? hz / 1000ull * 100ull : 0;   /* 100 ms */
-    for (int i = 0; i < 100000; i++) {
+    u64 budget = hz ? hz / 1000ull * ATA_WAIT_BUDGET_MS : 0;
+    for (u64 i = 0; i < ATA_WAIT_MAX_POLLS; i++) {
         u8 s = inb(base + ATA_REG_STATUS);
-        if ((s & ATA_SR_BSY) == 0) return 0;
-        driver_tsc_pause_us(50);
+        if (s == 0xFF) return 1;                 /* no device on the bus */
+        if (want_drq) {
+            if (s & ATA_SR_ERR) return -1;
+            if (s & ATA_SR_DF)  return -1;
+        }
+        if ((s & ATA_SR_BSY) == 0 && (!want_drq || (s & ATA_SR_DRQ))) return 0;
         if (budget && driver_tsc_read() - t0 > budget) return -1;
+        if (i >= ATA_WAIT_FAST_POLLS) driver_tsc_pause_us(50);
     }
     return -1;
 }
 
-/* Wait for DRQ to set (and BSY clear). Returns 0 on success, -1 on timeout
- * or error.  B3: same wall-clock bounding.  B-vmx1: same pacing. */
+/* Wait for BSY to clear. Returns 0 on success, -1 on timeout or no device. */
+static int driver_block_ata_wait_bsy(u16 base) {
+    return (driver_block_ata_wait(base, 0) == 0) ? 0 : -1;
+}
+
+/* Wait for DRQ to set (and BSY clear). Returns 0 on success, -1 on
+ * timeout, error or no device. */
 static int driver_block_ata_wait_drq(u16 base) {
-    u64 t0 = driver_tsc_read();
-    u64 hz = 0;
-    (void)driver_tsc_calibrated(&hz, (const char **)0);
-    u64 budget = hz ? hz / 1000ull * 100ull : 0;   /* 100 ms */
-    for (int i = 0; i < 100000; i++) {
-        u8 s = inb(base + ATA_REG_STATUS);
-        if (s & ATA_SR_ERR) return -1;
-        if (s & ATA_SR_DF)  return -1;
-        if ((s & ATA_SR_BSY) == 0 && (s & ATA_SR_DRQ)) return 0;
-        driver_tsc_pause_us(50);
-        if (budget && driver_tsc_read() - t0 > budget) return -1;
-    }
-    return -1;
+    return (driver_block_ata_wait(base, 1) == 0) ? 0 : -1;
+}
+
+static void ata_log_num(u64 v) {
+    char n[24];
+    u64_to_str(v, n);
+    screen_console_puts(n);
 }
 
 /* ---- Public API ---- */
@@ -174,6 +200,14 @@ int driver_block_ata_detect(int drive) {
     io_wait();
     /* Wait for BSY clear. */
     if (driver_block_ata_wait_bsy(base) < 0) return 0;
+    /* A drive that is present answers READY once it is not busy.  A status
+     * of zero - neither busy, ready, in error nor requesting data - is an
+     * empty drive slot (QEMU answers zero for a unit without a backend;
+     * real hardware reads all ones there).  WP-11b-fix2: returning here
+     * saves the IDENTIFY below, which nothing would answer: with the
+     * 2 s wait budget an empty slot would otherwise cost two seconds per
+     * probe (measured: 10 s on a two-slot machine). */
+    if (inb(base + ATA_REG_STATUS) == 0x00) return 0;
     /* Read signature: LBA_MID and LBA_HI must be 0x00 0x00 for ATA. */
     u8 mid = inb(base + ATA_REG_LBA_MID);
     u8 hi  = inb(base + ATA_REG_LBA_HI);
@@ -365,9 +399,13 @@ OC_DRIVER_DECL("block", "ata", &g_blk_probe_ata, "ATA/ATAPI PIO (legacy ISA IDE)
  * so the ISO9660 driver has nothing to mount.
  * ================================================================== */
 
-int driver_block_atapi_detect(int drive) {
+/* One reset-and-signature pass.  Returns 1 = ATAPI signature, 0 = no
+ * device or another signature, -1 = the device stayed busy for the whole
+ * wait (the emulator had no time to apply the reset). */
+static int atapi_probe(int drive) {
     u16 base, ctrl;
     u8 mid, hi;
+    int w;
 
     if (drive < 0 || drive > 3) return 0;
     base = g_chan_base[drive];
@@ -380,11 +418,39 @@ int driver_block_atapi_detect(int drive) {
     outb(ctrl + ATA_REG_CONTROL, 0x00);   /* clear SRST + nIEN */
     io_wait();
 
-    if (driver_block_ata_wait_bsy(base) < 0) return 0;
+    w = driver_block_ata_wait(base, 0);
+    if (w < 0) return -1;
+    if (w > 0) return 0;
 
     mid = inb(base + ATA_REG_LBA_MID);
     hi  = inb(base + ATA_REG_LBA_HI);
     return (mid == ATAPI_SIG_MID && hi == ATAPI_SIG_HI) ? 1 : 0;
+}
+
+int driver_block_atapi_detect(int drive) {
+    /* WP-11b-fix2: a reset that did not complete is retried (the drive
+     * may simply have had no time to be reset yet).  A device that
+     * answers with another signature, or none at all, ends the probe. */
+    for (int attempt = 1; attempt <= 3; attempt++) {
+        int r = atapi_probe(drive);
+        if (r >= 0) return r;
+        if (attempt < 3) {
+            screen_console_puts(l0_tr_("storage_ata_atapi_reset_timeout_prefix"));
+            ata_log_num((u64)drive);
+            screen_console_puts(l0_tr_("storage_ata_atapi_reset_timeout_mid"));
+            ata_log_num((u64)attempt);
+            screen_console_puts(l0_tr_("storage_ata_atapi_reset_timeout_tail"));
+        }
+    }
+    return 0;
+}
+
+/* Bring a drive back after a failed packet command: the device sits in
+ * the middle of a command it never finished; only a reset clears it.
+ * Same sequence as the detection; returns 0 when the ATAPI signature
+ * is back, -1 otherwise. */
+static int atapi_recover(int drive) {
+    return (atapi_probe(drive) == 1) ? 0 : -1;
 }
 
 /* PACKET command carrying a 12-byte CDB, transferring exactly `read_bytes`
@@ -396,8 +462,7 @@ int driver_block_atapi_detect(int drive) {
 static int atapi_packet_bytes(int drive, const u8 cdb[12], void *read_buf,
                               u32 read_bytes) {
     u16 base = g_chan_base[drive];
-    u8  st = 0;
-    int i, tries;
+    int i;
 
     outb(base + ATA_REG_DRIVE, driver_block_ata_drive_select(drive));
     for (i = 0; i < 4; i++) io_wait();
@@ -412,23 +477,18 @@ static int atapi_packet_bytes(int drive, const u8 cdb[12], void *read_buf,
     }
     outb(base + ATA_REG_COUNT, 0x00);
 
-    /* Wait until the device accepts a command (BSY clear). */
-    for (tries = 0; tries < 100000; tries++) {
-        st = inb(base + ATA_REG_STATUS);
-        if (!(st & ATA_SR_BSY)) break;
-    }
-    if (tries >= 100000) return -1;
+    /* Wait until the device accepts a command (BSY clear).  WP-11b-fix2:
+     * the four waits below used 100000 unpaced status reads as their
+     * only bound - a few milliseconds under an emulator, far less than
+     * a slow host needs to hand the emulator a sector of the medium.
+     * They share the 2 s wall-clock wait of the detection now. */
+    if (driver_block_ata_wait(base, 0) != 0) return -1;
 
     outb(base + ATA_REG_COMMAND, ATA_CMD_PACKET);
     for (i = 0; i < 4; i++) io_wait();
 
     /* The device asserts DRQ to request the CDB. */
-    for (tries = 0; tries < 100000; tries++) {
-        st = inb(base + ATA_REG_STATUS);
-        if (st & ATA_SR_ERR) return -1;
-        if (!(st & ATA_SR_BSY) && (st & ATA_SR_DRQ)) break;
-    }
-    if (tries >= 100000) return -1;
+    if (driver_block_ata_wait(base, 1) != 0) return -1;
 
     for (i = 0; i < 6; i++) {                   /* 12-byte CDB as 6 words */
         u16 w = (u16)cdb[i * 2] | ((u16)cdb[i * 2 + 1] << 8);
@@ -437,11 +497,7 @@ static int atapi_packet_bytes(int drive, const u8 cdb[12], void *read_buf,
     for (i = 0; i < 4; i++) io_wait();
 
     if (!read_buf || read_bytes == 0) {
-        for (tries = 0; tries < 100000; tries++) {
-            st = inb(base + ATA_REG_STATUS);
-            if (!(st & ATA_SR_BSY)) return 0;
-        }
-        return -1;
+        return (driver_block_ata_wait(base, 0) == 0) ? 0 : -1;
     }
 
     {
@@ -450,12 +506,7 @@ static int atapi_packet_bytes(int drive, const u8 cdb[12], void *read_buf,
         while (left) {
             u32 chunk = (left >= ATAPI_BLOCK_SIZE) ? ATAPI_BLOCK_SIZE : left;
             u32 words = (chunk + 1) / 2;
-            for (tries = 0; tries < 100000; tries++) {
-                st = inb(base + ATA_REG_STATUS);
-                if (st & ATA_SR_ERR) return -1;
-                if (!(st & ATA_SR_BSY) && (st & ATA_SR_DRQ)) break;
-            }
-            if (tries >= 100000) return -1;
+            if (driver_block_ata_wait(base, 1) != 0) return -1;
             for (i = 0; i < (int)words; i++) {
                 u16 w = inw(base + ATA_REG_DATA);
                 if ((u32)(i * 2) < chunk)     out[i * 2] = (u8)(w & 0xFF);
@@ -479,15 +530,29 @@ static int atapi_capacity_noprobe(int drive, u32 *sectors_out) {
     if (!sectors_out) return -1;
     memset(cdb, 0, sizeof(cdb));
     cdb[0] = 0x25;                        /* READ CAPACITY(10) */
-    if (atapi_packet_bytes(drive, cdb, buf, 8) != 0) return -1;
+    for (int attempt = 1; attempt <= 3; attempt++) {
+        if (atapi_packet_bytes(drive, cdb, buf, 8) != 0) {
+            /* WP-11b-fix2: one failed command must not cost the drive
+             * its registration. */
+            if (attempt == 3) return -1;
+            screen_console_puts(l0_tr_("storage_ata_atapi_capacity_retry_prefix"));
+            ata_log_num((u64)drive);
+            screen_console_puts(l0_tr_("storage_ata_atapi_attempt_mid"));
+            ata_log_num((u64)attempt);
+            screen_console_puts(l0_tr_("storage_ata_atapi_retry_tail"));
+            if (atapi_recover(drive) != 0) return -1;
+            continue;
+        }
 
-    /* READ CAPACITY(10) returns the LAST logical block (big-endian 32)
-     * followed by the block length; the count is last + 1. */
-    last = ((u32)buf[0] << 24) | ((u32)buf[1] << 16) |
-           ((u32)buf[2] << 8)  | (u32)buf[3];
-    if (last == 0) return -1;
-    *sectors_out = last + 1;
-    return 0;
+        /* READ CAPACITY(10) returns the LAST logical block (big-endian 32)
+         * followed by the block length; the count is last + 1. */
+        last = ((u32)buf[0] << 24) | ((u32)buf[1] << 16) |
+               ((u32)buf[2] << 8)  | (u32)buf[3];
+        if (last == 0) return -1;
+        *sectors_out = last + 1;
+        return 0;
+    }
+    return -1;
 }
 
 int driver_block_atapi_capacity(int drive, u32 *sectors_out) {
@@ -507,8 +572,34 @@ int driver_block_atapi_read(int drive, u64 lba, int count, void *buf) {
     cdb[5] = (u8)(lba & 0xFF);
     cdb[7] = (u8)((count >> 8) & 0xFF);
     cdb[8] = (u8)(count & 0xFF);
-    return atapi_packet_bytes(drive, cdb, buf,
-                              (u32)count * ATAPI_BLOCK_SIZE) == 0 ? 0 : -1;
+    /* WP-11b-fix2: a READ (10) that failed is retried after a reset of
+     * the drive.  One failed block read at boot used to cost the whole
+     * session: the ISO9660 driver could not read the records of /l1apps,
+     * the scan reported "L1 apps: 0 program(s)" and nothing could be
+     * started.  READ (10) is idempotent, so a retry is always safe. */
+    for (int attempt = 1; attempt <= 3; attempt++) {
+        if (atapi_packet_bytes(drive, cdb, buf,
+                               (u32)count * ATAPI_BLOCK_SIZE) == 0) {
+            if (attempt > 1) {
+                screen_console_puts(l0_tr_("storage_ata_atapi_recovered_prefix"));
+                ata_log_num((u64)drive);
+                screen_console_puts(l0_tr_("storage_ata_atapi_recovered_mid"));
+                ata_log_num((u64)(attempt - 1));
+                screen_console_puts(l0_tr_("storage_ata_atapi_recovered_tail"));
+            }
+            return 0;
+        }
+        if (attempt == 3) break;
+        screen_console_puts(l0_tr_("storage_ata_atapi_read_retry_prefix"));
+        ata_log_num((u64)drive);
+        screen_console_puts(l0_tr_("storage_ata_atapi_read_retry_mid"));
+        ata_log_num(lba);
+        screen_console_puts(l0_tr_("storage_ata_atapi_attempt_mid"));
+        ata_log_num((u64)attempt);
+        screen_console_puts(l0_tr_("storage_ata_atapi_retry_tail"));
+        if (atapi_recover(drive) != 0) break;
+    }
+    return -1;
 }
 
 /* The block layer addresses 512-byte sectors; an optical drive transfers
@@ -569,7 +660,7 @@ void driver_block_atapi_register_blk(void) {
 
         /* Detect ONCE and reuse the answer: detect() issues a SRST, and a
          * second immediate call can miss the signature. */
-        if (!driver_block_atapi_detect(drive)) continue;
+        if (!driver_block_atapi_detect(drive)) continue;   /* (retries a reset that did not complete) */
 
         /* Number optical devices sequentially, NOT by IDE drive index: a CD
          * on the secondary channel is IDE drive 2, but it is the FIRST optical

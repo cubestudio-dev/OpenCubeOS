@@ -1042,6 +1042,16 @@ static void kmain_late(const char *cmdline) {
         }
     }
 
+    /* ---- WP-11b-realtek-wired-nic-fix2 4.2: /tmp must be writable on
+     * every boot - on the read-only release CD and on the no-medium ramfs
+     * too, where nothing could create it before (KI-WP11B-21).  The policy
+     * belongs to the owner of the root decision: fs_root_mount_tmp() keeps
+     * a /tmp the medium ships, creates it on a writable medium, or mounts
+     * an empty ramfs at /tmp over a read-only one, and logs which. */
+    if (fs_root_mount_tmp() != 0) {
+        OC_LOG_FAIL2("tmp: no writable /tmp (ramfs mount failed)");
+    }
+
     /* ---- WP-vfs-real-root-and-l1-elf-loading 4.2: the L1 program set
      * comes from the medium, not from the kernel image.
      *
@@ -1055,14 +1065,20 @@ static void kmain_late(const char *cmdline) {
         extern int l1_disk_dir_count(void);
         extern const char *l1_disk_dir_at(int);
         int dn = l1_disk_scan();
-        if (l1_disk_available()) {
+        if (l1_disk_available() && dn > 0) {
             char line[96]; char nb[12];
             strcpy(line, "L1 apps: ");
-            u64_to_str((u64)(dn > 0 ? dn : 0), nb);
+            u64_to_str((u64)dn, nb);
             strcat(line, nb);
             strcat(line, " program(s) on disk at ");
             strcat(line, l1_disk_dir_at(0));
             OC_LOG_OK2(line);
+        } else if (l1_disk_available()) {
+            /* WP-11b-realtek-wired-nic-fix2: this used to be logged as
+             * "L1 apps: 0 program(s) on disk at /l1apps .... OK" while
+             * nothing could be started (KI-WP11B-13 item 3).  It is a
+             * failure of the boot, and is logged as one. */
+            OC_LOG_FAIL2("L1 apps: the program directory is present but no program could be read");
         } else {
             OC_LOG_FAIL2("L1 apps: no /l1apps on the medium, using the embedded fallback");
         }
@@ -1143,6 +1159,22 @@ static void kmain_late(const char *cmdline) {
     net_init();
     net_start_timer();
     OC_LOG_OK2("network stack (e1000 + TCP/IP + socket API)");
+    /* WP-11b-realtek-wired-nic-fix2 (KI-WP11B-18): the UDP checksum of
+     * both directions (RFC 768), exercised once on every boot over the
+     * very functions the wire path uses. */
+    {
+        extern int net_udp_checksum_selftest(void);
+        int r = net_udp_checksum_selftest();
+        int passed = r >> 8, total = r & 0xFF;
+        char line[64]; char nb[12];
+        strcpy(line, l0_tr_("boot_udp_csum_selftest_prefix"));
+        u64_to_str((u64)passed, nb); strcat(line, nb);
+        strcat(line, l0_tr_("boot_udp_csum_selftest_mid"));
+        u64_to_str((u64)total, nb); strcat(line, nb);
+        strcat(line, l0_tr_((passed == total && total > 0)
+                            ? "boot_udp_csum_selftest_pass" : "boot_udp_csum_selftest_fail"));
+        screen_console_puts(line);
+    }
     health_init();   /* WP-12: 1 s sampler + alarms + JSON export */
     OC_LOG_OK2("health monitor (cpu/mem/tasks/disk/net + alarms)");
 

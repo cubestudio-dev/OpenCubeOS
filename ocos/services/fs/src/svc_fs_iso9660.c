@@ -658,7 +658,13 @@ static int fs_iso_readdir(fs_vfs_node_t *dir, int index, fs_vfs_dirent_t *entry)
     if (!dir->first_child) {
         fs_iso_inode_t *dino = (fs_iso_inode_t *)dir->private;
         fs_iso_ctx_t *dctx = dino ? dino->ctx : NULL;
-        if (dctx) (void)iso_load_dir(dctx, dir, dir->fs_type);
+        /* WP-11b-realtek-wired-nic-fix2: a directory whose records could
+         * not be read (an I/O error, no memory) used to be reported as an
+         * EMPTY one - the caller saw "end of listing" at index 0 and the
+         * boot scan printed "L1 apps: 0 program(s)" as an OK line.  It is
+         * an error (-4), which the caller can tell from the end of a
+         * listing (-1). */
+        if (dctx && iso_load_dir(dctx, dir, dir->fs_type) != 0) return -4;
     }
 
     for (c = dir->first_child; c; c = c->next_sibling) {

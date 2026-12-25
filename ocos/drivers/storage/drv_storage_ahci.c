@@ -48,6 +48,7 @@
 #include "arch_lapic.h"      /* WP-10a: arch_lapic_vector_count() for diag */
 #include "arch_irq.h"        /* WP-10a: arch_irq_frame_t for MSI handlers */
 #include "core_timer.h"      /* WP-10a: core_timer_ticks() wait deadline */
+#include "drv_time_tsc.h"    /* WP-11b-fix2: TSC wall-clock deadline */
 #include "svc_block_drivers.h" /* WP-10a: driver_block_{read,write}_sectors_raw
                                 * for the throughput stress test */
 
@@ -239,9 +240,10 @@ typedef struct {
      * PxIS was acknowledged, `irq_is` latches that value for diagnosis.
      * The VECTOR lives on the controller, not here: one controller-wide
      * vector is shared by all its ports. */
-    volatile u32 irq_done;    /* 1 when the handler retired the command   */
-    volatile u32 irq_is;      /* last PxIS observed by the handler        */
+    volatile u32 irq_done;    /* 1 when the command was retired (handler or poll) */
+    volatile u32 irq_is;      /* last PxIS observed at the retirement     */
     volatile u32 irq_count;   /* interrupts handled on this port          */
+    volatile u32 poll_count;  /* completions taken by the PxCI poll (interrupts masked) */
 
     /* Completion mode for this port (AHCI_IRQ_*).  Mirrors the owning
      * controller's mode, copied in when the controller is brought up; the
@@ -450,12 +452,45 @@ static int driver_block_ahci_port_issue_raw(driver_block_ahci_port_t *p) {
     p_write(p, AHCI_PxCI, 1u);          /* slot 0 */
 
     if (p->irq_mode == AHCI_IRQ_MSIX || p->irq_mode == AHCI_IRQ_MSI) {
-        /* Interrupt-driven wait: the handler sets irq_done.  This loop only
-         * checks that memory flag; it does not read PxCI in a spin. */
-        u64 deadline = core_timer_ticks() + 1000u;   /* ~10 s at 100 Hz */
+        /* Interrupt-driven wait: the handler sets irq_done.
+         *
+         * WP-11b-realtek-wired-nic-fix2 (the q35 "no L1 program starts"
+         * root cause, second half): the wait ALSO polls the command slot
+         * (PxCI bit 0) and takes the outcome from the registers when the
+         * slot retires.  The old loop only looked at irq_done and had a
+         * deadline in timer ticks.  A syscall is entered through an
+         * interrupt gate and runs with IF=0 (measured: RFLAGS.IF=0 at this
+         * point for every read issued from a process; 1 at boot time), so
+         * for an I/O request made by a process no MSI is delivered until
+         * interrupts are re-enabled and the timer tick never advances:
+         * the first AHCI transfer in process context spun here forever -
+         * neither completed nor timed out.  (At boot time interrupts are
+         * on, which is why the root mount and the L1 scan always worked.)
+         * The deadline is now the TSC wall clock as well; a completion
+         * taken by the poll acknowledges PxIS exactly as the handler
+         * would, so the MSI that is still pending arrives later on an
+         * already-acknowledged port and does nothing. */
+        u64 t0 = driver_tsc_read();
+        u64 hz = 0;
+        (void)driver_tsc_calibrated(&hz, (const char **)0);
+        u64 budget = hz ? hz * 10u : 0u;          /* 10 s of wall clock */
+        u64 tick_deadline = core_timer_ticks() + 1000u;   /* ~10 s at 100 Hz */
+        u64 spins = 0;
         while (!p->irq_done) {
-            if (core_timer_ticks() > deadline) break;
+            if ((p_read(p, AHCI_PxCI) & 1u) == 0u) {
+                u32 is = p_read(p, AHCI_PxIS);
+                p_write(p, AHCI_PxIS, is);        /* ack: write-1-to-clear */
+                p->irq_is = is;
+                p->irq_done = 1u;
+                p->poll_count++;
+                break;
+            }
+            if (core_timer_ticks() > tick_deadline) break;   /* frozen while IF=0 */
+            if (budget && driver_tsc_read() - t0 > budget) break;
             __asm__ volatile("pause");
+            /* Last resort when the TSC is not calibrated and ticks are
+             * frozen (a few seconds of polling at most). */
+            if (++spins > 200000000u) break;
         }
         if (!p->irq_done) {
             char b[96]; char n[20];
@@ -471,6 +506,19 @@ static int driver_block_ahci_port_issue_raw(driver_block_ahci_port_t *p) {
             strcpy(b + strlen(b), "\n");
             driver_block_ahci_log(b);
             goto recover;
+        }
+        /* The slot must have retired before the buffer is read: the device
+         * raises its completion interrupt a few cycles before PxCI clears
+         * (the note in the handler).  Bounded by the same wall clock. */
+        {
+            u64 t1 = driver_tsc_read();
+            while (p_read(p, AHCI_PxCI) & 1u) {
+                if (budget && driver_tsc_read() - t1 > budget) {
+                    driver_block_ahci_log("ahci: issue slot did not retire\n");
+                    goto recover;
+                }
+                __asm__ volatile("pause");
+            }
         }
         /* Retired: judge the outcome from the latched status. */
         {
@@ -828,10 +876,62 @@ static int driver_block_ahci_blk_read(driver_block_device_t *dev, u64 lba, u32 c
     /* An optical drive is read with SCSI READ (12) in whole 2048-byte
      * blocks; the blk layer hands us 512-byte sectors, so translate. */
     if (p->is_atapi) {
-        u32 per = p->block_size / 512u;      /* 4 for a 2048-byte CD */
+        u32 bs  = p->block_size;             /* 2048 for a CD */
+        u32 per = bs / 512u;                 /* 4 for a 2048-byte CD */
+        u8 *out = (u8 *)buf;
+        u64 block;
+        u32 skip, left;
+        u8 bounce[2048];
+
         if (per == 0u) return -1;
-        if (lba % per != 0 || count % per != 0) return -1;
-        return driver_block_ahci_atapi_read(p, lba / per, count / per, buf);
+        /* A whole number of blocks: one READ (12) straight into the
+         * caller's buffer. */
+        if ((lba % per) == 0 && (count % per) == 0)
+            return driver_block_ahci_atapi_read(p, lba / per, count / per, buf);
+
+        /* WP-11b-realtek-wired-nic-fix2 (the q35 "no L1 program starts"
+         * root cause, first half): a 512-byte-sector window that is not a
+         * whole number of blocks.  This used to return -1 for every such
+         * request.  The ISO9660 driver reads directories in whole
+         * 2048-byte blocks (so the boot scan listed all programs), but a
+         * file whose size is not a multiple of 2048 - every ELF on the
+         * CD - is requested as such a window (e.g. 1288 bytes = 3
+         * sectors): the read failed, execve had nothing to load, and ush
+         * answered "command not found" for every program.  The IDE ATAPI
+         * path (drv_storage_ata.c, atapi_blk_read) always read the
+         * containing block and copied the window out; this is the same
+         * translation: the partial blocks through a bounce buffer, the
+         * whole blocks in between in one command. */
+        if (bs > sizeof(bounce)) return -1;
+        block = lba / per;
+        skip  = (u32)(lba % per) * 512u;
+        left  = count * 512u;
+        if (skip) {
+            u32 got = bs - skip;
+            if (got > left) got = left;
+            if (driver_block_ahci_atapi_read(p, block, 1, bounce) != 0) return -1;
+            memcpy(out, bounce + skip, got);
+            out  += got;
+            left -= got;
+            skip  = 0;
+            block++;
+        }
+        while (left) {
+            u32 got = bs;
+            if (got > left) got = left;
+            if (got < bs) {
+                if (driver_block_ahci_atapi_read(p, block, 1, bounce) != 0) return -1;
+                memcpy(out, bounce, got);
+            } else {
+                u32 blocks = left / bs;
+                if (driver_block_ahci_atapi_read(p, block, blocks, out) != 0) return -1;
+                got = blocks * bs;
+            }
+            out  += got;
+            left -= got;
+            block += got / bs;
+        }
+        return 0;
     }
     return driver_block_ahci_port_rw(p, 0, lba, count, buf);
 }
@@ -1171,6 +1271,16 @@ int driver_block_ahci_num_drives(void) { return g_drive_count; }
 
 int driver_block_ahci_num_ctrls(void) { return g_ctrl_count; }
 
+/* WP-11b-fix2: completions the issue wait took from PxCI because no
+ * interrupt could be delivered in the calling context. */
+u64 driver_block_ahci_total_polled(void) {
+    u64 n = 0;
+    for (int ci = 0; ci < g_ctrl_count; ci++)
+        for (u32 i = 0; i < AHCI_MAX_PORTS; i++)
+            n += g_ctrls[ci].ports[i].poll_count;
+    return n;
+}
+
 u64 driver_block_ahci_total_interrupts(void) {
     u64 n = 0;
     for (int ci = 0; ci < g_ctrl_count; ci++) {
@@ -1310,6 +1420,7 @@ int driver_block_ahci_stress(int dev_index, u64 total_bytes, u32 chunk_kb) {
 
     int fails = 0;
     u64 irq_before = driver_block_ahci_total_interrupts();
+    u64 poll_before = driver_block_ahci_total_polled();
 
     /* ---- write pass ---- */
     for (u64 i = 0; i < (u64)chunk_kb * 1024u; i++) buf[i] = (u8)(i * 7u + 0x5Au);
@@ -1367,10 +1478,20 @@ int driver_block_ahci_stress(int dev_index, u64 total_bytes, u32 chunk_kb) {
     {
         u64 irq_after = driver_block_ahci_total_interrupts();
         u64 delta = irq_after - irq_before;
-        char b[120]; char n[24];
+        u64 polled = driver_block_ahci_total_polled() - poll_before;
+        char b[160]; char n[24];
         strcpy(b, "ahci_stress: interrupts +");
         u64_to_str(delta, n); strcpy(b + strlen(b), n);
-        if (delta == 0u) {
+        if (delta == 0u && polled != 0u) {
+            /* WP-11b-fix2: the waiter completes by polling PxCI when
+             * interrupts are masked in the calling context (a syscall
+             * runs with IF=0), so an interrupt count of zero is not a
+             * failure of the routing.  Report what retired the commands. */
+            strcpy(b + strlen(b), l0_tr_("storage_ahci_stress_polled_prefix"));
+            u64_to_str(polled, n); strcpy(b + strlen(b), n);
+            strcpy(b + strlen(b), l0_tr_("storage_ahci_stress_polled_suffix"));
+            screen_console_puts(b);
+        } else if (delta == 0u) {
             /* No interrupt at all: the transfer went through the polling
              * fallback.  Say so rather than claiming a pass. */
             strcpy(b + strlen(b), " (NO interrupt - polling fallback)\n");

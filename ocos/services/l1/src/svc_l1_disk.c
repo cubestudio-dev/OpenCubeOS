@@ -173,12 +173,21 @@ static void l1_insert(const char *name, int dir_index) {
     g_app_count++;
 }
 
-/* Scan one directory into the table.  Returns how many apps it added. */
-static int l1_scan_dir(const char *dir, int dir_index) {
+/* Scan one directory into the table.  Returns how many apps it added,
+ * or -1 when the directory listing ended in a read error (anything but
+ * the end of the listing).  WP-11b-realtek-wired-nic-fix2: the old loop
+ * stopped at the first non-zero return and could not tell "end of the
+ * directory" from "the directory could not be read"; the latter then
+ * went on record as "L1 apps: 0 program(s) ... OK" and nothing could be
+ * started in that session. */
+static int l1_scan_dir(const char *dir, int dir_index, int *err_index) {
     int added = 0;
+    *err_index = -1;
     for (int idx = 0; idx < 1024; idx++) {
         fs_vfs_dirent_t e;
-        if (fs_vfs_readdir(dir, idx, &e) < 0) break;
+        int rc = fs_vfs_readdir(dir, idx, &e);
+        if (rc == -1) break;                     /* end of the listing */
+        if (rc < 0) { *err_index = idx; return -1; }
         if (e.type != VFS_TYPE_FILE) continue;
         {
             char nm[L1_DISK_NAME_LEN];
@@ -201,22 +210,57 @@ void l1_disk_cache_flush(void) {
     g_cache_count = 0;
 }
 
-int l1_disk_scan(void) {
-    g_app_count = 0;
-    g_dir_count = 0;
-    l1_disk_cache_flush();
+#define L1_DISK_SCAN_ATTEMPTS 3
 
-    for (int i = 0; i < L1_DIR_CANDIDATES_N; i++) {
-        fs_vfs_stat_t st;
-        if (fs_vfs_stat(g_dir_candidates[i], &st) < 0) continue;
-        if (st.type != VFS_TYPE_DIR) continue;
-        if (g_dir_count >= L1_DISK_MAX_DIRS) continue;
-        l1_copy(g_dirs[g_dir_count], L1_DISK_PATH_LEN, g_dir_candidates[i]);
-        l1_scan_dir(g_dir_candidates[i], g_dir_count);
-        g_dir_count++;
+int l1_disk_scan(void) {
+    int err_index;
+
+    /* WP-11b-realtek-wired-nic-fix2: the scan runs once, at boot, and
+     * every later exec goes through its table.  A single failed read of
+     * the directory records must not leave the session without programs:
+     * the whole scan is retried (the block drivers retry and reset the
+     * drive underneath), and the retry is logged. */
+    for (int attempt = 1; attempt <= L1_DISK_SCAN_ATTEMPTS; attempt++) {
+        g_app_count = 0;
+        g_dir_count = 0;
+        l1_disk_cache_flush();
+
+        for (int i = 0; i < L1_DIR_CANDIDATES_N; i++) {
+            fs_vfs_stat_t st;
+            if (fs_vfs_stat(g_dir_candidates[i], &st) < 0) continue;
+            if (st.type != VFS_TYPE_DIR) continue;
+            if (g_dir_count >= L1_DISK_MAX_DIRS) continue;
+            l1_copy(g_dirs[g_dir_count], L1_DISK_PATH_LEN, g_dir_candidates[i]);
+            if (l1_scan_dir(g_dir_candidates[i], g_dir_count, &err_index) >= 0) {
+                g_dir_count++;
+                continue;
+            }
+            /* The listing could not be read: start over. */
+            if (attempt < L1_DISK_SCAN_ATTEMPTS) {
+                char nb[12];
+                screen_console_puts(l0_tr_("l1_disk_scan_retry_prefix"));
+                u64_to_str((u64)attempt, nb);
+                screen_console_puts(nb);
+                screen_console_puts(l0_tr_("l1_disk_scan_retry_mid"));
+                u64_to_str((u64)err_index, nb);
+                screen_console_puts(nb);
+                screen_console_puts(l0_tr_("l1_disk_scan_retry_tail"));
+            }
+            g_app_count = 0;
+            g_dir_count = 0;
+            l1_disk_cache_flush();
+            break;
+        }
+        if (g_dir_count > 0) {
+            g_scanned = 1;
+            return g_app_count;
+        }
     }
+    /* Three failed attempts: report no programs; the boot log says why
+     * (the caller turns "0 programs" into a FAIL line, never an OK). */
+    screen_console_puts(l0_tr_("l1_disk_scan_failed"));
     g_scanned = 1;
-    return g_app_count;
+    return 0;
 }
 
 int l1_disk_count(void) { return g_app_count; }

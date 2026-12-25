@@ -38,6 +38,16 @@
  * (see root_mount_bootmedia in svc_fs_root.c). */
 #define BOOT_MEDIA_DIR "/bootmedia"
 
+/* WP-11b-realtek-wired-nic-fix2 4.2: the system's temporary directory.  A
+ * read-only root (the release ISO) cannot hold it, so the boot flow calls
+ * fs_root_mount_tmp() right after fs_root_mount() and /tmp is writable on
+ * every boot - through the ordinary mount path, never a fabricated tree.
+ * Where /tmp came from is reported by fs_root_tmp_kind(). */
+#define FS_TMP_DIR "/tmp"
+#define FS_TMP_NONE      0   /* not set up (fs_root_mount_tmp not run, or failed) */
+#define FS_TMP_REAL_DIR  1   /* a directory of the root file system (created if absent) */
+#define FS_TMP_RAMFS     2   /* an empty ramfs mounted at /tmp */
+
 typedef struct {
     int  mounted;                       /* 1 = "/" is a physical medium */
     char fs_type[16];                   /* "fat32" / "iso9660" / ...   */
@@ -64,5 +74,17 @@ const fs_root_status_t *fs_root_get_status(void);
 
 /* 1 when "/" is a physical medium rather than the no-medium fallback. */
 int fs_root_is_real(void);
+
+/* Make /tmp writable (WP-11b-realtek-wired-nic-fix2 4.2).  Must be called
+ * after fs_root_mount(); the boot flow does.  Policy:
+ *   - a writable root keeps its own /tmp, or gets the directory created;
+ *   - a read-only root (iso9660) gets an empty ramfs mounted at /tmp (a
+ *     /tmp the medium ships is shadowed for the session, Linux-style).
+ * Returns 0 when /tmp is writable, negative when neither was possible
+ * (the log line says which).  Idempotent. */
+int fs_root_mount_tmp(void);
+
+/* FS_TMP_NONE / FS_TMP_REAL_DIR / FS_TMP_RAMFS - where /tmp came from. */
+int fs_root_tmp_kind(void);
 
 #endif /* OC_FS_ROOT_H */
