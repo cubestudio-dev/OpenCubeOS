@@ -182,7 +182,7 @@
 
 /* fatstat: shipped as /l1apps/fatstat.elf (2272 bytes) - not embedded */
 
-/* fdref_test: shipped as /l1apps/fdref_test.elf (1824 bytes) - not embedded */
+/* fdref_test: shipped as /l1apps/fdref_test.elf (1832 bytes) - not embedded */
 
 /* files: shipped as /l1apps/files.elf (8736 bytes) - not embedded */
 
@@ -208,7 +208,7 @@
 
 /* g6_exec_b: shipped as /l1apps/g6_exec_b.elf (1040 bytes) - not embedded */
 
-/* g6_oom: shipped as /l1apps/g6_oom.elf (3408 bytes) - not embedded */
+/* g6_oom: shipped as /l1apps/g6_oom.elf (3392 bytes) - not embedded */
 
 /* g6_test: shipped as /l1apps/g6_test.elf (9416 bytes) - not embedded */
 
@@ -334,7 +334,7 @@
 
 /* mkfs.fat32: shipped as /l1apps/mkfs.fat32.elf (2288 bytes) - not embedded */
 
-/* mmap_multi: shipped as /l1apps/mmap_multi.elf (1976 bytes) - not embedded */
+/* mmap_multi: shipped as /l1apps/mmap_multi.elf (2912 bytes) - not embedded */
 
 /* mmap_test: shipped as /l1apps/mmap_test.elf (1344 bytes) - not embedded */
 
@@ -342,7 +342,7 @@
 
 /* mounts: shipped as /l1apps/mounts.elf (2288 bytes) - not embedded */
 
-/* mprotect_test: shipped as /l1apps/mprotect_test.elf (1224 bytes) - not embedded */
+/* mprotect_test: shipped as /l1apps/mprotect_test.elf (1416 bytes) - not embedded */
 
 /* msitest: shipped as /l1apps/msitest.elf (2272 bytes) - not embedded */
 
@@ -402,7 +402,7 @@
 
 /* pcie: shipped as /l1apps/pcie.elf (2272 bytes) - not embedded */
 
-/* pf_test: shipped as /l1apps/pf_test.elf (1480 bytes) - not embedded */
+/* pf_test: shipped as /l1apps/pf_test.elf (2672 bytes) - not embedded */
 
 /* pftest: shipped as /l1apps/pftest.elf (2280 bytes) - not embedded */
 
@@ -524,7 +524,7 @@
 
 /* sshd: shipped as /l1apps/sshd.elf (2256 bytes) - not embedded */
 
-/* stackovf: shipped as /l1apps/stackovf.elf (1528 bytes) - not embedded */
+/* stackovf: shipped as /l1apps/stackovf.elf (2120 bytes) - not embedded */
 
 /* stat: shipped as /l1apps/stat.elf (4376 bytes) - not embedded */
 

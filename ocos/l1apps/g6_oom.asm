@@ -27,7 +27,9 @@
 ; FAIL  = any child status != 0 (half-product child died), or the
 ;         post-OOM mmap fails (frames leaked by the failure path).
 ; NOTE  = if the box had RAM for all 8 children the run prints
-;         "inconclusive" and exits 0 (assertion not exercised).
+;         "inconclusive" and exits 2 (WP-11b-fix2: it used to exit 0;
+;         the assertion was not exercised, which is not a success).
+; Exit codes: 0 = PASS, 1 = FAIL / setup failed, 2 = inconclusive.
 bits 64
 global _start
 
@@ -44,7 +46,7 @@ global _start
 %define SYS_READ     70
 %define SYS_WRITE2   72
 
-%define MMAP_PAGES   15360        ; 60 MiB, ends at 0x3FCC0000 < 0x3FFF0000
+%define MMAP_PAGES   15360        ; 60 MiB: 0x3C000000..0x3FC00000, below the 0x3FFF0000 window end
 %define MAX_FORKS    8
 
 section .text
@@ -106,25 +108,33 @@ _start:
     mov [rel park_w], r14
 
     ; ---- allocate the 60 MiB image the children must copy ----
-    xor r15, r15                 ; page counter
-    xor r12, r12                 ; first mmap address
-.alloc:
+    ; WP-11b-fix2: ONE mapping of MMAP_PAGES pages.  The loop used to take
+    ; the 15,360 pages as 15,360 single-page mmaps, which cannot work on
+    ; this kernel: the per-process region table holds 16 regions
+    ; (PROC_MAX_MMAP_REGIONS), so the 17th call returned -1 and the
+    ; program stopped at "setup failed" before the scenario ever began.
+    ; (Older still, the loop asked for prot=0, which is PROT_NONE since
+    ; BUG-0281: the first touch died by #PF.)  One 60 MiB region is the
+    ; same image for the deep copy the fork loop is about to force.
     mov rax, SYS_MMAP
     xor rdi, rdi
-    mov rsi, 4096
-    xor rdx, rdx
+    mov rsi, MMAP_PAGES * 4096
+    mov rdx, 3                  ; PROT_READ|PROT_WRITE
     int 0x80
+    cmp rax, -1
+    je setup_fail
     test rax, rax
     jz setup_fail
-    test r12, r12
-    jnz .alloc_have
-    mov r12, rax
-.alloc_have:
-    mov byte [rax], 0x5A         ; touch every page so it is real
+    mov r12, rax                ; first mmap address
+    mov [rel mmap_first], r12
+    mov rbx, r12
+    xor r15, r15                 ; page counter
+.touch:
+    mov byte [rbx], 0x5A        ; touch every page so it is real
+    add rbx, 4096
     inc r15
     cmp r15, MMAP_PAGES
-    jb .alloc
-    mov [rel mmap_first], r12
+    jb .touch
 
     lea rdi, [rel setup_msg]
     mov esi, setup_len
@@ -263,7 +273,7 @@ g6_forkdone:
     mov esi, inconc_len
     call print_str
     mov rax, SYS_EXIT2
-    xor rdi, rdi
+    mov rdi, 2                  ; not a success: the assertion was not exercised
     int 0x80
 oom_fail:
     lea rdi, [rel fail_msg]
@@ -279,7 +289,7 @@ setup_fail:
     mov esi, setupfail_len
     call print_str
     mov rax, SYS_EXIT2
-    xor rdi, rdi
+    mov rdi, 1                  ; WP-11b-fix2: a setup failure is a failure
     int 0x80
 
 section .data

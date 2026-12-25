@@ -16,6 +16,13 @@
 ;
 ; Pre-fix: prints "FDREF WFAIL" (write(7) == -1) and exits 1.
 ; Post-fix: prints "FDREF PASS" and exits 0.
+;
+; WP-11b-realtek-wired-nic-fix2: the scratch file lives under /tmp (the
+; system's temporary directory, mounted by the boot flow on every boot).
+; At the root it could not be created once the root became the real
+; medium: on a boot from the release CD alone the open() failed, the
+; program printed the same "FDREF WFAIL" line for that (misleading) and
+; exited 1 on every such run, so its scenario was never exercised there.
 
 bits 64
 global _start
@@ -33,8 +40,8 @@ global _start
 %define O_RDONLY 0x0001
 
 section .data
-path:      db "/fdref.txt", 0
-path_r:    db "/fdref.txt", 0
+path:      db "/tmp/fdref.txt", 0
+path_r:    db "/tmp/fdref.txt", 0
 w1:        db "HELLO"
 w1_len     equ $ - w1
 w2:        db "-SECOND"
