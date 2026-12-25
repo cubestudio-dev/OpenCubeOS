@@ -2,6 +2,7 @@
 <div align="center">
 
 # Open Cube OS
+<!-- 这里不需要再加入状态信息，修改其他部分即可！ -->
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
