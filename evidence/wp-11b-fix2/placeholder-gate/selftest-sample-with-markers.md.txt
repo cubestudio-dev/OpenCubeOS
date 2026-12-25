@@ -1,0 +1,7 @@
+Page
+
+status: TODO
+release date（待定）
+lorem ipsum
+draft notes 草稿页
+ok prose: 草稿保留 and 占位图

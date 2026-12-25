@@ -1,0 +1,1 @@
+wrote /home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/release-chain/wget-fallback-rtl8139.log.txt

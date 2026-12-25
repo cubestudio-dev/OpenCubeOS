@@ -1,0 +1,17 @@
+# WP-11b-fix2 4.6: what the ONLY Realtek model in QEMU (rtl8139) reports - lines taken verbatim
+# date: 2026-12-25T06:54:20Z   ISO: b3394b345205032e9d22e5eb4ca3c69c2c53b9fb576508c88c53b32356cbde86
+# tree: 17b9f7c42d50a17b9fd04ab2279424d70ab49123 (release 3.0.0-WP-11b-realtek-wired-nic-fix2)
+# from /home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/env-limit/rtl8139-model-boot.log.txt (commands: lspci, rtl8139)
+# lspci:
+  00:03.0 10ec:8139 cls=0x020000 bar0raw=0x0000c001 base=0x000000c000
+# rtl8139:
+rtl8139
+rtl8139: pci=00:03.0 io=0xc000 link=up tx=0 rx=0
+rtl8139: irq=intx line=11 rx_irq=0 err_irq=0 ovw_irq=0 link_irq=0
+rtl8139: speed=100 duplex=full aneg=done lpa=0x05e1 pause=tx/rx/peer
+rtl8139: rx_missed=0
+rtl8139: queues rx=1 tx=1 msix_vectors=0 rss=off
+rtl8139: irq query: intx vec=0x0b vectors=1
+offload: mode=non-plus (C+ off) caps=0x007f enabled=0x0000 tx(csum/tso/vlan)=0/0/0 rx(csum checked-bad/vlan)=0-0/0 rx-error-status=0
+rtl8139: hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS (single queue in silicon)
+ush> 

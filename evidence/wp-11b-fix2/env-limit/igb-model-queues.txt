@@ -1,0 +1,28 @@
+# WP-11b-fix2 4.6, third path for multi-queue/RSS: a different test method - the only
+# date: 2026-12-25T11:28:32Z   ISO: 8aa10745e365fbdfaf88a4f39792e8c0c1788dddd530808ae59ad8e1c44b42c5
+# tree: 8f8d3c2b19ba803766da64962ff892621d364e3e (release 3.0.0-WP-11b-realtek-wired-nic-fix2)
+# multi-queue NIC models QEMU has are Intel (igb); they exercise the generic queue/RSS
+# framework of this kernel, never the RTL8168H / RTL8125 registers.  Lines taken verbatim
+# from /home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/env-limit/igb-model-boot.log.txt (commands: lspci, igb, igb_test)
+# lspci:
+  00:03.0 8086:10c9 cls=0x020000 bar0raw=0xfeba0000 base=0x00feba0000 MSI-X(10)
+# igb:
+igb
+igb: pci=00:03.0 link=up tx=0 rx=0 rxdrop=0
+igb: queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30
+igb: rss=on reta=128 keylen=40 type=0x00330000 last_hash=0x00000000
+igb: q0 rx=0 tx=0 rss_hits=0
+igb: q1 rx=0 tx=0 rss_hits=0
+igb: q2 rx=0 tx=0 rss_hits=0
+igb: q3 rx=0 tx=0 rss_hits=0
+igb: hw gprc=0 gptc=0 rxerr=0
+ush> 
+# igb_test:
+igb_test
+[igb_test] input: NIC 'igb' (vid=0x8086 did=0x10c9)
+[igb_test] mac=52:54:00:12:34:56
+[igb_test] link status: up => PASS
+[igb_test] TX broadcast ARP request (60 bytes) => PASS
+[igb_test] RX ARP reply received via the stack poll loop - real RX path verified
+[igb_test] => PASS
+ush> 

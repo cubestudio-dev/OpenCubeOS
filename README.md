@@ -3,33 +3,30 @@
 
 # Open Cube OS
 
-OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
+OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered, and on 2026-12-25 the second supplementary package WP-11b-realtek-wired-nic-fix2 - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-11b-realtek-wired-nic-fix1** - the
-supplementary package of the Realtek wired NIC release. It closes the
-five known issues of that release, the swapped port lookup its own
-regression caught, and two swapped XID rows the source-compliance
-check found, each with a measured root cause: about one boot in sixty halted
-in `fork` (the 32 KiB static boot stack had 80 bytes left under the
-ACPI interpreter's recursion and a timer interrupt's frames ran into the
-page directory; `kmain` now leaves the static stack right after the
-PMM is up - zero halts in the 120-boot fork stress); network timeouts
-counted 1024 Hz ticks against 100 Hz budgets (now 10 ms ticks, as
-every comment says); `ifconfig` / `netstat` packet counters stayed 0
-(now taken at the driver boundary and equal to the driver's own
-counters); VLAN / TX checksum / TSO offload through a stack interface,
-the RTL8139 C+ mode and the RTL8169 families (dynamically verified
-only where QEMU has a model, everything else source-checked and
-**pending verification on real hardware** (真机待验)); SSH on a
-factory-fresh volume (the guest's per-installation host key
-generation never ended - three defects in the big-integer helpers, all
-fixed); the swapped port lookup, which made the 4-stream
-throughput gate fail in about 5 per cent of boots; and two rows of
-the RTL8168CP XID table swapped against the mainline table (found by
-the source-compliance check; takes effect on real hardware only).
-A pure L0
+Current release: **3.0.0-WP-11b-realtek-wired-nic-fix2** - the
+second supplementary package of the Realtek wired NIC release. Its
+regression gates now read each program's own verdict, and the package
+says what that showed: re-graded with the strict tools, the fix1
+release logs give **26 of 33** (L1 battery) and **30 of 34** (full
+gate), and fix1's "33/33 on rtl8139" ran on QEMU's default e1000. Fixed
+with measured root causes: the boot that came up without L1 programs
+(2-4 % of the fix1 loops under host load: the IDE waits gave up before
+the emulator had reset the drive; every IDE wait now has a 2 s
+wall-clock budget, and a drive select that the emulator dropped
+while the channel was still resetting is confirmed by read-back - 200
+consecutive boots of this ISO, 0 anomalies);
+Q35 with no L1 program (two AHCI defects); a kernel panic behind
+`g6_oom` run twice in one boot (the Accessed bit made a live kernel
+page table look private); `wget` printing no body; UDP without a
+checksum; TCP loss recovery, SYN re-send and a refused connect; a
+writable `/tmp` on every boot; six tests whose verdict did not follow
+from what they ran. Environment limits (MSI/MSI-X, multi-queue/RSS,
+the RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
+**pending verification on real hardware** (真机待验). A pure L0
 service kernel (no shell, no TUI, no IME in L0) with the driver
 framework (device tree, power hooks, hotplug, failure isolation,
 deterministic init order), **316 ring-3 programs** listed by

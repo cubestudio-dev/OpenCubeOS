@@ -1,0 +1,48 @@
+   0.000 peer listening on 127.0.0.1:4777 (ip 192.168.78.1, serves tcp/8905, drop-syn 0, drop-seg 3,9,20,100,300,500,650)
+   0.119 qemu connected
+  16.441 ARP request for 192.168.78.1 -> reply
+  16.444 SYN seq=4096 -> SYN-ACK (syns seen so far: 1)
+  16.445 handshake complete (ack=1079261636)
+  16.447 serve seed=4660 mib=1
+  16.448 DROP data seg 3 seq=1079264556 len=1460
+  16.453 RETX seq=1079264556 (offset 2920) len=1460 (2 duplicate ACKs' edge)
+  16.454 RETX seq=1079266016 (offset 4380) len=1460 (partial ACK)
+  16.454 RETX seq=1079267476 (offset 5840) len=1460 (partial ACK)
+  16.455 RETX seq=1079268936 (offset 7300) len=1460 (partial ACK)
+  16.457 DROP data seg 9 seq=1079273316 len=1460
+  16.458 RETX seq=1079273316 (offset 11680) len=1460 (2 duplicate ACKs' edge)
+  16.460 RETX seq=1079274776 (offset 13140) len=1460 (partial ACK)
+  16.460 RETX seq=1079276236 (offset 14600) len=1460 (partial ACK)
+  16.462 RETX seq=1079277696 (offset 16060) len=1460 (partial ACK)
+  16.464 DROP data seg 20 seq=1079289376 len=1460
+  16.467 RETX seq=1079289376 (offset 27740) len=1460 (2 duplicate ACKs' edge)
+  16.469 RETX seq=1079290836 (offset 29200) len=1460 (partial ACK)
+  16.470 RETX seq=1079292296 (offset 30660) len=1460 (partial ACK)
+  16.470 RETX seq=1079293756 (offset 32120) len=1460 (partial ACK)
+  16.528 DROP data seg 100 seq=1079406176 len=1460
+  16.533 RETX seq=1079406176 (offset 144540) len=1460 (2 duplicate ACKs' edge)
+  16.534 RETX seq=1079407636 (offset 146000) len=1460 (partial ACK)
+  16.535 RETX seq=1079409096 (offset 147460) len=1460 (partial ACK)
+  16.535 RETX seq=1079410556 (offset 148920) len=1460 (partial ACK)
+  16.705 DROP data seg 300 seq=1079698176 len=1460
+  16.707 RETX seq=1079698176 (offset 436540) len=1460 (2 duplicate ACKs' edge)
+  16.708 RETX seq=1079699636 (offset 438000) len=1460 (partial ACK)
+  16.709 RETX seq=1079701096 (offset 439460) len=1460 (partial ACK)
+  16.709 RETX seq=1079702556 (offset 440920) len=1460 (partial ACK)
+  16.871 DROP data seg 500 seq=1079990176 len=1460
+  16.875 RETX seq=1079990176 (offset 728540) len=1460 (2 duplicate ACKs' edge)
+  16.876 RETX seq=1079991636 (offset 730000) len=1460 (partial ACK)
+  16.878 RETX seq=1079993096 (offset 731460) len=1460 (partial ACK)
+  16.878 RETX seq=1079994556 (offset 732920) len=1460 (partial ACK)
+  16.981 DROP data seg 650 seq=1080209176 len=1460
+  16.983 RETX seq=1080209176 (offset 947540) len=1460 (2 duplicate ACKs' edge)
+  16.984 RETX seq=1080209176 (offset 947540) len=1460 (2 duplicate ACKs' edge)
+  16.985 RETX seq=1080210636 (offset 949000) len=1460 (partial ACK)
+  16.986 RETX seq=1080210636 (offset 949000) len=1460 (2 duplicate ACKs' edge)
+  16.987 RETX seq=1080212096 (offset 950460) len=1460 (partial ACK)
+  16.987 RETX seq=1080212096 (offset 950460) len=1460 (2 duplicate ACKs' edge)
+  16.988 RETX seq=1080213556 (offset 951920) len=1460 (partial ACK)
+  16.989 RETX seq=1080213556 (offset 951920) len=1460 (2 duplicate ACKs' edge)
+  17.040 all data acknowledged -> FIN seq=1080310212
+  17.040 FIN from the guest -> FIN-ACK
+  17.040 stats: [('ack', 719), ('arp-req', 1), ('dropped-seg', 7), ('dup-ack', 45), ('fin', 1), ('retx', 32), ('window-update', 417)]; data segments sent 719, retransmitted 32, bytes 1048576

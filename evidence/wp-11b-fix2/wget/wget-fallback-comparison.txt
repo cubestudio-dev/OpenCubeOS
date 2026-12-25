@@ -1,0 +1,6 @@
+page served: /tmp/render/www/index.html  13685 bytes, 202 lines, sha256 cea140255729d6c5374e2d2113467ec53950e0e040dc7ac485f31c1d88875ead
+ISO: build/opencube.iso sha256 5a2b8bd4bd94900af72021516ef0725356ccfb6b7fef88bc7cf0bedd598c347e (build-14: wget fallback + kcap passthrough)
+wget-fallback-complete-run1.log.txt: mkdir trick -> fallback; report: "wget: printed 13685 of 13685 body bytes to the console"; printed body 13685 chars, identical to the page: True; second wget: "Saved 13685 bytes to /tmp/index.html", wc 202 205 13685 /tmp/index.html
+wget-fallback-complete-run2.log.txt: mkdir trick -> fallback; report: "wget: printed 13685 of 13685 body bytes to the console"; printed body 13685 chars, identical to the page: True; second wget: "Saved 13685 bytes to /tmp/index.html", wc 202 205 13685 /tmp/index.html
+wget-fallback-complete-run3.log.txt: mkdir trick -> fallback; report: "wget: printed 13685 of 13685 body bytes to the console"; printed body 13685 chars, identical to the page: True; second wget: "Saved 13685 bytes to /tmp/index.html", wc 202 205 13685 /tmp/index.html
+wget-fallback-complete-run4-stdio.log.txt: mkdir trick -> fallback; report: "wget: printed 13685 of 13685 body bytes to the console"; printed body 13685 chars, identical to the page: True; second wget: "Saved 13685 bytes to /tmp/index.html", wc 202 205 13685 /tmp/index.html

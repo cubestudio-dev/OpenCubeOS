@@ -1,0 +1,12 @@
+# WP-11b-fix2 4.7: the placeholder gate, negative test (verbatim)
+# date: 2026-12-25T05:25:33Z
+# tree: 3043a0776 + fix2 working tree; tools/check_placeholders.py
+# $ python3 -I tools/check_placeholders.py --no-core evidence/wp-11b-fix2/placeholder-gate/selftest-sample-with-markers.md.txt
+placeholder check: 1 file(s) in scope (explicit paths)
+  evidence/wp-11b-fix2/placeholder-gate/selftest-sample-with-markers.md.txt:3: TODO  | status: TODO
+  evidence/wp-11b-fix2/placeholder-gate/selftest-sample-with-markers.md.txt:4: （待定）  | release date（待定）
+  evidence/wp-11b-fix2/placeholder-gate/selftest-sample-with-markers.md.txt:5: lorem ipsum  | lorem ipsum
+  evidence/wp-11b-fix2/placeholder-gate/selftest-sample-with-markers.md.txt:6: 草稿页  | draft notes 草稿页
+placeholder check: FAIL - 4 line(s) carry a marker of unfinished content
+  fix the text, or - when the line is legitimate prose - record it with its reason in /home/z/projects/OpenCubeOS/work/OpenCubeOS/tools/placeholder_allow.txt
+exit=1

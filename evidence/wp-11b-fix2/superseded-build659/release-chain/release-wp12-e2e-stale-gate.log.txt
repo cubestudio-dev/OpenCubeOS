@@ -1,0 +1,18 @@
+=== WP-12 watchdog_logging E2E ===
+  PASS  S1 klog 5 levels emitted (DEBUG..FATAL)
+  PASS  S1b info switch off -> no INFO lines
+  FAIL  S2 logcat -l/-k/-n (warn=6, fatal=2, n3=4)
+  PASS  S3 dmesg 5 -> 5 lines (<=5)
+  FAIL  S4 logctl status/level/clear/export
+  FAIL  S5 flush + threshold + rotation .1 chain
+  PASS  S6 filter level>=3 -> ERR/FATAL only (dbg=0, inf=0, wrn=0, err=6, fat=6)
+  PASS  S7 watchdog status/slots + hw none on pc
+  PASS  S8 test kill (task killed) + test log (ERROR recorded)
+  PASS  S9 health all metric groups
+  FAIL  S10 health export JSON valid
+  FAIL  S11 3 spinners -> CPU alarm + kernel alive
+  PASS  S12 q35 TCO discovery + hw start -> REAL reset + 2nd boot
+  PASS  S13 WDAT found + WDAT mode + REAL reset + 2nd boot
+
+=== 9/14 scenarios PASS (5 failed) ===
+full log: /tmp/wp12_e2e.log

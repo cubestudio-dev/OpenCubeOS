@@ -1,0 +1,37 @@
+evidence/wp-11b-fix1/regression/l1-regression-33of33-rtl8139.log.txt graded with the strict table
+
+hello                  OK             
+badapp                 OK             
+fork_test              OK             
+exec_test              OK             
+pipe_test              OK             
+mmap_test              OK             
+signal_test            OK             
+select_test            OK             
+dyn_test               OK             
+dyn_hello              OK             
+so_test                OK             
+dlsym_test             OK             
+pie_test               OK             
+reloc_test             OK             
+mmap_multi             FAIL           missing 'child: readback=CBBB'; missing 'child status = 0'; forbidden 'BAD'
+test_min               OK             
+test_bss               OK             
+mprotect_test          FAIL           missing '(?m)^PASS\\s*$'
+sse_test               OK             
+pf_test                FAIL           missing 'PF-A status = 142'; missing 'PF-B status = 142'; missing 'pf_test: PASS'; kill lines 1, expected 2 (KILLING user process \(pid=\d+\) due to exception 14, kernel continues \*\*\*)
+fdref_test             FAIL           missing 'FDREF PASS'; forbidden 'FAIL'
+select_zero_test       OK             
+int3_user              OK             
+main_dyn               OK             
+g7mmap                 OK             
+p3_test                OK             
+g6_exec_a              OK             
+g6_exec_b              OK             
+g6_oom                 FAIL           missing 'g6_oom: mmap pages = 15360'; missing 'g6_oom: clean fork failures = [1-8]'; missing 'g6_oom: PASS'; kill lines 1, expected 0 (KILLING user process \(pid=\d+\) due to exception 14, kernel continues \*\*\*); forbidden 'KILLING user process (pid=68) due to exception 14'; forbidden 'killed by exception'
+g6_test                FAIL           missing 'g6_test: failed tests = 0\\s*g6_test: PASS'; forbidden 'FAIL'; 6 x 'g6_test: =PASS=', expected 7
+priv_test              OK             
+sigsegv_test           OK             
+stackovf               FAIL           missing 'STACKOVF-TEST DONE \\(child killed by #PF, status 142, kernel alive\\)'
+
+26/33 OK

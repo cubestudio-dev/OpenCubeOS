@@ -1,0 +1,12 @@
+download/evidence/fix2/udp-wget-probe-2.pcap
+tx  udp_len=  37 (odd)  checksum=9bd5  computed=9bd5  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=5cd2  computed=5cd2  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  37 (odd)  checksum=ebd1  computed=ebd1  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=acce  computed=acce  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=935d  computed=935d  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=679f  computed=679f  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=8446  computed=8446  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=4a7a  computed=4a7a  valid        10.0.2.15:1077 -> 10.0.2.3:53
+
+tx UDP frames: 4 (valid 4, no-checksum 0, BAD 0); odd-length tx frames: 2
+rx UDP frames: 4 (valid 4, no-checksum 0, BAD 0)

@@ -1,0 +1,5 @@
+# provenance of the two ISOs (sha256)
+# old:      3d729d929596926d9aeb06e554ea5a87123aef4d4d206f25f0354478b0bdffc7   /home/z/projects/OpenCubeOS/work/scratch-fix2/old659.iso
+# release:  8aa10745e365fbdfaf88a4f39792e8c0c1788dddd530808ae59ad8e1c44b42c5   /home/z/projects/OpenCubeOS/work/scratch-fix2/release660.iso
+# date: 2026-12-25T09:47:45Z
+# the old ISO was rebuilt from commit 17b9f7c42 in a separate worktree with `make -j2 iso` (0 compiler warnings; the complete compiler transcript, 1.7 MB, is not kept)

@@ -1,0 +1,12 @@
+# build659: one boot per main-loop notification delay (fault injection on the emulator, scripts/evn_delay.c)
+# date: 2026-12-25T09:32:08Z   ISO: 3d729d929596926d9aeb06e554ea5a87123aef4d4d206f25f0354478b0bdffc7
+# delay 0 = no injection.  classification from the guest's own serial log.
+0         NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 
+1500      NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2340 eventfd writes forwarded late by 1500 us (0 dropped: queue full)
+3000      NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2342 eventfd writes forwarded late by 3000 us (0 dropped: queue full)
+6000      NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2347 eventfd writes forwarded late by 6000 us (0 dropped: queue full)
+15000     NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2334 eventfd writes forwarded late by 15000 us (0 dropped: queue full)
+25000     NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2348 eventfd writes forwarded late by 25000 us (0 dropped: queue full)
+50000     NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2346 eventfd writes forwarded late by 50000 us (0 dropped: queue full)
+100000    NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2370 eventfd writes forwarded late by 100000 us (0 dropped: queue full)
+300000    NO-MEDIUM    L1 apps: the program directory could  block devices: 0         pass-retry-lines=0 evn-delay: 2341 eventfd writes forwarded late by 300000 us (0 dropped: queue full)

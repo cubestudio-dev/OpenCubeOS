@@ -1,0 +1,5 @@
+content scan for token plaintext and the private mirror name (counts only)
+date: 2026-12-25T07:11:49Z
+token labels are last4 only: FyqA, nWFk, JGAL, W0F4
+tracked files + the new evidence files + the report: 4818 files, 77298143 bytes; token hits (FyqA, nWFk, JGAL, W0F4 order): [0, 0, 0, 0]; files with the private mirror name: 0
+the published site as built (website/out): 3937 files, 270167155 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0

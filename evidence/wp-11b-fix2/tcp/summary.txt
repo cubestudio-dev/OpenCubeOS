@@ -1,0 +1,61 @@
+7518d83e3c759d8e206c677efccd62517a30a3de31eb8e83766709189bd85975  capture-base.pcap
+a86356b46bf6b85b21d21328635c2e5e04d3d92ea9f5085f43ae9634e1d31b6e  capture-syn-new.pcap
+83f3cfecf7b02e8bfbc96944e5dd38cdda7924416030be90f191bb97098b12bf  capture-syn-old.pcap
+3c36276080657708f236578fac1f412cc0a9f9573598b8748ace4b3974131ca9  capture-loss-new.pcap
+092a73526063914200d0d58b8b5535b2f683cdd96f78beef5868a72c70ea5748  capture-loss-old.pcap
+WP-11b-fix2 - TCP items on a real wire (QEMU socket netdev + scripts/fix2_tcp_peer.py as the peer)
+peer = the local lossy TCP peer; guest = Open Cube OS, rtl8139 on a -netdev socket; the guest runs 'nic_thru 192.168.78.1 8905 1' (1 MiB verified byte by byte)
+
+== no loss, build 16 (base)
+   peer: 16.479 SYN seq=4096 -> SYN-ACK (syns seen so far: 1)
+   peer: data segments dropped 0, retransmitted: 0
+   peer: serve -> all data acknowledged: 0.507 s
+   peer stats: [('ack', 719), ('arp-req', 1), ('fin', 1), ('window-update', 409)]; data segments sent 719, retransmitted 0, bytes 1048576
+   guest: nic_thru: stream 0 seed=4660 rx=1048576 want=1048576 corrupt=0 PASS
+   guest: nic_thru: byte verification 100% PASS
+
+== first SYN dropped, build 16 (SYN retransmission) (syn-new)
+   peer: 15.642 DROP SYN #1 seq=4096
+   peer: 16.685 SYN seq=4096 -> SYN-ACK (syns seen so far: 2)
+   peer: data segments dropped 0, retransmitted: 0
+   peer: serve -> all data acknowledged: 0.464 s
+   peer stats: [('ack', 719), ('arp-req', 1), ('dropped-syn', 1), ('fin', 1), ('window-update', 415)]; data segments sent 719, retransmitted 0, bytes 1048576
+   guest: nic_thru: stream 0 seed=4660 rx=1048576 want=1048576 corrupt=0 PASS
+   guest: nic_thru: byte verification 100% PASS
+
+== first SYN dropped, build 10 (before the fix: one SYN only) (syn-old)
+   peer: 16.885 DROP SYN #1 seq=4096
+   peer: data segments dropped 0, retransmitted: 0
+   peer stats: [('arp-req', 1), ('dropped-syn', 1)]; data segments sent 0, retransmitted 0, bytes 0
+   guest: nic_thru: stream 0 connect FAILED
+
+== data segments 3,9,20,100,300,500,650 dropped, build 16 (out-of-order cache 6 x 1480) (loss-new)
+   peer: 15.965 SYN seq=4096 -> SYN-ACK (syns seen so far: 1)
+   peer: data segments dropped 7, retransmitted: 8
+   peer: serve -> all data acknowledged: 0.522 s
+   peer stats: [('ack', 699), ('arp-req', 1), ('dropped-seg', 7), ('dup-ack', 23), ('fin', 1), ('retx', 8), ('window-update', 443)]; data segments sent 719, retransmitted 8, bytes 1048576
+   guest: nic_thru: stream 0 seed=4660 rx=1048576 want=1048576 corrupt=0 PASS
+   guest: nic_thru: byte verification 100% PASS
+
+== data segments 3,9,20,100,300,500,650 dropped, build 10 (before the fix: cache 4 x 1024) (loss-old)
+   peer: 16.444 SYN seq=4096 -> SYN-ACK (syns seen so far: 1)
+   peer: data segments dropped 7, retransmitted: 32
+   peer: serve -> all data acknowledged: 0.593 s
+   peer stats: [('ack', 719), ('arp-req', 1), ('dropped-seg', 7), ('dup-ack', 45), ('fin', 1), ('retx', 32), ('window-update', 417)]; data segments sent 719, retransmitted 32, bytes 1048576
+   guest: nic_thru: stream 0 seed=4660 rx=1048576 want=1048576 corrupt=0 PASS
+   guest: nic_thru: byte verification 100% PASS
+
+first frames of each SYN run (from frames-<run>.txt):
+  syn-new     3     0.003   78 52:54:00:0a:0b:01 -> 52:55:00:12:34:56 TCP 192.168.78.2:40000 -> 192.168.78.1:8905 SYN seq=4096 ack=0 len=0 win=8128
+  syn-new     4     1.046   78 52:54:00:0a:0b:01 -> 52:55:00:12:34:56 TCP 192.168.78.2:40000 -> 192.168.78.1:8905 SYN seq=4096 ack=0 len=0 win=8128
+  syn-new     5     1.046   54 52:55:00:12:34:56 -> 52:54:00:0a:0b:01 TCP 192.168.78.1:8905 -> 192.168.78.2:40000 SYN+ACK seq=1800137693 ack=4097 len=0
+  syn-new     6     1.049   60 52:54:00:0a:0b:01 -> 52:55:00:12:34:56 TCP 192.168.78.2:40000 -> 192.168.78.1:8905 ACK seq=4097 ack=1800137694 len=0 win
+  syn-old     3     0.004   78 52:54:00:0a:0b:01 -> 52:55:00:12:34:56 TCP 192.168.78.2:40000 -> 192.168.78.1:8905 SYN seq=4096 ack=0 len=0 win=8128
+  syn-old  frames: 3
+  syn-old  
+
+refused connect (nic_thru 10.0.2.2 9 1 1: nothing listens on host port 9, slirp answers RST):
+  refused-connect-before-build10.log.txt: connect FAILED x3, wall per command with a 4.0 s lull: 7.281, 7.465, 7.350 s; netstat 'ARP requests: 0  replies: 1'
+  refused-connect-after-build16.log.txt: connect FAILED x3, wall per command with a 4.0 s lull: 4.154, 4.132, 4.175 s; netstat 'ARP requests: 1  replies: 1'
+
+captures (gzip) sha256 of the uncompressed pcap:

@@ -1,0 +1,6 @@
+   0.000 peer listening on 127.0.0.1:4759 (ip 192.168.78.1, serves tcp/8905, drop-syn 1, drop-seg )
+   0.157 qemu connected
+  16.881 ARP request for 192.168.78.1 -> reply
+  16.885 DROP SYN #1 seq=4096
+  26.322 qemu closed the connection
+  26.322 stats: [('arp-req', 1), ('dropped-syn', 1)]; data segments sent 0, retransmitted 0, bytes 0

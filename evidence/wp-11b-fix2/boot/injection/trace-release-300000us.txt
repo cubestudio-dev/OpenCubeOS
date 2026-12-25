@@ -1,0 +1,106 @@
+condensed from /home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/boot/injection/trace-release-300000us.trace.full by scripts/fix2_trace_excerpt.py: trace lines 3336217..3336631
+time: the emulator's own host clock (seconds.microseconds, truncated to the second);
+'ide_reset' lines are resets EXECUTED by the emulator's main loop (one per unit);
+'Device/Head' lines are drive-select writes and their read-backs; x<N> counts
+consecutive equal lines (a status poll).
+119.076626  wr @ 0x3f6 (Device Control); val 0x00
+119.076684 .. 119.076723  rd @ 0x1f7 (Status); val 0x00 IDEState 0x563aa6fbb668  x2
+119.076755  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x563aa6fbb668
+119.076756  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.076773  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.076774  rd @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.076776  wr @ 0x376 (Device Control); val 0x04
+119.076779  wr @ 0x376 (Device Control); val 0x00
+119.076782 .. 119.076921  rd @ 0x177 (Status); val 0xd0 IDEState 0x563aa6fbbf68  x18
+119.076948  ide_reset IDEstate 0x563aa6fbbf68
+119.076975  ide_reset IDEstate 0x563aa6fbc340
+119.076982  ide_reset IDEstate 0x563aa6fbb668
+119.076984  ide_reset IDEstate 0x563aa6fbba40
+119.076996 .. 119.077024  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68  x2
+119.077027  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbbf68
+119.077028  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340
+119.077029  wr @ 0x376 (Device Control); val 0x04
+119.077032  wr @ 0x376 (Device Control); val 0x00
+119.077033 .. 119.077034  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbc340  x2
+119.077204  wr @ 0x3f6 (Device Control); val 0x02
+119.077210  wr @ 0x376 (Device Control); val 0x02
+119.077218  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x563aa6fbb668
+119.077220  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.077221  wr @ 0x3f6 (Device Control); val 0x04
+119.077223  wr @ 0x3f6 (Device Control); val 0x00
+119.077225 .. 119.077226  rd @ 0x1f7 (Status); val 0x00 IDEState 0x563aa6fbb668  x2
+119.077244  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x563aa6fbb668
+119.077245  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.077246 .. 119.077915  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340  /  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340  x29
+119.077926  ide_reset IDEstate 0x563aa6fbb668
+119.077934  ide_reset IDEstate 0x563aa6fbba40
+119.077937  ide_reset IDEstate 0x563aa6fbbf68
+119.077938  ide_reset IDEstate 0x563aa6fbc340
+119.077963  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340
+119.077966  rd @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.077967  wr @ 0x376 (Device Control); val 0x04
+119.077970  wr @ 0x376 (Device Control); val 0x00
+119.077971 .. 119.078865  rd @ 0x177 (Status); val 0x80 IDEState 0x563aa6fbbf68  x35
+119.078898  ide_reset IDEstate 0x563aa6fbbf68
+119.078903  ide_reset IDEstate 0x563aa6fbc340
+119.078914 .. 119.078920  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68  x2
+119.078922  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbbf68
+119.078923  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340
+119.078923  wr @ 0x376 (Device Control); val 0x04
+119.078927  wr @ 0x376 (Device Control); val 0x00
+119.078931 .. 119.078932  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbc340  x2
+119.078960  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x563aa6fbb668
+119.078962  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.078963  wr @ 0x3f6 (Device Control); val 0x04
+119.078966  wr @ 0x3f6 (Device Control); val 0x00
+119.078967 .. 119.078968  rd @ 0x1f7 (Status); val 0x00 IDEState 0x563aa6fbb668  x2
+119.078986  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x563aa6fbb668
+119.078987  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.078988 .. 119.079866  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340  /  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340  x34
+119.079882  ide_reset IDEstate 0x563aa6fbb668
+119.079890  ide_reset IDEstate 0x563aa6fbba40
+119.079892  ide_reset IDEstate 0x563aa6fbbf68
+119.079893  ide_reset IDEstate 0x563aa6fbc340
+119.079914  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340
+119.079917  rd @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.079918  wr @ 0x376 (Device Control); val 0x04
+119.079921  wr @ 0x376 (Device Control); val 0x00
+119.079923 .. 119.080864  rd @ 0x177 (Status); val 0x80 IDEState 0x563aa6fbbf68  x36
+119.080900  ide_reset IDEstate 0x563aa6fbbf68
+119.080918  ide_reset IDEstate 0x563aa6fbc340
+119.080951 .. 119.080957  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68  x2
+119.080958  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbbf68
+119.080959  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340
+119.080960  wr @ 0x376 (Device Control); val 0x04
+119.080963  wr @ 0x376 (Device Control); val 0x00
+119.080964 .. 119.080965  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbc340  x2
+119.081049  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x563aa6fbb668
+119.081052  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.081064  wr @ 0x3f6 (Device Control); val 0x04
+119.081081  wr @ 0x3f6 (Device Control); val 0x00
+119.081093  rd @ 0x1f7 (Status); val 0x00 IDEState 0x563aa6fbb668
+119.081111  rd @ 0x1f4 (Cylinder Low); val 0x00 IDEState 0x563aa6fbb668
+119.081117  rd @ 0x1f5 (Cylinder High); val 0x00 IDEState 0x563aa6fbb668
+119.081165  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x563aa6fbb668
+119.081166  rd @ 0x1f6 (Device/Head); val 0x00 IDEState 0x563aa6fbb668
+119.081175 .. 119.081853  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340  /  rd @ 0x176 (Device/Head); val 0xf0 IDEState 0x563aa6fbc340  x30
+119.081879  ide_reset IDEstate 0x563aa6fbb668
+119.081904  ide_reset IDEstate 0x563aa6fbba40
+119.081908  ide_reset IDEstate 0x563aa6fbbf68
+119.081909  ide_reset IDEstate 0x563aa6fbc340
+119.081930  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbc340
+119.081933  rd @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.081934  wr @ 0x376 (Device Control); val 0x04
+119.081937  wr @ 0x376 (Device Control); val 0x00
+119.081939 .. 119.082790  rd @ 0x177 (Status); val 0x80 IDEState 0x563aa6fbbf68  x34
+119.082807  ide_reset IDEstate 0x563aa6fbbf68
+119.082812  ide_reset IDEstate 0x563aa6fbc340
+119.082846  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68
+119.082854  rd @ 0x174 (Cylinder Low); val 0x14 IDEState 0x563aa6fbbf68
+119.082855  rd @ 0x175 (Cylinder High); val 0xeb IDEState 0x563aa6fbbf68
+119.082980  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x563aa6fbbf68
+119.083012  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68
+119.083038  wr @ 0x174 (Cylinder Low); val 0x08 IDEState 0x563aa6fbbf68
+119.083044  wr @ 0x175 (Cylinder High); val 0x00 IDEState 0x563aa6fbbf68
+119.083064  rd @ 0x177 (Status); val 0x00 IDEState 0x563aa6fbbf68
+119.083077  ide_bus_exec_cmd IDE exec cmd: bus 0x563aa6fbbee0; cmd 0xa0

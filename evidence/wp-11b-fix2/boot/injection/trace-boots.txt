@@ -1,0 +1,3 @@
+# the traced boots (QEMU -d trace:ide_* -D <file> -msg timestamp=on, 30 s each)
+trace-build659-3000us: delay 3000 us -> NO-MEDIUM; L1 apps: the program directory could 
+trace-release-300000us: delay 300000 us -> NORMAL; L1 apps: 316 program(s) o

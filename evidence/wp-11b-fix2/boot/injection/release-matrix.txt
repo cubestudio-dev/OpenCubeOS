@@ -1,0 +1,12 @@
+# release: one boot per main-loop notification delay (fault injection on the emulator, scripts/evn_delay.c)
+# date: 2026-12-25T09:36:38Z   ISO: 8aa10745e365fbdfaf88a4f39792e8c0c1788dddd530808ae59ad8e1c44b42c5
+# delay 0 = no injection.  classification from the guest's own serial log.
+0         NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 
+1500      NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2403 eventfd writes forwarded late by 1500 us (0 dropped: queue full)
+3000      NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2382 eventfd writes forwarded late by 3000 us (0 dropped: queue full)
+6000      NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2407 eventfd writes forwarded late by 6000 us (0 dropped: queue full)
+15000     NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2381 eventfd writes forwarded late by 15000 us (0 dropped: queue full)
+25000     NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2383 eventfd writes forwarded late by 25000 us (0 dropped: queue full)
+50000     NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2382 eventfd writes forwarded late by 50000 us (0 dropped: queue full)
+100000    NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2395 eventfd writes forwarded late by 100000 us (0 dropped: queue full)
+300000    NORMAL       L1 apps: 316 program(s) o block devices: 2         pass-retry-lines=0 evn-delay: 2383 eventfd writes forwarded late by 300000 us (0 dropped: queue full)

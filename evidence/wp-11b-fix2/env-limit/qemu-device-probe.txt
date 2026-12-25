@@ -1,0 +1,23 @@
+# WP-11b-fix2 4.6: which Realtek device models this QEMU knows (verbatim).
+# date: 2026-12-25T11:27:41Z   ISO: 8aa10745e365fbdfaf88a4f39792e8c0c1788dddd530808ae59ad8e1c44b42c5
+# tree: 8f8d3c2b19ba803766da64962ff892621d364e3e (release 3.0.0-WP-11b-realtek-wired-nic-fix2)
+# $ qemu-system-x86_64 --version
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# firmware/data dirs as every other run: -L /home/z/my-project/download/toolchain/usr/share/qemu -L /home/z/my-project/download/toolchain/usr/share/seabios
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -device help 2>&1 | grep -i -E 'rtl|realtek|8139|8169|8168|8125|8126'
+name "rtl8139", bus PCI
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -display none -monitor none -serial none -netdev user,id=n1 -device rtl8169,netdev=n1
+qemu-system-x86_64: -device rtl8169,netdev=n1: 'rtl8169' is not a valid device model name
+exit=1
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -display none -monitor none -serial none -netdev user,id=n1 -device rtl8168,netdev=n1
+qemu-system-x86_64: -device rtl8168,netdev=n1: 'rtl8168' is not a valid device model name
+exit=1
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -display none -monitor none -serial none -netdev user,id=n1 -device rtl8125,netdev=n1
+qemu-system-x86_64: -device rtl8125,netdev=n1: 'rtl8125' is not a valid device model name
+exit=1
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -display none -monitor none -serial none -netdev user,id=n1 -device rtl8126,netdev=n1
+qemu-system-x86_64: -device rtl8126,netdev=n1: 'rtl8126' is not a valid device model name
+exit=1
+# $ qemu-system-x86_64 -L <qemu> -L <seabios> -display none -monitor none -serial none -netdev user,id=n1 -device rtl810x,netdev=n1
+qemu-system-x86_64: -device rtl810x,netdev=n1: 'rtl810x' is not a valid device model name
+exit=1

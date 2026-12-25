@@ -1,0 +1,23 @@
+# WP-11b-fix2: the single-loop acceptance run of the FIRST release candidate (build 659, ISO sha256 b3394b34...), 2026-12-25 15:05:59 - 15:48:37 (sandbox clock, UTC+8).
+# This is the last part of the run's stdout as the harness kept it.  The census file and the 200 serial logs of this run were kept in a scratch directory outside the working area, which the sandbox deleted on 2026-12-25 at about 17:19 (UTC+8) before they were copied here: the serial log of boot 54 itself is no longer available.  Recorded as it is.
+# One boot of 200 came up NO-MEDIUM (boot 54).  The candidate was superseded: commit 8f8d3c2b1 (the drive select is confirmed by read-back), release build 660.
+# ---- stdout tail (verbatim) ----
+loop  1 boot  200  NORMAL           12.8 s    12948 chars
+
+NO-MEDIUM     1
+NORMAL        199
+boots: 200; reached the L1 enumeration: 199; without programs: 0 (0.00 %)
+boots not NORMAL: 1
+iso: /tmp/render/fix2/accept200/opencube-release-build659.iso
+sha256: b3394b345205032e9d22e5eb4ca3c69c2c53b9fb576508c88c53b32356cbde86
+qemu extra args: 
+started: 2026-12-25T15:05:59  finished: 2026-12-25T15:48:37  (2557 s, 1 loop(s) in parallel)
+loop  1 boot   54  NO-MEDIUM        13.1 s    12000 chars
+
+NO-MEDIUM     1
+boots: 200; reached the L1 enumeration: 199; without programs: 0 (0.00 %)
+54:[loop 1] boot 54/200: NO-MEDIUM (13.1 s, 12000 chars)
+258:loop  1 boot   54  NO-MEDIUM        13.1 s    12000 chars
+406:NO-MEDIUM     1
+census.txt
+seq659-boot-l01-0054-NO-MEDIUM.log.txt

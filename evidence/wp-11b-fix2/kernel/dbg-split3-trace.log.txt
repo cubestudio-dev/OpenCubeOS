@@ -1,0 +1,477 @@
+===== BOOT =====
+OCRMECL stage1 ok
+OCRMECL core: flatten start
+OCRMECL: A20 on
+OCRMECL: gdt+idt(256 gates) at 0x1000/0x2000
+OCRMECL: 8259A remapped+masked
+OCRMECL: IOAPIC masked (24 rte)
+OCRMECL: leftovers flattened (eoi ps2 dma)
+OCRMECL: moving OCBL 49664 bytes -> 0x7C00, handing off
+OCBL stage1 ok
+
+OCBL 3.0.0 boot loader (3.0.0-WP-11b-realtek-wired-nic-fix2 build 651)
+long mode 64-bit C entry OK
+flavor: el-torito  boot drive: 0xE0  stage1 CS: 0x0000
+cpu: QEMU Virtual CPU version 2.5+
+stack at 0x0008D480
+OCBL B1 chain verified
+[b2a] trampoline installed at 0x40000
+[b2a] E820 entries: 7
+  [0] base=0x00000000 len=0x0009FC00 type=1
+  [1] base=0x0009FC00 len=0x00000400 type=2
+  [2] base=0x000F0000 len=0x00010000 type=2
+  [3] base=0x00100000 len=0x1FEE0000 type=1
+  [4] base=0x1FFE0000 len=0x00020000 type=2
+  [5] base=0xFFFC0000 len=0x00040000 type=2
+  [6] base=0x00000000 len=0x00000000 type=2
+[b2a] scanning BIOS drives (boot=0xE0)
+  cdrom 0xE0: 18446744073709551615 sectors x 2048 B
+  PVD: 'CD001' type=1
+  boot image first bytes: 7C 00 5D 09 00 00 00 00
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (cd0)  path=/boot/opencube.elf size=2213176
+  [1] OCIRE: OCIRE recovery (cd0)  path=/boot/ocire.elf size=510032
+[0;1HOpen Cube OS Boot Loader (3.0.0-WP-11b-realtek-wired-nic-fix2 build 651)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (cd0)[0m[5;1HOCIRE recovery (cd0)[6;1HShutdown[2;1HBooting Open Cube OS (cd0) in 10s                                             [2;1HBooting Open Cube OS (cd0) in 9s                                              [2;1HBooting Open Cube OS (cd0) in 8s                                              [2;1HBooting Open Cube OS (cd0) in 7s                                              [2;1HBooting Open Cube OS (cd0) in 6s                                              [2;1HBooting Open Cube OS (cd0) in 5s                                              [2;1HBooting Open Cube OS (cd0) in 4s                                              [2;1HBooting Open Cube OS (cd0) in 3s                                              [2;1HBooting Open Cube OS (cd0) in 2s                                              [2;1HBooting Open Cube OS (cd0) in 1s                                              [menu] poll iterations: 96
+[menu] selected: Open Cube OS (cd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] VBE 800x600x32 ok
+[boot] kernel loaded: entry=0x0022CDF0 size=2213176
+[boot] mbi built: 408 bytes at 0x50000
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+
+[oc] Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix2 kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-11b-realtek-wired-nic-fix2]    Open Cube OS - L0 kernel (3.0.0-WP-11b-realtek-wired-nic-fix2)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x0000fd000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 3072 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.032] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.032] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.033] console input line editor......................... OK
+[00:00:00.033] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.034] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.035] exception self-test............................... OK
+[00:00:00.038] PMM (physical memory manager)..................... OK
+[00:00:00.038] VMM (virtual memory manager)...................... OK
+DBG-KSPLIT kernel huge page split: vaddr, new pt:6291456 6422528
+DBG-KSPLIT   as, paddr:0 0
+DBG-KSPLIT   caller of map_page:0 0
+[00:00:00.044] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.045] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.047] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.048] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=42 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+smbios: version 2.8 structures=8
+  BIOS    : SeaBIOS 1.16.3-debian-1.16.3-2 (04/01/2014)
+  System  : QEMU Standard PC (i440FX + PIIX, 1996) (pc-i440fx-10.0)
+  Chassis : QEMU
+[00:00:00.073] SMBIOS/DMI (BIOS + system + board identity)....... OK
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.082] AML interpreter self-test (9/9)................... OK
+[00:00:00.086] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.088] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.093] INFO  watchdog: TCO probe: PMBASE disabled (raw=0x0)
+[0.095] INFO  watchdog: no hardware watchdog (WDAT absent, no Intel TCO LPC)
+[0.097] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.102] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.105] P2SB bridge....................................... FAIL
+[00:00:00.106] PCH GPIO controller............................... FAIL
+[00:00:00.299] PCH SPI flash controller.......................... FAIL
+[00:00:00.301] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.305] 16550 UART: configured + transmitted.............. OK
+[00:00:00.307] PCH LPC controller................................ OK
+lpc: pch bridge at 0:1.0 rcba=0x0000000000 gcs=0x00000000
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.312] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.318] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] piix4 transfers=0 errors=0
+  smbus[0] piix4 transfers=112 errors=0
+[00:00:00.325] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.330] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.332] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+DBG-KSPLIT kernel huge page split: vaddr, new pt:4275044352 6742016
+DBG-KSPLIT   as, paddr:4009984 4275044352
+DBG-KSPLIT   caller of map_page:2148131 0
+[00:00:00.336] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.338] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.340] VFS (virtual file system)......................... OK
+[00:00:00.341] ramfs (registered; used only when no medium is attached). OK
+ata_dma: IDE controller at 00:01.1 BAR4=0xc040
+virtio-blk: no virtio-blk PCI function found (vendor 0x1AF4, device 0x1040-0x107F / 0x1001)
+ahci: no controller found
+nvme: no controller found
+[00:00:00.352] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:00.354] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:00.365] USB hosts up: 0................................... OK
+[00:00:00.368] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:00.371] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:00.379] FAT32 (R/W) + exFAT (R/W) + ext4 (RO/RW) + NTFS (R/W) drivers. OK
+[00:00:00.386] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    partscan: 1 partition device(s) registered
+    abupdate: no disk with an A/B partition layout found
+root: probing 2 block device(s) for a real file system
+[vfs] mounting cd0 -> / (fat32)
+fat32: invalid BPB
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (exfat)
+exfat: not an exFAT volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (ext4)
+ext4: not an ext4 volume (bad magic)
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (ntfs)
+ntfs: not an NTFS volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0 -> / (iso9660)
+[vfs] mounted cd0 -> / in 2 ms
+vfs: mounted iso9660 at /
+root: mounted iso9660 from cd0 at / (physical medium)
+[vfs] mounting cd0p1 -> /bootmedia (fat32)
+fat32: invalid BPB
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (exfat)
+exfat: not an exFAT volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (ext4)
+ext4: not an ext4 volume (bad magic)
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (ntfs)
+ntfs: not an NTFS volume
+vfs_mount: fs mount failed
+[vfs] mounting cd0p1 -> /bootmedia (iso9660)
+iso9660: cannot read the volume descriptorvfs_mount: fs mount failed
+[00:00:00.456] root: / is a real iso9660 medium.................. OK
+[vfs] mounting (no dev) -> /tmp (ramfs)
+[vfs] mounted (no dev) -> /tmp in 1 ms
+vfs: mounted ramfs at /tmp
+tmp: read-only root - empty ramfs mounted at /tmp
+[00:00:00.472] L1 apps: 316 program(s) on disk at /l1apps........ OK
+    config: root medium is read-only, using compiled defaults
+[00:00:00.474] system config (/config/opencube.conf, root-partition). OK
+    [sdhci] hotplug subscribed
+[00:00:00.481] LAPIC (local APIC)................................ OK
+virtio-net: no device found
+ dev=3 func=0 cmd=0x0103
+DBG-KSPLIT kernel huge page split: vaddr, new pt:4273733632 7729152
+DBG-KSPLIT   as, paddr:4009984 4273733632
+DBG-KSPLIT   caller of map_page:1641647 0
+ wrote=0x0107 after=0x0107 bus=0 dev=3 func=0
+[00:00:00.523] network stack (e1000 + TCP/IP + socket API)....... OK
+    udp checksum self-test: 14/14 PASS (RFC 768, send + receive)
+[0.554] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[0.558] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[0.562] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:00.566] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:00.590] sound: no sound card present (probe OK)........... OK
+    block devices: 2 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:00.598] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 131040 pages, 128593 free
+[00:00:00.610] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:00.633] boot complete..................................... OK
+[00:00:00.636] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:00.637] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:00.641] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 28232 bytes)
+DBG-KSPLIT kernel huge page split: vaddr, new pt:10690560 10731520
+DBG-KSPLIT   as, paddr:8241152 10686464
+DBG-KSPLIT   caller of map_page:1129489 0
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=0 polls=0 xfers=0 retries=0 drops=0 wait_ms=0
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-11b-realtek-wired-nic-fix2)
+Type 'help' for built-in commands.
+
+ush> 
+===== CMD: g6_oom =====
+g6_oom
+g6_oom: start
+g6_oom: mmap pages = 15360DBG-KSPLIT kernel huge page split: vaddr, new pt:137056256 137097216
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:200241152 200282112
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:263426048 263467008
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:326610944 326651904
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:389795840 389836800
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:452980736 453021696
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+DBG-KSPLIT kernel huge page split: vaddr, new pt:516165632 516206592
+DBG-KSPLIT   as, paddr:11010048 73912320
+DBG-KSPLIT   caller of map_page:1829995 0
+g6_oom: fork failed cleanly (-1)
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+DBG-FREE-WATCHED frame, caller:137097216 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:389840896 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+DBG-FREE-WATCHED frame, caller:200282112 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:389840896 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+DBG-FREE-WATCHED frame, caller:137097216 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:326656000 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+DBG-FREE-WATCHED frame, caller:200282112 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:326656000 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+DBG-FREE-WATCHED frame, caller:137097216 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:263471104 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+DBG-FREE-WATCHED frame, caller:200282112 1108402
+DBG-FREE-WATCHED   as, pd0[65] of as:263471104 137097223
+DBG-FREE-WATCHED   kern pd0[65], kern as:137097255 4009984
+g6_oom: clean fork failures = 1g6_oom: PASS
+ush> 
+[wall 9.290 s]
+===== CMD: g6_oom =====
+g6_oom
+g6_oom: start
+g6_oom: mmap pages = 15360DBG-UNMAPPED pdpt phys=137101312 cr3=11010048 pd0[65]=137097255
+DBG   kern pd0[65]=137097255 present-entries=0 first=0 last=0
+
+*** EXCEPTION 14: #PF Page Fault ***
+  error_code=0x0000000000000002  rip=0x000000000010C170  cs=0x0000000000000018  rflags=0x0000000000010046
+  rsp=0x0000000000A7FDD8  ss=0x0000000000000000
+  cr2=0x00000000082C0000  (faulting address)
+
+
+*** KERNEL PANIC: ring-0 exception 14 (#PF Page Fault) ***
+  kernel: Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix2 (build 0x000000000000028B)
+  source: exception 14 (#PF Page Fault) err=0x0000000000000002
+  task  : tid=4 name=ush user-pid=11
+  Registers (exception frame):
+    r15=0000000000001398 r14=00000000003110B8 r13=0000000000000003 r12=00000000082C0000 
+    r11=0000000000000080 r10=00000000FD000000 r9 =00000000001CDB80 r8 =0000000000000000 
+    rdi=00000000082C1000 rsi=0000000000000000 rbp=00000000082BF000 rdx=0000000000000000 
+    rcx=00000000082C0000 rbx=00000000003D3000 rax=00000000082C0000 
+    rip=000000000010C170  cs=0x0000000000000018  ss=0x0000000000000000  rflags=0x0000000000010046
+    rsp=0000000000A7FDD8  int=14  err=0x0000000000000002
+    cr2=00000000082C0000  (faulting address)
+    cr3=00000000003D3000
+  Call trace:
+     (frame-pointer chain unavailable - O2 kernel)
+    stack scan (approximate return addrs, innermost first):
+     0x0000000000A7FDD8 -> 0x00000000001129C0
+     0x0000000000A7FE00 -> 0x0000000000310368
+     0x0000000000A7FE08 -> 0x0000000000311078
+     0x0000000000A7FE18 -> 0x00000000003110B8
+     0x0000000000A7FE28 -> 0x0000000000112C08
+     0x0000000000A7FE30 -> 0x0000000000310A30
+     0x0000000000A7FE38 -> 0x000000000030A3B0
+     0x0000000000A7FE48 -> 0x00000000003109F0
+     0x0000000000A7FE58 -> 0x000000000010E6DB
+     0x0000000000A7FE68 -> 0x000000000010FA8A
+     0x0000000000A7FE70 -> 0x000000000030A3B0
+     0x0000000000A7FEA0 -> 0x0000000000310368
+*** KERNEL PANIC: ring-0 exception 14 (#PF Page Fault) ***
+Registers and call trace on the serial console.
+
+[core-dump] no filesystem - dumping 4456 bytes over serial (hex, cap 2048)
+  0000000000000000: 4F4344554D503031B800000000000000
+  0000000000000010: 8B02000000000000332E302E302D5750
+  0000000000000020: 2D3131622D7265616C74656B2D776900
+  0000000000000030: 72696E672D3020657863657074696F6E
+  0000000000000040: 20313420282350462050616765204661
+  0000000000000050: 756C7429000000003A01000000000000
+  0000000000000060: 30F22D6B0000000000303D0000000000
+  0000000000000070: 0008000000000000040000000B000000
+  0000000000000080: 00000000757368000000000000000000
+  0000000000000090: 00000000000000000060A70000000000
+  00000000000000A0: 00A0000000000000D8FDA70000000000
+  00000000000000B0: 00100000010000009813000000000000
+  00000000000000C0: B8103100000000000300000000000000
+  00000000000000D0: 00002C08000000008000000000000000
+  00000000000000E0: 000000FD0000000080DB1C0000000000
+  00000000000000F0: 000000000000000000102C0800000000
+  0000000000000100: 000000000000000000F02B0800000000
+  0000000000000110: 000000000000000000002C0800000000
+  0000000000000120: 00303D000000000000002C0800000000
+  0000000000000130: 0E000000000000000200000000000000
+  0000000000000140: 70C11000000000001800000000000000
+  0000000000000150: 4600010000000000D8FDA70000000000
+  0000000000000160: 00000000000000003A00000000000100
+  0000000000000170: E2004000000000000000000000000000
+  0000000000000180: 47000000000001001A01400000000000
+  0000000000000190: 00000000000000005700000000000100
+  00000000000001A0: 4A014000000000000000000000000000
+  00000000000001B0: 65000000000001005401400000000000
+  00000000000001C0: 00000000000000007200000000000100
+  00000000000001D0: A9014000000000000000000000000000
+  00000000000001E0: 7C00000000000100CA01400000000000
+  00000000000001F0: 00000000000000008800000000000100
+  0000000000000200: E9014000000000000000000000000000
+  0000000000000210: 9C000000000001002B02400000000000
+  0000000000000220: 0000000000000000B500000000000100
+  0000000000000230: 34024000000000000000000000000000
+  0000000000000240: D1000000000001003802400000000000
+  0000000000000250: 0000000000000000E700000000000100
+  0000000000000260: B2024000000000000000000000000000
+  0000000000000270: 0001000000000100CF02400000000000
+  0000000000000280: 00000000000000000901000000000100
+  0000000000000290: EC024000000000000000000000000000
+  00000000000002A0: 1701000000000100F002400000000000
+  00000000000002B0: 00000000000000002201000001000300
+  00000000000002C0: 34044000000000000800000000000000
+  00000000000002D0: 29010000010003003C04400000000000
+  00000000000002E0: 08000000000000003001000001000300
+  00000000000002F0: 44044000000000000800000000000000
+  0000000000000300: 3B010000010002001003400000000000
+  0000000000000310: 0100000000000000450100000000F1FF
+  0000000000000320: 0E000000000000000000000000000000
+  0000000000000330: 4F010000010002001E03400000000000
+  0000000000000340: 0100000000000000590100000000F1FF
+  0000000000000350: 15000000000000000000000000000000
+  0000000000000360: 63010000010002003303400000000000
+  0000000000000370: 0100000000000000700100000000F1FF
+  0000000000000380: 21000000000000000000000000000000
+  0000000000000390: 7D010000010002005403400000000000
+  00000000000003A0: 0100000000000000890100000000F1FF
+  00000000000003B0: 1B000000000000000000000000000000
+  00000000000003C0: 95010000010002006F03400000000000
+  00000000000003D0: 0100000000000000A20100000000F1FF
+  00000000000003E0: 1F000000000000000000000000000000
+  00000000000003F0: AF010000010002008E03400000000000
+  0000000000000400: 0100000000000000BB0100000000F1FF
+  0000000000000410: 28000000000000000000000000000000
+  0000000000000420: 8201000001000200B603400000000000
+  0000000000000430: 01000000000000008E0100000000F1FF
+  0000000000000440: 1E000000000000000000000000000000
+  0000000000000450: C701000001000200D403400000000000
+  0000000000000460: 0100000000000000D00100000000F1FF
+  0000000000000470: 0D000000000000000000000000000000
+  0000000000000480: D901000001000200E103400000000000
+  0000000000000490: 0100000000000000E40100000000F1FF
+  00000000000004A0: 2E000000000000000000000000000000
+  00000000000004B0: 67010000010002000F04400000000000
+  00000000000004C0: 0100000000000000740100000000F1FF
+  00000000000004D0: 0D000000000000000000000000000000
+  00000000000004E0: EF010000010002001C04400000000000
+  00000000000004F0: 0100000000000000FD0100000000F1FF
+  0000000000000500: 15000000000000000000000000000000
+  0000000000000510: 0B020000100001006800400000000000
+  0000000000000520: 0000000000000000007072696E745F73
+  0000000000000530: 7472007072696E745F75363400707269
+  0000000000000540: 6E745F7536342E70755F6C6F6F700070
+  0000000000000550: 72696E745F7536342E70755F7072696E
+  0000000000000560: 74005F73746172742E746F756368005F
+  0000000000000570: 73746172742E666F726B6C6F6F70005F
+  0000000000000580: 73746172742E666F726B6564005F7374
+  0000000000000590: 6172742E6368696C64006368696C645F
+  00000000000005A0: 6261640067365F666F726B646F6E6500
+  00000000000005B0: 67365F666F726B646F6E652E636F6C6C
+  00000000000005C0: 6563740067365F666F726B646F6E652E
+  00000000000005D0: 636F6C6C6563745F6E6578740067365F
+  00000000000005E0: 666F726B646F6E652E636F6C6C656374
+  00000000000005F0: 5F646F6E655F73700067365F666F726B
+  0000000000000600: 646F6E652E636F6C6C65637465640067
+  0000000000000610: 365F666F726B646F6E652E696E636F6E
+  0000000000000620: 636C7573697665006F6F6D5F6661696C
+  0000000000000630: 0073657475705F6661696C5F73700073
+  0000000000000640: 657475705F6661696C007061726B5F72
+  0000000000000650: 007061726B5F77006D6D61705F666972
+  0000000000000660: 73740073746172745F6D736700737461
+  0000000000000670: 72745F6C656E0073657475705F6D7367
+  0000000000000680: 0073657475705F6C656E00666F726B66
+  0000000000000690: 61696C5F6D736700666F726B6661696C
+  00000000000006A0: 5F6C656E006368696C646F6B5F6D7367
+  00000000000006B0: 006368696C646F6B5F6C656E00636869
+  00000000000006C0: 6C646261645F6D7367006368696C6462
+  00000000000006D0: 61645F6C656E00626164646F6E655F6D
+  00000000000006E0: 736700626164646F6E655F6C656E0070
+  00000000000006F0: 6173735F6D736700706173735F6C656E
+  0000000000000700: 00696E636F6E635F6D736700696E636F
+  0000000000000710: 6E635F6C656E0073657475706661696C
+  0000000000000720: 5F6D73670073657475706661696C5F6C
+  0000000000000730: 656E005F737461727400002E73796D74
+  0000000000000740: 6162002E737472746162002E73687374
+  0000000000000750: 72746162002E74657874002E726F6461
+  0000000000000760: 7461002E646174610000000000000000
+  0000000000000770: 00000000000000000000000000000000
+  0000000000000780: 00000000000000000000000000000000
+  0000000000000790: 00000000000000000000000000000000
+  00000000000007A0: 00000000000000000000000000000000
+  00000000000007B0: 1B000000010000000600000000000000
+  00000000000007C0: 0000400000000000B000000000000000
+  00000000000007D0: 0D030000000000000000000000000000
+  00000000000007E0: 10000000000000000000000000000000
+  00000000000007F0: 21000000010000000200000000000000
+  ... truncated (2408 more bytes)
+  core dump: 4456 bytes captured, written to serial (no filesystem)
+  crash log: 1 total, flushed FAILED (no filesystem); klog flushed 0 bytes to /var/log/kernel.log
+  policy: HALT - system stopped (safe halt loop)
+
+Panic recorded - system halted (see serial log).
+System halted.
+
+[wall 3.466 s]

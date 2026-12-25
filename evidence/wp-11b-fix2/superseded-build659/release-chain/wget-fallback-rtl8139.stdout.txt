@@ -1,0 +1,1 @@
+wrote /tmp/render/fix2/final/wget-fallback-rtl8139.log.txt

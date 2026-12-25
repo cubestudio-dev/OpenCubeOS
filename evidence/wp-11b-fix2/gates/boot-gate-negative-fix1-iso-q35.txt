@@ -1,0 +1,13 @@
+# WP-11b-fix2: negative test of the strengthened boot gate on the PREVIOUS release ISO (fix1, build 642)
+# date: 2026-12-25T07:05:35Z   iso: fix1 release iso, sha256 64472c21bd9c37b42616212ce56c639347511014a8b227009bfdcca9b7be1c5d
+# $ python3 tools/boot_l1_gate.py <fix1 iso> --mode uefi --machine q35 --pflash OVMF_CODE_4M.fd <copy of OVMF_VARS_4M.fd> --log <serial> (firmware: the toolchain's OVMF, as tools/test_strict.sh)
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             FAIL - 'hello\r\nush: command not found: hello\r\nush>'
+    uname names the release            FAIL - expected '3.0.0-WP-11b-realtek-wired-nic-fix2', got 'uname -a\r\nush: command not found: uname\r\nush>'
+    no kill/panic text                 PASS
+boot gate (uefi): FAIL at: L1 program `hello` ran, uname names the release
+exit=1

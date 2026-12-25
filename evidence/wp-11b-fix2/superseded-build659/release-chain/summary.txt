@@ -1,0 +1,53 @@
+l1: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1 finished 14:12:03
+l1-q35: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-q35 finished 14:12:25
+l1-rtl: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-rtl finished 14:12:47
+strict: exit=0 test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each
+step strict finished 14:14:07
+deep: exit=0 === 35/35 checks passed, 0 failed ===
+step deep finished 14:14:28
+deep-rtl: exit=0 === 35/35 checks passed, 0 failed ===
+step deep-rtl finished 14:14:48
+proto: exit=0
+step proto finished 14:15:05
+Terminated
+udp: runner exit=0
+udp: pcap verdict exit=0 tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4 rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0) 
+Terminated
+step udp finished 14:15:26
+fallback: wget: printed 13685 of 13685 body bytes to the console; printed body 13685 chars; identical to the page (13685 bytes): True
+save path: wget: the root is not writable, saving to /tmp/index.html; Saved 13685 bytes to /tmp/index.html
+wc: 13685 bytes
+wget fallback verdict: PASS
+wget: verdict exit=0
+Terminated
+step wget finished 14:16:18
+thru: exit=0
+   guest: byte verification 100% PASS
+   peer: 1 stream(s) served completely (want >= 1)
+thru: verdict=0
+step thru finished 14:16:38
+thru4: exit=0
+   guest: byte verification 100% PASS
+   peer: 4 stream(s) served completely (want >= 4)
+thru4: verdict=0
+step thru4 finished 14:16:57
+https: exit=0
+step https finished 14:33:37
+Terminated
+ssh: exit=0
+step ssh finished 14:42:16
+dh: exit=0
+step dh finished 14:47:51
+tcp syn-drop: 0 failed connect(s); 1 PASS line(s); peer: 1 SYN dropped, 1 SYN answered
+Traceback (most recent call last):
+  File "/home/z/projects/OpenCubeOS/scripts/fix2_pcap_list.py", line 46, in <module>
+    print("%4d %9.3f %4d %s -> %s %s" % (n, t, len(pkt), pkt[6:12].hex(':'), pkt[0:6].hex(':'), desc))
+BrokenPipeError: [Errno 32] Broken pipe
+tcp loss: 1 PASS line(s); peer: 7 dropped, 7 retransmitted
+tcp: done
+step tcp finished 14:48:40
+batch done
+chain rc=0

@@ -1,0 +1,37 @@
+evidence/wp-11b-fix1/release/release-deep-regression-build642.log.txt graded with the strict checks of tools/run_fix4_regression.py (WP-11b-realtek-wired-nic-fix2)
+release reference for `uname`: 3.0.0-WP-11b-realtek-wired-nic-fix1
+  PASS  boot banner ready
+  PASS  boot prompt hint
+  PASS  boot complete OK
+  PASS  exception self-test 3/3
+  PASS  boot: real root medium mounted
+  PASS  boot: L1 programs found (>= 250)
+  FAIL  boot: writable /tmp provided (missing 'tmp: (read-only root - empty ramfs mounted at /tmp|directory created on the root file system|using the /tmp of the root file system)')
+  FAIL  boot: UDP checksum self-test (missing 'udp checksum self-test: (\\d+)/\\1 PASS')
+  PASS  command count >= 292
+  PASS  uname current release
+  PASS  heaptest pass
+  PASS  fstest pass
+  PASS  cryptotest NIST pass
+  PASS  crashlog clean boot
+  PASS  l1test wp8b loader 14/14
+  PASS  l1test job steps PASS
+  PASS  l1test overall PASS
+  PASS  hello output
+  PASS  fork_test pass
+  PASS  exec_test pass
+  PASS  pipe_test pass
+  PASS  signal_test pass
+  PASS  select_test pass
+  PASS  mmap_test pass
+  FAIL  mmap_multi pass (missing 'child: readback=CBBB'; missing 'child status = 0'; forbidden 'BAD')
+  PASS  g7mmap pass
+  PASS  dyn_hello output
+  PASS  so_test pass
+  PASS  dlsym_test pass
+  PASS  pie_test pass
+  PASS  reloc_test pass
+  PASS  p3_test pass
+  FAIL  g6_test full chain pass (missing 'g6_test: failed tests = 0\\s*g6_test: PASS'; forbidden 'FAIL'; 6 x 'g6_test: =PASS=', expected 7)
+  PASS  p0leak fence pass
+=== 30/34 checks passed, 4 failed ===

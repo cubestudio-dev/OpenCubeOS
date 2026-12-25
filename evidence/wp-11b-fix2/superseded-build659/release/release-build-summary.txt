@@ -1,0 +1,34 @@
+# build log of the first release candidate (commit 17b9f7c42, build 659), run 2026-12-25 ~13:55-14:09 UTC; superseded by build 660.
+# The full log (1.7 MB: two complete compiler transcripts) is not kept; this file has its head and its result.
+# ---- head ----
+==============================================
+ build_release: 3.0.0-WP-11b-realtek-wired-nic-fix2  (deep=1)
+==============================================
+?? evidence/wp-11b-fix2/
+build_release: WARNING - uncommitted changes listed above
+== [1/6] clean build (make all) ==
+mkdir -p /home/z/projects/OpenCubeOS/work/OpenCubeOS/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+make: regenerated  (3.0.0-WP-11b-realtek-wired-nic-fix2)
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocire/ocire_boot.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_boot.o
+make: regenerated  (3.0.0-WP-11b-realtek-wired-nic-fix2)
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocire/ocire_kexec_jump.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_kexec_jump.o
+nasm -f elf64 -F dwarf -g /home/z/projects/OpenCubeOS/work/OpenCubeOS/ocire/ocire_mb2_header.S -o /home/z/projects/OpenCubeOS/work/OpenCubeOS/build/ocire/ocire_mb2_header.o
+src-zip: WARNING - tag v3.0.0-WP-11b-realtek-wired-nic-fix2 not found, cutting from HEAD (development cut, NOT a release asset)
+# ---- result ----
+build complete in 48.31s.
+--- assembling out/ (facade + docs center) ---
+    out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
+build.sh: done.
+==============================================
+ build_release: ALL GATES PASSED
+   version : 3.0.0-WP-11b-realtek-wired-nic-fix2
+   build   : 659
+   date    : 2026-12-25
+   artifacts:
+b3394b345205032e9d22e5eb4ca3c69c2c53b9fb576508c88c53b32356cbde86  build/opencube.iso
+6ce9033a24b14980fa439322cdf727141ce4f80a7687a68beb2561b7d9fd218d  dist/OpenCubeOS-src-3.0.0-WP-11b-realtek-wired-nic-fix2.zip
+7b52db0006099be248d957c02ea24acc33bff1368b9eec8dae912ad518f00c8c  dist/OpenCubeOS-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz
+ Next: tag 3.0.0-WP-11b-realtek-wired-nic-fix2, push, create the Release, deploy out/, sync wiki.
+==============================================
+build_release rc=0

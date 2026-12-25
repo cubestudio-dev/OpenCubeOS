@@ -1,0 +1,28 @@
+/home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/release-chain/udp-guest.pcap
+tx  udp_len= 308 (even)  checksum=936f  computed=936f  valid        0.0.0.0:68 -> 255.255.255.255:67
+rx  udp_len= 556 (even)  checksum=52c5  computed=52c5  valid        255.255.255.255:68 -> 10.0.2.2:67
+tx  udp_len= 264 (even)  checksum=7d87  computed=7d87  valid        0.0.0.0:68 -> 255.255.255.255:67
+rx  udp_len= 556 (even)  checksum=4fc5  computed=4fc5  valid        255.255.255.255:68 -> 10.0.2.2:67
+tx  udp_len=  37 (odd)  checksum=88c2  computed=88c2  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=ebbf  computed=ebbf  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  37 (odd)  checksum=9e67  computed=9e67  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=0165  computed=0165  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=0d59  computed=0d59  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=e191  computed=e191  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=a1ab  computed=a1ab  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=75e4  computed=75e4  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  37 (odd)  checksum=c1eb  computed=c1eb  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=24e9  computed=24e9  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=5a9b  computed=5a9b  valid        10.0.2.15:2101 -> 10.0.2.3:53
+rx  udp_len=  86 (even)  checksum=d50b  computed=d50b  valid        10.0.2.15:2101 -> 10.0.2.3:53
+tx  udp_len=  35 (odd)  checksum=c889  computed=c889  valid        10.0.2.15:4149 -> 10.0.2.3:53
+rx  udp_len= 265 (odd)  checksum=643b  computed=643b  valid        10.0.2.15:4149 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=32dc  computed=32dc  valid        10.0.2.15:5173 -> 10.0.2.3:53
+rx  udp_len= 507 (odd)  checksum=db25  computed=db25  valid        10.0.2.15:5173 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=6d4e  computed=6d4e  valid        10.0.2.15:6197 -> 10.0.2.3:53
+rx  udp_len= 148 (even)  checksum=c5e6  computed=c5e6  valid        10.0.2.15:6197 -> 10.0.2.3:53
+tx  udp_len=  54 (even)  checksum=3c4d  computed=3c4d  valid        10.0.2.15:7221 -> 10.0.2.3:53
+rx  udp_len=  92 (even)  checksum=90fe  computed=90fe  valid        10.0.2.15:7221 -> 10.0.2.3:53
+
+tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4
+rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0)

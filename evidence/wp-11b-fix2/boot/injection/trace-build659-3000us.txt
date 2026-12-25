@@ -1,0 +1,111 @@
+condensed from /home/z/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix2/boot/injection/trace-build659-3000us.trace.full by scripts/fix2_trace_excerpt.py: trace lines 2778803..2778949
+time: the emulator's own host clock (seconds.microseconds, truncated to the second);
+'ide_reset' lines are resets EXECUTED by the emulator's main loop (one per unit);
+'Device/Head' lines are drive-select writes and their read-backs; x<N> counts
+consecutive equal lines (a status poll).
+ 82.088460  wr @ 0x3f6 (Device Control); val 0x00
+ 82.088574  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668
+ 82.088604  ide_reset IDEstate 0x55d12d396668
+ 82.088632  ide_reset IDEstate 0x55d12d396a40
+ 82.088642  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668
+ 82.088684  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x55d12d396668
+ 82.088686  wr @ 0x3f6 (Device Control); val 0x04
+ 82.088689  wr @ 0x3f6 (Device Control); val 0x00
+82.088690 .. 82.088706  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396a40  x2
+ 82.088714  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x55d12d396f68
+ 82.088715  wr @ 0x376 (Device Control); val 0x04
+ 82.088718  wr @ 0x376 (Device Control); val 0x00
+82.088720 .. 82.089542  rd @ 0x177 (Status); val 0xd0 IDEState 0x55d12d396f68  x31
+ 82.089580  ide_reset IDEstate 0x55d12d396f68
+ 82.089585  ide_reset IDEstate 0x55d12d397340
+ 82.089588  ide_reset IDEstate 0x55d12d396668
+ 82.089589  ide_reset IDEstate 0x55d12d396a40
+82.089597 .. 82.089611  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d396f68  x2
+ 82.089612  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x55d12d396f68
+ 82.089613  wr @ 0x376 (Device Control); val 0x04
+ 82.089616  wr @ 0x376 (Device Control); val 0x00
+82.089618 .. 82.089619  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340  x2
+ 82.089781  wr @ 0x3f6 (Device Control); val 0x02
+ 82.089787  wr @ 0x376 (Device Control); val 0x02
+ 82.089795  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x55d12d396a40
+ 82.089797  wr @ 0x3f6 (Device Control); val 0x04
+ 82.089799  wr @ 0x3f6 (Device Control); val 0x00
+82.089801 .. 82.089802  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668  x2
+ 82.089820  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x55d12d396668
+ 82.089822  wr @ 0x3f6 (Device Control); val 0x04
+ 82.089824  wr @ 0x3f6 (Device Control); val 0x00
+82.089825 .. 82.089826  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668  x2
+ 82.089827  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x55d12d397340
+ 82.089828  wr @ 0x376 (Device Control); val 0x04
+ 82.089831  wr @ 0x376 (Device Control); val 0x00
+82.089832 .. 82.089833  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340  x2
+ 82.089834  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x55d12d397340
+ 82.089835  wr @ 0x376 (Device Control); val 0x04
+ 82.089837  wr @ 0x376 (Device Control); val 0x00
+82.089838 .. 82.089839  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340  x2
+ 82.089866  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x55d12d396668
+ 82.089867  wr @ 0x3f6 (Device Control); val 0x04
+ 82.089870  wr @ 0x3f6 (Device Control); val 0x00
+82.089873 .. 82.089874  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668  x2
+ 82.089890  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x55d12d396668
+ 82.089891  wr @ 0x3f6 (Device Control); val 0x04
+ 82.089893  wr @ 0x3f6 (Device Control); val 0x00
+82.089894 .. 82.089895  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668  x2
+ 82.089896  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x55d12d397340
+ 82.089897  wr @ 0x376 (Device Control); val 0x04
+ 82.089899  wr @ 0x376 (Device Control); val 0x00
+82.089901 .. 82.089902  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340  x2
+ 82.089902  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x55d12d397340
+ 82.089903  wr @ 0x376 (Device Control); val 0x04
+ 82.089906  wr @ 0x376 (Device Control); val 0x00
+82.089907 .. 82.089908  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340  x2
+ 82.089976  wr @ 0x1f6 (Device/Head); val 0xe0 IDEState 0x55d12d396668
+ 82.089990  wr @ 0x3f6 (Device Control); val 0x04
+ 82.090002  wr @ 0x3f6 (Device Control); val 0x00
+ 82.090022  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668
+ 82.090039  rd @ 0x1f4 (Cylinder Low); val 0x00 IDEState 0x55d12d396668
+ 82.090045  rd @ 0x1f5 (Cylinder High); val 0x00 IDEState 0x55d12d396668
+ 82.090090  wr @ 0x1f6 (Device/Head); val 0xf0 IDEState 0x55d12d396668
+ 82.090091  wr @ 0x3f6 (Device Control); val 0x04
+ 82.090094  wr @ 0x3f6 (Device Control); val 0x00
+ 82.090095  rd @ 0x1f7 (Status); val 0x00 IDEState 0x55d12d396668
+ 82.090096  rd @ 0x1f4 (Cylinder Low); val 0x00 IDEState 0x55d12d396668
+ 82.090097  rd @ 0x1f5 (Cylinder High); val 0x00 IDEState 0x55d12d396668
+ 82.090099  wr @ 0x176 (Device/Head); val 0xe0 IDEState 0x55d12d397340
+ 82.090099  wr @ 0x376 (Device Control); val 0x04
+ 82.090101  wr @ 0x376 (Device Control); val 0x00
+ 82.090102  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340
+ 82.090103  rd @ 0x174 (Cylinder Low); val 0xff IDEState 0x55d12d397340
+ 82.090103  rd @ 0x175 (Cylinder High); val 0xff IDEState 0x55d12d397340
+ 82.090106  wr @ 0x176 (Device/Head); val 0xf0 IDEState 0x55d12d397340
+ 82.090107  wr @ 0x376 (Device Control); val 0x04
+ 82.090110  wr @ 0x376 (Device Control); val 0x00
+ 82.090111  rd @ 0x177 (Status); val 0x00 IDEState 0x55d12d397340
+ 82.090112  rd @ 0x174 (Cylinder Low); val 0xff IDEState 0x55d12d397340
+ 82.090112  rd @ 0x175 (Cylinder High); val 0xff IDEState 0x55d12d397340
+ 82.090567  ide_reset IDEstate 0x55d12d396f68
+ 82.090571  ide_reset IDEstate 0x55d12d397340
+ 82.090572  ide_reset IDEstate 0x55d12d396f68
+ 82.090573  ide_reset IDEstate 0x55d12d397340
+ 82.090575  ide_reset IDEstate 0x55d12d396668
+ 82.090576  ide_reset IDEstate 0x55d12d396a40
+ 82.090577  ide_reset IDEstate 0x55d12d396668
+ 82.090577  ide_reset IDEstate 0x55d12d396a40
+ 82.090578  ide_reset IDEstate 0x55d12d396f68
+ 82.090579  ide_reset IDEstate 0x55d12d397340
+ 82.090580  ide_reset IDEstate 0x55d12d396f68
+ 82.090581  ide_reset IDEstate 0x55d12d397340
+ 82.090582  ide_reset IDEstate 0x55d12d396668
+ 82.090583  ide_reset IDEstate 0x55d12d396a40
+ 82.090584  ide_reset IDEstate 0x55d12d396668
+ 82.090585  ide_reset IDEstate 0x55d12d396a40
+ 82.090586  ide_reset IDEstate 0x55d12d396f68
+ 82.090587  ide_reset IDEstate 0x55d12d397340
+ 82.090588  ide_reset IDEstate 0x55d12d396f68
+ 82.090588  ide_reset IDEstate 0x55d12d397340
+ 82.090589  ide_reset IDEstate 0x55d12d396668
+ 82.090590  ide_reset IDEstate 0x55d12d396a40
+ 82.090591  ide_reset IDEstate 0x55d12d396668
+ 82.090592  ide_reset IDEstate 0x55d12d396a40
+ 82.090593  ide_reset IDEstate 0x55d12d396f68
+ 82.090593  ide_reset IDEstate 0x55d12d397340

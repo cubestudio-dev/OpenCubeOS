@@ -1,0 +1,207 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+
+OCRMECL 3.0.0 boot compatibility layer (3.0.0-WP-11b-realtek-wired-nic-fix1 build 642)
+OCRMECL: UEFI track entry OK
+OCRMECL: connect sweep 6 controllers
+OCRMECL: bio[0] bs=2048 log=0 media=1 rd=1 pvd=1 bytes=014344303031010020202020
+OCRMECL: boot ISO in RAM: 10309632 bytes at 0x00001D93C000
+OCRMECL: OCBL loaded at 0x00001D923000 entry 0x00001D924980
+OCRMECL: GOP 800x600x32 fb 0x000080000000
+OCRMECL: fixed windows reserved (0x30000/0x50000/0x60000/0x98000)
+OCRMECL: boot services exited
+OCRMECL: gdt+idt(256 gates) loaded
+OCRMECL: page tables NX/RO stripped
+OCRMECL: machine flattened - handing off to OCBL
+
+OCBL 3.0.0 boot loader (3.0.0-WP-11b-realtek-wired-nic-fix1 build 642)
+RAW flavor entry OK (post-EBS, via OCRMECL)
+[raw] ram disk: ISO 10309632 bytes (5034 sectors of 2048)
+[state] fresh boot - state area initialized
+[state] boot attempt seq 1
+[scan] entries: 2
+  [0] OCOS: Open Cube OS (hd0)  path=/boot/opencube.elf size=2198464
+  [1] OCIRE: OCIRE recovery (hd0)  path=/boot/ocire.elf size=510032
+[raw] scan complete: 2 entries
+[0;1HOpen Cube OS Boot Loader (3.0.0-WP-11b-realtek-wired-nic-fix1 build 642)[1;1HUp/Down to select, Enter to boot.[7m[4;1HOpen Cube OS (hd0)[0m[5;1HOCIRE recovery (hd0)[6;1HShutdown[2;1HBooting Open Cube OS (hd0) in 10s                                             [2;1HBooting Open Cube OS (hd0) in 9s                                              [2;1HBooting Open Cube OS (hd0) in 8s                                              [2;1HBooting Open Cube OS (hd0) in 7s                                              [2;1HBooting Open Cube OS (hd0) in 6s                                              [2;1HBooting Open Cube OS (hd0) in 5s                                              [2;1HBooting Open Cube OS (hd0) in 4s                                              [2;1HBooting Open Cube OS (hd0) in 3s                                              [2;1HBooting Open Cube OS (hd0) in 2s                                              [2;1HBooting Open Cube OS (hd0) in 1s                                              [menu] poll iterations: 113
+[menu] selected: Open Cube OS (hd0)
+[menu] B4 will load this payload (mb2 handoff)
+[boot] kernel loaded: entry=0x0022B170 size=2198464
+[state] payload armed: NO 6300ESB watchdog - detection degrades to the next reset
+[boot] mbi built: 880 bytes at 0x50000 (26 mmap ranges)
+[boot] handoff trampoline at 0x30000 (156 bytes)
+
+[oc] Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix1 kmain entered
+[ocst] boot-state monitor: state area 0x98000, watchdog absent - stage recording only, no hardware reset enforcement
+[ocst] stage 1/6: KM_AIN_ENTERED (budget 10s)
+[00:00:00.000] boot chain 1/4: kernel core mechanisms............ OK
+  Open Cube OS  [3.0.0-WP-11b-realtek-wired-nic-fix1]    Open Cube OS - L0 kernel (3.0.0-WP-11b-realtek-wired-nic-fix1)
+    Apache 2.0 licensed. See LICENSE.
+
+[00:00:00.000] multiboot2 handshake.............................. OK
+[00:00:00.000] long mode entry................................... OK
+[00:00:00.000] framebuffer 800x600x32............................ OK
+    fb: addr=0x000080000000 pitch=3200 mask=R8G8B8
+[00:00:00.000] console grid...................................... OK
+[00:00:00.000] default 8x16 font engine.......................... OK
+[00:00:00.000] WP-01 ext: fb access / renderer / font / console hook. OK
+[00:00:00.000] IDT + GDT + TSS (256 gates)....................... OK
+[00:00:00.000] 8259 PIC remap (IRQ0-15 -> vec 32-47)............. OK
+[00:00:00.000] system tick: rtc (RTC 1024 Hz).................... OK
+[00:00:00.031] TSC calibrated @ 3073 MHz (rtc) - I/O waits are wall-clock bounded
+. OK
+[00:00:00.032] PS/2 keyboard (scancode set 1 -> ASCII)........... OK
+[00:00:00.032] COM1 serial RX -> keyboard queue.................. OK
+[00:00:00.032] console input line editor......................... OK
+[00:00:00.033] interrupts enabled (sti).......................... OK
+@    WP-01 ext self-test: 4/4 points reachable
+[00:00:00.034] WP-01 extension self-test......................... OK
+    exception self-test: 3/3 (#DE/#UD/#PF) caught, kernel alive
+[00:00:00.034] exception self-test............................... OK
+[00:00:00.037] PMM (physical memory manager)..................... OK
+[00:00:00.037] VMM (virtual memory manager)...................... OK
+[00:00:00.040] kernel heap (kmalloc/kfree)....................... OK
+[00:00:00.040] scheduler (preemptive, priority + round-robin).... OK
+[00:00:00.041] sync primitives (spinlock/sem/mutex/cond)......... OK
+[00:00:00.041] userspace (ring 3, syscalls, ELF loader).......... OK
+    drivers: file-local OC_DRIVER_DECL collection ready
+    services: file-local OC_SERVICE_DECL collection ready
+    registry: file-local declarations collected
+    registry: drv=42 svc=19 app=1
+    drvfw: isolated vtest-cyc-b: cycle (isolated)
+    drvfw: isolated vtest-cyc-a: cycle (isolated)
+    drvfw: bind pass: bound 4 node(s), probe failures recorded: 1
+    vtest-mon: event insert vtest-ctl0 (type vtest-ctl) from vtest-bus
+    vtest-mon: event insert vtest-ctl1 (type vtest-ctl) from vtest-bus
+    drvfw: 5 metadata drivers, order: vtest-bus, vtest-ctl, vtest-fail, vtest-late, vtest-mon
+    drvfw: init ok=4 fail=0 isolated=2 (probe failures do not stop the boot)
+[00:00:00.055] SMBIOS/DMI........................................ FAIL
+[t5b] found=1 type=5 argc=0
+aml selftest: 9/9 [YYYYYYYYY]
+[00:00:00.063] AML interpreter self-test (9/9)................... OK
+[00:00:00.068] AML namespace (DSDT + SSDTs)...................... OK
+[00:00:00.070] PCI/PCIe bus (IO): 0 function(s).................. OK
+pci: mechanism=IO devices=0 bridges=0 devnodes=0/fail=0 hotplug=0
+[0.073] INFO  watchdog: TCO probe: RCBA=0xfed1c000 GCS=0x20 (NO_REBOOT bit 1)
+[0.074] INFO  watchdog: Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)
+[0.075] INFO  watchdog: slot 0 registered: system-heartbeat 15000 ms policy 0
+[00:00:00.076] hardware watchdog (TCO/WDAT probe)................ OK
+[i801] legacy_id=0 ubus_i2c=0 ubus_smbus=0
+[00:00:00.083] i801/PIIX4 SMBus controller....................... OK
+[00:00:00.083] P2SB bridge....................................... FAIL
+[00:00:00.085] PCH GPIO controller............................... FAIL
+[00:00:00.231] PCH SPI flash controller.......................... FAIL
+[00:00:00.233] 16550 UART........................................ OK
+uart: 16550 at 0x03f8 clock=1843200Hz tx=0 rx=0
+[uart-selfcheck][00:00:00.236] 16550 UART: configured + transmitted.............. OK
+[00:00:00.238] PCH LPC controller................................ OK
+lpc: pch bridge at 0:31.0 rcba=0x00fed1c000 gcs=0x00000020
+lpc: no super i/o answered 0x2E/0x4E
+[00:00:00.242] PCH LPC: I/O cycle read POST=0xff................. OK
+  uart[0] 16550-uart tx=16 rx=0 errors=0
+  lpc[0] pch-lpc io=1 errors=0
+[00:00:00.246] peripheral bus: SMBus via unified API, 8 device(s). OK
+peripheral buses: i2c=1 smbus=1
+  i2c[0] i801-smbus transfers=0 errors=0
+  smbus[0] i801-smbus transfers=112 errors=0
+[00:00:00.250] SMBus: 8 device(s) at scan........................ OK
+[00:00:00.253] chipset layer (PCIe/MSI/I2C/SMBus/touchpad)....... OK
+[00:00:00.255] CMOS RTC (ports 0x70/0x71, VRT set)............... OK
+[00:00:00.257] HPET (ACPI table + MMIO caps)..................... OK
+[00:00:00.258] boot chain 2/4: drivers + driver-free services.... OK
+[ocst] stage 2/6: SCHED_READY (budget 10s)
+[00:00:00.260] VFS (virtual file system)......................... OK
+[00:00:00.261] ramfs (registered; used only when no medium is attached). OK
+ata_dma: no PCI IDE controller with BMDMA found - drives stay on PIO
+virtio-blk: no virtio-blk PCI function found (vendor 0x1AF4, device 0x1040-0x107F / 0x1001)
+ahci: controller at 00:1f.2
+ahci: CAP=0xc0141f05
+ahci: ports implemented=6 PI=0x3f
+ahci: irq capability: MSI-X=no MSI=yes
+ahci:   vector=48 msi_addr=0xfee00000 lapic_present=1
+ahci: GHC.IE enabled (interrupt-driven completion)
+ahci: port 2: irq=48 MSI shared
+ahci: registered sda (20136 sectors)
+nvme: no controller found
+[00:00:01.425] ATA/IDE PIO driver (LBA28)........................ OK
+[00:00:01.426] virtio-blk + AHCI + NVMe drivers.................. OK
+usb: class driver collected: btusb
+usb: class driver collected: uvc
+usb: class driver collected: usb-audio
+usb: class driver collected: hid-mouse
+usb: class driver collected: hid-kbd
+usb: class driver collected: usb-msc
+usb: class driver collected: ftdi-serial
+usb: class driver collected: cdc-acm
+[00:00:01.435] USB hosts up: 0................................... OK
+[00:00:01.436] USB stack (4 HC backends, HID/MSC/serial/audio)... OK
+[00:00:01.439] boot chain 3/4: driver-dependent services......... OK
+[ocst] stage 3/6: DRIVERS_READY (budget 10s)
+fat32: registered (read/write)
+exfat: registered (read/write)
+ext4: registered (read-only)
+[00:00:01.446] FAT32 (R/W) + exFAT (R/W) + ext4 (RO/RW) + NTFS (R/W) drivers. OK
+[00:00:01.447] ACPI PM timer (FADT PM_TMR_BLK)................... OK
+    abupdate: no disk with an A/B partition layout found
+root: probing 1 block device(s) for a real file system
+[vfs] mounting sda -> / (fat32)
+fat32: read boot sector failed rc=1 idx=0 name=sda
+vfs_mount: fs mount failed
+[vfs] mounting sda -> / (exfat)
+exfat: read boot sector failed
+vfs_mount: fs mount failed
+[vfs] mounting sda -> / (ext4)
+ext4: read superblock failed
+vfs_mount: fs mount failed
+[vfs] mounting sda -> / (ntfs)
+ntfs: not an NTFS volume
+vfs_mount: fs mount failed
+[vfs] mounting sda -> / (iso9660)
+[vfs] mounted sda -> / in 2 ms
+vfs: mounted iso9660 at /
+root: mounted iso9660 from sda at / (physical medium)
+[00:00:01.471] root: / is a real iso9660 medium.................. OK
+[00:00:01.479] L1 apps: 316 program(s) on disk at /l1apps........ OK
+    config: root medium is read-only, using compiled defaults
+[00:00:01.482] system config (/config/opencube.conf, root-partition). OK
+    [sdhci] hotplug subscribed
+[00:00:01.489] LAPIC (local APIC)................................ OK
+e1000e: 8254x/82574 at 00:02.0 mac=52:54:00:12:34:56 [registered]
+[00:00:01.504] network stack (e1000 + TCP/IP + socket API)....... OK
+[1.507] INFO  watchdog: slot 1 registered: kernel-health 15000 ms policy 0
+[1.511] INFO  watchdog: slot 1 (kernel-health) ARMED, 15000 ms
+[1.515] INFO  health: monitor started (1 s samples, alarms: mem>90% tasks>64 cpu>=90%x10s)
+[00:00:01.516] health monitor (cpu/mem/tasks/disk/net + alarms).. OK
+[00:00:01.536] sound: no sound card present (probe OK)........... OK
+    block devices: 1 registered
+    disk cache: 64 slots, LRU write-back
+[00:00:01.542] disk subsystem (block dev + cache + partition + FS). OK
+    pmm: 130804 pages, 127318 free
+[00:00:01.547] kmalloc/kfree self-test........................... OK
+ext_wp8cd: self-test start
+  tool_register+tool_list: PASS
+  job_list (empty): PASS (active=0)
+  job_control(invalid): PASS (correctly rejected)
+  job_control(valid action, no job): PASS (correctly rejected)
+  job_create(bad names): PASS (NULL/empty/unknown rejected)
+ext_wp8cd: self-test done
+    i18n: no external language packs (built-in en/zh only)
+
+[00:00:01.570] boot complete..................................... OK
+[00:00:01.571] boot chain 4/4: interfaces ready.................. OK
+[ocst] stage 4/6: SERVICES_READY (budget 10s)
+[00:00:01.574] crash recovery armed (panic + dump + crashlog).... OK
+[00:00:01.578] L0 ready, waiting for L1.......................... OK
+    l1 launcher: booting 'ush' (ring 3, 28232 bytes)
+[ocst] stage 6/6: L1_READY (budget 15s)
+[perf] ata_dma: port_io=0 polls=0 xfers=0 retries=0 drops=0 wait_ms=0
+[ocst] L1 isolation verified: no user mapping covers the state pages (live CR3 walk)
+
+Open Cube OS User-space Shell (3.0.0-WP-11b-realtek-wired-nic-fix1)
+Type 'help' for built-in commands.
+
+ush> hello
+ush: command not found: hello
+ush> uname -a
+ush: command not found: uname
+ush> 

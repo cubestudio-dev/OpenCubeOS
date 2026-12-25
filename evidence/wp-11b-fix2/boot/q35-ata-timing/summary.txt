@@ -1,0 +1,12 @@
+# q35 with a generic PCI device (pci-testdev) and rtl8139: the ATA/IDE PIO driver step costs no extra time after the
+# select confirmation of 8f8d3c2b1.  Three boots of each ISO on the same host, one after the other (2026-12-25 19:30-19:31, UTC+8);
+# the number is the timestamp of '[..] ATA/IDE PIO driver (LBA28)' minus that of '[..] boot chain 2/4' in the guest's own boot log.
+# old ISO: candidate build 659 (commit 17b9f7c42 rebuilt in a worktree, sha256 3d729d92...); new ISO: release build 660 (sha256 8aa10745...).
+candidate build 659 (commit 17b9f7c42, rebuilt)  boot1    29 ms  atapi retry line: none
+candidate build 659 (commit 17b9f7c42, rebuilt)  boot2    23 ms  atapi retry line: none
+candidate build 659 (commit 17b9f7c42, rebuilt)  boot3    25 ms  atapi retry line: none
+release build 660                                boot1    23 ms  atapi retry line: none
+release build 660                                boot2    25 ms  atapi retry line: none
+release build 660                                boot3    24 ms  atapi retry line: none
+old: min 23 max 29 ms; new: min 23 max 25 ms
+The whole serial log of every boot is next to this file.

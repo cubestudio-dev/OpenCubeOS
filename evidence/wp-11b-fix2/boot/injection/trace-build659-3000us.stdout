@@ -1,0 +1,2 @@
+2026-12-25T09:48:15.596121Z qemu-system-x86_64: terminating on signal 15 from pid 26334 (bash)
+evn-delay: 2341 eventfd writes forwarded late by 3000 us (0 dropped: queue full)

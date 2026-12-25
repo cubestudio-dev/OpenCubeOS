@@ -1,0 +1,18 @@
+[loop 1] boot 1/4: ZERO-PROGRAMS (49.6 s, 12717 chars)
+[loop 1] boot 2/4: ZERO-PROGRAMS (49.6 s, 12717 chars)
+[loop 1] boot 3/4: ZERO-PROGRAMS (49.8 s, 12717 chars)
+[loop 1] boot 4/4: ZERO-PROGRAMS (49.8 s, 12717 chars)
+iso: /home/z/projects/OpenCubeOS/download/WP-11b-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso
+sha256: 64472c21bd9c37b42616212ce56c639347511014a8b227009bfdcca9b7be1c5d
+qemu extra args: -blockdev driver=file,node-name=f0,filename=/home/z/projects/OpenCubeOS/download/WP-11b-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso -blockdev driver=raw,node-name=r0,file=f0 -object throttle-group,id=tg,x-iops-read=60 -blockdev driver=throttle,node-name=t0,throttle-group=tg,file=r0 -device ide-cd,drive=t0 -boot d  (default -cdrom dropped)
+started: 2026-12-25T10:18:25  finished: 2026-12-25T10:21:43  (199 s, 1 loop(s) in parallel)
+loop  1 boot    1  ZERO-PROGRAMS    49.6 s    12717 chars
+loop  1 boot    2  ZERO-PROGRAMS    49.6 s    12717 chars
+loop  1 boot    3  ZERO-PROGRAMS    49.8 s    12717 chars
+loop  1 boot    4  ZERO-PROGRAMS    49.8 s    12717 chars
+
+ZERO-PROGRAMS 4
+boots: 4; reached the L1 enumeration: 4; without programs: 4 (100.00 %)
+boots not NORMAL: 4
+
+exit=1

@@ -1,0 +1,10 @@
+# WP-11b-fix2 4.7: the placeholder gate on the release documents (verbatim)
+# date: 2026-12-25T05:25:39Z
+# tree: 3043a0776 + fix2 working tree
+# $ python3 -I tools/check_placeholders.py --since v3.0.0-WP-11b-realtek-wired-nic-fix1
+placeholder check: 310 file(s) in scope (core set, changes since v3.0.0-WP-11b-realtek-wired-nic-fix1)
+  docs/reports/WP-11b-fix1-结项报告.md:27: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:727: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:877: 草稿页  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 310 file(s) (3 sentence(s) exempt by placeholder_allow.txt)
+exit=0

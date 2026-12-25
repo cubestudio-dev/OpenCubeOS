@@ -1,0 +1,4 @@
+fallback: wget: printed 13685 of 13685 body bytes to the console; printed body 13685 chars; identical to the page (13685 bytes): True
+save path: wget: the root is not writable, saving to /tmp/index.html; Saved 13685 bytes to /tmp/index.html
+wc: 13685 bytes
+wget fallback verdict: PASS
