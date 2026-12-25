@@ -1,12 +1,18 @@
 # WP-11b-fix2: push records
-# (a) The outputs of the single-commit pushes to main were not saved to files while they ran
-#     (declared in the closing report, 15.3). What is recorded here is git's own record of
-#     each successful push through the named remote: git reflog show origin/main, local clock
-#     (UTC+8), from the base 3043a0776 on. A push that failed or did not update the remote
-#     branch leaves no entry (96b998da5: no entry - see ci-granularity.txt).
-# (b) the saved output of the tag push (the only push whose output was saved at the time).
+# (a) git's own record of each successful push through the named remote: git reflog show origin/main,
+#     local clock (UTC+8), from the base 3043a0776 on (read 2026-12-25T13:41:53Z). A push that failed or
+#     did not update the remote branch leaves no entry (96b998da5: no entry - see ci-granularity.txt).
+#     The outputs of the first pushes were not saved to files while they ran (declared in the
+#     closing report); from the report commit on, each push attempt has its output below.
+# (b) the tag push (saved at the time).
+# (c) the later single-commit pushes, one block per attempt, in order: the failed attempts first.
 
 ## git reflog show --date=iso-strict origin/main (newest first; stops at the base)
+3ac157a30 refs/remotes/origin/main@{2026-12-25T21:19:27+08:00}: update by push
+8be44cbc5 refs/remotes/origin/main@{2026-12-25T21:01:31+08:00}: update by push
+6e84d01cd refs/remotes/origin/main@{2026-12-25T20:45:13+08:00}: update by push
+d6c5ab279 refs/remotes/origin/main@{2026-12-25T20:24:23+08:00}: update by push
+cc7b8cf5a refs/remotes/origin/main@{2026-12-25T20:10:41+08:00}: update by push
 7f9dfe11c refs/remotes/origin/main@{2026-12-25T19:42:08+08:00}: update by push
 dfdad0e69 refs/remotes/origin/main@{2026-12-25T19:35:51+08:00}: update by push
 8f8d3c2b1 refs/remotes/origin/main@{2026-12-25T17:21:36+08:00}: update by push
@@ -23,3 +29,40 @@ bdfc0b1a4 refs/remotes/origin/main@{2026-12-25T14:01:09+08:00}: update by push
 To https://github.com/cubestudio-dev/OpenCubeOS.git
  * [new tag]             v3.0.0-WP-11b-realtek-wired-nic-fix2 -> v3.0.0-WP-11b-realtek-wired-nic-fix2
 push-tag rc=0 tag=v3.0.0-WP-11b-realtek-wired-nic-fix2 -> dfdad0e69c34a592d40be2611a7bf3c1f315b507 tag object 386424bdc827706e2828213fd5e332b0e882c5f0 token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-cc7b8cf5a-attempt1.log
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': Failed to connect to github.com port 443 after 131160 ms: Could not connect to server
+push rc=128 sha=cc7b8cf5a token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-cc7b8cf5a.log
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   7f9dfe11c..cc7b8cf5a  cc7b8cf5a -> main
+push rc=0 sha=cc7b8cf5a token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-d6c5ab279-attempt1.log
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': Failed to connect to github.com port 443 after 129267 ms: Could not connect to server
+push rc=128 sha=d6c5ab279 token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-d6c5ab279.log
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   cc7b8cf5a..d6c5ab279  d6c5ab279 -> main
+push rc=0 sha=d6c5ab279 token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-6e84d01cd-attempt1.log
+fatal: unable to access 'https://github.com/cubestudio-dev/OpenCubeOS.git/': GnuTLS recv error (-110): The TLS connection was non-properly terminated.
+push rc=128 sha=6e84d01cd token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-6e84d01cd.log
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   d6c5ab279..6e84d01cd  6e84d01cd -> main
+push rc=0 sha=6e84d01cd token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-8be44cbc5.log
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   6e84d01cd..8be44cbc5  8be44cbc5 -> main
+push rc=0 sha=8be44cbc5 token last4=W0F4
+
+## push attempt (scripts/fix2_push_one.sh <sha> W0F4): push-3ac157a30.log
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+   8be44cbc5..3ac157a30  3ac157a30 -> main
+push rc=0 sha=3ac157a30 token last4=W0F4

@@ -1,6 +1,6 @@
 content scan for token plaintext and the private mirror name (counts only)
-date: 2026-12-25T13:19:06Z
+date: 2026-12-25T13:42:04Z
 token labels are last4 only: FyqA, nWFk, JGAL, W0F4
-tracked files + the new evidence files + the report: 5367 files, 85829228 bytes; token hits (FyqA, nWFk, JGAL, W0F4 order): [0, 0, 0, 0]; files with the private mirror name: 0
-the published site as built (website/out): 3943 files, 271498616 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0
+tracked files + the new evidence files + the report: 5371 files, 85839989 bytes; token hits (FyqA, nWFk, JGAL, W0F4 order): [0, 0, 0, 0]; files with the private mirror name: 0
+the published site as built (website/out): 3943 files, 271498617 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0
 the release note and the Releases API dumps (2 file(s)): 3 files, 1118825 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0
