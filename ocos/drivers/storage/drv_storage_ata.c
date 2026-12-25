@@ -117,6 +117,69 @@ static u8 driver_block_ata_drive_select(int drive) {
 #define ATA_WAIT_FAST_POLLS   16u       /* status reads before pacing starts */
 #define ATA_WAIT_BUDGET_MS    2000u     /* wall-clock budget of one wait */
 #define ATA_WAIT_MAX_POLLS    400000000ull   /* only for an uncalibrated TSC */
+#define ATAPI_REGISTER_ATTEMPTS 3           /* passes of the ATAPI registration when no drive is found */
+#define ATA_SELECT_BUDGET_MS 20u           /* wall-clock budget of one drive selection */
+
+/* Select the unit of a channel - and make sure the selection was taken.
+ *
+ * WP-11b-fix2 (KI-WP11B-13 item 3, second shape - the boot that came up
+ * with NO MEDIUM).  One boot of 200 on the release ISO (build 659, a
+ * single guest on a quiet host) registered no block device while the
+ * other 199 boots and the 200 of the parallel loop found cd0: the probe
+ * of the optical drive answered "no packet device" and printed nothing.
+ * Found with QEMU's own trace of the IDE registers (hw/ide/core.c,
+ * 10.0.13): a software reset is applied in a bottom half of the
+ * emulator's main loop, but the control-register write sets BSY on every
+ * unit of the channel at once, and a task-file write - the drive-select
+ * register is one - is dropped while the active unit has BSY or DRQ
+ * (ide_ctrl_write, ide_ioport_write).  The probe of the EMPTY slave
+ * answers "not busy" at once (an empty unit's status reads clear) while
+ * the channel is still resetting, the slave left selected; the next
+ * select of the master on that channel was then dropped and the probe
+ * read the empty unit's registers: signature 0/0.  A host that runs the
+ * emulator's main loop thread late by more than the 90-250 us between
+ * the two probes is enough.  Measured by delaying the emulator's
+ * main-loop notifications: build 659 comes up NO MEDIUM at every delay
+ * from 1.5 ms to 300 ms (7 of 8), the fixed build normally at all of
+ * them (evidence/wp-11b-fix2/boot/).  The status wait on a unit WITH a
+ * drive covers the reset already (BSY is visible there); the hole was
+ * the select right after a probe of an empty unit.
+ * The register is read back after the write: every unit of the channel
+ * answers with the value written (bit 4 is the unit).  While it does
+ * not match, the channel is busy and the write is repeated.
+ * Returns 0 when the unit is selected; 1 when nothing answers on the
+ * channel: a read-back of exactly zero (emulator behaviour; a real drive
+ * answers bit 7), or all ones together with a status of all ones (a
+ * floating bus - an empty channel, or a machine whose legacy IDE ports
+ * nothing decodes, where waiting out the budget on every probe would
+ * cost a quarter of a second per boot); -1 when the selection was not
+ * confirmed within ATA_SELECT_BUDGET_MS.  The callers (the two reset-and-signature
+ * probes) return "no drive" on 1 and go on exactly as before on -1: the
+ * status and signature reads then decide, and the ATAPI registration is
+ * repeated as a whole (driver_block_atapi_register_blk).  A device that
+ * does not echo the register - not seen here; real hardware is
+ * untested - costs the budget once per probe and is not lost.
+ * A -1 is recorded in g_ata_select_unconfirmed: the ATAPI registration
+ * repeats its pass only then (driver_block_atapi_register_blk). */
+static int g_ata_select_unconfirmed;
+static int driver_block_ata_select(u16 base, u8 value) {
+    u64 t0 = driver_tsc_read();
+    u64 hz = 0;
+    (void)driver_tsc_calibrated(&hz, (const char **)0);
+    u64 budget = hz ? hz / 1000ull * ATA_SELECT_BUDGET_MS : 0u;
+    for (u64 i = 0; i < ATA_WAIT_MAX_POLLS; i++) {
+        outb(base + ATA_REG_DRIVE, value);
+        io_wait();
+        u8 back = inb(base + ATA_REG_DRIVE);
+        if ((back & 0x10) == (value & 0x10)) return 0;
+        if (back == 0x00) return 1;
+        if (back == 0xFF && inb(base + ATA_REG_STATUS) == 0xFF) return 1;   /* floating */
+        if (budget && driver_tsc_read() - t0 > budget) { g_ata_select_unconfirmed = 1; return -1; }
+        if (i >= ATA_WAIT_FAST_POLLS) driver_tsc_pause_us(50);
+    }
+    g_ata_select_unconfirmed = 1;
+    return -1;
+}
 
 static int driver_block_ata_wait(u16 base, int want_drq) {
     u64 t0 = driver_tsc_read();
@@ -183,9 +246,11 @@ int driver_block_ata_detect(int drive) {
     u16 base = g_chan_base[drive];
     u16 ctrl = g_chan_ctrl[drive];
 
-    /* Select the drive. */
-    outb(base + ATA_REG_DRIVE, driver_block_ata_drive_select(drive));
-    io_wait();
+    /* Select the drive (and make sure the channel took the selection).
+     * Nothing answers on the channel: no drive.  Not confirmed within the
+     * budget: go on - the status and the signature below decide. */
+    if (driver_block_ata_select(base, driver_block_ata_drive_select(drive)) == 1)
+        return 0;
     /* Issue a soft reset, then wait. */
     outb(ctrl + ATA_REG_CONTROL, 0x04);  /* SRST */
     io_wait();
@@ -411,8 +476,10 @@ static int atapi_probe(int drive) {
     base = g_chan_base[drive];
     ctrl = g_chan_ctrl[drive];
 
-    outb(base + ATA_REG_DRIVE, driver_block_ata_drive_select(drive));
-    io_wait();
+    /* WP-11b-fix2: make sure the channel took the selection before the
+     * reset.  Nothing answers on the channel: no drive.  Not confirmed
+     * within the budget: go on as before. */
+    if (driver_block_ata_select(base, driver_block_ata_drive_select(drive)) == 1) return 0;
     outb(ctrl + ATA_REG_CONTROL, 0x04);   /* SRST */
     io_wait();
     outb(ctrl + ATA_REG_CONTROL, 0x00);   /* clear SRST + nIEN */
@@ -653,29 +720,58 @@ static const driver_block_ops_t g_atapi_blk_ops = {
 };
 
 void driver_block_atapi_register_blk(void) {
-    int optical_no = 0;      /* optical devices are numbered cd0, cd1, ... */
-    for (int drive = 0; drive < 4; drive++) {
-        char name[8];
-        u32 blocks = 0;
+    /* WP-11b-fix2 (KI-WP11B-13 item 3, the boot that came up with NO
+     * MEDIUM).  The ATAPI probe of a channel answers "no packet device"
+     * when its reset is still pending (see driver_block_ata_select).  The
+     * select is confirmed before every reset, which covers an emulator
+     * whose main loop runs late by up to ATA_SELECT_BUDGET_MS.  When a
+     * pass finds no drive AND a selection stayed unconfirmed in it (a
+     * channel was still busy), the pass is repeated (ATAPI_REGISTER_ATTEMPTS
+     * passes, a short pause between them): a later pass finds the drive
+     * once the pending reset has run.  A pass in which every channel
+     * answered cleanly is final - a machine without an optical drive on
+     * the legacy IDE ports costs nothing, as before. */
+    int registered = 0;
+    for (int attempt = 1; attempt <= ATAPI_REGISTER_ATTEMPTS; attempt++) {
+        int unconfirmed;   /* a selection the pass could not confirm */
+        int optical_no = 0;   /* optical devices are numbered cd0, cd1, ... */
+        registered = 0;
+        g_ata_select_unconfirmed = 0;
+        for (int drive = 0; drive < 4; drive++) {
+            char name[8];
+            u32 blocks = 0;
 
-        /* Detect ONCE and reuse the answer: detect() issues a SRST, and a
-         * second immediate call can miss the signature. */
-        if (!driver_block_atapi_detect(drive)) continue;   /* (retries a reset that did not complete) */
+            /* Detect ONCE per pass and reuse the answer: detect() issues a
+             * SRST, and a second immediate call can miss the signature. */
+            if (!driver_block_atapi_detect(drive)) continue;   /* (retries a reset that did not complete) */
 
-        /* Number optical devices sequentially, NOT by IDE drive index: a CD
-         * on the secondary channel is IDE drive 2, but it is the FIRST optical
-         * device and both the bootloader and the user call it "cd0". Using the
-         * drive index produced "cd2", so `mount cd0` could never find the
-         * drive the bootloader had just booted from. */
-        name[0] = 'c'; name[1] = 'd';
-        name[2] = (char)('0' + optical_no); name[3] = 0;
-        optical_no++;
-        if (driver_block_find_device(name) >= 0) continue;
+            /* Number optical devices sequentially, NOT by IDE drive index: a CD
+             * on the secondary channel is IDE drive 2, but it is the FIRST optical
+             * device and both the bootloader and the user call it "cd0". Using the
+             * drive index produced "cd2", so `mount cd0` could never find the
+             * drive the bootloader had just booted from. */
+            name[0] = 'c'; name[1] = 'd';
+            name[2] = (char)('0' + optical_no); name[3] = 0;
+            optical_no++;
+            if (driver_block_find_device(name) >= 0) { registered++; continue; }
 
-        if (atapi_capacity_noprobe(drive, &blocks) != 0) continue;
+            if (atapi_capacity_noprobe(drive, &blocks) != 0) continue;
 
-        /* Capacity is reported in 512-byte sectors, the block layer's unit. */
-        blk_dev_add(name, BLK_TYPE_ATA, (u64)blocks * 4ull, 512,
-                    &g_atapi_blk_ops, (void*)(uintptr_t)(drive + 1));
+            /* Capacity is reported in 512-byte sectors, the block layer's unit. */
+            blk_dev_add(name, BLK_TYPE_ATA, (u64)blocks * 4ull, 512,
+                        &g_atapi_blk_ops, (void*)(uintptr_t)(drive + 1));
+            registered++;
+        }
+        unconfirmed = g_ata_select_unconfirmed;
+        if (registered > 0 || !unconfirmed) return;   /* found, or nothing is busy: final */
+        if (attempt < ATAPI_REGISTER_ATTEMPTS) {
+            char b[96], n[12];
+            strcpy(b, l0_tr_("storage_ata_atapi_pass_retry_prefix"));
+            u64_to_str((u64)attempt, n); strcat(b, n);
+            strcat(b, l0_tr_("storage_ata_atapi_pass_retry_tail"));
+            screen_console_puts(b);
+            /* let a late completion of the reset run before the next pass */
+            driver_tsc_pause_us(20000);
+        }
     }
 }

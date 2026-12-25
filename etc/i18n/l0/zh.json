@@ -616,6 +616,8 @@
   "storage_ata_atapi_reset_timeout_prefix": "atapi：驱动器 ",
   "storage_ata_atapi_reset_timeout_mid": " 复位 2 秒后仍忙（第 ",
   "storage_ata_atapi_reset_timeout_tail": " 次，共 3 次）- 再次复位\n",
+  "storage_ata_atapi_pass_retry_prefix": "atapi：没有找到驱动器（第 ",
+  "storage_ata_atapi_pass_retry_tail": " 次，共 3 次）- 再探测一遍\n",
   "storage_ata_atapi_read_retry_prefix": "atapi：READ(10) 失败，驱动器 ",
   "storage_ata_atapi_read_retry_mid": "，lba ",
   "storage_ata_atapi_capacity_retry_prefix": "atapi：READ CAPACITY(10) 失败，驱动器 ",

@@ -1073,6 +1073,8 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "storage_ata_ata_pio_read_drq_timeout_lba", "ata: PIO read DRQ timeout lba=" },
     { "storage_ata_atapi_attempt_mid", " (attempt " },
     { "storage_ata_atapi_capacity_retry_prefix", "atapi: READ CAPACITY(10) failed on drive " },
+    { "storage_ata_atapi_pass_retry_prefix", "atapi: no drive found (attempt " },
+    { "storage_ata_atapi_pass_retry_tail", " of 3) - probing again\n" },
     { "storage_ata_atapi_read_retry_mid", " at lba " },
     { "storage_ata_atapi_read_retry_prefix", "atapi: READ(10) failed on drive " },
     { "storage_ata_atapi_recovered_mid", " serves reads again after " },
@@ -1199,7 +1201,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "wp_ush", "shell service commands (former ush SVC rows)" },
     { "wp_watchdog", "watchdog service" }
 };
-const int L0_I18N_EN_N = 1192;
+const int L0_I18N_EN_N = 1194;
 const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "audio_ac97_ac", "ac97: 8086:" },
     { "audio_ac97_ac_2", "AC'97: " },
@@ -2268,6 +2270,8 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "storage_ata_ata_pio_read_drq_timeout_lba", "ata: PIO 读取 DRQ 超时 lba=" },
     { "storage_ata_atapi_attempt_mid", "（第 " },
     { "storage_ata_atapi_capacity_retry_prefix", "atapi：READ CAPACITY(10) 失败，驱动器 " },
+    { "storage_ata_atapi_pass_retry_prefix", "atapi：没有找到驱动器（第 " },
+    { "storage_ata_atapi_pass_retry_tail", " 次，共 3 次）- 再探测一遍\n" },
     { "storage_ata_atapi_read_retry_mid", "，lba " },
     { "storage_ata_atapi_read_retry_prefix", "atapi：READ(10) 失败，驱动器 " },
     { "storage_ata_atapi_recovered_mid", " 在 " },
@@ -2394,4 +2398,4 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "wp_ush", "shell 服务命令（原 ush SVC 行）" },
     { "wp_watchdog", "看门狗服务" }
 };
-const int L0_I18N_ZH_N = 1192;
+const int L0_I18N_ZH_N = 1194;

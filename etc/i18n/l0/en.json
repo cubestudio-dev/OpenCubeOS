@@ -616,6 +616,8 @@
   "storage_ata_atapi_reset_timeout_prefix": "atapi: drive ",
   "storage_ata_atapi_reset_timeout_mid": " is still busy 2 s after its reset (attempt ",
   "storage_ata_atapi_reset_timeout_tail": " of 3) - resetting it again\n",
+  "storage_ata_atapi_pass_retry_prefix": "atapi: no drive found (attempt ",
+  "storage_ata_atapi_pass_retry_tail": " of 3) - probing again\n",
   "storage_ata_atapi_read_retry_prefix": "atapi: READ(10) failed on drive ",
   "storage_ata_atapi_read_retry_mid": " at lba ",
   "storage_ata_atapi_capacity_retry_prefix": "atapi: READ CAPACITY(10) failed on drive ",
