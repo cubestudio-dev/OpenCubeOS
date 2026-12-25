@@ -1,5 +1,5 @@
-final site build of this release (command: website/build.sh, run from website/) - carries the closing report page (final), the history page, the regenerated docs/root mirrors and the corrected source line count of the site data
-date: 2026-12-25T13:21:53Z
+final site build of this release (command: website/build.sh, run from website/) - carries the closing report page (final wording of the token incident), the history page, the regenerated docs/root mirrors and the corrected source line count of the site data
+date: 2026-12-25T13:55:46Z
 --- syncing docs/ -> docs-src/docs/ (build-time copy) ---
     1241 markdown pages
 --- building the docs center ---
@@ -19,7 +19,7 @@ date: 2026-12-25T13:21:53Z
 [32m✓[0m building client + server bundles...
 - rendering pages...
 [32m✓[0m rendering pages...
-build complete in 71.34s.
+build complete in 52.16s.
 --- assembling out/ (facade + docs center) ---
     out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
 build.sh: done.

@@ -1,4 +1,4 @@
-final online check of 3.0.0-WP-11b-realtek-wired-nic-fix2 at 2026-12-25T13:34:36Z (UTC); site https://ocos.cubestudio.cn
+final online check of 3.0.0-WP-11b-realtek-wired-nic-fix2 at 2026-12-25T14:09:04Z (UTC); site https://ocos.cubestudio.cn
 1) download page assets (HTTP GET, sha256 of the received bytes, compared with dist/)
    opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso        HTTP 200  10330112 bytes  IDENTICAL
    opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip    HTTP 200  17683052 bytes  IDENTICAL
@@ -18,8 +18,8 @@ final online check of 3.0.0-WP-11b-realtek-wired-nic-fix2 at 2026-12-25T13:34:36
    /docs/history/3-0-0-wp-11b-realtek-wired-nic-fix2 HTTP 200 211972 bytes  version-string=True  expected-text=-
    /docs/history/                               HTTP 200 213835 bytes  version-string=-  expected-text=True  [All 123 versions]
    /docs/history/index.html                     HTTP 200 213835 bytes  version-string=-  expected-text=True  [All 123 versions]
-   /docs/reports/WP-11b-fix2-结项报告               HTTP 200 258744 bytes  version-string=-  expected-text=True  [WP-11b-fix2（3.0.0-WP-11b-realtek-wired-n]
-   /docs/reports/WP-11b-fix2-结项报告.html          HTTP 200 258744 bytes  version-string=-  expected-text=True  [WP-11b-fix2（3.0.0-WP-11b-realtek-wired-n]
+   /docs/reports/WP-11b-fix2-结项报告               HTTP 200 259247 bytes  version-string=-  expected-text=True  [WP-11b-fix2（3.0.0-WP-11b-realtek-wired-n]
+   /docs/reports/WP-11b-fix2-结项报告.html          HTTP 200 259247 bytes  version-string=-  expected-text=True  [WP-11b-fix2（3.0.0-WP-11b-realtek-wired-n]
    /docs/root/KNOWN_ISSUES                      HTTP 200 485044 bytes  version-string=-  expected-text=True  [KI-WP11B-27]
    /docs/root/KNOWN_ISSUES.html                 HTTP 200 485044 bytes  version-string=-  expected-text=True  [KI-WP11B-27]
    /docs/root/README                            HTTP 200 210877 bytes  version-string=-  expected-text=True  [3.0.0-WP-11b-realtek-wired-nic-fix2]

@@ -1,6 +1,6 @@
 reading remote tree ...
-remote blobs: 4040
-WARNING: 99 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
+remote blobs: 4044
+WARNING: 106 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
 placeholder check: 1242 file(s) in scope (explicit paths)
   docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
   docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
@@ -11,39 +11,39 @@ placeholder check: 1242 file(s) in scope (explicit paths)
   docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
   docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
 placeholder check: PASS - no marker in 1242 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
-to upload: 1247 files, 242.1 MB
-blob cache entries: 1285
-  50/1247
-  100/1247
-  150/1247
-  200/1247
-  250/1247
-  300/1247
-  350/1247
-  400/1247
-  450/1247
-  500/1247
-  550/1247
-  600/1247
-  650/1247
-  700/1247
-  750/1247
-  800/1247
-  850/1247
-  900/1247
-  950/1247
-  1000/1247
-  1050/1247
-  1100/1247
-  1150/1247
-  1200/1247
-  1247/1247
+to upload: 1250 files, 245.3 MB
+blob cache entries: 1289
+  50/1250
+  100/1250
+  150/1250
+  200/1250
+  250/1250
+  300/1250
+  350/1250
+  400/1250
+  450/1250
+  500/1250
+  550/1250
+  600/1250
+  650/1250
+  700/1250
+  750/1250
+  800/1250
+  850/1250
+  900/1250
+  950/1250
+  1000/1250
+  1050/1250
+  1100/1250
+  1150/1250
+  1200/1250
+  1250/1250
 tree batches: 1
   batch 1 retry 1: Server Error
   batch 1 retry 2: Server Error
-  batch 1/1 (1247 entries) -> 4efad1c7e0
-new tree: 4efad1c7e09a4075295c04f16e00924db6d26ca8
-verified: 4044 blobs, 4040 kept from base, 0 pruned
-commit: 1ab8827e8e2bdaed6d2781b2ab1d753bf32aaea2
-gh-pages -> 1ab8827e8e2bdaed6d2781b2ab1d753bf32aaea2 err: None
+  batch 1/1 (1250 entries) -> c13c4adc74
+new tree: c13c4adc743d5b551bd5608fa3949eb2aeba65de
+verified: 4051 blobs, 4044 kept from base, 0 pruned
+commit: 0125379a4439383d70deeb2f69450406b9728791
+gh-pages -> 0125379a4439383d70deeb2f69450406b9728791 err: None
 publish exit=0

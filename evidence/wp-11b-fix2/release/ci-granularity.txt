@@ -1,9 +1,9 @@
 # WP-11b-fix2 4.7: CI trigger granularity - one commit per push
-# written 2026-12-25T13:41:39Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
+# written 2026-12-25T14:10:04Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
 # workflow: .github/workflows/build.yml (on: push, branches: [main]); token last4: W0F4
 # base (the last commit before the first push of this package): 3043a0776
 
-16 commits after the base. Every push command of this package pushed one commit
+18 commits after the base. Every push command of this package pushed one commit
 (git push <sha>:refs/heads/main) and the next push started only after the previous one
 had returned. What the platform did with each push is the 'run' column (API); when
 the local remote-tracking ref was moved by a successful push is the 'reflog' column
@@ -27,8 +27,12 @@ minutes to hours apart (work lay in between). Read the two columns together:
 - 6e84d01cd  run: 51787150455 completed/success  2026-12-25T12:45:15Z  | reflog: 2026-12-25T20:45:13  (1250 s after the previous entry) | release(wp-11b-fix2): regenerate the root-document mirrors - the site'
 - 8be44cbc5  run: 51789096849 completed/success  2026-12-25T13:01:32Z  | reflog: 2026-12-25T21:01:31  (978 s after the previous entry) | release(wp-11b-fix2): KI-WP11B-29 - the docs mirrors had not been rege
 - 3ac157a30  run: 51791315432 completed/success  2026-12-25T13:19:29Z  | reflog: 2026-12-25T21:19:27  (1076 s after the previous entry) | release(wp-11b-fix2): site data source line count; records of the publ
+- 4bc9312e6  run: 51794116574 completed/success  2026-12-25T13:42:27Z  | reflog: 2026-12-25T21:42:25  (1378 s after the previous entry) | release(wp-11b-fix2): the final site publish, the final online check, 
+- 98fb774b6  run: 51795470577 completed/success  2026-12-25T13:53:44Z  | reflog: 2026-12-25T21:53:43  (678 s after the previous entry) | release(wp-11b-fix2): the closing report states the token incident wit
 
 Query (API, actions/runs?branch=main): runs created per push, newest first
+  51795470577  98fb774b6  event=push  completed/success  created 2026-12-25T13:53:44Z  updated 2026-12-25T13:56:00Z  release(wp-11b-fix2): the closing report states the token incident wi…
+  51794116574  4bc9312e6  event=push  completed/success  created 2026-12-25T13:42:27Z  updated 2026-12-25T13:44:32Z  release(wp-11b-fix2): the final site publish, the final online check,…
   51791315432  3ac157a30  event=push  completed/success  created 2026-12-25T13:19:29Z  updated 2026-12-25T13:22:03Z  release(wp-11b-fix2): site data source line count; records of the pub…
   51789096849  8be44cbc5  event=push  completed/success  created 2026-12-25T13:01:32Z  updated 2026-12-25T13:04:21Z  release(wp-11b-fix2): KI-WP11B-29 - the docs mirrors had not been reg…
   51787150455  6e84d01cd  event=push  completed/success  created 2026-12-25T12:45:15Z  updated 2026-12-25T12:47:16Z  release(wp-11b-fix2): regenerate the root-document mirrors - the site…
@@ -87,10 +91,8 @@ Query (API, actions/runs?branch=main): runs created per push, newest first
   48452852619  fdddeac22  event=push  completed/failure  created 2026-12-10T01:59:26Z  updated 2026-12-10T02:01:48Z  evidence: acceptance run record for WP-fs-unification-rebase
   48452800081  1abd78b77  event=push  completed/failure  created 2026-12-10T01:59:01Z  updated 2026-12-10T02:01:48Z  release: publish the 3.0.0-WP-fs-unification-rebase site data
   48449348727  bf47fbb1c  event=push  completed/failure  created 2026-12-10T01:33:14Z  updated 2026-12-10T01:35:28Z  release: 3.0.0-WP-fs-unification-rebase
-  48322479982  548ce1963  event=push  completed/failure  created 2026-12-09T14:19:42Z  updated 2026-12-09T14:21:59Z  evidence: dhtest pass record for WP-10b
-  48317548389  dcae7cf66  event=push  completed/failure  created 2026-12-09T13:54:30Z  updated 2026-12-09T13:56:42Z  storage: NVMe — a real PRP List, four concurrent queues, and a per-qu…
 
-commits with a run of their own: 15 of 16; without a run: 1; without a reflog entry: 1
+commits with a run of their own: 17 of 18; without a run: 1; without a reflog entry: 1
 
 96b998da5: no workflow run has this commit as its head, and the local remote-tracking
     reflog has no entry for it (see the table: 'no entry'). A push through
