@@ -1,0 +1,72 @@
+[
+ {
+  "file": "^(docs/(zh/)?root/)?FAQ\\.md$",
+  "claim": "commands",
+  "number": 233,
+  "context": "v1\\.0\\.0|baseline|基线",
+  "reason": "the v1.0.0 baseline (a frozen compatibility mapping, not the current surface)"
+ },
+ {
+  "file": "^docs/(zh/)?manual/function-dictionary\\.md$",
+  "claim": "commands",
+  "number": 292,
+  "context": "regression gate|at least 292|回归门",
+  "reason": "the regression-gate floor of tools/run_fix4_regression.py (a lower bound, not the surface)"
+ },
+ {
+  "file": "^docs/(zh/)?l1/overview\\.md$",
+  "claim": "commands",
+  "number": 292,
+  "context": "floors|下限",
+  "reason": "the regression-gate floor of tools/run_fix4_regression.py"
+ },
+ {
+  "file": "^docs/(zh/)?manual/function-dictionary\\.md$",
+  "claim": "programs",
+  "number": 119,
+  "context": "test stubs|测试桩",
+  "reason": "the test-stub subset (86 *test*-named folder apps + 33 flat programs), not the registry total"
+ },
+ {
+  "file": "^docs/(zh/)?release/guard-scripts\\.md$",
+  "claim": "commands",
+  "number": 233,
+  "context": "233",
+  "reason": "the frozen literal of the v2 registry gate (tools/v2_registry_gate.py), a tool of the 2.x line"
+ },
+ {
+  "file": "^docs/(zh/)?release/versioning\\.md$",
+  "claim": "commands",
+  "number": 233,
+  "context": "v1\\.0\\.0|baseline|基线",
+  "reason": "the v1.0.0 baseline"
+ },
+ {
+  "file": "^docs/(zh/)?release/versioning\\.md$",
+  "claim": "ops",
+  "number": 158,
+  "context": "2\\.1\\.0",
+  "reason": "a versioned historical fact (the 2.1.0 surface)"
+ },
+ {
+  "file": "^(docs/(zh/)?root/)?INTERFACES\\.md$",
+  "claim": "builtins",
+  "number": 11,
+  "context": null,
+  "reason": "the registry caliber: help is a registry program and is counted there (12 words including it)"
+ },
+ {
+  "file": "^(docs/(zh/)?root/)?README\\.md$",
+  "claim": "commands",
+  "number": 233,
+  "context": "v1\\.0\\.0|baseline|基线",
+  "reason": "the v1.0.0 baseline"
+ },
+ {
+  "file": "^docs/(zh/)?dev/debug-interfaces\\.md$",
+  "claim": "commands",
+  "number": 292,
+  "context": "run_fix4_regression|floor|下限",
+  "reason": "the regression-gate floor of tools/run_fix4_regression.py"
+ }
+]

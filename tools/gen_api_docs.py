@@ -201,6 +201,30 @@ def parse_hidden_entries(root=None):
     return re.findall(r'"([a-z0-9_.-]+)"', m.group(1))
 
 
+def config_tui_state():
+    """WP-11b-fix3: the CONFIG_TUI tri-state of the BUILD, as
+    gen_userprogs.py applies it - n: the 9 tui* entries are not built at
+    all (no image, no registry entry); h: built, registered, unlisted;
+    y: built and listed.  Read from the generated config header when a
+    build exists (the truth of the images on the ISO), else from the
+    CONFIG_TUI environment variable, else the Makefile default n.
+    Returns (config_tui, built, hidden_on)."""
+    cfg = os.environ.get("CONFIG_TUI")
+    hdr = os.path.join(ROOT, "ocos", "kernel", "generated", "config_gen.h")
+    try:
+        text = open(hdr, encoding="utf-8", errors="replace").read()
+        on = int(re.search(r"#define\s+OC_CONFIG_TUI\s+(\d)", text).group(1))
+        hid = int(re.search(r"#define\s+OC_CONFIG_TUI_HIDDEN\s+(\d)", text).group(1))
+        if not on:
+            cfg = "n"
+        else:
+            cfg = "h" if hid else "y"
+    except (OSError, AttributeError, ValueError):
+        pass
+    cfg = cfg if cfg in ("y", "h", "n") else "n"
+    return cfg, cfg in ("y", "h"), cfg == "h"
+
+
 def extract_l1_registry(path):
     """3.0.0-WP04: parse a runtime registry capture.  Two formats:
     (a) the `run` usage capture - one program name per line plus the
@@ -1061,7 +1085,7 @@ def extract_usage_strings():
 
 ROOT_DOCS = ["README.md", "BUILDING.md", "INTERFACES.md",
              "ARCHITECTURE.md", "KNOWN_ISSUES.md", "FAQ.md",
-             "CONTRIBUTING.md", "LICENSE"]
+             "CONTRIBUTING.md", "MANIFEST.md", "LICENSE"]
 # LICENSE has no .md extension so VitePress cannot route it; the mirror
 # gains the extension (pure text renders fine as markdown paragraphs).
 MIRROR_RENAME = {"LICENSE": "LICENSE.md"}
@@ -1153,7 +1177,19 @@ def main():
     # INTERFACES.md (dynamic) and 158/17 into interfaces.json
     # (hardcoded), the json feeding update_website.sh and the site.
     svc_cats, svc_ops = extract_l1svc_surface()
+    # WP-11b-fix3: the per-service op counts, in category order - the
+    # figures the website's L1SVC table shows (the architecture page
+    # carried them by hand and had drifted to 201 for a 239-op surface)
+    _by_svc = {}
+    for _op, _ent in svc_ops.items():
+        _f = _ent.get("folder") or "?"
+        _by_svc[_f] = min(_by_svc.get(_f, 99 ** 9), _ent["num"])
+    by_svc = {}
+    for _f, _first in sorted(_by_svc.items(), key=lambda kv: kv[1]):
+        by_svc[_f] = sum(1 for _e in svc_ops.values()
+                        if (_e.get("folder") or "?") == _f)
     summary = {
+        "l1svc_ops_by_service": by_svc,
         "declared_total": len(interfaces),
         # 2.1.0 (P-04 fix): the official numbered L1 extension count is
         # the CURRENT L1SVC op surface, not the v1 README formula (the
@@ -1232,7 +1268,15 @@ def main():
         # them).  Re-add them as dictionary rows carrying hidden:true
         # so the published registry keeps documenting every callable
         # name while the count fields below split the two calibers.
-        hidden = parse_hidden_entries()
+        # WP-11b-fix3: that holds for CONFIG_TUI=h only.  Under the
+        # default CONFIG_TUI=n (WP-runtime-hardening 4.7) the 9 entries
+        # are not built at all - the registry has no such command - so
+        # they are reported as not_built and left out of every count;
+        # re-adding them here overstated the published command count by
+        # 9 (336 against the 327 the running system answers for).
+        _cfg, tui_built, tui_hidden = config_tui_state()
+        hidden = parse_hidden_entries() if tui_hidden else []
+        not_built = [] if tui_built else parse_hidden_entries()
         by_name = {c["name"]: c for c in cmds}
         for nm in hidden:
             if nm in by_name:
@@ -1253,7 +1297,10 @@ def main():
         print(f"gen_api_docs: l1 registry merged - {len(reg_names)} "
               f"listed programs (declares {reg_total}) + "
               f"{n_hidden_rows} hidden entries (registered, unlisted) "
-              f"+ {nb} ush builtins; command table now {len(cmds)} rows")
+              f"+ {nb} ush builtins; command table now {len(cmds)} rows"
+              + (f"; CONFIG_TUI={_cfg}: {len(not_built)} tui* entries are "
+                 f"not built (left out of every count)" if not_built else
+                 f"; CONFIG_TUI={_cfg}"))
     capture = None
     if args.help_capture:
         with open(args.help_capture, "r", encoding="latin-1") as f:
@@ -1265,6 +1312,9 @@ def main():
     with open(os.path.join(args.out, "commands.json"), "w") as f:
         json.dump({"count_v2_surface": len(cmds),
                    "count_hidden": sum(1 for c in cmds if c.get("hidden")),
+                   "config_tui": config_tui_state()[0],
+                   "count_not_built": len(not_built) if args.l1_registry else 0,
+                   "not_built": sorted(not_built) if args.l1_registry else [],
                    "count_visible": sum(1 for c in cmds
                                         if not c.get("hidden")),
                    "count_l0": sum(1 for c in cmds if c["where"] == "L0"),
@@ -1345,7 +1395,13 @@ def main():
         print("gen_api_docs: INTERFACES.md written at the repo root")
 
     # ---- root-doc mirrors (docs/root/) ----
-    if args.pages:
+    # WP-11b-fix3 (KI-WP11B-29, English side of the root cause): this sync
+    # used to run only under --pages, and the release flow and make api-docs
+    # keep --pages off on purpose (it purges the command pages, KI-WP10D-07).
+    # So the English mirrors were never refreshed by a release: docs/root/
+    # still described the previous release's numbers.  The mirrors follow the
+    # same flag as the root INTERFACES.md they copy.
+    if args.md:
         m, r = sync_root_doc_mirrors()
         print(f"gen_api_docs: root-doc mirrors - {m} files mirrored to "
               f"docs/root/, {r} referencing pages rewritten")
@@ -1706,8 +1762,12 @@ def extract_commands_from_capture_text(text):
     total_re_fix1 = re.compile(r"\(A-Z,\s*(\d+)\s*programs\)")
     entry_re = re.compile(
         r"^\s{2}([a-z0-9_.][a-z0-9_. -]*?)\s+-\s+(.*)$")
+    # WP-11b-fix3: since WP-11b-fix1 the live rows carry the one-line
+    # hint after the tag ("  name  [tag]  hint"); rows without it keep
+    # parsing.  Before this, a current capture matched one row only and
+    # the runtime cross-check printed "capture lists 1" - vacuous.
     entry_re_fix1 = re.compile(
-        r"^\s{2}([a-z0-9_.][a-z0-9_.-]*)\s+\[([a-z0-9_]+)\]\s*$")
+        r"^\s{2}([a-z0-9_.][a-z0-9_.-]*)\s+\[([a-z0-9_]+)\](?:\s+(.*\S))?$")
     for line in text.splitlines():
         m = total_re.search(line) or total_re_fix1.search(line)
         if m:
@@ -1727,7 +1787,8 @@ def extract_commands_from_capture_text(text):
             if name in seen:
                 continue
             seen.add(name)
-            cmds.append({"name": name, "help": "registry program [%s]" % m.group(2)})
+            hint = (m.group(3) or "").strip()
+            cmds.append({"name": name, "help": hint or "registry program [%s]" % m.group(2)})
     return cmds, total
 
 

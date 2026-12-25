@@ -135,6 +135,14 @@ echo "  ota  $OTA_SZ  $OTA_SHA"
 echo "  ocse $OCSE_SZ  $OCSE_SHA  ($OCSE_NAME, dev channel)"
 
 # carry history + links from the existing generated file
+# WP-11b-fix3: the fact source the stats block below reads (same file the
+# audit tools verify against); a drift in the enumerations stops the update
+mkdir -p build
+bash tools/audit/build_fact_source.sh --help-a evidence/help_a_runtime.txt \
+    --out build/fact-source.json > build/fact-source.log 2>&1 || {
+    echo "update_website.sh: the fact source did not cross-check:" >&2
+    tail -6 build/fact-source.log >&2; exit 2; }
+
 python3 - "$VER" "$BUILD" "$DATE" \
     "$ISO_SHA" "$ISO_SZ" "$ISO_H" "$SRC_SHA" "$SRC_SZ" "$SRC_H" \
     "$OTA_SHA" "$OTA_SZ" "$OTA_H" "$CHANGES" "$CHANGES_ZH" \
@@ -167,13 +175,44 @@ sc = 0
 for ln in open("ocos/services/sysapi/interface/svc_sysapi_syscall.h", encoding="utf-8"):
     if "#define SYS_" in ln:
         sc += 1
+# WP-11b-fix3 (spec 4.4 "website numbers come from the fact source"): the
+# stats block carries EVERY figure the facade quotes, so no page has to
+# spell a number by hand: the command split (registry programs, the ush
+# built-in words, the entries the CONFIG_TUI=n build leaves out), the
+# service/driver counts and the source size.  They come from the same
+# enumeration the audit tools read (tools/audit/build_fact_source.sh);
+# the pages reference them as {stats.<key>} placeholders, resolved at
+# runtime by app.js and at build time by tools/site_resolve_stats.py.
+FACTS = json.load(open("build/fact-source.json"))
+fc, fd = FACTS["commands"], FACTS["drivers"]
 stats = """stats: {
     commands: %d,
+    programs: %d,
+    builtins: %d,
+    hidden: %d,
+    notBuilt: %d,
+    appDirs: %d,
+    flatC: %d,
+    flatAsm: %d,
+    services: %d,
     interfaces: %d,
     syscalls: %d,
+    drivers: %d,
+    driverFamilies: %d,
+    driverFramework: %d,
+    files: %d,
     lines: "%s"
-  }""" % (jcmds["count_v2_surface"], jifaces["l1_official_count"], sc,
-         format(jstats["total_lines"], ","))
+  },
+  /* the per-service L1SVC op counts in category order (the architecture
+     page's table is filled from this list) */
+  l1svc: [%s]""" % (
+    fc["total"], fc["ring3_total"], fc["builtin_words"], fc["hidden"],
+    fc["not_built"], fc["ring3_app_dir"], fc["ring3_flat_c"],
+    fc["ring3_flat_asm"], jifaces["l1svc_categories"],
+    jifaces["l1_official_count"], sc, fd["legacy_oc_drv_decl"],
+    fd["family_count"], fd["framework_oc_drvi_decl"],
+    jstats["total_files"], format(jstats["total_lines"], ","),
+    ", ".join('["%s", %d]' % (k, v) for k, v in jifaces["l1svc_ops_by_service"].items()))
 
 # WP06e -> P2D3C (spec 4.9): the dev block (the development-preview
 # channel - THIS release's opencube ISO + the current ocse medium) is

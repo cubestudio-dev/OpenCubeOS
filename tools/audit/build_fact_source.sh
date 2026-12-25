@@ -69,8 +69,19 @@ facts["commands"] = {
     "surface_listed": len(ring3_visible) + len(builtins),
     "ring3_app_dir": enum["counts"]["app_dir"],
     "ring3_flat": enum["counts"]["flat"],
+    # WP-11b-fix3: the split the website quotes (app folders / flat .c /
+    # flat .asm) and the built-in words: ush interprets 12 words, one of
+    # them (`help`) is also a registry program - 327 distinct names
+    "ring3_flat_c": sum(1 for c in ring3 if c["kind"] == "flat"),
+    "ring3_flat_asm": sum(1 for c in ring3 if c["kind"] == "flat-asm"),
+    "builtin_words": enum["counts"]["builtins"],
+    "dual_homed": enum["counts"].get("dual_homed", []),
     "builtins": len(builtins),
     "l1svc_wrapped": enum["counts"]["l1svc_wrapped"],
+    # WP-11b-fix3: the CONFIG_TUI=n build leaves the 9 tui* entries out
+    # of the registry entirely (not hidden - not built)
+    "not_built": enum["counts"].get("not_built", 0),
+    "config_tui": enum["counts"].get("config_tui"),
     "mega_apps": enum["counts"]["mega_apps"],
     "mega_ops_total": enum["counts"]["mega_ops_total"],
     "names": sorted(c["name"] for c in cmds),
@@ -128,9 +139,33 @@ def real_macro_hits(pattern, dirs):
 
 legacy = real_macro_hits(r"OC_DRIVER_DECL\(", ["ocos/drivers"])
 fw = real_macro_hits(r"OC_DRIVER_INFO_DECL\(", ["ocos/drivers", "tests"])
+# WP-11b-fix3: the family names of the real OC_DRIVER_DECL lines, and
+# where the framework declarations live (the count of 7 is all test
+# drivers under tests/drv_framework - the framework itself ships no
+# production driver)
+fam = {}
+for dirpath, _dirs, files in os.walk(os.path.join(root, "ocos/drivers")):
+    for fn in files:
+        if not fn.endswith(".c"):
+            continue
+        for line in open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace"):
+            st = line.strip()
+            if st.startswith("/*") or st.startswith("*"):
+                continue
+            fm = re.search(r'OC_DRIVER_DECL\(\s*"([a-z_]+)"', st)
+            if fm:
+                fam[fm.group(1)] = fam.get(fm.group(1), 0) + 1
+fw_files = sorted(set(os.path.relpath(p, root) for d in ("ocos/drivers", "tests")
+                      for dp, _, fs in os.walk(os.path.join(root, d)) for fn in fs
+                      if fn.endswith(".c") and "OC_DRIVER_INFO_DECL(" in open(
+                          os.path.join(dp, fn), encoding="utf-8", errors="replace").read()
+                      for p in [os.path.join(dp, fn)]))
 facts["drivers"] = {
     "legacy_oc_drv_decl": legacy,
+    "families": dict(sorted(fam.items())),
+    "family_count": len(fam),
     "framework_oc_drvi_decl": fw,
+    "framework_decl_files": fw_files,
     "total": legacy + fw,
 }
 
@@ -232,6 +267,9 @@ if "help_a" in facts["commands"]:
           f"names-match={h['matches_ring3_listed']}")
     print(f"hidden   : {facts['commands']['hidden']} (registered, unlisted: "
           f"{', '.join(facts['commands']['hidden_names'])})")
+    print(f"not built: {facts['commands']['not_built']} (CONFIG_TUI="
+          f"{facts['commands']['config_tui']}: source entries left out of "
+          "the registry by the build)")
     print(f"listed   : surface={facts['commands']['surface_listed']} "
           f"(ring3 {facts['commands']['ring3_listed']} + builtins {facts['commands']['builtins']})")
 print(f"drivers  : legacy={legacy} framework={fw} total={facts['drivers']['total']}")

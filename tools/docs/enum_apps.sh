@@ -306,13 +306,24 @@ for name, e in commands.items():
 ush_c = os.path.join(L1, "ush", "main.c")
 ush_txt = read(ush_c)
 BUILTINS = ["alias", "cd", "env", "exit", "export",
-            "history", "set", "unalias"]
+            "history", "set", "unalias",
+            # WP-11b-fix3: `help` is a ush built-in word (ush main.c
+            # handles it in builtin_cmd) AND a registry program
+            # (ocos/l1apps/help/).  It used to be left out here so the
+            # app entry stayed intact, which made every audit count 11
+            # built-ins while the shell answers 12 built-in rows.
+            "help"]
 # WP-presentation-consistency-audit: the shell job-control builtins
 # (jobs/fg/bg, handled on the expanded-arg branch in ush main.c and
 # listed by `help -a`) were missing from this enumeration - help -a
 # lists 12 builtin rows while this list carried 8.
 JOB_BUILTINS = ["jobs", "fg", "bg"]
 for b in BUILTINS + JOB_BUILTINS:
+    if b in commands:
+        # dual-homed word (help): the registry entry stays, the built-in
+        # fact rides on it - one command name, two homes
+        commands[b]["ush_builtin"] = True
+        continue
     # locate the builtin branch: streq(argv[0], "b") or the
     # streq(expanded, "b") job-control form - and slice to the next
     # builtin branch (or 6000 chars) - branch-local facts only
@@ -354,26 +365,17 @@ for m in MEGA:
     e["ops_n"] = len(ops)
     mega_ops[m] = ops
 
-# ---------------------------------------------------------------- registry
-drift = None
-if REGISTRY and os.path.exists(REGISTRY):
-    reg = json.load(open(REGISTRY))
-    reg_names = {c["name"] for c in reg["commands"]}
-    src_names = set(commands)
-    drift = {"registry_only": sorted(reg_names - src_names),
-             "source_only": sorted(src_names - reg_names),
-             "registry_count": len(reg_names),
-             "source_count": len(src_names)}
-
-# ---------------------------------------------------------------- output
-ordered = [commands[k] for k in sorted(commands)]
-
-# WP-tui-input-encoding-hardening 4.1: the hidden-entry set parsed
-# from its single fact source (k_hidden[] in the l1 service filter);
-# hidden commands stay registered + executable, they are only not
-# LISTED (help / help -a / help -w / the desktop tree).
+# ------------------------------------------------ CONFIG_TUI and the hidden set
+# WP-tui-input-encoding-hardening 4.1: the hidden-entry set is parsed from
+# its single fact source (k_hidden[] in the l1 service filter); hidden
+# commands stay registered + executable, they are only not LISTED (help /
+# help -a / help -w / the desktop tree).
+# WP-11b-fix3: the file was renamed in the 3.0.0 tree
+# (l1_tui_entry_filter.c -> svc_l1_tui_entry_filter.c) and the stale
+# path made the set EMPTY - the audits then saw the 9 tui* entries as
+# plain listed commands ("help -a count 316 != ring3-listed 325").
 HIDDEN_SRC = os.path.join(ROOT, "ocos", "services", "l1", "src",
-                          "l1_tui_entry_filter.c")
+                          "svc_l1_tui_entry_filter.c")
 hidden_set = set()
 try:
     _t = open(HIDDEN_SRC, encoding="utf-8", errors="replace").read()
@@ -382,9 +384,36 @@ try:
         hidden_set = set(re.findall(r'"([a-z0-9_.-]+)"', _m.group(1)))
 except OSError:
     pass
-for c in ordered:
-    if c["name"] in hidden_set:
-        c["hidden"] = True
+# WP-11b-fix3: CONFIG_TUI (WP-runtime-hardening 4.7) decides whether the
+# 9 tui* entries are part of the build at all, exactly as
+# tools/gen_userprogs.py applies it: n = not built (no image, no registry
+# entry); h = built, registered, unlisted (hidden); y = built and listed.
+# The published counts follow the build: under n the entries are reported
+# as "not_built" and left out of every count, including the registry
+# comparison below.
+CONFIG_TUI = os.environ.get("CONFIG_TUI", "n")
+TUI_BUILT = CONFIG_TUI in ("y", "h")
+for name in list(commands):
+    if name in hidden_set:
+        if not TUI_BUILT:
+            commands[name]["not_built"] = True
+        elif CONFIG_TUI == "h":
+            commands[name]["hidden"] = True
+SRC_NAMES = {k for k in commands if not commands[k].get("not_built")}
+
+# ---------------------------------------------------------------- registry
+drift = None
+if REGISTRY and os.path.exists(REGISTRY):
+    reg = json.load(open(REGISTRY))
+    reg_names = {c["name"] for c in reg["commands"]}
+    drift = {"registry_only": sorted(reg_names - SRC_NAMES),
+            "source_only": sorted(SRC_NAMES - reg_names),
+            "registry_count": len(reg_names),
+            "source_count": len(SRC_NAMES)}
+
+# ---------------------------------------------------------------- output
+ordered = [commands[k] for k in sorted(commands)
+           if not commands[k].get("not_built")]
 
 result = {
     "tool": "tools/docs/enum_apps.sh",
@@ -393,11 +422,15 @@ result = {
         "commands": len(ordered),
         "app_dir": sum(1 for c in ordered if c["kind"] == "app-dir"),
         "flat": sum(1 for c in ordered if c["kind"].startswith("flat")),
-        "builtins": sum(1 for c in ordered if c["kind"] == "builtin"),
+        "builtins": sum(1 for c in ordered
+                        if c["kind"] == "builtin" or c.get("ush_builtin")),
+        "dual_homed": sorted(c["name"] for c in ordered if c.get("ush_builtin")),
         "l1svc_wrapped": sum(1 for c in ordered if c.get("l1svc")),
         "mega_apps": sum(1 for c in ordered if c.get("mega")),
         "mega_ops_total": sum(len(v) for v in mega_ops.values()),
-        "hidden": len(hidden_set),
+        "hidden": sum(1 for c in ordered if c.get("hidden")),
+        "not_built": len(hidden_set) if not TUI_BUILT else 0,
+        "config_tui": CONFIG_TUI,
         "visible": len(ordered) - sum(1 for c in ordered
                                        if c.get("hidden")),
     },

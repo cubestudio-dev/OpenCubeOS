@@ -120,6 +120,28 @@ def group_of(c):
             SELF_GROUP_NAMES_ZH["tools-system"])
 
 
+# commands that cannot return to the prompt once run: the capturing session
+# is reset or ends.  The page says so instead of inventing a transcript.
+NO_RETURN = {
+    "loop": ("%s        (executed in the capturing session; it is an endless\n"
+             "            loop and never returns to the prompt - the session\n"
+             "            was reset, so there is no transcript of a return)",
+             "%s        （采集会话中执行过；它是死循环，永不返回提示符——会话\n"
+             "            被重置，因此没有返回的记录）"),
+    "poweroff_test": ("%s        (executed in the capturing session; it powers the\n"
+                      "            machine off, so the session ended and no prompt\n"
+                      "            came back)",
+                      "%s        （采集会话中执行过；它把机器关机，会话就此结束，\n"
+                      "            没有返回的提示符）"),
+    "serial-probe": ("%s        (executed in the capturing session; it is an\n"
+                     "            interactive picker that waits for keyboard input\n"
+                     "            - the session was reset, so there is no transcript\n"
+                     "            of a return)",
+                     "%s        （采集会话中执行过；它是等待键盘输入的交互式\n"
+                     "            选择器——会话被重置，因此没有返回的记录）"),
+}
+
+
 def clean_example(out):
     """Verbatim modulo line-ending normalization."""
     s = out.replace("\r\r\n", "\n").replace("\r\n", "\n").replace("\r", "\n")
@@ -146,7 +168,15 @@ def cell_escape(s):
     (the WP-08 31d4d192 regression).  `` \\| `` renders as a literal
     pipe everywhere, including inside code spans.
     """
-    return s.replace("|", "\\|")
+    # WP-11b-fix3: an angle bracket OUTSIDE a code span is escaped as well.
+    # VitePress compiles every page as a Vue template: a bare "<vid>" in a
+    # cell is read as an HTML element and fails the whole site build
+    # ("Element is missing end tag").  Inside a code span it stays a literal
+    # (a code span does not decode entities).
+    parts = s.split("`")
+    for i in range(0, len(parts), 2):
+        parts[i] = parts[i].replace("<", "&lt;").replace(">", "&gt;")
+    return "".join(parts).replace("|", "\\|")
 
 
 def params_from_usage(usage, usage_strings):
@@ -172,6 +202,11 @@ def entry_md(c, ex, hints, lang):
     # dedupe against the primary usage line and strip the prefix
     def _strip_prefix(u):
         return u[7:].strip() if u.startswith("usage: ") else u
+    # WP-11b-fix3: for an app with no usage string of its own the enumeration
+    # falls back to the numbering-comment fragment ("<name>   (WP-xx KI-yy)");
+    # that is not a usage line and is not shown as one.
+    if re.match(r"^%s\s+\((?:WP|KI)-" % re.escape(name), usage):
+        usage = ""
     usage = _strip_prefix(usage)
     usages = [_strip_prefix(u) for u in usages]
     usages = [u for u in usages if u and u != usage
@@ -188,7 +223,7 @@ def entry_md(c, ex, hints, lang):
     L.append("| %s | %s |" % ("名称" if zh else "Name", name))
     L.append("| %s | %s |" % ("分类" if zh else "Category", gname))
     if func:
-        L.append("| %s | %s |" % ("功能" if zh else "Function", func))
+        L.append("| %s | %s |" % ("功能" if zh else "Function", cell_escape(func)))
     if usage or usages:
         u = usage + ("; " + " ; ".join(usages) if usages else "")
         L.append("| %s | `%s` |" % ("用法" if zh else "Usage", cell_escape(u)))
@@ -229,6 +264,14 @@ def entry_md(c, ex, hints, lang):
         if note:
             L.append("")
             L.append("(%s: %s)" % ("备注" if zh else "Note", note))
+    elif ex and name in NO_RETURN:
+        # WP-11b-fix3: executed in the capturing session, but it cannot
+        # come back to the prompt - said so instead of a transcript
+        L.append("**%s**:" % "实际执行示例" if zh else "**Executed example**:")
+        L.append("")
+        L.append("```")
+        L.append(NO_RETURN[name][1 if zh else 0].replace("%s", name))
+        L.append("```")
     elif ex:
         L.append("**%s**" % ("（本次采集会话未捕获到串行输出——"
                              "该命令的输出呈现在 VGA 屏幕上或无串行回显）"

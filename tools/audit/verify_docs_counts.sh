@@ -102,9 +102,14 @@ if en != set(enum_names):
 if zh != set(enum_names):
     fail.append("zh dictionary drift: missing=%s extra=%s"
                 % (set(enum_names) - zh, zh - set(enum_names)))
-if X is not None and ex_names != set(enum_names):
+# WP-11b-fix3: commands that cannot return to the prompt once run (an
+# endless loop, a power-off, an interactive picker) never have a
+# transcript; their pages must say so (tools/docs/gen_dictionary.py
+# NO_RETURN) and are exempt here.
+NO_RETURN = {"loop", "poweroff_test", "serial-probe"}
+if X is not None and set(enum_names) - ex_names - NO_RETURN:
     fail.append("examples drift: missing=%s"
-                % (set(enum_names) - ex_names))
+                % (set(enum_names) - ex_names - NO_RETURN))
 
 # every dictionary entry must carry an executed example block
 for d, tag in ((os.path.join(ROOT, "docs/manual/dictionary"), "EN"),
@@ -165,6 +170,10 @@ if os.path.exists(cap):
     for n, b in sorted(ben.items()):
         if b is None:
             continue
+        if n in NO_RETURN:
+            if "(executed in the capturing session" not in b:
+                mis.append("%s: no transcript and no statement that it cannot return" % n)
+            continue
         first = b.strip().splitlines()[0].strip() if b.strip() else ""
         want = opener(n)
         if not (first == want or first.startswith(want + " ")):
@@ -177,6 +186,10 @@ if os.path.exists(cap):
     for n, b in sorted(bzh.items()):
         if b is None:
             continue
+        if n in NO_RETURN:
+            if "\u91c7\u96c6\u4f1a\u8bdd\u4e2d\u6267\u884c\u8fc7" not in b:
+                mis.append("%s: no transcript and no statement that it cannot return" % n)
+            continue
         first = b.strip().splitlines()[0].strip() if b.strip() else ""
         want = opener(n)
         if not (first == want or first.startswith(want + " ")):
@@ -185,7 +198,7 @@ if os.path.exists(cap):
     if mis:
         fail.append("zh example-command misalignment (%d): %s"
                     % (len(mis), "; ".join(mis[:12])))
-    diff = [n for n in ben if ben[n] != bzh.get(n)]
+    diff = [n for n in ben if n not in NO_RETURN and ben[n] != bzh.get(n)]
     if diff:
         fail.append("EN/zh example blocks differ for: %s" % sorted(diff))
 

@@ -188,9 +188,10 @@ CHECKS = [
     # the count never drops below the recorded floor.  292 = the
     # WP-tui-input-encoding-hardening 4.1 baseline (300 ring-3
     # programs minus the 8 legacy TUI sub-launchers hidden from the
-    # listing - they stay REGISTERED and directly executable; the
-    # registered caliber is separately asserted by the presentation
-    # gates at 311).
+    # listing - they stay REGISTERED and directly executable).  The
+    # floor is a minimum, not a statement of the current surface: the
+    # current counts come from the code enumeration and are gated by
+    # tools/audit/verify_website_facts.sh (WP-11b-fix3).
     C("command count >= 292",     "help -a", None),
     # uname must name THIS tree's release (the Makefile literal), not
     # "some 3.0.0": a forgotten version bump now fails the gate.
@@ -250,13 +251,14 @@ CHECKS = [
     C("pie_test pass",            "run pie_test", [r"pie_test: loaded at 0x[0-9A-Fa-f]+"], NO_KILL),
     C("reloc_test pass",          "run reloc_test", [r"reloc_test: foo_add=30 foo_global=42 fp=300"], NO_KILL),
     C("p3_test pass",             "run p3_test", [r"p3_test: PASS_P3123"], FAILW + NO_KILL),
-    # The tally line is THE verdict: "failed tests = 0" directly
-    # followed by "g6_test: PASS".  Each of the seven sub-tests must
-    # have printed its own "=PASS="; any "FAIL" word (T<n> FAIL, a child
-    # FAIL line, the FAIL tally) fails the check.
+    # The tally is THE verdict: "failed tests = 0" (on a line of its
+    # own since WP-11b-fix3, when print_u64 stopped overwriting its
+    # newline) followed by "g6_test: PASS".  Each of the eight
+    # sub-tests must have printed its own "=PASS="; any "FAIL" word
+    # (T<n> FAIL, a child FAIL line, the FAIL tally) fails the check.
     C("g6_test full chain pass",  "run g6_test",
       [r"g6_test: failed tests = 0\s*g6_test: PASS"], FAILW + NO_KILL,
-      count=(r"g6_test: =PASS=", 7)),
+      count=(r"g6_test: =PASS=", 8)),
     # WP-fix-critical-security: the P0 user-pointer fence probe rides
     # the regression gate so every future release re-proves it.
     C("p0leak fence pass",        "run p0leak",

@@ -166,15 +166,37 @@ def run_to_prompt(child, cmdline, timeout=None):
     by checking every block opens with its own command echo."""
     t = timeout or LONG_RUNNERS.get(
         cmdline.split()[0], DEFAULT_TIMEOUT)
+    # WP-11b-fix3: let a previous command's background tasks finish
+    # printing first (jobs left behind by the job tests printed their
+    # iteration lines on top of the next command's example, and that
+    # block then opened with a foreign line).
+    quiesce(child, lull=1.5, cap=8)
     child.sendline(cmdline)
     if cmdline.split()[0] in STDIN_READERS and len(cmdline.split()) == 1:
         time.sleep(1.0)
         child.send("\x04")       # Ctrl+D: close stdin
     try:
-        i = child.expect([r"(?m)^ush>\s", pexpect.TIMEOUT, pexpect.EOF],
-                         timeout=t)
-        if i == 0:
-            return child.before + "ush> ", True
+        # WP-11b-fix3: paged output (`help`, `help -a`: "lines 1-23/47
+        # PgDn:next PgUp:prev q:quit") waits for a key; answer it with q
+        # until the prompt is back.
+        seen = ""
+        end = time.time() + t
+        while True:
+            left = max(0.5, end - time.time())
+            i = child.expect([r"(?m)^ush>\s", r"q:quit", pexpect.TIMEOUT,
+                              pexpect.EOF], timeout=left)
+            seen += child.before
+            if i == 0:
+                return seen + "ush> ", True
+            if i == 1:
+                child.send("q")
+                if time.time() > end:
+                    break
+                continue
+            child.before = seen + (child.before or "")
+            break
+        if re.search(r"ush>\s*$", child.before or ""):
+            return child.before, True
         return child.before, False
     except (pexpect.EOF, pexpect.TIMEOUT):
         return "", False

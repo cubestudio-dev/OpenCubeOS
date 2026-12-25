@@ -174,10 +174,11 @@ EXPECT = {
     "g6_oom": E([r"g6_oom: mmap pages = 15360", r"g6_oom: clean fork failures = [1-8]",
                  r"g6_oom: PASS"],
                 forbid=[r"setup failed", r"INCOMPLETE", r"abnormal", r"inconclusive"]),
-    # Seven sub-tests, each printing its own "=PASS=", then the tally.
+    # Eight sub-tests (WP-11b-fix3: T8 syscall-tick-wait joined the
+    # chain), each printing its own "=PASS=", then the tally.
     "g6_test": {"must": [r"g6_test: failed tests = 0\s*g6_test: PASS"],
                 "forbid": [], "kills": 0, "kill_pat": KILL(14),
-                "count": (r"g6_test: =PASS=", 7)},
+                "count": (r"g6_test: =PASS=", 8)},
     "priv_test": E([r"priv_test: attempting out 0x70 from ring 3"], kills=1, kill_pat=KILL(13)),
     # The SIGSEGV handler catches the fault and exits from inside itself:
     # "resumed after fault" is the NOT-reached-on-the-happy-path line.
