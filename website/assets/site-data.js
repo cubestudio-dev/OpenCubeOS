@@ -12,10 +12,10 @@ window.SITE_DATA = {
   version: "3.0.0-WP-11b-realtek-wired-nic-fix2",
   build: 660,
   date: "2026-12-25",
-  changes: "3.0.0-WP-11b-realtek-wired-nic-fix2 release - see the GitHub release note for the change list",
+  changes: "Second supplementary package: the gates read each program's own verdict; the boot without programs (two root causes) and Q35 without programs are fixed; every IPv4 UDP datagram carries its checksum; /tmp is writable on every boot.",
   description: {
-    en: "3.0.0-WP-11b-realtek-wired-nic-fix2 release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-11b-realtek-wired-nic-fix2 release - see the GitHub release note for the change list"
+    en: "Second supplementary package: the gates read each program's own verdict; the boot without programs (two root causes) and Q35 without programs are fixed; every IPv4 UDP datagram carries its checksum; /tmp is writable on every boot.",
+    zh: "第二个补充整改包：门禁读每个程序自己的结论；启动无程序（两个根因）与 Q35 无程序已修复；UDP 数据报带校验和；每次启动 /tmp 可写。"
   },
   assets: {
     iso: {
@@ -27,9 +27,9 @@ window.SITE_DATA = {
     },
     src: {
       name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip",
-      size: 17666974,
-      size_h: "16.8 MiB",
-      sha256: "9586de41bd30a69114d12a1b566bfd25b7eee0c946254f0c377d036ac14922cd",
+      size: 17683052,
+      size_h: "16.9 MiB",
+      sha256: "2d88d26e4a5cc345fa23cdba6f4148a51ad4b70ab50f870dca171c4c82a3a74b",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip"
     },
     ota: {
@@ -72,9 +72,9 @@ window.SITE_DATA = {
       },
       src: {
         name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip",
-        size: 17666974,
-        size_h: "16.8 MiB",
-        sha256: "9586de41bd30a69114d12a1b566bfd25b7eee0c946254f0c377d036ac14922cd",
+        size: 17683052,
+        size_h: "16.9 MiB",
+        sha256: "2d88d26e4a5cc345fa23cdba6f4148a51ad4b70ab50f870dca171c4c82a3a74b",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip"
       }
     }
