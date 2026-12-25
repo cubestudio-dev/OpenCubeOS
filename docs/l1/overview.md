@@ -9,11 +9,11 @@ L0 exposes is small, numbered and complete - so apps can exist.
 ## The layers
 
 ```
-L1  ush (the boot shell) + 284 registry programs
+L1  ush (the boot shell) + 316 registry programs
     in ocos/l1apps/<name>/main.c - freestanding C against
     ocos/interface/*.h
      |
-    SYS_L1SVC(cat, op, arg, out, cap)   20 categories, ~245 ops
+    SYS_L1SVC(cat, op, arg, out, cap)   20 categories, 239 ops
     SYS_* (open/read/write/fork/execve/wait4/readline/getch/...)
      |
 L0  Open Cube OS service kernel
@@ -41,12 +41,13 @@ mirror regenerates with `tools/gen_l1svc_ops.py`.
 
 ## The counts that matter
 
-- **284 registry programs** - 276 historical commands (the
-  interface-freeze floor; commands are added, never removed) plus
-  the 8 merged mega-apps.
+- **316 registry programs** in the default build (283 folder apps
+  plus 33 flat programs; 9 `tui*` folders are skipped under
+  `CONFIG_TUI=n`). The regression gate floors the `help -a` listing at
+  292: commands are added, never removed.
 - **20 L1SVC categories** (time/block/nic/snd/power/ota/fs/net/
   health/klog/watchdog/crypto/l1/display/input/camera/usb/ocire/
-  diag/tui), ~245 numbered ops.
+  diag/tui), 239 numbered ops.
 - Every program ships `i18n/{en,zh}.json` - the build fails on a
   missing resource (a program without translations is a delivery
   violation, not a warning).

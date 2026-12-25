@@ -68,7 +68,7 @@ them: [build-reference](build-reference.md).
 | `gen_font_gz.py` | wrap the six Chinese font tables into one gzip blob — identity-window relief: the kernel must end below 0x400000 (user address spaces leave 0x400000–0x600000 empty); ~298 KiB of raw `.rodata` becomes a lazily-inflated stream |
 | `gen_l0_i18n.py` | `etc/i18n/l0/{en,zh}.json` (49 keys each) → key-sorted lookup tables in `core_lib_i18n_data.c` for the `l0_tr_()` binary search |
 | `gen_pinyin_phrase.py` | `tools/ime_phrases.txt` → pinyin-sorted phrase table (longest-match-first); tone-free pinyin composes from the kernel single-char table — no pypinyin (CI clean-env fix) |
-| `apply_i18n_hints.py` | write the `_hint` (en, zh) pair into every program's `i18n/{en,zh}.json` — hand-authored dictionary for all 274 programs |
+| `apply_i18n_hints.py` | write the `_hint` (en, zh) pair into every program's `i18n/{en,zh}.json` — hand-authored dictionary for every registry program |
 | `apply_tool_i18n.py` | route the file-tool apps' user-facing sentences through `tr_()` (gettext model: key = English sentence; ZH keys carry REAL newlines — the v1 literal-`\n` keys never matched) |
 
 ## 4. Docs & evidence generators (3)

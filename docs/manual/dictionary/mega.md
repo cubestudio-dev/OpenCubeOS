@@ -10,7 +10,7 @@
 | Function | disk / filesystem wizard (no args) or verbatim block+fs ops |
 | Usage | `disk-tool            (interactive menu` |
 | Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `direct` |
-| Op table | ahci, nvme, ata, dskstat, lsblk, parted, mkfs.fat32, mkfs.exfat, mkfs.ext4, fsck, sync, ahci_test, nvme_test, ata_dma_test, virtio_blk_test, disk_rw_test, partition_test, fs_mount_test, real_hw_test, abdisk, install, grub-install, abcfg, mount, mounts, umount, fatmount, fatstat, tree |
+| Op table | ahci, nvme, ata, dskstat, lsblk, parted, mkfs.fat32, mkfs.exfat, mkfs.ext4, fsck, sync, ahci_test, nvme_test, ata_dma_test, virtio_blk_test, disk_rw_test, partition_test, fs_mount_test, real_hw_test, virtio_blk_stress, scsi_stress, virtio_blk_conc, abdisk, install, grub-install, abcfg, ahci_status, ahci_stress, nvme_status, nvme_stress, nvme_conc, nvme_fault, mount, mounts, umount, fatmount, fatstat, tree |
 | Return codes | 0, 1 |
 
 **Executed example**:
@@ -18,6 +18,8 @@
 ```
 disk-tool lsblk
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 Disk cache: 0/64 slots  hits=0 misses=0
 ush> 
 ```
@@ -158,7 +160,6 @@ ush>
 | Name | power |
 | Category | The 8 merged apps |
 | Function | power wizard (no args) or verbatim power ops (shutdown/reboot/halt/sleep) |
-| Usage | `power            (interactive menu` |
 | Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `direct` |
 | Op table | shutdown, poweroff, reboot, halt, sleep, suspend, poweroff_test, suspend_test, halt_test, reboot_test |
 | Return codes | 0, 1 |
@@ -313,7 +314,7 @@ ush>
 
 ```
 update status
-update: current version: 3.0.0-NAK
+update: current version: 3.0.0-WP-11b-realtek-wired-nic-fix3
 update: current boot: ISO
 update: next boot: (default)
 update: available: unknown (run update or checkupdate)

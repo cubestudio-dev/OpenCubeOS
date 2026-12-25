@@ -22,7 +22,7 @@
 
 `tools/run_fix4_regression.py` 启动 ISO（512M、
 `-serial mon:stdio`、e1000 user 网络、供帧缓冲断言使用的
-HMP monitor unix socket），等待 `ush>`，运行 24 条命令，
+HMP monitor unix socket），等待 `ush>`，运行 25 条命令，
 然后检查。每个模式都限定在唯一一条命令的输出分节内
 （BUG #64 修复：全日志匹配在结构上永远为真），并剥离回显
 的命令行，使含名字的模式永远无法自欺满足。

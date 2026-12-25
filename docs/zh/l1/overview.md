@@ -8,11 +8,11 @@ L0 是一个纯服务内核：它以启动 `ush`（ring-3 shell）完成启动�
 ## 分层
 
 ```
-L1  ush (the boot shell) + 284 registry programs
+L1  ush (the boot shell) + 316 registry programs
     in ocos/l1apps/<name>/main.c - freestanding C against
     ocos/interface/*.h
      |
-    SYS_L1SVC(cat, op, arg, out, cap)   20 categories, ~245 ops
+    SYS_L1SVC(cat, op, arg, out, cap)   20 categories, 239 ops
     SYS_* (open/read/write/fork/execve/wait4/readline/getch/...)
      |
 L0  Open Cube OS service kernel
@@ -39,11 +39,12 @@ L0  Open Cube OS service kernel
 
 ## 关键数字
 
-- **284 个注册表程序** - 276 个历史命令（接口冻结下限；命令
-  只增不减）加上 8 个合并的大应用。
+- **316 个注册表程序**（默认构建：283 个目录应用加 33 个平坦程序；
+  9 个 `tui*` 目录在 `CONFIG_TUI=n` 下被跳过）。回归门把 `help -a`
+  的列出来下限定在 292：命令只增不减。
 - **20 个 L1SVC 类别**（time/block/nic/snd/power/ota/fs/net/
   health/klog/watchdog/crypto/l1/display/input/camera/usb/ocire/
-  diag/tui），约 245 个编号操作。
+  diag/tui），239 个编号操作。
 - 每个程序都附带 `i18n/{en,zh}.json` - 缺资源则构建失败
   （一个没有翻译的程序是交付违规，不是警告）。
 

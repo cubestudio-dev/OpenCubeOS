@@ -13,12 +13,12 @@
 ```
 badapp
 badapp: trying kernel access
-
+H
 *** EXCEPTION 14: #PF Page Fault ***
   error_code=0x0000000000000005  rip=0x000000000040001D  cs=0x0000000000000033  rflags=0x0000000000010202
   rsp=0x000000003FFFFEE0  ss=0x000000000000003B
   cr2=0x00000000FD000000  (faulting address)
-*** KILLING user process (pid=18) due to exception 14, kernel continues ***
+*** KILLING user process (pid=20) due to exception 14, kernel continues ***
 [user] process killed by exception (vector=14), kernel continues
 ush> 
 ```
@@ -71,11 +71,10 @@ ush>
 exec_test
 exec_test: start
 exec_test: parent waiting
-exexec_test: child execing hellohello from userspaceexec_test: PASS
+exexec_test: child execing hellohello from userspace
+exec_test: PASS
 eush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### fdref_test
 
@@ -83,13 +82,14 @@ eush>
 |---|---|
 | 名称 | fdref_test |
 | 分类 | 内核时代测试程序（散装源码） |
+| 功能 | WP-11b-realtek-wired-nic-fix2: the scratch file lives under /tmp (the |
 
 **实际执行示例**：
 
 ```
 fdref_test
 FDREF PASS
-[user] process 4 exited (code=0)
+[user] process 6 exited (code=0)
 ush> 
 ```
 
@@ -106,11 +106,9 @@ ush>
 ```
 fork_test
 fork_test: start
-parent: pid=17 ppid=1 child=18child: pid=18 ppid=17fork_test: PASS
- ush> 
+child: pid=5 ppid=4parent: pid=4 ppid=1 child=5fork_test: PASS
+ush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### g6_exec_a
 
@@ -160,13 +158,15 @@ ush>
 ```
 g6_oom
 g6_oom: start
-
-*** EXCEPTION 14: #PF Page Fault ***
-  error_code=0x0000000000000007  rip=0x00000000004000D4  cs=0x0000000000000033  rflags=0x0000000000010246
-  rsp=0x000000003FFFFEE0  ss=0x000000000000003B
-  cr2=0x000000003C000000  (faulting address)
-*** KILLING user process (pid=10) due to exception 14, kernel continues ***
-[user] process killed by exception (vector=14), kernel continues
+g6_oom: mmap pages = 15360g6_oom: fork failed cleanly (-1)
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: child image intact
+g6_oom: clean fork failures = 1g6_oom: PASS
 ush> 
 ```
 
@@ -187,13 +187,13 @@ g6_test: T2 fork-mmap-inherit start
 S0
 S1
 S2
-SP
 SC
+SP
 g6_test: =PASS=
 g6_test: T5 per-proc-cwd start
 g6_test: =PASS=
 g6_test: T1 exit0-reap start
-[user] process 15 exited (code=42)
+[user] process 23 exited (code=42)
 g6_test: =PASS=
 g6_test: T3 write2-no-reader start
 g6_test: =PASS=
@@ -204,8 +204,14 @@ g6_test: =PASS=
 g6_test: T7 solib-reject start
 g6_test: =PASS=
 g6_test: T6 solib-window start
-g6_test: T6 dlopen count = 3788g6_test: =PASS=
-g6_test: failed tests = 0g6_test: PASS
+g6_test: T6 dlopen count = 4085
+g6_test: =PASS=
+g6_test: T8 syscall-tick-wait start
+g6_test: T8 child FAIL connect ran long past its budget, ms = 
+6241
+g6_test: T8 FAIL
+g6_test: failed tests = 1
+g6_test: FAIL
 ush> 
 ```
 
@@ -238,7 +244,7 @@ G7MMAP T11: PF probe armed (write to R-only page)
   error_code=0x0000000000000007  rip=0x000000000040031C  cs=0x0000000000000033  rflags=0x0000000000010206
   rsp=0x000000003FFFFEE0  ss=0x000000000000003B
   cr2=0x000000003C012000  (faulting address)
-*** KILLING user process (pid=20) due to exception 14, kernel continues ***
+*** KILLING user process (pid=29) due to exception 14, kernel continues ***
 [user] process killed by exception (vector=14), kernel continues
 ush> 
 ```
@@ -255,10 +261,9 @@ ush>
 
 ```
 hello
-hello from userspaceush> 
+hello from userspace
+ush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### int3_user
 
@@ -276,9 +281,9 @@ int3_user: about to int3
 *** EXCEPTION 3: #BP Breakpoint ***
   error_code=0x0000000000000000  rip=0x0000000000400019  cs=0x0000000000000033  rflags=0x0000000000010202
   rsp=0x000000003FFFFEE0  ss=0x000000000000003B
-*** KILLING user process (pid=17) due to exception 3, kernel continues ***
+*** KILLING user process (pid=19) due to exception 3, kernel continues ***
 [user] process killed by exception (vector=3), kernel continues
-*** IST-exit: vector=3 exit-stack rsp=0x00000000003FBFD0 [off-IST2 OK]
+*** IST-exit: vector=3 exit-stack rsp=0x00000000003E2FD0 [off-IST2 OK]
 ush> 
 ```
 
@@ -300,7 +305,7 @@ ld_so
   error_code=0x0000000000000005  rip=0x000000001000192D  cs=0x0000000000000033  rflags=0x0000000000010212
   rsp=0x000000003FFFFEA8  ss=0x000000000000003B
   cr2=0x0000000008000018  (faulting address)
-*** KILLING user process (pid=29) due to exception 14, kernel continues ***
+*** KILLING user process (pid=32) due to exception 14, kernel continues ***
 [user] process killed by exception (vector=14), kernel continues
 ush> 
 ```
@@ -312,15 +317,12 @@ ush>
 | 名称 | loop |
 | 分类 | 内核时代测试程序（散装源码） |
 
-**实际执行示例**：
+**实际执行示例**:
 
 ```
-run loop
-started pid=3
-loop: running
+loop        （采集会话中执行过；它是死循环，永不返回提示符——会话
+            被重置，因此没有返回的记录）
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### main_dyn
 
@@ -345,16 +347,17 @@ ush>
 |---|---|
 | 名称 | mmap_multi |
 | 分类 | 内核时代测试程序（散装源码） |
+| 功能 | WP-11b-realtek-wired-nic-fix2 (two stale expectations removed): |
 
 **实际执行示例**：
 
 ```
 mmap_multi
-parent: mmap=1006632960child: mmap=1006637056mmap_multi: BAD child aparent: readback=PAAAmmap_multi: PASS
-mmush> 
+parent: mmap=1006632960child: mmap=1006637056child: readback=CBBB
+child status = 0parent: readback=PAAA
+mmap_multi: PASS
+ush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### mmap_test
 
@@ -374,21 +377,21 @@ mmap_test: mprotect done
 mmap_test: PASSush> 
 ```
 
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
-
 ### mprotect_test
 
 | 字段 | 值 |
 |---|---|
 | 名称 | mprotect_test |
 | 分类 | 内核时代测试程序（散装源码） |
+| 功能 | WP-11b-realtek-wired-nic-fix2: the three success strings were written |
 
 **实际执行示例**：
 
 ```
 mprotect_test
 MPROTECT_KERNEL_REJECTED
-MMPROTECT_USER_OKPASS
+MPROTECT_USER_OK
+PASS
 ush> 
 ```
 
@@ -428,29 +431,33 @@ p3_test: startp3_test: PASS_P3123
 push> 
 ```
 
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
-
 ### pf_test
 
 | 字段 | 值 |
 |---|---|
 | 名称 | pf_test |
 | 分类 | 内核时代测试程序（散装源码） |
+| 功能 | WP-11b-realtek-wired-nic-fix2: the page is now the LAST page of the |
 
 **实际执行示例**：
 
 ```
 pf_test
-PF-A LEAKED (P=1 fault grew stack: data lost + frames leaked)
-[user] process 10 exited (code=0)
 
 *** EXCEPTION 14: #PF Page Fault ***
-  error_code=0x0000000000000007  rip=0x00000000004000A7  cs=0x0000000000000033  rflags=0x0000000000010202
+  error_code=0x0000000000000007  rip=0x00000000004001C5  cs=0x0000000000000033  rflags=0x0000000000010246
+  rsp=0x000000003FFFFEE0  ss=0x000000000000003B
+  cr2=0x000000003FFEFF00  (faulting address)
+*** KILLING user process (pid=10) due to exception 14, kernel continues ***
+[user] process killed by exception (vector=14), kernel continues
+
+*** EXCEPTION 14: #PF Page Fault ***
+  error_code=0x0000000000000007  rip=0x0000000000400223  cs=0x0000000000000033  rflags=0x0000000000010202
   rsp=0x000000003FFEFEE0  ss=0x000000000000003B
   cr2=0x000000003FFEFEE0  (faulting address)
 *** KILLING user process (pid=11) due to exception 14, kernel continues ***
 [user] process killed by exception (vector=14), kernel continues
-PF-T DONE
+PF-A status = 142PF-B status = 142pf_test: PASS (both children killed by #PF: P=1 rejected, growth bounded)
 [user] process 9 exited (code=0)
 ush> 
 ```
@@ -487,8 +494,6 @@ pipe_test
 pipe_test: startpipe_test: parent readinpipe_test: got 'HHELLO from child'
 ppipe_test: PASSush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### priv_test
 
@@ -544,8 +549,6 @@ select_test: startselect_test: parent selectingselect_test: pipe ready (PASS)
 selselect_test: PASSush> 
 ```
 
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
-
 ### select_zero_test
 
 | 字段 | 值 |
@@ -584,8 +587,6 @@ ssignal_test: child sending SIGUSR1
 signal_test: SIGNAL CAUGHT
 ssignal_test: PASSush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### sigsegv_test
 
@@ -640,14 +641,12 @@ ush>
 
 ```
 sse_test
-SSE parent OK
 SSE child  OK
-[user] process 9 exited (code=0)
-[user] process 8 exited (code=0)
+[user] process 5 exited (code=0)
+SSE parent OK
+[user] process 4 exited (code=0)
 ush> 
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### stackovf
 
@@ -662,7 +661,6 @@ ush>
 ```
 stackovf
 stackovf: fork+recursion (4 KiB frames, no handler)
-stackovf: parent waiting for child
 stackovf: child recursing - expect kill at the boundary
 
 *** EXCEPTION 14: #PF Page Fault ***
@@ -671,7 +669,8 @@ stackovf: child recursing - expect kill at the boundary
   cr2=0x000000003FFEFE58  (faulting address)
 *** KILLING user process (pid=3) due to exception 14, kernel continues ***
 [user] process killed by exception (vector=14), kernel continues
-STACKOVF-TEST DONE (child killed, kernel alive)
+stackovf: parent waiting for child
+STACKOVF-TEST DONE (child killed by #PF, status 142, kernel alive)
 [user] process 2 exited (code=0)
 ush> 
 ```

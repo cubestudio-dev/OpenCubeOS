@@ -132,7 +132,7 @@ MB2 解析，宿主编译器上开 ASAN）。这里的一次回归比
 | 需求 | 页面 |
 |---|---|
 | 串口/klog/崩溃证据、寄存器解读、故障注入 | [debug-handbook.md](debug-handbook.md) |
-| 约 93 个测试程序、诊断深度、隐藏开关 | [debug-interfaces.md](debug-interfaces.md) |
+| 119 个测试程序与探针、诊断深度、隐藏开关 | [debug-interfaces.md](debug-interfaces.md) |
 | 内部调用路径（execve、L1SVC、RX、块 IO、崩溃、OTA） | [call-chains.md](call-chains.md) |
 | 内核结构体及谁在操作它们 | [data-structures.md](data-structures.md) |
 | QEMU 勘误、sendkey、OVMF | [qemu-testing.md](qemu-testing.md) |

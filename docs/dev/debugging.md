@@ -138,7 +138,7 @@ every item is a mechanism the tree already gives you:
 | Need | Page |
 |---|---|
 | Serial/klog/crash evidence, register reading, fault injection | [debug-handbook.md](debug-handbook.md) |
-| The ~93 test programs, diag depth, hidden flags | [debug-interfaces.md](debug-interfaces.md) |
+| The 119 test programs and probes, diag depth, hidden flags | [debug-interfaces.md](debug-interfaces.md) |
 | Internal call paths (execve, L1SVC, RX, block IO, crash, OTA) | [call-chains.md](call-chains.md) |
 | Kernel structures and who touches them | [data-structures.md](data-structures.md) |
 | QEMU errata, sendkey, OVMF | [qemu-testing.md](qemu-testing.md) |

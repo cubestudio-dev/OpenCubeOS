@@ -4,30 +4,35 @@
 
 # Open Cube OS
 
-OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered, and on 2026-12-25 the second supplementary package WP-11b-realtek-wired-nic-fix2 - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
+OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered, on 2026-12-25 the second supplementary package WP-11b-realtek-wired-nic-fix2, and on 2026-12-26 the third, WP-11b-realtek-wired-nic-fix3 - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-11b-realtek-wired-nic-fix2** - the
-second supplementary package of the Realtek wired NIC release. Its
-regression gates now read each program's own verdict, and the package
-says what that showed: re-graded with the strict tools, the fix1
-release logs give **26 of 33** (L1 battery) and **30 of 34** (full
-gate), and fix1's "33/33 on rtl8139" ran on QEMU's default e1000. Fixed
-with measured root causes: the boot that came up without L1 programs
-(2-4 % of the fix1 loops under host load: the IDE waits gave up before
-the emulator had reset the drive; every IDE wait now has a 2 s
-wall-clock budget, and a drive select that the emulator dropped
-while the channel was still resetting is confirmed by read-back - 200
-consecutive boots of this ISO, 0 anomalies);
-Q35 with no L1 program (two AHCI defects); a kernel panic behind
-`g6_oom` run twice in one boot (the Accessed bit made a live kernel
-page table look private); `wget` printing no body; UDP without a
-checksum; TCP loss recovery, SYN re-send and a refused connect; a
-writable `/tmp` on every boot; six tests whose verdict did not follow
-from what they ran. Environment limits (MSI/MSI-X, multi-queue/RSS,
-the RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
-**pending verification on real hardware** (真机待验). A pure L0
+Current release: **3.0.0-WP-11b-realtek-wired-nic-fix3** - the
+third supplementary package of the Realtek wired NIC release. It closes
+the three kernel items fix2 had recorded as open, each with a measured
+root cause: a bounded wait inside a syscall now ends on time (the timer
+tick stands still inside a syscall, so every bounded wait of the
+network stack is also bounded by the TSC wall clock; `g6_test` T8, a
+TCP connect to a silent host, returned after 74.5 s on the fix2 tree
+and returns after about 2.9 s); `fork` inherits the parent's mmap
+region table, so a child can `munmap` / `mprotect` the pages it
+inherits (`g6_test` T2); and the `sshd` that never printed `listening`
+was a yield orphan race in the scheduler - one `cli` window instead of
+two, with a scheduler self-test at every boot. Two test-side defects
+went with them (`g6_test` T5 is re-runnable within one boot; `hello`
+and `print_u64` print their newlines). The website and the documents
+no longer carry hand-typed figures: the site's numbers come from the
+build's code enumeration, `tools/audit/verify_website_facts.sh`
+reconciles every figure of the website, the built site, the documents
+in both languages, the history and the dictionaries against it, and
+the history surfaces (index, per-release pages, sidebar) are generated
+from the Releases API - with deep pages, in both languages, for the
+three Releases that had none (WP-10c-fix1, WP-10d, WP-11a).
+Environment limits (MSI/MSI-X, multi-queue/RSS, the
+RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
+**pending verification on real hardware** (真机待验).
+A pure L0
 service kernel (no shell, no TUI, no IME in L0) with the driver
 framework (device tree, power hooks, hotplug, failure isolation,
 deterministic init order), **316 ring-3 programs** listed by
@@ -66,8 +71,9 @@ Open Cube OS is **L0 + L1**:
 - **L1 uses services.** 316 ring-3 programs under `ocos/l1apps/`
   (one command = one app = one folder, every one listed by
   `help -a`): the default boot entry is
-  the `ush` user shell (**328 commands = 316 registry apps + 12
-  built-ins, zero commands in L0**; the 9 TUI sub-launcher
+  the `ush` user shell (**327 distinct commands = 316 registry apps
+  + 12 ush built-ins, `help` being both and counted once; zero
+  commands in L0**; the 9 TUI sub-launcher
   folders are not built in the default `CONFIG_TUI=n`
   configuration), the
   TUI desktop, the editor,
@@ -79,7 +85,7 @@ Open Cube OS is **L0 + L1**:
   updates), `direct` explicit passthrough, and classic verbatim
   dispatch with zero functionality loss.
 
-- **Not a Linux fork.** 207,642 lines of original C/assembly across
+- **Not a Linux fork.** 208,906 lines of original C/assembly across
   902 files under Apache 2.0 (verify: see *Stats* below).
 - **Boots everywhere the PC platform goes:** one hybrid BIOS + UEFI
   ISO through OCBL, the in-tree bootloader (512-byte real-mode
@@ -88,8 +94,10 @@ Open Cube OS is **L0 + L1**:
 - **A real kernel:** preemptive scheduler, 4-level paging, ring-3
   user programs with 54 syscalls, VFS over FAT32/exFAT/ext4/ramfs,
   a full TCP/IP stack with TLS 1.2/1.3 and SSH (client *and*
-  server), 38 drivers across 7 declared families plus the driver
-  framework (device tree, power hooks, hotplug, failure isolation),
+  server), 42 drivers declared through `OC_DRIVER_DECL` in six
+  hardware families (block, NIC, sound, SD, USB, wireless) plus one
+  placeholder, on the driver framework (device tree, power hooks,
+  hotplug, failure isolation),
   crash
   dumps, hardware watchdog (Intel TCO / ACPI WDAT), OTA A/B updates,
   and the WP07a boot-state monitor: six boot stages recorded into a
@@ -107,7 +115,7 @@ L0  OCOS (ocos/)          kernel + drivers + root services + the
                           numbered L1SVC ABI - no shell, no TUI
 L1  the world (ocos/l1apps/)  316 programs: ush, TUI, editor, IME,
                           one command per app, and the 8 merged
-                          mega-apps (328 commands total, all listed)
+                          mega-apps (327 distinct commands, all listed)
 ```
 
 ## Highlights
@@ -186,21 +194,21 @@ All numbers below are machine-verified at build time
 (`make api-docs` writes `docs/data/*.json`; the README verification
 command is quoted per item):
 
-- **Source code**: 207,642 lines across 902 files - ocos/ (kernel,
+- **Source code**: 208,906 lines across 902 files - ocos/ (kernel,
   drivers, services, interface, l1apps) + ocbl/ + ocire/, headers
   included, generated data blobs excluded (the generator caliber:
   `tools/gen_api_docs.py` `STAT_DIRS`/`STAT_EXCLUDE`).  Verify:
   `python3 tools/gen_api_docs.py && python3 -c "import json;d=json.load(open('docs/data/stats.json'));print(sum(v['lines'] for v in d['dirs'].values()))"`
-- **Commands**: 328 total - 316 ring-3 registry apps (one command =
+- **Commands**: 327 distinct - 316 ring-3 registry apps (one command =
   one app = one folder under `ocos/l1apps/`, the 8 merged mega-apps
-  included; all 316 listed by `help -a`) + 12 ush built-ins + 0 in
-  L0. The 9 TUI sub-launcher folders (`tui`, `tui-test`/`tui-hw`/
+  included; all 316 listed by `help -a`) + 12 ush built-ins (`help` is a
+  registry program and a built-in, counted once) + 0 in L0. The 9 TUI sub-launcher folders (`tui`, `tui-test`/`tui-hw`/
   `tui-net`/`tui-sysinfo`/`tui-time`/`tui-drv`/`tui-sys`/`tui-ext`)
   are not built in the default `CONFIG_TUI=n` configuration
   (`CONFIG_TUI=h` registers them and hides them from the listings).
   The command-count floor is enforced by the regression gate
   (>= 292).
-- **L1SVC service surface**: 20 categories / 237 numbered ops - see
+- **L1SVC service surface**: 20 categories / 239 numbered ops - see
   [INTERFACES.md](INTERFACES.md) for the exact tables.
 - **Syscalls**: 54 - verify:
   `grep -c '#define SYS_' ocos/services/sysapi/interface/svc_sysapi_syscall.h`

@@ -108,5 +108,5 @@ python3 tools/run_fix4_regression.py build/opencube.iso log.txt
 ```
 
 门禁启动 ISO、运行命令清单、断言每命令模式与注册表下限
-（>= 276）。大应用时代为向导流程增加了 `tools/` 下的 E2E 脚本
+（>= 292）。大应用时代为向导流程增加了 `tools/` 下的 E2E 脚本
 （见 [../dev/e2e-suites.md](../dev/e2e-suites.md)）。

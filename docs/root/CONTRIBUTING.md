@@ -14,8 +14,9 @@ driver bring-up, bug reports - is welcome.
    documentation, never in kernel-visible strings.
 2. **The command surface only grows.** A shell command that has shipped
    may be reworked internally, but its name and overall behaviour must
-   stay; removals break the interface contract. Register new commands
-   with `shell_register_command_ex()` and a work-package tag.
+   stay; removals break the interface contract. A new command is a new
+   ring-3 app folder under `ocos/l1apps/` with a work-package tag
+   (`tools/gen_userprogs.py` `WP_TAGS`; see `docs/l1/writing-apps.md`).
 3. **Zero warnings.** The build compiles with `-Wall -Wextra -Werror`.
    A change that introduces a warning is a broken change, on your
    machine and on CI.
@@ -38,7 +39,7 @@ driver bring-up, bug reports - is welcome.
 Follow [BUILDING.md](BUILDING.md). The short version on Linux:
 
 ```
-./build.sh iso          # kernel + bootable ISO
+tools/build.sh iso      # kernel + bootable ISO
 make test               # host-side unit tests
 ```
 
@@ -51,9 +52,10 @@ installs them with `--install`).
 - Keep the change focused: one driver, one fix, one documentation
   chapter per pull request.
 - Every kernel source file carries the SPDX header - keep it.
-- New commands: register in the matching `shell/shell_cmds_*.c`,
-  add the help line, and extend the regression expectations
-  (see `tools/run_fix4_regression.py`, the command-count baseline).
+- New commands: add a ring-3 app folder under `ocos/l1apps/` (one
+  command = one app = one folder; `tools/gen_userprogs.py` regenerates
+  the registry and the help lines from it) and raise the command-count
+  floor of the regression expectations (`tools/run_fix4_regression.py`).
 
 ### 3. Test before you push
 
@@ -149,30 +151,37 @@ numbers and the compatibility promises).
 
 **A release is not complete until the history surfaces say so.** The version
 string reaching every build artifact is only half of a release; the other half
-is that users can find and read what changed. The following three surfaces are
-part of the release itself, not optional documentation cleanup:
+is that users can find and read what changed. The history surfaces are
+generated, never hand-kept (WP-11b-fix3: the hand-kept index said one count
+over another, listed none of three releases and called a December release
+"current" on its own), and they are part of the release itself:
 
-1. **`website/assets/history-data.js`** - append one entry for the version being
-   released: `version`, `date` (the release date), `source: 'current'`,
-   the GitHub Release `url`, and a bilingual `title_en` / `title_zh` plus
-   `body_en` / `body_zh`. The summary must describe what the package actually
-   changed, in the same register as the entries around it. The website reads
-   this file - it is a data file, not markup, so there is exactly one place
-   to edit and no page to hand-maintain.
-2. **`docs/history/`** - if the release introduces a substantial subsystem or
-   closes a major defect class, add a page in the same shape as `WP-01.md`
-   through `WP-07.md` (added / fixed / live screenshots / foundation /
-   extension interfaces / known debt) and link it from `docs/history/index.md`
-   and the VitePress `History` sidebar group in
-   `website/docs-src/.vitepress/config.mts`.
-3. **The GitHub Release itself** - the tag, the title and the body. The
+1. **`docs/data/releases.json`** - the Release index, written by
+   `tools/audit/fetch_release_index.py` from the Releases API: every published
+   Release with its date and URL. Run it once the GitHub Release exists.
+2. **`docs/data/history-summaries.json`** - the bilingual `title_en` / `title_zh`
+   and `body_en` / `body_zh` of the row (hand-written prose: a summary must
+   describe what the package actually changed, in the same register as the
+   entries around it). A Release without a summary stops the generator: a
+   release cannot ship without its row.
+3. **`tools/gen_history_data.py`** writes `website/assets/history-data.js` -
+   one row per published Release, newest first, plus the archaeology rows
+   (WP-01 ... WP-07); `tools/audit/verify_website_facts.sh` runs it with
+   `--check` as a gate.
+4. **`docs/history/<version>.md` and `docs/zh/history/<version>.md`** - one page
+   per release in both languages: version, date, Release link, summary,
+   evidence. `tools/gen_history_index.py` derives the index pages, the
+   current-release pointer page and the Docs sidebar from the pages on disk
+   (`--check` is the same gate).
+5. **The GitHub Release itself** - the tag, the title and the body. The
    website and the Docs page both link to it, so an empty body leaves those
    links pointing at nothing useful.
 
 **Screenshots must be real.** Any image added to a history page is a capture of
 that exact version running (`screendump` of the ISO under QEMU, or a real
 machine). A newer build standing in for an older version is a fabrication and is
-treated like any other fabricated evidence.
+treated like any other fabricated evidence. A release without archived
+screenshots says so on its page and references its evidence files instead.
 
 **Never invent history.** Version numbers, dates, feature lists and screenshots
 all have to be traceable to an artifact: a git tag, a GitHub Release body, a
@@ -183,16 +192,18 @@ and diffing each source tree, and that is the standard for any future gap.
 
 **Acceptance for the history half of a release:**
 
-- `node -e "global.window={};require('./website/assets/history-data.js');console.log(window.OC_HISTORY.length)"`
-  includes the new version.
-- The new version's entry has a non-empty `url` that resolves to a real release
-  page.
-- The history page renders with the entry on page 1 (it is newest-first) and the
-  pager still reaches the last page.
-- Any new Docs page has at least two real screenshots and an
-  *Extension interfaces introduced* section.
+- `python3 tools/gen_history_data.py --check` and
+  `python3 tools/gen_history_index.py --check` both pass.
+- The release's row is the first row of `website/assets/history-data.js` and
+  its `url` resolves to a real release page.
+- The Docs page of the release exists in both languages and is listed by the
+  generated index; the history page shows the entry on page 1 and the pager
+  still reaches the last page.
+- Any new Docs page carries its evidence: real screenshots where they exist,
+  the verbatim Release body, the assets table with the published digests and
+  the extension-interface list, as the neighbouring pages do.
 
-### Commit and push discipline
+## Commit and push discipline
 
 This applies to **every** task, not only release tasks.
 

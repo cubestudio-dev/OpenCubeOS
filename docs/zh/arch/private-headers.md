@@ -86,7 +86,7 @@ OCIRE 日志代理是逐字契约。20 个类别：
 #define L1SVC_CAT_TUI      20   /* services/tui      */
 ```
 
-随后是 208 个 op 定义，每个服务操作一个（完整表格见
+随后是 239 个 op 定义，每个服务操作一个（完整表格见
 [syscall-ring3.md](syscall-ring3.md)）。使用者：经 `l1_api_syscall.h` 的
 `l1svc()` 包装使用它的每个 L1 应用，以及 OCIRE 代理（它把这些
 编号当 ABI 编译，而非 include）。
@@ -117,7 +117,7 @@ OCIRE 日志代理是逐字契约。20 个类别：
   `argv[1..]` 以空格连接成 256 字节 arg，用 `static char out[32768]`
   （BSS，不是栈——缓冲有 32 KiB）调用
   `sys_l1svc(cat, op, arg, out, 4096)`，打印结果；失败时打印
-  `"<name>: " tr_("svc_call_failed")`。284 个应用中的大多数就是这
+  `"<name>: " tr_("svc_call_failed")`。316 个应用中的大多数就是这
   一包装再加一行。
 - **微型字符串/IO**：`strlen_ streq_ starts_with_ strcpy_ strcat_ strcmp_ atoi_ puts_ putc_ putu_ putx_`。
 - **定宽别名**（`u64/i64/i32/u32/i8/u8`）与内核 ABI 结构体

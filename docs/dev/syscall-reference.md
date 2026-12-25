@@ -169,7 +169,7 @@ return; SIGSEGV is also delivered from ring-3 exception kills; a
 6. On success the NUL-terminated text is copied back and 0 is
    returned.
 
-The 20 categories and 208 ops reachable through this door are
+The 20 categories and 239 ops reachable through this door are
 tabulated in [interface-dictionary.md](interface-dictionary.md);
 the full call path (ring-3 wrapper -> int 0x80 -> kcap capture ->
 copy-back) is dissected in [call-chains.md](call-chains.md).

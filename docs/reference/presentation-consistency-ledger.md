@@ -1,16 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- GENERATED BASIS: tools/audit/build_fact_source.sh (fact source) +
-     tools/audit/scan_presentation.sh (presentation scan).  The ledger
-     rows below are machine-reconciled by tools/audit/verify_presentation.sh:
-     every row carries its fact key, the claim surface and the status. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DATED SNAPSHOT: the rows below record the state verified at the closing of
+     WP-presentation-consistency-audit (tools/audit/build_fact_source.sh +
+     tools/audit/scan_presentation.sh).  They are NOT re-derived and the
+     figures are NOT current: every row carries its fact key, the claim
+     surface and the status AS OF THAT PACKAGE.  The live gate since
+     WP-11b-fix3 is tools/audit/verify_website_facts.sh (every figure of
+     the website, the docs and the dictionaries against the live fact
+     source); the current numbers are in the *Stats* section of README.md. -->
 # Presentation consistency ledger (WP-presentation-consistency-audit)
 
-The single authority is the code enumeration
-(`tools/audit/build_fact_source.sh`).  Every row: what the fact is,
-where it appears, what it said before, what it says now, and the
-status.  Machine reconciliation: `tools/audit/verify_presentation.sh`
-re-derives the fact column from the tree and checks the fixed
-surfaces; the EXEMPT rows carry their reason and stay human-audited.
+**This is a dated snapshot.** It preserves the audit of one package: what
+each fact was, where it appeared, what it said before that audit and what it
+said after it.  Numbers in the rows (312 commands, 223 ops, 301 ring-3
+programs, 164,693 lines ...) are those of that release and must not be read
+as today's values - the single authority for today's values is the live
+code enumeration (`tools/audit/build_fact_source.sh`), gated by
+`tools/audit/verify_website_facts.sh`.  The EXEMPT rows carry their reason
+and stay human-audited.
 
 ## A. Numbers
 

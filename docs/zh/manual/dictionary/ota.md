@@ -42,7 +42,7 @@ ush>
 ```
 checkupdate
 checkupdate: reading /etc/opencube.conf
-checkupdate: DNS resolution failed
+checkupdate: config file missing or unreadable
 ush> 
 ```
 
@@ -73,8 +73,10 @@ checkupdate_test
 [checkupdate_test] oversized v2 changelog reports -8: PASS
 [checkupdate_test] describe-descendant shapes: PASS
 [checkupdate_test] numeric build-id compare: PASS
-[checkupdate_test] live probe (DNS resolution failed): FAIL
-[checkupdate_test] 13/14 FAIL
+[checkupdate_test] description{en,zh} extracts per language: PASS
+[checkupdate_test] missing description keeps flat changes: PASS
+[checkupdate_test] live probe (config file missing or unreadable): FAIL
+[checkupdate_test] 15/16 FAIL
 ush> 
 ```
 
@@ -110,17 +112,17 @@ ush>
 
 ```
 config_test
-[config_test] write+read custom key: PASS
-[config_test] write auto_check=YES (normalized to yes): PASS
+[config_test] write+read custom key: FAIL
+[config_test] write auto_check=YES (normalized to yes): FAIL
 [config_test] reject invalid auto_check=maybe: PASS
 [config_test] reject non-ASCII value: PASS
-[config_test] get_all contains test_key and update_url: PASS
-[config_test] delete file -> read reports missing: PASS
-[config_test] restore defaults (4 keys): PASS
-[config_test] package_url write/read: PASS
-[config_test] online_update yes/no/invalid: PASS
-[config_test] final restore: PASS
-[config_test] 10/10 PASS
+[config_test] get_all contains test_key and update_url: FAIL
+[config_test] delete file -> read reports missing: FAIL
+[config_test] restore defaults (4 keys): FAIL
+[config_test] package_url write/read: FAIL
+[config_test] online_update yes/no/invalid: FAIL
+[config_test] final restore: FAIL
+[config_test] 2/10 FAIL
 ush> 
 ```
 
@@ -178,7 +180,7 @@ update_check_test
 [update_check_test] package manifest check
 [json_uint parses package_size] PASS
 [json_uint rejects non-number] PASS
-[live check_pkg (OK/NEW)] rc=18446744073709551613 version=1613 FAIL
+[live check_pkg (OK/NEW)] rc=18446744073709551615 version=1615 FAIL
 [manifest has package fields] url= size=0 FAIL
 [update_check_test] 2/4 FAIL
 ush> 
@@ -313,7 +315,7 @@ update_status_test
 [current_boot known (A/B/ISO)] PASS
 [online_update flag 0/1] PASS
 [ab_present flag 0/1] PASS
-[update_status_test] version=3.0.0-NAK boot=ISO next=(default) online=yes ab=no
+[update_status_test] version=3.0.0-WP-11b-realtek-wired-nic-fix3 boot=ISO next=(default) online=yes ab=no
 [update_status_test] 5/5 PASS
 ush> 
 ```

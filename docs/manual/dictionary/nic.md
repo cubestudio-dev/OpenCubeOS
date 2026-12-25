@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Application dictionary - Network cards (22)
+# Application dictionary - Network cards (26)
 
 ### bcm57xx
 
@@ -93,6 +93,42 @@ e1000e_test
 ush> 
 ```
 
+### i40e
+
+| Field | Value |
+|---|---|
+| Name | i40e |
+| Category | Network cards |
+| Function | Intel X710/XL710 (i40e) status: queues, RSS, MSI-X, counters |
+| Usage | `i40e (X710/XL710` |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
+
+**Executed example**:
+
+```
+i40e
+i40e: not present
+ush> 
+```
+
+### ice
+
+| Field | Value |
+|---|---|
+| Name | ice |
+| Category | Network cards |
+| Function | Intel E810 (ice) status: identity, AQ, MAC, MSI-X, RSS; datapath scope |
+| Usage | `ice (E810` |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
+
+**Executed example**:
+
+```
+ice
+ice: not present
+ush> 
+```
+
 ### igb
 
 | Field | Value |
@@ -167,6 +203,25 @@ ixgbe_test
 ush> 
 ```
 
+### nic_offload
+
+| Field | Value |
+|---|---|
+| Name | nic_offload |
+| Category | Network cards |
+| Function | NIC hardware offload: status, on/off, TSO test, selftest |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
+
+**Executed example**:
+
+```
+nic_offload
+offload: vlan tx tci=0x00000000 filter=off
+offload: tx hw vlan=0 csum=0 tso=0; sw vlan=0 csum-completed=0
+offload: rx vlan hw=0 sw=0 filtered=0 csum-bad=0
+ush> 
+```
+
 ### nic_rw_test
 
 | Field | Value |
@@ -183,6 +238,23 @@ ush>
 nic_rw_test
 [nic_rw_test] input: 0 registered NIC(s)
 [nic_rw_test] no NICs registered => SKIP
+ush> 
+```
+
+### nic_vlan
+
+| Field | Value |
+|---|---|
+| Name | nic_vlan |
+| Category | Network cards |
+| Function | 802.1Q VLAN of the network stack: tag &lt;vid&gt;, filter on\|off\|add\|del |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
+
+**Executed example**:
+
+```
+nic_vlan
+offload: vlan tx tci=0x00000000 filter=off
 ush> 
 ```
 
@@ -285,12 +357,9 @@ ush>
 | Name | rtl8126 |
 | Category | Network cards |
 | Function | RTL8126 NIC status |
-| Usage | `rtl8126` |
-| Source | `ocos/services/net/src/svc_net_nic_cmds.c` (body), dispatched through `svc_net_nic_l1.c` |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
 
-**Executed example** (QEMU has no RTL8126 model, so the command reports the
-absent device and prints no made-up status; the same output on real hardware
-is pending verification - 真机待验):
+**Executed example**:
 
 ```
 rtl8126
@@ -304,27 +373,15 @@ ush>
 |---|---|
 | Name | rtl8126_test |
 | Category | Network cards |
-| Function | RTL8126 driver test, and the multi-queue switch of the C+ family |
-| Usage | `rtl8126_test [mq on\|off]` |
-| Source | `ocos/services/net/src/svc_net_nic_cmds.c` (body), dispatched through `svc_net_nic_l1.c` |
+| Function | RTL8126 driver test |
+| Source | `ocos/services/net/src/svc_net_nic_l1.c` |
 
-`mq on` / `mq off` asks every up chip of the C+ descriptor-ring family
-(rtl8168 / rtl8125 / rtl8126 / rtl810x) to use four receive queues plus
-RSS, or one queue, from the next poll tick; it prints how many chips were
-switched. It is the way out on a machine where the not yet hardware-verified
-multi-queue path misbehaves. Any other argument prints the usage line.
-
-**Executed example** (no RTL8126 device in QEMU: the test is skipped, no fake
-output; the switch reports zero chips):
+**Executed example**:
 
 ```
 rtl8126_test
 [rtl8126_test] device not present in this environment => SKIPPED (needs real hardware; no fake
     output is produced for absent devices)
-ush> rtl8126_test mq on
-[rtl8126_test] multi-queue=on scheduled for 0 device(s), applies on the next poll tick (see the family status command)
-ush> rtl8126_test mq bogus
-usage: <rtl family>_test [mq on|off]
 ush> 
 ```
 

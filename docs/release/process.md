@@ -103,8 +103,9 @@ line count that way).
 8. The gates in step 4 all green (paste the outputs, skip counts
    declared).
 9. Token hygiene (only last-4 ever shown).
-10. Whole-repo number consistency: 311 commands (300 ring-3 + 11
-    built-ins) / 20 categories / 221 L1SVC ops / 54 syscalls / the
+10. Whole-repo number consistency: 327 commands (316 ring-3 programs +
+    12 ush built-ins; `help` is both and is counted once) / 20 categories /
+    239 L1SVC ops / 54 syscalls / the
     current stats.json line count (recomputed every release; never a
     stale figure).
 11. CI green on the release commit (and on the tagged commit).

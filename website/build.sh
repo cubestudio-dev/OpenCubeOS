@@ -28,6 +28,14 @@ if [ ! -x node_modules/.bin/vitepress ]; then
 fi
 
 # ---- 2. sync the docs tree in (single source: ../docs) ----
+echo "--- history surfaces must be generated, not hand-kept ---"
+# WP-11b-fix3: the Docs history index, the current-release pointer page and
+# the History group of the sidebar come from tools/gen_history_index.py; the
+# website history rows from tools/gen_history_data.py.  A stale file means a
+# page or a Release was added without running them - stop here rather than
+# publish an index whose counts or links are wrong.
+python3 "$HERE/../tools/gen_history_index.py" --check || { echo "website/build.sh: history index or sidebar is stale - run: python3 tools/gen_history_index.py"; exit 2; }
+python3 "$HERE/../tools/gen_history_data.py" --check || { echo "website/build.sh: assets/history-data.js is stale - run: python3 tools/gen_history_data.py"; exit 2; }
 echo "--- syncing docs/ -> docs-src/docs/ (build-time copy) ---"
 rsync -a --delete --exclude 'archive' --exclude 'data' ../docs/ docs-src/docs/
 N=$(find docs-src/docs -name '*.md' | wc -l)
@@ -48,6 +56,12 @@ cp -f index.html architecture.html download.html about.html history.html out/
 # would nest (out/assets/assets) instead of updating the files.
 rm -rf out/assets
 cp -rf assets out/assets
+# WP-11b-fix3: the facade pages quote their figures as {stats.*} / {svc.*}
+# placeholders (resolved at runtime by app.js from assets/site-data.js).
+# Resolve them in the deployed copies too, so the published HTML carries
+# the figures for readers without JavaScript; an unknown key stops the
+# build - a deployed "{stats.x}" would be a bug.
+python3 "$HERE/../tools/site_resolve_stats.py" out
 # WP06d-site_fix: the deploy root must carry the custom-domain pair
 # itself - CNAME (content: the bare domain, no trailing newline) and
 # .nojekyll (empty; stops GitHub Pages from running Jekyll over the

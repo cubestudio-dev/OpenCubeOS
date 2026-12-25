@@ -67,7 +67,7 @@
 | `gen_font_gz.py` | 把六张中文字体表包成一个 gzip 块——恒等窗口减压：内核必须结束于 0x400000 之下（用户地址空间让 0x400000–0x600000 留空）；约 298 KiB 的裸 `.rodata` 变成惰性解压流 |
 | `gen_l0_i18n.py` | `etc/i18n/l0/{en,zh}.json`（各 49 键）→ `core_lib_i18n_data.c` 中按键排序的查找表，供 `l0_tr_()` 二分查找 |
 | `gen_pinyin_phrase.py` | `tools/ime_phrases.txt` → 拼音排序的词组表（最长匹配优先）；无声调拼音由内核单字表合成——不用 pypinyin（CI 干净环境修复） |
-| `apply_i18n_hints.py` | 把 `_hint`（en, zh）对写进每个程序的 `i18n/{en,zh}.json`——覆盖全部 274 个程序的手写词典 |
+| `apply_i18n_hints.py` | 把 `_hint`（en, zh）对写进每个程序的 `i18n/{en,zh}.json`——覆盖每个注册表程序的手写词典 |
 | `apply_tool_i18n.py` | 让文件工具应用的用户可见句子过 `tr_()`（gettext 模型：键 = 英文句子；ZH 键带真实换行——v1 的字面 `\n` 键从未匹配上） |
 
 ## 4. 文档与证据生成器（3）

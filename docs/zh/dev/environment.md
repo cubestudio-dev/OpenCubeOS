@@ -90,7 +90,7 @@ ocos/interface/   ring 3 契约头文件（10 个 NAK l1_* 文件）：
                   l1_i18n_res.h、l1_wizard_api.h、l1_fs_api.h、
                   l1_editor_core.h、l1_diag_cmds.h、l1_api_surface.h、
                   l1_crt_entry.asm
-ocos/l1apps/      one command = one app = one folder (284 programs)
+ocos/l1apps/      one command = one app = one folder (316 programs)
                   + _i18n/ for the flat legacy test programs
 ocire/            the independent recovery kernel (second L0)
 ocbl/             the in-tree bootloader (BIOS stage1 + EFI entry)

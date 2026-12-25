@@ -1,27 +1,31 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- GENERATED zh mirror of the repository-root ARCHITECTURE.md - maintained by
+     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
+     the source of truth is the root file. Entries: 8, translated in full: 8,
+     title only: 0, body only: 0, English verbatim: 0 -->
+
 # Open Cube OS 架构
 
-本文档描述 3.0.0-WP-boot-stack-vmware-and-nak-rebase 时点的代码树——下文点名的
-每个组件都是你能打开的真实文件。行数与逐目录明细在
-`docs/data/stats.json`（重新生成：`make api-docs`）。
+本文描述仓库默认分支上真实存在的树——下面点名的每个组件都是
+你可以打开的真实文件。行数与各目录的明细在 `docs/data/stats.json`
+（重新生成：`make api-docs`）。
 
 ## 两个环
 
 Open Cube OS 是一个双环系统：
 
-- **L0——提供服务。** 纯服务内核：核心机制、驱动、根
-  服务和接口面。3.0.0-WP03 彻底删除了 L0 用户面——`oc>`
-  shell、每条 shell 命令、TUI 框架和输入法引擎都不见了；
-  L0 在 `L0 ready, waiting for L1` 完成启动，把机器交给默认
-  的 Ring-3 入口。
-- **L1——使用服务。** 经扩展面（`SYS_L1SVC` 操作表
-  和经典 syscall ABI）触达 L0 能力的 Ring-3 用户应用。
-  3.0.0-WP04 把每条命令都移进了 L1：**`ocos/l1apps/` 下的
-  301 个程序**（含 8 个合并大应用）——一条命令 = 一个应用 =
-  一个文件夹。默认启动项是 Ring-3 的 `ush` shell
-  （`ocos/kernel/core_boot_l1launch.c` 中的
-  `OC_L1_APP_DECL("ush", ..., dflt=1)`）；**312 条命令 = 300 个
-  注册表应用 + 11 个 ush 内建，L0 里零条**。
+- **L0——提供服务。** 一个纯服务内核：核心机制、驱动、根服务与
+  接口面。3.0.0-WP03 彻底删除了 L0 用户面——`oc>` shell、每一条
+  shell 命令、TUI 框架与输入法引擎都不复存在；L0 在
+  `L0 ready, waiting for L1` 处结束启动，把机器交给默认的 ring-3
+  入口。
+- **L1——使用服务。** ring-3 用户应用，经扩展面（`SYS_L1SVC` op 表与
+  经典 syscall ABI）触达 L0 能力。3.0.0-WP04 把每条命令都搬进了 L1：
+  **`ocos/l1apps/` 下 316 个程序**（含 8 个合并的大应用）——一条命令 =
+  一个应用 = 一个文件夹。默认启动入口是 ring-3 的 `ush` shell
+  （`ocos/kernel/core_boot_l1launch.c` 里的
+  `OC_L1_APP_DECL("ush", ..., dflt=1)`）；**327 条不同的命令 = 316 个
+  注册表应用 + 12 个 ush 内建（`help` 两者皆是），L0 中零条**。
 
 ```
               OCBL - the in-tree bootloader (hybrid BIOS + UEFI ISO)
@@ -36,7 +40,7 @@ Open Cube OS 是一个双环系统：
                                |  kmain (ocos/kernel/core_boot_main.c)
         +-------------------------+-------------------------+
         |  PHASE 1  kernel core mechanisms                  |
-        |    core/console (serial/fb platform text layer),  |
+        |    console (serial/fb platform text layer),       |
         |    IDT/PIC/exceptions, PIT, PMM/VMM/heap,         |
         |    scheduler/sync, userspace, registry,           |
         |    ACPI/PCIe/watchdog-hw/chipset, RTC/HPET        |
@@ -60,52 +64,56 @@ Open Cube OS 是一个双环系统：
           OCBL menu; the 2.x oc> recovery fallback is gone)
 ```
 
-（启动会为中段各阶段打印 `boot chain N/4` 标记；
-`tools/check_deps.py` 为下面的层方向把关。）
+（启动为中间各阶段打印 `boot chain N/4` 标记；
+`tools/check_deps.py` 守卫下面的层次方向。）
 
-## L0 树（3.0.0-WP03 布局）
+## L0 树（3.0.0 布局）
 
 ```
-ocos/kernel/
-  boot/     the composition root: boot.S, long mode entry, the
-            multiboot2 header/stub, kmain.c, the L1 launcher and the
-            boot self-tests. May depend on every layer.
-  core/     kernel mechanisms: scheduling, sync, timers, usermode,
-            the panic slots (arch_exceptions), the declaration
-            registry, the captured-output primitive, mem/, lib/
-            (string/log/klog-ring/config-kv), console/ (the mb2
-            framebuffer platform text layer), arch/{x86_64,arm64,
-            riscv} and generated/.  Depends on nothing above it.
-  drivers/  hardware drivers, one folder per family (block, nic,
-            snd, usb, input, pci, acpi, i2c, time, wireless,
-            bluetooth, sd, camera, misc, scsi).  No services
-            dependencies.
-  services/ root services - the folder is the interface facet:
-            fs block net audio font encoding display loader
-            selfhost ocembed | sysapi ipc klog health crash
-            (+ time power crypto camera usb bodies).  May depend on
-            core/ and drivers/ (and, where a real dependency
-            exists, on other services - fs before selfhost, for
-            example).
-ocos/l1apps/     the ring-3 world: 300 programs (267 app folders + 8 flat
-            .c + 25 flat .asm) - ush (the only OC_L1_APP_DECL default
-            entry), the TUI desktop family, the editor, the Chinese
-            console + IME, and one command per app (built by
-            `make l1apps`).
-ocbl/       OCBL, the in-tree bootloader (BIOS stage 1 + EFI entry,
-            the boot menu, the ocbl-install target) - a separate
-            freestanding build (ocbl/ocbl.mk). NOT part of L0.
-ocire/      the independent recovery kernel (a separate freestanding
-            binary, own build in ocire/ocire.mk).  NOT part of L0.
+ocos/kernel/      L0 服务内核，一个扁平文件夹：core_boot_*.c
+                  （组合根——启动入口、长模式入口、kmain、L1 启动器、
+                  启动自检；可依赖每一层）与 core_* 机制（串口/fb
+                  控制台平台文本层、i18n 表、klog 环、配置存储、
+                  调度、同步、定时器、用户态、PMM/VMM/堆、注册表）、
+                  arch/（x86_64、arm64、riscv）与 generated/
+                  （config_gen.h、version_gen.h、启动数据块）。
+                  不依赖其上任何东西。
+ocos/drivers/     硬件驱动，一个家族一个文件夹（audio bus
+                  display framework input misc net storage time
+                  usb），位于驱动框架（drv_framework.c）之上。不依赖
+                  服务。
+ocos/services/    根服务——文件夹即接口切面：audio block camera
+                  crash crypto diag display encoding font fs
+                  health ipc klog l1 loader net ocembed power
+                  selfhost sysapi time tui usb watchdog，位于
+                  svc_framework.c 之上。可依赖 ocos/kernel 与
+                  ocos/drivers/（并且，在存在真实依赖处，可依赖其他
+                  服务——例如 fs 先于 selfhost）。
+ocos/interface/   每个 ring-3 程序都据其编译的头文件契约
+                  （l1_api_*.h、l1_svc_ops.h、l1_crt_entry.asm、…）
+                  ——自身绝不是应用。
+ocos/l1apps/      ring-3 世界：316 个程序（283 个程序文件夹 + 7 个
+                  平坦 .c + 26 个平坦 .asm）——ush（唯一
+                  OC_L1_APP_DECL 的应用兼默认入口）、编辑器、
+                  中文控制台 + 输入法，以及每个应用一条命令（由
+                  tools/gen_userprogs.py 发现，`make userprogs`
+                  构建）。
+ocbl/       OCBL，树内引导加载器（BIOS stage 1 + EFI 入口、
+            启动菜单、ocbl-install 目标）——独立的 freestanding
+            构建（ocbl/ocbl.mk）。不属于 L0。
+ocire/      独立恢复内核（独立的 freestanding 二进制，在
+            ocire/ocire.mk 中自行构建）。不属于 L0。
 ```
 
-**依赖规则**（由 `tools/check_deps.py` 强制，跑在测试矩阵中）：
-`core/` 不得依赖 `drivers/` 或 `services/`；`drivers/` 不得依赖
-`services/`。WP-03 G5 为此要求的倒置：平台控制台栈住在
-`core/console`；klog 环是核心机制，盘上汇聚点作为发射钩子
-安装自 `services/klog`；崩溃捕获住在 `services/crash`，把自己的
-处理程序装进核心持有的 panic 槽；配置存储把键值机制留在
-核心，fs 后端安装自 `services/fs`。
+**依赖规则**（由 `tools/check_deps.py` 强制执行，在测试矩阵中运行）：
+`ocos/kernel/` 不得依赖 `ocos/drivers/` 或 `ocos/services/`；
+`ocos/drivers/` 不得依赖 `ocos/services/`；`ocos/l1apps/` 不得 include
+它们中的任何一个。WP-03 G5 因此需要的倒置：平台控制台栈归内核所有
+（`ocos/kernel/core_console_*.c`）；klog 环是核心机制
+（`core_lib_klog.c`），其磁盘侧汇位于 `ocos/services/klog`，作为
+emit 钩子安装；崩溃捕获位于 `ocos/services/crash`，把它的处理器装进
+核心拥有的 panic 槽；配置存储把键值机制留在核心
+（`core_lib_config.c`），fs 后端由 `ocos/services/fs` 安装。
 
 ## 加一个文件即扩展
 
@@ -128,16 +136,16 @@ v1->v2->v3 命运记录见 INTERFACES.md）。
 Ring 3 经两扇门触达 L0：
 
 - 经典 syscall ABI
-  （`ocos/kernel/services/sysapi/core_syscall.h`，
+  （`ocos/services/sysapi/interface/svc_sysapi_syscall.h`，
   54 个系统调用），含 `SYS_L1SVC(110)`：
   `(category, op, arg, out, cap)` 由注册表路由到所属服务的
   `l1_dispatch`。
 - categories/ops 是
-  `ocos/kernel/services/sysapi/l1svc_defs.h` 中冻结的 ABI 表：
-  **20 个类别 / 190 个编号条目**（类别号 -> 所属的 services/
-  文件夹；类别 18 "ocire" 是声明的例外——OCIRE 日志代理契约
-  的 ABI 名，由 `services/ocembed/` 实现）。操作是纯 ASCII
-  文本渲染器——Ring-3 侧不格式化任何东西。
+  `ocos/services/sysapi/interface/svc_sysapi_l1svc.h` 中冻结的 ABI
+  表：**20 个类别 / 239 个编号 op**（类别号 -> 所属的 services/
+  文件夹；类别 18 "ocire" 是声明的例外——OCIRE 日志代理契约的
+  ABI 名，由 `services/ocembed/` 实现）。op 是纯 ASCII 文本
+  渲染器——ring-3 侧不格式化任何东西。
 
 ## 启动状态监视器（3.0.0-WP07a）
 

@@ -4,10 +4,10 @@
 <!-- Open Cube OS architecture page - the current 3.0.0 release
      truth: the L0/L1 split (L0 = pure service kernel + the driver
      framework, no shell/TUI/IME; L1 = the whole ring-3 world), the OCBL
-     boot flow, every ocos/ subsystem, the 300-program ocos/l1apps
-     world, the 20-service / 223-op SYS_L1SVC surface, the 311-command
-     surface (300 registry apps + 11 ush built-ins; 303 listed - 8 legacy TUI sub-launchers hidden but executable), reliability
-     mechanisms, cross-platform build.
+     boot flow, every ocos/ subsystem, the ring-3 ocos/l1apps world,
+     the SYS_L1SVC surface, the command surface (every figure is a
+     {stats.*} placeholder below, resolved from assets/site-data.js),
+     reliability mechanisms, cross-platform build.
      All numbers are read from the real tree (INTERFACES.md /
      docs/data/commands.json / svc_sysapi_l1svc.h). -->
 <html lang="en">
@@ -15,7 +15,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.architecture">Architecture - Open Cube OS</title>
-<meta name="description" content="Open Cube OS architecture: L0 is a pure service kernel (OCBL bootloader, kernel/drivers/services, no shell, no TUI) with a driver framework (device tree, power hooks, hotplug, failure isolation); L1 is the whole ring-3 world (301 programs under ocos/l1apps, the ush shell with 303 listed commands, 312 registered). 20 SYS_L1SVC services / 223 numbered ops, 54 syscalls, 38 drivers in 7 declared families, 167,195 lines.">
+<meta name="description" content="Open Cube OS architecture: L0 is a pure service kernel (OCBL bootloader, kernel/drivers/services, no shell, no TUI) with a driver framework (device tree, power hooks, hotplug, failure isolation); L1 is the whole ring-3 world ({stats.programs} programs under ocos/l1apps, the ush shell with {stats.commands} distinct commands). {stats.services} SYS_L1SVC services / {stats.interfaces} numbered ops, {stats.syscalls} syscalls, {stats.drivers} drivers in {stats.driverFamilies} declared families, {stats.lines} lines.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3C/text%3E%3C/svg%3E">
 <script>
@@ -55,7 +55,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <div class="wrap">
   <div class="dl-head">
     <h1 data-i18n="arch.h1">Architecture</h1>
-    <p class="sub" data-i18n-html="arch.sub">How the machine is put together at <span class="oc-ver">3.0.0</span>: the L0/L1 split, the OCBL boot flow, every L0 subsystem, the driver framework, the 300-program L1 world, and the 20-service SYS_L1SVC surface. Everything below is read straight from the tree.</p>
+    <p class="sub" data-i18n-html="arch.sub">How the machine is put together at <span class="oc-ver">3.0.0</span>: the L0/L1 split, the OCBL boot flow, every L0 subsystem, the {stats.programs}-program L1 world, and the {stats.services}-service SYS_L1SVC surface. Everything below is read straight from the tree.</p>
   </div>
 </div>
 
@@ -73,29 +73,29 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
          +------------------------+------------------------+
                                   |
               <span class="hb">core/</span>  main -&gt; registry -&gt; sched -&gt; syscall -&gt; crash
-             (IDT/IST - PMM/VMM/heap - syscalls 54 - klog - DRBG)
+             (IDT/IST - PMM/VMM/heap - syscalls {stats.syscalls} - klog - DRBG)
                                   |
         <span class="hb">ocos/drivers/</span>                <span class="hb">ocos/services/</span>
-     38 drivers in 7 families          20 service categories
+     {stats.drivers} drivers in {stats.driverFamilies} family names      {stats.services} service categories
      block nic snd usb wireless        time fs block nic snd
-     sdio (OC_DRIVER_DECL)             net ota power health
+     sdio placeholder (OC_DRIVER_DECL) net ota power health
      + <span class="hl">framework/ (.oc_drvi):</span>          klog watchdog crypto l1
        device tree - power hooks -     display input camera usb
        hotplug queue - failure         ocembed diag tui ...
        isolation - init order
        (OC_DRIVER_INFO_DECL)
-     <span class="hl">SYS_L1SVC(110): 20 services / 223 numbered ops</span>
+     <span class="hl">SYS_L1SVC(110): {stats.services} services / {stats.interfaces} numbered ops</span>
                                   |
-                     <span class="hb">ocos/l1apps/</span>  301 programs - ush (default entry, ring 3)
+                     <span class="hb">ocos/l1apps/</span>  {stats.programs} programs - ush (default entry, ring 3)
                      one command = one app = one folder
                                   |
          <span class="hl">L0 ready, waiting for L1 -&gt; exit/failure -&gt; L0 halts (reboot or the OCBL menu)</span>
 </pre></div>
     <div class="feat-grid">
       <div class="feat"><div class="k">l0</div><h3 data-i18n="arch.layers.l0.h">L0 - the pure service kernel</h3>
-        <p data-i18n-html="arch.layers.l0.p">Boot, memory, scheduling, ring-3, VFS, networking, drivers, crash machinery, OTA - laid out as <b>boot/ core/ ocos/drivers/ ocos/services/</b>. 167,195 lines across the tree, zero external runtime dependencies, <b>zero interactive user surface</b>: no shell, no commands, no TUI, no IME live in L0.</p></div>
+        <p data-i18n-html="arch.layers.l0.p">Boot, memory, scheduling, ring-3, VFS, networking, drivers, crash machinery, OTA - laid out as <b>boot/ core/ ocos/drivers/ ocos/services/</b>. {stats.lines} lines across the tree, zero external runtime dependencies, <b>zero interactive user surface</b>: no shell, no commands, no TUI, no IME live in L0.</p></div>
       <div class="feat"><div class="k">l1</div><h3 data-i18n="arch.layers.l1.h">L1 - the ring-3 world</h3>
-        <p data-i18n-html="arch.layers.l1.p"><b>301 programs under ocos/l1apps/</b> (267 app folders + 8 flat .c + 25 flat .asm): ush, the TUI desktop, the editor, the Chinese console + pinyin IME, and one command per app - <b>312 commands = 300 registry apps + 11 ush built-ins</b> (<b>303 listed</b>: the 8 legacy tui-* sub-launchers stay registered and directly executable, hidden from help/help -a/help -w and the desktop tree), all served through the <b>20-service SYS_L1SVC surface (223 numbered ops)</b>.</p></div>
+        <p data-i18n-html="arch.layers.l1.p"><b>{stats.programs} programs under ocos/l1apps/</b> ({stats.appDirs} app folders + {stats.flatC} flat .c + {stats.flatAsm} flat .asm): ush, the editor, the Chinese console + pinyin IME, and one command per app - <b>{stats.commands} distinct commands = {stats.programs} registry programs + {stats.builtins} ush built-ins</b> (<b>all listed</b>; <code>help</code> is a registry program and a built-in, counted once; the {stats.notBuilt} tui-* sub-launcher folders are not built in the default CONFIG_TUI=n build), all served through the <b>{stats.services}-service SYS_L1SVC surface ({stats.interfaces} numbered ops)</b>.</p></div>
       <div class="feat"><div class="k">why</div><h3 data-i18n="arch.layers.why.h">Why split at all</h3>
         <p data-i18n-html="arch.layers.why.p">A service kernel must stay minimal and trustworthy; user-facing growth happens above it. The kernel self-tests, watchdog, crash policy and log readers stay in L0 as <i>services</i>; if the ring-3 world cannot start, L0 says so honestly and halts - the guidance is a reboot or the OCBL boot menu (there is deliberately no L0 shell to fall back to).</p></div>
     </div>
@@ -109,19 +109,19 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     <div class="steps">
       <div class="step"><div class="n">1</div><div>
         <h3 data-i18n="arch.boot.t1.h">OCBL - the self-written bootloader</h3>
-        <p data-i18n="arch.boot.t1.p">One ISO carries both paths: a 512-byte real-mode stage 1 (El Torito / MBR) for legacy BIOS, and an EFI entry for UEFI. OCBL scans the disks dynamically, shows a boot menu with a 10&nbsp;s countdown, then loads the OCOS kernel and enters long mode itself - 16-bit &rarr; 32-bit &rarr; 64-bit.</p></div></div>
+        <p data-i18n="arch.boot.t1.p">One ISO carries both paths: a 512-byte real-mode stage 1 (El Torito / MBR) for legacy BIOS, and an EFI entry for UEFI. OCBL scans the disks dynamically, shows a boot menu with a 10&amp;nbsp;s countdown, then loads the OCOS kernel and enters long mode itself - 16-bit &amp;rarr; 32-bit &amp;rarr; 64-bit.</p></div></div>
       <div class="step"><div class="n">2</div><div>
         <h3 data-i18n="arch.boot.t2.h">boot/ - the 64-bit entry</h3>
         <p data-i18n="arch.boot.t2.p">boot.S builds the GDT, maps the low identity range, switches paging on and jumps to 64-bit C code; kmain is the first C entry. The BIOS flavor arrives here from OCBL's core head; the UEFI flavor has its own EFI entry that calls the same C bring-up.</p></div></div>
       <div class="step"><div class="n">3</div><div>
         <h3 data-i18n="arch.boot.t3.h">kmain - L0 bring-up</h3>
-        <p data-i18n="arch.boot.t3.p">One OK line per subsystem: IDT + IST exception stacks, PIT at 100&nbsp;Hz, PMM over the memory map - then the declared drivers and services are collected from their link sections (OC_DRIVER_DECL / OC_SERVICE_DECL) and initialised, ending at <code>crash recovery armed</code>.</p></div></div>
+        <p data-i18n="arch.boot.t3.p">One OK line per subsystem: IDT + IST exception stacks, PIT at 100&amp;nbsp;Hz, PMM over the memory map - then the declared drivers and services are collected from their link sections (OC_DRIVER_DECL / OC_SERVICE_DECL) and initialised, ending at &lt;code&gt;crash recovery armed&lt;/code&gt;.</p></div></div>
       <div class="step"><div class="n">4</div><div>
         <h3 data-i18n="arch.boot.t4.h">L0 ready, waiting for L1</h3>
         <p data-i18n-html="arch.boot.t4.p">L0 finishes init and hands the machine to the default L1 entry declared via OC_L1_APP_DECL: <b>ush in ring 3</b>. The launcher prints <code>l1 launcher: booting 'ush' (ring 3, 18968 bytes)</code> and the boot task parks in a scheduler yield loop - there is no interactive kernel shell.</p></div></div>
       <div class="step"><div class="n">5</div><div>
-        <h3 data-i18n="arch.boot.t5.h">ush&gt; - or an honest halt</h3>
-        <p data-i18n-html="arch.boot.t5.p">The ring-3 world comes up: 300 registry apps plus 11 built-ins. If ush exits or fails to start, L0 does not pretend: it logs <code>l1 launcher: default L1 app exited; L0 halting</code> and parks in the halt loop - the honest guidance is a reboot or the OCBL boot menu. The 2.x <code>oc&gt;</code> recovery fallback was removed in WP-03.</p></div></div>
+        <h3 data-i18n="arch.boot.t5.h">ush&amp;gt; - or an honest halt</h3>
+        <p data-i18n-html="arch.boot.t5.p">The ring-3 world comes up: {stats.programs} registry programs plus {stats.builtins} ush built-ins. If ush exits or fails to start, L0 does not pretend: it logs <code>l1 launcher: default L1 app exited; L0 halting</code> and parks in the halt loop - the honest guidance is a reboot or the OCBL boot menu. The 2.x <code>oc&gt;</code> recovery fallback was removed in WP-03.</p></div></div>
     </div>
     <p class="sub" style="margin:14px 0 0;font-size:14px" data-i18n="arch.boot.test">Every release gates on this exact sequence booting clean in QEMU twice - legacy BIOS and UEFI (OVMF).</p>
   </div>
@@ -130,7 +130,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <section class="section">
   <div class="wrap">
     <h2 data-i18n="arch.mods.h">L0 subsystems - ocos/</h2>
-    <p class="sub" data-i18n="arch.mods.sub">The tree is the architecture - each directory under ocos/ (plus boot/ and core/) is one subsystem with a hard contract, and the whole user world lives beside it under ocos/l1apps/.</p>
+    <p class="sub" data-i18n="arch.mods.sub">The tree is the architecture - each directory under ocos/ is one subsystem with a hard contract, and the whole user world lives beside it under ocos/l1apps/.</p>
     <div class="tbl-scroll">
     <table class="tbl">
       <thead><tr>
@@ -139,17 +139,17 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
       </tr></thead>
       <tbody>
         <tr><td><code>boot/</code></td><td data-i18n="arch.mods.boot">64-bit entry (boot.S), kmain bring-up, the L1 launcher and the L1 self-test</td></tr>
-        <tr><td><code>core/</code></td><td data-i18n="arch.mods.core">Scheduler, syscalls (54), the app/driver/service registry, crash machinery</td></tr>
+        <tr><td><code>core/</code></td><td data-i18n="arch.mods.core">Scheduler, syscalls ({stats.syscalls}), the app/driver/service registry, crash machinery</td></tr>
         <tr><td><code>core/mem/</code></td><td data-i18n="arch.mods.mem">PMM bitmap, 4-level VMM, kmalloc heap</td></tr>
         <tr><td><code>core/lib/</code></td><td data-i18n="arch.mods.lib">String, printf, ring buffer, klog</td></tr>
-        <tr><td><code>ocos/drivers/</code></td><td data-i18n="arch.mods.drv2">38 declared drivers across 7 families (OC_DRIVER_DECL) + the WP-08 driver framework</td></tr>
-        <tr><td><code>ocos/services/</code></td><td data-i18n="arch.mods.drivers">20 service categories (OC_SERVICE_DECL_L1) - one folder per L1SVC category plus the kernel-side homes</td></tr>
+        <tr><td><code>ocos/drivers/</code></td><td data-i18n="arch.mods.drv2">{stats.drivers} declared drivers across {stats.driverFamilies} family names - block, nic, snd, usb, wireless, sdio, placeholder (OC_DRIVER_DECL) - plus the WP-08 driver framework (OC_DRIVER_INFO_DECL, .oc_drvi)</td></tr>
+        <tr><td><code>ocos/services/</code></td><td data-i18n="arch.mods.drivers">{stats.services} L1SVC service categories (OC_SERVICE_DECL_L1) - one folder per category plus the kernel-side homes</td></tr>
         <tr><td><code>ocos/services/fs/</code></td><td data-i18n="arch.mods.fs">VFS over FAT32 / exFAT / ext4 / ramfs</td></tr>
         <tr><td><code>ocos/services/net/</code></td><td data-i18n="arch.mods.net">TCP/IP, TLS, SSH client + sshd</td></tr>
         <tr><td><code>ocos/services/crypto/</code></td><td data-i18n="arch.mods.crypto">AES / SHA-256 / HMAC / DRBG, RDRAND-seeded</td></tr>
         <tr><td><code>ocos/services/ota/</code></td><td data-i18n="arch.mods.ota">A/B slots, verified update install</td></tr>
-        <tr><td><code>ocos/services/sysapi/</code></td><td data-i18n="arch.mods.sysapi">svc_sysapi_syscall.h (54) + svc_sysapi_l1svc.h (20 categories / 223 ops) - the numbered ABI</td></tr>
-        <tr><td><code>ocos/l1apps/</code></td><td data-i18n="arch.mods.l1">The ring-3 world: 301 programs - ush, the TUI desktop, the editor, the Chinese console + IME, one command per app</td></tr>
+        <tr><td><code>ocos/services/sysapi/</code></td><td data-i18n="arch.mods.sysapi">svc_sysapi_api.h + svc_sysapi_syscall.h ({stats.syscalls}) + svc_sysapi_l1svc.h ({stats.services} categories / {stats.interfaces} ops) - the numbered ABI</td></tr>
+        <tr><td><code>ocos/l1apps/</code></td><td data-i18n="arch.mods.l1">The ring-3 world: {stats.programs} programs - ush, the editor, the Chinese console + IME, one command per app</td></tr>
         <tr><td><code>ocbl/</code></td><td data-i18n="arch.mods.ocbl">OCBL, the in-tree bootloader (BIOS stage1 + EFI entry, the boot menu)</td></tr>
         <tr><td><code>ocire/</code></td><td data-i18n="arch.mods.ocire">OCIRE, the independent recovery kernel (separate L0, its own ISO)</td></tr>
       </tbody>
@@ -164,9 +164,9 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     <p class="sub" data-i18n="arch.l1.sub">Everything users actually touch is a ring-3 program under ocos/l1apps/ - the shell included. One command = one app = one folder.</p>
     <div class="feat-grid">
       <div class="feat"><div class="k">ush</div><h3 data-i18n="arch.l1.ush.h">The only shell</h3>
-        <p data-i18n="arch.l1.ush.p">ush is the default boot entry: 300 registry apps served by name, 11 built-ins (cd, export, alias, jobs, history, ...), pipes, redirection, wildcards, environment - everything a daily shell needs, all in ring 3.</p></div>
+        <p data-i18n="arch.l1.ush.p">ush is the default boot entry: {stats.programs} registry programs served by name, {stats.builtins} built-ins (cd, export, alias, jobs, history, ...), pipes, redirection, wildcards, environment - everything a daily shell needs, all in ring 3.</p></div>
       <div class="feat"><div class="k">tui</div><h3 data-i18n="arch.l1.tui.h">The TUI desktop - an L1 citizen</h3>
-        <p data-i18n-html="arch.l1.tui.p">Desktop, taskbar, menus, form widgets, a full-screen editor and the system apps live under <b>ocos/l1apps/</b> and draw through the L1SVC tui service (ocos/services/tui). The 2.x layout with tui/ inside L0 is gone since WP-04.</p></div>
+        <p data-i18n-html="arch.l1.tui.p">Desktop, taskbar, menus, form widgets, a full-screen editor and the system apps live under <b>ocos/l1apps/</b> and draw through the L1SVC tui service (services/tui). The 2.x layout with tui/ inside L0 is gone since WP-04.</p></div>
       <div class="feat"><div class="k">cjk</div><h3 data-i18n="arch.l1.cn.h">Chinese console + IME</h3>
         <p data-i18n-html="arch.l1.cn.p">The CJK layer - 16x16 bitmap font, GB2312/UTF-8 codecs and the interactive pinyin IME - is a ring-3 program family under ocos/l1apps/ (chinese/, chinesetest/), riding the display/encoding/font services.</p></div>
       <div class="feat"><div class="k">solib</div><h3 data-i18n="arch.l1.so.h">Shared objects</h3>
@@ -177,7 +177,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 
 <section class="section">
   <div class="wrap">
-    <h2 data-i18n="arch.surface.h">The L1SVC surface - 20 services / 223 numbered ops</h2>
+    <h2 data-i18n="arch.surface.h">The L1SVC surface - {stats.services} services / {stats.interfaces} numbered ops</h2>
     <p class="sub" data-i18n-html="arch.surface.sub">SYS_L1SVC(110): one syscall routes a ring-3 call to the owning L0 service by category; the folder under services/ is the category.  Ops are plain ASCII text renderers - the ring-3 side formats nothing. Renumber only by appending (ocos/services/sysapi/interface/svc_sysapi_l1svc.h).</p>
     <div class="tbl-scroll">
     <table class="tbl">
@@ -188,47 +188,47 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         <th>Commands</th>
       </tr></thead>
       <tbody>
-        <tr><td>time</td><td class="num">4</td><td><code>services/time/</code></td><td>rtc hpet pmtimer tsc</td></tr>
-        <tr><td>block</td><td class="num">23</td><td><code>services/block/</code></td><td>ahci nvme ata dskstat lsblk parted mkfs.* fsck sync abdisk install abcfg + tests</td></tr>
-        <tr><td>nic</td><td class="num">20</td><td><code>services/nic/</code></td><td>e1000e igb ixgbe rtl-* bcm57xx wifi bt + tests</td></tr>
-        <tr><td>snd</td><td class="num">17</td><td><code>services/snd/</code></td><td>sound hda ac97 sb16 es1370 virtiosnd usbaudio play volume + tests</td></tr>
-        <tr><td>power</td><td class="num">9</td><td><code>services/power/</code></td><td>shutdown reboot halt sleep + tests</td></tr>
-        <tr><td>ota</td><td class="num">16</td><td><code>services/ota/</code></td><td>checkupdate config update rollback + tests</td></tr>
-        <tr><td>fs</td><td class="num">6</td><td><code>services/fs/</code></td><td>mount mounts umount fatmount fatstat tree</td></tr>
-        <tr><td>net</td><td class="num">14</td><td><code>services/net/</code></td><td>arp dhcp dns dnstest firewall ip lspci nf_test route tcpcc_test tcpstats tcptest</td></tr>
-        <tr><td>display</td><td class="num">17</td><td><code>services/display/</code></td><td>stats uname clear lang chinese* font* encoding* ime*</td></tr>
-        <tr><td>camera</td><td class="num">10</td><td><code>services/camera/</code></td><td>uvc uvctest scsi scsitest gameport* parallel* ir*</td></tr>
-        <tr><td>usb</td><td class="num">9</td><td><code>services/usb/</code></td><td>usb usbdev usb_*_test</td></tr>
-        <tr><td>diag</td><td class="num">51</td><td><code>services/diag/</code></td><td>mem frag heap sched syncstat crashlog crashtest dumpinfo + self-test ops + the WP-08 drv/dev diagnostics (drvfw ops 40-51)</td></tr>
-        <tr><td>tui</td><td class="num">9</td><td><code>services/tui/</code></td><td>the full-screen TUI family (desktop, taskbar, menus, forms)</td></tr>
-        <tr><td>health</td><td class="num">3</td><td><code>services/health/</code></td><td>health alarms JSON export</td></tr>
-        <tr><td>klog</td><td class="num">3</td><td><code>services/klog/</code></td><td>dmesg logctl logcat</td></tr>
-        <tr><td>crypto</td><td class="num">2</td><td><code>services/crypto/</code></td><td>cryptotest dhtest</td></tr>
-        <tr><td>input</td><td class="num">2</td><td><code>services/input/</code></td><td>touchpad touchtest</td></tr>
-        <tr><td>l1</td><td class="num">3</td><td><code>services/l1/</code></td><td>the solib loader surface</td></tr>
-        <tr><td>ocire</td><td class="num">2</td><td><code>services/ocembed/</code></td><td>guard-only: the OCIRE log-agent channel (LOG_APPEND, KLOG_SNAPSHOT)</td></tr>
-        <tr><td>watchdog</td><td class="num">1</td><td><code>services/watchdog/</code></td><td>wdt controls</td></tr>
+        <tr><td>time</td><td class="num" data-svc="time">{svc.time}</td><td><code>services/time/</code></td><td>rtc hpet pmtimer tsc</td></tr>
+        <tr><td>block</td><td class="num" data-svc="block">{svc.block}</td><td><code>services/block/</code></td><td>ahci nvme ata dskstat lsblk parted mkfs.* fsck sync abdisk install abcfg + tests</td></tr>
+        <tr><td>nic</td><td class="num" data-svc="nic">{svc.nic}</td><td><code>services/nic/</code></td><td>e1000e igb ixgbe rtl-* bcm57xx wifi bt + tests</td></tr>
+        <tr><td>snd</td><td class="num" data-svc="snd">{svc.snd}</td><td><code>services/snd/</code></td><td>sound hda ac97 sb16 es1370 virtiosnd usbaudio play volume + tests</td></tr>
+        <tr><td>power</td><td class="num" data-svc="power">{svc.power}</td><td><code>services/power/</code></td><td>shutdown reboot halt sleep + tests</td></tr>
+        <tr><td>ota</td><td class="num" data-svc="ota">{svc.ota}</td><td><code>services/ota/</code></td><td>checkupdate config update rollback + tests</td></tr>
+        <tr><td>fs</td><td class="num" data-svc="fs">{svc.fs}</td><td><code>services/fs/</code></td><td>mount mounts umount fatmount fatstat tree</td></tr>
+        <tr><td>net</td><td class="num" data-svc="net">{svc.net}</td><td><code>services/net/</code></td><td>arp dhcp dns dnstest firewall ip lspci nf_test route tcpcc_test tcpstats tcptest</td></tr>
+        <tr><td>display</td><td class="num" data-svc="display">{svc.display}</td><td><code>services/display/</code></td><td>stats uname clear lang chinese* font* encoding* ime*</td></tr>
+        <tr><td>camera</td><td class="num" data-svc="camera">{svc.camera}</td><td><code>services/camera/</code></td><td>uvc uvctest scsi scsitest gameport* parallel* ir*</td></tr>
+        <tr><td>usb</td><td class="num" data-svc="usb">{svc.usb}</td><td><code>services/usb/</code></td><td>usb usbdev usb_*_test</td></tr>
+        <tr><td>diag</td><td class="num" data-svc="diag">{svc.diag}</td><td><code>services/diag/</code></td><td>mem frag heap sched syncstat crashlog crashtest dumpinfo + self-test ops + the WP-08 drv/dev diagnostics (drvfw ops 40-51)</td></tr>
+        <tr><td>tui</td><td class="num" data-svc="tui">{svc.tui}</td><td><code>services/tui/</code></td><td>the full-screen TUI family (desktop, taskbar, menus, forms)</td></tr>
+        <tr><td>health</td><td class="num" data-svc="health">{svc.health}</td><td><code>services/health/</code></td><td>health alarms JSON export</td></tr>
+        <tr><td>klog</td><td class="num" data-svc="klog">{svc.klog}</td><td><code>services/klog/</code></td><td>dmesg logctl logcat</td></tr>
+        <tr><td>crypto</td><td class="num" data-svc="crypto">{svc.crypto}</td><td><code>services/crypto/</code></td><td>cryptotest dhtest</td></tr>
+        <tr><td>input</td><td class="num" data-svc="input">{svc.input}</td><td><code>services/input/</code></td><td>touchpad touchtest</td></tr>
+        <tr><td>l1</td><td class="num" data-svc="l1">{svc.l1}</td><td><code>services/l1/</code></td><td>the solib loader surface</td></tr>
+        <tr><td>ocembed</td><td class="num" data-svc="ocembed">{svc.ocembed}</td><td><code>services/ocembed/</code></td><td>guard-only: the OCIRE log-agent channel (LOG_APPEND, KLOG_SNAPSHOT)</td></tr>
+        <tr><td>watchdog</td><td class="num" data-svc="watchdog">{svc.watchdog}</td><td><code>services/watchdog/</code></td><td>wdt controls</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="sub" data-i18n="arch.surface.caliber" style="margin:16px 0 0;font-size:14px">Caliber: the per-service op counts above sum to 201 command ops; the 223-entry figure (INTERFACES.md) additionally counts the 20 category identifiers - 20 + 201 = 223 numbered entries in svc_sysapi_l1svc.h.</p>
+    <p class="sub" data-i18n="arch.surface.caliber" style="margin:16px 0 0;font-size:14px">Caliber: the per-service op counts above sum to the {stats.interfaces} numbered ops of svc_sysapi_l1svc.h - the same figure INTERFACES.md reports; the {stats.services} category identifiers are not ops. The {svc.tui} ops of the tui service are compiled out of the default build (CONFIG_TUI=n) and answer -1.</p>
     <p class="sub" style="margin:10px 0 0;font-size:14px"><a href="docs/root/INTERFACES.html">INTERFACES.md →</a> &middot; <a href="docs/l1/surface-map.html" data-i18n="arch.map.surface">L1 surface map →</a></p>
   </div>
 </section>
 
 <section class="section alt">
   <div class="wrap">
-    <h2 data-i18n="arch.cmds.h">The command surface - 312 commands</h2>
-    <p class="sub" data-i18n-html="arch.cmds.sub">One command = one app = one folder under ocos/l1apps/: 300 registry programs plus 11 ush built-ins - and zero commands in L0. The v1&rarr;v3 mapping table in INTERFACES.md is the compatibility contract (all 233 v1.0.0 commands mapped, none dropped).</p>
+    <h2 data-i18n="arch.cmds.h">The command surface - {stats.commands} distinct commands (all listed)</h2>
+    <p class="sub" data-i18n-html="arch.cmds.sub">One command = one app = one folder under ocos/l1apps/: {stats.programs} registry programs plus {stats.builtins} ush built-ins (<code>help</code> is both, counted once) - and zero commands in L0. The v1&rarr;v3 mapping table in INTERFACES.md is the compatibility contract (all 233 v1.0.0 commands mapped, none dropped).</p>
     <div class="tbl-scroll">
     <table class="tbl">
       <thead><tr>
-        <th data-i18n="arch.cmds.th.g">Home</th>
+        <th data-i18n="arch.cmds.th.g">Group</th>
         <th data-i18n="arch.cmds.th.n">Commands</th>
       </tr></thead>
       <tbody>
-        <tr><td data-i18n="arch.cmds.g1">Ring-3 registry apps (ocos/l1apps/, one folder per command)</td><td class="num">300</td></tr>
-        <tr><td data-i18n="arch.cmds.g2">ush built-ins (cd, export, alias, jobs, history, ...)</td><td class="num">11</td></tr>
+        <tr><td data-i18n="arch.cmds.g1">Ring-3 registry apps (ocos/l1apps/, one folder per command)</td><td class="num">{stats.programs}</td></tr>
+        <tr><td data-i18n="arch.cmds.g2">ush built-ins (cd, export, alias, jobs, history, ...)</td><td class="num">{stats.builtins}</td></tr>
         <tr><td data-i18n="arch.cmds.g3">L0 kernel shell commands</td><td class="num">0</td></tr>
       </tbody>
     </table>
@@ -247,7 +247,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
       <div class="feat"><div class="k">wdt</div><h3 data-i18n="arch.reliab.wd.h">Hardware watchdogs</h3>
         <p data-i18n="arch.reliab.wd.p">Intel TCO and ACPI WDAT timers, armed for real - the E2E suite proves a hard reset and a clean second boot. Policy watchdogs kill starving tasks first.</p></div>
       <div class="feat"><div class="k">klog</div><h3 data-i18n="arch.reliab.log.h">Kernel log</h3>
-        <p data-i18n-html="arch.reliab.log.p">Ring buffer with levels and filters, generation-rotated files (kernel.log, kernel.log.1), <code>dmesg</code> served to ring 3 through the klog service.</p></div>
+        <p data-i18n-html="arch.reliab.log.p">Ring buffer with levels and filters, generation-rotated files (kernel.log, kernel.log.1), <code>dmesg</code> on the serial console.</p></div>
       <div class="feat"><div class="k">health</div><h3 data-i18n="arch.reliab.health.h">Health monitoring</h3>
         <p data-i18n="arch.reliab.health.p">CPU / memory / task / IO sampling with alarms (CPU-LOCKED at 90%+), JSON export through the L1 surface.</p></div>
     </div>

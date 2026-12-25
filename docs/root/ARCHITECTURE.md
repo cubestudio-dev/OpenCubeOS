@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Open Cube OS Architecture
 
-This document describes the tree as it exists in 3.0.0-WP08-driver-framework - every
+This document describes the tree as it exists on the default branch of the repository - every
 component named below is a real file you can open. Line counts and
 per-directory detail live in `docs/data/stats.json` (regenerate:
 `make api-docs`).
@@ -20,11 +20,11 @@ Open Cube OS is a two-ring system:
 - **L1 - uses services.** Ring-3 user applications that reach L0
   capability through the extension surface (the `SYS_L1SVC` op
   table and the classic syscall ABI). 3.0.0-WP04 moved every command
-  into L1: **301 programs under `ocos/l1apps/`** (the 8 merged
+  into L1: **316 programs under `ocos/l1apps/`** (the 8 merged
   mega-apps included) - one command = one app = one folder. The
   default boot entry is the ring-3 `ush` shell (`OC_L1_APP_DECL("ush",
-  ..., dflt=1)` in `ocos/kernel/core_boot_l1launch.c`); **312 commands = 301
-  registry apps + 11 ush built-ins, zero in L0**.
+  ..., dflt=1)` in `ocos/kernel/core_boot_l1launch.c`); **327 distinct commands = 316
+  registry apps + 12 ush built-ins (`help` is both), zero in L0**.
 
 ```
               OCBL - the in-tree bootloader (hybrid BIOS + UEFI ISO)
@@ -39,7 +39,7 @@ Open Cube OS is a two-ring system:
                                |  kmain (ocos/kernel/core_boot_main.c)
         +-------------------------+-------------------------+
         |  PHASE 1  kernel core mechanisms                  |
-        |    core/console (serial/fb platform text layer),  |
+        |    console (serial/fb platform text layer),       |
         |    IDT/PIC/exceptions, PIT, PMM/VMM/heap,         |
         |    scheduler/sync, userspace, registry,           |
         |    ACPI/PCIe/watchdog-hw/chipset, RTC/HPET        |
@@ -66,35 +66,39 @@ Open Cube OS is a two-ring system:
 (The boot prints `boot chain N/4` markers for the middle phases;
 `tools/check_deps.py` gates the layer directions below.)
 
-## The L0 tree (3.0.0-WP03 layout)
+## The L0 tree (3.0.0 layout)
 
 ```
-ocos/kernel/
-  boot/     the composition root: boot.S, long mode entry, the
-            multiboot2 header/stub, kmain.c, the L1 launcher and the
-            boot self-tests. May depend on every layer.
-  core/     kernel mechanisms: scheduling, sync, timers, usermode,
-            the panic slots (arch_exceptions), the declaration
-            registry, the captured-output primitive, mem/, lib/
-            (string/log/klog-ring/config-kv), console/ (the mb2
-            framebuffer platform text layer), arch/{x86_64,arm64,
-            riscv} and generated/.  Depends on nothing above it.
-  drivers/  hardware drivers, one folder per family (block, nic,
-            snd, usb, input, pci, acpi, i2c, time, wireless,
-            bluetooth, sd, camera, misc, scsi).  No services
-            dependencies.
-  services/ root services - the folder is the interface facet:
-            fs block net audio font encoding display loader
-            selfhost ocembed | sysapi ipc klog health crash
-            (+ time power crypto camera usb bodies).  May depend on
-            core/ and drivers/ (and, where a real dependency
-            exists, on other services - fs before selfhost, for
-            example).
-ocos/l1apps/     the ring-3 world: 300 programs (267 app folders + 8 flat
-            .c + 25 flat .asm) - ush (the only OC_L1_APP_DECL default
-            entry), the TUI desktop family, the editor, the Chinese
-            console + IME, and one command per app (built by
-            `make l1apps`).
+ocos/kernel/      the L0 service kernel, one flat folder: core_boot_*.c
+                  (the composition roots - boot entry, long-mode entry,
+                  kmain, the L1 launcher, the boot self-tests; may depend
+                  on every layer) and the core_* mechanisms (the
+                  serial/fb console platform text layer, the i18n
+                  tables, the klog ring, the config store, scheduling,
+                  sync, timers, usermode, PMM/VMM/heap, the registry),
+                  arch/ (x86_64, arm64, riscv) and generated/
+                  (config_gen.h, version_gen.h, the boot data blob).
+                  Depends on nothing above it.
+ocos/drivers/     hardware drivers, one folder per family (audio bus
+                  display framework input misc net storage time usb) on
+                  the driver framework (drv_framework.c).  No services
+                  dependencies.
+ocos/services/    root services - the folder is the interface facet:
+                  audio block camera crash crypto diag display encoding
+                  font fs health ipc klog l1 loader net ocembed power
+                  selfhost sysapi time tui usb watchdog, on
+                  svc_framework.c.  May depend on ocos/kernel and
+                  ocos/drivers/ (and, where a real dependency exists,
+                  on other services - fs before selfhost, for example).
+ocos/interface/   the header-only contract every ring-3 program
+                  compiles against (l1_api_*.h, l1_svc_ops.h,
+                  l1_crt_entry.asm, ...) - never an app itself.
+ocos/l1apps/      the ring-3 world: 316 programs (283 app folders + 7 flat
+                  .c + 26 flat .asm) - ush (the one OC_L1_APP_DECL
+                  application and the default entry), the editor, the
+                  Chinese console + IME, and one command per app
+                  (discovered by tools/gen_userprogs.py, built by
+                  `make userprogs`).
 ocbl/       OCBL, the in-tree bootloader (BIOS stage 1 + EFI entry,
             the boot menu, the ocbl-install target) - a separate
             freestanding build (ocbl/ocbl.mk). NOT part of L0.
@@ -103,14 +107,17 @@ ocire/      the independent recovery kernel (a separate freestanding
 ```
 
 **The dependency rule** (enforced by `tools/check_deps.py`, run in
-the test matrix): `core/` must not depend on `drivers/` or
-`services/`; `drivers/` must not depend on `services/`.  The inversions
-this required in WP-03 G5: the platform console stack lives in
-`core/console`; the klog ring is a core mechanism with the on-disk
-sink in `services/klog` installed as an emit hook; crash capture
-lives in `services/crash` and installs its handlers into the
-core-owned panic slots; the config store keeps the key-value
-mechanism in core with the fs backend installed from `services/fs`.
+the test matrix): `ocos/kernel/` must not depend on `ocos/drivers/` or
+`ocos/services/`; `ocos/drivers/` must not depend on `ocos/services/`;
+`ocos/l1apps/` may include none of them.  The inversions this required in
+WP-03 G5: the platform console stack is kernel-owned
+(`ocos/kernel/core_console_*.c`); the klog ring is a core mechanism
+(`core_lib_klog.c`) with the on-disk sink in `ocos/services/klog`
+installed as an emit hook; crash capture lives in
+`ocos/services/crash` and installs its handlers into the core-owned
+panic slots; the config store keeps the key-value mechanism in core
+(`core_lib_config.c`) with the fs backend installed from
+`ocos/services/fs`.
 
 ## Extension by adding a file
 
@@ -135,13 +142,13 @@ fate record).
 
 Ring 3 reaches L0 through two doors:
 
-- the classic syscall ABI (`ocos/kernel/services/sysapi/core_syscall.h`,
+- the classic syscall ABI (`ocos/services/sysapi/interface/svc_sysapi_syscall.h`,
   54 syscalls), including `SYS_L1SVC(110)`: `(category, op, arg,
   out, cap)` routed by the registry to the owning service's
   `l1_dispatch`.
 - the categories/ops are the frozen ABI table in
-  `ocos/kernel/services/sysapi/l1svc_defs.h`: **20 categories / 190
-  numbered entries** (category number -> the owning services/
+  `ocos/services/sysapi/interface/svc_sysapi_l1svc.h`: **20 categories / 239
+  numbered ops** (category number -> the owning services/
   folder; category 18 "ocire" is the declared exception - the OCIRE
   log-agent contract's ABI name, implemented by `services/ocembed/`).
   Ops are plain ASCII text renderers - the ring-3 side formats

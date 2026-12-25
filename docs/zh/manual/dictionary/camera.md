@@ -193,6 +193,9 @@ scsitest: CDB goldens, parsers, live target checks
   inquiry golden: PASS
   tur golden: PASS
   rc16 action: PASS
+  rc16 lba zero: PASS
+  rc16 alloc len: PASS
+  rc16 trailer: PASS
   inq parse: PASS
   cap10 parse: PASS
   cap16 parse: PASS

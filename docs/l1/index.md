@@ -8,8 +8,9 @@ The app model in one paragraph: **one command = one app = one
 folder** under `ocos/l1apps/<name>/` holding `main.c` (+ any extra
 `.c`) and `i18n/{en,zh}.json`. The build discovers folders
 mechanically (no hand-written tables), compiles each app freestanding
-against `ocos/interface/`, and embeds every image into the kernel's
-`OC_USERPROGS[]` registry (284 programs today). At runtime `ush`
+against `ocos/interface/`, and puts every image on the medium as
+`/l1apps/<name>.elf` next to its `OC_USERPROGS[]` registry entry (316 programs
+in the default build; `ush` alone stays embedded). At runtime `ush`
 forks + execves registry programs by name; apps reach every kernel
 service through the `SYS_L1SVC` syscall (category + op + argument
 line + output buffer).

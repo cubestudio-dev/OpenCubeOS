@@ -48,7 +48,7 @@ ush> files                 browse, copy, edit
 
 Every historical command remains registered - the interface-freeze
 rule guarantees it (commands are added, never removed; the registry
-holds 284 programs):
+holds 316 programs):
 
 ```
 ush> lsblk                 same service call as disk-tool lsblk

@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED index (tools/gen_api_docs.py --pages). -->
 
-# Shell command reference (336 commands)
+# Shell command reference (327 commands)
 
 Grouped by the v2 home that registers each command - the tree
 structure is the domain structure. Inside a running system use
 `help -a` (alphabetical) or `help -w` (by work package).
 
-## Other (325)
+## Other (316)
 <a id="other"></a>
 
 - [ab_partition_test](ab_partition_test.md) - ring-3 half of the v2.2.0 `ab_partition_test` command
@@ -285,15 +285,6 @@ structure is the domain structure. Inside a running system use
 - [touchtest](touchtest.md) - ring-3 half of the v2.2.0 `touchtest` command
 - [tree](tree.md) - ring-3 half of the v2.2.0 `tree` command
 - [tsc](tsc.md) - ring-3 half of the v2.2.0 `tsc` command
-- [tui](tui.md) - ring-3 half of the v2.2.0 `tui` command
-- [tui-drv](tui-drv.md) - ring-3 half of the v2.2.0 `tui-drv` command
-- [tui-ext](tui-ext.md) - ring-3 half of the v2.2.0 `tui-ext` command
-- [tui-hw](tui-hw.md) - ring-3 half of the v2.2.0 `tui-hw` command
-- [tui-net](tui-net.md) - ring-3 half of the v2.2.0 `tui-net` command
-- [tui-sys](tui-sys.md) - ring-3 half of the v2.2.0 `tui-sys` command
-- [tui-sysinfo](tui-sysinfo.md) - ring-3 half of the v2.2.0 `tui-sysinfo` command
-- [tui-test](tui-test.md) - ring-3 half of the v2.2.0 `tui-test` command
-- [tui-time](tui-time.md) - ring-3 half of the v2.2.0 `tui-time` command
 - [umount](umount.md) - ring-3 half of the v2.2.0 `umount` command
 - [uname](uname.md) - ring-3 half of the v2.2.0 `uname` command
 - [uniq](uniq.md) - ring-3 L1 app

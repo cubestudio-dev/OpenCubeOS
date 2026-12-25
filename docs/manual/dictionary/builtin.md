@@ -83,7 +83,7 @@ ush>
 | Name | exit |
 | Category | ush built-in commands |
 | Function | ush built-in command |
-| Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `--all`, `--wp`, `-a`, `-w`, `exit`, `help` |
+| Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `exit` |
 | Return codes | 1 |
 
 **Executed example**:
@@ -147,11 +147,10 @@ ush>
 
 ```
 history
-1 help
-2 help_a_test
-3 help_default_test
-4 help_wp_test
-5 history
+1 help_a_test
+2 help_default_test
+3 help_wp_test
+4 history
 ush> 
 ```
 

@@ -59,7 +59,7 @@ wrapper `sys_l1svc(cat, op, arg, out, cap)` calls
 
 | Limit | Value | Why |
 |---|---|---|
-| `cap` (out capacity) | 1..32768 | raised from 8192 in WP06g2 so `help -a` fits the full 284-program bilingual registry listing |
+| `cap` (out capacity) | 1..32768 | raised from 8192 in WP06g2 so `help -a` fits the full 316-program bilingual registry listing |
 | `arg` length | 256 bytes | NUL-terminated user string copied into a fixed kernel buffer |
 | OCIRE `arg` length | 4096 bytes | cat 18 only: the log agent appends up to 4 KiB in one `LOG_APPEND` |
 | `out == 0 && cap == 0` | allowed | the OCIRE fire-and-forget spelling: renders into a 256-byte kernel scratch buffer, copy-back skipped (3.0.0-WP03 G4) |
@@ -177,7 +177,7 @@ Kernel-only families with no category and no ops: `crash`,
 
 The following is the verbatim `#define` set from
 `ocos/services/sysapi/interface/svc_sysapi_l1svc.h` (mirrored into
-`ocos/interface/l1_svc_ops.h`): 20 category defines + 208 op defines
+`ocos/interface/l1_svc_ops.h`): 20 category defines + 239 op defines
 = 228 `L1SVC_*` defines.
 
 ```c
@@ -421,10 +421,9 @@ The following is the verbatim `#define` set from
 #define L1SVC_TUI_EXT        9   /* tui-ext                  */
 ```
 
-Op count per category: TIME 4, FS 6, BLOCK 23, NIC 20, SND 17,
-OTA 16, POWER 8, DISPLAY 17, INPUT 2, CAMERA 10, USB 9, NET 14,
-CRYPTO 2, OCIRE 2 (ops 4-5, guard-only), HEALTH 3, KLOG 3,
-WATCHDOG 1, L1 3, DIAG 39, TUI 9 = **208**.
+Op count per category (from `docs/data/interfaces.json`,
+`l1svc_ops_by_service`; the category define `L1SVC_CAT_OCIRE` owns the `services/ocembed` folder):
+TIME 4, FS 6, BLOCK 32, NIC 26, SND 17, OTA 16, POWER 9, DISPLAY 19, INPUT 2, CAMERA 10, USB 9, NET 15, CRYPTO 2, OCIRE 2, HEALTH 3, KLOG 3, WATCHDOG 1, L1 3, DIAG 51, TUI 9 = **239**.
 
 ## 4. Per-category operation tables
 
@@ -718,8 +717,9 @@ Full embed story: [../internals/ocembed-guard.md](../internals/ocembed-guard.md)
 
 ### 4.19 diag (cat 19) - services/diag
 
-39 ops in three groups: G8 vitals + crash family (1-8), G9 ring-0
-self-tests (9-26), G10 chipset (27-39). Five ops whose v2.2.0
+51 ops: G8 vitals + crash family (1-8), G9 ring-0
+self-tests (9-26), G10 chipset (27-39), and the driver / device-tree framework
+ops (40-51: drv_list … dev_debug, WP-08). Five ops whose v2.2.0
 semantics required the kernel address space current
 (vmmap/pftest/cr3test/vmkernelpt) run inside a
 switch-to-kernel-AS wrap, restoring the spawner AS before return.
@@ -793,7 +793,7 @@ F5 repaint, Esc/F10/q leave.
 
 ## 5. Ring-3 consumption patterns
 
-The standard wrapper body (about 150 of the 284 programs are
+The standard wrapper body (206 of the 316 programs are
 exactly this):
 
 ```c

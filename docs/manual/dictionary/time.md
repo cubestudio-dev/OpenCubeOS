@@ -43,7 +43,7 @@ ush>
 pmtimer
 PM timer: port=00000608 (SystemIO) width=32bit (FADT pm_tmr_blk)  delta mask=00ffffff (24bit)
 nominal: 3579545 Hz  measured: 0 Hz (not calibrated)
-read: 00f4925e  now64: 0000000000f4937c  wraps: 0
+read: 0084b874  now64: 000000000084b981  wraps: 0
 ush> 
 ```
 
@@ -63,11 +63,11 @@ ush>
 
 ```
 rtc
-RTC: 2026-11-19 16:36:14 (UTC, CMOS ports 0x70/0x71)
+RTC: 2026-12-25 21:43:39 (UTC, CMOS ports 0x70/0x71)
 Status: UIP=0 BCD=1 24h=1 rate=1024Hz
-IRQ: PIE=0 AIE=0 UIE=0 VRT=1 FADT century reg=32
-Reg A=26 B=02 C=10 D=80
-Counters: total=0 update=0 periodic=0 alarm=0
+IRQ: PIE=1 AIE=0 UIE=0 VRT=1 FADT century reg=32
+Reg A=26 B=42 C=00 D=80
+Counters: total=2010 update=4 periodic=2011 alarm=0
 ush> 
 ```
 
@@ -87,8 +87,8 @@ ush>
 
 ```
 tsc
-TSC: 0000000a71d938d8 (serialized rdtsc)
+TSC: 0000000d9466d15a (serialized rdtsc)
 invariant: 0 (CPUID 0x80000007 EDX[8])
-calibrated: not yet (run 'tsc cal')
+calibrated: 3045728448 Hz via rtc
 ush> 
 ```

@@ -424,7 +424,7 @@ here for the follow-up kernel patch package.**
   在取证完成前，**不得把该缺陷记为已解决**。
 
 ## KI-WP10D-01 (WP-10d, found live and FIXED in this package): intermittent
-early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
+## early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
 
 **Status: FIXED in WP-10d.** Root-caused, fixed and re-verified 10/10 boots.
 
@@ -523,8 +523,8 @@ early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
 ---
 
 ## KI-WP10D-03 (WP-10d, found live, NOT ours to fix): `#GP` inside
-`copy_user_address_space()` → `memcpy()` when a process's page table holds
-a non-canonical source frame
+## `copy_user_address_space()` → `memcpy()` when a process's page table holds
+## a non-canonical source frame
 
 **Status: OPEN — pre-existing, outside this package's scope, recorded
 because it was observed live during WP-10d regression.**
@@ -2604,7 +2604,9 @@ then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
 > 选盘寄存器是其中之一——在活动单元带 BSY 或 DRQ 期间被直接丢弃（QEMU
 > 10.0.13 `hw/ide/core.c`：`ide_ctrl_write`、`ide_ioport_write`）。探测空槽位
 > 的从盘时状态读回 0、立即返回，从盘仍是选中的单元；紧接着对主盘的选盘写入
-> 被丢弃，探测读到的是空单元的寄存器——签名 0/0，判定“没有 ATAPI 设备”，
+> 被丢弃，探测读到的是空单元的寄存器——柱面寄存器读回 0xFF/0xFF（全 1，
+> 既不是 ATA 的 0/0，也不是 ATAPI 的 0x14/0xEB；本条原先照提交说明写成“签名 0/0”，
+> WP-11b-fix3 按跟踪更正，见 KI-WP11B-35），判定“没有 ATAPI 设备”，
 > 没有任何块设备注册。两次探测之间只有 90–250 µs，模拟器主循环线程被宿主机
 > 晚调度这么久就够了。
 >
@@ -3047,7 +3049,6 @@ printed in 2 of 3.
 ### KI-WP11B-21 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED - the system
 ### provides /tmp, the gates read real verdicts, and the green of builds 605-642 was not real):
 ### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
-### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
 ### alone, and neither regression gate reports it
 
 **Observation.** The deep gate of the release build
@@ -3164,7 +3165,7 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 修复后 `pf_test`、`stackovf` 打印两个子进程的状态 142 并通过；证据是它们在
 `evidence/wp-11b-fix2/release-chain/` 各次电池与全量门禁里的结论行。
 
-### KI-WP11B-23 (WP-11b-fix2: OBSERVED IN THE CODE, NOT FIXED): fork copies the mmap
+### KI-WP11B-23 (WP-11b-fix2: OBSERVED IN THE CODE, NOT FIXED -> WP-11b-fix3: FOUND+FIXED): fork copies the mmap
 ### cursor but not the mmap region table of the parent
 
 `sys_fork` 自 BUG-0274 起把父进程的 `mmap_base` 与 `next_solib_addr` 一并复制给
@@ -3176,9 +3177,18 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 它在任何测试里都没有造成失败；对调用 `fork` 后再解除继承映射的程序有影响。
 记录在此，不在本包范围内。
 
-### KI-WP11B-24 (WP-11b-fix2: FOUND; handled where it was found; a standing property
-### of the syscall path): a syscall runs with IF=0, so an interrupt-driven wait
-### inside it never completes
+WP-11b-fix3：已修复。`sys_fork` 在复制两个游标之后，把父进程的 `mmap_regions`
+表一并复制给子进程（`svc_sysapi_syscall.c`）：子进程的地址空间是父进程的深拷贝，
+表所描述的每一页在子进程里都已映射，簿记随之复制才是 fork 的语义。验证：
+`g6_test` 新增 T2（fork-mmap-inherit）——子进程对继承的页做 `mprotect` 再
+`munmap`，父进程的页保持不变。修复前的内核上 `g6_test: T2 child FAIL mprotect on
+inherited page`（`evidence/wp-11b-fix3/ki/ki23-before-g6.log`），修复后通过
+（`ki/after-clean-verify.log`，同一启动里连续三次运行 `g6_test` 全部 PASS）。
+新的 `exec` 仍从 `USER_MMAP_BASE` 与空表开始。
+
+### KI-WP11B-24 (WP-11b-fix2: FOUND; handled where it was found -> WP-11b-fix3:
+### FIXED at the waits: every bounded wait is also bounded by the TSC wall clock):
+### a syscall runs with IF=0, so a tick-bounded wait inside it never completed
 
 `int 0x80` 的门是中断门（`arch_idt.c`，向量 0x80 的标志字 0xEE），入口清 IF；
 分发链本身不重新打开中断，只有个别会阻塞的系统调用在执行前 `sti`（read、
@@ -3191,6 +3201,33 @@ AHCI 压力测试随之如实报告（KI-WP11B-25）；经 L1SVC 调用的内建
 `sys_l1svc` 在分派前后 `sti` / `cli`，不受此影响。其余驱动的等待路径没有在
 本包里逐一核对：我只核对了读到过、量到过的这一处，其它驱动“同样靠中断与
 tick 超时”的等待我没有逐个排查——这一点是不确定的。
+
+WP-11b-fix3：修在等待处，不改系统调用的进入方式。根因是：`int 0x80` 的门是中断门，
+入口清 IF，分发链不重新打开中断，所以任何在系统调用里以“定时器 tick”计时的
+有界等待（网络栈的 ARP 解析、ping、connect、recv/send 等待、DHCP、DNS 等十几处
+循环），在回复不来时既不完成也不超时。修复：`driver_tsc_deadline_ms()`（TSC 墙钟
+在屏蔽中断时照走），`svc_net_core.c` 里每一处有界等待在 tick 界限之外同时受 TSC
+墙钟界限约束（14 处循环加 SYN 重发的 1 s 节拍）。复现与验证：`g6_test` 新增 T8——
+子进程对一个沉默的主机做 TCP connect，必须在大约 3 s 的墙钟时间后返回 -1（用
+rdtsc 在用户态对照 tick 计数器校准后测量）。修复前的内核上 connect 直到对端应答
+才返回：`0.45 s → 74.95 s` 才回来（`ki/ki24-before-timed.log`），其间整个系统停住；
+修复后三次为 2884 / 2885 / 2888 ms（`ki/ki24-after-tsc.log`；内核的 TSC 时钟与
+tick 计数器在 QEMU TCG 下相差约百分之四，所以读数略低于 3 s；T8 的判定区间是
+1500–6000 ms）。各处等待的 tick 界限
+保留——tick 会走的地方（内核线程、经 `sys_l1svc` 的内建命令）行为不变。没有逐一
+核对的范围如实说明：网络栈之外、系统调用上下文里的有界等待（其它驱动）我没有
+逐一排查，只知道 AHCI 那一处在 fix2 已改为轮询 + TSC 上限。
+
+本条的第一版修复是错的，如实记下：我先让分派器对不在名单上的系统调用在调用前
+`sti`（开中断执行整个系统调用）。T8 通过了，但它把系统调用的函数体暴露给 tick
+抢占，而这个内核的系统调用代码不是按可抢占写的。随后在发行构建的同类 ISO 上出现
+了启动后 shell 不应答的间歇性挂死（提示符出现后键入 `hello` 没有任何回显，
+`evidence/wp-11b-fix3/ki/boot-probe-policy-on.txt`：40 次启动 2 次；另有一次电池与
+一次带 gdbstub 的探测各 1 次），而把该 `sti` 去掉的同一棵树 40 次启动 0 次
+（`ki/boot-probe-policy-off.txt`）。该实验构建与 ISO 的 sha256 都记在文件里；两次
+构建逐字节可复现（`8847acf6…`）。挂死的机制我没有查明（读任务表的尝试没成功，
+`ki/hang-gdb.txt` 只有串口记录）；结论是：给系统调用体开中断在这个内核上不安全，
+该版本已整体撤回，`core_usermode.c` 回到 fix2 的状态。
 
 ### KI-WP11B-25 (WP-11b-fix2: FOUND+FIXED in the tool's verdict): `ahci_stress`
 ### judged the interrupt routing by interrupt counts that cannot rise in process
@@ -3244,7 +3281,7 @@ PASS、0 次 panic（`kernel/g6oom-x10-after-fix-build60.log.txt`），发行构
 活页表；一次 9 个程序的检查里空闲页数前后相同（未复现泄漏）。这一条没有
 结论，记在这里供后续核查。
 
-### KI-WP11B-28 (WP-11b-fix2: OBSERVED ONCE, NOT REPRODUCED, NOT FIXED): `sshd`
+### KI-WP11B-28 (WP-11b-fix2: OBSERVED ONCE, NOT REPRODUCED -> WP-11b-fix3: FOUND and FIXED: a yield orphan race): `sshd`
 ### never printed `listening on port 22` after generating its host key, while three
 ### orphaned guests loaded the host
 
@@ -3260,6 +3297,25 @@ CPU（`evidence/wp-11b-fix2/ssh/ssh-g11a-stuck-after-keygen.log.txt`）。当时
 `ssh/sshd-repro-quiet-host.log.txt`、`ssh/sshd-repro-3-cpu-hogs.log.txt`、
 `ssh/ssh-g11a-under-3busyguests.log.txt`；发行构建 660 上门禁 5/5 通过。
 原因我没有找到，也不确定它与宿主机负载是不是因果关系。
+
+WP-11b-fix3：找到并修复了，是一次 `yield` 的孤儿竞争（`core_sched.c`）。把自己
+重新排队和弹出下一个任务原来是两个 `cli` 窗口，中间开着中断：一个 tick 若恰好
+落在任务弹出了自己的 tid 之后（READY、不在任何队列上），它看到的是“非 RUNNING
+的 current”，不重新排队它就切换走了；此后该任务 READY 却不在任何队列上，再也不会
+被调度，其他任务都阻塞之后机器就停在 `hlt` 上。fix2 观察到的那次正是这个形状：
+`sshd` 轮询等自己的主机密钥（`net_poll` + `yield`，一次五个 tick），密钥生成后
+再也没有打印 `listening`，而客户机几乎不占 CPU。屏蔽期间挂起的 tick 会在第一个
+`sti` 处送达，也就是这个窗口的末尾；宿主机有负载时这很常见。修复：两步并成一个
+`cli` 窗口（只有几步队列操作长），于是凡中断开着处不变量恒成立——current 要么
+RUNNING（不在队列上），要么 READY 且已排队，要么 BLOCKED/EXITED。验证：每次启动
+跑一次调度器自测 `core_sched_yield_selftest()`（在窗口里强制一个 tick，看任务是否
+仍被调度；坏内核上耗 2 s 预算并报 FAIL，好内核上几毫秒）：回退修复的变体构建上
+启动行 `scheduler yield self-test (forced tick after self-pop, task rescheduled).
+FAIL`（`ki/ki28-before-boot-1/2/3.log`），修复后的构建上 `OK`（`ki/ki28-after-boot-1/2/3.log`、
+`ki/ki28-after-g6.log`、`ki/after-clean-verify.log`）。回退变体的 ISO 没有提交，其
+sha256 记在 `ki/ki28-before-iso.sha256`。fix2 那次日志（`ssh/ssh-g11a-stuck-after-keygen.log.txt`）
+没有留下能区分“本竞争”与“宿主机负载”的调度器痕迹，所以“它就是当时那次”是推断
+而不是证明；竞争本身、它的失败形态与它的修复都是实测的。
 
 
 ### KI-WP11B-29 (WP-11b-fix2: FOUND at the closing check, FIXED for this
@@ -3284,3 +3340,206 @@ issues 页里没有任何 KI-WP11B-22…28 条目，README 页仍把 fix1 写成
 镜像，靠人记得在文档改动之后跑 `--pages --md`；是否把它加进发行构建由用户决定
 （结项报告 §15.4）。(2) 中文镜像 `docs/zh/root/KNOWN_ISSUES.md` 早于本包就长期
 没有同步（其中 KI-WP11B 各条为 0），本包没有动它。
+
+WP-11b-fix3 把两点都改掉了：(1) 镜像生成进了发行流程（`tools/build_release.sh`
+第 5 步：`gen_api_docs.py … --md`、`gen_manifest.py`、`tools/docs/gen_zh_root.py`，
+以及历史各面的生成器），`website/build.sh` 对生成物做 `--check`；流程根因——英文
+镜像的同步挂在 `args.pages` 下、而发行流程不开 `--pages`——已修（见 KI-WP11B-36）。
+(2) 中文镜像改由翻译记忆生成（`tools/docs/gen_zh_root.py` + `zh_root_tm.json`），
+结构、顺序、数字与英文根文件不可能再不一致（见 KI-WP11B-36、KI-WP11B-41）。
+
+### KI-WP11B-30 (WP-11b-fix3, FOUND in the fix2 evidence, FIXED here): `g6_test` T5
+### was not re-runnable within one boot
+
+fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而没有写进任何报告的现象：在
+发行构建 660 的 ISO 上同一次启动里连续运行 `g6_test`，T5（每进程 cwd，BUG-0278）
+第二次报 `T5 child FAIL` + `T5 parent FAIL`。按 KI-WP11B-21 的教训（先问测试自己
+是否自洽）重看，它不是偶发：
+第一次运行留下 `/tmp/g6b/sub1`、`/tmp/g6a/sub2` 与两个工作目录，第二次运行自己的
+相对 `mkdir` 因目录已存在而失败。修复（`g6_test.asm`，KI-WP11B-30）：T5 开始时先
+清掉上一次运行可能留下的目录，结束时只保留自己的工作目录。验证：修复前的日志里
+第二次运行在 27.8 s 处失败（工作记录，未提交），修复后 `evidence/wp-11b-fix3/ki/after-clean-verify.log`
+里同一启动连续三次运行 `g6_test`，T5 三次通过、24 个 `=PASS=`，0 个 FAIL。
+“偶发”是一次测量假象，不是内核缺陷；它之所以拖到本包，是因为我在 fix2 没有把它
+追到底，也没有如实记下来（记在这里，也算对那一处沉默的更正）。
+
+### KI-WP11B-31 (WP-11b-fix3, FOUND in the evidence of this package, FIXED here):
+### `hello` printed no newline, and `print_u64` overwrote its own newline
+
+两处都只影响输出格式，却让证据难读：(1) `hello.asm` 的长度是字面量 20，比
+“20 个字符 + 换行”少一个字节，换行从不写出，下一个提示符接在同一行上——fix2 的每
+一份串口日志里都能看到 `hello from userspaceush> `（发行构建 660 的 ISO：
+`evidence/wp-11b-fix3/ki/ki31-before-rel660.log`）。现在长度是汇编期求出的
+（`equ $ - msg`）。(2) `g6_test.asm` 的 `print_u64` 把数字从 `rsp+20` 开始写，
+最后一位覆盖了刚放好的换行，每个数字都粘在下一行上（`T6 dlopen count =
+3851g6_test: =PASS=`）。数字现在从 `rsp+19` 开始。修复后：`hello from userspace` 独占
+一行，`T6 dlopen count = 3896` 后面换行（`ki/after-clean-verify.log`）。
+
+### KI-WP11B-32 (WP-11b-fix3, RECORD of WP-11b-fix2; rule for later packages):
+### commit `96b998da5` has no CI run of its own - it is "无法核实", not tested
+
+事实（`evidence/wp-11b-fix2/release/ci-granularity.txt`，GitHub API
+`actions/runs?branch=main` 与本机 `git reflog show origin/main`）：fix2 的基点之后有
+18 个提交，每次推送各推一个提交。平台为其余 17 个提交各建了一个 run，全部
+`completed/success`；`96b998da5`（只改门禁工具脚本 `tools/l1_regression_ush.py`、
+`tools/run_fix4_regression.py`、`tools/boot_l1_gate.py`、`tools/test_strict.sh`——
+没有任何 CI 步骤会运行的文件）**没有以它为头的 run**，本机远端跟踪引用的 reflog 里
+也没有它的条目，也就是没有任何一次成功的推送把跟踪引用移到这个提交上。那次推送
+是否到达过远端、平台为什么没有建 run，**无法核实**——不把它当作平台的行为，也不把
+这个提交当作“已测”。它的内容随后续提交进入了树，之后的 run（`b4525904c` 起）是在
+包含它的树上跑的，但以它为头的状态没有单独验证过。fix2 的 Release 正文原先写的是
+“那次推送平台没有建 run——这是平台的行为”，与上面的事实不符，已改正（只改正文，
+资产与 Tag 不动；记录在 `release/release-body-patch-497265711.txt`）。
+
+规范（后续每个包都遵守）：推送一次只推一个提交，两次推送之间至少间隔 60 s，上一次
+推送返回后才推下一个；每次推送后用 API 确认以该提交为头的 run 已建立并记下它的
+编号；没有 run 的提交必须标注“无法核实”，不得视为已测。fix2 自己没有做到间隔
+（前六次推送相隔 5–10 s）。
+
+### KI-WP11B-33 (WP-11b-fix3, DONE): the fix2 boot-acceptance serial logs left the
+### tree for a local archive; the index stays
+
+fix2 的两次启动验收（200 次连续启动，然后 8 个并行循环下 200 次）把 400 份串口
+日志（5,179,129 字节）提交进了仓库（`evidence/wp-11b-fix2/boot/`）。本包把它们
+移出工作树（`git rm`；不重写历史，blob 仍留在 fix2 tag 之前的提交里可达），逐启动
+的分类仍在原来的两个 `census.txt` 里，索引是
+`evidence/wp-11b-fix2/boot/acceptance-logs-ARCHIVE.md`（逐份的大小与 sha256）。
+完整的一套原样（不压缩地逐字节）归档在 `wp-11b-fix2-boot-acceptance-logs.tar.gz`
+（128,851 字节；sha256
+`28d25ebb6b98734943e13d710f125903ee7d2ad2977fa6c747f2dd1964d727de`），位置是
+WP-11b-fix3 的交付目录 `download/WP-11b-fix3/evidence-archive/`（交付机本地，不
+发布）；旁边的 `.SHA256SUMS` 列出每一份日志的 sha256。归档时逐个成员回读并与树内
+文件比对（0 处不一致）。往后的证据提交照此精简：提交结论行、摘要与索引，成批的
+原始日志归档到交付目录并在索引里写明位置与校验值。
+
+### KI-WP11B-34 (WP-11b-fix3, DONE): the fault-injection tools of fix2 are
+### in-tree tools now, with a usage document
+
+fix2 为找“启动后没有 L1 程序”的第二个根因（KI-WP11B-13 第 3 点：IDE 通道仍在
+复位时模拟器丢弃了一次选盘写入）写了几个本地辅助工具，它们留在仓库之外，复现
+不了。本包把它们提升为正式工具 `tools/boot_inject/`：`evn_delay.c`（`LD_PRELOAD`
+垫片，延迟 QEMU 主循环的 eventfd 唤醒——“晚到的宿主机”）、`injection_matrix.sh`
+（在构建 659 的未修树与修复后的树上各注入 8 个延迟，1.5 ms 到 300 ms）、
+`injection_evidence.sh`、`trace_excerpt.py`，以及 `README.md`（注入的是什么、怎么
+跑、读什么、它不是操作系统的改动、代码是自写的、没有取自 QEMU）。README 里的数字
+是 fix2 那次矩阵的实测：未修的构建在全部 8 个延迟上 NO MEDIUM，修复后的构建在
+全部延迟上正常启动（`evidence/wp-11b-fix2/boot/`）。往后的回归可以在任何构建上
+重跑这个矩阵。
+
+### KI-WP11B-35 (WP-11b-fix3, CORRECTION OF fix2 WORDING): the dropped select was
+### read back as 0xFF/0xFF, not "signature 0/0"
+
+fix2 的提交说明 `8f8d3c2b1`、Release 正文与 KNOWN_ISSUES 的 KI-WP11B-13 第 3 点都
+写成“探测读到空单元的寄存器：签名 0/0”。跟踪（`boot/injection/trace-build659-3000us.txt`）
+里带驱动的那条通道两次选盘读回的都是柱面寄存器 0xFF/0xFF——全 1，既不是 ATA 的
+0/0，也不是 ATAPI 的 0x14/0xEB；0/0 是一条完全没有驱动器的通道的回答（0x1f4/0x1f5）。
+本包按跟踪更正了三处：驱动注释（`drv_storage_ata.c`）、本文件的 KI-WP11B-13 正文
+（标明更正）、fix2 的 GitHub Release 正文（只改正文，资产与 Tag 不动；变更记录在
+`evidence/wp-11b-fix3/release/release-body-patch-497265711.txt`），以及 fix2 的历史页
+（`docs/history/3-0-0-wp-11b-realtek-wired-nic-fix2.md`；该 Release 没有中文页）里引用的同一句话。
+根因、修复与验证不受影响。
+
+### KI-WP11B-36 (WP-11b-fix3, FOUND and FIXED - the process root cause of
+### KI-WP11B-29): the mirrors were not regenerated because the release flow never ran it
+
+KI-WP11B-29 在 fix2 收尾时只处理了症状（手工重新生成一次镜像）。本包找到了流程
+根因：`tools/gen_api_docs.py` 里英文镜像的同步写在 `if args.pages:` 之下，而发行
+流程为了避免 KI-WP10D-07 的“清掉 303 个真实命令页”从不开 `--pages`——于是发行流程
+里的每一次 `gen_api_docs.py` 都重新生成数据文件、却从不碰 `docs/root/`。修复：镜像
+同步改在 `--md` 之下（发行流程本来带这个开关），`ROOT_DOCS` 加入 `MANIFEST.md`；
+`tools/build_release.sh` 第 5 步依次跑 `gen_api_docs.py --md`、`gen_manifest.py`
+（MANIFEST 的目录树、版本段与行数段改为生成，原先是 `src/L0/` 时代的旧树与
+“275 programs / 158,934 lines”）、`tools/docs/gen_zh_root.py`（中文镜像）与历史各面
+的生成器；`website/build.sh` 在同步文档之前对生成物做 `--check`（过期即退出 2）。
+同一处的第二个缺陷：`gen_api_docs.py` 的运行时交叉核对按旧格式解析注册表清单的行
+（“  名字  [标签]”且行尾无其它字符），而 fix1 起的实测清单每行带一句提示，于是只
+匹配到 1 行、核对形同虚设（“capture lists 1”）；现在按实际行格式解析，
+`capture lists 316 (declares 316); MISSING in v2: none`。
+
+### KI-WP11B-37 (WP-11b-fix3, FOUND and FIXED): the website carried the static
+### numbers of earlier releases
+
+官网是手写的静态数字，随发行变化时没人改：首页 `313 registered; 8 hidden`（事实：
+316 个注册表程序，隐藏 0），统计带 303 条命令（事实 327），架构页“20 services /
+223 ops”（事实 239）与“38 drivers”，下载页一块写着 `2.2.0` 的“stable”面板实际
+指向当前 Release，OCSE 卡片“4.9 MiB，最后切自 WP-l1apps-merge”，README “300
+programs”。本包把数字改为数据驱动：`website/assets/site-data.js` 的 `stats` 与
+`l1svc` 由 `tools/update_website.sh` 从 `build/fact-source.json` 写入，
+`i18n.js` 的中英文案用 `{stats.*}` / `{svc.name}` 占位符（110 处），`app.js` 运行时
+解析、`tools/site_resolve_stats.py` 构建时解析；五个门面页的静态回退文案与英文
+词典对齐（48 处，无 JavaScript 的访问者与爬虫读到的也是同一组数字）。门：
+`tools/audit/verify_website_facts.sh` 重建事实源并对站点数据、版本/构建号、门面源
+文件、构建产物、两种语言的 Markdown 面、历史各面、词典与命令页、（`--online`）部署
+后的站点逐项对账，写出对账表 `reconciliation.md`；有理由的例外登记在
+`tools/audit/website_facts_allow.json`（10 条，各带上下文）。文档一侧同样的旧数字
+（函数词典、接口词典、架构页、README 镜像等，两种语言）一并改正。对账表与逐项
+结果在 `evidence/wp-11b-fix3/website/`。
+
+### KI-WP11B-38 (WP-11b-fix3, FOUND and FIXED): three Releases had no history page,
+### and the hand-kept history index disagreed with the facts
+
+(1) WP-10c-fix1、WP-10d、WP-11a 三个已发布 Release 没有历史深度页（两种语言都
+没有）；本包按同样的事实源补齐（`docs/history/` 与 `docs/zh/history/` 各三页：版本、
+日期、Release 链接、逐字的 Release 正文、证据、带 API 摘要值的资产表；没有归档
+截图的地方明说没有）。写 10c-fix1 那一页时发现的四处不一致记在 KI-WP11B-40。
+(2) 历史索引是手写的：EN 索引三处各说一个数（“共 123 个版本”、“共 119
+页”、“118 页”），而磁盘上有 126 页、Releases API 有 118 个已发布 Release（全部有
+页）；侧边栏“December 2026 (11)”下面列着 12 条；
+`current-release.md` 停在旧版本；站点的 `history-data.js` 缺 9 个已发布 Release、
+有 3 个重复版本与 2 个错误日期。现在全部是生成的：`tools/audit/fetch_release_index.py`
+（`docs/data/releases.json`）→ `tools/gen_history_data.py`（`history-data.js`，
+每个已发布 Release 一行，最新在前）→ `docs/history/`、`docs/zh/history/` 的深度页 →
+`tools/gen_history_index.py`（索引页、指针页、侧边栏模块）；两个 `--check` 都是门，
+发行流程与 `website/build.sh` 都跑。
+
+### KI-WP11B-39 (WP-11b-fix3, CORRECTION OF A fix2 REPORT): the fix2 report's
+### statements about the token incident were wrong
+
+fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 Token 的两句话不对：
+它说推送期间被 `ps` 带参数抓到的是 Token 的“前约 20 个字符”，并说“它没有进入任何
+文件”。本包核对后的事实：那次输出里的是一段 61 字符的 base64（解码 45 字节），
+内容是 `x-access-token:` 加 Token 前 30 个字符——全部落在公开前缀（34 个字符）
+之内；59 个字符的私密尾部在所有文件里都没有出现；这段输出落在本机会话的任务输出
+文件里（不在任何仓库内）。本包在 fix2 报告里加了一段勘误（标明日期与更正内容），
+不改原报告的其余文字。结论不变：私密部分没有进入任何仓库、任何远端。
+
+### KI-WP11B-40 (WP-11b-fix3, FOUND while writing the 10c-fix1 history page; NOT
+### ours to change): the WP-10c-fix1 tag, its Release body and its assets disagree
+
+写 `docs/history/3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1.md` 时对账发现：
+(a) 标签指向的提交是资产源提交的父提交——资产是修复提交构建的，而标签打在它
+之前；(b) Release 正文写的是 build 599 / 33 / 33，而资产的实际构建号是 601；
+(c) 正文点名的六份运行日志从未提交进仓库，只有 `l1_reg_fix1.out`（33/33）在；
+(d) 资产 `.iso.sha256` 与 ISO 实际的 sha256 一致（125 字节）。已发布的 Tag 与资产
+不在本包范围内，我没有移动标签、没有改动那份 Release 的正文或资产——它们是已经
+发布出去的东西；这里如实记录，由用户决定是否处理。那一页把这些按“发现时的原样”
+写明了。
+
+### KI-WP11B-41 (WP-11b-fix3, OPEN, stated): what the Chinese surfaces still lack
+
+如实记录、没有假装完成：(1) 历史：10 个已发布 Release 没有中文深度页（10a、10b、
+fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、
+lapic-and-iso9660-fix、happy-new-year-2027、11b、11b-fix1、11b-fix2；EN 索引页
+列出这份清单，本包之后新增的 Release 都带两页）。(2) 已知问题：`docs/zh/root/KNOWN_ISSUES.md`
+的 101 个条目都有中文标题；其中 32 条的源文本正文本身就是中文（KI-WP11B-22 起
+的全部条目都在内），其余 64 条的正文是英文原文——每条上面有一行可见的标记
+（“以下正文为英文原文”），生成器的报告逐文档计数（`evidence/presentation-audit/zh-mirror-report.txt`）。
+根文档其余各页已全译（README 8/8、ARCHITECTURE 8/8、FAQ 9/9；BUILDING 14 条里
+13 条、CONTRIBUTING 14 条里 13 条，各剩一条只有标题的容器条目：`## Linux` 与
+`## Development flow`，它们的正文为空、子条目已全译）。正文翻译量大，
+没有塞进本包；译文写进 `tools/docs/zh_root_tm.json`，不写进生成的镜像。
+
+### KI-WP11B-42 (WP-11b-fix3, NOT FIXED - a scope decision, stated): user address
+### spaces still share the kernel's split page tables
+
+KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本包逐项处理时的结论如下。
+现象（读代码所得，KI-WP11B-27）：内核地址空间里，每个内核线程栈的守护页所在的
+2 MiB 大页被拆成 4 KiB 页表（`core_sched.c`，`mem_vmm_split_huge_page()`）；之后创建的
+用户地址空间按值复制内核的 PD0，与内核共用同一张页表。于是落在这样一个 2 MiB
+区域内的用户映射，其页表项会写进内核正在使用的页表。fix2 没有复现任何故障：一次
+9 个程序的检查里空闲页数前后相同。本包没有改动它，原因是范围与风险：要消除共享，
+需要让每个用户地址空间对这些区域持有自己的页表副本，并在创建、exec、fork、销毁各
+路径上同步——这是 VMM 的结构性改动，不是一次修复；在没有失败用例的情况下动它，
+风险大于收益，也超出本补充包的范围（规格 4.3：“确实无法修复或属范围外的，说明
+原因并记入 KNOWN_ISSUES.md”）。本包对它的全部诚实结论是：这是设计上的共享，已知，
+没有在任何测试里造成过失败；本包没有新的测量，也没有新的结论。

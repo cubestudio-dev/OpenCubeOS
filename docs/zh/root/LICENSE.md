@@ -1,3 +1,7 @@
+<!-- GENERATED zh mirror of the repository-root LICENSE - maintained by
+     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
+     the source of truth is the root file. Entries: 0, translated in full: 0,
+     title only: 0, body only: 0, English verbatim: 0 -->
 <!-- GENERATED mirror of the repository-root LICENSE - maintained by tools/gen_api_docs.py (make api-docs); the source of truth is the root file. -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- 中文版说明：Apache License 2.0 具法律效力的文本仅有下方的英文原文（ASF 不提供具约束力的译本）。本页保留原文以保证法律准确性。 -->

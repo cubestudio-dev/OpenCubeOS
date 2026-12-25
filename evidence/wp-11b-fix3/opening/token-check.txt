@@ -1,0 +1,17 @@
+WP-11b-fix3 4.1 token check - 2026-12-25T15:12:25Z - last4 only
+****W0F4: /user HTTP 200 login=cubestudio-dev scopes=None
+    expires (UTC): 2027-03-25 00:03:29 UTC
+    core rate limit: None/None
+    public  OpenCubeOS...: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+    private <redacted>...: HTTP 404 -> no access
+****nWFk: /user HTTP 200 login=cubestudio-dev scopes=None
+    expires (UTC): 2027-03-22 10:02:33 UTC
+    core rate limit: None/None
+    public  OpenCubeOS...: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+    private <redacted>...: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+****JGAL: /user HTTP 401 -> unusable ({
+  "message": "Bad credentials",
+  "documentation_url": "https://docs.github.com/rest",)
+****FyqA: /user HTTP 401 -> unusable ({
+  "message": "Bad credentials",
+  "documentation_url": "https://docs.github.com/rest",)

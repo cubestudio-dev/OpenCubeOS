@@ -1,0 +1,20 @@
+==== Release body corrected on 2026-12-25T19:24:23Z (PATCH of the body only; name, tag, assets untouched)
+release id 497265711; token last4 W0F4
+reason: KI-WP11B-35 (WP-11b-fix3 4.3): the trace shows the empty slave answering 0xFF/0xFF; 0/0 is a channel with no drive at all
+
+OLD:
+the probe read the empty unit's registers (signature 0/0)
+
+NEW:
+the probe read the empty unit's registers (cylinder low/high 0xFF/0xFF - all ones, neither an ATA 0/0 nor an ATAPI 0x14/0xEB signature; this sentence read "signature 0/0" until the WP-11b-fix3 correction)
+
+==== Release body corrected on 2026-12-25T19:24:26Z (PATCH of the body only; name, tag, assets untouched)
+release id 497265711; token last4 W0F4
+reason: KI-WP11B-35 (WP-11b-fix3 4.3): Chinese half of the same sentence
+
+OLD:
+探测读到空单元的寄存器（签名 0/0）
+
+NEW:
+探测读到空单元的寄存器（柱面低/高 0xFF/0xFF，全 1——既不是 ATA 的 0/0，也不是 ATAPI 的 0x14/0xEB；本句在 WP-11b-fix3 更正之前写作“签名 0/0”）
+

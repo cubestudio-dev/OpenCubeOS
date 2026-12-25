@@ -3,7 +3,7 @@
 # Building Open Cube OS
 
 Everything below is executable reality: the file names, targets and
-checks come from `Makefile`, `tools/build.sh`, `tools/build.ps1` and
+checks come from `Makefile`, `tools/build.sh`, `build.ps1` and
 the CI pipeline (`.github/workflows/build.yml`).
 
 ## What you get
@@ -56,8 +56,9 @@ make -j"$(nproc)" kernel
 make iso
 ```
 
-The version banner comes from the `2.2.0` literal in the Makefile
-(override with `make OC_RELEASE_VERSION=1.0.1-test1`). The build
+The version banner comes from `OC_RELEASE_VERSION` in the Makefile
+(override with `make OC_RELEASE_VERSION=<string>`; the Makefile value
+is the released version - the rules are in `docs/release/versioning.md`). The build
 number is the commit count plus the +21 alignment offset (see the
 Makefile note) so the public sequence stays above the published 274.
 
@@ -155,7 +156,7 @@ The `h` interception sits at the execve resolution funnel
 path (shell, job API, remote exec) is covered by one policy; the
 message renders through the system i18n tables (`get_text`,
 `MSG_TUI_ENTRY_BLOCKED`) and follows `lang en|zh`. Flipping the knob
-regenerates the embedded registry automatically (a cmp-guarded value
+regenerates the program registry automatically (a cmp-guarded value
 stamp drives `userprogs_data.h`), so `make kernel CONFIG_TUI=y` on an
 `n` tree is one command. The block-driver knobs are unchanged:
 `CONFIG_NVME=n` etc. drop the driver object and stub its init

@@ -1,0 +1,3031 @@
+{
+ "generated": "2026-12-25T18:19:43Z",
+ "source": "GitHub Releases API, repos/cubestudio-dev/OpenCubeOS/releases",
+ "pages": 2,
+ "total": 119,
+ "draft": 1,
+ "published": 118,
+ "releases": [
+  {
+   "tag_name": "v3.0.0-WP-11b-realtek-wired-nic-fix2",
+   "name": "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix2 (build 660)",
+   "published_at": "2026-12-25T11:43:02Z",
+   "created_at": "2026-12-25T11:36:03Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 497265711,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix2",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso",
+     "size": 5324800,
+     "digest": "sha256:c18bc9131bbc5a10ccd771e97244d43ed326c3067cb904b6bc2f6f8e06e4f728"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip",
+     "size": 17683052,
+     "digest": "sha256:2d88d26e4a5cc345fa23cdba6f4148a51ad4b70ab50f870dca171c4c82a3a74b"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz",
+     "size": 1220971,
+     "digest": "sha256:a9c7fc9162ac6c99b80fbeb6bb4cddd81c46dc6479fc4bc258af01d8e45414fe"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso",
+     "size": 10330112,
+     "digest": "sha256:8aa10745e365fbdfaf88a4f39792e8c0c1788dddd530808ae59ad8e1c44b42c5"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-11b-realtek-wired-nic-fix1",
+   "name": "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix1 (build 642)",
+   "published_at": "2026-12-24T15:57:18Z",
+   "created_at": "2026-12-24T15:51:49Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 496320128,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix1",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso",
+     "size": 5326848,
+     "digest": "sha256:765df8f4c2979fad8885cf7e75fb3455eac7e14584e146047ccb4108667830ff"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip",
+     "size": 17584419,
+     "digest": "sha256:d83d0caa4562bfc7957d5881cb75c56a05e50959ebbddee1cd7f0033adef8262"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz",
+     "size": 1215454,
+     "digest": "sha256:d3aae25a7d3ec41751d8643fe42dd30fe3a00121da240d7174c491b702f3f5c8"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso",
+     "size": 10309632,
+     "digest": "sha256:64472c21bd9c37b42616212ce56c639347511014a8b227009bfdcca9b7be1c5d"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-11b-realtek-wired-nic",
+   "name": "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic (build 634)",
+   "published_at": "2026-12-23T23:38:53Z",
+   "created_at": "2026-12-23T23:36:46Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 495383904,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-11b-realtek-wired-nic.iso",
+     "size": 5236736,
+     "digest": "sha256:3fa4e7664c496edf70766800cd2c495a3ecf27e1e7c426658458c8838403f164"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip",
+     "size": 17500555,
+     "digest": "sha256:62912a797e70be2f64a6bdb5ec0718b06960b4d39b9016a81a8906232f0ae576"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz",
+     "size": 1200767,
+     "digest": "sha256:f5f85aed4cf0c8ea965284f2327a963de556d8e4f84ade85aaca6d1754bcc8a0"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11b-realtek-wired-nic.iso",
+     "size": 10274816,
+     "digest": "sha256:6f5c5c31547b4d696305623cd4e5f2c25a7c3852b7de52dafcb7467cb221da8b"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-11a-intel-wired-nic",
+   "name": "Open Cube OS 3.0.0-WP-11a-intel-wired-nic (build 628)",
+   "published_at": "2026-12-18T01:40:00Z",
+   "created_at": "2026-12-18T12:01:45Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 487270569,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11a-intel-wired-nic",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-11a-intel-wired-nic.iso",
+     "size": 6533120,
+     "digest": "sha256:560042f77c2a77a536957966e6ec55c7ea6f20f1c898519024340d72229b686b"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11a-intel-wired-nic-src.zip",
+     "size": 17330971,
+     "digest": "sha256:bc8dcfa9bf4c757d946b22c31a1b0c413d1bd468433d94574842d69871270d0f"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz",
+     "size": 1199331,
+     "digest": "sha256:bc67ddecc2af92c95bcdfac59ab3dddb9f9f96036199bab0448bcdca69c5312a"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11a-intel-wired-nic.iso",
+     "size": 10262528,
+     "digest": "sha256:55fdde96f43ec1b973414a7dbfdd77fd94e021b86cbed8493c3800c5bfe43acf"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-10d-storage-sd-mmc-and-partition",
+   "name": "3.0.0-WP-10d-storage-sd-mmc-and-partition (build 610)",
+   "published_at": "2026-12-14T19:14:37Z",
+   "created_at": "2026-12-14T19:10:18Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 482165762,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-10d-storage-sd-mmc-and-partition",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
+     "size": 5249024,
+     "digest": "sha256:7e952ded9b1f72e573dfe7ead19247a4745a23b457b258a7001ef2e02af47a0e"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-src.zip",
+     "size": 17173435,
+     "digest": "sha256:b68ba34ca1d35f85d7e42e548a12586bdb90d84827f9e720bad4903020e33a20"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition-update.tar.gz",
+     "size": 1179461,
+     "digest": "sha256:8f83edec3048c14d68a64b5b7dbe0a2a04702d5b8b75c78f632e5110361b1e15"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10d-storage-sd-mmc-and-partition.iso",
+     "size": 10209280,
+     "digest": "sha256:d6957ffd2035b062f6bada924a3faf0ffe042f029f0600e2395ac5d100c5cd0a"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
+   "name": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
+   "published_at": "2026-12-13T14:51:24Z",
+   "created_at": "2026-12-13T15:00:04Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 480513342,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso",
+     "size": 5199872,
+     "digest": "sha256:820a8f0dc7f6fe67fb6e416a437e0b1cc3d56e4297bb8e5db14be3cb4c832c8d"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip",
+     "size": 17060349,
+     "digest": "sha256:e49c5f2852e65b37b2612299ee8b1b6ecb01f84e21d12ce2bc01726d1368beba"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz",
+     "size": 1172207,
+     "digest": "sha256:8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso",
+     "size": 10176512,
+     "digest": "sha256:5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso.sha256",
+     "size": 125,
+     "digest": "sha256:70851068c9a7a4e5b0a357660a69ffbf7d46a25f03fcafb2e0dc7f61a0ee167f"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-fs-unification-rebase",
+   "name": "3.0.0-WP-fs-unification-rebase",
+   "published_at": "2026-12-10T01:33:37Z",
+   "created_at": "2026-12-10T15:36:41Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 476050610,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-fs-unification-rebase",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-fs-unification-rebase.iso",
+     "size": 6309888,
+     "digest": "sha256:ac3e1fd82ab275b85d02e7cee8421ab2368f7491eea29fd1d04bea9403691dbc"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fs-unification-rebase-src.zip",
+     "size": 32104145,
+     "digest": "sha256:21adc1f792f79282a20cd1081216c85977b5bcc2375a54590b18624f77f87ed8"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fs-unification-rebase-update.tar.gz",
+     "size": 1155327,
+     "digest": "sha256:18346a1fcc2f217adf5ab104ae7601e6946c39048c41b52603428261e3645380"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fs-unification-rebase.iso",
+     "size": 10100736,
+     "digest": "sha256:e100fd89eba26c32dcde8ea289be4affee629327e45d233196b456b0eaaafac5"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-10b-storage-nvme",
+   "name": "3.0.0-WP-10b-storage-nvme",
+   "published_at": "2026-12-09T13:54:54Z",
+   "created_at": "2026-12-09T13:54:33Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 475269151,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-10b-storage-nvme",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-10b-storage-nvme.iso",
+     "size": 4800512,
+     "digest": "sha256:62f39d98dc653d4f97d36d519f2789796b8d42ce12e20129a7c6a2933c3b462e"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10b-storage-nvme-src.zip",
+     "size": 16839301,
+     "digest": "sha256:98bb6fb278d90e8785f91214bd3fc7765a7acea3f2fcb8c4792a7fab5b38ae4e"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10b-storage-nvme-update.tar.gz",
+     "size": 1112480,
+     "digest": "sha256:20219fda002efd395cf6f2dec81d61a1a78f1e5851ad3cdef37fc61cb2e01d06"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10b-storage-nvme.iso",
+     "size": 9910272,
+     "digest": "sha256:3866f05703bd04fcd37c67da29875f3d21f900c69f312eceea9fa8853d6d57e1"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-10a-storage-ata-ahci",
+   "name": "3.0.0-WP-10a-storage-ata-ahci",
+   "published_at": "2026-12-09T11:52:21Z",
+   "created_at": "2026-12-09T11:09:26Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 475109067,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-10a-storage-ata-ahci",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-10a-storage-ata-ahci.iso",
+     "size": 4786176,
+     "digest": "sha256:9d52268cbf8d5fd02df3e47062647742b99ed58e46b32cf724b08ab8393034eb"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10a-storage-ata-ahci-src.zip",
+     "size": 16811456,
+     "digest": "sha256:6573418af9cd201353ec71cebcfdc68e09ff870d5057d8579fdec24bd305913c"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10a-storage-ata-ahci-update.tar.gz",
+     "size": 1106663,
+     "digest": "sha256:a0529fbbdd191a6af69dc41b635b2151088950e46138bbb11d7dce60704081f3"
+    },
+    {
+     "name": "opencube-3.0.0-WP-10a-storage-ata-ahci.iso",
+     "size": 9879552,
+     "digest": "sha256:e87eb682d0c97523213be8244c02a26c30c4e7be14a36903595ce0b5d3c790fc"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-legacy-tech-debt-cleanup",
+   "name": "Open Cube OS 3.0.0-WP-legacy-tech-debt-cleanup",
+   "published_at": "2026-12-06T12:08:02Z",
+   "created_at": "2026-12-06T12:07:27Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 471154567,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-legacy-tech-debt-cleanup",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-legacy-tech-debt-cleanup.iso",
+     "size": 4777984,
+     "digest": "sha256:0c7e8243b191ecf5e54389a7d6325a184939b6a06d6cd85f7eb8262adaa836a5"
+    },
+    {
+     "name": "opencube-3.0.0-WP-legacy-tech-debt-cleanup-src.zip",
+     "size": 16806929,
+     "digest": "sha256:868f593049ef395e84dedb8760aa8033e6951a921e9e9cbb621e222cf702cce3"
+    },
+    {
+     "name": "opencube-3.0.0-WP-legacy-tech-debt-cleanup-update.tar.gz",
+     "size": 1101265,
+     "digest": "sha256:2786780a174f80f59dc66860797cc715685864c6a428a4eef93f99b5e716d15b"
+    },
+    {
+     "name": "opencube-3.0.0-WP-legacy-tech-debt-cleanup.iso",
+     "size": 9861120,
+     "digest": "sha256:313dee8dbe095a7f3dc3cb24213b141a729021c808c274765919026acc416699"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-vfs-real-root-and-l1-elf-loading",
+   "name": "Open Cube OS 3.0.0-WP-vfs-real-root-and-l1-elf-loading",
+   "published_at": "2026-12-06T04:19:03Z",
+   "created_at": "2026-12-06T04:18:14Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 470893254,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-vfs-real-root-and-l1-elf-loading",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+     "size": 4775936,
+     "digest": "sha256:c5ac0debdecb0e5fe919c2d33332429a8134e9437c324a1a62ee97c59f532cad"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-src.zip",
+     "size": 16795941,
+     "digest": "sha256:61b48bc3af0cdd955da67c7b30d3b90962dfbc286c484d8f2eadc04322676b0f"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading-update.tar.gz",
+     "size": 1100401,
+     "digest": "sha256:b1ed87cf8ac2ab44005a97ba80cafa21c20d02d3a069c0d3b55d1b8de18d37e1"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vfs-real-root-and-l1-elf-loading.iso",
+     "size": 9861120,
+     "digest": "sha256:e4c6d703137db0b9710c648404d900cab815baa00f8aafe410f2a0d293804b13"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-lapic-and-iso9660-fix",
+   "name": "3.0.0-WP-lapic-and-iso9660-fix - K-11 eradicated, ISO9660 support",
+   "published_at": "2026-12-05T23:48:54Z",
+   "created_at": "2026-12-05T23:48:18Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 470747578,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-lapic-and-iso9660-fix",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-lapic-and-iso9660-fix.iso",
+     "size": 5261312,
+     "digest": "sha256:96fe50f432a6dfd94983d9fc01ca441b5fa9fe41c09311030331ef3aa15f7d80"
+    },
+    {
+     "name": "opencube-3.0.0-WP-lapic-and-iso9660-fix-src.zip",
+     "size": 17506903,
+     "digest": "sha256:e334512999732c2585b6b262d23cde7d9db5c6000c6117bcb3beef17b45f5d13"
+    },
+    {
+     "name": "opencube-3.0.0-WP-lapic-and-iso9660-fix-update.tar.gz",
+     "size": 1549599,
+     "digest": "sha256:09511b5b66e3f5556e57c10bad745059e73bf5964973794ddfe3afcd0c290d86"
+    },
+    {
+     "name": "opencube-3.0.0-WP-lapic-and-iso9660-fix.iso",
+     "size": 8828928,
+     "digest": "sha256:6a5f08ca8c78dba2465f476d8cbe03334a1d2442854707c78c3fea5cf02fb088"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-happy-new-year-2027",
+   "name": "3.0.0-WP-happy-new-year-2027 - the Time Machine",
+   "published_at": "2026-12-05T06:17:13Z",
+   "created_at": "2026-12-05T07:43:12Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 470075455,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-happy-new-year-2027",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-happy-new-year-2027.iso",
+     "size": 5261312,
+     "digest": "sha256:96fe50f432a6dfd94983d9fc01ca441b5fa9fe41c09311030331ef3aa15f7d80"
+    },
+    {
+     "name": "opencube-3.0.0-WP-happy-new-year-2027-src.zip",
+     "size": 17488576,
+     "digest": "sha256:af9a74d05af225471c18ade16b78889f53baae019fee8535fe8852f531144e1d"
+    },
+    {
+     "name": "opencube-3.0.0-WP-happy-new-year-2027-update.tar.gz",
+     "size": 1545438,
+     "digest": "sha256:83743024b41e0b6ca956e888ee42e5d91cc731b14f48ade6a73a902fc04170a3"
+    },
+    {
+     "name": "opencube-3.0.0-WP-happy-new-year-2027.iso",
+     "size": 8820736,
+     "digest": "sha256:1500af1c212ac472e3e6137e7ead39510ddfc27a33c49d346eb4fb701fa4544b"
+    },
+    {
+     "name": "tmvm-data-3.0.0-WP-happy-new-year-2027.img",
+     "size": 17825792,
+     "digest": "sha256:e779331f52bad2b980eb37f29b1329a248fe8827ed2821f28ee9b0924ce99311"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-09b-peripheral-controllers-implementation",
+   "name": "3.0.0-WP-09b — 真实 PCH 控制器：P2SB 桥后的 GPIO/SPI/UART/LPC",
+   "published_at": "2026-12-04T11:51:53Z",
+   "created_at": "2026-12-04T12:01:57Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 469093598,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-09b-peripheral-controllers-implementation",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-09b-peripheral-controllers-implementation.iso",
+     "size": 5238784,
+     "digest": "sha256:d884ff5867bae99a0a961ae99e086f8c8c8de74b1e705d3d1afa4c77f2f8fe5c"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-src.zip",
+     "size": 15061777,
+     "digest": "sha256:ac1490df5f74514bf14b4d7ae909869cb4cf769addb244c7eb694937272ddef0"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-peripheral-controllers-implementation-update.tar.gz",
+     "size": 1523471,
+     "digest": "sha256:14705b57c34376b55e57bb64e2e6e27f5cd95505116b01a100b742351ccf5270"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-peripheral-controllers-implementation.iso",
+     "size": 4435968,
+     "digest": "sha256:2f700ca548cf5707144787c372226faebd75cc6fec92166a292efd565283b0ed"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses",
+   "name": "3.0.0-WP-09b — 推倒重写的 ACPI 与真正可用的 AML 解释器",
+   "published_at": "2026-12-04T04:58:30Z",
+   "created_at": "2026-12-04T05:13:16Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 468710061,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso",
+     "size": 5218304,
+     "digest": "sha256:abeef50fa263ae5043151505b3c75cd720f2ef5059f1fcbf6f585a95bd37ee69"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-src.zip",
+     "size": 15009532,
+     "digest": "sha256:21b30eb778bb19b8e782cda1ad5f168ac54d6e1fe208767d0151165ce2ae5ee0"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses-update.tar.gz",
+     "size": 1514947,
+     "digest": "sha256:d9e84e8ebd40fb90fa3ff791f010b28a292db0c2ca7f397bfad9690a722a78a7"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09b-acpi-smbios-and-peripheral-buses.iso",
+     "size": 4415488,
+     "digest": "sha256:1afc15b3e9507e7acf817dab34a53b3e97a526af904649f9cd859880f18d4f49"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-09a-pci-pcie-bus",
+   "name": "3.0.0-WP-09a-pci-pcie-bus — 一条总线，而非两套漂移的实现",
+   "published_at": "2026-12-03T17:54:59Z",
+   "created_at": "2026-12-03T19:01:11Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 468132932,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-09a-pci-pcie-bus",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-09a-pci-pcie-bus.iso",
+     "size": 5216256,
+     "digest": "sha256:cb0c13b33248be75191b88bea530d19aefbf889d0383ad98085e654f78144242"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09a-pci-pcie-bus-src.zip",
+     "size": 14975391,
+     "digest": "sha256:383ed898320a8b346cfcf56cee92d951d831d6a905544960ccfc8bf0a4ffffc3"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09a-pci-pcie-bus-update.tar.gz",
+     "size": 1511376,
+     "digest": "sha256:e3bc898004d5477b65fcbc3c8d1adee348dec221a968b820bd1fd618df260484"
+    },
+    {
+     "name": "opencube-3.0.0-WP-09a-pci-pcie-bus.iso",
+     "size": 4413440,
+     "digest": "sha256:c12a556f7d996dd7a0af73c94e850734ccd8934d635a7dfb56a835546efcff25"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-gpfault-language-switch-fix",
+   "name": "3.0.0-WP-gpfault-language-switch-fix - the #GP that was a half-committed context switch",
+   "published_at": "2026-12-03T13:22:11Z",
+   "created_at": "2026-12-03T13:21:45Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 467777361,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-gpfault-language-switch-fix",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-gpfault-language-switch-fix.iso",
+     "size": 5201920,
+     "digest": "sha256:15705f5e718184da59ceb879fcc1a794d300b72fd3fc0f63385f33037e7fc7e4"
+    },
+    {
+     "name": "opencube-3.0.0-WP-gpfault-language-switch-fix-src.zip",
+     "size": 14941750,
+     "digest": "sha256:c30b5f5a70d6443d5f2b1ea0dd2e32e0a6ff92b12d98286ab482fa175085ce07"
+    },
+    {
+     "name": "opencube-3.0.0-WP-gpfault-language-switch-fix-update.tar.gz",
+     "size": 1505231,
+     "digest": "sha256:de4c09d636d65b9988ec4fb12a940c930eb51ab8f6df85a566e568ab19e5dfbd"
+    },
+    {
+     "name": "opencube-3.0.0-WP-gpfault-language-switch-fix.iso",
+     "size": 4397056,
+     "digest": "sha256:6e3d62254090692f1c200d106db75790fcbe6d202d9aa9069e774f6836d0f94d"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-i18n-rebase-and-json-tool",
+   "name": "Open Cube OS 3.0.0-WP-i18n-rebase-and-json-tool (build 551)",
+   "published_at": "2026-12-02T18:16:21Z",
+   "created_at": "2026-12-02T18:23:17Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 466700935,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-i18n-rebase-and-json-tool",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-i18n-rebase-and-json-tool.iso",
+     "size": 5201920,
+     "digest": "sha256:7956c8f51a1583b140d4733b176c18cffc72245c55cf3278bf27e01a930b5ad7"
+    },
+    {
+     "name": "opencube-3.0.0-WP-i18n-rebase-and-json-tool-src.zip",
+     "size": 14923285,
+     "digest": "sha256:2d81b2002f9e9a958b4ef9c95b3a34f5011b0b924ba94f94039fff72973ece56"
+    },
+    {
+     "name": "opencube-3.0.0-WP-i18n-rebase-and-json-tool-update.tar.gz",
+     "size": 1505233,
+     "digest": "sha256:3226478c207b6a8314650791dbfcd4c746f3de81b5c337af2ef61ebacde1f353"
+    },
+    {
+     "name": "opencube-3.0.0-WP-i18n-rebase-and-json-tool.iso",
+     "size": 4397056,
+     "digest": "sha256:2a63d68b7f4cc0aefbfa164b706083700dabea6df0e6dfc55267a9b24c1e4a43"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-all-drivers-datasheet-rebase",
+   "name": "Open Cube OS 3.0.0-WP-all-drivers-datasheet-rebase (build 549)",
+   "published_at": "2026-12-02T13:52:42Z",
+   "created_at": "2026-12-02T15:31:59Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 466379796,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-all-drivers-datasheet-rebase",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-all-drivers-datasheet-rebase.iso",
+     "size": 5058560,
+     "digest": "sha256:9e55a992bb0f22c1f40e4fa6f2544b3f940a81dedcbf5bfbaf099f4df20d6af7"
+    },
+    {
+     "name": "opencube-3.0.0-WP-all-drivers-datasheet-rebase-src.zip",
+     "size": 14686276,
+     "digest": "sha256:6d13180afd9e27a0f3616db6cd7e4b2c28365df0e995384d13a83530aee9c50b"
+    },
+    {
+     "name": "opencube-3.0.0-WP-all-drivers-datasheet-rebase-update.tar.gz",
+     "size": 1440795,
+     "digest": "sha256:828de7047f9dcf378a79d950e0f27f8b0381a9f5e922c165bd9c78e05748b913"
+    },
+    {
+     "name": "opencube-3.0.0-WP-all-drivers-datasheet-rebase.iso",
+     "size": 4253696,
+     "digest": "sha256:1d4122c09b88af0c4d8fbb70ec4baa7645dd5a6f18912c09f2b7d4a5fdcd9298"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-vmware-hardware-compat-and-boot-closure",
+   "name": "Open Cube OS 3.0.0-WP-vmware-hardware-compat-and-boot-closure",
+   "published_at": "2026-12-02T00:57:54Z",
+   "created_at": "2026-12-02T00:57:34Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 465666484,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-vmware-hardware-compat-and-boot-closure",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
+     "size": 5056512,
+     "digest": "sha256:34598197835325e18b3822c64829a50cbcbd5e316aa645a37a5d1f0dc8264c67"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-src.zip",
+     "size": 10011617,
+     "digest": "sha256:7036c65c6010d8b2f3d7982c1287095e6847d86600441430fbb7abfc7c35eae2"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure-update.tar.gz",
+     "size": 1439462,
+     "digest": "sha256:6e41b58a0ee95c67203d0544e6bd5bcefade4b459f2787671654bfb970a2475f"
+    },
+    {
+     "name": "opencube-3.0.0-WP-vmware-hardware-compat-and-boot-closure.iso",
+     "size": 4253696,
+     "digest": "sha256:98f5dc9f015e8a5f9be0602d5d62ac5b685985a3c4e24073b77040f2d57b0e8d"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-regression-bisect-and-system-stability-fix",
+   "name": "3.0.0-WP-regression-bisect-and-system-stability-fix",
+   "published_at": "2026-11-29T15:33:49Z",
+   "created_at": "2026-11-29T15:14:59Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 462454264,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-regression-bisect-and-system-stability-fix",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-regression-bisect-and-system-stability-fix.iso",
+     "size": 5056512,
+     "digest": "sha256:c5f12463627a9b34dc1833da1b585225886ffd0c993a6c01724d28e5424a4bd0"
+    },
+    {
+     "name": "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-src.zip",
+     "size": 7565449,
+     "digest": "sha256:25eaa8d324cff182c96a8576a799b5a48befe06566fc9f3db743ca1c20f385ed"
+    },
+    {
+     "name": "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix-update.tar.gz",
+     "size": 1439458,
+     "digest": "sha256:c43b75557c3d516ac90ede08c3880224f85c98836d320475585c3ec53f43eace"
+    },
+    {
+     "name": "opencube-3.0.0-WP-regression-bisect-and-system-stability-fix.iso",
+     "size": 4255744,
+     "digest": "sha256:40bac5d0164cf693fc7738c35e46b4ceef5f0842cb73069e9e9c7e9653059d95"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-severe-fix-and-closure",
+   "name": "3.0.0-WP-severe-fix-and-closure",
+   "published_at": "2026-11-28T06:34:13Z",
+   "created_at": "2026-11-28T06:15:51Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 461356401,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-severe-fix-and-closure",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-severe-fix-and-closure.iso",
+     "size": 5046272,
+     "digest": "sha256:5a48e99982761664b60ae99565176197a0894eb16b3f44d1eb5eddf1b0709413"
+    },
+    {
+     "name": "opencube-3.0.0-WP-severe-fix-and-closure-src.zip",
+     "size": 7498452,
+     "digest": "sha256:0095e072e2caf9279d01f74a30284800217bd2d949289502e0c18bf3e705eb75"
+    },
+    {
+     "name": "opencube-3.0.0-WP-severe-fix-and-closure-update.tar.gz",
+     "size": 1436641,
+     "digest": "sha256:dbea89027315714dbbfd592d5f6ff2054f74f9cd4b7357030b676312321f3a25"
+    },
+    {
+     "name": "opencube-3.0.0-WP-severe-fix-and-closure.iso",
+     "size": 4251648,
+     "digest": "sha256:f4b20068346c9a972a38a755d3ddc807b8c9bece7914345fb5b8340312e98767"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-boot-stack-vmware-and-nak-rebase",
+   "name": "3.0.0-WP-boot-stack-vmware-and-nak-rebase",
+   "published_at": "2026-11-23T15:47:53Z",
+   "created_at": "2026-11-23T15:47:35Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 455636229,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-boot-stack-vmware-and-nak-rebase",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase-src.zip",
+     "size": 7466216,
+     "digest": "sha256:00fbbe86610d065bd8cda26ce3d05a1d23f2050727789776aabeb85389604675"
+    },
+    {
+     "name": "opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase-update.tar.gz",
+     "size": 1409400,
+     "digest": "sha256:24bc7c1d8593c25dbcfa79cac7d55ac897efb0a873247e47372ec5a068d98692"
+    },
+    {
+     "name": "opencube-3.0.0-WP-boot-stack-vmware-and-nak-rebase.iso",
+     "size": 4196352,
+     "digest": "sha256:fb8965f42885088fb9e760a04084ddccba982bc18376480d3d34d5e4df4491a8"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-runtime-hardening-and-experience-rebase",
+   "name": "3.0.0-WP-runtime-hardening-and-experience-rebase",
+   "published_at": "2026-11-21T06:54:24Z",
+   "created_at": "2026-11-21T06:53:40Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 453502949,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-runtime-hardening-and-experience-rebase",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP-runtime-hardening-and-experience-rebase-src.zip",
+     "size": 7454974,
+     "digest": "sha256:c735f4975f5ad98100cdaf7c4b7f2b80450be56ea777aa96f5d632766422f7b6"
+    },
+    {
+     "name": "opencube-3.0.0-WP-runtime-hardening-and-experience-rebase-update.tar.gz",
+     "size": 1409549,
+     "digest": "sha256:db0c8b33a67543cd47f77d7b7b0a864445bb8350c1700acf6ebe713fa058095b"
+    },
+    {
+     "name": "opencube-3.0.0-WP-runtime-hardening-and-experience-rebase.iso",
+     "size": 4194304,
+     "digest": "sha256:2565f075cef5e31767e7ef03b664b6f9a2f579580a91a4ecf40b10facf2acc89"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-tui-input-encoding-hardening",
+   "name": "v3.0.0-WP-tui-input-encoding-hardening",
+   "published_at": "2026-11-20T15:27:46Z",
+   "created_at": "2026-11-20T15:09:41Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 452858916,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-tui-input-encoding-hardening",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP-tui-input-encoding-hardening-src.zip",
+     "size": 7390174,
+     "digest": "sha256:4d973125083499c0155886dc8a4b21d326c1a6fe22b78f66f75c49fd83c9b803"
+    },
+    {
+     "name": "opencube-3.0.0-WP-tui-input-encoding-hardening-update.tar.gz",
+     "size": 1514237,
+     "digest": "sha256:60d5f7a359f62ff898f782dce8dc3e508783bc544c566f3f3eb0174a22d7fb66"
+    },
+    {
+     "name": "opencube-3.0.0-WP-tui-input-encoding-hardening.iso",
+     "size": 4399104,
+     "digest": "sha256:9f24aaf3ba81ed59d32947ec15836b9143454410d56f8a462bba39c6808754e3"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP08-driver-framework",
+   "name": "v3.0.0-WP08-driver-framework",
+   "published_at": "2026-11-19T12:08:56Z",
+   "created_at": "2026-11-18T18:45:25Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 451294466,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP08-driver-framework",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP08-driver-framework-src.zip",
+     "size": 7303991,
+     "digest": "sha256:c6508483392cde3e698aeb6e92eb5549a99c82472faa67e92e4ab16e005f4c10"
+    },
+    {
+     "name": "opencube-3.0.0-WP08-driver-framework-update.tar.gz",
+     "size": 1512894,
+     "digest": "sha256:34e054e35c016ee12329f341ad918a2ee24ef948562adf9cd2f1a338e4d7c104"
+    },
+    {
+     "name": "opencube-3.0.0-WP08-driver-framework.iso",
+     "size": 4397056,
+     "digest": "sha256:d559b8acfebc6ff3cbbe81d3c1c6ccfe8a9bc812718a716400e5730f4645d1fd"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-fix-residual-defects",
+   "name": "3.0.0-WP-fix-residual-defects",
+   "published_at": "2026-11-18T12:45:31Z",
+   "created_at": "2026-11-18T12:44:02Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 449974919,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-fix-residual-defects",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP-fix-residual-defects-src.zip",
+     "size": 7164501,
+     "digest": "sha256:8f3d41efb79229ed06b171383f05181f1363929b91be6128542dc71ca19fccc4"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fix-residual-defects-update.tar.gz",
+     "size": 1454062,
+     "digest": "sha256:5929e426ee6b338e748d9c5c2fad8673d641fdb41bd06a91be2ad5dd29561bef"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fix-residual-defects.iso",
+     "size": 4294656,
+     "digest": "sha256:a738e75927f3c10ddf7dfd2f5e67033322fa5c505c7842a73051ad8c80f13d7b"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-07-ocire-loop-perfect",
+   "name": "3.0.0-WP-07-ocire-loop-perfect",
+   "published_at": "2026-11-15T17:34:19Z",
+   "created_at": "2026-11-15T17:26:07Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 446236950,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07-ocire-loop-perfect",
+   "assets": [
+    {
+     "name": "OpenCubeOS-recovery-dualslot-v3.0.0-WP-07.img",
+     "size": 135266304,
+     "digest": "sha256:f4ceea8194b856c6238341c399e35c9a17113dd4b4171fc010be2109e6918de1"
+    },
+    {
+     "name": "OpenCubeOS-src-3.0.0-WP-07-ocire-loop-perfect.zip",
+     "size": 7038138,
+     "digest": "sha256:68df092ddf1d791ee1aa52079380d7df1a32fc7adf04669e06c6bc6479bac7d8"
+    },
+    {
+     "name": "OpenCubeOS-v3.0.0-WP-07.iso",
+     "size": 4294656,
+     "digest": "sha256:7f305232f9a0924c6189063fea6709c8443a7f558125301e75c9d0b608e62eb8"
+    },
+    {
+     "name": "wp07-evidence.zip",
+     "size": 123803,
+     "digest": "sha256:3331281ce9f5a00c7672e812954df4047754b6d3634442e7ea3a9541a280b2c1"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-l1apps-merge",
+   "name": "3.0.0-WP-l1apps-merge",
+   "published_at": "2026-11-15T04:39:54Z",
+   "created_at": "2026-11-15T04:10:35Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 445813678,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-l1apps-merge",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-l1apps-merge.iso",
+     "size": 5089280,
+     "digest": "sha256:9eddea98b437973684bade9861733a8b9909d3ac2980caa5f20d1fc18c17db8a"
+    },
+    {
+     "name": "opencube-3.0.0-WP-l1apps-merge.iso",
+     "size": 4257792,
+     "digest": "sha256:9ab557bd432c96f9f980747bef6e1d0afd9fa46415087670bd4c714c6c49147b"
+    },
+    {
+     "name": "OpenCubeOS-3.0.0-WP-l1apps-merge-update.tar.gz",
+     "size": 1453162,
+     "digest": "sha256:ab0d3850c5633e3a832920b82c5e857868178310fe7bd73752e5850b65a1fe65"
+    },
+    {
+     "name": "OpenCubeOS-src-3.0.0-WP-l1apps-merge.zip",
+     "size": 6249871,
+     "digest": "sha256:d986f0b52c0e5585306e302005a8524a2cbbcb8d9011ce8d8ece34c1c9294de7"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-fix-p2-p3-cleanup",
+   "name": "3.0.0-WP-fix-p2-p3-cleanup",
+   "published_at": "2026-11-14T06:53:03Z",
+   "created_at": "2026-11-14T06:51:44Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 445087426,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-fix-p2-p3-cleanup",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-fix-p2-p3-cleanup.iso",
+     "size": 5040128,
+     "digest": "sha256:5214b39b04e071b79a06cadb467f35a94f58f735651ad0ad44f1d3618df0d21e"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fix-p2-p3-cleanup.iso",
+     "size": 4210688,
+     "digest": "sha256:a4d587f2c82fbf6744739d5743a97f76770dd36bc8a1298c39a06bfcd9789a15"
+    },
+    {
+     "name": "OpenCubeOS-3.0.0-WP-fix-p2-p3-cleanup-update.tar.gz",
+     "size": 1402058,
+     "digest": "sha256:e93f95332a46b3d81a3af0c33e494bb9caa8403969fea0c5a88869e30833cca5"
+    },
+    {
+     "name": "OpenCubeOS-src-3.0.0-WP-fix-p2-p3-cleanup.zip",
+     "size": 6029546,
+     "digest": "sha256:4d463a7144a2cdda66677fe66b08792a3df7585f4edeea916561a1534c005985"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-fix-critical-security",
+   "name": "3.0.0-WP-fix-critical-security",
+   "published_at": "2026-11-13T15:41:02Z",
+   "created_at": "2026-11-13T15:40:44Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 444409559,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-fix-critical-security",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-fix-critical-security.iso",
+     "size": 5048320,
+     "digest": "sha256:49e57a55fcc9f9dbe4ff788ec1b019ce2a6bb288e749ceb448a3b2ce289509c3"
+    },
+    {
+     "name": "opencube-3.0.0-WP-fix-critical-security.iso",
+     "size": 4216832,
+     "digest": "sha256:efd2b9ae4a81f9b195fcd66a8c353f0f24f801873bdca9198613625641428d67"
+    },
+    {
+     "name": "OpenCubeOS-3.0.0-WP-fix-critical-security-update.tar.gz",
+     "size": 1415802,
+     "digest": "sha256:41d21e16be837b03b891322209af3ffe4b78a9227e097b31ce87261536f56a62"
+    },
+    {
+     "name": "OpenCubeOS-src-3.0.0-WP-fix-critical-security.zip",
+     "size": 6027453,
+     "digest": "sha256:10f16c94fcb7ce2ed7d11b325ac02de9f6e739727e5facd95253a83dfc38a8a2"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-02-ocbl",
+   "name": "WP-02-ocbl: OCBL bootloader + bootable dual-firmware ISO",
+   "published_at": "2026-11-08T17:29:38Z",
+   "created_at": "2026-11-09T12:22:51Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 438403147,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-02-ocbl",
+   "assets": [
+    {
+     "name": "opencubenak-WP-02-ocbl-src.zip",
+     "size": 66555,
+     "digest": "sha256:e7d70a670185281b59a250c215988fe44635d106f25d51401686af3b950e3fda"
+    },
+    {
+     "name": "opencubenak-WP-02-ocbl.iso",
+     "size": 2560000,
+     "digest": "sha256:6869b67d4ddda5e22f73d274015836114869db8ca5170d0ab232da4cd5f66cf6"
+    }
+   ]
+  },
+  {
+   "tag_name": "nak-01-tree",
+   "name": "WP-01-tree (NAK-01-tree) — bootable skeleton (GRUB + Multiboot2, x86_64)",
+   "published_at": "2026-11-08T13:15:21Z",
+   "created_at": "2026-11-08T15:28:23Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 438257605,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/nak-01-tree",
+   "assets": [
+    {
+     "name": "opencubenak-WP-01-tree-src.zip",
+     "size": 36804,
+     "digest": "sha256:3b7ce9dc286f77844e7d4e852e668e2e6ebc6b3f1ab79a44ce56a3a17ba6a8c2"
+    },
+    {
+     "name": "opencubenak-WP-01-tree.iso",
+     "size": 2736128,
+     "digest": "sha256:7a481a22be0cee476b145be0edc83d4c541d69b26a69b6e66a13411e5a7312d0"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP06g3",
+   "name": "Open Cube OS v3.0.0-WP06g3 - the real-hardware fix batch",
+   "published_at": "2026-11-05T17:12:11Z",
+   "created_at": "2026-11-05T16:49:36Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 435491070,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP06g3",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP06g3.iso",
+     "size": 5038080,
+     "digest": "sha256:0abb622cf3e88641db227fcec1082ecdfa42c367d6eb85247524e4a3923cf3ff"
+    },
+    {
+     "name": "opencube-3.0.0-WP06g3.iso",
+     "size": 4210688,
+     "digest": "sha256:34bcccdbcf8f66ab9e70bcb8c9a516a4a491d28c3dd9b47d970ee1b37c93fef9"
+    },
+    {
+     "name": "OpenCubeOS-3.0.0-WP06g3-update.tar.gz",
+     "size": 1411653,
+     "digest": "sha256:76f1e35a11204befe4396c1b17377a2c19c298d8f9200cecee27891e6ec10fd0"
+    },
+    {
+     "name": "OpenCubeOS-src-3.0.0-WP06g3.zip",
+     "size": 6106241,
+     "digest": "sha256:bb533f9f058844eee7baf9fefa794158fed2802fad9eeaf99cddbb13bc8b9297"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP06g2",
+   "name": "Open Cube OS 3.0.0-WP06g2 (l1_i18n)",
+   "published_at": "2026-11-05T09:56:07Z",
+   "created_at": "2026-11-05T09:46:16Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 435024004,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP06g2",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP06g2.iso",
+     "size": 4655104,
+     "digest": "sha256:074ffa85b9e45b7b7a35bdf2f60b29724bd0f8c8afdc48d8760276891fa09e9b"
+    },
+    {
+     "name": "opencube-3.0.0-WP06g2.iso",
+     "size": 3833856,
+     "digest": "sha256:53e22e538e6de9c9e4aa29216791e3f568b2a82e88422876b0f2f6517160f84d"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP06g1",
+   "name": "Open Cube OS 3.0.0-WP06g1 (encoding_fix)",
+   "published_at": "2026-11-04T16:29:00Z",
+   "created_at": "2026-11-04T16:21:57Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 434168106,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP06g1",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP06g1.iso",
+     "size": 4491264,
+     "digest": "sha256:b751fe26ba3d0273ac585530fc8e9a6e29dcaced76da2a546428a73a5fb5ddc4"
+    },
+    {
+     "name": "opencube-3.0.0-WP06g1.iso",
+     "size": 3667968,
+     "digest": "sha256:c2c13e4906b5d12e5a9816e734c51b744257341127796c823a645607bc6a9e24"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP06f",
+   "name": "3.0.0-WP06f-system_fix",
+   "published_at": "2026-11-04T14:13:43Z",
+   "created_at": "2026-11-04T14:12:11Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 434014947,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP06f",
+   "assets": [
+    {
+     "name": "ocbl-3.0.0-WP06f-bios.bin",
+     "size": 37376,
+     "digest": "sha256:43af649949a211a1de98ac553f52082ee4886a21c3634a94e83eb21aa0588d6a"
+    },
+    {
+     "name": "ocbl-3.0.0-WP06f-x64.efi",
+     "size": 107152,
+     "digest": "sha256:2b0a1d5bef4bdb2588dc40ddfc819ba064d30a09fbf391374d538137b761e0f7"
+    },
+    {
+     "name": "ocire-3.0.0-WP06f.iso",
+     "size": 1636352,
+     "digest": "sha256:4897a60c6fc01ecf8910e142b0ecc205b7c815eefc16eb562b7cda6a328b5deb"
+    },
+    {
+     "name": "ocse-3.0.0-WP06f.iso",
+     "size": 4489216,
+     "digest": "sha256:fd79347d8c70fdc3915adf84bafd7a9d1fb085c6ea77e910768b08143e7a74d8"
+    },
+    {
+     "name": "opencube-3.0.0-WP06f.iso",
+     "size": 3665920,
+     "digest": "sha256:9d72a07354ab11b47b867d4310ffe20cfbf804e3816cee5515361824ff413dff"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-07a",
+   "name": "3.0.0-WP07a-ocbl_state",
+   "published_at": "2026-11-04T03:07:18Z",
+   "created_at": "2026-11-04T03:07:03Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 433465986,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07a",
+   "assets": [
+    {
+     "name": "ocire-3.0.0-WP07a.iso",
+     "size": 1636352,
+     "digest": "sha256:15cbe6bb48b4286997569988a05bd10fe7190c5a3b2d2da4dd82b892bba5334b"
+    },
+    {
+     "name": "opencube-3.0.0-WP07a.iso",
+     "size": 3655680,
+     "digest": "sha256:8a33821995d634d4ac6e867be18455229a02857ff15e96520f3327cf3e9d5ac4"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-06c",
+   "name": "Open Cube OS 3.0.0 WP-06c - the GUI installer (development milestone)",
+   "published_at": "2026-11-03T12:41:50Z",
+   "created_at": "2026-11-03T12:41:23Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 432680898,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-06c",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP06c.iso",
+     "size": 4450304,
+     "digest": "sha256:2a1bad5bdb9030b79f0e23803e1f53c3ebf683ddae97ead17b44bf56d91fbf6b"
+    },
+    {
+     "name": "opencube-3.0.0-WP06c.iso",
+     "size": 3637248,
+     "digest": "sha256:d783658bb95cc46cf7761b3240c47c52dfedfd75b191fbe87f45e03ca11b9ad7"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-04",
+   "name": "Open Cube OS 3.0.0 WP-04 - the L1 migration (development milestone)",
+   "published_at": "2026-10-29T17:32:26Z",
+   "created_at": "2026-10-29T17:28:35Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 428188097,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-04",
+   "assets": [
+    {
+     "name": "opencube-3.0.0-WP-04.elf",
+     "size": 2077472,
+     "digest": "sha256:31c7c8844ae33d91a4e8dba5653aeb21024f4a626244eddcbab984b7c75125bf"
+    },
+    {
+     "name": "opencube-3.0.0-WP-04.iso",
+     "size": 12351488,
+     "digest": "sha256:b2697ab8617ed21ec20a541f5f658d62eb6a095a40ca69bf3e7796b96aa153c3"
+    },
+    {
+     "name": "opencube-3.0.0-WP04-src.zip",
+     "size": 4157834,
+     "digest": "sha256:886bf41200d3165543ffb1f26c1644f286fb4b2ff1b5090d6d11248a4792b98f"
+    },
+    {
+     "name": "opencube-3.0.0-WP04-update.tar.gz",
+     "size": 1153842,
+     "digest": "sha256:9f7a7030b6990c8a3736ba67573293d636d9b4ac18067a7fac4e71ea1d5db2bd"
+    },
+    {
+     "name": "opencube-3.0.0-WP04.elf",
+     "size": 2075728,
+     "digest": "sha256:e7c6ce9796775bd66af52b0f3913c97bde44df8c197e7f6b80ef9734f0ba32fc"
+    },
+    {
+     "name": "opencube-3.0.0-WP04.iso",
+     "size": 3637248,
+     "digest": "sha256:b0f348576f61601ba7d7655a0e53e74610e2d36701959187d56f8232e792001d"
+    }
+   ]
+  },
+  {
+   "tag_name": "v3.0.0-WP-01",
+   "name": "OCIRE core - 3.0.0 WP-01 (development milestone)",
+   "published_at": "2026-10-26T20:03:41Z",
+   "created_at": "2026-10-26T20:02:59Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 424704208,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-01",
+   "assets": [
+    {
+     "name": "OCIRE-3.0.0-WP-01.elf",
+     "size": 15736,
+     "digest": "sha256:59011bd8c081a02c63faee78704005481a4d2f4372b8ac8e9ba620e18ed6a4cd"
+    },
+    {
+     "name": "OCIRE-3.0.0-WP-01.iso",
+     "size": 2326528,
+     "digest": "sha256:155b01f6652df6ac9788906df8344a4a50db96592e95ff698ed600eaa6fcbca4"
+    }
+   ]
+  },
+  {
+   "tag_name": "v2.2.0",
+   "name": "Open Cube OS 2.2.0",
+   "published_at": "2026-10-26T15:25:59Z",
+   "created_at": "2026-10-26T15:20:14Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 424421405,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v2.2.0",
+   "assets": [
+    {
+     "name": "opencube-2.2.0-src.zip",
+     "size": 4716252,
+     "digest": "sha256:a2041daaf3b1f5ff72cbbf161f3e90718da2adf16605cbb9ae29b8c24f2ed01b"
+    },
+    {
+     "name": "opencube-2.2.0-update.tar.gz",
+     "size": 1080741,
+     "digest": "sha256:ac9a6ec2c3dd679977ad1c716dbacb26ae84119ddc75751fb30712effa6ad19e"
+    },
+    {
+     "name": "opencube-2.2.0.iso",
+     "size": 12392448,
+     "digest": "sha256:20f93fee8c791af7ac9ec1b6b53a525bef2ac2d5697b829721b28bbe0fd950f9"
+    }
+   ]
+  },
+  {
+   "tag_name": "v2.1.0",
+   "name": "Open Cube OS 2.1.0",
+   "published_at": "2026-10-25T20:28:54Z",
+   "created_at": "2026-10-25T20:28:25Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 423643773,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v2.1.0",
+   "assets": [
+    {
+     "name": "opencube-2.1.0-src.zip",
+     "size": 4709022,
+     "digest": "sha256:8dba53d3fe6bd3d3c0615aa025a406616b4a72d23877e9eb3429eb6c4588aa14"
+    },
+    {
+     "name": "opencube-2.1.0-update.tar.gz",
+     "size": 1081570,
+     "digest": "sha256:21b52c98d9224574674f4fbea31fbe71b411e2e5618281cf545376abe4bc480b"
+    },
+    {
+     "name": "opencube-2.1.0.iso",
+     "size": 12392448,
+     "digest": "sha256:808b5423127fa6ee802f84d9edd2db2639052a57946ff554512787638cdcb9de"
+    }
+   ]
+  },
+  {
+   "tag_name": "v2.0.0",
+   "name": "Open Cube OS 2.0.0",
+   "published_at": "2026-10-25T14:56:02Z",
+   "created_at": "2026-10-25T14:47:11Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 423468301,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v2.0.0",
+   "assets": [
+    {
+     "name": "opencube-2.0.0-src.zip",
+     "size": 4632445,
+     "digest": "sha256:92b415a0bb476cdd2539681cd5a3fd5d4b02620115006007e03af26e61a3d672"
+    },
+    {
+     "name": "opencube-2.0.0-update.tar.gz",
+     "size": 1080687,
+     "digest": "sha256:327c57766785d48347de780713f93b0f63d5f3786cda0d78849ede544772d691"
+    },
+    {
+     "name": "opencube-2.0.0.iso",
+     "size": 12392448,
+     "digest": "sha256:efb650e25481a7b0ce9961c21c9747942d79e7b4417eb80ec41719a7bdec3854"
+    }
+   ]
+  },
+  {
+   "tag_name": "v1.0.0",
+   "name": "Open Cube OS 1.0.0",
+   "published_at": "2026-10-24T05:19:26Z",
+   "created_at": "2026-10-24T05:17:54Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 422534253,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v1.0.0",
+   "assets": [
+    {
+     "name": "opencube-1.0.0-src.zip",
+     "size": 4279323,
+     "digest": "sha256:17cfb67b03c0ca75537275995efffa8c0765af720936a94725d1563ce3ed3ba8"
+    },
+    {
+     "name": "opencube-1.0.0-update.tar.gz",
+     "size": 1058350,
+     "digest": "sha256:3061d1be9893b0782636ebd3cd4ebb77d8c22d17a847e9d367ec804e4f3e90a9"
+    },
+    {
+     "name": "opencube-1.0.0.iso",
+     "size": 12326912,
+     "digest": "sha256:cee135aa49d2c62f8fce5bd39444867e169bb9ee62419846454d386c297b82e3"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-14-docs_release",
+   "name": "WP-14-docs_release",
+   "published_at": "2026-10-23T10:19:07Z",
+   "created_at": "2026-10-23T10:18:14Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 421703890,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-14-docs_release",
+   "assets": [
+    {
+     "name": "opencube-WP-14-docs_release-src.zip",
+     "size": 3976264,
+     "digest": "sha256:91169570191b1d5a348169b602ee70b2bc4a7e7a5de82a79b4f047acdf7fb1c3"
+    },
+    {
+     "name": "opencube-WP-14-docs_release-update.tar.gz",
+     "size": 1058345,
+     "digest": "sha256:0873224deff05a6838aa80ea1bc26a7648f64ac3b1273a0746d4345d076c5117"
+    },
+    {
+     "name": "opencube-WP-14-docs_release.iso",
+     "size": 12326912,
+     "digest": "sha256:3f876901db0af0b5b1779207e9faef77dc9f00cdb7731a7f47339e1ac0e00328"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-13-build_system",
+   "name": "WP-13-build_system",
+   "published_at": "2026-10-22T18:51:03Z",
+   "created_at": "2026-10-22T18:03:50Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 421081935,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-13-build_system",
+   "assets": [
+    {
+     "name": "opencube-WP-13-build_system-src.zip",
+     "size": 3818679,
+     "digest": "sha256:28954f76c7028c880995bc2acb380877babb27b208c48de32e57af22772cce34"
+    },
+    {
+     "name": "opencube-WP-13-build_system-update.tar.gz",
+     "size": 1063589,
+     "digest": "sha256:ac9bcdcb3c51c8b5f51577fd7319c06f680d480711aa8c17a6ca846aeab793ed"
+    },
+    {
+     "name": "opencube-WP-13-build_system.iso",
+     "size": 12326912,
+     "digest": "sha256:5ccf9188b7405597eb145fb28a6673416ab35678ed88ae13f1ac689fc68f81c7"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-12-watchdog_logging",
+   "name": "WP-12-watchdog_logging",
+   "published_at": "2026-10-22T11:52:05Z",
+   "created_at": "2026-10-22T11:50:23Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 420659855,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-12-watchdog_logging",
+   "assets": [
+    {
+     "name": "opencube-WP-12-watchdog_logging-src.zip",
+     "size": 3797140,
+     "digest": "sha256:07fc65b24aa93271b89e0b6cf8241f90090b9455e8a5c6c23362d37e10e8ff9d"
+    },
+    {
+     "name": "opencube-WP-12-watchdog_logging-update.tar.gz",
+     "size": 1063428,
+     "digest": "sha256:e1967c4cb5ddcaad5996fa44a1e304d255d76d688cc90d3dbc7b2233a4d31034"
+    },
+    {
+     "name": "opencube-WP-12-watchdog_logging.iso",
+     "size": 12326912,
+     "digest": "sha256:5e1d231de96c8681ff872df5dabff35454126e58252da151972af0e8ffb93314"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-11-crash_recovery",
+   "name": "WP-11-crash_recovery",
+   "published_at": "2026-10-21T18:25:52Z",
+   "created_at": "2026-10-21T18:24:43Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 419906973,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-11-crash_recovery",
+   "assets": [
+    {
+     "name": "opencube-WP-11-crash_recovery-src.zip",
+     "size": 3754846,
+     "digest": "sha256:40a32924e4689c7f5e8694fd6a4cc2e0c283cdc572b674191a77de515411d9a4"
+    },
+    {
+     "name": "opencube-WP-11-crash_recovery.iso",
+     "size": 12294144,
+     "digest": "sha256:032dd175cc28b67d82bb5edf8623437d9202012e6191f86f6ce3bf4d77cf5890"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-tui-native",
+   "name": "WP-10-tui-native",
+   "published_at": "2026-10-21T12:33:03Z",
+   "created_at": "2026-10-21T12:32:26Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 419535614,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui-native",
+   "assets": [
+    {
+     "name": "OpenCubeOS-WP-10-tui-native-src.zip",
+     "size": 3703927,
+     "digest": "sha256:90aa576e3bb7d9745426dad1bf6e3c8e2a74fd3fdce6f778a2c3e069f66933f6"
+    },
+    {
+     "name": "OpenCubeOS-WP-10-tui-native.iso",
+     "size": 12271616,
+     "digest": "sha256:f1c1ba1296223864897ef9ceef835a446a4404abfadf74af2d13379e1ae8e3e1"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-tui-qa",
+   "name": "WP-10-tui-qa",
+   "published_at": "2026-10-20T02:05:51Z",
+   "created_at": "2026-10-20T02:01:39Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 417928220,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui-qa",
+   "assets": [
+    {
+     "name": "opencube-WP-10-tui-qa-src.zip",
+     "size": 3640406,
+     "digest": "sha256:306db2a1893d150ebe3315be65035467d4d691fa05b9816d61e797d0dccde3a5"
+    },
+    {
+     "name": "opencube-WP-10-tui-qa-update.tar.gz",
+     "size": 1020034,
+     "digest": "sha256:beab4328958beaf421aaba1a01ab82f686b86797fec5e652e0fc2ce1eccaa7a0"
+    },
+    {
+     "name": "opencube-WP-10-tui-qa.iso",
+     "size": 12236800,
+     "digest": "sha256:07288a6a3c9fe82c2ad5fe850f8a5d6065b1e78c7b4ae57f2feeb3c1efe312d3"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-tui-unified",
+   "name": "WP-10-tui-unified",
+   "published_at": "2026-10-18T17:33:14Z",
+   "created_at": "2026-10-18T17:19:11Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 416596681,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui-unified",
+   "assets": [
+    {
+     "name": "opencube-WP-10-tui-unified-update.tar.gz",
+     "size": 1017159,
+     "digest": "sha256:d679e58f388ed3e1112b974eb6e047424bf2da27c0c69e0539061319d931e7b4"
+    },
+    {
+     "name": "OpenCubeOS-src-WP-10-tui-unified-20261018-173140.zip",
+     "size": 3661512,
+     "digest": "sha256:9d2bf1958150b5887bd0ef7eb9f471ae357b0d1e637d1d729866f2adc25e923c"
+    },
+    {
+     "name": "OpenCubeOS-WP-10-tui-unified-20261018-173140.iso",
+     "size": 12232704,
+     "digest": "sha256:392a5d4cdea473ab072ec3102a2289bd644cec33d0c38246caab7db6612d4976"
+    },
+    {
+     "name": "OpenCubeOS-WP-10-tui-unified-20261018-173140.iso.sha256",
+     "size": 115,
+     "digest": "sha256:68c86ccaa4d5e4f7b8887d5a0a9b67d990b525f644458442373d33e4aae3e082"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-chinese_support-fix4",
+   "name": "WP-10-chinese_support-fix4",
+   "published_at": "2026-10-18T10:20:55Z",
+   "created_at": "2026-10-18T10:11:20Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 416379597,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix4",
+   "assets": [
+    {
+     "name": "opencube-WP-10-chinese_support-fix4-sha256.txt",
+     "size": 106,
+     "digest": "sha256:34c4311d943af19b9b77b09bc688b8bf3963a4abf5b455566771432ff6683a0d"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix4-src.zip",
+     "size": 3579928,
+     "digest": "sha256:56fca5babc26731ad012552ff3811e1f208882c8271887beb72e9441a1231adb"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix4-update.tar.gz",
+     "size": 994830,
+     "digest": "sha256:5ce22a10af8fc406c9fae0e2b632fbccafd5c9b68491d5e85fcfba0f1ae7b8ed"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix4.iso",
+     "size": 12185600,
+     "digest": "sha256:57df81682e8e0c3302a9f30fb0e98e6a5d40b899e9ba6ef608d309ba66dc37a5"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-chinese_support-fix3",
+   "name": "WP-10-chinese_support-fix3",
+   "published_at": "2026-10-18T04:33:40Z",
+   "created_at": "2026-10-18T04:22:36Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 416232553,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix3",
+   "assets": [
+    {
+     "name": "opencube-WP-10-chinese_support-fix3-update.tar.gz",
+     "size": 977199,
+     "digest": "sha256:0d44362d7a4bd4369ccc1f7782751432c9fdfd35efa78df737b51d5239042a35"
+    },
+    {
+     "name": "OpenCubeOS-src-WP-10-chinese_support-fix3-20261018-043249.zip",
+     "size": 3568117,
+     "digest": "sha256:0ae92515c2da6c12ac84d5f43c1e90f0726885fd669d8bb7d8a2ae81728ec50a"
+    },
+    {
+     "name": "OpenCubeOS-WP-10-chinese_support-fix3.iso",
+     "size": 12146688,
+     "digest": "sha256:4220aee197338bf95e9e7d610013c1f20dade453f418c56505995877da4a7f29"
+    },
+    {
+     "name": "OpenCubeOS-WP-10-chinese_support-fix3.iso.sha256",
+     "size": 108,
+     "digest": "sha256:a2b388282ccac4dfe71eaba1e311e8994c5249c10a88faeb798375fb9019cd9c"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-chinese_support-fix2",
+   "name": "WP-10-chinese_support-fix2",
+   "published_at": "2026-10-17T06:36:09Z",
+   "created_at": "2026-10-17T06:03:41Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 415629793,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix2",
+   "assets": [
+    {
+     "name": "opencube-WP-10-chinese_support-fix2-src.zip",
+     "size": 3534122,
+     "digest": "sha256:c6e8e7c5cb85879f2b9f246b7fe26f61e2502cfb69654710c7e05f7b4cb7e409"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix2-update.tar.gz",
+     "size": 975118,
+     "digest": "sha256:18077ec1cd3a14bfa65b5f29cd73e6804ae1b98bfbfc3fdb664b1175a259075b"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix2.iso",
+     "size": 12144640,
+     "digest": "sha256:156b8eabfaab86a4578c3656a6b4eb968cf40bc7df03b1c45582dc6caeb9e301"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-chinese_support-fix1",
+   "name": "WP-10-chinese_support-fix1",
+   "published_at": "2026-10-16T17:20:30Z",
+   "created_at": "2026-10-16T17:14:04Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 415202978,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix1",
+   "assets": [
+    {
+     "name": "opencube-WP-10-chinese_support-fix1-src.zip",
+     "size": 3534568,
+     "digest": "sha256:3e22771141a7374bd6685a4f97020fe30a7aa35c455c1f69916fbae64b157ced"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix1-update.tar.gz",
+     "size": 969351,
+     "digest": "sha256:fbb04ffd78fef74c320ff46e81e016d248622c661ae43fe1fce83f5af5112e0f"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support-fix1.iso",
+     "size": 12132352,
+     "digest": "sha256:0f21870673085619c3ee9f732dd48c26b00d12596a83ff95358dc76d7843a6a4"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-chinese_support",
+   "name": "WP-10-chinese_support",
+   "published_at": "2026-10-16T02:25:22Z",
+   "created_at": "2026-10-16T02:21:57Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 414470457,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support",
+   "assets": [
+    {
+     "name": "opencube-WP-10-chinese_support-src.zip",
+     "size": 3508138,
+     "digest": "sha256:7d01c38ab7f0fb74f9e7bcc5566051aaa7dce3849b63c39eac3830bc150ed42e"
+    },
+    {
+     "name": "opencube-WP-10-chinese_support.iso",
+     "size": 12122112,
+     "digest": "sha256:4bddd0bd30b38a87469f8385f26944c2e06d091208bbc3a065ea9be16f783501"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-tui",
+   "name": "WP-10-tui",
+   "published_at": "2026-10-15T17:05:38Z",
+   "created_at": "2026-10-15T17:04:58Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 414064154,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui",
+   "assets": [
+    {
+     "name": "opencube-WP-10-tui-src.zip",
+     "size": 3427456,
+     "digest": "sha256:2a5877f5fe97e4d94a9987e29f5cd59bef4c52ab5b9e62a8625486b012554ecb"
+    },
+    {
+     "name": "opencube-WP-10-tui.iso",
+     "size": 11749376,
+     "digest": "sha256:163c38089a0c5e42e3ead78f97acda249f851916b57cbf8791ef5c843d1ba323"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-camera_misc",
+   "name": "WP-10-camera_misc — UVC cameras / parallel / game port / infrared / SCSI (LSI 53C895A)",
+   "published_at": "2026-10-14T16:27:39Z",
+   "created_at": "2026-10-14T16:26:54Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 412937591,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-camera_misc",
+   "assets": [
+    {
+     "name": "opencube-WP-10-camera_misc-src.zip",
+     "size": 4354300,
+     "digest": "sha256:4a32b71a9684d411bab5580fd350e8c4d3e9b7c70cdbe6f7079a7c1cb6e0bcd6"
+    },
+    {
+     "name": "opencube-WP-10-camera_misc.iso",
+     "size": 11692032,
+     "digest": "sha256:a07183ac4c635cde9484183e50e3e81cd847eba5ffcf43502c5d537ffa6f8e2e"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-wireless_bluetooth",
+   "name": "WP-10-wireless_bluetooth",
+   "published_at": "2026-10-13T19:47:12Z",
+   "created_at": "2026-10-13T19:20:45Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 412048571,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-wireless_bluetooth",
+   "assets": [
+    {
+     "name": "opencube-WP-10-wireless_bluetooth-src.zip",
+     "size": 2962653,
+     "digest": "sha256:888b8da80a02c3c928be6dceb875b06c6279df220a7adb4ea81af5a935c12d85"
+    },
+    {
+     "name": "opencube-WP-10-wireless_bluetooth.iso",
+     "size": 11634688,
+     "digest": "sha256:1e609eef7517f8e89cc6d6b824f7440548b13d76beeae86b92a2292e6bb5d1a1"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-timer_rtc",
+   "name": "WP-10-timer_rtc — time sources (CMOS RTC / HPET / ACPI PM timer / TSC)",
+   "published_at": "2026-10-13T15:50:42Z",
+   "created_at": "2026-10-13T15:19:21Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 411851707,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-timer_rtc",
+   "assets": [
+    {
+     "name": "opencube-WP-10-timer_rtc-src.zip",
+     "size": 2839187,
+     "digest": "sha256:04489327a25770fad50ca974bdc7e37ddca42a8bb41c6b004d490bfa6eb21430"
+    },
+    {
+     "name": "opencube-WP-10-timer_rtc.iso",
+     "size": 11579392,
+     "digest": "sha256:4377112140a56e07c8e668c7e2a3d530a51aed570b40ceb8dad403c517aba32f"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-input_chipset",
+   "name": "WP-10-input_chipset — input devices + chipset",
+   "published_at": "2026-10-13T02:22:20Z",
+   "created_at": "2026-10-13T02:19:32Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 411184106,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-input_chipset",
+   "assets": [
+    {
+     "name": "opencube-WP-10-input_chipset-src.zip",
+     "size": 2795097,
+     "digest": "sha256:83cae823acc65df935b981ad748c0917033360cd8035f2543e7e0e18db11bbbc"
+    },
+    {
+     "name": "opencube-WP-10-input_chipset.iso",
+     "size": 11554816,
+     "digest": "sha256:844e346d855723072daab7138625fceaaf068e6eb04fd72ee7a00938f378e9af"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-AUDIT_P2-fix4",
+   "name": "WP-10-AUDIT_P2-fix4",
+   "published_at": "2026-10-11T02:21:29Z",
+   "created_at": "2026-10-11T02:21:10Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 409343760,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix4",
+   "assets": [
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix4-src.zip",
+     "size": 2926443,
+     "digest": "sha256:f696064951e48893eacedb52f4e320b3d90d8b330815917e6d917b0b22d823f8"
+    },
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix4.iso",
+     "size": 11454464,
+     "digest": "sha256:3fbb69a57e02441a62996d62ecdefa5ba21ea4ea3442f00e70e7f2c0ca4b852d"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-AUDIT_P2-fix3",
+   "name": "WP-10-AUDIT_P2-fix3",
+   "published_at": "2026-10-10T16:51:55Z",
+   "created_at": "2026-10-10T16:51:25Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 409076645,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix3",
+   "assets": [
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix3-src.zip",
+     "size": 2893669,
+     "digest": "sha256:60fc5de5e3e3d492e468762af72f9f21dc54e52e6bcf1cd28aedd26e09019199"
+    },
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix3.iso",
+     "size": 11446272,
+     "digest": "sha256:f1f3fe85820b4e4f04e82e02f4c4f915735bf58bf9ccbf3af9defd76f0fb4686"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-AUDIT_P2-fix2b",
+   "name": "WP-10-AUDIT_P2-fix2b",
+   "published_at": "2026-10-09T14:14:05Z",
+   "created_at": "2026-10-09T14:13:37Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 407983298,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2b",
+   "assets": [
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix2b-src.zip",
+     "size": 2537869,
+     "digest": "sha256:bc2f00700fac9579e10b2188d3aed07d84ad30e4c969f574e9ccbe6bb54b9344"
+    },
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix2b.iso",
+     "size": 11433984,
+     "digest": "sha256:6f5d7c2c63394dc261d5a2125d01aaccdfbf23b1f726869ac7001dc815d8a656"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-AUDIT_P2-fix2",
+   "name": "WP-10-AUDIT_P2-fix2",
+   "published_at": "2026-10-08T16:04:08Z",
+   "created_at": "2026-10-08T16:03:43Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 407021468,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2",
+   "assets": [
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix2-src.zip",
+     "size": 2802135,
+     "digest": "sha256:e3f1cba38571979e91071c9f1e6d721981ec5b79e0e08c0bafad6bf8bec25501"
+    },
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix2.iso",
+     "size": 11419648,
+     "digest": "sha256:83d97ec3a610b708b2e25732b0867b54111df79179b028213ee43ade0f4ce998"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10-AUDIT_P2-fix1",
+   "name": "WP-10-AUDIT_P2-fix1",
+   "published_at": "2026-10-07T12:45:20Z",
+   "created_at": "2026-10-07T12:19:16Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 405754687,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix1",
+   "assets": [
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix1-src.zip",
+     "size": 2750840,
+     "digest": "sha256:89087bc1e9e61cdb1d979a19872b3a8f0b282179803e0f8432e37ee2d7be644c"
+    },
+    {
+     "name": "opencube-WP-10-AUDIT_P2-fix1.iso",
+     "size": 11395072,
+     "digest": "sha256:737c8cfa4838dd950258b2ba18a6d36c3a672c8583e9c4bb3d17e8a504875b8e"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-audit-01-p1fix4",
+   "name": "WP-AUDIT-01-p1fix4",
+   "published_at": "2026-10-07T07:02:47Z",
+   "created_at": "2026-10-07T07:01:01Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 405474539,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix4",
+   "assets": [
+    {
+     "name": "opencube-wp-audit-01-p1fix4-src.zip",
+     "size": 2708740,
+     "digest": "sha256:17531c2694c048fb1c5a376132802914e19f3969469978ce21820a186bff8de6"
+    },
+    {
+     "name": "opencube-wp-audit-01-p1fix4.iso",
+     "size": 11374592,
+     "digest": "sha256:ddb61e9955caa56e8f0123b8cba2c41ac80c95cf8c626f9f173218a99e02a90d"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-audit-01-p1fix3",
+   "name": "WP-AUDIT-01-p1fix3",
+   "published_at": "2026-10-06T16:36:58Z",
+   "created_at": "2026-10-06T16:36:37Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 404940679,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix3",
+   "assets": [
+    {
+     "name": "opencube-wp-audit-01-p1fix3-src.zip",
+     "size": 2704013,
+     "digest": "sha256:dc3c89550c281c3950bca12c271daee664e7548b30ae655a424603438d4e22fb"
+    },
+    {
+     "name": "opencube-wp-audit-01-p1fix3.iso",
+     "size": 11378688,
+     "digest": "sha256:2b7298ac80f6ad044c50e05e62e618d0dd2e1e45c1ffa09a577116ae3b46b45b"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-audit-01-p1fix2",
+   "name": "WP-AUDIT-01-p1fix2",
+   "published_at": "2026-10-06T10:35:41Z",
+   "created_at": "2026-10-06T10:35:26Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 404587820,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix2",
+   "assets": [
+    {
+     "name": "opencube-wp-audit-01-p1fix2-src.zip",
+     "size": 2681491,
+     "digest": "sha256:7dc6f58a992571366b6520884651f2ddbe5997ddb12bfe0646ba1d14f41555e3"
+    },
+    {
+     "name": "opencube-wp-audit-01-p1fix2.iso",
+     "size": 11370496,
+     "digest": "sha256:b1445300efb4d7db7ebc437449b3003f868801758667ab4440e6ad63f81705d2"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-audit-01-p1fix1",
+   "name": "WP-AUDIT-01-p1fix1",
+   "published_at": "2026-10-06T05:04:41Z",
+   "created_at": "2026-10-06T04:01:22Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 404334665,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix1",
+   "assets": [
+    {
+     "name": "opencube-wp-audit-01-p1fix1-src.zip",
+     "size": 2647642,
+     "digest": "sha256:f284305f1e4772d3d22fdf6beb8215c50c967d68bb177571d34a3268741a51c0"
+    },
+    {
+     "name": "opencube-wp-audit-01-p1fix1.iso",
+     "size": 11350016,
+     "digest": "sha256:0d966a0de64632ecbde236436f331173da2044636b9fbe5ceb38cffe43d16c92"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp-audit-01-p0fix1",
+   "name": "WP-AUDIT-01-p0fix1 — first 20 P0 audit fixes",
+   "published_at": "2026-10-05T12:29:30Z",
+   "created_at": "2026-10-05T12:28:59Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 403690294,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p0fix1",
+   "assets": [
+    {
+     "name": "opencube-wp-audit-01-p0fix1-src.zip",
+     "size": 2323002,
+     "digest": "sha256:51a9d93c59d702642213783f1b0792611f8134c838c107070e45ce88dc3167f1"
+    },
+    {
+     "name": "opencube-wp-audit-01-p0fix1-update.tar.gz",
+     "size": 533627,
+     "digest": "sha256:f774b48275918fbbe183ca683adc8e9601361653e06831e9622a33c8976a244d"
+    },
+    {
+     "name": "opencube-wp-audit-01-p0fix1.iso",
+     "size": 11337728,
+     "digest": "sha256:7427ccda1e2c0ee0197030be461efdfa317ef43238cef5d0550ea1b7317076cb"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10-wp08-shell-and-tools-completion-fix1-r2",
+   "name": "WP-10-wp08_shell_and_tools_completion-fix1-r2",
+   "published_at": "2026-10-04T18:58:40Z",
+   "created_at": "2026-10-04T18:55:43Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 403162518,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10-wp08-shell-and-tools-completion-fix1-r2",
+   "assets": [
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1-src.zip",
+     "size": 2262002,
+     "digest": "sha256:c2df3fda9bc89e66736832df2ce5a6daa18da8659fe858dfece2d79075f2cd56"
+    },
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1-update.tar.gz",
+     "size": 532854,
+     "digest": "sha256:8e4a0f2780cf96376cf36f0c7407e24cdc0103a8001031cc61a616053f85bb2a"
+    },
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1.iso",
+     "size": 11335680,
+     "digest": "sha256:770f1c571ebe510a75736e4ae5574a49366317610227a671f48652a2c8447c58"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10-wp08-shell-and-tools-completion-fix1",
+   "name": "WP-10-wp08_shell_and_tools_completion-fix1",
+   "published_at": "2026-10-04T15:40:31Z",
+   "created_at": "2026-10-04T15:52:52Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 403086387,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10-wp08-shell-and-tools-completion-fix1",
+   "assets": [
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1-src.zip",
+     "size": 2258137,
+     "digest": "sha256:66e3b98e1431cd3e759ce2d741ca07f215f49a9fc03d7bec8b26337d4f691cea"
+    },
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1-update.tar.gz",
+     "size": 532833,
+     "digest": "sha256:3a1758e658ed77ce9972e29c4c8113c08ea56aa73f4a634cd8f912d060a567ca"
+    },
+    {
+     "name": "opencube-wp10-wp08-shell-and-tools-completion-fix1.iso",
+     "size": 11335680,
+     "digest": "sha256:6e5a9d40891f6f744583004f628a4a10358e8b3fb676f19515421c92c3df6203"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10-project-restructure-fix1",
+   "name": "WP-10-project_restructure-fix1",
+   "published_at": "2026-10-04T09:30:35Z",
+   "created_at": "2026-10-04T09:28:48Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402942833,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10-project-restructure-fix1",
+   "assets": [
+    {
+     "name": "opencube-wp10-project-restructure-fix1-src.zip",
+     "size": 2208967,
+     "digest": "sha256:8629e1ce2d54ad4af805e28409978eac879d507f8786c1cdaf8f63c92a46fd0b"
+    },
+    {
+     "name": "opencube-wp10-project-restructure-fix1-update.tar.gz",
+     "size": 517288,
+     "digest": "sha256:f68dbd80dd623fbcc42746836d02deb58d330ab8fc2a299233205f37695032fd"
+    },
+    {
+     "name": "opencube-wp10-project-restructure-fix1.iso",
+     "size": 11300864,
+     "digest": "sha256:649a5e0e6eb439354987148107351234634b7c6e930d87d8ffee0972926cbe6d"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10d-fix2",
+   "name": "WP-10d-fix2",
+   "published_at": "2026-10-04T06:49:30Z",
+   "created_at": "2026-10-04T06:48:28Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402885060,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10d-fix2",
+   "assets": [
+    {
+     "name": "opencube-wp10d-fix2-src.zip",
+     "size": 2181429,
+     "digest": "sha256:686cfde5c6df527ebdd415d168b3b5c9a3264fdc02edde99723f1ee9c27bfbe8"
+    },
+    {
+     "name": "opencube-wp10d-fix2-update.tar.gz",
+     "size": 519175,
+     "digest": "sha256:9387c884c508480b148ce59483f53dc83b6f568c1ddf9457d5ee88e71235dc75"
+    },
+    {
+     "name": "opencube-wp10d-fix2.iso",
+     "size": 11292672,
+     "digest": "sha256:bc72fa5aacb8c3bada08b29cc49f9811c5c9e567f27b002a670d83c5be44b779"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10d-fix1",
+   "name": "WP-10d-fix1",
+   "published_at": "2026-10-04T05:34:13Z",
+   "created_at": "2026-10-04T05:32:33Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402859794,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10d-fix1",
+   "assets": [
+    {
+     "name": "opencube-wp10d-fix1-src.zip",
+     "size": 2169571,
+     "digest": "sha256:affdf6fadee36f4cf2e403f815f2a6b47aac93b18cebab0d766ae6c369c3b4c5"
+    },
+    {
+     "name": "opencube-wp10d-fix1-update.tar.gz",
+     "size": 515515,
+     "digest": "sha256:4ade905c79cfb20aef80ed85d9ed66039666d44706775cd87f8773b2906e0a00"
+    },
+    {
+     "name": "opencube-wp10d-fix1.iso",
+     "size": 11282432,
+     "digest": "sha256:075adb95e878a64fcd1afa2874edc37e3296d2e9765b24f5ce837821fb6e239d"
+    }
+   ]
+  },
+  {
+   "tag_name": "wp10d",
+   "name": "WP-10d: USB host stack (UHCI/OHCI/EHCI/XHCI)",
+   "published_at": "2026-10-04T04:40:13Z",
+   "created_at": "2026-10-04T04:39:47Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402843081,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp10d",
+   "assets": [
+    {
+     "name": "opencube-wp10d-update.tar.gz",
+     "size": 515027,
+     "digest": "sha256:ccc17c9a68cfe7b66b78bd9302d32d52d17a73e58dd971adf9483296d3915db6"
+    },
+    {
+     "name": "OpenCubeOS-src-WP-10d-20261004-043911.zip",
+     "size": 2163811,
+     "digest": "sha256:70a8bc6e2022ac4747979b84be08b32346ac23a15d648553d467e048f5de8b9f"
+    },
+    {
+     "name": "OpenCubeOS-WP-10d-20261004-043911.iso",
+     "size": 11282432,
+     "digest": "sha256:8e257255b63f15f6d04f0b67621d1095749247e5398cf0cd84b6538fffd78fc2"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10d",
+   "name": "WP-10d — USB host stack (UHCI/OHCI/EHCI/XHCI)",
+   "published_at": "2026-10-03T19:52:50Z",
+   "created_at": "2026-10-03T19:51:11Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402667290,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10d",
+   "assets": [
+    {
+     "name": "opencube-wp10d-src.zip",
+     "size": 2156706,
+     "digest": "sha256:42e7fec9252adeb96e5fe9102731dce08e226274b761b7352e4fc589d6f0534a"
+    },
+    {
+     "name": "opencube-wp10d.iso",
+     "size": 11282432,
+     "digest": "sha256:5552faeb88d868f64042e97379ec2a4ee28a1f5a5bb88902eb9766e61b2e76a6"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10c-selfhost",
+   "name": "WP-10c-selfhost — rule-9 system self-sufficiency (abdisk / install / grub-install in-system)",
+   "published_at": "2026-10-03T11:23:12Z",
+   "created_at": "2026-10-03T11:21:54Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402479057,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c-selfhost",
+   "assets": [
+    {
+     "name": "opencube-wp10c-selfhost-src.zip",
+     "size": 1868434,
+     "digest": "sha256:9a466665f388b5ac8c99c156f1dba58dc85c2c16093d99f5a363c724aad9af35"
+    },
+    {
+     "name": "opencube-wp10c-selfhost-update.tar.gz",
+     "size": 483953,
+     "digest": "sha256:a7cbf44c9be60d75e53d95a49f00247542cf2c0614e0e7e792c4e6b8662c2c74"
+    },
+    {
+     "name": "opencube-wp10c-selfhost.iso",
+     "size": 11223040,
+     "digest": "sha256:831aef99e003c21f91bd22d1fbcb3b536886af70a9a833ccb69d3a28933a91c8"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10c-usability-audit",
+   "name": "WP-10c usability audit (rule 9)",
+   "published_at": "2026-10-03T08:36:40Z",
+   "created_at": "2026-10-03T08:34:23Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402414292,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c-usability-audit",
+   "assets": [
+    {
+     "name": "opencube-wp10c-usability-audit-src.zip",
+     "size": 1986169,
+     "digest": "sha256:22a01d37efbcf7825a42d77a03060cc14adf97cc87a9cd31333de566f91a4f96"
+    },
+    {
+     "name": "opencube-wp10c-usability-audit-update.tar.gz",
+     "size": 315356,
+     "digest": "sha256:d65896fc8d60064ce5479c7975772e3c2cbe05c39673cd1694ec6103dd4bf9b3"
+    },
+    {
+     "name": "opencube-wp10c-usability-audit.iso",
+     "size": 11046912,
+     "digest": "sha256:ec6b940ec30d8e670226360ec182a067dcaa4f2e1d8570a60b20463b4c933b16"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10c-update-compat-fix",
+   "name": "WP-10c update compatibility fix (dual manifest + 302 redirect)",
+   "published_at": "2026-10-03T03:25:36Z",
+   "created_at": "2026-10-03T03:24:12Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 402303055,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c-update-compat-fix",
+   "assets": [
+    {
+     "name": "opencube-wp10c-update-compat-fix-src.zip",
+     "size": 2058502,
+     "digest": "sha256:775a7a33ae4a6e34904ee5ae344936e7fae471980de4a91baee4d86b5103b6f2"
+    },
+    {
+     "name": "opencube-wp10c-update-compat-fix.iso",
+     "size": 11044864,
+     "digest": "sha256:d73b088a60ac707722890601dbd337fabffd790e315edc2ff269d6818dcd3188"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10c",
+   "name": "WP-10c - Sound Card Drivers",
+   "published_at": "2026-10-02T16:19:10Z",
+   "created_at": "2026-10-02T17:01:01Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401972651,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c",
+   "assets": [
+    {
+     "name": "opencube-wp10c-src.zip",
+     "size": 1965794,
+     "digest": "sha256:8af0734e2465bf7817be414d6e6430f13cac79afb179cfb465064e1f2f4aac8c"
+    },
+    {
+     "name": "opencube-wp10c-update.tar.gz",
+     "size": 309653,
+     "digest": "sha256:79412bde3038a27912d02e927ad6fd18ce91c58d10bd1347cd4e9903c12d15ff"
+    },
+    {
+     "name": "opencube-wp10c.iso",
+     "size": 11038720,
+     "digest": "sha256:1f8edf001dff4eae71c61cc67e984d9bb2f9238d6e88793b32da81bdafd8e4f4"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10u",
+   "name": "WP-10u - In-System Update (A/B partitions)",
+   "published_at": "2026-10-02T12:49:01Z",
+   "created_at": "2026-10-02T12:47:51Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401813880,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10u",
+   "assets": [
+    {
+     "name": "opencube-wp10u-src.zip",
+     "size": 1986287,
+     "digest": "sha256:9bc71af94b6eed106d690569d967e9fc4c9c37f1e707d2b4c3f6513931b5b81e"
+    },
+    {
+     "name": "opencube-wp10u-update.tar.gz",
+     "size": 291264,
+     "digest": "sha256:3ac9013a94ac5b02db08ebe3da18bc8e8ccea7aa636b59d47b2550a811d78740"
+    },
+    {
+     "name": "opencube-wp10u.iso",
+     "size": 11003904,
+     "digest": "sha256:a929999129826b0f695f123f3af8fa110cce49c9e91e53bc68efce4a919991e7"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10b",
+   "name": "WP-10b — NIC Drivers (e1000e / igb / ixgbe / RTL8139 / RTL8168 / RTL8125 / RTL810x / BCM57xx + legacy)",
+   "published_at": "2026-10-02T09:22:25Z",
+   "created_at": "2026-10-02T09:21:27Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401682129,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10b",
+   "assets": [
+    {
+     "name": "opencube-wp10b-src.zip",
+     "size": 24253510,
+     "digest": "sha256:1093bbed91c38a1e0395ac14a6a9ad2b0bcbe621a954c61578143a8cf14aafa5"
+    },
+    {
+     "name": "opencube-wp10b.iso",
+     "size": 10930176,
+     "digest": "sha256:aaacd1451f8065026b8dd9e9c2063b4b5502606b6c7716caafbaf8c727fb559f"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10a-checkupdate-fix",
+   "name": "WP-10a fix: checkupdate vs long server manifests + CLOSE_WAIT send noise",
+   "published_at": "2026-10-02T07:30:58Z",
+   "created_at": "2026-10-02T07:27:32Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401616005,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a-checkupdate-fix",
+   "assets": [
+    {
+     "name": "opencube-wp10a-checkupdate-fix-src.zip",
+     "size": 24211355,
+     "digest": "sha256:95ad7480d766fd53bc496f7a95c2e5d548248a27405c84a4b89a23df109ab31b"
+    },
+    {
+     "name": "opencube-wp10a-checkupdate-fix.iso",
+     "size": 10899456,
+     "digest": "sha256:c23e66777f48a17b7c4dcd6d8762bd3bfa3f902661807eb87a6b7149c0231ad4"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-10a",
+   "name": "WP-10a — Storage Drivers (AHCI / NVMe / ATA DMA / virtio-blk)",
+   "published_at": "2026-10-02T06:35:39Z",
+   "created_at": "2026-10-02T06:34:33Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401588858,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a",
+   "assets": [
+    {
+     "name": "opencube-wp10a-src.zip",
+     "size": 18582848,
+     "digest": "sha256:c1b399778a3cdc26fa1810a86049fc4735e65ccd62568e83cf9c95edcdf696d6"
+    },
+    {
+     "name": "opencube-wp10a.iso",
+     "size": 10899456,
+     "digest": "sha256:0a1838930fc5f0694484e1804d7c7ae4b49988b58eb001db61b2fc560e056923"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-final",
+   "name": "Open Cube OS WP-09 — mainstreaming series complete (formal release)",
+   "published_at": "2026-10-02T02:06:18Z",
+   "created_at": "2026-10-02T01:59:07Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401489265,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-final",
+   "assets": [
+    {
+     "name": "opencube-wp09-mainstream-final-src.zip",
+     "size": 12962828,
+     "digest": "sha256:75adbf66464a39ea7e6acd7cf177d1a25d0bd165fb4cae1893f9656e2a2b0256"
+    },
+    {
+     "name": "opencube-wp09-mainstream-final.iso",
+     "size": 10872832,
+     "digest": "sha256:828df7ecc6e3779ca8548e08fc2e05663e2d59ae5ea3ac2aec41c4c72b2a2b0c"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-checkupdate-fix",
+   "name": "WP-09 fix: live update_url + site update.json (checkupdate now works end to end)",
+   "published_at": "2026-10-02T01:54:22Z",
+   "created_at": "2026-10-02T01:53:37Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401484777,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-checkupdate-fix",
+   "assets": [
+    {
+     "name": "opencube-wp09-checkupdate-fix-src.zip",
+     "size": 12962732,
+     "digest": "sha256:3089507ade60b6572440e4019eaa1926e1cfe1a275f81dabd1f88a1e4534b847"
+    },
+    {
+     "name": "opencube-wp09-checkupdate-fix.iso",
+     "size": 10872832,
+     "digest": "sha256:0a8148553cbf7cb966dcc4aa9c1d339e3dc089c77e67388786cdfa82e6cc1473"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-docs-comments",
+   "name": "WP-09 docs: refresh stale header comments (ssh.h, crypto.h)",
+   "published_at": "2026-10-02T01:21:23Z",
+   "created_at": "2026-10-02T01:18:30Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401472062,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-docs-comments",
+   "assets": [
+    {
+     "name": "opencube-wp09-docs-comments-src.zip",
+     "size": 7385488,
+     "digest": "sha256:bd5523bb2c48ee82ca0995551cf6731eec649d160537d7a902dca3da614b0481"
+    },
+    {
+     "name": "opencube-wp09-docs-comments.iso",
+     "size": 10872832,
+     "digest": "sha256:7c1399601549672f497995607f16c175acd9ea9b85648c926a31fab0f60bdfb9"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-tcpopt",
+   "name": "WP-09 mainstream TCP options (Timestamps enabled + tcptest)",
+   "published_at": "2026-10-01T15:47:01Z",
+   "created_at": "2026-10-01T15:46:22Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401119317,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-tcpopt",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-tcpopt.zip",
+     "size": 7561646,
+     "digest": "sha256:5a56eebb5a36a8d57bfa4650b0d80a3e0469f0944f5dafe9e122e5d716f90e88"
+    },
+    {
+     "name": "opencube-wp09-mainstream-tcpopt.iso",
+     "size": 10872832,
+     "digest": "sha256:9ccfde0ee3dd16638efbd1ab6973765b0cda07c6ef6af590fe30ad48357b0e2f"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-dns",
+   "name": "WP-09 mainstream DNS (MX/TXT/NS/SRV + A/AAAA/CNAME)",
+   "published_at": "2026-10-01T15:31:42Z",
+   "created_at": "2026-10-01T15:31:25Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401106459,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-dns",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-dns.zip",
+     "size": 7560330,
+     "digest": "sha256:0ae8711c6701906669a6105667ec3e059d5eb81c5f22e85f32f9789f40816022"
+    },
+    {
+     "name": "opencube-wp09-mainstream-dns.iso",
+     "size": 10872832,
+     "digest": "sha256:7028c7d286bebed864bb7301ae2d354d89e994c661206cf9d576121d8e5c0d95"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-nf",
+   "name": "WP-09 mainstream netfilter (3 chains + conntrack + policies)",
+   "published_at": "2026-10-01T15:23:25Z",
+   "created_at": "2026-10-01T15:23:01Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401099429,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-nf",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-nf.zip",
+     "size": 7557406,
+     "digest": "sha256:25979c4a6fb9f972842c9a0093faddd5797e1f635b54164b48ff9f38ea9a64a4"
+    },
+    {
+     "name": "opencube-wp09-mainstream-nf.iso",
+     "size": 10866688,
+     "digest": "sha256:35025f69a00fffb2501e06b95eaede03b23c2a5931a8ca9bf075a07a1f0b03ec"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-tcp",
+   "name": "WP-09 mainstream TCP (CUBIC + SACK + fast recovery)",
+   "published_at": "2026-10-01T15:09:23Z",
+   "created_at": "2026-10-01T15:06:40Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401086897,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-tcp",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-tcp.zip",
+     "size": 7552437,
+     "digest": "sha256:9820514487506a05671d0c1bf1cfaea4a46b7debcfcdf71e95ab3531485f0067"
+    },
+    {
+     "name": "opencube-wp09-mainstream-tcp.iso",
+     "size": 10858496,
+     "digest": "sha256:097c662be2291f304c2f38d6b6b892b1a6d9b2097ce8d6e34a07b36fa96d94b6"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-ssh",
+   "name": "WP-09 mainstream SSH (curve25519 + CTR + publickey)",
+   "published_at": "2026-10-01T14:25:19Z",
+   "created_at": "2026-10-01T14:23:58Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 401046584,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-ssh",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-ssh.zip",
+     "size": 7543914,
+     "digest": "sha256:9f70cc2a105455ef3e9f505d2846a67ca5647d8335e6b32520f292223c961ed0"
+    },
+    {
+     "name": "opencube-wp09-mainstream-ssh.iso",
+     "size": 10852352,
+     "digest": "sha256:40bb156c7dff4865b6c8f64099521902088cc1d13371162f1092cec3048ce8b4"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-mainstream-tls",
+   "name": "WP-09 mainstream TLS (TLS 1.3 + ECDHE/DHE + CA verification)",
+   "published_at": "2026-10-01T10:41:37Z",
+   "created_at": "2026-10-01T10:40:42Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400869495,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-tls",
+   "assets": [
+    {
+     "name": "opencube-src-mainstream-tls.zip",
+     "size": 1872301,
+     "digest": "sha256:ec882c7a51e2a43d2b82adcef250ed6fb8b59b87d8e3a9b55cd7c5218ad647f0"
+    },
+    {
+     "name": "opencube-wp09-mainstream-tls.iso",
+     "size": 10842112,
+     "digest": "sha256:612b300781ddf8f706632a17ab42dba34ee08b9d3094f892cb614e8c4f02c35e"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-fix5",
+   "name": "WP-09-fix5 — system config + update check",
+   "published_at": "2026-10-01T04:17:43Z",
+   "created_at": "2026-10-01T04:17:21Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400645819,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix5",
+   "assets": [
+    {
+     "name": "opencube-wp09-fix5-src.zip",
+     "size": 1798851,
+     "digest": "sha256:6f4668642f83c8bd5e322c9abc035f5e9f2709edec94d646c9f278a31d9ee076"
+    },
+    {
+     "name": "opencube-wp09-fix5.iso",
+     "size": 10780672,
+     "digest": "sha256:29360e9c2750acedb59da225e8ccb5004aadbdb69198e869169dc792773abd76"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-fix4",
+   "name": "WP-09-fix4",
+   "published_at": "2026-10-01T02:37:31Z",
+   "created_at": "2026-10-01T02:37:05Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400604250,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix4",
+   "assets": [
+    {
+     "name": "opencube-wp09-fix4-src.zip",
+     "size": 1763506,
+     "digest": "sha256:c5e54074ffa31e6a44184a506ec1473472b7b289a4bf15c43b0afc56531e5e36"
+    },
+    {
+     "name": "opencube-wp09-fix4.iso",
+     "size": 10762240,
+     "digest": "sha256:b8c5bf7844091aaab843956276d53279c2634370812d90b66ef6d7e865e4321c"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-fix3",
+   "name": "WP-09 fix batch 3 (P2/P3 quality + TCP flow control)",
+   "published_at": "2026-09-30T19:16:20Z",
+   "created_at": "2026-09-30T19:15:55Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400361742,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix3",
+   "assets": [
+    {
+     "name": "opencube-wp09-fix3-src.zip",
+     "size": 7201635,
+     "digest": "sha256:772bd5db95ab8ebd6d36a9c97bb89a5a7a077fd61a1ed394d59111cfbc84a25d"
+    },
+    {
+     "name": "opencube-wp09-fix3.iso",
+     "size": 10762240,
+     "digest": "sha256:0ec45c3aba4e0919412bdac0b1d286dbbebf38e3ace454800f8fa1c3e545a6b9"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-fix2",
+   "name": "WP-09 fix batch 2 (P1 quoting/truncate/FAT32)",
+   "published_at": "2026-09-30T18:08:54Z",
+   "created_at": "2026-09-30T18:08:24Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400311625,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix2",
+   "assets": [
+    {
+     "name": "opencube-wp09-fix2-src.zip",
+     "size": 7196338,
+     "digest": "sha256:b9e97c30bf5b39b05f096abda40ee47e550fc69ff5bce5686f7517c983ba31d0"
+    },
+    {
+     "name": "opencube-wp09-fix2.iso",
+     "size": 10762240,
+     "digest": "sha256:bfa80ec4e3d2e56c8492600a64d81ac4dbdcaca7ffdd2c261651dfa133cbef6b"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-fix1",
+   "name": "WP-09 fix batch 1 (P0 crash/lock/data-loss)",
+   "published_at": "2026-09-30T17:25:17Z",
+   "created_at": "2026-09-30T17:24:40Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 400276686,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix1",
+   "assets": [
+    {
+     "name": "opencube-wp09-fix1-src.zip",
+     "size": 7194654,
+     "digest": "sha256:47d51a42cd1091c6d0bc09f0bc7ea830937638d17e9cf19753e33da5336e7e6b"
+    },
+    {
+     "name": "opencube-wp09-fix1.iso",
+     "size": 10762240,
+     "digest": "sha256:4788baa87c0f7061762df4581852719084838227d1ad083fcd07a288165c1ff5"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-batch-14",
+   "name": "WP-09-batch-14 — SSH K mismatch ROOT-CAUSE fixed + working kernel sshd (paramiko-verified)",
+   "published_at": "2026-09-30T00:15:32Z",
+   "created_at": "2026-09-30T09:59:04Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 399617336,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-batch-14",
+   "assets": [
+    {
+     "name": "opencube-wp09-batch14-src.zip",
+     "size": 1661398,
+     "digest": "sha256:550bdd22aa75474184e656a66063b1c2a1fd7240965cc7a1c5213d8ffd82aa8f"
+    },
+    {
+     "name": "opencube-wp09-batch14.iso",
+     "size": 10760192,
+     "digest": "sha256:41fc201b10d98ab0d07bd1c9fb412da2596df0a846a87a1a01e5f72a84bb83f0"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09",
+   "name": "WP-09 — Security Transport (SSH + TLS 1.2/HTTPS + crypto)",
+   "published_at": "2026-09-29T14:11:14Z",
+   "created_at": "2026-09-30T10:28:17Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 399214923,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09",
+   "assets": [
+    {
+     "name": "opencube-wp09-src.zip",
+     "size": 1688019,
+     "digest": "sha256:19109ba9ac2cc7d8983df65975e0ec4a3d58bf2e5c605e7485097c0d00285f49"
+    },
+    {
+     "name": "opencube-wp09.iso",
+     "size": 10760192,
+     "digest": "sha256:5e94d00d87f53a38ecb3dfdd31a8885205797876bf0b8714a152438e24491d85"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-09-progress",
+   "name": "WP-09 progress: 5/8 features done (TCP reliability + options + routing + DNS + firewall)",
+   "published_at": "2026-09-28T15:45:20Z",
+   "created_at": "2026-09-28T15:43:31Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398395427,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-progress",
+   "assets": [
+    {
+     "name": "opencube-wp09-progress.iso",
+     "size": 10694656,
+     "digest": "sha256:c91acd8e70bef4ed84781e849cec9aecb39f8164cdae215f60e7f5d5a6bbb9d3"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-final",
+   "name": "WP-08-final — WP-08 complete (12-test regression suite)",
+   "published_at": "2026-09-28T15:05:30Z",
+   "created_at": "2026-09-28T15:04:17Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398361794,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-final",
+   "assets": [
+    {
+     "name": "opencube-wp08-final.iso",
+     "size": 10686464,
+     "digest": "sha256:0a58780ca825c2fe61c199f4b141c4c4b3041cebda87855eb09b429e6a5c69ff"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p7",
+   "name": "WP-08-p7 - fix heap lock leak (heaptest + pipe + coalesce)",
+   "published_at": "2026-09-28T14:54:08Z",
+   "created_at": "2026-09-28T14:53:27Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398352059,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p7",
+   "assets": [
+    {
+     "name": "opencube-wp08-p7.iso",
+     "size": 10686464,
+     "digest": "sha256:0a58780ca825c2fe61c199f4b141c4c4b3041cebda87855eb09b429e6a5c69ff"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p6",
+   "name": "WP-08-p6 - execve BSS + pipe write + KNOWN_ISSUES",
+   "published_at": "2026-09-28T14:41:12Z",
+   "created_at": "2026-09-28T14:40:33Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398340982,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p6",
+   "assets": [
+    {
+     "name": "opencube-wp08-p6.iso",
+     "size": 10684416,
+     "digest": "sha256:b82a849b935d4bed25c0f7f82e8f8e468a99b1e108583ffd52ce56342a6d00c9"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p5",
+   "name": "WP-08-p5 - 4 reported bugs + pipe timing + uname + KNOWN_ISSUES",
+   "published_at": "2026-09-28T14:12:23Z",
+   "created_at": "2026-09-28T14:08:41Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 398315907,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p5",
+   "assets": [
+    {
+     "name": "opencube-wp08-p5-src.zip",
+     "size": 461295,
+     "digest": "sha256:b602c1a1660fc27afe0e613a474d4f3ddc9b557904d0463a0177bc88017921fc"
+    },
+    {
+     "name": "opencube-wp08-p5.iso",
+     "size": 10684416,
+     "digest": "sha256:ed65effa7f7ea18e3e617ada87404fc10293cb0400061c23fad35bce95f7a5aa"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p4",
+   "name": "WP-08-p4 — 26 P3 audit bugs fixed",
+   "published_at": "2026-09-28T13:26:21Z",
+   "created_at": "2026-09-28T13:25:32Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 398275660,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p4",
+   "assets": [
+    {
+     "name": "opencube-wp08-p4-src.zip",
+     "size": 456708,
+     "digest": "sha256:3ff736b32c46e11a35e2491554eb48273eb4643c20467d97cbc6ba0dbbd21c63"
+    },
+    {
+     "name": "opencube-wp08-p4.iso",
+     "size": 10684416,
+     "digest": "sha256:3dfbfa5dae6b2bf1fdb7d49c72f12750506aaa1b9b353d97183ee19fd0c44f70"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p3",
+   "name": "WP-08-p3 — 15 GitHub-AI audit bugs fixed",
+   "published_at": "2026-09-28T11:37:11Z",
+   "created_at": "2026-09-28T11:35:42Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 398191289,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p3",
+   "assets": [
+    {
+     "name": "opencube-wp08-p3-src.zip",
+     "size": 456370,
+     "digest": "sha256:93c1684c04046cae22a866cc81727154c5ef16428e6172dc3ad27ff21a11d6b0"
+    },
+    {
+     "name": "opencube-wp08-p3.iso",
+     "size": 10809344,
+     "digest": "sha256:35ff3666ebb07acc73f81ada776659270b8ec1a842901252c0a61b933d42e845"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p2-2",
+   "name": "WP-08-p2-2",
+   "published_at": "2026-09-28T10:37:53Z",
+   "created_at": "2026-09-28T10:37:51Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398153501,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2-2",
+   "assets": [
+    {
+     "name": "opencube-wp08-p2-2.iso",
+     "size": 10805248,
+     "digest": "sha256:d25a15aac70edd5cab93b963b17368184ef99a21126c42656b98d037c32c4f41"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p2-1",
+   "name": "WP-08-p2-1",
+   "published_at": "2026-09-28T10:13:59Z",
+   "created_at": "2026-09-28T10:13:57Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 398137624,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2-1",
+   "assets": [
+    {
+     "name": "opencube-wp08-p2-1.iso",
+     "size": 10805248,
+     "digest": "sha256:c604217eca0dd7ae113c6e7531f515c89de5b046f031b5125be67f3acba300f0"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p2",
+   "name": "WP-08-p2",
+   "published_at": "2026-09-27T16:14:56Z",
+   "created_at": "2026-09-27T16:14:53Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 397717834,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p2",
+   "assets": [
+    {
+     "name": "opencube-wp08-p2.iso",
+     "size": 10803200,
+     "digest": "sha256:fe6166209e192b6eb2f299152f2bfc344189e5d0b1116deab85d562c61af2515"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p1-2",
+   "name": "WP-08-p1-2",
+   "published_at": "2026-09-27T15:14:01Z",
+   "created_at": "2026-09-27T15:00:15Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 397697281,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p1-2",
+   "assets": [
+    {
+     "name": "opencube-wp08-p1-2.iso",
+     "size": 10801152,
+     "digest": "sha256:4b14071f69eff50befd7afcb2e067814edf440bc330542e60b4814b940bad488"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p1-1",
+   "name": "WP-08-p1-1",
+   "published_at": "2026-09-27T08:07:44Z",
+   "created_at": "2026-09-27T08:07:41Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 397561572,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p1-1",
+   "assets": [
+    {
+     "name": "opencube-wp08-p1-1.iso",
+     "size": 10795008,
+     "digest": "sha256:dd0429c8f89c696bf2f040a988bb82ac559540be1561fd7502f390a90c7b7718"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08-p0",
+   "name": "WP-08-p0",
+   "published_at": "2026-09-27T07:43:20Z",
+   "created_at": "2026-09-27T07:42:38Z",
+   "draft": false,
+   "prerelease": true,
+   "id": 397554849,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08-p0",
+   "assets": [
+    {
+     "name": "opencube-wp08-p0.iso",
+     "size": 10790912,
+     "digest": "sha256:785d72fea34f2488b9686487d18c6ad5e9aaaa028ae0ff4ee2b2de2479836f8d"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08a",
+   "name": "WP-08a",
+   "published_at": "2026-09-26T17:34:15Z",
+   "created_at": "2026-09-26T17:17:23Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 397332153,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08a",
+   "assets": [
+    {
+     "name": "opencube-wp08a-src.zip",
+     "size": 3675487,
+     "digest": "sha256:5b79b0aaa4716d121c9ebd2d996c7ee36820237b19522fa5d6ba320f552b5c99"
+    },
+    {
+     "name": "opencube-wp08a.iso",
+     "size": 10510336,
+     "digest": "sha256:c42861749aeeafe4e00176c6ba09932b5978db410c2eb8276fdd7b80fa9d4ebc"
+    }
+   ]
+  },
+  {
+   "tag_name": "WP-08b",
+   "name": "WP-08b",
+   "published_at": "2026-09-26T17:34:09Z",
+   "created_at": "2026-09-26T17:26:37Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 397332126,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-08b",
+   "assets": [
+    {
+     "name": "opencube-wp08b-src.zip",
+     "size": 382440,
+     "digest": "sha256:58b58c5c2c6ca830cfeb9a57fee45c0af2e0ec6d9b379b1ce308c13865c45336"
+    },
+    {
+     "name": "opencube-wp08b.iso",
+     "size": 10635264,
+     "digest": "sha256:90eb8d80ddfc042ce4560d02d1b01e35d2ce9ffdf130d646415cdcf35a70b31a"
+    }
+   ]
+  }
+ ]
+}

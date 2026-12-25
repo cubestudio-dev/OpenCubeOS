@@ -57,7 +57,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         <div class="about-card">
           <h3 data-i18n="about.mission.h">The mission</h3>
           <p data-i18n="about.mission.p1">Open Cube OS is written from scratch - not a Linux fork, not a distro - to answer one question: how small can a complete, trustworthy, recovery-first x86_64 system be, and still boot your real machine?</p>
-          <p data-i18n="about.mission.p2">Every line is original C in this repository: 167,195 lines across 817 files, 312 commands, 20 services / 223 L1SVC ops, 54 syscalls. No external runtime is linked into the kernel.</p>
+          <p data-i18n="about.mission.p2">Every line is original C in this repository: {stats.lines} lines, {stats.commands} distinct commands, {stats.services} services / {stats.interfaces} L1SVC ops, {stats.syscalls} syscalls. No external runtime is linked into the kernel.</p>
         </div>
         <div class="about-card">
           <h3 data-i18n="about.license.h">License</h3>
@@ -66,8 +66,8 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         </div>
         <div class="about-card">
           <h3 data-i18n="about.contrib.h">Contributors</h3>
-          <p data-i18n="about.contrib.p">The project is built and maintained by <b>cubestudio-dev</b>. Contributions are welcome - the tree is strict about honesty: no stubs, no fake data, every claim in the docs is verifiable from the code (and the CI re-verifies it on every push).</p>
-          <p data-i18n-html="about.contrib.how.p"><b data-i18n="about.contrib.how">How to contribute</b>: the <a href="docs/root/CONTRIBUTING.html">contributing guide</a> covers style, the SPDX header rule, the 28-test regression gate and the release checklist.</p>
+          <p data-i18n="about.contrib.p">The project is built and maintained by &lt;b&gt;cubestudio-dev&lt;/b&gt;. Contributions are welcome - the tree is strict about honesty: no stubs, no fake data, every claim in the docs is verifiable from the code (and the CI re-verifies it on every push).</p>
+          <p data-i18n-html="about.contrib.how.p">The <a href="docs/root/CONTRIBUTING.html">contributing guide</a> covers style, the SPDX header rule, the 28-test regression gate and the release checklist.</p>
         </div>
         <div class="about-card">
           <h3 data-i18n="about.contact.h">Contact</h3>
@@ -80,7 +80,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
           <h3 data-i18n="about.thanks.h">Acknowledgements</h3>
           <p data-i18n="about.thanks.p">The kernel is from scratch, but the boot chain and the toolbelt stand on mature open source:</p>
           <ul>
-            <li data-i18n="about.thanks.1">GRUB 2.12 - the hybrid BIOS + UEFI boot loader</li>
+            <li data-i18n="about.thanks.1">OCBL - the in-tree bootloader (QEMU + OVMF are the boot test farm)</li>
             <li data-i18n="about.thanks.2">QEMU 10.0 and OVMF (edk2) - the bring-up and CI farm</li>
             <li data-i18n="about.thanks.3">NASM, xorriso, mtools - build toolchain</li>
             <li data-i18n="about.thanks.4">GCC 14 freestanding - the compiler the kernel targets</li>

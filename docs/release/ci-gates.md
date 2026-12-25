@@ -183,12 +183,12 @@ to `update.json` (the OTA manifest carries `package_sha256`, so the
 kernel's own updater re-verifies at install time) and to the site
 (`website/public/update.json` byte-identical with `website/update.json`).
 
-## 6. The regression floor: 276 minimum, 284 measured
+## 6. The regression floor: 292 minimum, 316 measured
 
 `tools/run_fix4_regression.py` boots the built ISO (512M,
 `-serial mon:stdio`, e1000 user-net, an HMP monitor unix socket for the
-framebuffer assertion), waits for `ush>`, runs 24 commands, and scores
-**31 checks**; the exit code equals the number of failed checks (the
+framebuffer assertion), waits for `ush>`, runs 25 commands, and scores
+**35 checks**; the exit code equals the number of failed checks (the
 release matrix quotes 31/31).
 
 The command-count check (check 6 of 31) is the **interface-freeze
@@ -202,9 +202,10 @@ floor**:
 - **Floor**: `n >= 276`. 276 = the g3 baseline (275) + p0leak (the
   WP-fix-critical-security P0 fence probe that rides the gate so every
   future release re-proves it).
-- **Current measurement**: 284 commands on the WP-l1apps-merge tree —
-  the floor is 8 under the measured surface, so adding commands is
-  always fine and removing even one fails the gate.
+- **Current measurement**: 316 registry programs listed by `help -a` on
+  the 3.0.0-WP-11b-realtek-wired-nic-fix3 tree - the floor (292) is 24 under
+  the measured surface, so adding commands is always fine and removing
+  more than 23 would fail the gate.
 - **Rule behind it**: commands may be ADDED, never removed. When the
   measured count rises permanently, the floor literal is raised in the
   same commit that adds the commands (never before).

@@ -3,7 +3,7 @@
 
 How user code reaches the kernel: one instruction (`int 0x80`), 54
 syscall numbers, one 5-argument service door (`SYS_L1SVC`), and the
-output-capture mechanism that makes 208 service operations return text.
+output-capture mechanism that makes 239 service operations return text.
 The ABI contract is mirrored in `ocos/interface/`
 ([private-headers.md](private-headers.md)); the process/ELF side lives
 in `ocos/kernel/core_usermode.c` (1518 lines).
@@ -123,7 +123,7 @@ r8 slot), implemented in `svc_sysapi_syscall.c`:
 
 Routing is by category string against the `.oc_svcs` table (the
 linker-section registry - [hidden-mechanisms.md](hidden-mechanisms.md)).
-**20 categories, 208 ops**, numbering append-only, mirrored
+**20 categories, 239 ops**, numbering append-only, mirrored
 byte-for-byte into ring 3 via `tools/gen_l1svc_ops.py`:
 
 | Cat | Name | Folder | Ops | Cat | Name | Folder | Ops |
@@ -179,9 +179,11 @@ Three routing styles per op (documented in the l1 files):
   `.dynamic`/GOT/PLT relocation by the user-space ld.so, DT_NEEDED
   resolution against the embedded solib table
   ([../l1/solib-loader.md](../l1/solib-loader.md)).
-- **Program registry**: `core_userprog_lookup(name, &size)` finds one
-  of the 284 gzip-embedded programs ([hidden-mechanisms.md](hidden-mechanisms.md));
-  `SYS_EXECVE` inflates on first use.
+- **Program lookup**: `core_userprog_lookup(name, &size)` reads
+  `/l1apps/<name>.elf` from the real medium first
+  (`services/l1/svc_l1_disk.c`); the 316-entry `OC_USERPROGS[]` registry
+  answers only when the medium carries no `/l1apps`
+  ([hidden-mechanisms.md](hidden-mechanisms.md), mechanism 5).
 - **Signals**: SIGHUP 1, SIGINT 2, SIGQUIT 3, SIGKILL 9, SIGUSR1 10,
   SIGSEGV 11, SIGUSR2 12, SIGTERM 15, SIGCHLD 17, NSIG 32; pending
   delivery on syscall return; SIGSEGV delivery from ring-3 exceptions

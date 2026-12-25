@@ -181,7 +181,7 @@ Driven over the QEMU serial console by
 `tools/wp_p2_batch_a_test.py` (batch A live probes: read0 #14,
 pipe slot-leak #9).
 
-## 3. The diag category's hidden depth (39 ops)
+## 3. The diag category's hidden depth (51 ops)
 
 Beyond the vitals (1-8), two groups the casual user never meets:
 
@@ -259,9 +259,10 @@ boot log:
   source / interface header / i18n json is > 2 s newer than the
   generated `userprogs_data.h`.
 - `tools/run_fix4_regression.py` check 6 - the registry floor:
-  `help -a` must list >= 276 programs (measured 284).
+  `help -a` must list >= 292 commands (the floor of `tools/run_fix4_regression.py`;
+  the current build lists 316 registry programs).
 - `help_*_test` (section 2.11) - runtime shape assertions.
 - `tools/gen_api_docs.py` - regenerates `docs/data/*.json` and the
-  292 command pages from the *live* `help -a` capture, tolerating
+  command reference pages from the *live* `help -a` capture, tolerating
   serial-echo overlap (the `[tag]` brackets are optional because
   an echo overlap can eat the leading `"e"` of `"ega]"`).

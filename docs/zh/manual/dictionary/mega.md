@@ -10,7 +10,7 @@
 | 功能 | 磁盘 / 文件系统向导（无参数）或原样透传的块设备+文件系统操作 |
 | 用法 | `disk-tool            (interactive menu` |
 | 隐藏参数 | 隐藏参数，非公开接口，兼容性不保证: `direct` |
-| 操作表 | ahci, nvme, ata, dskstat, lsblk, parted, mkfs.fat32, mkfs.exfat, mkfs.ext4, fsck, sync, ahci_test, nvme_test, ata_dma_test, virtio_blk_test, disk_rw_test, partition_test, fs_mount_test, real_hw_test, abdisk, install, grub-install, abcfg, mount, mounts, umount, fatmount, fatstat, tree |
+| 操作表 | ahci, nvme, ata, dskstat, lsblk, parted, mkfs.fat32, mkfs.exfat, mkfs.ext4, fsck, sync, ahci_test, nvme_test, ata_dma_test, virtio_blk_test, disk_rw_test, partition_test, fs_mount_test, real_hw_test, virtio_blk_stress, scsi_stress, virtio_blk_conc, abdisk, install, grub-install, abcfg, ahci_status, ahci_stress, nvme_status, nvme_stress, nvme_conc, nvme_fault, mount, mounts, umount, fatmount, fatstat, tree |
 | 返回码 | 0, 1 |
 
 **实际执行示例**：
@@ -18,6 +18,8 @@
 ```
 disk-tool lsblk
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 Disk cache: 0/64 slots  hits=0 misses=0
 ush> 
 ```
@@ -158,7 +160,6 @@ ush>
 | 名称 | power |
 | 分类 | 八大融合应用 |
 | 功能 | 电源向导（无参数）或原样透传的电源操作（shutdown/reboot/halt/sleep） |
-| 用法 | `power            (interactive menu` |
 | 隐藏参数 | 隐藏参数，非公开接口，兼容性不保证: `direct` |
 | 操作表 | shutdown, poweroff, reboot, halt, sleep, suspend, poweroff_test, suspend_test, halt_test, reboot_test |
 | 返回码 | 0, 1 |
@@ -313,7 +314,7 @@ ush>
 
 ```
 update status
-update: current version: 3.0.0-NAK
+update: current version: 3.0.0-WP-11b-realtek-wired-nic-fix3
 update: current boot: ISO
 update: next boot: (default)
 update: available: unknown (run update or checkupdate)

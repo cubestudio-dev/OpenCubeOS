@@ -134,7 +134,7 @@ ush>
 | Name | play |
 | Category | Audio |
 | Function | play a WAV file |
-| Usage | `play <file>` |
+| Usage | `play &lt;file&gt;` |
 | Parameters | `file` |
 | Source | `ocos/services/audio/src/svc_audio_l1.c` |
 

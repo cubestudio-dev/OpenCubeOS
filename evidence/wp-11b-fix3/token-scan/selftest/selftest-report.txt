@@ -1,0 +1,32 @@
+token trace scan - read-only; no token, no header, no reducible fragment is printed
+token files (values never printed): fake_token (last4 wCmD)
+report file: <fixture>/report.txt
+
+== files under <fixture>/data
+  [actual:fake_token (last4 wCmD)] <fixture>/data/sample.txt | shape=literal literal_len=51 literal_last4=CmD)
+  [actual:fake_token (last4 wCmD)] <fixture>/data/sample.txt | shape=literal literal_len=68 literal_last4=CmD)
+  [actual:fake_token (last4 wCmD)] <fixture>/data/sample.txt | shape=literal literal_len=88 literal_last4=CmD)
+  [pat-pat] <fixture>/data/sample.txt | shape=literal literal_len=51 literal_last4=wCmD
+        masked line: raw fake token here: <run:51>
+  [pat-pat] <fixture>/data/sample.txt | shape=literal literal_len=51 literal_last4=C3d4
+        masked line: other pat shape: <run:51>
+  [pat-auth] <fixture>/data/sample.txt | shape=literal literal_len=40 literal_last4=
+        masked line: <run:13>: Bearer <run:40>
+  [pat-auth] <fixture>/data/sample.txt | shape=literal literal_len=12 literal_last4=
+        masked line: <run:13>: basic <run:12>
+  [pat-auth] <fixture>/data/sample.txt | shape=word
+  [pat-bearer] <fixture>/data/sample.txt | shape=word
+  [pat-b64] <fixture>/data/sample.txt | shape=literal literal_len=88 literal_last4=
+        masked line: push header b64: <run:88>
+  [pat-b64] <fixture>/data/sample.txt | shape=literal literal_len=34 literal_last4=
+        masked line: x-access header with payload: <run:34>
+   scanned: 1 item(s), 536 content bytes (0.0 MiB); bare keyword occurrences: 7
+   hits of class actual:fake_token (last4 wCmD)               3
+   hits of class pat-auth                                     3
+   hits of class pat-b64                                      2
+   hits of class pat-bearer                                   1
+   hits of class pat-pat                                      2
+   actual token value present: YES (3 hit(s))
+
+TOTAL content bytes scanned: 536 (0.0 MiB)
+KNOWN TOKEN VALUES FOUND: YES - reported at the end of the package, not handled here (3 hit(s))

@@ -18,18 +18,20 @@ wraps it).
    static storage, `fork()` then `execve(name, argv)` in the child;
    the parent `wait4`s (foreground) or records a job slot
    (background `&`).
-2. **Syscall** (`SYS_EXECVE` = 11, `core_usermode.c`): the name is
-   looked up via `core_userprog_lookup(name, &size)` - the shared
-   name-to-embedded-ELF lookup over the generated
-   `OC_USERPROGS[]` registry (`userprogs_data.h`, 284 entries,
-   each its own gzip stream; ush alone stays raw because
-   `OC_L1_APP_DECL` needs compile-time ELF pointers).
-3. **Lazy gunzip** (`core_usermode.c` + `core_lib_gzip.c`): on the
-   FIRST exec of an app, the gzip blob is inflated into a
-   per-program heap cache (`g_prog_cache[OC_USERPROGS_COUNT]`);
-   later execs reuse the cached raw ELF. The inflater is a full
-   RFC 1951/1952 implementation (stored/fixed/dynamic Huffman,
-   resumable streaming feed, CRC32+ISIZE verification).
+2. **Syscall** (`SYS_EXECVE` = 11): the name is looked up via
+   `core_userprog_lookup(name, &size)` (`services/sysapi`), the one
+   funnel every program-name resolution passes through. The DISK is
+   asked first (`services/l1/svc_l1_disk.c`,
+   3.0.0-WP-vfs-real-root-and-l1-elf-loading): the real medium's
+   `/l1apps/<name>.elf` is authoritative, so a deleted file means
+   `command not found` without a rebuild.
+3. **Registry fallback** (`userprogs_data.h`, 316 entries): the
+   generated `OC_USERPROGS[]` registry answers only on a medium
+   that carries no `/l1apps` - the default boot entry `ush` is the
+   one program still embedded raw (`OC_L1_APP_DECL` needs a
+   compile-time ELF pointer before a file system exists). No
+   program is gzip-embedded any more; the inflate cache of the old
+   scheme is still in `core_usermode.c` for that registry path.
 4. **ELF load** (`core_usermode.c`): ET_EXEC is mapped at the fixed
    user layout (code base 0x400000); ET_DYN (PIE) routes to the
    loader family (`services/loader`): PT_INTERP is parsed, ld.so is
@@ -90,7 +92,7 @@ path.
    copied back and 0 returned. Signal delivery (if any) happens
    after the handler, before `iretq`.
 
-**Impact**: this single door carries all 208 ops; the
+**Impact**: this single door carries all 239 ops; the
 `sti/cli` window is what lets device-wait loops inside op bodies
 be tick-driven instead of freezing the machine.
 

@@ -67,14 +67,12 @@ poweroff
 | 用法 | `poweroff_test` |
 | 来源 | `ocos/services/power/src/svc_power_l1.c` |
 
-**实际执行示例**：
+**实际执行示例**:
 
 ```
-poweroff_test
-(the machine powered off - QEMU exited)
+poweroff_test        （采集会话中执行过；它把机器关机，会话就此结束，
+            没有返回的提示符）
 ```
-
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### reboot
 
@@ -142,7 +140,7 @@ shutdown
 | 名称 | sleep |
 | 分类 | 电源管理 |
 | 功能 | 休眠 N 秒 |
-| 用法 | `sleep <sec>` |
+| 用法 | `sleep &lt;sec&gt;` |
 | 参数 | `sec` |
 | 来源 | `ocos/services/power/src/svc_power_l1.c` |
 
@@ -167,8 +165,8 @@ ush>
 
 ```
 suspend_test
-suspend_test: ACPI S3 available (sleep mask bit3 set, slp_typ resolves)
-suspend_test: S3 SLP_TYP value: 1 (live cycle verified in the dedicated QEMU suspend/wake session)
-suspend_test: suspend path present and wired : PASS
+suspend_test: no ACPI S3 on this platform
+Suspend not supported (ACPI required).
+suspend_test: suspend reports the honest ACPI-required contract : PASS
 ush> 
 ```

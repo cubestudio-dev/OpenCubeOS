@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Application dictionary - Block devices and disk tools (23)
+# Application dictionary - Block devices and disk tools (33)
 
 ### abcfg
 
@@ -84,7 +84,7 @@ ush>
 | Name | abdisk |
 | Category | Block devices and disk tools |
 | Function | A/B slot disk tool |
-| Usage | `abdisk <dev>` |
+| Usage | `abdisk &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -111,6 +111,42 @@ ush>
 ```
 ahci
 ahci: no controller detected
+ush> 
+```
+
+### ahci_status
+
+| Field | Value |
+|---|---|
+| Name | ahci_status |
+| Category | Block devices and disk tools |
+| Function | AHCI controller/port status |
+| Usage | `ahci_status` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+ahci_status
+ahci_status: no AHCI controller
+ush> 
+```
+
+### ahci_stress
+
+| Field | Value |
+|---|---|
+| Name | ahci_stress |
+| Category | Block devices and disk tools |
+| Function | AHCI DMA throughput and interrupt stress |
+| Usage | `ahci_stress [mb] [kb]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+ahci_stress
+ahci_stress: no AHCI drive registered
 ush> 
 ```
 
@@ -169,7 +205,14 @@ ush>
 
 ```
 ata_dma_test
-[ata_dma_test] ATA drive presence => FAIL (no ATA drive registered)
+ata_dma: controllers=1 dma_drives=0
+  ctrl at PCI 00:01.1 BAR4=0xc000 dma_drive=none
+  hda: PIO/absent
+  hdb: PIO/absent
+  hdc: PIO/absent
+  hdd: PIO/absent
+[ata_dma_test] BMDMA availability => FAIL (no drive on DMA path)
+[ata_dma_test] write pattern rc=1 => FAIL (io error)
 ush> 
 ```
 
@@ -180,7 +223,7 @@ ush>
 | Name | disk_rw_test |
 | Category | Block devices and disk tools |
 | Function | disk read/write test |
-| Usage | `disk_rw_test <dev>` |
+| Usage | `disk_rw_test &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -212,6 +255,8 @@ ATA drive detection:
   secondary master: absent
   secondary slave: absent
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 drivers: ATA-DMA drives=0  AHCI drives=0  NVMe queues=0
 ush> 
 ```
@@ -223,7 +268,7 @@ ush>
 | Name | fs_mount_test |
 | Category | Block devices and disk tools |
 | Function | filesystem mount test |
-| Usage | `fs_mount_test <dev>` |
+| Usage | `fs_mount_test &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -263,7 +308,7 @@ ush>
 | Name | grub-install |
 | Category | Block devices and disk tools |
 | Function | install the OCBL boot chain |
-| Usage | `grub-install <dev>` |
+| Usage | `grub-install &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -282,7 +327,7 @@ ush>
 | Name | install |
 | Category | Block devices and disk tools |
 | Function | install Open Cube OS to a disk |
-| Usage | `install <dev>` |
+| Usage | `install &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -309,6 +354,8 @@ ush>
 ```
 lsblk
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 Disk cache: 0/64 slots  hits=0 misses=0
 ush> 
 ```
@@ -320,7 +367,7 @@ ush>
 | Name | mkfs.exfat |
 | Category | Block devices and disk tools |
 | Function | create an exFAT filesystem |
-| Usage | `mkfs.exfat <dev>` |
+| Usage | `mkfs.exfat &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -340,7 +387,7 @@ ush>
 | Name | mkfs.ext4 |
 | Category | Block devices and disk tools |
 | Function | create an ext4 filesystem |
-| Usage | `mkfs.ext4 <dev>` |
+| Usage | `mkfs.ext4 &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -353,6 +400,26 @@ mkfs.ext4: WARNING: formatting DESTROYS ALL DATA on the target device!
 ush> 
 ```
 
+### mkfs.fat
+
+| Field | Value |
+|---|---|
+| Name | mkfs.fat |
+| Category | Block devices and disk tools |
+| Function | create a FAT filesystem (alias of mkfs.fat32) |
+| Usage | `mkfs.fat32 &lt;dev&gt;` |
+| Parameters | `dev` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+mkfs.fat
+mkfs.fat32: WARNING: formatting DESTROYS ALL DATA on the target device!
+  usage: mkfs.fat32 <device> confirm
+ush> 
+```
+
 ### mkfs.fat32
 
 | Field | Value |
@@ -360,7 +427,7 @@ ush>
 | Name | mkfs.fat32 |
 | Category | Block devices and disk tools |
 | Function | create a FAT32 filesystem |
-| Usage | `mkfs.fat32 <dev>` |
+| Usage | `mkfs.fat32 &lt;dev&gt;` |
 | Parameters | `dev` |
 | Source | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -388,6 +455,78 @@ ush>
 ```
 nvme
 nvme: no controller online
+ush> 
+```
+
+### nvme_conc
+
+| Field | Value |
+|---|---|
+| Name | nvme_conc |
+| Category | Block devices and disk tools |
+| Function | NVMe multi-queue concurrency test |
+| Usage | `nvme_conc [mb] [kb]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+nvme_conc
+nvme_conc: need at least 2 I/O queues
+ush> 
+```
+
+### nvme_fault
+
+| Field | Value |
+|---|---|
+| Name | nvme_fault |
+| Category | Block devices and disk tools |
+| Function | NVMe out-of-range fault injection |
+| Usage | `nvme_fault` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+nvme_fault
+nvme_fault: no controller online
+ush> 
+```
+
+### nvme_status
+
+| Field | Value |
+|---|---|
+| Name | nvme_status |
+| Category | Block devices and disk tools |
+| Function | NVMe controller/queue status |
+| Usage | `nvme_status` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+nvme_status
+nvme_status: no NVMe controller online
+ush> 
+```
+
+### nvme_stress
+
+| Field | Value |
+|---|---|
+| Name | nvme_stress |
+| Category | Block devices and disk tools |
+| Function | NVMe PRP-List large-block stress |
+| Usage | `nvme_stress [mb] [kb]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+nvme_stress
+nvme_stress: no controller online
 ush> 
 ```
 
@@ -423,7 +562,9 @@ ush>
 
 ```
 parted
-no block devices
+Partition table (MBR):
+  #  Start          Sectors        Type  Name
+  0               1           20179  0xcd  MBR-0
 ush> 
 ```
 
@@ -441,7 +582,12 @@ ush>
 
 ```
 partition_test
-usage: partition_test <device>
+[partition_test] input: MBR fixture (1 part, start=2048)
+[partition_test] expect: parse type=MBR count=1 start=2048
+[partition_test] MBR parse => FAIL (type=MBR count=1 start=1)
+[partition_test] input: GPT fixture (protective MBR + 2 entries)
+[partition_test] expect: parse type=GPT count=2 names ROOT DATA
+[partition_test] GPT parse => FAIL (type=MBR count=1 p0=MBR-0)
 ush> 
 ```
 
@@ -479,6 +625,24 @@ USB Audio: not present
 ush> 
 ```
 
+### scsi_stress
+
+| Field | Value |
+|---|---|
+| Name | scsi_stress |
+| Category | Block devices and disk tools |
+| Function | GB-level SCSI stress with byte-exact verify |
+| Usage | `scsi_stress [mb] [kb]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+scsi_stress
+scsi_stress: no SCSI disk registered
+ush> 
+```
+
 ### sync
 
 | Field | Value |
@@ -494,6 +658,42 @@ ush>
 ```
 sync
 disk cache flushed
+ush> 
+```
+
+### virtio_blk_conc
+
+| Field | Value |
+|---|---|
+| Name | virtio_blk_conc |
+| Category | Block devices and disk tools |
+| Function | Concurrent virtio-blk stress, zero-corruption check |
+| Usage | `virtio_blk_conc [mb] [kb] [n]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+virtio_blk_conc
+virtio_blk_conc: no virtio-blk device registered
+ush> 
+```
+
+### virtio_blk_stress
+
+| Field | Value |
+|---|---|
+| Name | virtio_blk_stress |
+| Category | Block devices and disk tools |
+| Function | GB-level virtio-blk stress with byte-exact verify |
+| Usage | `virtio_blk_stress [mb] [kb]` |
+| Source | `ocos/services/block/src/svc_block_l1.c` |
+
+**Executed example**:
+
+```
+virtio_blk_stress
+virtio_blk_stress: no virtio-blk device registered
 ush> 
 ```
 

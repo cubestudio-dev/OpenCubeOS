@@ -8,6 +8,7 @@
 | Name | ifconfig |
 | Category | Network tools |
 | Function | network interface status |
+| Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `hw` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -37,6 +38,7 @@ Network statistics:
   ARP requests: 0  replies: 0
   ICMP echo sent: 0  recv: 0
   TCP connections: 0
+  TX errors (driver): 0
   UDP rx dropped (buffer full): 0
   IP frag reassembled: 0
   IP frag dropped: 0  evicted: 0
@@ -54,8 +56,6 @@ ush>
 | Name | ping |
 | Category | Network tools |
 | Function | ICMP echo to a host |
-| Usage | `ping <host>` |
-| Parameters | `host` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -73,8 +73,6 @@ ush>
 | Name | wget |
 | Category | Network tools |
 | Function | download a file over HTTP(S) |
-| Usage | `wget <host> [port] [path]` |
-| Parameters | `host` |
 | Return codes | 0 |
 
 **Executed example**:

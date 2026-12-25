@@ -52,7 +52,7 @@ is marked, never silently truncated.
 
 **Trigger.** Every `SYS_L1SVC` call whose op body is a legacy
 print-style command: the syscall path routes `sys_l1svc -> <cat> dispatch -> core_kcap_run_fn(body, ...)`. This is *the* mechanism that
-lets 208 service ops keep their v1/v2.2.0 `screen_console_puts` bodies
+lets 239 service ops keep their v1/v2.2.0 `screen_console_puts` bodies
 and still return text to ring 3.
 
 **Code.** `ocos/kernel/core_kcap.{c,h}` (147 lines - the smallest
@@ -141,34 +141,41 @@ overflow" attribution (#PF on a guard page, #DF with rsp below stack
 bottom - both naming the task) works even at dispatcher depth.
 [interrupts.md](interrupts.md) has the full vector map.
 
-## 5. The lazy gzip program registry - 284 apps, one at a time
+## 5. Programs from disk, one registry - 316 apps
 
-**Mechanism.** `tools/gen_userprogs.py` compiles every
-`ocos/l1apps/<app>/` folder against `ocos/interface/` only, gzip's each
-ELF, and emits `ocos/kernel/userprogs_data.h` (27,082 lines):
-`userprog_gz_<name>[]` byte arrays plus the `OC_USERPROGS[]` registry
-(name, gz pointer, raw pointer, gz_len, raw_size, wp category tag,
-bilingual hints). At `SYS_EXECVE` / `core_userprog_lookup()` time the
-kernel inflates the app on demand (`core_lib_gzip.c`, RFC 1951/1952
-with CRC32+ISIZE verification) and caches the raw ELF per app.
-**`ush` stays raw** - uncompressed, linked into the image - because
-`OC_L1_APP_DECL` (the default-entry declaration in
-`core_boot_l1launch.c`) needs compile-time ELF pointers.
+**Mechanism.** Since 3.0.0-WP-vfs-real-root-and-l1-elf-loading the real
+medium is the program source. Every ring-3 app ships as
+`/l1apps/<name>.elf` on the medium (283 folder apps plus 33 flat
+single-file programs, 316 in the default build) and
+`services/l1/svc_l1_disk.c` lists `/l1apps` and reads the ELF through the
+VFS. `tools/gen_userprogs.py` still emits `ocos/kernel/userprogs_data.h`
+(2,752 lines): the `OC_USERPROGS[]` registry (name, category tag, bilingual
+hints) with no payload for the on-disk programs - only the default boot
+entry, `ush`, stays embedded raw, because `OC_L1_APP_DECL` (the
+default-entry declaration in `core_boot_l1launch.c`) needs a compile-time
+ELF pointer before any file system exists. No program is gzip-embedded
+any more: the generated header carries no `userprog_gz_*` array (before
+that package every app was a gzip stream inflated on first use; the
+inflate cache of that scheme is still in `core_usermode.c` for the
+registry path).
 
-**Trigger.** First execution of any of the 284 programs; every
-`ldd <program>` introspection; `job_create`.
+**Trigger.** Any program lookup - `SYS_EXECVE`, `job_create`,
+`ldd <program>`: `core_userprog_lookup()` (`services/sysapi`) asks the
+disk first and reports not-found for a name whose file is missing even
+when the embedded registry lists it; the registry answers only on a
+medium that carries no `/l1apps`, and that fallback is logged.
 
-**Code.** `ocos/kernel/userprogs_data.h` (generated),
-`core_usermode.c` (`core_userprog_lookup`), `core_lib_gzip.c`,
+**Code.** `ocos/services/l1/src/svc_l1_disk.c`,
+`ocos/services/sysapi/src/svc_sysapi_syscall.c` (`core_userprog_lookup`),
+`ocos/kernel/userprogs_data.h` (generated), `ocos/kernel/core_usermode.c`,
 `tools/gen_userprogs.py`.
 
-**Impact.** The kernel image stays under the 0x400000 linker ASSERT
-(see mechanism 1) while shipping 284 programs - the compressed payload
-dominates the image but stays affordable, and the uncompressed-ELF
-cache lives on the heap, not in .bss. The `l1` service's `help` op
-renders FROM the registry (no hand-written command lists anywhere), and
-`-w` groups by the wp tag ([syscall-ring3.md](syscall-ring3.md)).
-
+**Impact.** Adding or removing a program is a file operation, not a
+kernel rebuild (that package measured: deleting `/l1apps/uname.elf`
+makes `uname` report `command not found`; putting it back restores it).
+The `l1` service's `help` op renders FROM the registry (no hand-written
+command lists anywhere), and `-w` groups by the wp tag
+([syscall-ring3.md](syscall-ring3.md)).
 ## 6. `.oc_svcs` / `.oc_drvs` / `.oc_apps` - services are not processes
 
 **Mechanism.** "Services" are link-time-registered kernel objects, not
@@ -178,8 +185,8 @@ linker section; `OC_DRIVER_DECL` (`ocos/drivers/drv_framework.h`) does
 the same into `.oc_drvs`; `OC_L1_APP_DECL` into `.oc_apps`.
 `linker.ld` exports `__oc_svcs_start/_end` (and the driver/app
 equivalents); at boot `svc_framework_collect()` / `drv_framework_collect()`
-/ `core_registry_collect()` walk the sections into static tables (64
-services, 256 drivers, the app registry) and kmain logs
+/ `core_registry_collect()` walk the sections into static tables (capacity: 64 service
+slots, 256 driver slots, plus the app registry) and kmain logs
 `registry: drv=N svc=N app=N`. Dispatch is a category-string walk:
 
 ```c

@@ -20,7 +20,7 @@ chinese support status:
   coverage : 6763 hanzi + 682 symbols, 16x16, 2 bytes/row
   data     : 216416 + 21824 bytes embedded
   slots    : 1 of 4 used
-  encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 5904 | encode 0 | convert 0 | detect 0 | miss 0
+  encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 0 | encode 0 | convert 0 | detect 0 | miss 0
   console encoding: utf-8
 ush> 
 ```
@@ -174,7 +174,7 @@ ush>
 
 ```
 encoding
-encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 93 | encode 0 | convert 0 | detect 0 | miss 0
+encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 0 | encode 0 | convert 0 | detect 0 | miss 0
 ush> 
 ```
 
@@ -261,7 +261,7 @@ pinyin IME status:
               engine the nano/vi editors use - F2 inside an editor);
               type pinyin; digits 1-9 pick; space = first; PageUp/PageDown
               (or - / =) page; Backspace drops a letter; Enter commits the
-  encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 3016 | encode 0 | convert 0 | detect 0 | miss 0
+  encoding: gb2312+utf8+ascii | font: embedded-unifont-16x16 | hanzi 6763 | symbols 682 | decode 0 | encode 0 | convert 0 | detect 0 | miss 0
 ush> 
 ```
 
@@ -319,27 +319,6 @@ serial encoding: utf8
 ush> 
 ```
 
-### serial-probe
-
-| 字段 | 值 |
-|---|---|
-| 名称 | serial-probe |
-| 分类 | 显示 |
-| 功能 | 串口编码自检向导（选出显示正常的一行） |
-| 用法 | `serial-probe` |
-| 源码 | `ocos/l1apps/serial-probe/main.c` |
-
-**实际执行示例**：
-
-```
-serial-probe
-serial-probe: pick the line that reads correctly
-serial-probe [1] UTF-8: <sample>
-serial-probe [2] GBK:   <sample>
-serial-probe: enter 1 (UTF-8) or 2 (GBK)
-ush>
-```
-
 ### stats
 
 | 字段 | 值 |
@@ -354,7 +333,7 @@ ush>
 
 ```
 stats
-ticks=291  ms=2910  IRQ0=292  IRQ1=0  soft=0  one=0
+ticks=164  ms=1642  IRQ0=0  IRQ1=0  soft=0  one=0
 ush> 
 ```
 
@@ -366,7 +345,6 @@ ush>
 | 分类 | 显示 |
 | 功能 | 系统标识 |
 | 用法 | `uname [-a\|-s\|-r\|-m]` |
-| 来源 | `ocos/services/display/src/svc_display_l1.c` |
 
 **实际执行示例**：
 

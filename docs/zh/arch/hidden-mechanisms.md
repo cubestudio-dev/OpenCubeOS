@@ -44,7 +44,7 @@ CR3 上运行时无法安全解引用它们；(c) 用户地址空间在此看到
 一次捕获结束时重新装回。溢出会被标记，绝不静默截断。
 
 **触发。**每个 op 体是遗留打印式命令的 `SYS_L1SVC` 调用：系统调用
-路径路由为 `sys_l1svc -> <cat> dispatch -> core_kcap_run_fn(body, ...)`。正是这一机制让 208 个服务 op 保留 v1/v2.2.0 时代的
+路径路由为 `sys_l1svc -> <cat> dispatch -> core_kcap_run_fn(body, ...)`。正是这一机制让 239 个服务 op 保留 v1/v2.2.0 时代的
 `screen_console_puts` 函数体，同时仍能向 ring 3 返回文本。
 
 **代码。** `ocos/kernel/core_kcap.{c,h}`（147 行——目录树中最小的
@@ -123,31 +123,34 @@ IST 分派）、`arch_idt_stub.S`（256 个桩——带错误码的向量跳过�
 #DF——两者都指名任务）即便在分派器深度也能工作。
 [interrupts.md](interrupts.md) 有完整的向量映射。
 
-## 5. 惰性 gzip 程序注册表——284 个应用，一次一个
+## 5. 程序来自磁盘，只有一个注册表——316 个应用
 
-**机制。** `tools/gen_userprogs.py` 仅针对 `ocos/interface/` 编译
-每个 `ocos/l1apps/<app>/` 目录，gzip 压缩每个 ELF，并产出
-`ocos/kernel/userprogs_data.h`（27,082 行）：`userprog_gz_<name>[]`
-字节数组外加 `OC_USERPROGS[]` 注册表（名字、gz 指针、raw 指针、
-gz_len、raw_size、wp 类别标签、双语提示）。在 `SYS_EXECVE` /
-`core_userprog_lookup()` 时刻，内核按需解压应用（`core_lib_gzip.c`，
-RFC 1951/1952，带 CRC32+ISIZE 校验）并按应用缓存原始 ELF。
-**`ush` 保持 raw**——不压缩、直接链入镜像——因为 `OC_L1_APP_DECL`
-（`core_boot_l1launch.c` 中的默认入口声明）需要编译期 ELF 指针。
+**机制。** 自 3.0.0-WP-vfs-real-root-and-l1-elf-loading 起，真实介质就是程序来源。
+每个 ring-3 应用以 `/l1apps/<name>.elf` 的形式随介质发布（283 个目录应用加
+33 个平坦单文件程序，默认构建共 316 个），由 `services/l1/svc_l1_disk.c`
+列出 `/l1apps` 并经 VFS 读取 ELF。`tools/gen_userprogs.py` 仍然产出
+`ocos/kernel/userprogs_data.h`（2,752 行）：其中是 `OC_USERPROGS[]` 注册表
+（名字、类别标签、双语提示），对盘上的程序不带任何载荷——只有默认启动项
+`ush` 仍以原始形式内嵌，因为 `OC_L1_APP_DECL`（`core_boot_l1launch.c` 中的
+默认入口声明）需要在任何文件系统存在之前就有编译期 ELF 指针。不再有任何
+程序以 gzip 形式内嵌：生成的头文件里没有 `userprog_gz_*` 数组（在该包之前，
+每个应用都是一条 gzip 流、首次使用时解压；那套方案的解压缓存仍留在
+`core_usermode.c` 里，服务于注册表路径）。
 
-**触发。**284 个程序中任何一个的首次执行；每次 `ldd <program>`
-自省；`job_create`。
+**触发。** 任何程序查找——`SYS_EXECVE`、`job_create`、`ldd <program>`：
+`core_userprog_lookup()`（`services/sysapi`）先问磁盘；名字对应的文件不存在时
+返回 not-found，即使内嵌注册表里列有它。注册表只在介质上没有 `/l1apps` 时
+应答，且回退会被记录。
 
-**代码。** `ocos/kernel/userprogs_data.h`（生成物）、
-`core_usermode.c`（`core_userprog_lookup`）、`core_lib_gzip.c`、
+**代码。** `ocos/services/l1/src/svc_l1_disk.c`、
+`ocos/services/sysapi/src/svc_sysapi_syscall.c`（`core_userprog_lookup`）、
+`ocos/kernel/userprogs_data.h`（生成物）、`ocos/kernel/core_usermode.c`、
 `tools/gen_userprogs.py`。
 
-**影响。**内核镜像在装载 284 个程序的同时保持在 0x400000 链接
-ASSERT 之下（见机制 1）——压缩载荷主导了镜像体积但仍可负担，
-未压缩 ELF 缓存活在堆上而非 .bss。`l1` 服务的 `help` op 从注册表
-渲染（任何地方都没有手写命令清单），`-w` 按 wp 标签分组
-（[syscall-ring3.md](syscall-ring3.md)）。
-
+**影响。** 增删程序是文件操作，而不是重新构建内核（那个包实测：删除
+`/l1apps/uname.elf` 后 `uname` 报 `command not found`；放回去即恢复）。
+`l1` 服务的 `help` op 仍从注册表渲染（任何地方都没有手写命令清单），
+`-w` 按 wp 标签分组（[syscall-ring3.md](syscall-ring3.md)）。
 ## 6. `.oc_svcs` / `.oc_drvs` / `.oc_apps`——服务不是进程
 
 **机制。**“服务”是链接期注册的内核对象，不是 fork 出来的守护
@@ -157,8 +160,8 @@ ASSERT 之下（见机制 1）——压缩载荷主导了镜像体积但仍可�
 `.oc_drvs`；`OC_L1_APP_DECL` 放进 `.oc_apps`。`linker.ld` 导出
 `__oc_svcs_start/_end`（以及驱动/应用的对应物）；引导时
 `svc_framework_collect()` / `drv_framework_collect()` /
-`core_registry_collect()` 遍历各段收进静态表（64 个服务、256 个
-驱动、应用注册表），kmain 记录日志 `registry: drv=N svc=N app=N`。
+`core_registry_collect()` 遍历各段收进静态表（容量：64 个服务
+槽位、256 个驱动槽位，另有应用注册表），kmain 记录日志 `registry: drv=N svc=N app=N`。
 分派是一次类别字符串遍历：
 
 ```c

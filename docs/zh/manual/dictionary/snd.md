@@ -134,7 +134,7 @@ ush>
 | 名称 | play |
 | 分类 | 音频 |
 | 功能 | 播放 WAV 文件 |
-| 用法 | `play <file>` |
+| 用法 | `play &lt;file&gt;` |
 | 参数 | `file` |
 | 来源 | `ocos/services/audio/src/svc_audio_l1.c` |
 

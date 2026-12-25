@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- GENERATED zh mirror of the repository-root BUILDING.md - maintained by
+     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
+     the source of truth is the root file. Entries: 14, translated in full: 13,
+     title only: 1, body only: 0, English verbatim: 0 -->
+
 # 构建 Open Cube OS
 
 下文的一切都是可执行的现实：文件名、目标与检查来自
@@ -50,15 +55,6 @@ sudo apt-get install gcc nasm xorriso mtools \
 git clone https://github.com/cubestudio-dev/OpenCubeOS.git
 cd OpenCubeOS
 tools/build.sh        # = make all
-# or step by step:
-make -j"$(nproc)" kernel
-make iso
-```
-
-版本横幅来自 Makefile 中的 `2.2.0` 字面量（用
-`make OC_RELEASE_VERSION=1.0.1-test1` 覆盖）。构建号是
-提交计数加上 +21 对齐偏移（见 Makefile 注记），公开序列因此
-保持在已发布的 274 之上。
 
 ### 启动与测试
 
@@ -76,18 +72,6 @@ make shot-bios    # boot screenshot capture
 
 ```
 make reproducible-check
-# reproducible-check: PASS - ELF byte-identical across two clean builds
-```
-
-确定性来源（全部在树内验证）：无 `__DATE__`/`__TIME__`/
-`__TIMESTAMP__` 宏、相同输入下稳定的 `grub-mkimage` 输出、
-固定的链接顺序、`strip --strip-debug` 移除携带路径的节。SRC
-zip 构造上就是确定性的（`git archive`：树序、提交 mtime、
-索引权限）。OTA 包内嵌构建日（UTC）——它一天之内逐字节
-可复现，这是文档声明的保证。
-
-导出的 `SOURCE_DATE_EPOCH` 会被遵守并转发给打包
-子工具。
 
 ### 交叉编译（ARM64 / RISC-V 上线 shell）
 
@@ -129,21 +113,33 @@ powershell -ExecutionPolicy Bypass -File build.ps1 iso        # kernel + ISO
 ## 多配置构建
 
 ```
-make defconfig          # write .config (all options on)
+make defconfig          # write .config (TUI=n, block drivers y)
 make menuconfig         # interactive configurator (tools/oc_menuconfig.sh)
-make CONFIG_TUI=n       # one-shot override
+make CONFIG_TUI=h       # one-shot override (tri-state: y / h / n)
 ```
 
-选项：`CONFIG_TUI`、`CONFIG_CHINESE`、`CONFIG_NVME`、`CONFIG_AHCI`、
-`CONFIG_VIRTIO_BLK`。`CONFIG_CHINESE=n` 强制 `CONFIG_TUI=n`。
-`CONFIG_TUI=n CONFIG_CHINESE=n` 构建会从 ush 面上摘掉 9 条 TUI
-命令，并把 8 条中文 locale
-SVC 操作变成干净的 -1 错误（命令体住在被过滤的树里；操作号
-保持稳定）；完整配置启动 99 条 L0 命令、总共 251 个命令归属
-（2.1.0 实测验证：off-path ISO 上横幅 + `help -a`）。
-off-path 是真实代码，不是被删除的代码——配置器生成的
-头把禁用的特性映射为 no-op 等价物，L1SVC 分发守护 locale
-操作（2.1.0：v2.0.0 树曾链接不出 off-path 镜像——已修复）。
+选项：`CONFIG_TUI`（三态）、`CONFIG_NVME`、`CONFIG_AHCI`、
+`CONFIG_VIRTIO_BLK`。`CONFIG_CHINESE` 已不复存在（自 WP-03 起
+CJK 显示流水线总是编入；2.x 的开关对已成历史）。
+
+`CONFIG_TUI` 控制整个 TUI 面（`services/tui` 的 L0 部分 + 9 个
+`tui*` L1 应用），有三个状态：
+
+| 状态 | 是否构建 | 是否列出（`help -a`） | 直接调用（`tui-ext`） |
+|------|----------|----------------------|----------------------|
+| `n`（默认） | 否——`services/tui/src` 被滤除，`gen_userprogs.py` 跳过 9 个应用文件夹（镜像、注册表项与 i18n 资源一并消失） | 不出现 | `command not found`（从未注册） |
+| `h` | 是 | 隐藏（`k_hidden[]`，全部 9 项） | 拦截：`<name>: entry hidden by build configuration (CONFIG_TUI)` + `command not found` |
+| `y` | 是 | 9 个全部列出 | 运行 |
+
+`h` 的拦截位于 execve 解析的汇点（`core_userprog_lookup` +
+`sys_execve`），因此每条直接调用路径（shell、作业 API、远程 exec）
+都由同一策略覆盖；消息经系统 i18n 表渲染（`get_text`、
+`MSG_TUI_ENTRY_BLOCKED`）并跟随 `lang en|zh`。翻转开关会自动重新
+生成程序注册表（一个受 cmp 保护的值戳驱动 `userprogs_data.h`），
+所以在 `n` 的树上 `make kernel CONFIG_TUI=y` 只需一条命令。块驱动
+开关不变：`CONFIG_NVME=n` 等会丢弃驱动目标文件并把它的 init 桩掉
+（config_gen.h），op 编号保持稳定，关闭的路径是被真正滤除的代码，
+而非删除的代码。
 
 ## 构建缓存
 

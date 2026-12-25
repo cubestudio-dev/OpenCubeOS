@@ -1,18 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # 隐藏命令与测试桩 — 调试面
 
-284 个已注册程序中约三分之一是**测试桩**：主体从
-v2.2.0 shell 迁移而来，现在经由 L1SVC 桥接提供服务，或以平坦
-ring-3 探针形式链接。它们都是普通的注册表命令 —— 在
+316 个已注册程序中的 119 个是**测试桩或平坦探针**：经 L1SVC 桥接提供服务的标准
+`l1svc_main()` 包装体（其中许多从 v2.2.0 shell 迁移而来），或平坦
+ring-3 探针。它们都是普通的注册表命令 —— 在
 `ush>` 提示符下输入名字并按 ENTER 即可；无需特殊运行器，
 除非特别说明也无需 flag。`help` 中没有任何标记表明它们是测试：
 它们与 `ls` 或 `ping` 一样出现在 A-Z 列表中。
 
-全仓扫描统计出 **约 93 个测试味程序**：69 个 `*test*` 命名的
-目录应用外加 24 个平坦单文件探针（边界是模糊的 ——
+全仓扫描（`tools/docs/enum_apps.sh`，本树）统计出 **119 个测试味程序**：
+86 个 `*test*` 命名的目录应用外加全部 33 个平坦单文件程序（边界是模糊的 ——
 `hello`、`loop`、`badapp`、`p0leak` 是作业测试用作目标的平坦工具
-探针）。本页逐一列出，按其演练的内容分组，附运行方法与健康
-运行的输出。
+探针）。本页覆盖全部程序，按其演练的内容分组，附运行方法与健康
+运行的输出；其中没有独立表格行的五个列在 A 类末尾。
 
 > **安全性**：除标注项外，此处一切均为只读或自包含 **除**
 > 标注项之外：`fs_mount_test`（格式化设备）、四个电源路径
@@ -181,6 +181,20 @@ ring-3 探针形式链接。它们都是普通的注册表命令 —— 在
 |---------|--------------|-----|
 | `p2test` | 三个定向探针之一，由 `tools/wp_p2_batch_a_test.py` 经 QEMU 串口控制台驱动 | `p2test utf8` 将 174 个汉字（522 字节，一次系统调用）推过两条写路径；`p2test read0` 检查 POSIX `read(0,buf,0)==0`；`p2test pipe` 连击管道槽复用 100 轮。失败串：`UTF8-FAIL short write`、`READ0-FAIL`、`PIPE-FAIL round=<n>` |
 
+### 没有独立表格行的已注册测试程序（5）
+
+| 命令 | 注册表提示（`tools/docs/enum_apps.sh`） | 运行 |
+|---------|------------------------------------------|-----|
+| `encoding-test` | encoding codec test | 裸运行 |
+| `font-test` | font renderer test | 裸运行 |
+| `ime-test` | IME engine + session battery | 裸运行 |
+| `test_bss` | .bss zero-fill and writability test | 裸运行 |
+| `test_min` | minimal-image ELF loader test (no .data/.bss) | 裸运行 |
+
+这五个程序不引用任何期望输出：本页没有为它们采集过，健康与否以程序自己
+打印的结论为准。
+
+
 ---
 
 ## msitest — MSI 真实注入（op 21，diag 服务）
@@ -206,7 +220,7 @@ ring-3 探针形式链接。它们都是普通的注册表命令 —— 在
 
 ---
 
-## B 类 — 平坦 ring-3 探针（24）
+## B 类 — 平坦 ring-3 探针（24 个表格行；共有 33 个平坦程序，其余在下列表格中点名）
 
 `ocos/l1apps/` 下的单文件程序，直接演练内核面。
 全部已注册；全部裸运行。（其余 `l1`
@@ -291,7 +305,7 @@ E2E 套件在串口控制台上做的正是这些（见
 
 ## 相关页面
 
-- [function-dictionary.md](function-dictionary.md) — 全部 296 条命令
+- [function-dictionary.md](function-dictionary.md) — 全部 327 条命令
 - [../troubleshooting/error-codes.md](../troubleshooting/error-codes.md) —
   桩输出中错误代码的含义
 - [../troubleshooting/silent-failures.md](../troubleshooting/silent-failures.md) —

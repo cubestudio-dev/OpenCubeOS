@@ -92,7 +92,7 @@ verbatim contract with the OCIRE log agent. The 20 categories:
 #define L1SVC_CAT_TUI      20   /* services/tui      */
 ```
 
-208 op defines follow, one per service operation (full tables:
+239 op defines follow, one per service operation (full tables:
 [syscall-ring3.md](syscall-ring3.md)). Users: every L1 app via
 `l1_api_syscall.h`'s `l1svc()` wrapper, and the OCIRE agent (which compiles
 against the numbers as an ABI, not an include).
@@ -124,7 +124,7 @@ shared user library exists. Exports, in dependency order:
   joins `argv[1..]` with spaces into a 256-byte arg, calls
   `sys_l1svc(cat, op, arg, out, 4096)` with a `static char out[32768]`
   (BSS, not stack - the buffer is 32 KiB), prints the result; failure
-  prints `"<name>: " tr_("svc_call_failed")`. Most of the 284 apps are
+  prints `"<name>: " tr_("svc_call_failed")`. Most of the 316 apps are
   this wrapper plus one line.
 - **Tiny string/IO**: `strlen_ streq_ starts_with_ strcpy_ strcat_ strcmp_ atoi_ puts_ putc_ putu_ putx_`.
 - **Fixed-width aliases** (`u64/i64/i32/u32/i8/u8`) and the kernel-ABI

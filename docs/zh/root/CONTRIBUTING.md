@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- GENERATED zh mirror of the repository-root CONTRIBUTING.md - maintained by
+     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
+     the source of truth is the root file. Entries: 14, translated in full: 13,
+     title only: 1, body only: 0, English verbatim: 0 -->
+
 # 为 Open Cube OS 做贡献
 
 感谢你有意贡献！Open Cube OS 是一个从零写起的 x86_64 内核，
@@ -10,9 +15,10 @@
    名、提示符、启动消息、帮助文本）必须保持纯 ASCII。非
    ASCII 文本可以出现在用户数据和文档里，绝不进入内核可见
    的字符串。
-2. **命令面只增不减。** 已发布的 shell 命令可以在内部重做，
-   但其名字与总体行为必须保留；移除会破坏接口契约。用
-   `shell_register_command_ex()` 和一个工作包标签注册新命令。
+2. **命令面只增不减。** 已发布的 ring-3 命令可以在内部重做，
+   但其名字与总体行为必须保留；移除会破坏接口契约。新命令是
+   `ocos/l1apps/` 下一个新的 ring-3 应用文件夹，带一个工作包标签
+   （`tools/gen_userprogs.py` 的 `WP_TAGS`；见 `docs/l1/writing-apps.md`）。
 3. **零警告。** 构建以 `-Wall -Wextra -Werror` 编译。引入
    警告的变更就是坏变更——在你的机器上是，在 CI 上也是。
 4. **不要桩，不要假数据。** 若特性不完整，在代码和文档里
@@ -32,22 +38,23 @@
 遵循 [BUILDING.md](BUILDING.md)。Linux 上的短版本：
 
 ```
-./build.sh iso          # kernel + bootable ISO
+tools/build.sh iso      # kernel + bootable ISO
 make test               # host-side unit tests
 ```
 
 你需要 `gcc, nasm, grub-mkimage, xorriso, mtools, python3, zip`
-（`tools/build.sh` 会检查并告诉你确切缺哪些，或用
-`--install` 安装它们）。
+（`tools/build.sh` 会检查并告诉你确切缺哪些，或用 `--install`
+安装它们）。
 
 ### 2. 做你的修改
 
 - 保持修改聚焦：每个拉取请求一个驱动、一个修复或一个文档
   章节。
 - 每个内核源文件都携带 SPDX 头——保留它。
-- 新命令：在对应的 `shell/shell_cmds_*.c` 里注册、
-  添加帮助行，并扩展回归期望
-  （见 `tools/run_fix4_regression.py`，命令计数基线）。
+- 新命令：在 `ocos/l1apps/` 下加一个 ring-3 应用文件夹（一条命令 =
+  一个应用 = 一个文件夹；`tools/gen_userprogs.py` 据此重新生成注册表
+  与帮助行），并抬高等回归期望的命令计数下限
+  （`tools/run_fix4_regression.py`）。
 
 ### 3. 推送前测试
 
@@ -130,7 +137,58 @@ gh-pages——按此顺序，每一步之间 `git grep` 检查必须为绿。
 
 参考：`docs/release/versioning.md`（版本管理规则、构建号与兼容承诺）。
 
-### 提交与推送纪律
+### 发布历史纪律（每次发布必须执行）
+
+**发布历史的各面没有说完成，发布就没有完成。** 到达每个构建产物
+的版本号只是发布的一半；另一半是用户能找到并读到改了什么。发布历史
+的各面是生成的，从不手工维护（WP-11b-fix3：手工维护的索引前后计数
+不一、漏列了三个发布，还把一个十二月里的发布自行称作"当前"），而且
+是发布本身的一部分：
+
+1. **`docs/data/releases.json`**——Release 索引，由
+   `tools/audit/fetch_release_index.py` 从 Releases API 写出：每个
+   已发布 Release 及其日期与 URL。GitHub Release 一旦存在就运行它。
+2. **`docs/data/history-summaries.json`**——该行的双语
+   `title_en` / `title_zh` 与 `body_en` / `body_zh`（手写文字：摘要
+   必须描述本次包实际改了什么，与其周围条目同一语体）。没有摘要的
+   Release 会让生成器停下：没有自己的行，发布就不能出厂。
+3. **`tools/gen_history_data.py`** 写出
+   `website/assets/history-data.js`——每个已发布 Release 一行，最新
+   在前，加上考古行（WP-01 … WP-07）；
+   `tools/audit/verify_website_facts.sh` 以 `--check` 运行它，作为
+   一道门。
+4. **`docs/history/<version>.md` 与 `docs/zh/history/<version>.md`**——
+   每个发布在两种语言里各一页：版本、日期、Release 链接、摘要、
+   证据。`tools/gen_history_index.py` 从磁盘上的页面推导索引页、
+   当前发布指针页与 Docs 侧边栏（`--check` 是同一道门）。
+5. **GitHub Release 本身**——标签、标题与正文。网站与 Docs 页都
+   链接到它，所以空的正文会让这些链接指向无用之物。
+
+**截图必须真实。** 加到历史页的任何图片都是那个确切版本在运行的
+一次截图（在 QEMU 下对 ISO `screendump`，或真机）。用更新的构建
+冒充更旧的版本是伪造，与任何其他伪造证据同等对待。没有归档截图的
+发布在其页面上明说，并改为引用其证据文件。
+
+**绝不编造历史。** 版本号、日期、特性列表与截图都必须可追溯到某件
+产物：一个 git 标签、一段 GitHub Release 正文、一个发布说明文件，
+或一棵确实被检视过的源码树。WP-01 至 WP-07（2026-09-17 至
+2026-09-23）早于第一个 GitHub Release，只存在于考古档案里；它们的
+条目是通过启动每个 ISO 并比对每棵源码树重建的——这也是未来任何
+空缺的标准。
+
+**发布历史这一半的验收：**
+
+- `python3 tools/gen_history_data.py --check` 与
+  `python3 tools/gen_history_index.py --check` 都通过。
+- 该发布的行是 `website/assets/history-data.js` 的第一行，其 `url`
+  解析到一个真实的发布页。
+- 该发布的 Docs 页在两种语言里都存在，并被生成的索引列出；历史页
+  在第 1 页显示该条目，分页器仍能到达最后一页。
+- 任何新的 Docs 页都带着它的证据：存在真实截图之处有真实截图，
+  有逐字的 Release 正文、带已发布摘要值的资产表与扩展接口清单，
+  一如相邻各页。
+
+## 提交与推送纪律
 
 这条适用于**每一个**任务，不只是发布任务。
 

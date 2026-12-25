@@ -12,7 +12,7 @@ ush>
 
 ## Running programs
 
-Type a registry program name (284 available - `help -a` lists them
+Type a registry program name (327 available - `help -a` lists them
 all). The 8 merged apps are the intended surface; the historical
 single commands keep working:
 

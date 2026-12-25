@@ -42,8 +42,6 @@ ush>
 | Name | chmod |
 | Category | File and text tools |
 | Function | change file permissions |
-| Usage | `chmod <mode> <path>   (mode in octal, e.g. 644` |
-| Parameters | `mode`, `path` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -61,8 +59,6 @@ ush>
 | Name | chown |
 | Category | File and text tools |
 | Function | change file owner |
-| Usage | `chown <uid>[:<gid>] <path>` |
-| Parameters | `uid`, `gid`, `path` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -80,8 +76,6 @@ ush>
 | Name | cp |
 | Category | File and text tools |
 | Function | copy files |
-| Usage | `cp <src> <dst>` |
-| Parameters | `src`, `dst` |
 | Return codes | 0, 1 |
 
 **Executed example**:
@@ -106,7 +100,7 @@ ush>
 ```
 df
 Filesystem     Mount     Size     Used    Avail  Use%
-ramfs          /         0        5 files (kernel df for full mount table)
+ramfs          /         1280100        9 files (kernel df for full mount table)
 ush> 
 ```
 
@@ -123,7 +117,7 @@ ush>
 
 ```
 du
-4038 bytes  3 files  /
+9423012 bytes  335 files  /
 ush> 
 ```
 
@@ -134,8 +128,6 @@ ush>
 | Name | grep |
 | Category | File and text tools |
 | Function | search text in files |
-| Usage | `grep <pattern>` |
-| Parameters | `pattern` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -169,8 +161,7 @@ ush>
 | Name | ln |
 | Category | File and text tools |
 | Function | create links |
-| Usage | `ln <old> <new> \| ln -s <abs-target> <linkpath>` |
-| Parameters | `old`, `new`, `linkpath` |
+| Hidden parameters | hidden parameter, not a public interface; compatibility is not guaranteed: `-s` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -194,11 +185,15 @@ ush>
 
 ```
 ls
-d var
-d bin
-d dev
 d tmp
-d etc
+- OCRMECL.BIN
+- OCBL.EFI
+d lib
+d l1apps
+- efi.img
+- BOOTX64.EFI
+- boot.catalog
+d boot
 ush> 
 ```
 
@@ -209,8 +204,6 @@ ush>
 | Name | mkdir |
 | Category | File and text tools |
 | Function | create a directory |
-| Usage | `mkdir <path>` |
-| Parameters | `path` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -228,8 +221,6 @@ ush>
 | Name | mv |
 | Category | File and text tools |
 | Function | move/rename files |
-| Usage | `mv <src> <dst>` |
-| Parameters | `src`, `dst` |
 | Return codes | 0, 1 |
 
 **Executed example**:
@@ -240,8 +231,6 @@ usage: mv <src> <dst>
 ush> 
 ```
 
-(Note: restored from the f5af2ab6 capture (command behavior unchanged since))
-
 ### rm
 
 | Field | Value |
@@ -249,8 +238,6 @@ ush>
 | Name | rm |
 | Category | File and text tools |
 | Function | remove files |
-| Usage | `rm <file>` |
-| Parameters | `file` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -268,8 +255,6 @@ ush>
 | Name | rmdir |
 | Category | File and text tools |
 | Function | remove an empty directory |
-| Usage | `rmdir <path>` |
-| Parameters | `path` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -303,8 +288,6 @@ ush>
 | Name | stat |
 | Category | File and text tools |
 | Function | show file metadata |
-| Usage | `stat <path>` |
-| Parameters | `path` |
 | Return codes | 0 |
 
 **Executed example**:
@@ -338,8 +321,6 @@ ush>
 | Name | touch |
 | Category | File and text tools |
 | Function | create an empty file / update mtime |
-| Usage | `touch <file>` |
-| Parameters | `file` |
 | Return codes | 0 |
 
 **Executed example**:

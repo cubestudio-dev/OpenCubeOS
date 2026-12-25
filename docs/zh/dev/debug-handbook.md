@@ -4,8 +4,8 @@
 从一台 OCOS 机器上提取证据的完整实战指南：串口捕获、内核
 日志环、崩溃转储与寄存器快照，以及 —— 最重要的一
 切 —— 在一切看起来都不对劲却无明显错误时的方法论。配套
-页面：[debug-interfaces.md](debug-interfaces.md) 盘点约 93
-个测试桩程序；[qemu-testing.md](qemu-testing.md) 覆盖
+页面：[debug-interfaces.md](debug-interfaces.md) 盘点 119
+个测试桩与探针程序；[qemu-testing.md](qemu-testing.md) 覆盖
 QEMU 特有行为；[debugging.md](debugging.md) 是简短入口。
 
 ## 1. 串口提取

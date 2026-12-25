@@ -42,8 +42,6 @@ ush>
 | 名称 | chmod |
 | 分类 | 文件与文本工具 |
 | 功能 | 修改文件权限 |
-| 用法 | `chmod <mode> <path>   (mode in octal, e.g. 644` |
-| 参数 | `mode`, `path` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -61,8 +59,6 @@ ush>
 | 名称 | chown |
 | 分类 | 文件与文本工具 |
 | 功能 | 修改文件属主 |
-| 用法 | `chown <uid>[:<gid>] <path>` |
-| 参数 | `uid`, `gid`, `path` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -80,8 +76,6 @@ ush>
 | 名称 | cp |
 | 分类 | 文件与文本工具 |
 | 功能 | 复制文件 |
-| 用法 | `cp <src> <dst>` |
-| 参数 | `src`, `dst` |
 | 返回码 | 0, 1 |
 
 **实际执行示例**：
@@ -106,7 +100,7 @@ ush>
 ```
 df
 Filesystem     Mount     Size     Used    Avail  Use%
-ramfs          /         0        5 files (kernel df for full mount table)
+ramfs          /         1280100        9 files (kernel df for full mount table)
 ush> 
 ```
 
@@ -123,7 +117,7 @@ ush>
 
 ```
 du
-4038 bytes  3 files  /
+9423012 bytes  335 files  /
 ush> 
 ```
 
@@ -134,8 +128,6 @@ ush>
 | 名称 | grep |
 | 分类 | 文件与文本工具 |
 | 功能 | 在文件中搜索文本 |
-| 用法 | `grep <pattern>` |
-| 参数 | `pattern` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -169,8 +161,7 @@ ush>
 | 名称 | ln |
 | 分类 | 文件与文本工具 |
 | 功能 | 创建链接 |
-| 用法 | `ln <old> <new> \| ln -s <abs-target> <linkpath>` |
-| 参数 | `old`, `new`, `linkpath` |
+| 隐藏参数 | 隐藏参数，非公开接口，兼容性不保证: `-s` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -194,11 +185,15 @@ ush>
 
 ```
 ls
-d var
-d bin
-d dev
 d tmp
-d etc
+- OCRMECL.BIN
+- OCBL.EFI
+d lib
+d l1apps
+- efi.img
+- BOOTX64.EFI
+- boot.catalog
+d boot
 ush> 
 ```
 
@@ -209,8 +204,6 @@ ush>
 | 名称 | mkdir |
 | 分类 | 文件与文本工具 |
 | 功能 | 创建目录 |
-| 用法 | `mkdir <path>` |
-| 参数 | `path` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -228,8 +221,6 @@ ush>
 | 名称 | mv |
 | 分类 | 文件与文本工具 |
 | 功能 | 移动/重命名文件 |
-| 用法 | `mv <src> <dst>` |
-| 参数 | `src`, `dst` |
 | 返回码 | 0, 1 |
 
 **实际执行示例**：
@@ -240,8 +231,6 @@ usage: mv <src> <dst>
 ush> 
 ```
 
-(备注: restored from the f5af2ab6 capture (command behavior unchanged since))
-
 ### rm
 
 | 字段 | 值 |
@@ -249,8 +238,6 @@ ush>
 | 名称 | rm |
 | 分类 | 文件与文本工具 |
 | 功能 | 删除文件 |
-| 用法 | `rm <file>` |
-| 参数 | `file` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -268,8 +255,6 @@ ush>
 | 名称 | rmdir |
 | 分类 | 文件与文本工具 |
 | 功能 | 删除空目录 |
-| 用法 | `rmdir <path>` |
-| 参数 | `path` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -303,8 +288,6 @@ ush>
 | 名称 | stat |
 | 分类 | 文件与文本工具 |
 | 功能 | 显示文件元数据 |
-| 用法 | `stat <path>` |
-| 参数 | `path` |
 | 返回码 | 0 |
 
 **实际执行示例**：
@@ -338,8 +321,6 @@ ush>
 | 名称 | touch |
 | 分类 | 文件与文本工具 |
 | 功能 | 创建空文件/更新时间戳 |
-| 用法 | `touch <file>` |
-| 参数 | `file` |
 | 返回码 | 0 |
 
 **实际执行示例**：

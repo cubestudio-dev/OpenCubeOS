@@ -181,7 +181,7 @@ halt/reboot 测试诚实地 SKIP 活体观察）。
 由 `tools/wp_p2_batch_a_test.py` 经 QEMU 串口控制台驱动
 （批次 A 在线探针：read0 #14、pipe 槽位泄漏 #9）。
 
-## 3. diag 类别的隐藏深度（39 个 op）
+## 3. diag 类别的隐藏深度（51 个 op）
 
 在生命体征（1-8）之外，还有普通用户永远遇不到的两组：
 
@@ -258,9 +258,10 @@ halt/reboot 测试诚实地 SKIP 活体观察）。
   文件 / i18n json 比生成的 `userprogs_data.h` 新超过
   2 秒时让 `make dist` 失败。
 - `tools/run_fix4_regression.py` 检查 6 —— 注册表下限：
-  `help -a` 必须列出 >= 276 个程序（实测 284）。
+  `help -a` 必须列出 >= 292 条命令（`tools/run_fix4_regression.py` 的下限；
+  当前构建列出 316 个注册表程序）。
 - `help_*_test`（2.11 节）—— 运行时形状断言。
 - `tools/gen_api_docs.py` —— 从*实时* `help -a` 捕获再生成
-  `docs/data/*.json` 与 292 个命令页，容忍串口回显重叠
+  `docs/data/*.json` 与各命令参考页，容忍串口回显重叠
   （`[tag]` 括号是可选的，因为回显重叠可能吃掉 `"ega]"`
   的前导 `"e"`）。

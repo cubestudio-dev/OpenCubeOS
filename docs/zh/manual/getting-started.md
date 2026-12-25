@@ -42,7 +42,7 @@ ush> files                 browse, copy, edit
 
 ## 经典命令依然可用
 
-每条历史命令都保持注册——接口冻结规则保证了这一点（命令只增不删；注册表收录 284 个程序）：
+每条历史命令都保持注册——接口冻结规则保证了这一点（命令只增不删；注册表收录 316 个程序）：
 
 ```
 ush> lsblk                 same service call as disk-tool lsblk

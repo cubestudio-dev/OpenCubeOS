@@ -22,7 +22,7 @@ declared). CI itself is build-only - these run sandbox/release-time
 ## 2. The regression gate - all 31 checks
 
 `tools/run_fix4_regression.py` boots the ISO (512M, `-serial mon:stdio`, e1000 user-net, an HMP monitor unix socket for the
-framebuffer assertion), waits for `ush>`, runs 24 commands, then
+framebuffer assertion), waits for `ush>`, runs 25 commands, then
 checks. Each pattern is scoped to ONE command's output section
 (BUG #64 fix: whole-log matching was structurally always-true) and
 the echoed command line is stripped so name-bearing patterns can

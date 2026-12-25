@@ -20,7 +20,7 @@ The locale is probed per call (not cached at first render), so a
 |---------|-----------|
 | ush built-ins | per-app i18n tables (`tr_()`) |
 | the 8 merged apps | per-app i18n tables - menus, prompts, verdicts |
-| the ~280 classic apps | per-app i18n tables (`_hint` + body strings) |
+| the 283 classic apps (every one with an `i18n/en.json`) | per-app i18n tables (`_hint` + body strings) |
 | L0 service lines (help -w group names, registry titles) | the l0 table (`etc/i18n/l0/{en,zh}.json`) |
 
 A missing translation falls back to English, then to the key itself

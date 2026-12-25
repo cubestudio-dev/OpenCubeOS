@@ -15,7 +15,7 @@ Open Cube OS 不是一个程序。四个独立链接的二进制文件共享同�
 |---|---|---|
 | **OCBL** | `ocbl/` | 引导加载器（BIOS 与 UEFI 两种形态）。在 3.0.0-WP05 B5-7 中取代了发布 ISO 上的 GRUB。扫描每块磁盘，分类每个可引导卷，运行 10 秒菜单，并向所选内核递交与 GRUB 完全一致的 multiboot2 状态。 |
 | **OCSE** | `ocse/` | "OpenCubeOS Setup Environment"——安装器。一个小型独立内核，**从 git tag v1.0.0 vendor 内嵌而来**（143 个文件，有意冻结：见 `ocse/VENDORING.md`），自带一套驱动（ATA/AHCI/NVMe/virtio/USB/ACPI）、一个 40 命令 shell（OCSECL）、一个 9 步 GUI 向导和一个 8 步安装状态机。 |
-| **OCOS** | `ocos/` | 主系统：L0 服务内核（`ocos/kernel/`）、驱动层（`ocos/drivers/`）、24 个服务家族（`ocos/services/`）、ring 3 API 契约（`ocos/interface/`）以及 284 个内嵌 ring 3 应用程序（`ocos/l1apps/`）。运行中系统的一切。 |
+| **OCOS** | `ocos/` | 主系统：L0 服务内核（`ocos/kernel/`）、驱动层（`ocos/drivers/`）、24 个服务家族（`ocos/services/`）、ring 3 API 契约（`ocos/interface/`）以及 316 个随介质发布为 `/l1apps` 的 ring 3 应用程序（`ocos/l1apps/`）。运行中系统的一切。 |
 | **OCIRE** | `ocire/` | 独立恢复内核。OCOS 的 L0 *对等体*——自有 include 路径、自有链接脚本、不含任何 OCOS 头文件（WP-01 独立性规则）。自有 ATA 驱动、自有 FAT12/32 代码、自有 SHA-256、自有控制台、自有 IDT、自有 ACPI、自有 6300ESB 看门狗。以监督者（`ocire.mode=sup`）或完整恢复 shell 引导，kexec OCOS，并在 OCOS 无法引导时修复机器。 |
 
 源代码层面只有三样东西共享：`include/ocbl_state.h`（OCBL、OCOS、

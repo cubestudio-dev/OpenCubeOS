@@ -16,7 +16,7 @@ conspiracies, [tree-map.md](tree-map.md) for the file tree.
 |---|---|---|
 | **OCBL** | `ocbl/` | The boot loader (BIOS + UEFI flavors). Replaced GRUB on the release ISO in 3.0.0-WP05 B5-7. Scans every disk, classifies every bootable volume, runs the 10-second menu, hands the chosen kernel a GRUB-identical multiboot2 state. |
 | **OCSE** | `ocse/` | "OpenCubeOS Setup Environment" - the installer. A small standalone kernel **vendored from git tag v1.0.0** (143 files, frozen on purpose: see `ocse/VENDORING.md`), carrying its own driver set (ATA/AHCI/NVMe/virtio/USB/ACPI), a 40-command shell (OCSECL), a 9-step GUI wizard and an 8-step install state machine. |
-| **OCOS** | `ocos/` | The main system: the L0 service kernel (`ocos/kernel/`), the driver layer (`ocos/drivers/`), the 24 service families (`ocos/services/`), the ring-3 API contract (`ocos/interface/`) and 284 embedded ring-3 applications (`ocos/l1apps/`). Everything a running system is. |
+| **OCOS** | `ocos/` | The main system: the L0 service kernel (`ocos/kernel/`), the driver layer (`ocos/drivers/`), the 24 service families (`ocos/services/`), the ring-3 API contract (`ocos/interface/`) and 316 ring-3 applications, shipped on the medium as `/l1apps` (`ocos/l1apps/`). Everything a running system is. |
 | **OCIRE** | `ocire/` | The independent recovery kernel. An L0 *peer* of OCOS - own include paths, own linker script, no OCOS headers (the WP-01 independence rule). Own ATA driver, own FAT12/32 code, own SHA-256, own console, own IDT, own ACPI, own 6300ESB watchdog. Boots as supervisor (`ocire.mode=sup`) or full recovery shell, kexecs OCOS, and repairs the machine when OCOS cannot boot. |
 
 Only three things are shared source-side: `include/ocbl_state.h` (the

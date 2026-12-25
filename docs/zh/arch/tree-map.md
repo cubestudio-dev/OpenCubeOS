@@ -75,7 +75,7 @@ ocos/
 | `core_registry.c` | | `.oc_apps` L1 应用注册表收集器 |
 | `core_console_*` | `fb.c`、`font.c`、`font_data.c`（由 `tools/gen_font.py` 生成）、`screen.c` | framebuffer 原语、8x16 字体、带唯一输出钩子槽位的文本网格控制台 |
 | `core_lib_*` | `config.c`（/etc/opencube.conf 存储）、`gzip.c`（RFC 1951/1952 inflate）、`i18n.c`+`i18n_data.c`（L0 i18n）、`klog.c`（4 通道内核日志）、`log.c`（引导阶段日志器）、`string.c`、`tar.c` | 独立（freestanding）运行时库 |
-| generated | `userprogs_data.h`（2.7 万行：**300 个 gzip 压缩的 ring 3 程序** + `OC_USERPROGS[]` 注册表，来自 `tools/gen_userprogs.py`）、`solib_data.h`（内嵌 ld.so + libfoo.so） | 构建生成的载荷 |
+| generated | `userprogs_data.h`（2,752 行：**316 个 ring 3 程序**的 `OC_USERPROGS[]` 注册表——名字、类别标签、双语提示——外加以原始形式内嵌的默认启动项 `ush`；其余程序以 `/l1apps/<name>.elf` 随介质发布；来自 `tools/gen_userprogs.py`）、`solib_data.h`（内嵌 ld.so + libfoo.so） | 构建生成的载荷 |
 
 `ocos/kernel/arch/x86_64/` 是真正的架构目录：`arch_idt.*`、
 `arch_exceptions.*`、`arch_irq.*`、`arch_lapic.*`、`arch_pic.h`、
@@ -116,8 +116,8 @@ ocos/
 `crypto`(12)、`l1`(13)、`display`(14) + `input`(15)、`camera`(16)、
 `usb`(17)、`ocembed`->`ocire`(18)、`diag`(19)、`tui`(20)——外加仅
 内核的机制属主 `crash`、`encoding`、`font`、`ipc`、`loader`、
-`sysapi`。220 个文件，约 6.7 万行；ring 3 面总计 20 个类别 221 个
-op。
+`sysapi`。236 个文件，约 9.1 万行（`ocos/services/` 下的 `.c/.h/.asm/.S`，按本树统计）；ring 3 面总计 20 个类别 239 个
+编号 op。
 
 ### `ocos/interface/`——10 个私有的 ring 3 头文件
 
@@ -130,11 +130,11 @@ L0 服务面中面向 L1 的那一侧，因此十个文件的 NAK 大类统一�
 （`diag` 保留历史上的 `l1_diag_cmds` 拼写）。专门页面：
 [private-headers.md](private-headers.md)。
 
-### `ocos/l1apps/`——300 个内嵌 ring 3 程序
+### `ocos/l1apps/`——316 个 ring 3 程序，随介质发布
 
 一条命令 = 一个应用 = 一个目录，内含 `main.c` +
-`i18n/{en,zh}.json`（252 个目录，其中 `_i18n/` 存放共享表；注册表
-计数为 `OC_USERPROGS_COUNT = 300`）。目录树中可见的类别：`ush`
+`i18n/{en,zh}.json`（292 个应用文件夹加 33 个平坦单文件程序，其中 `_i18n/` 存放共享表；
+默认构建下注册表计数为 `OC_USERPROGS_COUNT = 316`——9 个 `tui*` 目录在 `CONFIG_TUI=n` 下被跳过）。目录树中可见的类别：`ush`
 shell 及其内建命令；按设备的状态命令（`ahci`、`hda`、`e1000e`、
 `wifi`……）；`*_test` 测试组（50+）；构建于 `l1_wizard_api.h` 之上的
 8 个合并巨型应用（`update`、`disk-tool`、`net-tool`、`sound-tool`、
@@ -207,7 +207,7 @@ monitor sendkey 驱动）、`qemu_snap.py`。深度解析：
 int 0x80（无用户面）、E7 USB MSC/串口轮询器、E12 用 24 级引导
 梯子的直接调用取代 OC_DRIVER_DECL 收集。在内嵌基底之上是 OCSE
 原生部件：`ocse_main.c`（GUI<->CLI 模式循环）、`ocse_cl.c`
-（OCSECL，1919 行，40 命令）、`ocse_gui.c` + `ocse_wizard.c` +
+（OCSECL，2054 行，43 命令）、`ocse_gui.c` + `ocse_wizard.c` +
 `ocse_wzctl.c`（9 步向导 + 控件工具包）、`ocse_inst.c`（安装器
 引擎：OCBL MBR 写入器 + 8 步安装状态机）、`ocse_mkfs.c` /
 `ocse_ext4w.c`（真正的 FAT32/exFAT/ext4 格式化器，ext4 甚至可写）、
@@ -225,7 +225,7 @@ int 0x80（无用户面）、E7 USB MSC/串口轮询器、E12 用 24 级引导
 |---|---|---|
 | 构建与打包 | `build.sh`、`build_iso.sh`、`build_ocse_iso.sh`、`build_ocire_iso.sh`、`build_release.sh`、`install-toolchain.sh`、`oc_cc.sh`、`env-sandbox.sh`、`oc_menuconfig.sh`、`make_ab_disk.sh`、`make_ocire_disk.sh`、`make_ocos_tar.py`、`make_update_pkg.sh`、`make_wdat_table.py`、`iso_zero_ctime.py`、`fat_zero_dates.py` | WP-13 流水线，从干净目录树到签名形态的 ISO + OTA 包；确定性垫片（时间戳清零） |
 | 内嵌器 | `embed_grub.py`（把 GRUB boot.img+core.img 嵌进内核）、`embed_roots.py`（CA 根 -> crypto）、`embed_userprog.py`、`build_solib.py`、`build_c_userprog.py` | 内核镜像内随船的一切 |
-| 生成器 | `gen_userprogs.py`（300 应用注册表）、`gen_font.py` / `gen_font_gz.py` / `gen_chinese_font.py`、`gen_pinyin_phrase.py`、`gen_l0_i18n.py`、`gen_l1svc_ops.py`（冻结的 ABI 镜像——[private-headers.md](private-headers.md)）、`gen_api_docs.py`（docs/data/*.json）、`gen_svc_api_headers.py`、`gen_gzip_vectors.py`、`apply_i18n_hints.py` / `apply_tool_i18n.py` | 把源数据变成编译进内核的表 |
+| 生成器 | `gen_userprogs.py`（316 条目的注册表）、`gen_font.py` / `gen_font_gz.py` / `gen_chinese_font.py`、`gen_pinyin_phrase.py`、`gen_l0_i18n.py`、`gen_l1svc_ops.py`（冻结的 ABI 镜像——[private-headers.md](private-headers.md)）、`gen_api_docs.py`（docs/data/*.json）、`gen_svc_api_headers.py`、`gen_gzip_vectors.py`、`apply_i18n_hints.py` / `apply_tool_i18n.py` | 把源数据变成编译进内核的表 |
 | E2E 驱动 | `wp01_*` .. `wp12_*`、`p0*`、`fix1_*`、`run_ocire_*`、`run_l1_per_app.py`、`wp10_native_e2e.py`、`wp12_watchdog_logging_e2e.py`、…… | 引导真实镜像并 grep 串口笔录的 QEMU 测试组（验收方法论） |
 | 对端与服务器 | `https_test_server.py`、`p0_evil_tls_server.py`、`p0_redir_server.py`、`paramiko_sshd.py`、`ssh_g11a_e2e.py`、`bt_test_peer.py`、`update_server.py`、`qemu_runner.py`、`qemu_shot.py` / `qemu_shot_vnc.py` | 网络测试的线路对端；QEMU 管道 |
 | 维护与重构 | `nak_migrate.py` / `nak_fix_refs.py` / `nak_map.tsv` / `restructure_*.py`（5 个）、`fix_file_headers.py`、`check_bss.py`、`check_deps.py`、`v2_registry_gate.py`、`sync_wiki.sh`、`update_website.sh`、`github_release_wp08.sh`、主机 C 测试（`host_gzip_test.c`、`ocire_fat_host_test.c`）、数据（`ime_phrases.txt`、`update_test_vectors.h`） | 让 15 万行的目录树保持诚实的脚本 |
@@ -252,5 +252,5 @@ int 0x80（无用户面）、E7 USB MSC/串口轮询器、E12 用 24 级引导
 
 客户机内的测试面（故事的另一半）根本不在 `tests/` 里：它是
 `ocos/l1apps/` 下 50+ 个 `*_test` L1 应用，加上 L1SVC diag 类别的
-39 个 op，均可从已引导的系统触达——见
+51 个 op，均可从已引导的系统触达——见
 [syscall-ring3.md](syscall-ring3.md)。

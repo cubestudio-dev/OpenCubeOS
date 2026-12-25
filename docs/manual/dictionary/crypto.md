@@ -46,15 +46,15 @@ DH modexp self-test (Oakley Group 1, 1024-bit):
   g^0 mod p = 00000001 (expect ...0001)  PASS
   1^x mod p = 00000001 (expect ...0001)  PASS
   Computing g^x mod p (timing)...
-  g^x mod p = 33c998e6ba1359412f1bf42dd72cda3c...
-  Time: 4090 ms
-  premaster (first 16): b432232b859ee92a720843b9c8d88289
-  TLS KEX (2 modexp) time: 9100 ms (premaster non-zero)
+  g^x mod p = 62aef2376742cafcd4f4569c6d2e1d3b...
+  Time: 5320 ms
+  premaster (first 16): c590f5805a14bf8224cd59781854a8df
+  TLS KEX (2 modexp) time: 11930 ms (premaster non-zero)
 DH group14 (2048-bit) fixed-vector truth tests:
   g^x mod p14 = e  -> PASS  (got 32a09a91..., expect 32A09A91...)
   determinism (3 runs): IDENTICAL
   f^x mod p14 = K2 -> PASS  (got 5962870f..., expect 5962870F...)
-  2048-bit modexp time: 13690 / 0 ms
+  2048-bit modexp time: 17946 / 0 ms
 DH modexp scale sweep (truth vectors, python3 pow()):
   len=8: PASS  got 1f8c25fe... expect 1f8c25fe...
   len=16: PASS  got 5ab910ce... expect 5ab910ce...

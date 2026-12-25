@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Application dictionary - Networking (14)
+# Application dictionary - Networking (15)
 
 ### arp
 
@@ -46,7 +46,7 @@ ush>
 | Name | dns |
 | Category | Networking |
 | Function | resolve a hostname |
-| Usage | `dns <host>` |
+| Usage | `dns &lt;host&gt;` |
 | Parameters | `host` |
 | Source | `ocos/services/net/src/svc_net_l1.c` |
 
@@ -138,12 +138,12 @@ ush>
 
 ```
 lspci
-PCI devices:
-  00:00.0 vendor=0x8086 device=0x1237 class=0x06
-  00:01.0 vendor=0x8086 device=0x7000 class=0x06
-  00:01.1 vendor=0x8086 device=0x7010 class=0x01
-  00:01.3 vendor=0x8086 device=0x7113 class=0x06
-  00:02.0 vendor=0x1234 device=0x1111 class=0x03
+pci: mechanism=IO devices=5 bridges=0 devnodes=0/fail=0 hotplug=0
+  00:00.0 8086:1237 cls=0x060000 bar0raw=0x00000000 base=0x0000000000
+  00:01.0 8086:7000 cls=0x060100 bar0raw=0x00000000 base=0x0000000000
+  00:01.1 8086:7010 cls=0x010180 bar0raw=0x00000000 base=0x0000000000
+  00:01.3 8086:7113 cls=0x068000 bar0raw=0x00000000 base=0x0000000000
+  00:02.0 1234:1111 cls=0x030000 bar0raw=0xfd000008 base=0x00fd000000
 ush> 
 ```
 
@@ -174,6 +174,26 @@ nf_test: FAILURES
 ush> 
 ```
 
+### nic_thru
+
+| Field | Value |
+|---|---|
+| Name | nic_thru |
+| Category | Networking |
+| Function | NIC throughput stress (1 x 64 MiB, or 4 x 16 MiB with 4 streams) |
+| Usage | `nic_thru [ip] [port] [mib] [streams]` |
+| Source | `ocos/services/net/src/svc_net_l1.c` |
+
+**Executed example**:
+
+```
+nic_thru
+nic_thru: cpu_ref verify 8388608 B mismatches=0 ticks=3
+nic_thru: peer=10.0.2.2 port=8901 streams=1 mib_per_stream=64
+nic_thru: stream 0 connect FAILED
+ush> 
+```
+
 ### route
 
 | Field | Value |
@@ -201,7 +221,7 @@ ush>
 | Name | ssh |
 | Category | Networking |
 | Function | SSH client |
-| Usage | `ssh <ip> [port] [user] [pass]` |
+| Usage | `ssh &lt;ip&gt; [port] [user] [pass]` |
 | Parameters | `ip` |
 | Source | `ocos/services/net/src/svc_net_l1.c` |
 
@@ -213,8 +233,6 @@ usage: ssh <ip> [port=2222] [user=oc] [password=oc|-]
   password "-" = publickey auth (needs /etc/ssh_client_key; falls back to password if absent)
 ush> 
 ```
-
-(Note: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### sshd
 
@@ -231,11 +249,15 @@ ush>
 ```
 sshd
 [sshd] starting on port 22 (one session, then exit; Ctrl+C cancels wait)
-[sshd] host key generation running in background (sshd-hkgen); Ctrl+C stops WAITING only
-[sshd] generating per-installation host key (RSA-2048, one-time)...
+[sshd] host [sshd] generating per-installation host key (RSA-2048, one-time)...
+key generation running in background (sshd-hkgen); Ctrl+C stops WAITING only
+[sshd] host key generation took 15560 ms, Miller-Rabin tests p/q: 111/13
+[sshd] host key generated (RAM only: /etc not writable)
+[sshd] host key: per-installation (0 authorized keys)
+[sshd] listening on port 22 (serves one session then returns; Ctrl+C cancels the wait)
 ```
 
-(Note: restored from the f5af2ab6 capture (command behavior unchanged since))
+(Note: long-running service (the SSH daemon); the transcript shows the startup output, then the session was reset)
 
 ### tcpcc_test
 
@@ -268,6 +290,10 @@ tcpcc_test: ALL PASS
     [sim] after dup ACK: fr=1 dups=3 rtx_len=1608 rtx_re=1
   fast retransmit + inflation: PASS
   recovery end + deflate + rtx drain: PASS
+  loss: 4 full-size segments (1480 bytes) ahead of a gap are kept in the out-of-order cache: PASS
+  loss: the gap filled, 5 segments (7400 bytes) delivered in order, every byte the peer's: PASS
+  loss: a re-sent SYN keeps its sequence number and the SYN-SENT state: PASS
+  loss: the SYN-ACK after a re-sent SYN still establishes: PASS
 ush> 
 ```
 

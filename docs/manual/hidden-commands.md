@@ -1,18 +1,20 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hidden commands and test stubs — the debug surface
 
-About a third of the 284 registered programs are **test stubs**: bodies
-migrated from the v2.2.0 shell, now served through the L1SVC bridge or
-linked as flat ring-3 probes. They are all ordinary registry commands —
+119 of the 316 registered programs are **test stubs or flat probes**: standard
+`l1svc_main()` wrapper bodies served through the L1SVC bridge (many of
+them migrated from the v2.2.0 shell) or flat ring-3 probes. They are all ordinary registry commands —
 type the name at the `ush>` prompt and press ENTER; no special runner,
 no flags needed unless noted. Nothing in `help` marks them as tests:
 they sit in the A-Z listing exactly like `ls` or `ping`.
 
-The full-repo scan counts **~93 test-flavored programs**: 69
-`*test*`-named directory apps plus 24 flat single-file probes (the
-boundary is fuzzy — `hello`, `loop`, `badapp`, `p0leak` are flat utility
-probes the job tests use as targets). This page lists every one, grouped
-by what it exercises, with how to run it and what a healthy run prints.
+The full-repo scan (`tools/docs/enum_apps.sh`, this tree) counts **119
+test-flavored programs**: 86 `*test*`-named directory apps plus all 33 flat
+single-file programs (the boundary is fuzzy — `hello`, `loop`, `badapp`,
+`p0leak` are flat utility probes the job tests use as targets). This page
+covers every one, grouped by what it exercises, with how to run it and
+what a healthy run prints; the five without a table row of their own are
+listed at the end of Class A.
 
 > **Safety**: everything here is read-only or self-contained **except**
 > the marked items: `fs_mount_test` (formats the device), the four
@@ -181,6 +183,20 @@ the build, these fail at runtime, not just in CI):
 |---------|--------------|-----|
 | `p2test` | one of three targeted probes, driven over the QEMU serial console by `tools/wp_p2_batch_a_test.py` | `p2test utf8` pushes 174 hanzi (522 bytes, one syscall) through both write paths; `p2test read0` checks POSIX `read(0,buf,0)==0`; `p2test pipe` hammers pipe-slot reuse 100 rounds. Failure strings: `UTF8-FAIL short write`, `READ0-FAIL`, `PIPE-FAIL round=<n>` |
 
+### Registered test programs without a table row of their own (5)
+
+| Command | Registry hint (`tools/docs/enum_apps.sh`) | Run |
+|---------|------------------------------------------|-----|
+| `encoding-test` | encoding codec test | bare |
+| `font-test` | font renderer test | bare |
+| `ime-test` | IME engine + session battery | bare |
+| `test_bss` | .bss zero-fill and writability test | bare |
+| `test_min` | minimal-image ELF loader test (no .data/.bss) | bare |
+
+No expected output is quoted for these five: none was captured on this
+page, and a healthy run is whatever verdict the program itself prints.
+
+
 ---
 
 ## msitest — the MSI live injection (op 21, diag service)
@@ -206,7 +222,7 @@ steps 1-2 pass, MSI routing (not the LAPIC) is broken — check
 
 ---
 
-## Class B — flat ring-3 probes (24)
+## Class B — flat ring-3 probes (24 table rows; 33 flat programs exist, the rest are named in the tables below)
 
 Single-file programs under `ocos/l1apps/` that exercise the kernel
 surface directly. All are registered; all run bare. (The other `l1`
@@ -292,7 +308,7 @@ via `run <name>`.
 
 ## Related pages
 
-- [function-dictionary.md](function-dictionary.md) — all 296 commands
+- [function-dictionary.md](function-dictionary.md) — all 327 commands
 - [../troubleshooting/error-codes.md](../troubleshooting/error-codes.md) —
   what the error codes in stub output mean
 - [../troubleshooting/silent-failures.md](../troubleshooting/silent-failures.md) —

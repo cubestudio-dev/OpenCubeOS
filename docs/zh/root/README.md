@@ -1,41 +1,40 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- GENERATED zh mirror of the repository-root README.md - maintained by
+     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
+     the source of truth is the root file. Entries: 8, translated in full: 8,
+     title only: 0, body only: 0, English verbatim: 0 -->
 <div align="center">
 
 # Open Cube OS
 
-**一个从零写起、直接启动进 Ring 3 的 x86_64 内核。**
+OpenCubeOS 曾于 2026-12-20（UTC+8）因维护者环境问题暂停开发。开发环境于 2026-12-23（UTC+8）
+重建并通过基线门禁（四组件构建零错误零警告、L1 回归 33/33、严格矩阵 BIOS+UEFI 双绿）；
+2026-12-24 交付工作包 WP-11b-realtek-wired-nic（Realtek 有线网卡），同日交付其补充包
+WP-11b-realtek-wired-nic-fix1，2026-12-25 交付第二个补充包 WP-11b-realtek-wired-nic-fix2，
+2026-12-26 交付第三个 WP-11b-realtek-wired-nic-fix3——见“当前发行”。已发布的版本、文档与
+发行资产保持可用。本通告随状态变化更新。CubeStudio 团队对 OpenCubeOS 的投入不变——项目不会中止。
 
-当前发布：**3.0.0-WP-11b-realtek-wired-nic-fix2**——Realtek
-有线网卡包的第二个补充整改包。它的回归门禁现在读每个程序自己的
-结论，本包也把由此看到的东西写明：用收紧后的工具重判 fix1 的发行日志，
-L1 电池是 **26/33**、全量门禁是 **30/34**，而 fix1 的“rtl8139 上 33/33”
-跑在 QEMU 默认的 e1000 上。修复的每一项都有实测的根因：启动后没有
-L1 程序（fix1 的循环里在宿主机负载下占 2–4%：IDE 的状态等待在模拟器
-复位驱动器之前就放弃；现在每次 IDE 等待有 2 s 墙钟预算，模拟器在通道
-仍在复位时丢弃的选盘写入靠读回确认——本 ISO 连续启动 200 次、异常 0 次）；Q35 上没有 L1 程序（AHCI 的两处缺陷）；
-同一次启动里第二次 `g6_oom` 引发的内核崩溃（Accessed 位让内核正在用的
-页表看起来像进程私有的）；`wget` 不打印正文；UDP 不带校验和；TCP 的
-丢包恢复、SYN 重发与被拒绝的连接；每次启动都可写的 `/tmp`；六个结论
-与实际所跑不符的测试。环境限制（MSI/MSI-X、多队列/RSS、
-RTL8169/8168/8125/8126/810x 代际——QEMU 没有模型）仍**真机待验**。
-纯 L0 服务内核（L0 里没有 shell、没有 TUI、没有
-IME）、`ocos/l1apps/` 下的 **316 个 Ring-3 程序**（`help -a`
-列出）——现在围绕
-**8 个合并大应用**组织（`update` / `disk-tool` / `net-tool` /
-`sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`），每一个
-既是意图向导，*又*是其下每条经典命令的逐字分发。稳定线：
-**2.2.0**（2.x 世界的最后一个正式发布，留作参考与真机
-稳定性）。见
-[Releases](https://github.com/cubestudio-dev/OpenCubeOS/releases)。
+**一个从零写起、启动进入 ring 3 的 x86_64 内核。**
 
-`ush>` 是提示符。一切皆可扩展。
-
-[官网](https://ocos.cubestudio.cn/) ·
-[文档](https://ocos.cubestudio.cn/docs/) ·
-[下载](#downloads) ·
-[构建](BUILDING.md) ·
-[架构](ARCHITECTURE.md) ·
-[接口参考](INTERFACES.md)
+当前发行：**3.0.0-WP-11b-realtek-wired-nic-fix3**——Realtek 有线网卡发行的第三个补充包。
+它关闭 fix2 记为未修的三项内核问题，每项都有实测的根因：系统调用内的有界等待现在按时
+结束（系统调用里定时器 tick 停摆，所以网络栈的每处有界等待同时受 TSC 墙钟约束；
+`g6_test` T8 对沉默主机做 TCP connect，在 fix2 的树上 74.5 s 才返回，现在约 2.9 s）；
+`fork` 继承父进程的 mmap 区域表，子进程可以对继承的页做 `munmap` / `mprotect`
+（`g6_test` T2）；从未打印 `listening` 的 `sshd` 是调度器里一次 yield 的孤儿竞争——
+两个 `cli` 窗口并成一个，并在每次启动时跑一次调度器自测。两处测试侧的缺陷一并修掉
+（`g6_test` T5 在同一次启动里可重跑；`hello` 与 `print_u64` 会打印换行）。官网与文档
+不再带有手写的数字：站点的数字来自构建时的代码枚举，`tools/audit/verify_website_facts.sh`
+把官网、构建产物、两种语言的文档、历史与词典里的每个数字与它对账，历史各面（索引、
+逐发行页面、侧边栏）由 Releases API 生成——并为没有页面的三个 Release（WP-10c-fix1、
+WP-10d、WP-11a）补齐了两种语言的深度页。环境限制（MSI/MSI-X、多队列/RSS、
+RTL8169/8168/8125/8126/810x 各代——QEMU 没有模型）仍为**真机待验**。
+[Website](https://ocos.cubestudio.cn/) ·
+[Documentation](https://ocos.cubestudio.cn/docs/) ·
+[Downloads](#downloads) ·
+[Building](BUILDING.md) ·
+[Architecture](ARCHITECTURE.md) ·
+[Interface Reference](INTERFACES.md)
 
 </div>
 
@@ -45,41 +44,36 @@ IME）、`ocos/l1apps/` 下的 **316 个 Ring-3 程序**（`help -a`
 
 Open Cube OS 是 **L0 + L1**：
 
-- **L0 提供服务。** 纯服务内核——启动链、核心机制、驱动、
-  根服务和编号接口。3.0.0-WP03 彻底删除了 L0 用户面（2.x
-  的 `oc>` 恢复 shell、内核内 TUI、输入法引擎）；L0 在
-  `L0 ready, waiting for L1` 完成启动，把机器交给默认的
-  Ring-3 入口。
-- **L1 使用服务。** `ocos/l1apps/` 下的 316 个 Ring-3 程序
-  （一条命令 = 一个应用 = 一个文件夹，`help -a` 全部列出）：
-  默认启动项是 `ush`
-  用户 shell（**328 条命令 = 316 个注册表应用 + 12 个
-  内建，L0 里零条命令**；9 个 TUI 子启动器文件夹在默认的
-  `CONFIG_TUI=n` 配置下不构建）、TUI 桌面、编辑器、中文控制台 +
-  拼音 IME——以及给整个命令面装上按意图驱动前门的 8 个
-  合并大应用：带自动检测与跨域修复的无参向导（`update`
-  向导在真正检查更新之前，先通过 DHCP 修复缺失的 IP、
-  通过 `abdisk` 修复缺失的 A/B 磁盘）、`direct` 显式透传，
-  以及零功能损失的经典逐字分发。
+- **L0 提供服务。** 一个纯服务内核——启动链、核心机制、驱动、根服务
+  与编号接口。3.0.0-WP03 彻底删除了 L0 用户面（2.x 的 `oc>` 恢复
+  shell、内核内 TUI、输入法引擎）；L0 在 `L0 ready, waiting for L1`
+  处结束启动，把机器交给默认的 ring-3 入口。
+- **L1 使用服务。** `ocos/l1apps/` 下的 316 个 ring-3 程序（一条命令 =
+  一个应用 = 一个文件夹，每一个都列在 `help -a` 里）：默认启动入口是
+  `ush` 用户 shell（**327 条不同的命令 = 316 个注册表应用 + 12 个 ush
+  内建，`help` 两者皆是、只计一次；L0 中零条命令**；9 个 TUI 子启动器
+  文件夹在默认的 `CONFIG_TUI=n` 配置下不构建）、TUI 桌面、编辑器、
+  中文控制台 + 拼音输入法——以及 8 个合并的大应用，它们给整个命令面
+  一个基于意图的前门：无参数向导，带自动探测与跨域修复（`update`
+  向导在检查更新之前，先经 DHCP 修复缺失的 IP、经 `abdisk` 修复缺失的
+  A/B 磁盘）、`direct` 显式透传，以及零功能损失的经典逐字分发。
 
-- **不是 Linux 分支。** Apache 2.0 下横跨 902 个文件的
-  207,642 行原创 C/汇编（验证：见下文*数据*）。
-- **PC 平台走到哪就启动到哪：** 经 OCBL 的单一混合 BIOS +
-  UEFI ISO——树内引导加载器（512 字节实模式 stage 1 /
-  EFI 入口、16→32→64 位长模式、动态磁盘扫描）——512 MiB
-  内存即可舒适运行，磁盘可选。
-- **一个真正的内核：** 抢占式调度器、4 级分页、带 54 个
-  系统调用的 Ring-3 用户程序、FAT32/exFAT/ext4/ramfs 之上
-  的 VFS、带 TLS 1.2/1.3 和 SSH（客户端*和*服务器）的完整
-  TCP/IP 协议栈、从 NVMe 到 xHCI 再到 ACPI AML 的 15 个
-  驱动家族、崩溃转储、硬件看门狗（Intel TCO / ACPI
-  WDAT）、OTA A/B 更新，以及 WP07a 启动状态监视器：六个
-  启动阶段记录进一个固定状态区、逐阶段看门狗预算，外加
-  一条重启后由 OCIRE 读取、用于打印停滞点与修复建议的
-  BOOT_FAILED 事后记录。
-- **设计上诚实：** 若 Ring-3 世界无法启动，L0 会明说并
-  停机——指引就是重启或 OCBL 启动菜单（故意不设可供
-  回退的 L0 shell）。
+- **不是 Linux 的分支。** 902 个文件中 208,906 行原创 C/汇编，
+  Apache 2.0 许可（核实：见下文*数据*）。
+- **PC 平台去到哪儿，它就启动到哪儿：** 经 OCBL（树内引导加载器）的
+  一个混合 BIOS + UEFI ISO（512 字节实模式 stage 1 / EFI 入口，
+  16→32→64 位长模式，动态磁盘扫描）——512 MiB 内存很宽裕，磁盘可选。
+- **一个真正的内核：** 抢占式调度器、4 级分页、带 54 个系统调用的
+  ring-3 用户程序、覆盖 FAT32/exFAT/ext4/ramfs 的 VFS、带 TLS 1.2/1.3
+  与 SSH（客户端*和*服务端）的完整 TCP/IP 栈、在六个硬件家族
+  （块设备、NIC、声音、SD、USB、无线）外加一个占位符里经
+  `OC_DRIVER_DECL` 声明的 42 个驱动，位于驱动框架之上（设备树、
+  电源钩子、热插拔、故障隔离）、崩溃转储、硬件看门狗（Intel TCO /
+  ACPI WDAT）、OTA A/B 更新，以及 WP07a 启动状态监视器：六个启动阶段
+  记入一个固定的状态区、按阶段的看门狗预算，以及重启后由 OCIRE
+  读取、打印停滞点与修复建议的事后 BOOT_FAILED 记录。
+- **设计上诚实：** 若 ring-3 世界无法启动，L0 会明说并停住——指引是
+  重启或经 OCBL 启动菜单（有意不留可回退的 L0 shell）。
 
 两层架构：
 
@@ -88,7 +82,7 @@ L0  OCOS (ocos/)          kernel + drivers + root services + the
                           numbered L1SVC ABI - no shell, no TUI
 L1  the world (ocos/l1apps/)  316 programs: ush, TUI, editor, IME,
                           one command per app, and the 8 merged
-                          mega-apps (328 commands total, all listed)
+                          mega-apps (327 distinct commands, all listed)
 ```
 
 ## 亮点
@@ -131,8 +125,8 @@ ush> ping 10.0.2.2
 ush> lsblk             (or: disk-tool, and pick it from the menu)
 ```
 
-用 UEFI 而非 BIOS：`make run-uefi`。Windows 宿主机：
-`build.ps1`（WSL2/MSYS2）。完整指南：[BUILDING.md](BUILDING.md)。
+用 UEFI 而非 BIOS：`make run-uefi`。Windows 宿主机：`build.ps1`
+（WSL2/MSYS2）。完整指南：[BUILDING.md](BUILDING.md)。
 
 ## 下载
 
@@ -163,31 +157,28 @@ Release 与私有镜像持有逐字节一致的副本。
 
 ## 数据
 
-下列数字全部在构建时经机器验证
-（`make api-docs` 写 `docs/data/*.json`；每项都引用了 README
-验证命令）：
+下列全部数字在构建时由机器核实（`make api-docs` 写入
+`docs/data/*.json`；每项都附上 README 的核实命令）：
 
-- **源代码**：902 个文件 207,642 行——ocos/（内核、
-  驱动、服务、接口、l1apps）+ ocbl/ + ocire/，含头文件、
-  排除生成的数据块（生成器口径：
-  `tools/gen_api_docs.py` 的 `STAT_DIRS`/`STAT_EXCLUDE`）。
-  验证：
+- **源代码**：902 个文件、208,906 行——ocos/（内核、驱动、服务、
+  interface、l1apps）+ ocbl/ + ocire/，含头文件，不含生成的数据块
+  （生成器的口径：`tools/gen_api_docs.py` 的 `STAT_DIRS`/`STAT_EXCLUDE`）。
+  核实：
   `python3 tools/gen_api_docs.py && python3 -c "import json;d=json.load(open('docs/data/stats.json'));print(sum(v['lines'] for v in d['dirs'].values()))"`
-- **命令**：共 328 条——316 个 Ring-3 注册表应用（一条命令 = 一个应用 =
-  `ocos/l1apps/` 下一个文件夹，含 8 个合并大应用，`help -a` 全部列出）
-  + 12 个
-  ush 内建 + L0 里 0 条。9 个 TUI 子启动器文件夹（`tui`、`tui-test`/
-  `tui-hw`/`tui-net`/`tui-sysinfo`/`tui-time`/`tui-drv`/`tui-sys`/
-  `tui-ext`）在默认的 `CONFIG_TUI=n` 配置下不构建（`CONFIG_TUI=h`
-  会注册它们并从列表里隐藏）。命令数下限由回归
-  门禁强制（>= 292）。
-- **L1SVC 服务面**：20 个类别 / 237 个编号操作——精确
-  表格见 [INTERFACES.md](INTERFACES.md)。
-- **系统调用**：54 个——验证：
+- **命令**：327 条不同的命令——316 个 ring-3 注册表应用（一条命令 =
+  一个应用 = `ocos/l1apps/` 下一个文件夹，8 个合并的大应用也在其中；
+  316 个全部列在 `help -a`）+ 12 个 ush 内建（`help` 既是注册表程序
+  又是内建，只计一次）+ L0 中 0 条。9 个 TUI 子启动器文件夹（`tui`、
+  `tui-test`/`tui-hw`/`tui-net`/`tui-sysinfo`/`tui-time`/`tui-drv`/
+  `tui-sys`/`tui-ext`）在默认的 `CONFIG_TUI=n` 配置下不构建
+  （`CONFIG_TUI=h` 会注册它们并把它们从列表中隐藏）。命令计数下限由
+  回归门强制执行（>= 292）。
+- **L1SVC 服务面**：20 个类别 / 239 个编号 op——精确表格见
+  [INTERFACES.md](INTERFACES.md)。
+- **系统调用**：54——核实：
   `grep -c '#define SYS_' ocos/services/sysapi/interface/svc_sysapi_syscall.h`
-- **CI**：每次推送都绿——构建、ISO、打包、宿主机测试和
-  可复现性门禁
-  （`.github/workflows/build.yml`）。
+- **CI**：每次推送都保持绿色——构建、ISO、软件包、宿主机测试与
+  可复现性门（`.github/workflows/build.yml`）。
 
 ## 许可
 

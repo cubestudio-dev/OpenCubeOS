@@ -1,0 +1,7 @@
+# exposure bound of the fix2 'ps ... args' incident - 2026-12-25T15:13:04Z - lengths and yes/no only
+token: length 93; public prefix 34 chars; secret tail 59 chars; last4 W0F4
+== /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bezavhfbu.output (394 bytes)
+  run: 61 base64 chars -> 45 decoded bytes; prefix of the credential: yes; token chars covered: 30; reaches the secret tail: no
+  base64 runs found: 1; secret tail raw present: no; secret tail inside a base64 encoding present: no; whole token raw/base64 present: no/no
+exit=0
+# the same checker ran over every file under /tmp/zcode-1001 (1563 files): one base64 run in total, secret tail absent in all files (exit 0)

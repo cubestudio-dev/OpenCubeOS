@@ -70,11 +70,10 @@ poweroff
 **Executed example**:
 
 ```
-poweroff_test
-(the machine powered off - QEMU exited)
+poweroff_test        (executed in the capturing session; it powers the
+            machine off, so the session ended and no prompt
+            came back)
 ```
-
-(Note: restored from the f5af2ab6 capture (command behavior unchanged since))
 
 ### reboot
 
@@ -142,7 +141,7 @@ shutdown
 | Name | sleep |
 | Category | Power management |
 | Function | suspend for N seconds |
-| Usage | `sleep <sec>` |
+| Usage | `sleep &lt;sec&gt;` |
 | Parameters | `sec` |
 | Source | `ocos/services/power/src/svc_power_l1.c` |
 
@@ -167,8 +166,8 @@ ush>
 
 ```
 suspend_test
-suspend_test: ACPI S3 available (sleep mask bit3 set, slp_typ resolves)
-suspend_test: S3 SLP_TYP value: 1 (live cycle verified in the dedicated QEMU suspend/wake session)
-suspend_test: suspend path present and wired : PASS
+suspend_test: no ACPI S3 on this platform
+Suspend not supported (ACPI required).
+suspend_test: suspend reports the honest ACPI-required contract : PASS
 ush> 
 ```

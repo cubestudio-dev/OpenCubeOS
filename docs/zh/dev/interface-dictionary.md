@@ -58,7 +58,7 @@ static inline long syscall5(long n, long a, long b, long c, long e, long f) {
 
 | 限制 | 值 | 原因 |
 |---|---|---|
-| `cap`（out 容量） | 1..32768 | WP06g2 从 8192 提升，使 `help -a` 能装下完整 284 程序双语注册清单 |
+| `cap`（out 容量） | 1..32768 | WP06g2 从 8192 提升，使 `help -a` 能装下完整 316 程序双语注册清单 |
 | `arg` 长度 | 256 字节 | NUL 结尾的用户字符串，拷入固定内核缓冲区 |
 | OCIRE `arg` 长度 | 4096 字节 | 仅 cat 18：日志代理一次 `LOG_APPEND` 至多追加 4 KiB |
 | `out == 0 && cap == 0` | 允许 | OCIRE 发后即忘拼法：渲染进 256 字节内核暂存缓冲区，跳过回拷（3.0.0-WP03 G4） |
@@ -416,10 +416,12 @@ op define = 228 条 `L1SVC_*` define。
 #define L1SVC_TUI_EXT        9   /* tui-ext                  */
 ```
 
-各类别 op 计数：TIME 4、FS 6、BLOCK 23、NIC 20、SND 17、
-OTA 16、POWER 8、DISPLAY 17、INPUT 2、CAMERA 10、USB 9、
-NET 14、CRYPTO 2、OCIRE 2（op 4-5，仅限守卫）、HEALTH 3、
-KLOG 3、WATCHDOG 1、L1 3、DIAG 39、TUI 9 = **208**。
+各类别 op 计数（来自 `docs/data/interfaces.json` 的 `l1svc_ops_by_service`；
+类别定义 `L1SVC_CAT_OCIRE` 对应 `services/ocembed` 目录）：
+TIME 4、FS 6、BLOCK 32、NIC 26、SND 17、
+OTA 16、POWER 9、DISPLAY 19、INPUT 2、CAMERA 10、USB 9、
+NET 15、CRYPTO 2、OCIRE 2、HEALTH 3、
+KLOG 3、WATCHDOG 1、L1 3、DIAG 51、TUI 9 = **239**。
 
 ## 4. 逐类别操作表
 
@@ -715,8 +717,9 @@ klog。
 
 ### 4.19 diag（cat 19）—— services/diag
 
-39 个 op 分三组：G8 生命体征 + 崩溃家族（1-8）、G9
-ring-0 自检（9-26）、G10 芯片组（27-39）。五个 v2.2.0
+51 个 op：G8 生命体征 + 崩溃家族（1-8）、G9
+ring-0 自检（9-26）、G10 芯片组（27-39），再加驱动 / 设备树框架 op
+（40-51：drv_list … dev_debug，WP-08）。五个 v2.2.0
 语义要求内核地址空间为当前空间的 op
 （vmmap/pftest/cr3test/vmkernelpt）运行在切换到内核 AS
 的包裹内，返回前恢复孵化者 AS。`crashtest` 的
@@ -790,7 +793,7 @@ F5 重绘、Esc/F10/q 离开。
 
 ## 5. ring-3 消费模式
 
-标准包装体（284 个程序中约 150 个正是这个）：
+标准包装体（316 个程序中的 206 个正是这个）：
 
 ```c
 #include "l1_api_syscall.h"

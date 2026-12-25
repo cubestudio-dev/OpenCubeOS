@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- 由 tools/gen_api_docs.py --pages-zh 生成的索引。 -->
 
-# Shell 命令参考（336 条命令）
+# Shell 命令参考（327 条命令）
 
 按 v2 的注册归属分组——目录结构即领域结构。运行中的系统内使用 `help -a`（字母序）或 `help -w`（按工作包）。
 
-## 其他 (325)
+## 其他 (316)
 <a id="other"></a>
 
 - [ab_partition_test](ab_partition_test.md) - ring-3 half of the v2.2.0 `ab_partition_test` command
@@ -283,15 +283,6 @@
 - [touchtest](touchtest.md) - ring-3 half of the v2.2.0 `touchtest` command
 - [tree](tree.md) - ring-3 half of the v2.2.0 `tree` command
 - [tsc](tsc.md) - ring-3 half of the v2.2.0 `tsc` command
-- [tui](tui.md) - ring-3 half of the v2.2.0 `tui` command
-- [tui-drv](tui-drv.md) - ring-3 half of the v2.2.0 `tui-drv` command
-- [tui-ext](tui-ext.md) - ring-3 half of the v2.2.0 `tui-ext` command
-- [tui-hw](tui-hw.md) - ring-3 half of the v2.2.0 `tui-hw` command
-- [tui-net](tui-net.md) - ring-3 half of the v2.2.0 `tui-net` command
-- [tui-sys](tui-sys.md) - ring-3 half of the v2.2.0 `tui-sys` command
-- [tui-sysinfo](tui-sysinfo.md) - ring-3 half of the v2.2.0 `tui-sysinfo` command
-- [tui-test](tui-test.md) - ring-3 half of the v2.2.0 `tui-test` command
-- [tui-time](tui-time.md) - ring-3 half of the v2.2.0 `tui-time` command
 - [umount](umount.md) - ring-3 half of the v2.2.0 `umount` command
 - [uname](uname.md) - ring-3 half of the v2.2.0 `uname` command
 - [uniq](uniq.md) - ring-3 L1 app

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# 应用字典 - 块设备与磁盘工具 (23)
+# 应用字典 - 块设备与磁盘工具 (33)
 
 ### abcfg
 
@@ -84,7 +84,7 @@ ush>
 | 名称 | abdisk |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | A/B 分区磁盘工具 |
-| 用法 | `abdisk <dev>` |
+| 用法 | `abdisk &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -111,6 +111,42 @@ ush>
 ```
 ahci
 ahci: no controller detected
+ush> 
+```
+
+### ahci_status
+
+| 字段 | 值 |
+|---|---|
+| 名称 | ahci_status |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | AHCI 控制器/端口状态 |
+| 用法 | `ahci_status` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+ahci_status
+ahci_status: no AHCI controller
+ush> 
+```
+
+### ahci_stress
+
+| 字段 | 值 |
+|---|---|
+| 名称 | ahci_stress |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | AHCI DMA 吞吐与中断压测 |
+| 用法 | `ahci_stress [mb] [kb]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+ahci_stress
+ahci_stress: no AHCI drive registered
 ush> 
 ```
 
@@ -169,7 +205,14 @@ ush>
 
 ```
 ata_dma_test
-[ata_dma_test] ATA drive presence => FAIL (no ATA drive registered)
+ata_dma: controllers=1 dma_drives=0
+  ctrl at PCI 00:01.1 BAR4=0xc000 dma_drive=none
+  hda: PIO/absent
+  hdb: PIO/absent
+  hdc: PIO/absent
+  hdd: PIO/absent
+[ata_dma_test] BMDMA availability => FAIL (no drive on DMA path)
+[ata_dma_test] write pattern rc=1 => FAIL (io error)
 ush> 
 ```
 
@@ -180,7 +223,7 @@ ush>
 | 名称 | disk_rw_test |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 磁盘读写测试 |
-| 用法 | `disk_rw_test <dev>` |
+| 用法 | `disk_rw_test &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -212,6 +255,8 @@ ATA drive detection:
   secondary master: absent
   secondary slave: absent
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 drivers: ATA-DMA drives=0  AHCI drives=0  NVMe queues=0
 ush> 
 ```
@@ -223,7 +268,7 @@ ush>
 | 名称 | fs_mount_test |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 文件系统挂载测试 |
-| 用法 | `fs_mount_test <dev>` |
+| 用法 | `fs_mount_test &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -263,7 +308,7 @@ ush>
 | 名称 | grub-install |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 安装 OCBL 引导链 |
-| 用法 | `grub-install <dev>` |
+| 用法 | `grub-install &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -282,7 +327,7 @@ ush>
 | 名称 | install |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 把系统安装到磁盘 |
-| 用法 | `install <dev>` |
+| 用法 | `install &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -309,6 +354,8 @@ ush>
 ```
 lsblk
 Block devices:
+  cd0 [ATA] 20180 sectors (10090 KiB) sector_size=512
+  cd0p1 [ATA] 20179 sectors (10089 KiB) sector_size=512
 Disk cache: 0/64 slots  hits=0 misses=0
 ush> 
 ```
@@ -320,7 +367,7 @@ ush>
 | 名称 | mkfs.exfat |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 创建 exFAT 文件系统 |
-| 用法 | `mkfs.exfat <dev>` |
+| 用法 | `mkfs.exfat &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -340,7 +387,7 @@ ush>
 | 名称 | mkfs.ext4 |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 创建 ext4 文件系统 |
-| 用法 | `mkfs.ext4 <dev>` |
+| 用法 | `mkfs.ext4 &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -353,6 +400,26 @@ mkfs.ext4: WARNING: formatting DESTROYS ALL DATA on the target device!
 ush> 
 ```
 
+### mkfs.fat
+
+| 字段 | 值 |
+|---|---|
+| 名称 | mkfs.fat |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | 创建 FAT 文件系统（mkfs.fat32 的别名） |
+| 用法 | `mkfs.fat32 &lt;dev&gt;` |
+| 参数 | `dev` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+mkfs.fat
+mkfs.fat32: WARNING: formatting DESTROYS ALL DATA on the target device!
+  usage: mkfs.fat32 <device> confirm
+ush> 
+```
+
 ### mkfs.fat32
 
 | 字段 | 值 |
@@ -360,7 +427,7 @@ ush>
 | 名称 | mkfs.fat32 |
 | 分类 | 块设备与磁盘工具 |
 | 功能 | 创建 FAT32 文件系统 |
-| 用法 | `mkfs.fat32 <dev>` |
+| 用法 | `mkfs.fat32 &lt;dev&gt;` |
 | 参数 | `dev` |
 | 来源 | `ocos/services/block/src/svc_block_l1.c` |
 
@@ -388,6 +455,78 @@ ush>
 ```
 nvme
 nvme: no controller online
+ush> 
+```
+
+### nvme_conc
+
+| 字段 | 值 |
+|---|---|
+| 名称 | nvme_conc |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | NVMe 多队列并发测试 |
+| 用法 | `nvme_conc [mb] [kb]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+nvme_conc
+nvme_conc: need at least 2 I/O queues
+ush> 
+```
+
+### nvme_fault
+
+| 字段 | 值 |
+|---|---|
+| 名称 | nvme_fault |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | NVMe 越界故障注入 |
+| 用法 | `nvme_fault` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+nvme_fault
+nvme_fault: no controller online
+ush> 
+```
+
+### nvme_status
+
+| 字段 | 值 |
+|---|---|
+| 名称 | nvme_status |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | NVMe 控制器/队列状态 |
+| 用法 | `nvme_status` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+nvme_status
+nvme_status: no NVMe controller online
+ush> 
+```
+
+### nvme_stress
+
+| 字段 | 值 |
+|---|---|
+| 名称 | nvme_stress |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | NVMe PRP List 大块压测 |
+| 用法 | `nvme_stress [mb] [kb]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+nvme_stress
+nvme_stress: no controller online
 ush> 
 ```
 
@@ -423,7 +562,9 @@ ush>
 
 ```
 parted
-no block devices
+Partition table (MBR):
+  #  Start          Sectors        Type  Name
+  0               1           20179  0xcd  MBR-0
 ush> 
 ```
 
@@ -441,7 +582,12 @@ ush>
 
 ```
 partition_test
-usage: partition_test <device>
+[partition_test] input: MBR fixture (1 part, start=2048)
+[partition_test] expect: parse type=MBR count=1 start=2048
+[partition_test] MBR parse => FAIL (type=MBR count=1 start=1)
+[partition_test] input: GPT fixture (protective MBR + 2 entries)
+[partition_test] expect: parse type=GPT count=2 names ROOT DATA
+[partition_test] GPT parse => FAIL (type=MBR count=1 p0=MBR-0)
 ush> 
 ```
 
@@ -479,6 +625,24 @@ USB Audio: not present
 ush> 
 ```
 
+### scsi_stress
+
+| 字段 | 值 |
+|---|---|
+| 名称 | scsi_stress |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | GB 级 SCSI 压测，逐字节校验 |
+| 用法 | `scsi_stress [mb] [kb]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+scsi_stress
+scsi_stress: no SCSI disk registered
+ush> 
+```
+
 ### sync
 
 | 字段 | 值 |
@@ -494,6 +658,42 @@ ush>
 ```
 sync
 disk cache flushed
+ush> 
+```
+
+### virtio_blk_conc
+
+| 字段 | 值 |
+|---|---|
+| 名称 | virtio_blk_conc |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | 并发 virtio-blk 压测，零损坏校验 |
+| 用法 | `virtio_blk_conc [mb] [kb] [n]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+virtio_blk_conc
+virtio_blk_conc: no virtio-blk device registered
+ush> 
+```
+
+### virtio_blk_stress
+
+| 字段 | 值 |
+|---|---|
+| 名称 | virtio_blk_stress |
+| 分类 | 块设备与磁盘工具 |
+| 功能 | GB 级 virtio-blk 压测，逐字节校验 |
+| 用法 | `virtio_blk_stress [mb] [kb]` |
+| 来源 | `ocos/services/block/src/svc_block_l1.c` |
+
+**实际执行示例**：
+
+```
+virtio_blk_stress
+virtio_blk_stress: no virtio-blk device registered
 ush> 
 ```
 

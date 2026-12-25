@@ -110,6 +110,6 @@ python3 tools/run_fix4_regression.py build/opencube.iso log.txt
 ```
 
 The gate boots the ISO, runs the command list, asserts the
-per-command patterns and the registry floor (>= 276). The mega-app
+per-command patterns and the registry floor (>= 292). The mega-app
 era adds `tools/` E2E scripts for wizard flows (see
 [../dev/e2e-suites.md](../dev/e2e-suites.md)).

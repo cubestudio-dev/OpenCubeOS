@@ -168,7 +168,7 @@ SIGSEGV 也从 ring-3 异常 kill 中投递；随后 3 次投递的
    且 `out` 为空）才返回 -1。
 6. 成功时回拷 NUL 结尾的文本并返回 0。
 
-经由此门的 20 个类别与 208 个 op 汇总在
+经由此门的 20 个类别与 239 个 op 汇总在
 [interface-dictionary.md](interface-dictionary.md)；
 完整调用路径（ring-3 包装 -> int 0x80 -> kcap 捕获 ->
 回拷）在 [call-chains.md](call-chains.md) 中解剖。

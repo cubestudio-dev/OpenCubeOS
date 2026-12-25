@@ -14,18 +14,18 @@
    （展开 `$VAR`、处理管道/重定向），argv 装配进静态存储，
    子进程中 `fork()` 然后 `execve(name, argv)`；父进程
    `wait4`（前台）或记录一个作业槽位（后台 `&`）。
-2. **系统调用**（`SYS_EXECVE` = 11，`core_usermode.c`）：
-   经 `core_userprog_lookup(name, &size)` 查找名字 —— 在
-   生成的 `OC_USERPROGS[]` 注册表（`userprogs_data.h`，
-   284 个条目，各是自己的 gzip 流；唯独 ush 保持原始，
-   因为 `OC_L1_APP_DECL` 需要编译期 ELF 指针）之上做共享
-   的名字到内嵌 ELF 查找。
-3. **惰性解压**（`core_usermode.c` + `core_lib_gzip.c`）：
-   在一个应用的第一次 exec 时，gzip blob 被充气进一个
-   每程序堆缓存（`g_prog_cache[OC_USERPROGS_COUNT]`）；
-   之后的 exec 复用缓存的原始 ELF。解压器是完整的
-   RFC 1951/1952 实现（stored/fixed/dynamic Huffman、
-   可恢复的流式喂入、CRC32+ISIZE 校验）。
+2. **系统调用**（`SYS_EXECVE` = 11）：经 `core_userprog_lookup(name, &size)`
+   （`services/sysapi`）查找名字——每个程序名解析都经过的唯一漏斗。
+   先问磁盘（`services/l1/svc_l1_disk.c`，
+   3.0.0-WP-vfs-real-root-and-l1-elf-loading）：真实介质上的
+   `/l1apps/<name>.elf` 具有权威性，删掉文件就意味着
+   `command not found`，无需重新构建。
+3. **注册表回退**（`userprogs_data.h`，316 个条目）：生成的
+   `OC_USERPROGS[]` 注册表只在介质上没有 `/l1apps` 时应答——默认
+   启动项 `ush` 是唯一仍以原始形式内嵌的程序（在任何文件系统存在
+   之前，`OC_L1_APP_DECL` 需要编译期 ELF 指针）。不再有任何程序以
+   gzip 形式内嵌；旧方案的解压缓存仍留在 `core_usermode.c` 里，服务于
+   这条注册表路径。
 4. **ELF 加载**（`core_usermode.c`）：ET_EXEC 映射到固定
    用户布局（代码基址 0x400000）；ET_DYN（PIE）路由到
    加载器家族（`services/loader`）：解析 PT_INTERP，把
@@ -82,7 +82,7 @@
    否则回拷 NUL 结尾的文本并返回 0。信号投递（若有）
    发生在处理函数之后、`iretq` 之前。
 
-**影响**：这唯一的一扇门承载全部 208 个 op；`sti/cli`
+**影响**：这唯一的一扇门承载全部 239 个 op；`sti/cli`
 窗口正是让 op 体内的设备等待循环可以 tick 驱动、而不是
 冻住整台机器的原因。
 

@@ -204,9 +204,9 @@ commands).
 
 ## The L1 surface
 
-Cat "net" (14 ops): `arp`, `dhcp`, `dns <host>`, `dnstest`,
+Cat "net" (15 ops): `arp`, `dhcp`, `dns <host>`, `dnstest`,
 `firewall [...]`, `ip`, `lspci`, `nf_test`, `route`, `tcpcc_test`,
-`tcpstats`, `tcptest`, `ssh`, `sshd`. Cat "nic" (20 ops): per-family
+`tcpstats`, `tcptest`, `ssh`, `sshd`. Cat "nic" (26 ops): per-family
 status + `*_test` pairs, `wifi [status|scan|...]`, `bt`. Routing
 notes from `svc_net_l1.c`: ifconfig/ping/netstat/wget stay L0-declared
 and reach the SAME bodies through ush built-ins + the `SYS_NETCMD`

@@ -73,6 +73,50 @@
     return nav.indexOf("zh") === 0 ? "zh" : "en";
   }
 
+  /* WP-11b-fix3: a fact placeholder in a dictionary string or in the
+     static page text - "{stats.commands}", "{stats.lines}" ... - is
+     resolved from SITE_DATA.stats, so a number the facade quotes exists
+     in exactly one place (site-data.js, written by the release script
+     from the fact source).  An unknown key is left as written, never
+     replaced by a guess - tools/audit/verify_website_facts.sh reports
+     it.  (The deployed HTML already carries the digits: website's
+     build.sh runs tools/site_resolve_stats.py over out/.) */
+  function resolveStats(str) {
+    var st = window.SITE_DATA && window.SITE_DATA.stats;
+    if (!str || str.indexOf("{stats.") < 0 || !st) return str;
+    return str.replace(/\{stats\.([A-Za-z0-9_]+)\}/g, function (m, k) {
+      var v = st[k];
+      return v === undefined ? m : String(v);
+    });
+  }
+
+  /* the placeholders that sit in the page's own markup (text nodes, the
+     meta description, the data-count an animation reads) */
+  function resolveStaticStats() {
+    var st = window.SITE_DATA && window.SITE_DATA.stats;
+    if (!st) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.indexOf("{stats.") >= 0)
+        nodes.push(walker.currentNode);
+    }
+    for (var i = 0; i < nodes.length; i++)
+      nodes[i].nodeValue = resolveStats(nodes[i].nodeValue);
+    var metas = document.querySelectorAll('meta[name="description"]');
+    for (var m = 0; m < metas.length; m++) {
+      var c = metas[m].getAttribute("content");
+      if (c && c.indexOf("{stats.") >= 0)
+        metas[m].setAttribute("content", resolveStats(c));
+    }
+    var attrs = document.querySelectorAll("[data-count]");
+    for (var a = 0; a < attrs.length; a++) {
+      var dc = attrs[a].getAttribute("data-count");
+      if (dc && dc.indexOf("{stats.") >= 0)
+        attrs[a].setAttribute("data-count", resolveStats(dc));
+    }
+  }
+
   function applyLang(lang) {
     window.OC_LANG = lang;
     var dict = window.I18N && window.I18N[lang];
@@ -85,32 +129,32 @@
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute("data-i18n");
-      if (dict[k] !== undefined) nodes[i].textContent = dict[k];
+      if (dict[k] !== undefined) nodes[i].textContent = resolveStats(dict[k]);
     }
     /* html nodes (values may embed <span id=..> placeholders) */
     var htmls = document.querySelectorAll("[data-i18n-html]");
     for (var j = 0; j < htmls.length; j++) {
       var hk = htmls[j].getAttribute("data-i18n-html");
-      if (dict[hk] !== undefined) htmls[j].innerHTML = dict[hk];
+      if (dict[hk] !== undefined) htmls[j].innerHTML = resolveStats(dict[hk]);
     }
     /* placeholders / aria labels keyed with -ph / -al suffixes */
     var phs = document.querySelectorAll("[data-i18n-ph]");
     for (var p = 0; p < phs.length; p++) {
       var pk = phs[p].getAttribute("data-i18n-ph");
-      if (dict[pk] !== undefined) phs[p].setAttribute("placeholder", dict[pk]);
+      if (dict[pk] !== undefined) phs[p].setAttribute("placeholder", resolveStats(dict[pk]));
     }
     /* image alt texts (accessibility, follows the language) */
     var alts = document.querySelectorAll("[data-i18n-alt]");
     for (var al = 0; al < alts.length; al++) {
       var ak = alts[al].getAttribute("data-i18n-alt");
-      if (dict[ak] !== undefined) alts[al].setAttribute("alt", dict[ak]);
+      if (dict[ak] !== undefined) alts[al].setAttribute("alt", resolveStats(dict[ak]));
     }
 
     /* page title */
     var tt = document.querySelector("title");
     if (tt) {
       var tk = tt.getAttribute("data-i18n");
-      if (tk && dict[tk] !== undefined) tt.textContent = dict[tk];
+      if (tk && dict[tk] !== undefined) tt.textContent = resolveStats(dict[tk]);
     }
 
     /* language segment buttons */
@@ -189,6 +233,17 @@
     text("stat-syscalls", d.stats.syscalls);
     text("stat-lines", d.stats.lines);
     text("stat-lines2", d.stats.lines);
+    /* the per-service op counts of the architecture page's L1SVC table
+       (WP-11b-fix3: the cells carry data-svc="<folder>"; the figures
+       come from the L1SVC ABI header via interfaces.json) */
+    var svc = {};
+    if (d.l1svc) for (var li = 0; li < d.l1svc.length; li++) svc[d.l1svc[li][0]] = d.l1svc[li][1];
+    var cells = document.querySelectorAll("td[data-svc]");
+    for (var ci = 0; ci < cells.length; ci++) {
+      var f = cells[ci].getAttribute("data-svc");
+      if (svc[f] !== undefined) cells[ci].textContent = String(svc[f]);
+    }
+    resolveStaticStats();
     var fb = $("foot-build");
     if (fb) fb.textContent = (window.OC_LANG === "zh" ? "\u6784\u5EFA " : "build ") + d.build;
     var qv = document.querySelectorAll(".qsver, #qs-ver");

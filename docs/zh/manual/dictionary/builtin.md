@@ -83,7 +83,7 @@ ush>
 | 名称 | exit |
 | 分类 | ush 内建命令 |
 | 功能 | ush built-in command |
-| 隐藏参数 | 隐藏参数，非公开接口，兼容性不保证: `--all`, `--wp`, `-a`, `-w`, `exit`, `help` |
+| 隐藏参数 | 隐藏参数，非公开接口，兼容性不保证: `exit` |
 | 返回码 | 1 |
 
 **实际执行示例**：
@@ -147,11 +147,10 @@ ush>
 
 ```
 history
-1 help
-2 help_a_test
-3 help_default_test
-4 help_wp_test
-5 history
+1 help_a_test
+2 help_default_test
+3 help_wp_test
+4 history
 ush> 
 ```
 

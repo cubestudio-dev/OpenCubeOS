@@ -2,13 +2,12 @@
 # 功能字典 — Open Cube OS 3.0.0 的全部命令
 
 本页是 3.0.0 用户面的完整、无遗漏索引：
-**326 条命令 = 314 个已注册程序 + 12 个 ush 内建命令**。
+**327 条命令 = 316 个已注册程序 + 12 个 ush 内建命令**（`help` 既是程序也是内建，只计一次）。
 下列每个程序都可以在 `ush>` 提示符下按拼写原样输入
 （它位于内核注册表 `OC_USERPROGS[]` 中，由
 `tools/gen_userprogs.py` 从 `ocos/l1apps/` 生成）。
 
-每条命令的详细说明位于 [commands/](commands/index.md)（314 个页面，
-每命令一页）。本字典补充了那些页面没有在每条目旁逐一写明的
+每条命令的详细说明位于 [commands/](commands/index.md)（每命令一页；默认构建 327 条，另含为 `CONFIG_TUI` 变体保留的 9 个 `tui*` 页面）。本字典补充了那些页面没有在每条目旁逐一写明的
 内容：**隐藏语法** —— 能够工作但注册表提示或 `help`
 中没有展示的 flag、子命令与参数形式。
 
@@ -50,14 +49,14 @@
 | *destructive* | 会破坏数据；向导用"重新输入设备名 + 裸 `y` 确认"加以防护，classic/direct 分发则立即执行。 |
 
 12 个 ush 内建命令在此概述，完整文档见
-[ush-reference.md](ush-reference.md)。测试/诊断桩（300 个中约 93 个）
+[ush-reference.md](ush-reference.md)。测试/诊断桩（316 个中的 119 个）
 有各自的深入页面：[hidden-commands.md](hidden-commands.md)。
 
 ## 用户面从何而来
 
-- 276 条历史命令已被回归门冻结
-  （`tools/run_fix4_regression.py` 测得注册表 ≥ 276；3.0.0
-  发布 300 条）。任何命令都不能被悄悄移除。
+- 292 条命令已被回归门冻结
+  （`tools/run_fix4_regression.py` 断言 `help -a` 至少列出 292
+  条命令；当前构建列出 316 个注册表程序）。任何命令都不能被悄悄移除。
 - 8 个 **mega 应用** 在 3.0.0 中合并而成（`update`、`disk-tool`、
   `net-tool`、`sound-tool`、`files`、`sysdiag`、`hwinfo`、`power`）；
   历史的单命令应用仍保持注册，因此每个 op 至少有两种拼写
@@ -68,7 +67,7 @@
 ### help — 三种模式
 
 ```
-ush> help            built-in summary + "Registry: 300 programs - 'help -a'
+ush> help            built-in summary + "Registry: 316 programs - 'help -a'
                      lists them all, 'help -w' groups by work package."
 ush> help -a         built-ins + every registry entry, A-Z, tagged
 ush> help --all      (same)
@@ -236,7 +235,7 @@ ush> help --wp       the mega group renders FIRST
 | [lang](commands/lang.md) | 显示/设置控制台语言 | `lang [en\|zh]` — 每个由 tr_() 驱动的界面实时切换 |
 | [serial_encoding](commands/serial_encoding.md) | 串口线路编码 | ⚑ `serial_encoding [utf8\|gbk]` |
 | [stats](commands/stats.md) | 显示管线统计 | 无参数 |
-| [tui](commands/tui.md) | TUI 桌面 | 全屏；热键见 [ush-reference.md](ush-reference.md) §TUI |
+| tui | TUI 桌面——默认 `CONFIG_TUI=n` 配置下不构建，所以没有命令页；扩展指南见 [tui-ext.md](../l1/tui-ext.md) | 全屏；热键见 [ush-reference.md](ush-reference.md) §TUI |
 | tui-drv | TUI 驱动页 | 全屏页面 |
 | tui-ext | TUI 扩展页 | 全屏页面 |
 | tui-hw | TUI 硬件页集 | 全屏页面（system/CPU、PCI、sound、storage、network） |
@@ -473,8 +472,8 @@ ush> help --wp       the mega group renders FIRST
 - 输出缓冲是静态 **32 KiB**。`help -a` 的完整注册表
   列表（约 12 KiB）放得下；栈截断变体是很久前已修复的
   bug。
-- rc 非零时封装打印 `<app>: service call failed (rc=-1)` — 300 个应用中约 150 个共享的这一模板（该
-  i18n 键总计被 250 个应用共享）。看到它时，真实情况在
+- rc 非零时封装打印 `<app>: service call failed (rc=-1)` — 316 个应用中的 206 个共享的这一模板（该
+  i18n 键总计被 268 个应用共享）。看到它时，真实情况在
   `dmesg` 里：统一排查见
   [../troubleshooting/error-catalog.md](../troubleshooting/error-catalog.md)
   §7.1。
@@ -574,7 +573,7 @@ sound-tool 5+6+3 = 14、files 8、sysdiag 7+4+5 = 16、hwinfo 8+4+4+6 =
 32. `ldd <program>`
 33. `parted [device]` 可选参数
 34. `echo` 的 `$VAR` 展开
-35. 约 93 个测试桩（都可裸运行 — [hidden-commands.md](hidden-commands.md)）
+35. 119 个测试桩与平坦探针（都可裸运行 — [hidden-commands.md](hidden-commands.md)）
 
 ## help 不会强调的内容
 
@@ -582,7 +581,7 @@ sound-tool 5+6+3 = 14、files 8、sysdiag 7+4+5 = 16、hwinfo 8+4+4+6 =
   `help -a` 为每个程序打印一行提示；子命令语法只能通过
   带一个错误参数运行该命令（多数会打印 `usage:` 行）或
   阅读 [commands/](commands/index.md) 看到。
-- **测试桩**（约 93 个程序）像其他命令一样列出 ——
+- **测试桩**（119 个程序）像其他命令一样列出 ——
   没有任何标记表明它们是测试。它们可以安全运行，但少数
   刻意制造破坏（`crashtest`、电源路径探针、
   `stackovf`、`badapp`）；见 [hidden-commands.md](hidden-commands.md)。
@@ -611,7 +610,7 @@ sound-tool 5+6+3 = 14、files 8、sysdiag 7+4+5 = 16、hwinfo 8+4+4+6 =
 
 - [ush-reference.md](ush-reference.md) — shell、行编辑器、管道、
   重定向、编辑器与 TUI 按键表
-- [hidden-commands.md](hidden-commands.md) — 约 93 个测试桩、
+- [hidden-commands.md](hidden-commands.md) — 119 个测试桩与平坦探针、
   3 个 help 门、msitest 的真实 MSI 注入
 - [mega-apps.md](mega-apps.md) — 8 个向导应用的菜单
 - [../troubleshooting/error-catalog.md](../troubleshooting/error-catalog.md) —
