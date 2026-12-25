@@ -1,0 +1,50 @@
+reading remote tree ...
+remote blobs: 4031
+WARNING: 95 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
+placeholder check: 1242 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1242 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1252 files, 245.6 MB
+blob cache entries: 1276
+  50/1252
+  100/1252
+  150/1252
+  200/1252
+  250/1252
+  300/1252
+  350/1252
+  400/1252
+  450/1252
+  500/1252
+  550/1252
+  600/1252
+  650/1252
+  700/1252
+  750/1252
+  800/1252
+  850/1252
+  900/1252
+  950/1252
+  1000/1252
+  1050/1252
+  1100/1252
+  1150/1252
+  1200/1252
+  1250/1252
+  1252/1252
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1/1 (1252 entries) -> d6e450d05d
+new tree: d6e450d05ddc511420fd50815d2f27a1fc103022
+verified: 4040 blobs, 4031 kept from base, 0 pruned
+commit: 5ed740fed2453a9127ee0fd4aebf45fa9c074980
+gh-pages -> 5ed740fed2453a9127ee0fd4aebf45fa9c074980 err: None
+publish exit=0

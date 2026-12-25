@@ -1,0 +1,25 @@
+final site build of this release (command: website/build.sh, run from website/) - carries the closing report page (final), the history page, the regenerated docs/root mirrors with KI-WP11B-29
+date: 2026-12-25T13:03:15Z
+--- syncing docs/ -> docs-src/docs/ (build-time copy) ---
+    1241 markdown pages
+--- building the docs center ---
+
+> opencubeos-website@1.0.0 docs:build
+> vitepress build docs-src
+
+
+  vitepress v1.6.4
+
+- building client + server bundles...
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32m✓[0m building client + server bundles...
+- rendering pages...
+[32m✓[0m rendering pages...
+build complete in 50.06s.
+--- assembling out/ (facade + docs center) ---
+    out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
+build.sh: done.

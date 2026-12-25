@@ -1,9 +1,9 @@
 name scan before the release commits (counts only; the manuals directory's own README.md index is not counted as a manual)
-date: 2026-12-25T13:00:50Z
+date: 2026-12-25T13:19:06Z
 manual files, all local (/home/z/my-project/download/manuals, mode 600): 24
-tracked files + the new evidence files + the report: 5364; file names equal to a manual file name (with or without extension): 0
+tracked files + the new evidence files + the report: 5368; file names equal to a manual file name (with or without extension): 0
 published site files (website/out): 3945; names equal to a manual file name: 0
 spec file name among them: []
 token-like file names among them: []
-public texts scanned (KNOWN_ISSUES, README x2, e2e docs x2, the closing report, the release note, history-data.js, evidence/wp-11b-fix2/**): 897 files, 16680506 bytes
+public texts scanned (KNOWN_ISSUES, README x2, e2e docs x2, the closing report, the release note, history-data.js, evidence/wp-11b-fix2/**): 901 files, 16693191 bytes
 spec lines of 60+ characters found verbatim in them: 0 of 28
