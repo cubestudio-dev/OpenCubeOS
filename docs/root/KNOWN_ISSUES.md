@@ -2104,6 +2104,19 @@ XID 0x3c9 is VER_23 = `rtl_hw_start_8168cp_2`, the second 0x3c8 (mask
 0x7c8) is VER_24 = `rtl_hw_start_8168cp_3` [r8169:2299-2300, 3838-3839].
 Fixed in WP-11b-fix1; it only takes effect on real hardware: 真机待验.
 
+**WP-11b-fix2 的复测（发行构建 660，2026-12-25）。** 三条路径在发行 ISO 上重跑，
+每项仍是 真机待验，没有一项报为通过（`evidence/wp-11b-fix2/env-limit/`）：
+
+| 项 | 路径 1：换设备参数 | 路径 2：换总线配置 | 路径 3：换测试方法 |
+|---|---|---|---|
+| A. MSI / MSI-X | 五个家族名各报 `'…' is not a valid device model name`、`exit=1`；`-device help` 只有 `name "rtl8139", bus PCI`（`env-limit/qemu-device-probe.txt`） | PCIe 机型加通用 PCI 设备（q35 + `pci-testdev`）：这次程序能跑了——`lspci` 列出 `00:02.0 1b36:0005 cls=0x00ff00`（无驱动绑定）与 `00:03.0 10ec:8139`，`rtl8168` / `rtl8125` / `rtl8126` / `rtl810x` 都答 `not present`，`hello` 跑到 `hello from userspace`：关于设备绑定没有可观察的东西，真机待验（`env-limit/q35-pci-testdev-boot.log.txt`） | 唯一有的 Realtek 模型：`rtl8139` 报 `irq=intx line=11`、`queues rx=1 tx=1 msix_vectors=0 rss=off`、`hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS`——芯片没有 MSI 能力，驱动的 MSI / MSI-X 分支进不去（`env-limit/rtl8139-model-lines.txt`） |
+| B. 四个 RX 队列 + RSS | 同 A 的路径 1 | 同 A 的路径 2：单队列芯片，没有多队列数据通路可跑 | `OC_NETDEV=igb`：`igb` 报 `queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30`、`rss=on reta=128 keylen=40`，`igb_test` 三项 PASS——通用的队列 / RSS / MSI-X 框架在 Intel 的模型上可运行，RTL8168H / 8125 的寄存器它碰不到：真机待验（`env-limit/igb-model-queues.txt`） |
+| C. RTL8169 / 8168 / 8125 / 8126 / 810x 代际 | 同 A 的路径 1 | 同 A 的路径 2：`pci-testdev`（1b36:0005）无人绑定（`lspci` 的 `pci: … devnodes=0/fail=0`），家族命令均 `not present` | 机械的源码核对 `fix1_compliance_check.py` 在发行树 `8f8d3c2b1` 上重跑：48 条，`MISSING anchors: 0`（`env-limit/source-compliance-check.txt`）；另以 `rtl8139` 的 C+ 模式作为模拟器能跑的最近亲属，其结果不迁移到别的芯片 |
+
+源码合规证明沿用上面的 M01–M07、Q01–Q05、G01–G05、K01–K22 与 K30–K38 条目：
+fix2 没有改动 Realtek 驱动（相对 fix1 tag 的差异只在 `drv_storage_ahci.c` 与
+`drv_storage_ata.c`），条目与引用行号不变，重跑记录即上表所列文件。
+
 Escape hatch for a machine where the multi-queue path misbehaves:
 `rtl8168_test mq off` (or any of the four family test commands) switches
 every C+ chip that is up to a single queue at the next poll tick; it is
@@ -2547,6 +2560,81 @@ then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
    3 s (0.29 s before the KI-WP11B-12 fix). Stock behaviour, not
    changed.
 
+> **WP-11b-fix2 状态（2026-12-25）：第 2、3、4 项已修复。** 证据在
+> `evidence/wp-11b-fix2/`。第 1 项仍以 fix1 的结论为准。
+>
+> 2. **丢包恢复。** 乱序缓存从“4 条、每条至多 1024 字节”改为 6 条整段
+> （`TCP_OOO_MAX 6`、`TCP_OOO_SEG 1480`），整段 MSS 不再落到“只能等对端
+> RTO”。实测：QEMU socket 网卡 + 本地可丢包对端，对端丢 3、9、20、100、
+> 300、500、650 号数据段（共 7 / 719 段），传输 1 MiB 并逐字节校验。修复前
+> （未提交的中间构建 10）对端重传 32 次、重复 ACK 45 次；修复后（中间构建
+> 16）对端重传 8 次、重复 ACK 23 次；两次的逐字节校验都是 PASS（`tcp/summary.txt`、
+> `tcp/peer-loss-old.log.txt`、`tcp/peer-loss-new.log.txt`）。发行构建 660 上
+> 复测：丢 7 段、对端重传 7 次、校验 PASS（`release-chain/tcp-loss-guest.log.txt`）。
+> 内核内另有模拟自检 `net_tcp_ooo_sim_test()`（乱序整段入缓存、缺口补齐后
+> 按序交付）随 `tcpcc_test` 运行，在全量门禁里判定。丢包只由注入的对端产生：
+> QEMU 的 user 网络不丢包，真机待验。
+>
+> 3. **启动没有程序：两个根因，都已修复。**
+>    **(a) 等待在复位完成之前放弃。** 根因在 IDE / ATAPI 的状态等待：
+> 探测和数据包命令的等待只按迭代次数（100000 次无间隔的端口读）或 100 ms
+> 预算封顶。QEMU 在 bottom half 里执行对驱动的软件复位，宿主机过载时模拟器
+> 整体得不到调度，等待在复位完成、扇区取出之前就放弃：光驱检不出
+> （`root: NO MEDIUM`），或 `cd0` 已注册而 `/l1apps` 列表的一次读失败
+> （`L1 apps: 0 program(s)`）。故障注入复现：把 ISO 的介质限速到 60 次读/秒
+> （`-object throttle-group,x-iops-read=60`），fix1 发行 ISO 4 次启动 4 次没有
+> 程序（100%）；带修复的中间构建在同一介质上 4 / 4 正常（`boot/boot-throttle-A-old-census.txt`、
+> `boot/boot-throttle-B-fixed-census.txt`）。不加限速、只让 8 个并行循环压满宿主机
+> 的两次复测都是 0 次（fix1 发行 ISO 120 次、带调试输出的未修构建 160 次：
+> `boot/boot-stress-control-fix1-census.txt`、`boot/boot-repro-1-census.txt`）——
+> 这个缺陷取决于宿主机被饿到什么程度，限速注入才能稳定复现。修复：所有 IDE
+> 状态等待共用 2 s 墙钟预算（`ATA_WAIT_BUDGET_MS`），每次迭代先读状态再判
+> 预算，状态口为全 1（空总线）或 0（空槽位）时立即返回，复位未完成的探测
+> 重试 3 次，数据包命令里的四处等待用同一个函数；L1 目录列表读不出时整个
+> 扫描重试 3 次（`L1_DISK_SCAN_ATTEMPTS`），读不出的目录按错误返回而不是空
+> 目录，`L1 apps: 0 program(s)` 在启动日志里是 FAIL 行而不是 OK 行。
+>
+>    **(b) 模拟器丢弃了选盘写入（验收时抓到：形态是 `root: NO MEDIUM`，日志里
+> 没有任何 IDE 报错行）。** 第一个候选发行构建（659）单循环连续启动 200 次，
+> 第 54 次这样启动，其余 199 次与并行循环的 200 次正常。保留下来的记录只有
+> 那次运行 stdout 的末尾（`boot/acceptance-200boots-sequential-build659.stdout-tail.txt`）：
+> 普查文件和 200 份串口日志当时放在工作区之外的临时目录，被沙箱在复制之前
+> 清掉，第 54 次启动自己的串口日志已经不在。机制是用 QEMU 自带的 IDE 寄存器
+> 跟踪（`-d trace:ide_*`）看到的：软件复位由模拟器主循环的 bottom half 执行，
+> 而控制寄存器写入会同步地把通道上两个单元都置成 BSY；任务文件寄存器写入——
+> 选盘寄存器是其中之一——在活动单元带 BSY 或 DRQ 期间被直接丢弃（QEMU
+> 10.0.13 `hw/ide/core.c`：`ide_ctrl_write`、`ide_ioport_write`）。探测空槽位
+> 的从盘时状态读回 0、立即返回，从盘仍是选中的单元；紧接着对主盘的选盘写入
+> 被丢弃，探测读到的是空单元的寄存器——签名 0/0，判定“没有 ATAPI 设备”，
+> 没有任何块设备注册。两次探测之间只有 90–250 µs，模拟器主循环线程被宿主机
+> 晚调度这么久就够了。
+>
+>    故障注入复现：`boot/injection/tools/evn_delay.c`（LD_PRELOAD 进 QEMU，把主循环
+> 的 eventfd 通知延后转发，vCPU 不受影响；说明见 `boot/injection/README.md`）。
+> 通知延后 1500 us 到 300 ms 共 8 档：候选构建 659 的 ISO 在 8 档上启动为 NO-MEDIUM，不注入时正常；发行 ISO（构建 660）在 0 与 1500 us、3 ms、6 ms、15 ms、25 ms、50 ms、100 ms、300 ms 共 8 档全部正常、0 条重试输出（`boot/injection/build659-matrix.txt`、`boot/injection/release-matrix.txt`；候选的 ISO 由提交 `17b9f7c42` 在单独的 worktree 里重建，`boot/injection/provenance.txt`）。跟踪节选：`boot/injection/trace-build659-3000us.txt`（空从盘探测的复位之后、对主盘的选盘写入之前没有 bottom half 的复位，状态读回 0）、`boot/injection/trace-release-300000us.txt`（选盘写入读回 0xF0：写入并读回 29 次，直到 bottom half 的复位之后读回 0xE0，再发复位）。
+>
+>    修复：选盘写入后读回确认（`driver_block_ata_select()`，预算
+> `ATA_SELECT_BUDGET_MS` = 20 ms）；读回为 0、或读回全 1 且状态口也全 1（空总线）
+> 的通道立即返回；ATAPI 注册一遍找不到驱动器、且本遍有选盘未获确认时整遍
+> 重试（最多 `ATAPI_REGISTER_ATTEMPTS` = 3 遍）。没有光驱的机器不多花时间：
+> q35 的介质在 AHCI 上，ATAPI 注册一遍即结束；ATA 驱动那一行相对“启动链 2/4”
+> 的时间，候选构建 23–29 ms、发行构建 23–25 ms（各 3 次启动），没有重试行
+> （`boot/q35-ata-timing/summary.txt`）。真机行为未经测试：真实驱动器不会在
+> 复位到一半时丢弃寄存器写入。
+>
+> **验收（发行 ISO，构建 660）。** 单循环连续启动 200 次：没有程序的启动 0 次、非正常的启动 0 次；另以 8 个并行循环、每循环 25 次压满宿主机再启动 200 次，同样 0 次。这 400 份串口日志每一份都带本版本的横幅（build 660）和 `L1 apps: 316 program(s)`，没有 panic 文本，没有一份需要目录扫描重试或复位重试；全部保留在 `boot/acceptance-200boots-sequential/` 与 `boot/acceptance-200boots-parallel/`。
+> 如实说明：限速对照里的“修复后”是
+> 未提交的中间构建（横幅仍写 fix1 build 651）；发行构建的结论以上面这些启动的
+> 记录为准。
+>
+> 4. **被拒绝的连接不再等满预算。** `net_tcp_connect()` 在 SYN-SENT 收到 RST
+> 立即返回 -1。实测 `nic_thru 10.0.2.2 9 1 1`（对端端口 9 无人监听，slirp 回
+> RST）：命令墙钟约 7.3 s → 约 4.15 s，其中含运行器 4.0 s 的静默等待，即
+> 约 3.3 s → 约 0.15 s（`tcp/refused-connect-before-build10.log.txt`、
+> `tcp/refused-connect-after-build16.log.txt`）。另外，SYN 得不到应答时按
+> 1 s 间隔重发、最多 3 次、序号不变（原来只发一次）：对端丢第 1 个 SYN，
+> 旧实现连接失败，新实现第 2 个 SYN 被应答、传输通过（`tcp/summary.txt`）。
+
 ### KI-WP11B-14 (WP-11b: taken for an environment and budget problem ->
 ### WP-11b-fix1: FOUND+FIXED, a real defect in the tree since BUG-0075): the
 ### per-installation SSH host key generation never ended, so the SSH
@@ -2675,6 +2763,14 @@ two DNS queries the guest sent carry UDP checksum 0 (no checksum, which IPv4
 UDP allows; see KI-WP11B-18). That is not a packet counter and not a
 regression of this package.
 
+> **WP-11b-fix2：ARP 请求计数已修。** `netstat` 的 ARP 请求数原来只在收到
+> ARP 请求时递增，自己发出的请求不计。现在在两处发送点计数
+> （`net_arp_request_async()` 与 `net_arp_resolve()` 的循环），接收路径上的那次
+> 递增删除。发行构建 660 上，协议联测之后的 `netstat` 为
+> `ARP requests: 2  replies: 2`（`evidence/wp-11b-fix2/release-chain/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`）。
+> KI-WP11B-15 抓包里的 `bad_l4=2` 是 UDP 校验和为 0 的 DNS 查询，随 KI-WP11B-18
+> 的修复消失。
+
 ### KI-WP11B-16 (WP-11b, FOUND+FIXED here, release tooling): `publish_site.py`
 ### deleted the gh-pages `downloads/` although `--prune-stale` was not given
 
@@ -2792,7 +2888,7 @@ WP-11b code:
 not recovered inside the budget. With the race closed, no such case is on
 record.
 
-### KI-WP11B-18 (WP-11b-fix1: OBSERVED, NOT FIXED; allowed by RFC 768): IPv4 UDP
+### KI-WP11B-18 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): IPv4 UDP
 ### datagrams leave the guest without a checksum unless checksum offload is on
 
 **Observation.** `pcap_verify.py` on the KI-WP11B-15 capture of the release
@@ -2819,7 +2915,18 @@ valid checksum (`bad_l4=0` in `evidence/wp-11b-fix1/ki13/offload-cplus/`).
 UDP checksum (one pass over each datagram) is left for the next work
 package; it is not a regression and it is not part of KI-WP11B-15.
 
-### KI-WP11B-19 (WP-11b-fix1: OBSERVED, NOT FIXED; the previous release behaves the
+**WP-11b-fix2：已修复——软件发送路径现在计算 UDP 校验和。** `net_udp_send()`
+对每个 IPv4 UDP 数据报计算 RFC 768 校验和（伪首部 + UDP 长度 + 载荷，奇数
+长度补一个零字节），不再发 0；接收端对非零校验和逐个验证、对错误校验和丢弃
+（这一侧从 BUG-0072 起就有）。每次启动在系统内跑一遍自检
+`net_udp_checksum_selftest()`（发送与接收两个方向都走上线路上用的同一组
+函数），启动日志为 `udp checksum self-test: 14/14 PASS (RFC 768, send +
+receive)`，全量门禁把它作为必过行。线上实测（发行构建 660，`rtl8139` 模型，
+DHCP 与 DNS 查询抓包）：客户机发出的 UDP 帧 12 个，校验和有效 12、为 0 的 0、
+错误 0，其中奇数长度 4 个；对端发来 12 个，有效 12（`evidence/wp-11b-fix2/release-chain/udp-frames.txt`、
+`release-chain/udp-guest.pcap.txt`）。硬件校验和卸载开着时仍由设备计算，与之前相同。
+
+### KI-WP11B-19 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED; the previous
 ### same): on the Q35 machine no L1 program starts - "command not found" for
 ### every program although the programs are listed on disk
 
@@ -2855,7 +2962,39 @@ belongs to the AHCI / `sda` block path and the ISO9660 read path, not to the
 Realtek work. Consequence as observed: the Q35 / UEFI configuration is not
 usable beyond the shell built-ins.
 
-### KI-WP11B-20 (WP-11b-fix1: OBSERVED, NOT FIXED; stock `wget`): the console
+**WP-11b-fix2：已找到根因并修复。** 根因是 `drv_storage_ahci.c` 里的两处缺陷，
+各自单独就能让程序起不来：
+
+1. **ATAPI 读不支持“不是整块数目的 512 字节扇区窗口”。** ISO9660 驱动按
+   2048 字节整块读目录，所以启动时能列出全部 316 个程序；而大小不是 2048 的
+   倍数的文件——光盘上每一个 ELF，例如 `echo`（1288 字节 = 3 个扇区）——
+   被按窗口请求，读函数对这类请求直接返回 -1。调试构建的原样记录：
+   `read rc total req 4294967295 0 1288`，随后
+   `ush: command not found: echo`（`evidence/wp-11b-fix2/q35/q35-probe-3.log.txt`、
+   `q35/q35-probe-4.log.txt`）。IDE ATAPI 路径一直是“读出所在块、再拷出窗口”，
+   AHCI 路径现在做同样的转换：首尾的部分块经反弹缓冲，中间的整块一次读出。
+2. **只修第 1 处之后，Q35 上命令不再报“找不到”，而是一个字节都不输出**
+   （`evidence/wp-11b-fix2/q35/q35-probe-5-ahci-fix.log.txt`）。调试输出给出了原因：发出命令后
+   的等待只看中断处理程序置起的 `irq_done`，超时按定时器 tick 计——而系统调用
+   经中断门进入，带 IF=0（调试行 `IF=0 ticks 0`，`q35/q35-probe-8.log.txt`）；
+   进程发起的读在中断重新打开之前收不到 MSI，tick 也不走，第一次传输就永远
+   等下去。启动时的根挂载和 L1 扫描能成功，是因为那时中断是开着的。等待现在
+   同时轮询命令槽（`PxCI` 位 0），由轮询拿到的完成照中断处理程序的方式确认
+   `PxIS`，并以 TSC 墙钟为上限。`ahci_stress` 因此会看到“中断数 0 而轮询完成数
+   非零”并如实报告（KI-WP11B-25）。
+
+上述探测记录来自未提交的调试构建（横幅写 fix1 build 651，带调试输出）。发行
+构建 660 上的实测：`-M q35` 上 L1 电池 33/33（严格判定，`evidence/wp-11b-fix2/release-chain/l1-strict-battery-q35.log.txt`）；
+四轨严格矩阵 BIOS + UEFI × pc + q35 全绿，每轨都要求 `hello` 跑到自己的结论行、
+`uname` 报出本版本、根介质已挂载、光盘上至少有一个程序（`release-chain/strict-four-track.log.txt`）；
+环境限制记录的第 3 条路径（q35 + `pci-testdev`）上程序同样能起
+（`env-limit/q35-pci-testdev-boot.log.txt`）。
+
+**门禁补强。** `tools/boot_l1_gate.py` 取代只找两条横幅行的旧启动门禁。反向
+验证：fix1 发行 ISO 在 q35 / UEFI 轨上于 `hello` 与 `uname` 两项判 FAIL，退出码 1
+（`evidence/wp-11b-fix2/gates/boot-gate-negative-fix1-iso-q35.txt`）。
+
+### KI-WP11B-20 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): the console
 ### fallback of `wget` prints only the body bytes that arrived together with the
 ### headers
 
@@ -2884,8 +3023,31 @@ this package, and the same command printed its body in the WP-11b run. The
 joint test's HTTP line therefore reads: headers received in 3 of 3 runs, body
 printed in 2 of 3.
 
+**WP-11b-fix2：已修复。** 两层原因，读代码加实测
+（`evidence/wp-11b-fix2/wget/wget-fallback-before-fix-build12.log.txt`、`wget/wget-fallback-comparison.txt`）：
 
-### KI-WP11B-21 (WP-11b-fix1: OBSERVED, NOT FIXED; older than this package):
+1. 回退路径只打印与首部同一段到达的 `body_received` 个字节就返回，Phase 2
+   只在存盘路径上读。现在回退路径同样读到连接结束（空闲 30 s 为止），
+   把正文逐字节送到控制台，并报告 `wget: printed N of M body bytes to the
+   console`。
+2. 只修第 1 层后正文仍然不全：`wget` 经 L1 文本桥调用，命令的控制台输出被
+   截进一个 4096 字节的捕获缓冲区，超出的部分只做溢出标记——任何大于 4096
+   字节的正文都会被截断（早于 fix1 的存量行为）。`core_kcap_passthrough()` 让
+   命令把正文直接送往控制台与串口，捕获保持安装。存盘时若收到的字节数少于
+   `Content-Length`，会明确报告未完整保存。
+
+实测：一个 13685 字节、202 行的页面，回退路径 4 次运行都打印 `13685 of
+13685`，打印出的正文与页面逐字节相同（`wget/wget-fallback-complete-run1.log.txt` 至
+`run3`、`run4-stdio`）；发行构建 660 上再跑一次，页面换成发行构建生成的站点首页：
+回退路径打印 `17943 of 17943`，打印出的正文与页面（17943 字节）逐字节相同，存盘路径 `Saved 17943 bytes to /tmp/index.html`，判定 PASS（`evidence/wp-11b-fix2/release-chain/wget-fallback-rtl8139.log.txt`、`release-chain/wget-fallback-rtl8139.verdict.txt`）。
+附带变化：根文件系统只读时存盘路径现在落到可写的 `/tmp/index.html`
+（`wget: the root is not writable, saving to /tmp/index.html`、`Saved 13685 bytes`），
+控制台回退只在连 `/tmp` 里也建不出文件时才发生。
+
+
+### KI-WP11B-21 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED - the system
+### provides /tmp, the gates read real verdicts, and the green of builds 605-642 was not real):
+### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
 ### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
 ### alone, and neither regression gate reports it
 
@@ -2932,3 +3094,170 @@ its directories under a path that exists, is not decided here. Nothing in
 any `=PASS=` line of another sub-test satisfies it. The L1 battery is a
 liveness battery by design (`OK` = the command was found, the shell still
 answers, no panic text); it does not read a program's own verdict.
+
+**WP-11b-fix2：修的是系统，并更正历史结论。**
+
+**临时目录机制（接口）。** 新增 `fs_root_mount_tmp()`，声明在
+`ocos/services/fs/interface/svc_fs_root.h`；启动流程在根挂载之后立刻调用它，
+`/tmp` 在每一次启动上都可写：可写根上自带的 `/tmp` 直接使用；可写根上没有
+就创建；只读根（iso9660）上在 `/tmp` 挂一个空的 ramfs——经普通的
+`fs_vfs_mount()` 路径，挂载表里有真实条目，`mount` 命令列得出，不伪造目录树。
+来源由 `fs_root_tmp_kind()` 报告，启动日志有对应的一行（发行 ISO 上为
+`tmp: read-only root - empty ramfs mounted at /tmp`）。没有改测试去绕过它：
+`g6_test` 的 T5 现在真的建得出它的目录并跑到按进程 cwd 的检查，
+`g6_test` 打印 `failed tests = 0` 与 `g6_test: PASS`（`evidence/wp-11b-fix2/release-chain/deep-strict-gate-pc.log.txt`）。
+
+**门禁判定（接口）。** L1 电池 `tools/l1_regression_ush.py` 改为 33 行严格期望
+表：必须出现程序自己的最终结论行、禁止它的失败词、必须数出它应当产生的 kill
+行；提示符没有回来（提前退出、静默挂死）按失败。全量门禁
+`tools/run_fix4_regression.py` 每项是一对（必须出现, 不得出现）模式，增到 35 项
+（新增：`/tmp` 策略行、UDP 校验和自检行、`uname` 报出本版本）。两者都能用
+`--grade-log` 重判一份已有日志。电池判断“程序已结束”以提示符回来为准：第一版
+按 3 s 静默判断，把 `g6_oom` 一次正常的运行判成 HUNG（它的 fork 阶段不输出
+文字），已更正。
+
+**历史结论更正：构建 605–642 的“回归绿”不反映程序的真实结果。** 用收紧后的
+工具重判已提交的 fix1 发行日志（只重判，不改日志）：
+
+- L1 电池：`evidence/wp-11b-fix1/regression/l1-regression-33of33.log.txt` 与
+  `l1-regression-33of33-rtl8139.log.txt` 重判均为 **26 / 33**。不通过的 7 个：
+  `mmap_multi`（每次都打印 `BAD child addr`）、`mprotect_test`（手工数错的字符串
+  长度）、`pf_test`（`PF-A LEAKED` 是对并不存在的泄漏的误报，两个子进程的状态
+  从未被读取）、`fdref_test`（`FDREF WFAIL` 是一次失败的文件创建）、`g6_oom`
+  （从未跑到场景）、`g6_test`（T5）、`stackovf`（`STACKOVF-TEST DONE` 不看
+  子进程的结局）。记录：`evidence/wp-11b-fix2/gates/regrade-fix1-release-battery-e1000-build642.txt`、
+  `gates/regrade-fix1-release-battery-rtl8139log-build642.txt`。
+- 全量门禁：`evidence/wp-11b-fix1/release/release-deep-regression-build642.log.txt`
+  重判为 **30 / 34**。不通过的 4 项：没有可写的 `/tmp`、没有 UDP 自检行、
+  `mmap_multi`、`g6_test`。记录：`evidence/wp-11b-fix2/gates/regrade-fix1-release-deep-build642.txt`。
+- 这两份电池日志对应的是同一次运行：fix1 报告里“`rtl8139` 上 33/33”实际跑在
+  QEMU 默认的 e1000 上（KI-WP11B-26）。
+
+所以 fix1 报告与 Release 正文里的“L1 regression 33/33 … (a liveness battery:
+every program ran and the shell answered)”只对电池当时判定的内容负责，不能理解为
+这些程序都通过。这是对这一条历史结论的更正；fix1 其余各项实测不在此列。
+
+**六个测试的修正。** 它们打印的结论与它们实际跑的东西不符，都是测试自身的
+缺陷，期望结果没有放宽：`g6_oom`（15360 次单页 mmap 超过每进程 16 个区域的
+表，从未跑到 fork 循环；改为一次 60 MiB 映射，inconclusive 退出码 2、准备
+失败 1）、`pf_test`（A 阶段 mprotect 的是栈底页，BUG-0281 起被拒绝且未检查
+返回值；改在 mmap 窗口最后一页上构造，父进程按 pid 等两个子进程并要求
+状态 142）、`stackovf`（读子进程退出状态）、`mmap_multi`（子进程 mmap 的地址
+期望与 BUG-0274 不符，父进程不看子进程状态；改为 parent + 4096、检查子进程
+写与状态）、`mprotect_test`（字符串长度由字符串得出，失败路径退出码 1）、
+`fdref_test`（暂存文件从介质根目录改到 `/tmp`）。
+
+**收紧后的真实结果（发行构建 660）。** L1 电池 33/33（pc、q35、rtl8139 各
+一次，严格判定）；全量门禁 35/35（e1000、rtl8139 各一次）。日志在
+`evidence/wp-11b-fix2/release-chain/`。
+
+### KI-WP11B-22 (WP-11b-fix2: FOUND+FIXED, the fix is as old as the process table):
+### a dead-but-unwaited child was overwritten by the next process, and the
+### parent's wait4(pid) returned -1
+
+严格判定 `pf_test` 时看到：父进程按 pid `wait4` 自己的子进程，4 次运行里 3 次
+返回 -1、状态变量原样未动。原因：`sys_fork` 与 `user_process_create` 各自取
+进程表里第一个 `!alive` 的槽位；子进程若在父进程来得及等待之前就退出（或者
+父进程紧接着 fork 下一个），下一个进程把它覆盖掉，父进程的 `wait4(pid)` 找不到
+这个 pid。修复：`user_process_alloc_slot()` 成为两条创建路径共用的唯一选槽
+规则——一个“已死但未被等待”的子进程是父进程仍可能等待的僵尸，只要有空闲
+槽位就不复用它；只有在表里只剩僵尸时才复用 pid 最小的那个（表有 16 个槽）。
+修复后 `pf_test`、`stackovf` 打印两个子进程的状态 142 并通过；证据是它们在
+`evidence/wp-11b-fix2/release-chain/` 各次电池与全量门禁里的结论行。
+
+### KI-WP11B-23 (WP-11b-fix2: OBSERVED IN THE CODE, NOT FIXED): fork copies the mmap
+### cursor but not the mmap region table of the parent
+
+`sys_fork` 自 BUG-0274 起把父进程的 `mmap_base` 与 `next_solib_addr` 一并复制给
+子进程（子进程的地址空间是父进程的完整深拷贝），而 BUG-0281 的
+`mmap_regions` 表没有复制：子进程的地址空间里有继承来的映射，表却是空的，
+于是子进程对继承区域的 `munmap` / `mprotect` 会被“不属于本进程的区域”拒绝，
+而新的 `mmap` 的游标又指向继承区域之后。读代码所得（`svc_sysapi_syscall.c`
+的 fork 路径与 `mmap_regions_covered()`），本包没有为它写复现程序、没有改动它。
+它在任何测试里都没有造成失败；对调用 `fork` 后再解除继承映射的程序有影响。
+记录在此，不在本包范围内。
+
+### KI-WP11B-24 (WP-11b-fix2: FOUND; handled where it was found; a standing property
+### of the syscall path): a syscall runs with IF=0, so an interrupt-driven wait
+### inside it never completes
+
+`int 0x80` 的门是中断门（`arch_idt.c`，向量 0x80 的标志字 0xEE），入口清 IF；
+分发链本身不重新打开中断，只有个别会阻塞的系统调用在执行前 `sti`（read、
+wait 等，`svc_sysapi_syscall.c` 里按进入时的标志恢复）。实测：在进程发起的
+AHCI 读里 RFLAGS.IF=0、定时器 tick 不走（`evidence/wp-11b-fix2/q35/q35-probe-8.log.txt`）。
+后果：任何在系统调用上下文里、靠“中断处理程序置标志 + 定时器 tick 超时”的
+设备等待，在中断重新打开之前既不完成也不超时。本包在找到它的地方（AHCI 发出
+命令后的等待）改为同时轮询 `PxCI` 并以 TSC 墙钟为上限（KI-WP11B-19 第 2 点），
+AHCI 压力测试随之如实报告（KI-WP11B-25）；经 L1SVC 调用的内建命令由
+`sys_l1svc` 在分派前后 `sti` / `cli`，不受此影响。其余驱动的等待路径没有在
+本包里逐一核对：我只核对了读到过、量到过的这一处，其它驱动“同样靠中断与
+tick 超时”的等待我没有逐个排查——这一点是不确定的。
+
+### KI-WP11B-25 (WP-11b-fix2: FOUND+FIXED in the tool's verdict): `ahci_stress`
+### judged the interrupt routing by interrupt counts that cannot rise in process
+### context
+
+`ahci_stress` 以“跑完一轮后 MSI 计数是否增加”来判定中断路由；它在进程里
+运行，而系统调用带 IF=0（KI-WP11B-24），所以计数不会增加，判定会报“中断数为
+0”。修复：等待路径记录由轮询拿到的完成数（`driver_block_ahci_total_polled()`），
+`ahci_stress` 在“中断数为 0 且轮询完成数非 0”时如实报告这一事实，而不是
+判为路由失败；中断数非 0 时的原有判定不变。新的报告行是 L0 i18n 串。
+
+### KI-WP11B-26 (WP-11b-fix2: CORRECTION OF A fix1 RECORD): the fix1 "L1 33/33 on
+### rtl8139" was run on the e1000 model
+
+fix1 的结项报告与 Release 正文写有“L1 regression 33/33 OK on the default NIC
+and on `rtl8139`”。当时 `tools/l1_regression_ush.py` 的 QEMU 参数里没有任何
+netdev / device 选项，也不读 `OC_NETDEV`（fix1 tag 下的该文件里出现 0 次），所以
+“rtl8139 那一次”跑在 QEMU 默认的 e1000 上；两份电池日志除了时间戳以外完全
+相同。本包起电池读取 `OC_NETDEV` 并在第一行打印所用模型。更正后的结论：fix1
+在 rtl8139 模型上没有跑过 L1 电池；fix2 在三个模型上各跑一次（33/33），模型
+写在各自日志的第一行。
+
+### KI-WP11B-27 (WP-11b-fix2: FOUND and FIXED, a real kernel defect older than this
+### package): the address-space teardown freed a live kernel page table because the
+### Accessed bit made it look private
+
+把 `g6_oom` 在同一次启动里跑第二遍，内核必然崩溃（构建 60 之前的树；
+`evidence/wp-11b-fix2/kernel/g6oom-second-run-panic.log.txt`）：
+`*** KERNEL PANIC: ring-0 exception 14 (#PF) *** err=0x2 rip=0x10C170 cr2=0x82BF000`。
+带调试跟踪的构建给出了路径（`kernel/dbg-split3-trace.log.txt`）：
+
+1. 每个内核线程栈的最低一页是守护页，为此内核地址空间里对应的 2 MiB 大页被
+   拆成 4 KiB 页表（`core_sched.c`，`mem_vmm_split_huge_page()`），内核的
+   `pd0[65]` 变成一个页表指针 X|0x7。
+2. 之后创建的用户地址空间按值复制内核的 PD0，持有同一个页表指针 X|0x7。
+3. 内核在这张表下访问过之后，硬件把内核那一份的 Accessed 位置起：
+   X|0x27；而某个子进程的 CR3 从未经过这个区域，它那一份仍是 X|0x7。
+4. 该子进程退出时 `mem_vmm_destroy_address_space()` 用“整值相等”区分“与内核
+   共享”和“本进程私有”：X|0x7 != X|0x27，于是把内核正在用的页表帧交还给
+   PMM（调试行 `DBG-FREE-WATCHED frame ... as, pd0[65] ... 137097223 / kern ...
+   137097255`，即 0x82BF007 / 0x82BF027）。这个帧随后被当作页目录分配并清零，
+   内核再经它访问时在 `memset` 里 #PF。
+
+修复（`core_mm_vmm.c`）：`PDE_SAME_FRAME` 只比较帧地址和大页位，PD0、私有的
+PDPT[1..3] 副本和形状判定三处都用它。验证：同一启动里 `g6_oom` 连跑 10 次全部
+PASS、0 次 panic（`kernel/g6oom-x10-after-fix-build60.log.txt`），发行构建的
+电池与全量门禁各跑若干遍无 panic。早于本包：fix1 的任何循环都不会在同一次
+启动里把 fork 压力跑两遍。相关的一处只做了代码阅读、没有复现、没有改动：
+用户地址空间仍与内核共享已拆分的页表，用户映射若落在内核已拆分的 2 MiB 区域
+（例如 0x08000000 的 ld.so 表所在的区域里恰有内核栈），其页表项会写进内核的
+活页表；一次 9 个程序的检查里空闲页数前后相同（未复现泄漏）。这一条没有
+结论，记在这里供后续核查。
+
+### KI-WP11B-28 (WP-11b-fix2: OBSERVED ONCE, NOT REPRODUCED, NOT FIXED): `sshd`
+### never printed `listening on port 22` after generating its host key, while three
+### orphaned guests loaded the host
+
+预检链的 SSH 门禁（构建 60 的 ISO，2026-12-25 13:15–13:33）里，客户机打印
+`[sshd] host key generation took 35040 ms` 与
+`host key generated and saved to /etc/ssh_host_key` 之后 17 分钟再无任何输出：
+没有 `host key: per-installation`、没有 `listening on port 22`，客户机几乎不占
+CPU（`evidence/wp-11b-fix2/ssh/ssh-g11a-stuck-after-keygen.log.txt`）。当时宿主机上有三个
+本会话早先遗留的孤儿 QEMU 客户机各占约 45% CPU（见结项报告的过程差错）。之后
+三次复现尝试都没有再出现：安静宿主机上同样命令序列（主机密钥 9.9 s 后监听）、
+3 个占满 CPU 的宿主进程下（6.4 s 后监听）、3 个各自跑 `dhtest` 的客户机压着
+宿主机时直接跑该门禁本身（密钥 16.0 s 后监听，门禁 ALL PASS）——记录在
+`ssh/sshd-repro-quiet-host.log.txt`、`ssh/sshd-repro-3-cpu-hogs.log.txt`、
+`ssh/ssh-g11a-under-3busyguests.log.txt`；发行构建 660 上门禁 5/5 通过。
+原因我没有找到，也不确定它与宿主机负载是不是因果关系。
