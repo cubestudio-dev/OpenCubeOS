@@ -1,9 +1,9 @@
 # WP-11b-fix2 4.7: CI trigger granularity - one commit per push
-# written 2026-12-25T12:20:15Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
+# written 2026-12-25T13:00:41Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
 # workflow: .github/workflows/build.yml (on: push, branches: [main]); token last4: W0F4
 # base (the last commit before the first push of this package): 3043a0776
 
-12 commits after the base. Every push command of this package pushed one commit
+14 commits after the base. Every push command of this package pushed one commit
 (git push <sha>:refs/heads/main) and the next push started only after the previous one
 had returned. What the platform did with each push is the 'run' column (API); when
 the local remote-tracking ref was moved by a successful push is the 'reflog' column
@@ -23,8 +23,12 @@ minutes to hours apart (work lay in between). Read the two columns together:
 - dfdad0e69  run: 51778808150 completed/success  2026-12-25T11:35:52Z  | reflog: 2026-12-25T19:35:51  (134 min after the previous entry) | WP-11b-fix2: evidence, KNOWN_ISSUES entries and the release documents 
 - 7f9dfe11c  run: 51779548139 completed/success  2026-12-25T11:42:10Z  | reflog: 2026-12-25T19:42:08  (377 s after the previous entry) | release(website): asset data of the release cut from the tag
 - cc7b8cf5a  run: 51782928293 completed/success  2026-12-25T12:10:43Z  | reflog: 2026-12-25T20:10:41  (1713 s after the previous entry) | release(wp-11b-fix2): closing report, history page and the release evi
+- d6c5ab279  run: 51784606906 completed/success  2026-12-25T12:24:25Z  | reflog: 2026-12-25T20:24:23  (822 s after the previous entry) | release(wp-11b-fix2): the gate refusal at the final publish, and its r
+- 6e84d01cd  run: 51787150455 completed/success  2026-12-25T12:45:15Z  | reflog: 2026-12-25T20:45:13  (1250 s after the previous entry) | release(wp-11b-fix2): regenerate the root-document mirrors - the site'
 
 Query (API, actions/runs?branch=main): runs created per push, newest first
+  51787150455  6e84d01cd  event=push  completed/success  created 2026-12-25T12:45:15Z  updated 2026-12-25T12:47:16Z  release(wp-11b-fix2): regenerate the root-document mirrors - the site…
+  51784606906  d6c5ab279  event=push  completed/success  created 2026-12-25T12:24:25Z  updated 2026-12-25T12:26:50Z  release(wp-11b-fix2): the gate refusal at the final publish, and its …
   51782928293  cc7b8cf5a  event=push  completed/success  created 2026-12-25T12:10:43Z  updated 2026-12-25T12:13:21Z  release(wp-11b-fix2): closing report, history page and the release ev…
   51779548139  7f9dfe11c  event=push  completed/success  created 2026-12-25T11:42:10Z  updated 2026-12-25T11:45:03Z  release(website): asset data of the release cut from the tag
   51778808150  dfdad0e69  event=push  completed/success  created 2026-12-25T11:35:52Z  updated 2026-12-25T11:39:00Z  WP-11b-fix2: evidence, KNOWN_ISSUES entries and the release documents…
@@ -83,10 +87,8 @@ Query (API, actions/runs?branch=main): runs created per push, newest first
   48317548389  dcae7cf66  event=push  completed/failure  created 2026-12-09T13:54:30Z  updated 2026-12-09T13:56:42Z  storage: NVMe — a real PRP List, four concurrent queues, and a per-qu…
   48288505821  89fb4291c  event=push  completed/failure  created 2026-12-09T11:09:28Z  updated 2026-12-09T11:11:40Z  release: 3.0.0-WP-10a-storage-ata-ahci
   48287861724  4ff3b5792  event=push  completed/failure  created 2026-12-09T11:05:45Z  updated 2026-12-09T11:07:41Z  storage: AHCI — real DMA interrupts, the ATAPI optical drive, and a V…
-  48265949976  2deac239b  event=push  completed/failure  created 2026-12-09T08:58:11Z  updated 2026-12-09T09:00:33Z  chore: verify git push throughput over SSH-443
-  47652187043  bf4dd2791  event=push  completed/failure  created 2026-12-06T12:57:55Z  updated 2026-12-06T13:00:10Z  evidence: the WP-legacy-tech-debt-cleanup delivery report
 
-commits with a run of their own: 11 of 12; without a run: 1; without a reflog entry: 1
+commits with a run of their own: 13 of 14; without a run: 1; without a reflog entry: 1
 
 96b998da5: no workflow run has this commit as its head, and the local remote-tracking
     reflog has no entry for it (see the table: 'no entry'). A push through

@@ -3260,3 +3260,27 @@ CPU（`evidence/wp-11b-fix2/ssh/ssh-g11a-stuck-after-keygen.log.txt`）。当时
 `ssh/sshd-repro-quiet-host.log.txt`、`ssh/sshd-repro-3-cpu-hogs.log.txt`、
 `ssh/ssh-g11a-under-3busyguests.log.txt`；发行构建 660 上门禁 5/5 通过。
 原因我没有找到，也不确定它与宿主机负载是不是因果关系。
+
+
+### KI-WP11B-29 (WP-11b-fix2: FOUND at the closing check, FIXED for this
+### release; the release flow does not regenerate it): the docs-center mirrors
+### of the root documents had not been regenerated - the site's Known issues,
+### README and Interfaces pages carried fix1
+
+`docs/root/KNOWN_ISSUES.md`、`README.md`、`INTERFACES.md` 等是根目录文档的生成
+镜像（`tools/gen_api_docs.py --pages --md`，`docs/root/` 里每个文件的第一行写着
+GENERATED mirror），站点的 Docs 中心与 wiki 读的是镜像，不是根文件。fix2 的文档
+提交（`dfdad0e69`）更新了根文件，镜像却没有随之重新生成：`make api-docs` 只生成
+数据文件，不带 `--pages`，所以镜像一步没有跑。结项阶段的线上核对
+（`evidence/wp-11b-fix2/release/release-online-check.txt`）发现：站点的 Known
+issues 页里没有任何 KI-WP11B-22…28 条目，README 页仍把 fix1 写成当前版本——
+也就是官网上“KNOWN_ISSUES.md 已更新”这一条在发行建立后的一段时间里并不成立。
+
+已重新生成（提交 `6e84d01cd`）：八个镜像、`docs/data/stats.json` 与 INTERFACES.md
+的源码行数（208,723 → 208,729：`8f8d3c2b1` 的驱动修复加了六行，上一次生成早于
+它）；命令页没有变化。站点重新发布后线上核对通过。
+
+没有改的两点，如实：(1) 发行流程本身（`tools/build_release.sh`）不重新生成这些
+镜像，靠人记得在文档改动之后跑 `--pages --md`；是否把它加进发行构建由用户决定
+（结项报告 §15.4）。(2) 中文镜像 `docs/zh/root/KNOWN_ISSUES.md` 早于本包就长期
+没有同步（其中 KI-WP11B 各条为 0），本包没有动它。

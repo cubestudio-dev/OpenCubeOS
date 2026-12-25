@@ -218,10 +218,14 @@ nic_thru: byte verification 100% PASS
 
 这几步只能在本报告提交之后做：线上要核对的是含本报告的站点，镜像要镜像的是含收尾记录的最终提交。所以本报告里**没有它们的结果**。它们的记录分两处：
 
-- 随收尾提交入库（站点发布之后只提交证据文件不需要再发布站点——站点不含 `evidence/`）：最终站点构建与发布 `release/release-site-build-final.txt`、`release/release-ghpages-publish-final.txt`；线上核对（只读一遍：四个下载件与 `dist/` 逐字节相同——ISO 回环一致、站点数据文件与本地相同、带版本的页面 HTTP 200、Release 的资产摘要）`release/release-online-check.txt`；wiki 同步（`tools/sync_wiki.sh`）`release/release-wiki-sync.txt`；CI run 记录 `release/release-ci-run-<id>.txt` 与最终的 `release/ci-granularity.txt`；
+- 随收尾提交入库（站点发布之后只提交证据文件不需要再发布站点——站点不含 `evidence/`）：最终站点构建与发布 `release/release-site-build-final.txt`、`release/release-ghpages-publish-final.txt`；线上核对（只读一遍：四个下载件与 `dist/` 逐字节相同——ISO 回环一致、站点数据文件与本地相同、带版本的页面 HTTP 200、Release 的资产摘要）`release/release-online-check.txt`；wiki 同步（`tools/sync_wiki.sh`）`release/release-wiki-sync.txt`；CI run 记录 `release/release-ci-run-<id>.txt` 与最终的 `release/ci-granularity.txt`；中间几次站点发布与核对的记录带 `-report`、`-mirrors` 后缀，Pages 的部署记录在 `release/release-ghpages-deployments.txt`；
 - 只在交付目录 `/home/z/projects/OpenCubeOS/download/WP-11b-fix2/closing-records/`：最后一个提交自己的 CI run（它的记录入库需要再一个提交）与私密镜像同步（它是最后一步，镜像之后再提交会让镜像再次落后）。
 
 结论在交付说明里。
+
+### 11.5 文档镜像没有随文档重新生成（线上核对时发现）
+
+`docs/root/KNOWN_ISSUES.md`、`README.md`、`INTERFACES.md` 是根目录文档的生成镜像（`tools/gen_api_docs.py --pages --md`），站点的 Docs 页读的是镜像。本包的文档提交更新了根文件，镜像没有重新生成（`make api-docs` 只生成数据，不带 `--pages`）：第一次线上核对时，站点的 Known issues 页没有任何 KI-WP11B-22…28 条目，README 页仍把 fix1 写成当前版本。已重新生成（提交 `6e84d01cd`；顺带更正了 INTERFACES.md 与 `docs/data/stats.json` 的源码行数 208,723 → 208,729——`8f8d3c2b1` 的驱动修复加的六行），站点重新发布。记在 KNOWN_ISSUES.md 的 KI-WP11B-29。发行流程本身不生成镜像，是否加进去由用户决定（§15.4）。
 
 ## 十二、本地化：手册、Token、规约
 
@@ -295,6 +299,7 @@ nic_thru: byte verification 100% PASS
 12. **站点发布脚本的 Token 文件。** `tools/publish_site.py` 从固定路径 `/tmp/.gh-token-pub` 读 Token；那个文件随 `/tmp` 下的目录被沙箱清掉了。为了发布，我把公开仓 Token 文件复制回那个路径（mode 600，只在沙箱本地）。
 13. **发行之后的一次多余重建。** 文档提交之后跑了 `make ota`，它在 `build/` 里重新生成了内核与 ISO，构建号是 661（比发行多一个提交）；那个 OTA 包（摘要 `fd74c3ad…`）与那个 ISO 没有被用于 Release，`build/opencube.iso` 已从 `dist` 恢复为发行 ISO，`build/opencube.elf` 仍是 661 的产物（没有用到）。Release 的四个资产都是 17:25（UTC+8）以构建 660 构建的那一批。
 14. **发布被门禁拒绝一次、发布被我停掉一次、一次推送连接超时。** 本报告提交之后的站点发布被占位内容门禁拒绝（§九：豁免条目比句子窄），改正后重来；随后的一次发布在读完远端树之后被我停掉（为了让报告的这一段补充先上线），没有上传任何东西，gh-pages 头没有变；报告提交的第一次推送连接 github.com 超时（131 s，git rc=128，没有任何东西到达远端），约一分钟后重推成功。
+15. **文档镜像没有随文档重新生成。** 见 §11.5：到结项的线上核对才看到站点的 Docs 页还是 fix1 的内容。从第一次站点发布到镜像更正上线之间，官网的 Known issues / README / Interfaces 页没有本包的更新，而 Release 与下载件已经在线。
 
 ### 15.4 需要用户决定的事
 
@@ -305,6 +310,7 @@ nic_thru: byte verification 100% PASS
 5. **两处早于本包、没有改的站点数据不一致**：`website/assets/history-data.js` 里 `3.0.0-WP-01`、`3.0.0-WP-04`、`3.0.0-WP-regression-bisect-and-system-stability-fix` 各出现两条；历史索引页上几个更早的计数（fix1 报告 §12.3 已记录）。本包没有顺手修改。
 6. **KI-WP11B-23、KI-WP11B-24 的其余驱动、KI-WP11B-28** 是否立项处理。
 7. **三个 Release 没有历史深度页、也不在历史索引表里**：`v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1`、`v3.0.0-WP-10d-storage-sd-mmc-and-partition`、`v3.0.0-WP-11a-intel-wired-nic`（Releases API 共 119 个 Release）。早于本包，没有顺手补；是否补由用户决定。
+8. **是否把镜像生成加进发行流程**（在 `tools/build_release.sh` 或 `make all` 的文档一步里跑 `gen_api_docs.py --pages --md`，KI-WP11B-29），以及是否同步长期没有维护的中文镜像 `docs/zh/root/KNOWN_ISSUES.md`。
 
 ## 十六、结论
 
