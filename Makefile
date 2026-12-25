@@ -99,7 +99,7 @@ SEABIOS_DIR  ?= $(OC_TOOLS)/share/seabios
 # release builds ran with the WP-04 default still set, so the shipped
 # ISO banners say 3.0.0-WP04 - a build-parameter miss, fixed here for
 # every future build (the released artifacts themselves stay as-is).
-OC_RELEASE_VERSION ?= 3.0.0-WP-11b-realtek-wired-nic-fix2
+OC_RELEASE_VERSION ?= 3.0.0-WP-11b-realtek-wired-nic-fix3
 # BUG-0347 (RUNTIME): monotonic build id baked into the kernel and
 # published by the server-side version.json - makes the update check a
 # numeric comparison instead of a string equality (see svc_selfhost_update.h).
@@ -970,3 +970,12 @@ endif # ARCH dispatch
 api-docs:
 	python3 $(OC_ROOT)/tools/gen_api_docs.py --help-capture $(OC_ROOT)/evidence/help_a_runtime.txt \
 		--l1-registry $(OC_ROOT)/evidence/help_a_runtime.txt
+
+# ---- WP-11b-fix3: the Chinese mirrors of the root documents ----------
+# docs/zh/root/*.md are generated from the root files through the
+# translation memory tools/docs/zh_root_tm.json (KI-WP11B-29: the
+# hand-maintained mirrors went stale).  Run after editing a root document
+# or the memory; the release flow runs it too (tools/build_release.sh
+# step 5).  Coverage per document: docs/zh/root/.zh-mirror-report.txt.
+zh-docs:
+	python3 $(OC_ROOT)/tools/docs/gen_zh_root.py
