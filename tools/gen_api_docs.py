@@ -81,9 +81,19 @@ STAT_DIRS = [
 
 # Generated data blobs excluded from the line count - same exclusion the
 # README verification command applies (font/pinyin/boot-image data files
-# are machine-generated, not hand-written source).
+# are machine-generated, not hand-written source).  WP-11b-fix3: the
+# pattern names the blobs of the CURRENT tree.  Until then it carried
+# pre-restructure names and matched none of six generated blobs (the
+# 9,582-line font table among them, 13,243 lines together) - and one of
+# them, solib_data.h (the embedded shared library), is rewritten by every
+# build, so the published total depended on whether a tree had been
+# built (208,912 and 208,906 at one and the same commit).  The two
+# hand-written declaration headers (core_boot_grubdata.h,
+# ocire/ocire_cn_font_data.h) are source and stay counted.
 STAT_EXCLUDE = re.compile(
-    r"(chinese_font_data|pinyin_data|pinyin_phrase_data|l0_i18n_data|grub_boot_data|userprogs_data)")
+    r"(chinese_font_data|font_chinese_data|console_font_data|ocbl_font_data"
+    r"|pinyin_data|pinyin_phrase_data|l0_i18n_data|lib_i18n_data"
+    r"|i18n_lang_data|grub_boot_data|userprogs_data|solib_data)")
 
 DECL_START = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_ \t\*]*\**\s+\**([a-z0-9_]+)\s*\(")
@@ -722,15 +732,25 @@ def extract_v1_interface_baseline():
 
 
 def extract_stats():
-    """Per-directory file and line counts over C/asm/h sources."""
-    stats = {"dirs": {}, "total_lines": 0, "total_files": 0}
+    """Per-directory file and line counts over C/asm/h sources.
+
+    The count does not depend on the state of a tree: generated data
+    blobs are left out whether or not a build has rewritten them, so an
+    unbuilt checkout, a built tree and the release worktree enumerate
+    alike."""
+    stats = {"dirs": {}, "total_lines": 0, "total_files": 0, "excluded_generated": 0}
     exts = (".c", ".h", ".S")
     for d in STAT_DIRS:
         files = 0
         lines = 0
         base = os.path.join(ROOT, d)
         for root, _dirs, names in os.walk(base):
+            if "generated" in root:
+                stats["excluded_generated"] += sum(1 for nm in names if nm.endswith(exts))
+                continue
             for nm in names:
+                if nm.endswith(exts) and STAT_EXCLUDE.search(nm):
+                    stats["excluded_generated"] += 1
                 if (nm.endswith(exts) and "generated" not in root
                         and not STAT_EXCLUDE.search(nm)):
                     files += 1
@@ -1309,7 +1329,25 @@ def main():
         capture = capture_help_via_qemu(args.qemu)
     # v2: the source-extracted table is the authority; a runtime
     # capture (when given) cross-checks the L0 half only.
-    with open(os.path.join(args.out, "commands.json"), "w") as f:
+    # WP-11b-fix3: a run without the registry and without a capture
+    # (neither --l1-registry, --help-capture nor --qemu) knows only the ush
+    # built-ins and the L0 half.  It used to overwrite docs/data/commands.json
+    # with that 9-row table, and every number derived from the file (MANIFEST,
+    # the website, the dictionary gate) followed.  Refuse to replace a richer
+    # fact source with a poorer extraction; `make api-docs` and the release
+    # flow both pass the captures.
+    _cmds_path = os.path.join(args.out, "commands.json")
+    if not (args.l1_registry or args.help_capture or args.qemu) and os.path.exists(_cmds_path):
+        try:
+            _have = json.load(open(_cmds_path, encoding="utf-8")).get("count_v2_surface", 0)
+        except Exception:
+            _have = 0
+        if _have > len(cmds):
+            sys.exit("gen_api_docs: REFUSING to overwrite %s - this run has no "
+                     "--l1-registry / --help-capture / --qemu input and would write "
+                     "%d commands over the existing %d (use `make api-docs`, which "
+                     "passes the captures)" % (_cmds_path, len(cmds), _have))
+    with open(_cmds_path, "w") as f:
         json.dump({"count_v2_surface": len(cmds),
                    "count_hidden": sum(1 for c in cmds if c.get("hidden")),
                    "config_tui": config_tui_state()[0],
@@ -1367,12 +1405,15 @@ def main():
     # only, so l1apps/ contributes its 9 .c files, not all 36 program
     # files (25 .asm + 2 .ld are outside the extension set, same as
     # the README verification command).
-    stats["note"] = ("Counts .c/.h/.S sources under the 9 STAT_DIRS "
-                     "(core arch drivers services recovery tui chinese "
-                     "boot l1apps); generated data blobs excluded, and "
-                     "l1apps/ .asm/.ld program files are not counted "
-                     "(9 of its 36 files are .c) - the same exclusions "
-                     "the README verification command applies.")
+    stats["note"] = ("Counts .c/.h/.S sources under the %d STAT_DIRS (%s); "
+                     "%d generated data blobs excluded (the 'generated/' "
+                     "directories and the files named by STAT_EXCLUDE), and "
+                     "the .asm/.ld program files of ocos/l1apps are not "
+                     "counted - the same exclusions the README verification "
+                     "command applies; the figure is the same in an unbuilt "
+                     "checkout and after any build."
+                     % (len(STAT_DIRS), " ".join(STAT_DIRS),
+                        stats["excluded_generated"]))
     with open(os.path.join(args.out, "stats.json"), "w") as f:
         json.dump(stats, f, indent=1)
     print(f"gen_api_docs: stats.json - {stats['total_files']} files, "

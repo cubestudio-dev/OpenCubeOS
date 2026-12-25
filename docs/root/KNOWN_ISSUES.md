@@ -3522,7 +3522,7 @@ fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 To
 fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、
 lapic-and-iso9660-fix、happy-new-year-2027、11b、11b-fix1、11b-fix2；EN 索引页
 列出这份清单，本包之后新增的 Release 都带两页）。(2) 已知问题：`docs/zh/root/KNOWN_ISSUES.md`
-的 101 个条目都有中文标题；其中 32 条的源文本正文本身就是中文（KI-WP11B-22 起
+的 102 个条目都有中文标题；其中 33 条的源文本正文本身就是中文（KI-WP11B-22 起
 的全部条目都在内），其余 64 条的正文是英文原文——每条上面有一行可见的标记
 （“以下正文为英文原文”），生成器的报告逐文档计数（`evidence/presentation-audit/zh-mirror-report.txt`）。
 根文档其余各页已全译（README 8/8、ARCHITECTURE 8/8、FAQ 9/9；BUILDING 14 条里
@@ -3544,3 +3544,40 @@ KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本�
 风险大于收益，也超出本补充包的范围（规格 4.3：“确实无法修复或属范围外的，说明
 原因并记入 KNOWN_ISSUES.md”）。本包对它的全部诚实结论是：这是设计上的共享，已知，
 没有在任何测试里造成过失败；本包没有新的测量，也没有新的结论。
+
+### KI-WP11B-43 (WP-11b-fix3, FOUND and FIXED - the caliber names the generated blobs
+### of the current tree): the source-line figure moved with the last build
+
+发现过程：本包的发行构建（`tools/build_release.sh`）第 5 步写出的 `docs/data/stats.json`
+是 208,906 行，而同一提交上手写的各处页面是 208,912 行。逐文件比对两棵树，唯一
+不同的文件是 `ocos/kernel/solib_data.h`——内嵌共享库 libfoo.so 的字节数组，每次构建由
+`tools/build_solib.py` 重写：仓库里的副本 861 行（库 13552 字节），发行工作树里重新
+生成的副本 855 行（13456 字节）。也就是说，这个文件被算进了“源码行数”，而它的内容
+取决于这棵树最近一次是怎么构建的。两次构建的库为何相差 96 字节，没有查
+（环境里编译器与链接器路径不同是可能的原因）；把它排除之后，这个差异不再影响任何
+数字。
+
+再往下查：口径的注释写的是“生成的数据块不计入（字体、拼音、启动镜像数据文件是
+机器生成的，不是手写源码）”，但排除模式用的还是目录重构之前的文件名——
+`chinese_font_data` 匹配不到 `svc_font_chinese_data.c`，`l0_i18n_data` 匹配不到
+`core_lib_i18n_data.c`。共有六个生成数据块一直在口径之内，合计 13,243 行：
+`ocos/services/font/src/svc_font_chinese_data.c` 9582、`ocos/kernel/core_lib_i18n_data.c`
+2403、`ocos/kernel/solib_data.h` 861、`ocos/kernel/core_console_font_data.c` 271、
+`ocbl/efi/ocbl_font_data.c` 110、`ocos/kernel/core_i18n_lang_data.c` 16。README 写着
+“不含生成的数据块”，而这 13,243 行生成数据一直算在里面——这句话此前并不成立。
+
+修复：`tools/gen_api_docs.py` 的 `STAT_EXCLUDE` 改为匹配当前树里的名字（加上
+`font_chinese_data`、`console_font_data`、`ocbl_font_data`、`lib_i18n_data`、
+`i18n_lang_data`、`solib_data`）。两个手写的声明头（`core_boot_grubdata.h`、
+`ocire/ocire_cn_font_data.h`）是源码，仍然计入。结果：**195,669 行、896 个文件**；
+未构建的检出、构建之后的主树、发行工作树三处枚举相同（逐目录比对过）。`stats.json`
+的说明字段改为由 `STAT_DIRS` 生成，并写出被排除的生成文件数（15：`generated/` 目录
+里的加上按名字排除的）。README 及中文镜像、FAQ、文档索引、INTERFACES、MANIFEST、
+网站数据都按这个数字更新；`tools/audit/verify_website_facts.sh` 新增 S 节，每次运行
+都重新枚举，`stats.json` 与树不一致即 FAIL，核对时用树的数字而不是文件的数字。
+更早的包（fix2 及以前的历史页、报告、发行说明）里的行数是用旧模式数的，含这
+13,243 行；它们是当时的记录，没有回改。
+
+顺带修掉的一个坑：不带 `--l1-registry` / `--help-capture` 运行 `tools/gen_api_docs.py`
+会把 327 行的 `docs/data/commands.json` 覆盖成 9 行（本包里真发生过一次，从提交里
+恢复）；现在生成器拒绝这种降级覆盖（`make api-docs` 与发行流程都带这两个参数）。

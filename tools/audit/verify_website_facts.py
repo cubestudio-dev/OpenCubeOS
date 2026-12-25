@@ -257,8 +257,32 @@ def main():
     facts_path = a.facts or os.path.join(ROOT, "build/fact-source.json")
     F = json.load(open(facts_path, encoding="utf-8"))
     stats = json.load(open(os.path.join(ROOT, "docs/data/stats.json"), encoding="utf-8"))
-    F["_stats_files"] = int(stats["total_files"])
-    F["_stats_lines"] = format(int(stats["total_lines"]), ",")
+    # The fact source of the line count is itself a generated file, so it can
+    # be stale against the tree - and every surface quoting the old total would
+    # then agree with it for the wrong reason (WP-11b-fix3: the scheduler
+    # self-test landed after the last `make api-docs`, and every hand-written
+    # figure matched the stale file instead of the tree).  The enumeration is
+    # recomputed here: a stale stats.json fails the gate (section S) and the
+    # checks below use the tree's numbers, not the file's.
+    stale = None
+    gen = os.path.join(ROOT, "tools/gen_api_docs.py")
+    if os.path.exists(gen):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("gen_api_docs", gen)
+        try:
+            g = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(g)
+            g.ROOT = ROOT
+            now = g.extract_stats()
+            stale = ((int(stats["total_lines"]), int(stats["total_files"]))
+                     != (now["total_lines"], now["total_files"]))
+            F["_stats_files"] = now["total_files"]
+            F["_stats_lines"] = format(now["total_lines"], ",")
+        except Exception as e:                       # never hide a figure behind a broken import
+            stale = "generator failed: %s" % e
+    if stale is None or isinstance(stale, str):
+        F["_stats_files"] = int(stats["total_files"])
+        F["_stats_lines"] = format(int(stats["total_lines"]), ",")
     allow_path = os.path.join(ROOT, "tools/audit/website_facts_allow.json")
     ALLOW = json.load(open(allow_path, encoding="utf-8")) if os.path.exists(allow_path) else []
     IF = json.load(open(os.path.join(ROOT, "docs/data/interfaces.json"), encoding="utf-8"))
@@ -479,6 +503,17 @@ def main():
             row("online", "ISO sha256 == site-data.js", h[:16] + "…", (want.group(1) if want else "")[:16] + "…",
                 bool(want) and want.group(1) == h)
         result("H four assets reachable", worst == 0 and st == 200, "see the table")
+
+    # ---- S. fact-source freshness
+    print("=== S. fact-source freshness (docs/data/stats.json against the tree)")
+    if stale is None:
+        result("S stats.json freshness", True, "generator not found; the file's figures are used")
+    elif isinstance(stale, str):
+        result("S stats.json freshness", False, stale + "; the file's figures are used")
+    else:
+        result("S docs/data/stats.json == the tree's enumeration (%s lines, %d files)" % (F["_stats_lines"], F["_stats_files"]),
+               not stale, "stats.json says %s lines, %d files - run `make api-docs`"
+               % (format(int(stats["total_lines"]), ","), int(stats["total_files"])))
 
     # ---- report
     out_dir = a.out_dir or os.path.join(ROOT, "evidence/website-facts")

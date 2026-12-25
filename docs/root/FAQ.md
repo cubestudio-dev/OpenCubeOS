@@ -38,7 +38,7 @@ site).
 
 **Is it Linux?**
 No. Not a fork, not a distro. Every line of the system's source
-(208,906 lines by the `make api-docs` caliber of `docs/data/stats.json`:
+(195,669 lines by the `make api-docs` caliber of `docs/data/stats.json`:
 kernel, drivers, services, boot chain and the ring-3 programs) is
 original code under Apache 2.0. It does not run Linux binaries; it
 runs its own small ELF user programs (see `ocos/l1apps/` and the `run`

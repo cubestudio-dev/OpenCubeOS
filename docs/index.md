@@ -60,5 +60,5 @@ the file that implements what they describe.
   families plus one placeholder, on the WP-08 driver framework
   (metadata, device tree, power hooks, hotplug, failure
   isolation, deterministic init order)
-- 208,906 lines of original source across 902 files (`make api-docs` caliber)
+- 195,669 lines of original source across 896 files (`make api-docs` caliber)
 - Apache 2.0, every file SPDX-tagged

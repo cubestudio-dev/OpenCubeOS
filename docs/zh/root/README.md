@@ -7,12 +7,7 @@
 
 # Open Cube OS
 
-OpenCubeOS 曾于 2026-12-20（UTC+8）因维护者环境问题暂停开发。开发环境于 2026-12-23（UTC+8）
-重建并通过基线门禁（四组件构建零错误零警告、L1 回归 33/33、严格矩阵 BIOS+UEFI 双绿）；
-2026-12-24 交付工作包 WP-11b-realtek-wired-nic（Realtek 有线网卡），同日交付其补充包
-WP-11b-realtek-wired-nic-fix1，2026-12-25 交付第二个补充包 WP-11b-realtek-wired-nic-fix2，
-2026-12-26 交付第三个 WP-11b-realtek-wired-nic-fix3——见“当前发行”。已发布的版本、文档与
-发行资产保持可用。本通告随状态变化更新。CubeStudio 团队对 OpenCubeOS 的投入不变——项目不会中止。
+<!-- 这里不需要再加入状态信息，修改其他部分即可！ -->
 
 **一个从零写起、启动进入 ring 3 的 x86_64 内核。**
 
@@ -58,7 +53,7 @@ Open Cube OS 是 **L0 + L1**：
   向导在检查更新之前，先经 DHCP 修复缺失的 IP、经 `abdisk` 修复缺失的
   A/B 磁盘）、`direct` 显式透传，以及零功能损失的经典逐字分发。
 
-- **不是 Linux 的分支。** 902 个文件中 208,906 行原创 C/汇编，
+- **不是 Linux 的分支。** 896 个文件中 195,669 行原创 C/汇编，
   Apache 2.0 许可（核实：见下文*数据*）。
 - **PC 平台去到哪儿，它就启动到哪儿：** 经 OCBL（树内引导加载器）的
   一个混合 BIOS + UEFI ISO（512 字节实模式 stage 1 / EFI 入口，
@@ -160,9 +155,12 @@ Release 与私有镜像持有逐字节一致的副本。
 下列全部数字在构建时由机器核实（`make api-docs` 写入
 `docs/data/*.json`；每项都附上 README 的核实命令）：
 
-- **源代码**：902 个文件、208,906 行——ocos/（内核、驱动、服务、
+- **源代码**：896 个文件、195,669 行——ocos/（内核、驱动、服务、
   interface、l1apps）+ ocbl/ + ocire/，含头文件，不含生成的数据块
-  （生成器的口径：`tools/gen_api_docs.py` 的 `STAT_DIRS`/`STAT_EXCLUDE`）。
+  （生成器的口径：`tools/gen_api_docs.py` 的
+  `STAT_DIRS`/`STAT_EXCLUDE`；未构建的检出与构建之后数字相同。WP-11b-fix3
+  之前排除模式写的是重构前的文件名，六个生成数据块——13,243 行——被算了
+  进去，总数随是否构建过而异；更早的包所给的数字含这些行）。
   核实：
   `python3 tools/gen_api_docs.py && python3 -c "import json;d=json.load(open('docs/data/stats.json'));print(sum(v['lines'] for v in d['dirs'].values()))"`
 - **命令**：327 条不同的命令——316 个 ring-3 注册表应用（一条命令 =

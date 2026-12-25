@@ -37,7 +37,7 @@ ush 内建，`help` 两者皆是、只计一次）去查看和控制机器。
 
 **它是 Linux 吗？**
 不是。不是分支，不是发行版。系统源码的每一行（按
-`docs/data/stats.json` 的 `make api-docs` 口径为 208,906 行：内核、
+`docs/data/stats.json` 的 `make api-docs` 口径为 195,669 行：内核、
 驱动、服务、启动链与 ring-3 程序）都是 Apache 2.0 下的原创代码。
 它不运行 Linux 二进制；它运行自己的小型 ELF 用户程序（见
 `ocos/l1apps/` 与 `run` 命令）。

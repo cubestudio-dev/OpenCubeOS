@@ -3,8 +3,7 @@
 <div align="center">
 
 # Open Cube OS
-
-OpenCubeOS paused development on 2026-12-20 (UTC+8) because of maintainer environment issues. The development environment was rebuilt on 2026-12-23 (UTC+8) and passes the baseline gates (four-component build with zero errors and zero warnings, L1 regression 33/33, strict matrix BIOS+UEFI both green); on 2026-12-24 the work package WP-11b-realtek-wired-nic (Realtek wired NICs) and, the same day, its supplementary package WP-11b-realtek-wired-nic-fix1 were delivered, on 2026-12-25 the second supplementary package WP-11b-realtek-wired-nic-fix2, and on 2026-12-26 the third, WP-11b-realtek-wired-nic-fix3 - see "Current release". Released versions, documentation, and release assets remain available. This notice will be updated as the status changes. The CubeStudio team remains committed to OpenCubeOS - the project will not be discontinued.
+<!-- 这里不需要再加入状态信息，修改其他部分即可！ -->
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
@@ -85,8 +84,8 @@ Open Cube OS is **L0 + L1**:
   updates), `direct` explicit passthrough, and classic verbatim
   dispatch with zero functionality loss.
 
-- **Not a Linux fork.** 208,906 lines of original C/assembly across
-  902 files under Apache 2.0 (verify: see *Stats* below).
+- **Not a Linux fork.** 195,669 lines of original C/assembly across
+  896 files under Apache 2.0 (verify: see *Stats* below).
 - **Boots everywhere the PC platform goes:** one hybrid BIOS + UEFI
   ISO through OCBL, the in-tree bootloader (512-byte real-mode
   stage 1 / EFI entry, 16→32→64-bit long mode, dynamic disk scan) -
@@ -194,10 +193,15 @@ All numbers below are machine-verified at build time
 (`make api-docs` writes `docs/data/*.json`; the README verification
 command is quoted per item):
 
-- **Source code**: 208,906 lines across 902 files - ocos/ (kernel,
+- **Source code**: 195,669 lines across 896 files - ocos/ (kernel,
   drivers, services, interface, l1apps) + ocbl/ + ocire/, headers
   included, generated data blobs excluded (the generator caliber:
-  `tools/gen_api_docs.py` `STAT_DIRS`/`STAT_EXCLUDE`).  Verify:
+  `tools/gen_api_docs.py` `STAT_DIRS`/`STAT_EXCLUDE`; the figure is the
+  same in an unbuilt checkout and after any build. Until WP-11b-fix3 the
+  exclusion pattern named pre-restructure files, so six generated blobs
+  - 13,243 lines - were counted and the total differed between a built
+  and an unbuilt tree; figures of earlier packages include them).
+  Verify:
   `python3 tools/gen_api_docs.py && python3 -c "import json;d=json.load(open('docs/data/stats.json'));print(sum(v['lines'] for v in d['dirs'].values()))"`
 - **Commands**: 327 distinct - 316 ring-3 registry apps (one command =
   one app = one folder under `ocos/l1apps/`, the 8 merged mega-apps
