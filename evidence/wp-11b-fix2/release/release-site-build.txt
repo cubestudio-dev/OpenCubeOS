@@ -1,0 +1,25 @@
+site build before the first publish of this release (command: website/build.sh, run from website/)
+date: 2026-12-25T12:02:40Z (file time of the log: 2026-12-25 19:43:57 UTC+8)
+--- syncing docs/ -> docs-src/docs/ (build-time copy) ---
+    1239 markdown pages
+--- building the docs center ---
+
+> opencubeos-website@1.0.0 docs:build
+> vitepress build docs-src
+
+
+  vitepress v1.6.4
+
+- building client + server bundles...
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32m✓[0m building client + server bundles...
+- rendering pages...
+[32m✓[0m rendering pages...
+build complete in 46.78s.
+--- assembling out/ (facade + docs center) ---
+    out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
+build.sh: done.

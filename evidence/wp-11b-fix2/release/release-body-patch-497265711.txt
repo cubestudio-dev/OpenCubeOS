@@ -1,0 +1,31 @@
+==== Release body corrected on 2026-12-25T11:52:59Z (PATCH of the body only; name, tag, assets untouched)
+release id 497265711; token last4 W0F4
+reason: the CI paragraph attributed the missing run of one
+push to the platform as a fact; the reflog shows no entry for that commit, so whether it
+reached the remote alone is not shown, and the pushes were not spaced by 60 s each.
+
+OLD paragraph:
+Every commit of this package was pushed alone, one push per commit. Each push got its own workflow run and passed, except one: a tools-only commit (`96b998da5`, the gate scripts; nothing in it is compiled by CI's `make all`) got no run from the platform, as an earlier push did before it. That is the platform's behaviour, recorded with the API query in `evidence/wp-11b-fix2/release/ci-granularity.txt`; the head run covers the final commit.
+
+NEW paragraph:
+Every push command of this package carried one commit, and the next push started only after the previous one had returned. The pushes were not spaced by a pause of 60 s each: the first five came 5-10 s apart, and so did the two pushes around the commit named below (4 s); only the later ones lay minutes to hours apart. At the time this Release was created, 11 commits followed the base; 10 of them have a workflow run whose head is that commit, and every one of those runs passed. One commit has no run of its own: `96b998da5` (tools only - the gate scripts; nothing in it is compiled). The local remote-tracking reflog has no entry for it either, so whether it reached the remote by a push of its own is not shown. Its files are in the tree of the next run (`b4525904c`, passed) and of every later green run, and the head run covers the final commit. Recorded from the API and the reflog in `evidence/wp-11b-fix2/release/ci-granularity.txt`.
+==== Release body corrected on 2026-12-25T11:57:08Z (PATCH of the body only; name, tag, assets untouched)
+release id 497265711; token last4 W0F4
+reason: the injection matrix (boot/injection/build659-matrix.txt) shows NO MEDIUM at all 8 injected delays; the body said 7 of 8.
+
+OLD:
+build 659 comes up NO MEDIUM at every delay from 1.5 ms to 300 ms (7 of 8 boots), this release normally at all of them.
+
+NEW:
+build 659 comes up NO MEDIUM at every one of the 8 delays from 1.5 ms to 300 ms (8 of 8 injected boots; without injection it boots normally), this release normally at all 9.
+
+==== Release body corrected on 2026-12-25T11:57:14Z (PATCH of the body only; name, tag, assets untouched)
+release id 497265711; token last4 W0F4
+reason: same count in the Chinese summary: the injection matrix shows NO MEDIUM at all 8 injected delays; the body said 7 of 8.
+
+OLD:
+把模拟器主循环的通知延后 1.5 ms–300 ms 做故障注入：构建 659 在 8 档里 7 档启动为 NO-MEDIUM，本发行在每一档都正常。
+
+NEW:
+把模拟器主循环的通知延后 1.5 ms–300 ms 做故障注入：构建 659 在 8 档全部启动为 NO-MEDIUM（不注入时正常），本发行在 0 与 8 档共 9 次全部正常。
+

@@ -1,0 +1,17 @@
+1 release build: kernel and OCIRE                    OK    version-parity: OK - kernel and OCIRE agree (3.0.0-WP-11b-realtek-wired-nic-fix2 build 660)
+2 website/assets/site-data.js                        OK    version 3.0.0-WP-11b-realtek-wired-nic-fix2 build 660 date 2026-12-25
+3 website/update.json                                OK    version 3.0.0-WP-11b-realtek-wired-nic-fix2 build 660
+3 website/update-v2.json                             OK    version 3.0.0-WP-11b-realtek-wired-nic-fix2 build 660
+3 website/public/update.json                         OK    version 3.0.0-WP-11b-realtek-wired-nic-fix2 build 660
+3 website/public/update-v2.json                      OK    version 3.0.0-WP-11b-realtek-wired-nic-fix2 build 660
+4 README.md                                          OK    1 occurrence(s) of the version
+4 docs/zh/root/README.md                             OK    1 occurrence(s) of the version
+4 INTERFACES.md                                      OK    4 occurrence(s) of the version
+5 guest boot loader banner (seq660-boot-l01-0001-NORMAL.log.txt) OK    OCBL 3.0.0 boot loader (3.0.0-WP-11b-realtek-wired-nic-fix2 build 660)
+5 guest boot menu banner                             OK    Open Cube OS Boot Loader (3.0.0-WP-11b-realtek-wired-nic-fix2 build 660)
+6 build number                                       OK    git rev-list --count 8f8d3c2b1 = 639, Makefile offset +21 -> 660; the banners say 660 (Makefile: OC_KERNEL_BUILD ?= $(shell expr $$(git -C $(OC_ROOT) rev-list --count HEAD 2>/dev/null || echo 0) + $(OC_KERNEL_BUILD_OFFSET)))
+  (the release ISO was built from 8f8d3c2b1; the commits after it carry documents, evidence and site data only - see 7)
+7 tag -> commit                                      OK    v3.0.0-WP-11b-realtek-wired-nic-fix2 is a tag object 386424bdc, peels to dfdad0e69
+7 tag tree = code commit (compiled paths)            OK    git diff --stat 8f8d3c2b1..dfdad0e69 -- ocos ocbl ocire ocse tools tests include Makefile: empty
+  tag subject: Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix2 (build 660)
+other `3.0.0-WP-11b-...` strings in those files: 3.0.0-WP-11b-realtek-wired-nic in website/assets/site-data.js; 3.0.0-WP-11b-realtek-wired-nic-fix1 in website/assets/site-data.js

@@ -17,3 +17,10 @@
 # the thing it forbids.
 不写不带 BUG- 编号或工作包引用的 ?// TODO # docs/zh/dev/coding-style.md
 No `?// TODO`? without a BUG- number # docs/dev/coding-style.md
+
+# WP-11b-fix2 closing report - it describes what this gate scans for and
+# quotes the sentences that placeholder_allow.txt exempts (the fix1 report's
+# and the coding-style page's); the three sentences are prose about the gate.
+句子级扫描（TODO、FIXME、TBD、DRAFT、`（待定）`、草稿标记等） # fix2 report §九: names what the gate scans for
+条豁免是 fix1 报告里引用的“草稿页”字样 # fix2 report §九: quotes the exempted sentence of the fix1 report
+豁免项是 coding-style 页的 TODO 示例与 fix1 报告里引用的“草稿页”字样 # fix2 report §11.2: quotes what the publisher reported as exempt

@@ -1,20 +1,31 @@
 # WP-11b-fix2 4.7: CI trigger granularity - one commit per push
-# written 2026-12-25T11:34:37Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
+# written 2026-12-25T11:52:05Z by scripts/fix2_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
 # workflow: .github/workflows/build.yml (on: push, branches: [main]); token last4: W0F4
 # base (the last commit before the first push of this package): 3043a0776
 
-9 commits, pushed one at a time (git push <sha>:refs/heads/main; the next push only after the previous one returned, with a pause of at least 60 s):
-- bdfc0b1a4  51736143085 completed/success  2026-12-25T06:01:10Z  | WP-11b-fix2: L0 strings of the fix2 changes (en/zh), regenerated data
-- 771d1d88a  51736159279 completed/success  2026-12-25T06:01:17Z  | WP-11b-fix2: page-table ownership by frame, and a process slot is not a zombie's (KI-WP11B
-- bdb478e35  51736170602 completed/success  2026-12-25T06:01:23Z  | WP-11b-fix2: wget prints the whole body, TCP recovers from loss, UDP carries a checksum (K
-- f2138f589  51736191789 completed/success  2026-12-25T06:01:32Z  | WP-11b-fix2: the boot without programs, Q35 without programs, and /tmp (KI-WP11B-13 item 3
-- ee1b35649  51736202580 completed/success  2026-12-25T06:01:37Z  | WP-11b-fix2: six L1 tests assert what they meant to test (KI-WP11B-21)
-- 96b998da5  NO RUN CREATED  | WP-11b-fix2: gates that read the real verdict (KI-WP11B-21, KI-WP11B-19)
-- b4525904c  51737094678 completed/success  2026-12-25T06:08:34Z  | WP-11b-fix2: placeholder gate before anything is built or published (4.7)
-- 17b9f7c42  51737104922 completed/success  2026-12-25T06:08:39Z  | release: version 3.0.0-WP-11b-realtek-wired-nic-fix2
-- 8f8d3c2b1  51762174704 completed/success  2026-12-25T09:21:38Z  | WP-11b-fix2: a dropped drive select cost the boot its medium (KI-WP11B-13 item 3)
+11 commits after the base. Every push command of this package pushed one commit
+(git push <sha>:refs/heads/main) and the next push started only after the previous one
+had returned. What the platform did with each push is the 'run' column (API); when
+the local remote-tracking ref was moved by a successful push is the 'reflog' column
+(git reflog show origin/main; local clock, UTC+8). The pushes were NOT spaced by a
+pause of 60 s each: the first six followed each other within seconds, the later ones
+minutes to hours apart (work lay in between). Read the two columns together:
+- bdfc0b1a4  run: 51736143085 completed/success  2026-12-25T06:01:10Z  | reflog: 2026-12-25T14:01:09 | WP-11b-fix2: L0 strings of the fix2 changes (en/zh), regenerated data
+- 771d1d88a  run: 51736159279 completed/success  2026-12-25T06:01:17Z  | reflog: 2026-12-25T14:01:16  (7 s after the previous entry)  < 60 s | WP-11b-fix2: page-table ownership by frame, and a process slot is not 
+- bdb478e35  run: 51736170602 completed/success  2026-12-25T06:01:23Z  | reflog: 2026-12-25T14:01:21  (5 s after the previous entry)  < 60 s | WP-11b-fix2: wget prints the whole body, TCP recovers from loss, UDP c
+- f2138f589  run: 51736191789 completed/success  2026-12-25T06:01:32Z  | reflog: 2026-12-25T14:01:31  (10 s after the previous entry)  < 60 s | WP-11b-fix2: the boot without programs, Q35 without programs, and /tmp
+- ee1b35649  run: 51736202580 completed/success  2026-12-25T06:01:37Z  | reflog: 2026-12-25T14:01:36  (5 s after the previous entry)  < 60 s | WP-11b-fix2: six L1 tests assert what they meant to test (KI-WP11B-21)
+- 96b998da5  run: NO RUN CREATED  | reflog: no entry (no successful push through the named remote moved
+  the tracking ref to this commit)  | WP-11b-fix2: gates that read the real verdict (KI-WP11B-21, KI-WP11B-1
+- b4525904c  run: 51737094678 completed/success  2026-12-25T06:08:34Z  | reflog: 2026-12-25T14:08:33  (417 s after the previous entry) | WP-11b-fix2: placeholder gate before anything is built or published (4
+- 17b9f7c42  run: 51737104922 completed/success  2026-12-25T06:08:39Z  | reflog: 2026-12-25T14:08:37  (4 s after the previous entry)  < 60 s | release: version 3.0.0-WP-11b-realtek-wired-nic-fix2
+- 8f8d3c2b1  run: 51762174704 completed/success  2026-12-25T09:21:38Z  | reflog: 2026-12-25T17:21:36  (192 min after the previous entry) | WP-11b-fix2: a dropped drive select cost the boot its medium (KI-WP11B
+- dfdad0e69  run: 51778808150 completed/success  2026-12-25T11:35:52Z  | reflog: 2026-12-25T19:35:51  (134 min after the previous entry) | WP-11b-fix2: evidence, KNOWN_ISSUES entries and the release documents 
+- 7f9dfe11c  run: 51779548139 completed/success  2026-12-25T11:42:10Z  | reflog: 2026-12-25T19:42:08  (377 s after the previous entry) | release(website): asset data of the release cut from the tag
 
 Query (API, actions/runs?branch=main): runs created per push, newest first
+  51779548139  7f9dfe11c  event=push  completed/success  created 2026-12-25T11:42:10Z  updated 2026-12-25T11:45:03Z  release(website): asset data of the release cut from the tag
+  51778808150  dfdad0e69  event=push  completed/success  created 2026-12-25T11:35:52Z  updated 2026-12-25T11:39:00Z  WP-11b-fix2: evidence, KNOWN_ISSUES entries and the release documents…
   51762174704  8f8d3c2b1  event=push  completed/success  created 2026-12-25T09:21:38Z  updated 2026-12-25T09:24:24Z  WP-11b-fix2: a dropped drive select cost the boot its medium (KI-WP11…
   51737104922  17b9f7c42  event=push  completed/success  created 2026-12-25T06:08:39Z  updated 2026-12-25T06:11:19Z  release: version 3.0.0-WP-11b-realtek-wired-nic-fix2
   51737094678  b4525904c  event=push  completed/success  created 2026-12-25T06:08:34Z  updated 2026-12-25T06:12:31Z  WP-11b-fix2: placeholder gate before anything is built or published (…
@@ -73,19 +84,22 @@ Query (API, actions/runs?branch=main): runs created per push, newest first
   48265949976  2deac239b  event=push  completed/failure  created 2026-12-09T08:58:11Z  updated 2026-12-09T09:00:33Z  chore: verify git push throughput over SSH-443
   47652187043  bf4dd2791  event=push  completed/failure  created 2026-12-06T12:57:55Z  updated 2026-12-06T13:00:10Z  evidence: the WP-legacy-tech-debt-cleanup delivery report
   47652024297  445c9ce1e  event=push  completed/failure  created 2026-12-06T12:56:04Z  updated 2026-12-06T12:57:56Z  docs: the 3.0.0-WP-legacy-tech-debt-cleanup release page and site data
-  47647503332  02b0a3c81  event=push  completed/failure  created 2026-12-06T12:07:40Z  updated 2026-12-06T12:09:36Z  release: 3.0.0-WP-legacy-tech-debt-cleanup
-  47615558113  11e889c7b  event=push  completed/failure  created 2026-12-06T05:58:03Z  updated 2026-12-06T06:00:13Z  evidence: re-run every gate against the PUBLISHED ISO
 
-commits with a run: 8 of 9; without a run: 1
+commits with a run of their own: 10 of 11; without a run: 1; without a reflog entry: 1
 
-96b998da5: no run was created for this push (tools only: the gate scripts; nothing in it is
-    compiled by CI's `make all`).  Its push returned 0 only after about five
-    minutes and the next push followed 3 s later; the platform created a run for
-    that next push but none for this one.  The same file set is in every later
-    tree (green runs), so the head run covers it.  From then on every push is
-    followed by a pause of at least 60 s.
+96b998da5: no workflow run has this commit as its head, and the local remote-tracking
+    reflog has no entry for it (see the table: 'no entry'). A push through
+    the named remote that returns successfully leaves such an entry. A note
+    written at the time says the push command returned 0 after about five
+    minutes; its output is not saved and the two facts are not reconciled.
+    So whether this commit reached the remote by a push of its own or with
+    the next push is NOT SHOWN. If it travelled with the next push, that was
+    one push of two commits with a run for its head only - the case the
+    rule is about. What is shown: the tree of the next run (b4525904c,
+    success) contains this commit, and the commit changed no compiled file
+    (the gate scripts it added are run by no CI step).
 
 8f8d3c2b1: the first push attempt failed at the network level (`Recv failure: Connection
-    reset by peer`, git rc=128, nothing reached the remote); the same single
-    commit was pushed again about four minutes later and the run was created
-    for it.
+    reset by peer`, git rc=128, nothing reached the remote, no reflog entry);
+    the same single commit was pushed again about four minutes later and the
+    run was created for it.

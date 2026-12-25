@@ -1,0 +1,47 @@
+reading remote tree ...
+remote blobs: 4000
+WARNING: 68 stale paths on gh-pages are absent from /home/z/projects/OpenCubeOS/work/OpenCubeOS/website/out; pass --prune-stale to remove them
+placeholder check: 1240 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1240 file(s) (5 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1252 files, 244.5 MB
+blob cache entries: 0
+  50/1252
+  100/1252
+  150/1252
+  200/1252
+  250/1252
+  300/1252
+  350/1252
+  400/1252
+  450/1252
+  500/1252
+  550/1252
+  600/1252
+  650/1252
+  700/1252
+  750/1252
+  800/1252
+  850/1252
+  900/1252
+  950/1252
+  1000/1252
+  1050/1252
+  1100/1252
+  1150/1252
+  1200/1252
+  1250/1252
+  1252/1252
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1/1 (1252 entries) -> bca03c356e
+new tree: bca03c356ea7de8c011608a1b7f27a241d907e91
+verified: 4007 blobs, 4000 kept from base, 0 pruned
+commit: 7523830d7aa477579c01ed6d5ffe277a46ed8e6a
+gh-pages -> 7523830d7aa477579c01ed6d5ffe277a46ed8e6a err: None
+publish exit=0

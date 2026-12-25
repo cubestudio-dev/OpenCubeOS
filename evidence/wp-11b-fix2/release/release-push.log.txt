@@ -1,0 +1,25 @@
+# WP-11b-fix2: push records
+# (a) The outputs of the single-commit pushes to main were not saved to files while they ran
+#     (declared in the closing report, 15.3). What is recorded here is git's own record of
+#     each successful push through the named remote: git reflog show origin/main, local clock
+#     (UTC+8), from the base 3043a0776 on. A push that failed or did not update the remote
+#     branch leaves no entry (96b998da5: no entry - see ci-granularity.txt).
+# (b) the saved output of the tag push (the only push whose output was saved at the time).
+
+## git reflog show --date=iso-strict origin/main (newest first; stops at the base)
+7f9dfe11c refs/remotes/origin/main@{2026-12-25T19:42:08+08:00}: update by push
+dfdad0e69 refs/remotes/origin/main@{2026-12-25T19:35:51+08:00}: update by push
+8f8d3c2b1 refs/remotes/origin/main@{2026-12-25T17:21:36+08:00}: update by push
+17b9f7c42 refs/remotes/origin/main@{2026-12-25T14:08:37+08:00}: update by push
+b4525904c refs/remotes/origin/main@{2026-12-25T14:08:33+08:00}: update by push
+ee1b35649 refs/remotes/origin/main@{2026-12-25T14:01:36+08:00}: update by push
+f2138f589 refs/remotes/origin/main@{2026-12-25T14:01:31+08:00}: update by push
+bdb478e35 refs/remotes/origin/main@{2026-12-25T14:01:21+08:00}: update by push
+771d1d88a refs/remotes/origin/main@{2026-12-25T14:01:16+08:00}: update by push
+bdfc0b1a4 refs/remotes/origin/main@{2026-12-25T14:01:09+08:00}: update by push
+3043a0776 refs/remotes/origin/main@{2026-12-25T08:08:21+08:00}: fetch origin main: fast-forward
+
+## tag push: scripts/fix2_push_tag.sh v3.0.0-WP-11b-realtek-wired-nic-fix2 W0F4 (the token appears by last4 only)
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ * [new tag]             v3.0.0-WP-11b-realtek-wired-nic-fix2 -> v3.0.0-WP-11b-realtek-wired-nic-fix2
+push-tag rc=0 tag=v3.0.0-WP-11b-realtek-wired-nic-fix2 -> dfdad0e69c34a592d40be2611a7bf3c1f315b507 tag object 386424bdc827706e2828213fd5e332b0e882c5f0 token last4=W0F4
