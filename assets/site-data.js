@@ -83,7 +83,7 @@ window.SITE_DATA = {
     commands: 336,
     interfaces: 239,
     syscalls: 54,
-    lines: "208,723"
+    lines: "208,729"
   },
   history: [
     { version: "3.0.0-WP-11b-realtek-wired-nic-fix1", date: "2026-12-24",
