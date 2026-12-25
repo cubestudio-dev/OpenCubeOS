@@ -53,6 +53,17 @@ void core_kcap_set_base_hook(core_kcap_hook_fn_t fn, void *ctx);
 int core_kcap_run_fn(int (*fn)(const char *), const char *arg,
                      char *out, int out_cap);
 
+/* WP-11b-fix2 (KI-WP11B-20): let the INNERMOST active capture pass its
+ * chars straight through to the console (serial tee + framebuffer)
+ * instead of collecting them, until the body switches it back off.
+ * For output that must reach the user whole - a captured body hands
+ * its buffer back through a bounded syscall buffer, so a body longer
+ * than that buffer would be cut.  The capture stays installed (nested
+ * captures are unaffected, outer captures keep collecting after it
+ * ends); with no active capture this is a no-op.  A body MUST switch it
+ * off again before returning (kcap_end/kcap_free drop the flag). */
+void core_kcap_passthrough(int on);
+
 /* Non-zero while any capture is active (used by wide-glyph writers to
  * route their bytes through the hook unconditionally). */
 int core_kcap_capturing(void);

@@ -21,6 +21,7 @@
 #include "core_mm_pmm.h"
 #include "core_lib_string.h"
 #include "core_console_screen.h"
+#include "core_kcap.h"   /* WP-11b-fix2: core_kcap_passthrough for the wget console fallback */
 #include "core_timer.h"
 #include "svc_net_tcp_cc.h"
 #include "svc_fs_vfs.h"   /* P1-3 FIX: for fs_vfs_open / VFS_O_WRONLY in net_cmd_wget */
@@ -1361,8 +1362,13 @@ static void net_arp_handle_packet(const net_arp_pkt_t *pkt, int len) {
         g_arp_reply_received = 1;
         g_stats.net_arp_replies++;
     } else if (op == 1) {
-        /* ARP request: if target is us, send reply. */
-        g_stats.net_arp_requests++;
+        /* ARP request: if target is us, send reply.
+         * WP-11b-fix2 (KI-WP11B-15): net_arp_requests counts the requests
+         * THIS station transmits (net_arp_resolve and
+         * net_arp_request_async).  It used to be incremented here for
+         * every request received, so netstat's "ARP requests" stayed 0 on
+         * a client that resolves all day.  Requests received are not
+         * counted anywhere else; they were never what the line said. */
         if (target_ip == g_ip && g_ip != 0) {
             u8 reply[sizeof(net_arp_pkt_t)];
             net_arp_pkt_t *r = (net_arp_pkt_t *)reply;
@@ -1396,6 +1402,7 @@ static void net_arp_request_async(u32 ip) {
     req->spa = htonl(g_ip);
     memset(req->tha, 0, 6);
     req->tpa = htonl(ip);
+    g_stats.net_arp_requests++;   /* WP-11b-fix2 (KI-WP11B-15): count what we send */
     eth_send(broadcast, ETH_TYPE_ARP, req_buf, sizeof(net_arp_pkt_t));
 }
 
@@ -1429,6 +1436,7 @@ int net_arp_resolve(u32 ip, u8 *mac_out) {
         u64 now = core_timer_ticks();
         /* Bounded re-request: one request every 100 ticks, max 3 total. */
         if (requests < 3 && (u32)(now - start) >= (u32)requests * 100) {
+            g_stats.net_arp_requests++;   /* WP-11b-fix2 (KI-WP11B-15) */
             eth_send(broadcast, ETH_TYPE_ARP, req_buf, sizeof(net_arp_pkt_t));
             requests++;
         }
@@ -2136,32 +2144,19 @@ static void net_ip_handle_packet(const void *data, int len) {
             break;
         case IP_PROTO_UDP: {
             /* BUG-0072 FIX: UDP checksum is optional (0 = none) but must
-             * verify when present. The RX path used to skip it entirely. */
+             * verify when present. The RX path used to skip it entirely.
+             * The verification itself: pseudo-header and segment summed
+             * into ONE raw sum and folded once (the old chained
+             * internet_checksum() calls complemented twice and rejected
+             * every valid datagram).  WP-11b-fix2 (KI-WP11B-18): the
+             * same function now serves both directions, so the boot
+             * self-test exercises exactly what the wire path runs. */
             if (payload_len >= 8) {
-                /* checksum field = bytes 6..7, network byte order
-                   (net_udp_hdr_t is defined further down in this file) */
-                const u8 *up = (const u8 *)payload;
-                u16 rx_sum = (u16)((up[6] << 8) | up[7]);
-                if (rx_sum != 0) {
-                    /* UDP checksum covers the pseudo-header (RFC 768):
-                     * src IP, dst IP, zero, protocol, UDP length. */
-                    u8 ph[12];
-                    ph[0]=(u8)(src_ip>>24); ph[1]=(u8)(src_ip>>16);
-                    ph[2]=(u8)(src_ip>>8);  ph[3]=(u8)src_ip;
-                    ph[4]=(u8)(dst>>24);    ph[5]=(u8)(dst>>16);
-                    ph[6]=(u8)(dst>>8);     ph[7]=(u8)dst;
-                    ph[8]=0; ph[9]=IP_PROTO_UDP;
-                    ph[10]=(u8)(payload_len>>8); ph[11]=(u8)payload_len;
-                    /* BUG-0072 FIX (checksum chain): accumulate pseudo-header
-                     * and segment into ONE raw sum and fold once; the old
-                     * chained internet_checksum() calls complemented twice
-                     * and rejected every valid datagram. */
-                    u32 raw = checksum_raw_add(ph, 12, 0);
-                    raw = checksum_raw_add(payload, payload_len, raw);
-                    if (checksum_fold(raw) != 0xFFFFu) {
-                        g_stats.net_rx_bad_checksum++;
-                        return;
-                    }
+                extern int net_udp_checksum_verify(u32 src_ip, u32 dst_ip,
+                                                    const void *pkt, int len);
+                if (!net_udp_checksum_verify(src_ip, dst, payload, payload_len)) {
+                    g_stats.net_rx_bad_checksum++;
+                    return;
                 }
             }
             /* BUG-0217(a): nobody owns this UDP port → answer with an
@@ -2402,6 +2397,142 @@ int net_udp_unbind(u16 port) {
     return -1;
 }
 
+/* ---- UDP checksum, both directions (RFC 768) -------------------------
+ *
+ * WP-11b-realtek-wired-nic-fix2 (KI-WP11B-18).  Until this package the
+ * software send path left the checksum field at zero ("the transmitter
+ * generated no checksum" - allowed by RFC 768, but a receiver that
+ * insists on a checksum drops such a datagram, and the capture checker
+ * of the regression counted every DNS query as bad_l4).  Now every
+ * datagram that is not checksummed by the device carries a computed
+ * checksum, and the receive side judges datagrams through the same
+ * function the self-test exercises.
+ *
+ * RFC 768: "Checksum is the 16-bit one's complement of the one's
+ * complement sum of a pseudo header of information from the IP header,
+ * the UDP header, and the data, padded with zero octets at the end (if
+ * necessary) to make a multiple of two octets."  The pseudo header
+ * carries the source address, the destination address, zero, the
+ * protocol and the UDP length.  "If the computed checksum is zero, it is
+ * transmitted as all ones (the equivalent in one's complement
+ * arithmetic).  An all zero transmitted checksum value means that the
+ * transmitter generated no checksum."
+ *
+ * internet_checksum() folds the end-around carry and complements; its
+ * lone last byte lands in the position RFC 768's zero octet leaves for
+ * it, and the value it returns is stored into the packed header field
+ * without a byte swap - both for the same reason as in
+ * net_tcp_checksum() (the sum of little-endian words is the byte swap of
+ * the sum of the wire's words, so complementing it gives a number whose
+ * little-endian store IS the wire's big-endian checksum). */
+static u16 net_udp_checksum(u32 src_ip, u32 dst_ip, const void *pkt, int len) {
+    u8 ph[12];
+    ph[0] = (u8)((src_ip >> 24) & 0xFF);
+    ph[1] = (u8)((src_ip >> 16) & 0xFF);
+    ph[2] = (u8)((src_ip >> 8) & 0xFF);
+    ph[3] = (u8)(src_ip & 0xFF);
+    ph[4] = (u8)((dst_ip >> 24) & 0xFF);
+    ph[5] = (u8)((dst_ip >> 16) & 0xFF);
+    ph[6] = (u8)((dst_ip >> 8) & 0xFF);
+    ph[7] = (u8)(dst_ip & 0xFF);
+    ph[8] = 0;
+    ph[9] = IP_PROTO_UDP;
+    ph[10] = (u8)((len >> 8) & 0xFF);      /* UDP length */
+    ph[11] = (u8)(len & 0xFF);
+    const u16 *p = (const u16 *)(const void *)ph;
+    u32 sum = 0;
+    for (int i = 0; i < 6; i++) sum += p[i];
+    return internet_checksum(pkt, len, sum);
+}
+
+/* Judge a received datagram: 1 = acceptable (checksum valid, or zero =
+ * none generated, RFC 768), 0 = wrong.  `pkt` is the UDP header and
+ * everything after it, `len` their byte count.  A datagram shorter than
+ * its header is not this function's to judge (the caller drops it). */
+int net_udp_checksum_verify(u32 src_ip, u32 dst_ip, const void *pkt, int len) {
+    if (len < 8) return 1;
+    const u8 *up = (const u8 *)pkt;
+    u16 field = (u16)((up[6] << 8) | up[7]);
+    if (field == 0) return 1;             /* no checksum was generated */
+    return net_udp_checksum(src_ip, dst_ip, pkt, len) == 0;
+}
+
+/* Boot-time self-test of both directions over the two functions above:
+ * for payload lengths from 0 to the MTU bound (odd and even, so the
+ * pad octet is exercised) a datagram is checksummed and verified, a
+ * corrupted copy must be rejected, a zero field must be accepted, and a
+ * datagram whose computed checksum is zero must go on the wire as all
+ * ones.  Returns (passed << 8 | total). */
+int net_udp_checksum_selftest(void) {
+    static const int lens[] = { 0, 1, 2, 3, 7, 8, 9, 15, 100, 577, 1466, 1492 };
+    enum { MAXLEN = 1500 };
+    u8 pkt[MAXLEN];
+    int total = 0, passed = 0, all_ok = 1;
+    u32 src = IP4(192, 168, 7, 9), dst = IP4(10, 0, 2, 2);
+    u8 *up = pkt;
+
+    for (unsigned li = 0; li < sizeof(lens) / sizeof(lens[0]); li++) {
+        int len = 8 + lens[li];
+        int ok = 1;
+        memset(pkt, 0, (usize)len);
+        for (int i = 8; i < len; i++) pkt[i] = (u8)(i * 7 + lens[li]);   /* the data */
+        up[0] = 0x30; up[1] = 0x39;                    /* source port 12345 */
+        up[2] = 0x00; up[3] = 0x35;                    /* destination port 53 */
+        up[4] = (u8)(len >> 8); up[5] = (u8)len;       /* length */
+        up[6] = 0; up[7] = 0;                          /* checksum field: zero while computing */
+        u16 c = net_udp_checksum(src, dst, pkt, len);
+        if (c == 0) c = 0xFFFFu;                       /* RFC 768: zero goes as all ones */
+        up[6] = (u8)c; up[7] = (u8)(c >> 8);           /* the field in network byte order */
+        /* receive: a computed datagram verifies; the same datagram with
+         * any one payload byte changed must fail */
+        total++;
+        if (!net_udp_checksum_verify(src, dst, pkt, len)) { ok = 0; }
+        else {
+            u8 save = pkt[len - 1];
+            pkt[len - 1] ^= 0x5A;
+            if (net_udp_checksum_verify(src, dst, pkt, len)) ok = 0;
+            pkt[len - 1] = save;
+            /* the same datagram judged for another destination fails (the
+             * pseudo header protects against misrouted datagrams) */
+            if (net_udp_checksum_verify(src, dst + 1, pkt, len)) ok = 0;
+        }
+        if (!ok) all_ok = 0;
+        passed += ok;
+    }
+    /* a zero field is "no checksum was generated": acceptable (RFC 768) */
+    total++;
+    {
+        memset(pkt, 0, 16);
+        pkt[4] = 0; pkt[5] = 16;
+        int ok = net_udp_checksum_verify(src, dst, pkt, 16) == 1;
+        if (!ok) all_ok = 0;
+        passed += ok;
+    }
+    /* the computed checksum can be zero: RFC 768 sends all ones instead.
+     * Find a two-octet payload whose datagram sums to zero (a bounded
+     * search: such a payload exists for every fixed header) and check
+     * that the all-ones datagram verifies. */
+    total++;
+    {
+        int ok = 0;
+        for (u32 v = 0; v < 0x10000u; v++) {
+            memset(pkt, 0, 12);
+            pkt[0] = 0x30; pkt[1] = 0x39; pkt[2] = 0x00; pkt[3] = 0x35;
+            pkt[4] = 0; pkt[5] = 10;                    /* UDP length 10 = 8 + 2 */
+            pkt[8] = (u8)(v >> 8); pkt[9] = (u8)v;      /* the two payload octets */
+            if (net_udp_checksum(src, dst, pkt, 10) == 0) {
+                pkt[6] = 0xFF; pkt[7] = 0xFF;         /* transmitted as all ones */
+                ok = net_udp_checksum_verify(src, dst, pkt, 10) == 1;
+                break;
+            }
+        }
+        if (!ok) all_ok = 0;
+        passed += ok;
+    }
+    (void)all_ok;
+    return (passed << 8) | total;
+}
+
 int net_udp_send(u32 dst_ip, u16 dst_port, u16 src_port, const void *data, int len) {
     /* P0-7 FIX: bound the payload to the MTU. Previously any len > 1492
      * overflowed the 1500-byte stack buffer. */
@@ -2412,13 +2543,20 @@ int net_udp_send(u32 dst_ip, u16 dst_port, u16 src_port, const void *data, int l
     h->src_port = htons(src_port);
     h->dst_port = htons(dst_port);
     h->length = htons((u16)(8 + len));
-    /* WP-11b-fix1 (KI-WP11B-13): the stack sends UDP without a checksum
-     * (0) unless the active device computes it in hardware; then the field
-     * carries the pseudo-header sum for the device. */
+    /* WP-11b-fix1 (KI-WP11B-13): when the active device computes the
+     * checksum in hardware, the field carries the pseudo-header sum for
+     * the device.  WP-11b-fix2 (KI-WP11B-18): otherwise the stack
+     * computes the checksum itself (RFC 768); zero is sent as all ones. */
     svc_net_offload_tx_t oreq;
     int hw = svc_net_offload_tx_prepare(IP_PROTO_UDP, g_ip, dst_ip, 8 + len, &oreq);
-    h->checksum = hw ? oreq.l4_partial : 0;
+    h->checksum = 0;
     memcpy(buf + 8, data, len);
+    if (hw) {
+        h->checksum = oreq.l4_partial;
+    } else {
+        u16 c = net_udp_checksum(g_ip, dst_ip, buf, 8 + len);
+        h->checksum = c ? c : 0xFFFFu;
+    }
     return net_ip_send_req(dst_ip, IP_PROTO_UDP, buf, 8 + len, hw ? &oreq : 0);
 }
 
@@ -2506,9 +2644,17 @@ typedef enum {
  * "tiny non-zero window" an almost full rx_buf advertises (64 bytes), so
  * that window can always be honoured (net_tcp_send_raw). */
 #define TCP_RX_HEADROOM 64
-/* WP-09 fix: out-of-order receive cache sizing */
-#define TCP_OOO_MAX 4
-#define TCP_OOO_SEG 1024
+/* WP-09 fix: out-of-order receive cache sizing.
+ * WP-11b-fix2 (KI-WP11B-13 item 2): the cache held four segments of at
+ * most 1024 bytes, so every full-size segment (the MSS clamp is 1480)
+ * that arrived ahead of a gap was dropped and had to be recovered by a
+ * peer RTO - one segment per RTO on a lossy link.  The cache now covers
+ * the whole advertised receive window: 6 x 1480 = 8880 bytes, more than
+ * the 8192-byte rx_buf the window is computed from, and no segment is
+ * longer than the MSS clamp - every segment the peer may legally send
+ * fits. */
+#define TCP_OOO_MAX 6
+#define TCP_OOO_SEG 1480
 typedef struct {
     net_tcp_state_t state;
     u32 remote_ip;
@@ -2576,6 +2722,9 @@ typedef struct {
     u16 ooo_len[TCP_OOO_MAX];
     u8  ooo_data[TCP_OOO_MAX][TCP_OOO_SEG];
     int ooo_count;
+    /* WP-11b-fix2: SYNs re-sent by net_tcp_connect (0..2) */
+    u8  syn_retransmits;
+    u32 syn_seq_last;             /* sequence number of the last re-sent SYN */
 } net_tcp_conn_t;
 
 /* WP-10-wireless_bluetooth: this table is 32 * sizeof(net_tcp_conn_t)
@@ -2977,6 +3126,33 @@ static int net_tcp_send_raw(net_tcp_conn_t *c, u8 flags, const void *data, int l
  * table (which lives further down, next to net_tcp_listen). */
 static int net_tcp_port_in_use(u16 port);
 
+/* WP-11b-fix2 (KI-WP11B-08): SYN retransmission timing inside the
+ * connect wait - see net_tcp_connect. */
+#define TCP_SYN_RTO_TICKS 100u    /* 1 s at OC_TIMER_HZ 100 */
+#define TCP_SYN_MAX_SENDS 3u     /* t = 0, 1 s, 2 s */
+
+/* Re-send the SYN of a SYN-SENT connection with the SAME sequence
+ * number - ISS, not SND.NXT (RFC 793: SND.NXT = ISS+1 stays; only the
+ * first SYN consumed a sequence number).  The peer answers ISS, and the
+ * SYN-SENT receive path only accepts a SYN-ACK acknowledging SND.NXT: a
+ * re-sent SYN at ISS+1 (the first version of this function, caught by
+ * the drop-one-SYN run against scripts/fix2_tcp_peer.py) made every
+ * connect fail.  The connection is owned across the transmit for the
+ * same reason the first SYN is (the KI-WP11B-08 race: an interrupt poll
+ * must not see a half-accounted send).  With no SYN-SENT connection it
+ * does nothing. */
+static void net_tcp_syn_retransmit(net_tcp_conn_t *c) {
+    if (!c || c->state != TCP_SYN_SENT) return;
+    net_tcp_tx_own(c);
+    u32 nxt = c->our_seq;
+    c->our_seq = nxt - 1;   /* the SYN goes out with ISS again */
+    net_tcp_send_raw(c, TCP_SYN, NULL, 0);
+    c->syn_seq_last = nxt - 1;   /* what went out (the self-test reads it) */
+    c->our_seq = nxt;
+    net_tcp_tx_release(c);
+    if (c->syn_retransmits < 255) c->syn_retransmits++;
+}
+
 int net_tcp_connect(u32 dst_ip, u16 dst_port) {
     net_tcp_conn_t *c = net_tcp_alloc_conn();
     if (!c) return -1;
@@ -3051,13 +3227,32 @@ int net_tcp_connect(u32 dst_ip, u16 dst_port) {
 
     /* Wait for SYN-ACK. */
     u64 start = core_timer_ticks();
+    u32 syns_sent = 1;   /* the first SYN went out above */
     while ((core_timer_ticks() - start) < 300) {  /* 3 second timeout */
         net_poll();
         if (c->state == TCP_ESTABLISHED) {
             return (int)(c - g_tcp_conns);
         }
+        /* WP-11b-fix2 (KI-WP11B-13 item 4): a peer that refuses the
+         * connection answers the SYN with RST; the receive path (RFC 793
+         * SYN-SENT: "connection refused") has then closed it and
+         * released the slot.  Report the refusal at once.  Until now the
+         * loop only looked for ESTABLISHED and a refused connect waited
+         * out the whole budget. */
+        if (!c->in_use || c->state == TCP_CLOSED) return -1;
+        /* WP-11b-fix2 (KI-WP11B-08): the SYN is retransmitted while the
+         * connect is still SYN-SENT - one per second, three at most,
+         * inside the same 3 s budget (RFC 1122 4.2.2.17 / RFC 6298's
+         * 1 s initial RTO for a SYN).  Until now exactly one SYN went
+         * out: a SYN or SYN-ACK lost once made the connect fail,
+         * unrecoverable inside the budget. */
+        if (c->state == TCP_SYN_SENT && syns_sent < TCP_SYN_MAX_SENDS &&
+            (core_timer_ticks() - start) >= (u64)syns_sent * TCP_SYN_RTO_TICKS) {
+            net_tcp_syn_retransmit(c);
+            syns_sent++;
+        }
     }
-    c->in_use = 0;
+    if (c->state == TCP_SYN_SENT) c->in_use = 0;   /* still ours: release */
     return -1;
 }
 
@@ -3631,6 +3826,13 @@ void net_tcp_handle_packet(u32 src_ip, const void *data, int len) {
         int in_window = SEQ_LE(rcv_next, seq) && SEQ_LT(seq, rcv_next + rcv_wnd);
         if (c->state == TCP_SYN_RCVD)
             in_window = (seq == rcv_next);
+        /* WP-11b-fix2 (KI-WP11B-13 item 4): in SYN-SENT a refusal is
+         * an RST acknowledging OUR SYN (RFC 793 p. 70: "SEG.ACK =
+         * SND.NXT"), whatever sequence number the peer's RST carries
+         * (mainstream stacks put 0 there).  In SYN-SENT nothing has been
+         * received, so the ACK is the whole proof. */
+        if (c->state == TCP_SYN_SENT && (flags & TCP_ACK) && ack == c->our_seq)
+            in_window = 1;
         if (in_window) {
             c->state = TCP_CLOSED;
             c->in_use = 0;
@@ -6377,6 +6579,11 @@ int net_cmd_lspci(const char *args) {
     return 0;
 }
 
+/* WP-11b-fix2: how long the body phases of wget keep waiting for the
+ * next segment before they give up (net_recv() reports "no data yet"
+ * as -1; Phase 1's header wait uses the same span). */
+#define WGET_IDLE_SECS 30
+
 int net_cmd_wget(const char *args) {
     if (!args[0]) {
         screen_console_puts(l0_tr_("net_core_usage_wget_wget_port_path"));
@@ -6459,6 +6666,15 @@ int net_cmd_wget(const char *args) {
     strcpy(buf, l0_tr_("net_core_connecting_to")); strcat(buf, ipstr);
     strcat(buf, ":"); u64_to_str(port, n_tmp); strcat(buf, n_tmp);
     strcat(buf, path); strcat(buf, use_tls ? " (TLS)\n" : "\n");
+    /* WP-11b-fix2 (KI-WP11B-20): the connection progress goes straight to
+     * the console (core_kcap_passthrough).  The kernel capture hands a
+     * body's output back to the caller through a bounded buffer - the
+     * wget app passes 4096 bytes - so a console fallback longer than
+     * that would be cut, and the progress lines printed before it would
+     * have surfaced only after the body.  Result lines ("Saved ...") stay
+     * captured as before: passthrough is switched off below before the
+     * body knows whether it saves or prints. */
+    core_kcap_passthrough(1);
     screen_console_puts(buf);
 
     /* WP-09: HTTPS path — use TLS */
@@ -6467,6 +6683,7 @@ int net_cmd_wget(const char *args) {
         /* WP-09-FIX BUG-022: use a 16 KiB response buffer instead of one
          * 4 KiB page — larger HTTPS responses were silently truncated. */
         enum { WGET_TLS_BUFSZ = 16384 };
+        core_kcap_passthrough(0);
         u8 *resp = (u8 *)(uintptr_t)mem_pmm_alloc_contig(WGET_TLS_BUFSZ / PMM_PAGE_SIZE);
         if (!resp) { screen_console_puts(l0_tr_("net_core_out_of_memory")); return 1; }
         int n = net_tls_https_get(ip, (u16)port, host, path, resp, WGET_TLS_BUFSZ);
@@ -6489,8 +6706,11 @@ int net_cmd_wget(const char *args) {
                 strcat(b, l0_tr_("net_core_bytes_to_wget_https_html"));
                 screen_console_puts(b);
             } else {
-                /* Print to console */
+                /* Print to console - the whole body (WP-11b-fix2: in a
+                 * passthrough window, see net_cmd_wget's comment). */
+                core_kcap_passthrough(1);
                 for (int k = body_start; k < n; k++) screen_console_putc(resp[k]);
+                core_kcap_passthrough(0);
             }
         } else {
             char b[40]; strcpy(b, l0_tr_("net_core_tls_failed_code")); u64_to_str((u64)(-n), n_tmp); strcat(b, n_tmp); strcat(b, ")\n");
@@ -6510,6 +6730,7 @@ int net_cmd_wget(const char *args) {
         return 1;
     }
     screen_console_puts("Connected.\n");
+    core_kcap_passthrough(0);
 
     /* Send HTTP GET. */
     char request[256];
@@ -6644,11 +6865,68 @@ int net_cmd_wget(const char *args) {
     strcat(fpath, fname);
     int fd = fs_vfs_open(fpath, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC);
     if (fd < 0) {
-        /* If VFS create fails, print to console as fallback. */
+        /* WP-11b-realtek-wired-nic-fix2 (KI-WP11B-20): on a read-only root
+         * (the release CD) "wget" could never save anything.  The boot
+         * provides a writable /tmp (KI-WP11B-21), so the download goes
+         * there - said on the console - and only when that fails too does
+         * the console fallback run. */
+        char tpath[96];
+        strcpy(tpath, "/tmp/");
+        strcat(tpath, fname);
+        int tfd = fs_vfs_open(tpath, VFS_O_WRONLY | VFS_O_CREAT | VFS_O_TRUNC);
+        if (tfd >= 0) {
+            fd = tfd;
+            strcpy(fpath, tpath);
+            strcpy(buf, l0_tr_("net_core_wget_root_not_writable_saving_to"));
+            strcat(buf, fpath);
+            strcat(buf, "\n");
+            screen_console_puts(buf);
+        }
+    }
+    if (fd < 0) {
+        /* If VFS create fails, print to console as fallback - the WHOLE
+         * body.  Until WP-11b-fix2 this printed the body bytes that
+         * happened to arrive together with the headers (at most 500 of
+         * them) and returned; a server that sends the body in a segment
+         * of its own left the console empty.
+         *
+         * WP-11b-fix2 (KI-WP11B-20) - two more limits found while
+         * verifying that on a 13,685-byte page; the console stopped at
+         * body byte 4,066, without the closing report: (a) Phase 2 still
+         * took net_recv()'s "no data yet" (-1) for a dead connection
+         * (the BUG-WP11A-12 pattern of Phase 1) and (b) the whole output
+         * of this body is collected by the kernel capture (core_kcap)
+         * and handed back to the wget app through its 4096-byte syscall
+         * buffer - whatever does not fit never reaches the console, not
+         * even the closing report.  So the fallback prints in a
+         * passthrough window (straight to the serial tee and the
+         * framebuffer, see core_kcap_passthrough) and Phase 2 retries -1
+         * within an idle budget.  The passthrough window ends with the
+         * report line, so the capture resumes for whatever follows. */
+        core_kcap_passthrough(1);
         screen_console_puts(l0_tr_("net_core_wget_cannot_create_file_printing_to_console"));
-        int show = body_received > 500 ? 500 : body_received;
-        for (int k = 0; k < show; k++) screen_console_putc(rbuf[body_start + k]);
+        for (int k = 0; k < body_received; k++) screen_console_putc(rbuf[body_start + k]);
+        int total_shown = body_received;
+        u64 last_data = core_rtc_unix_now();
+        while (total_shown < content_length) {
+            int n = net_recv(sock, rbuf, RBUF_CAP);
+            if (n < 0) {   /* no data yet: wait within the idle budget */
+                if (core_rtc_unix_now() - last_data >= WGET_IDLE_SECS) break;
+                continue;
+            }
+            if (n == 0) break;  /* the peer closed the connection */
+            for (int k = 0; k < n; k++) screen_console_putc(rbuf[k]);
+            total_shown += n;
+            last_data = core_rtc_unix_now();
+        }
         screen_console_putc('\n');
+        strcpy(buf, l0_tr_("net_core_wget_printed_prefix"));
+        u64_to_str((u64)total_shown, n_tmp); strcat(buf, n_tmp);
+        strcat(buf, l0_tr_("net_core_wget_printed_mid"));
+        u64_to_str((u64)content_length, n_tmp); strcat(buf, n_tmp);
+        strcat(buf, l0_tr_("net_core_wget_printed_tail"));
+        screen_console_puts(buf);
+        core_kcap_passthrough(0);
         kfree(rbuf);
         net_close(sock);
         return 1;
@@ -6658,12 +6936,19 @@ int net_cmd_wget(const char *args) {
     fs_vfs_write(fd, rbuf + body_start, body_received);
     int total_saved = body_received;
 
-    /* Phase 2: loop net_recv until we have all content_length bytes. */
+    /* Phase 2: loop net_recv until we have all content_length bytes.
+     * WP-11b-fix2: same -1 rule as the fallback above (and as Phase 1). */
+    u64 last_data = core_rtc_unix_now();
     while (total_saved < content_length) {
         int n = net_recv(sock, rbuf, RBUF_CAP);
-        if (n <= 0) break;  /* timeout or connection closed */
+        if (n < 0) {   /* no data yet: wait within the idle budget */
+            if (core_rtc_unix_now() - last_data >= WGET_IDLE_SECS) break;
+            continue;
+        }
+        if (n == 0) break;  /* the peer closed the connection */
         fs_vfs_write(fd, rbuf, n);
         total_saved += n;
+        last_data = core_rtc_unix_now();
     }
     fs_vfs_close(fd);
     kfree(rbuf);
@@ -6675,6 +6960,16 @@ int net_cmd_wget(const char *args) {
     screen_console_puts(l0_tr_("net_core_bytes_to"));
     screen_console_puts(fpath);
     screen_console_putc('\n');
+    /* WP-11b-fix2: a download that ended before Content-Length is said
+     * to be incomplete - "Saved N bytes" alone read as a success. */
+    if (total_saved < content_length) {
+        strcpy(buf, l0_tr_("net_core_wget_incomplete_prefix"));
+        u64_to_str((u64)total_saved, n_tmp); strcat(buf, n_tmp);
+        strcat(buf, l0_tr_("net_core_wget_incomplete_mid"));
+        u64_to_str((u64)content_length, n_tmp); strcat(buf, n_tmp);
+        strcat(buf, l0_tr_("net_core_wget_incomplete_tail"));
+        screen_console_puts(buf);
+    }
     return 0;
 }
 
@@ -6786,6 +7081,132 @@ static int net_tcp_cc_sim_test(void) {
  * inside the kernel. Covers integer_cbrt, the beta decrease, the cubic
  * growth curve at two sample points, RTO and fast-recovery bookkeeping,
  * plus a connection-level loss/congestion simulation. */
+/* WP-11b-fix2: a TCP segment header + payload as net_tcp_handle_packet
+ * takes it (no IP header).  Big-endian wire order for every field. */
+static void net_tcp_sim_seg(u8 *seg, u16 src, u16 dst, u32 seq, u32 ack,
+                            u8 flags, const u8 *payload, int len) {
+    seg[0] = (u8)(src >> 8); seg[1] = (u8)src;
+    seg[2] = (u8)(dst >> 8); seg[3] = (u8)dst;
+    for (int k = 0; k < 4; k++) seg[4 + k]  = (u8)(seq >> (24 - 8 * k));
+    for (int k = 0; k < 4; k++) seg[8 + k]  = (u8)(ack >> (24 - 8 * k));
+    seg[12] = 0x50;               /* data offset 20 bytes, no options */
+    seg[13] = flags;
+    seg[14] = 0xFF; seg[15] = 0xFF;   /* window */
+    memset(seg + 16, 0, 4);           /* checksum, urgent (not verified) */
+    if (len > 0 && payload) memcpy(seg + 20, payload, (usize)len);
+}
+
+/* Stream byte of the simulated peer: f(offset) = (offset * 7 + 13) & 0xFF
+ * (the pattern of the nic_thru witness, so a drain that re-orders bytes
+ * cannot pass). */
+static u8 net_tcp_sim_byte(u32 seq, u32 base) {
+    return (u8)(((seq - base) * 7 + 13) & 0xFF);
+}
+
+/* WP-11b-fix2 (KI-WP11B-13 item 2): receiver-side loss simulation through
+ * the REAL packet handling path.  A peer sends five full-size segments
+ * (1480 bytes = the MSS clamp); the first is lost on the wire and the
+ * four after it arrive out of order.  Checks: the four are kept in the
+ * out-of-order cache and the left edge does not move; when the
+ * retransmission fills the gap everything is drained in order and every
+ * byte is the peer's.  With the cache as it was (4 x <= 1024 bytes) the
+ * four segments did not fit and the check fails - which is what KI-13
+ * item 2 describes.  Returns 1 = pass. */
+static int net_tcp_ooo_sim_test(void) {
+    net_tcp_conn_t *c = 0;
+    for (int i = 0; i < TCP_MAX_CONNS; i++) {
+        if (!g_tcp_conns[i].in_use) { c = &g_tcp_conns[i]; break; }
+    }
+    if (!c) return 0;
+    memset(c, 0, sizeof(*c));
+    c->in_use = 1;
+    c->sock_fd = -1;
+    c->remote_ip = 0;          /* unspecified: net_ip_send drops, no frames */
+    c->local_port = 55555;
+    c->remote_port = 55556;
+    c->state = TCP_ESTABLISHED;
+    c->mss = TCP_OOO_SEG;
+    c->cwnd = 1;
+    c->ssthresh = 65535;
+    c->driver_snd_wnd = 65535;
+    c->rto = 300;
+    c->rto_deadline = core_timer_ticks() + 300;
+    c->send_tick = core_timer_ticks();
+    c->our_seq = 1000;
+    c->driver_snd_una = 1000;
+    net_tcp_cc_init(&c->cc);
+    enum { MSS_T = TCP_OOO_SEG };
+    const u32 lost_seq = 5000;
+    c->our_ack = lost_seq;
+    u8 *seg = (u8 *)kmalloc(20 + MSS_T);
+    if (!seg) { c->in_use = 0; return 0; }
+    u8 payload[MSS_T];
+    int kept = 0;
+    for (int k = 1; k <= 4; k++) {
+        u32 seq = lost_seq + (u32)k * MSS_T;
+        for (int i = 0; i < MSS_T; i++) payload[i] = net_tcp_sim_byte(seq + (u32)i, lost_seq);
+        net_tcp_sim_seg(seg, c->remote_port, c->local_port, seq, 1000, 0x18, payload, MSS_T);
+        net_tcp_handle_packet(c->remote_ip, seg, 20 + MSS_T);
+        if (c->ooo_count == k) kept++;
+    }
+    int ok_kept = (kept == 4 && c->our_ack == lost_seq && c->rx_len == 0);
+    /* The peer's fast retransmission fills the gap: everything drains. */
+    for (int i = 0; i < MSS_T; i++) payload[i] = net_tcp_sim_byte(lost_seq + (u32)i, lost_seq);
+    net_tcp_sim_seg(seg, c->remote_port, c->local_port, lost_seq, 1000, 0x18, payload, MSS_T);
+    net_tcp_handle_packet(c->remote_ip, seg, 20 + MSS_T);
+    int ok_drain = (c->rx_len == 5 * MSS_T && c->our_ack == lost_seq + 5u * MSS_T &&
+                   c->ooo_count == 0);
+    for (int i = 0; ok_drain && i < c->rx_len; i++) {
+        if (c->rx_buf[i] != net_tcp_sim_byte(lost_seq + (u32)i, lost_seq)) ok_drain = 0;
+    }
+    c->in_use = 0;
+    kfree(seg);
+    return ok_kept && ok_drain;
+}
+
+/* WP-11b-fix2 (KI-WP11B-08): the SYN re-send path.  A SYN-SENT connection
+ * (nothing leaves: the peer address is unspecified) is handed to
+ * net_tcp_syn_retransmit: the state stays SYN-SENT, SND.NXT is not moved
+ * (a re-sent SYN keeps the sequence number of the first), the counter
+ * counts, and an ESTABLISHED connection is left alone.  Then the SYN-ACK
+ * arrives through the real packet path and establishes - the check that
+ * the re-sent SYN is still the SYN the peer answers.  The wire-level
+ * proof (a peer that drops the first SYN) is a separate run.  Returns
+ * 1 = pass. */
+static int net_tcp_syn_sim_test(void) {
+    net_tcp_conn_t *c = 0;
+    for (int i = 0; i < TCP_MAX_CONNS; i++) {
+        if (!g_tcp_conns[i].in_use) { c = &g_tcp_conns[i]; break; }
+    }
+    if (!c) return 0;
+    memset(c, 0, sizeof(*c));
+    c->in_use = 1;
+    c->sock_fd = -1;
+    c->remote_ip = 0;
+    c->local_port = 55557;
+    c->remote_port = 55558;
+    c->mss = 1460;
+    c->state = TCP_SYN_SENT;
+    c->our_seq = 0x1001;         /* ISN + 1, as net_tcp_connect leaves it */
+    c->driver_snd_una = 0x1001;
+    u32 syn_seq = 0;
+    net_tcp_syn_retransmit(c);
+    syn_seq = c->syn_seq_last;
+    int ok_resend = (c->state == TCP_SYN_SENT && c->our_seq == 0x1001 &&
+                     c->driver_snd_una == 0x1001 && c->syn_retransmits == 1 &&
+                     syn_seq == 0x1000);
+    c->state = TCP_ESTABLISHED;
+    net_tcp_syn_retransmit(c);
+    if (c->syn_retransmits != 1) ok_resend = 0;
+    c->state = TCP_SYN_SENT;
+    u8 seg[20];
+    net_tcp_sim_seg(seg, c->remote_port, c->local_port, 7777, 0x1001, 0x12, NULL, 0);
+    net_tcp_handle_packet(c->remote_ip, seg, 20);
+    int ok_est = (c->state == TCP_ESTABLISHED && c->our_ack == 7778);
+    c->in_use = 0;
+    return ok_resend && ok_est;
+}
+
 int net_cmd_tcpcc_test(const char *args) {
     (void)args;
     int fails = 0;
@@ -6862,7 +7283,18 @@ int net_cmd_tcpcc_test(const char *args) {
     if (fails == 0) screen_console_puts(l0_tr_("net_core_tcpcc_test_all_pass"));
     else screen_console_puts(l0_tr_("net_core_tcpcc_test_failures"));
     int sim_ok = net_tcp_cc_sim_test();
-    return (fails == 0 && sim_ok) ? 0 : 1;
+    /* WP-11b-fix2: the two loss simulations above the command's verdict */
+    int ooo_ok = net_tcp_ooo_sim_test();
+    screen_console_puts(ooo_ok ? l0_tr_("net_core_tcpcc_ooo_kept_pass")
+                               : l0_tr_("net_core_tcpcc_ooo_kept_fail"));
+    screen_console_puts(ooo_ok ? l0_tr_("net_core_tcpcc_ooo_drain_pass")
+                               : l0_tr_("net_core_tcpcc_ooo_drain_fail"));
+    int syn_ok = net_tcp_syn_sim_test();
+    screen_console_puts(syn_ok ? l0_tr_("net_core_tcpcc_syn_resend_pass")
+                               : l0_tr_("net_core_tcpcc_syn_resend_fail"));
+    screen_console_puts(syn_ok ? l0_tr_("net_core_tcpcc_syn_establish_pass")
+                               : l0_tr_("net_core_tcpcc_syn_establish_fail"));
+    return (fails == 0 && sim_ok && ooo_ok && syn_ok) ? 0 : 1;
 }
 
 /* WP-09 mainstream: net_netfilter_test — netfilter self-test. Exercises rule matching,

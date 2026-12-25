@@ -26,6 +26,7 @@ typedef struct {
     int   cap;
     int   active;
     int   overflowed;
+    int   passthrough;   /* WP-11b-fix2: the body prints straight to the console */
 } kcap_capture_t;
 
 #define OC_KCAP_MAX 4
@@ -53,6 +54,18 @@ static int kcap_hook(void *ctx, u8 ch) {
     for (int d = g_kcap_depth - 1; d >= 0; d--) {
         kcap_capture_t *c = &g_kcap_stk[d];
         if (!c->active || !c->buf) continue;
+        if (c->passthrough) {
+            /* WP-11b-fix2 (KI-WP11B-20): the body asked for direct
+             * console output (core_kcap_passthrough).  The chars bypass
+             * the capture buffer - whose capacity would silently
+             * truncate a long body at the syscall boundary - and reach
+             * the serial tee and the framebuffer exactly as they do when
+             * no capture is active.  The capture itself stays installed:
+             * nested/outer captures are untouched and it resumes the
+             * moment the body switches passthrough off. */
+            if (g_base_hook) g_base_hook(g_base_hook_ctx, ch);
+            return 0;
+        }
         if (c->size + 1 < c->cap) {
             c->buf[c->size++] = (char)ch;
             c->buf[c->size] = 0;
@@ -98,6 +111,7 @@ static int kcap_begin(int cap) {
     g_kcap.size = 0;
     g_kcap.cap = cap;
     g_kcap.overflowed = 0;
+    g_kcap.passthrough = 0;
     g_kcap.buf[0] = 0;
     g_kcap.active = 1;
     kcap_install();
@@ -120,8 +134,22 @@ static void kcap_free(void) {
     g_kcap.size = 0;
     g_kcap.cap = 0;
     g_kcap.active = 0;
+    g_kcap.passthrough = 0;
     g_kcap_depth--;
     if (g_kcap_depth == 0) kcap_uninstall();
+}
+
+void core_kcap_passthrough(int on) {
+    /* WP-11b-fix2 (KI-WP11B-20): switch the innermost ACTIVE capture
+     * between collecting and passing its chars straight through to the
+     * console.  With no active capture it is a no-op - the output of
+     * an uncaptured body already reaches the console. */
+    for (int d = g_kcap_depth - 1; d >= 0; d--) {
+        kcap_capture_t *c = &g_kcap_stk[d];
+        if (!c->active || !c->buf) continue;
+        c->passthrough = on ? 1 : 0;
+        return;
+    }
 }
 
 int core_kcap_capturing(void) {
