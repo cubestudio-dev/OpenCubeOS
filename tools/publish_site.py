@@ -118,7 +118,11 @@ def main():
     # A file that is on gh-pages but that this build no longer produces is a
     # leftover from an older out/.  Remove it with an explicit null entry
     # (the tree API's deletion form) so the published site tracks the build.
-    stale = sorted(set(remote) - local_paths)
+    # WP-11b-fix4: downloads/ (the release assets and the history download
+    # area downloads/archive/) is written by the release flow, never by this
+    # build; a path under it is never stale.
+    stale = sorted(p for p in set(remote) - local_paths
+                   if not p.startswith('downloads/'))
     if prune and stale:
         stale_bytes = sum(
             e.get('size', 0)

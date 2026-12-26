@@ -1,0 +1,28 @@
+checked 2026-12-26T04:38:06Z against https://ocos.cubestudio.cn (gh-pages commit f4392ae1e, Pages build built; HEAD requests)
+200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso  
+200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip  bytes 17060349
+200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz  bytes 1172207
+200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso  
+200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img  
+200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/ocse-3.0.0-WP-11a-intel-wired-nic.iso  
+200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip  bytes 17330971
+200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz  bytes 1199331
+200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip  bytes 17584419
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz  bytes 1215454
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip  bytes 17683052
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz  bytes 1220971
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/ocse-3.0.0-WP-11b-realtek-wired-nic.iso  
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip  bytes 17500555
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz  bytes 1200767
+200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic.iso  
+200  downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix3.iso  
+200  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip  bytes 18143185
+200  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz  bytes 1220316
+200  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso  
+200  downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso.sha256  bytes 115
+26/26 paths answer 200

@@ -1,0 +1,46 @@
+# history download area - byte loop-back of the 21 archived assets - 2026-12-26T05:56:42Z
+# each file streamed from https://ocos.cubestudio.cn and hashed in flight; compared with the Releases API snapshot (asset digest) and the gh-pages tree (blob id)
+ 1. HTTP 200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+      Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 -> sha256 == the Release asset digest, size == the Release size
+ 2. HTTP 200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/ocse-3.0.0-WP-11a-intel-wired-nic.iso
+      Release v3.0.0-WP-11a-intel-wired-nic -> sha256 == the Release asset digest, size == the Release size
+ 3. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix1 -> sha256 == the Release asset digest, size == the Release size
+ 4. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix2 -> sha256 == the Release asset digest, size == the Release size
+ 5. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/ocse-3.0.0-WP-11b-realtek-wired-nic.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic -> sha256 == the Release asset digest, size == the Release size
+ 6. HTTP 200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip
+      Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 -> sha256 == the Release asset digest, size == the Release size
+ 7. HTTP 200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz
+      Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 -> sha256 == the Release asset digest, size == the Release size
+ 8. HTTP 200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+      Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 -> sha256 == the Release asset digest, size == the Release size
+ 9. HTTP 200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip
+      Release v3.0.0-WP-11a-intel-wired-nic -> sha256 == the Release asset digest, size == the Release size
+10. HTTP 200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+      Release v3.0.0-WP-11a-intel-wired-nic -> sha256 == the Release asset digest, size == the Release size
+11. HTTP 200  downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic.iso
+      Release v3.0.0-WP-11a-intel-wired-nic -> sha256 == the Release asset digest, size == the Release size
+12. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix1 -> sha256 == the Release asset digest, size == the Release size
+13. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix1 -> sha256 == the Release asset digest, size == the Release size
+14. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix1 -> sha256 == the Release asset digest, size == the Release size
+15. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix2 -> sha256 == the Release asset digest, size == the Release size
+16. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix2 -> sha256 == the Release asset digest, size == the Release size
+17. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic-fix2 -> sha256 == the Release asset digest, size == the Release size
+18. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip
+      Release v3.0.0-WP-11b-realtek-wired-nic -> sha256 == the Release asset digest, size == the Release size
+19. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz
+      Release v3.0.0-WP-11b-realtek-wired-nic -> sha256 == the Release asset digest, size == the Release size
+20. HTTP 200  downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic.iso
+      Release v3.0.0-WP-11b-realtek-wired-nic -> sha256 == the Release asset digest, size == the Release size
+21. HTTP 200  downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img
+      a site file that is not a Release asset (gh-pages blob f70358a4ebde) -> git blob id of the stream == the gh-pages tree blob id, size equal
+RESULT: 21 of 21 archived assets stream from the site with the expected digest / blob id and size
+loop-back exit=0

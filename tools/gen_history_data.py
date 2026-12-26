@@ -62,6 +62,11 @@ def build(root):
         row = {"version": key, "date": r["published_at"][:10], "source": "release",
                "url": r["html_url"]}
         row.update({k: s[k] for k in ("title_en", "title_zh", "body_en", "body_zh")})
+        # WP-11b-fix4: a summary may name where THIS SITE serves the ISO of its
+        # version (``downloads/archive/<version>/opencube-<version>.iso``, the
+        # history download area); the download page links that path then.
+        if s.get("iso_url"):
+            row["iso_url"] = s["iso_url"]
         if s.get("interfaces"):
             row["interfaces"] = s["interfaces"]
         row["_at"] = r["published_at"]
@@ -99,6 +104,8 @@ def render(rows, generated):
         L.append("    version: %s, date: %s, source: %s," %
                  (json.dumps(r["version"]), json.dumps(r["date"]), json.dumps(r["source"])))
         L.append("    url: %s," % json.dumps(r["url"]))
+        if "iso_url" in r:
+            L.append("    iso_url: %s," % json.dumps(r["iso_url"]))
         L.append("    title_en: %s," % json.dumps(r["title_en"]))
         L.append("    title_zh: %s," % json.dumps(r["title_zh"]))
         L.append("    body_en: %s," % json.dumps(r["body_en"]))

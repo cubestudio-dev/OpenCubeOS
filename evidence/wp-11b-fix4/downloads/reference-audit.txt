@@ -1,0 +1,108 @@
+WP-11b-fix4 (spec 4.6) - the 21 download paths removed on 2026-12-26 and put back in a history download area
+written by scripts/fix4_dl_reference_audit.py; every line below is read from the files named in the script
+
+gh-pages tree before the clean-up: 0125379a4439383d70deeb2f69450406b9728791 (a tree of the site that still held the 21 paths)
+gh-pages tree after the restore:  f4392ae1ee50bbffa02f44b41f1b02e07dd3cfc1 (commit f4392ae1ee50bbffa02f44b41f1b02e07dd3cfc1 on top of e24ff711258aa041c98135b78029ba512e9de5b3)
+paths under downloads/ in the old tree: 21; still present at the same path after the restore: 0 (the current release's files)
+
+The clean-up: the fix3 closing publish (tools/publish_site.py --prune-stale) removed every remote path that its output did not have; the 21 blobs under downloads/ went with it (the fix3 report, section 9).
+The restore: scripts/fix4_ghpages_archive.py wrote the same 21 blobs under downloads/archive/<version>/<asset> through the Git Data API (nothing was re-uploaded, no asset content changed).
+Since this package tools/publish_site.py never treats a path under downloads/ as stale.
+
+#  old path (downloads/…) -> downloads/archive/<version>/… | blob id and size, old tree == restored tree | what it is
+ 1. downloads/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso -> downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+    blob d5203755d83f size 5199872: old == restored YES
+    Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (published 2026-12-13): asset ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso, digest sha256:820a8f0dc7f6fe67..., size 5199872 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the Chinese deep page; the WP-11b release evidence
+ 2. downloads/ocse-3.0.0-WP-11a-intel-wired-nic.iso -> downloads/archive/3.0.0-WP-11a-intel-wired-nic/ocse-3.0.0-WP-11a-intel-wired-nic.iso
+    blob 06450977c1d7 size 6533120: old == restored YES
+    Release v3.0.0-WP-11a-intel-wired-nic (published 2026-12-18): asset ocse-3.0.0-WP-11a-intel-wired-nic.iso, digest sha256:560042f77c2a77a5..., size 6533120 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11a release evidence (2 files); the WP-11b release evidence
+ 3. downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso
+    blob 031972ef0acc size 5326848: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix1 (published 2026-12-24): asset ocse-3.0.0-WP-11b-realtek-wired-nic-fix1.iso, digest sha256:765df8f4c2979fad..., size 5326848 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+ 4. downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso
+    blob a388399e0817 size 5324800: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix2 (published 2026-12-25): asset ocse-3.0.0-WP-11b-realtek-wired-nic-fix2.iso, digest sha256:c18bc9131bbc5a10..., size 5324800 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+ 5. downloads/ocse-3.0.0-WP-11b-realtek-wired-nic.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic/ocse-3.0.0-WP-11b-realtek-wired-nic.iso
+    blob dfd6650ca7fb size 5236736: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic (published 2026-12-23): asset ocse-3.0.0-WP-11b-realtek-wired-nic.iso, digest sha256:3fa4e7664c496edf..., size 5236736 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11b release evidence (5 files)
+ 6. downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip -> downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip
+    blob f3e43cbe3337 size 17060349: old == restored YES
+    Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (published 2026-12-13): asset opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip, digest sha256:e49c5f2852e65b37..., size 17060349 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the Chinese deep page; the WP-11b release evidence
+ 7. downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz -> downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz
+    blob 36983caf45b8 size 1172207: old == restored YES
+    Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (published 2026-12-13): asset opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz, digest sha256:8ccb56198b47ea5b..., size 1172207 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the Chinese deep page; the WP-11b release evidence
+ 8. downloads/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso -> downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso
+    blob 30a1b5a79f79 size 10176512: old == restored YES
+    Release v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (published 2026-12-13): asset opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso, digest sha256:5f1cc9c44944daa2..., size 10176512 - size equal to the path's size
+    named in: KNOWN_ISSUES (English); docs/data/history-summaries.json; the Releases API index; the English deep page; the Chinese deep page; KNOWN_ISSUES (Chinese mirror); the WP-11b release evidence; website/assets/history-data.js
+ 9. downloads/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip -> downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-src.zip
+    blob 2751738bb5c9 size 17330971: old == restored YES
+    Release v3.0.0-WP-11a-intel-wired-nic (published 2026-12-18): asset opencube-3.0.0-WP-11a-intel-wired-nic-src.zip, digest sha256:bc8dcfa9bf4c757d..., size 17330971 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11a release evidence (2 files); the WP-11b release evidence
+10. downloads/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz -> downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz
+    blob fe7b455469bc size 1199331: old == restored YES
+    Release v3.0.0-WP-11a-intel-wired-nic (published 2026-12-18): asset opencube-3.0.0-WP-11a-intel-wired-nic-update.tar.gz, digest sha256:bc67ddecc2af92c9..., size 1199331 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11a release evidence (2 files); the WP-11b release evidence
+11. downloads/opencube-3.0.0-WP-11a-intel-wired-nic.iso -> downloads/archive/3.0.0-WP-11a-intel-wired-nic/opencube-3.0.0-WP-11a-intel-wired-nic.iso
+    blob 3437d51d4ee4 size 10262528: old == restored YES
+    Release v3.0.0-WP-11a-intel-wired-nic (published 2026-12-18): asset opencube-3.0.0-WP-11a-intel-wired-nic.iso, digest sha256:55fdde96f43ec1b9..., size 10262528 - size equal to the path's size
+    named in: docs/data/history-summaries.json; the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11a release evidence (2 files); the WP-11b release evidence; website/assets/history-data.js
+12. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip
+    blob b9cdc5f230cf size 17584419: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix1 (published 2026-12-24): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-src.zip, digest sha256:d83d0caa4562bfc7..., size 17584419 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+13. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz
+    blob 738e0ba6f301 size 1215454: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix1 (published 2026-12-24): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix1-update.tar.gz, digest sha256:d3aae25a7d3ec417..., size 1215454 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+14. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix1/opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso
+    blob ea2ea3912c0f size 10309632: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix1 (published 2026-12-24): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix1.iso, digest sha256:64472c21bd9c37b4..., size 10309632 - size equal to the path's size
+    named in: KNOWN_ISSUES (English); docs/data/history-summaries.json; the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; KNOWN_ISSUES (Chinese mirror); website/assets/history-data.js
+15. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip
+    blob e95276c1e9ba size 17683052: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix2 (published 2026-12-25): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-src.zip, digest sha256:2d88d26e4a5cc345..., size 17683052 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+16. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz
+    blob 4bfa5fea10b7 size 1220971: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix2 (published 2026-12-25): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz, digest sha256:a9c7fc9162ac6c99..., size 1220971 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page
+17. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix2/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso
+    blob 4456e1b7df1a size 10330112: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic-fix2 (published 2026-12-25): asset opencube-3.0.0-WP-11b-realtek-wired-nic-fix2.iso, digest sha256:8aa10745e365fbdf..., size 10330112 - size equal to the path's size
+    named in: docs/data/history-summaries.json; the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; website/assets/history-data.js
+18. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip
+    blob 971453687e9d size 17500555: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic (published 2026-12-23): asset opencube-3.0.0-WP-11b-realtek-wired-nic-src.zip, digest sha256:62912a797e70be2f..., size 17500555 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11b release evidence (5 files)
+19. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz
+    blob 9bb83cfe445f size 1200767: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic (published 2026-12-23): asset opencube-3.0.0-WP-11b-realtek-wired-nic-update.tar.gz, digest sha256:f5f85aed4cf0c8ea..., size 1200767 - size equal to the path's size
+    named in: the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11b release evidence (5 files)
+20. downloads/opencube-3.0.0-WP-11b-realtek-wired-nic.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic/opencube-3.0.0-WP-11b-realtek-wired-nic.iso
+    blob 31f776b4beef size 10274816: old == restored YES
+    Release v3.0.0-WP-11b-realtek-wired-nic (published 2026-12-23): asset opencube-3.0.0-WP-11b-realtek-wired-nic.iso, digest sha256:6f5c5c31547b4d69..., size 10274816 - size equal to the path's size
+    named in: docs/data/history-summaries.json; the Releases API index; the English deep page; the closing report of the package; the Chinese deep page; the WP-11b release evidence (5 files); website/assets/history-data.js
+21. downloads/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img -> downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/tmvm-data-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.img
+    blob f70358a4ebde size 17825792: old == restored YES
+    a site file that is not a Release asset: the TM-VM data disk of v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (made by tools/update_website.sh); the Release of that version holds 5 assets and none has this name
+    named in: the WP-11b release evidence
+
+Summary: 21 paths = 20 Release assets of 5 Releases + 1 site file(s) (the TM-VM data disk); 20 of the 20 asset names are names of Release assets with equal sizes; the old and the restored blob ids and sizes are equal for 21 of 21 paths.
+Versions: 3.0.0-WP-11b-realtek-wired-nic-fix2, 3.0.0-WP-11b-realtek-wired-nic-fix1, 3.0.0-WP-11b-realtek-wired-nic, 3.0.0-WP-11a-intel-wired-nic, 3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1
+
+References of the old paths:
+- in the repository: the asset NAMES are cited by the files listed per path above (the Releases API index, the English and the Chinese deep page of the version, the closing report of its package, the release evidence of the package).  None of those texts carries a site path of the form downloads/<asset>.
+- on the site: the 'Previous releases' table of the download page (website/assets/app.js) links the ISO of every row to downloads/opencube-<version>.iso unless the row carries iso_url.  For the five versions here the rows carry iso_url = downloads/archive/<version>/opencube-<version>.iso since this package (docs/data/history-summaries.json, passed through by tools/gen_history_data.py); the other rows keep the old pattern - recorded as WP-14_WP-11b-fix4-P3-52 (Reserved).
+- the in-OS update manifest (website/update.json, update-v2.json) points at the current release only.
+- outside this repository: not checked (external references to the old paths are unknown to this audit).
+- the history download area of the download page (website/download.html, #arch-table) lists the 21 restored paths with version, release date, size, status and the link.
+
+Online checks are in online-archive-check-1.txt (HEAD, every path) and loopback-1.txt (byte loop-back).
