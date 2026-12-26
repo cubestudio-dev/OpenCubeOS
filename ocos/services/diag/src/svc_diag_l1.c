@@ -786,16 +786,47 @@ static int diag_vmkernelpt(void) {
     u64 *kpdpt = (u64*)(*(u64*)kcr3 & 0x000FFFFFFFFFF000ULL);
     u64 *kpd0  = (u64*)(kpdpt[0] & 0x000FFFFFFFFFF000ULL);
     u64 pt_phys = kpd0[1] & 0x000FFFFFFFFFF000ULL;
+    u64 kernel_leaf_before = *(u64*)pt_phys;   /* kernel leaf for VA 0x200000 */
+    u64 kernel_pte_before = kpd0[1];
 
     {
         extern mem_vmm_as_t create_user_address_space(void);
         mem_vmm_as_t uas = create_user_address_space();
         if (uas == 0) { put("  FAIL: create_user_address_space failed\n"); diag_kernel_as_leave(saved); return 1; }
         put("  user AS created (copies split PD0)\n");
+
+        /* KI-42 (WP-11b-realtek-wired-nic-fix4): PD0[1] of the new user
+         * AS is a value copy of the kernel PDE.  The region is split, so
+         * that copy names THIS kernel page table unless the user side
+         * takes a table of its own.  Map one user page at 0x200000 in the
+         * user AS and check the kernel leaf and kernel data afterwards. */
+        {
+            u64 uframe = mem_pmm_alloc_frame();
+            u64 uphys = 0;
+            if (uframe == 0) { put("  FAIL: KI-42 no frame for the user page\n"); fail = 1; }
+            else {
+                int urc = mem_vmm_map_page(uas, 0x200000, uframe, VMM_FLAGS_USER);
+                if (urc != 0) { put("  FAIL: KI-42 user map_page failed\n"); fail = 1; }
+                if (mem_vmm_is_mapped_user(uas, 0x200000, 1, &uphys) != 1 || uphys != uframe) {
+                    put("  FAIL: KI-42 user page not mapped in the user AS\n"); fail = 1;
+                }
+                if (*(u64*)pt_phys != kernel_leaf_before || kpd0[1] != kernel_pte_before) {
+                    put("  FAIL: KI-42 user map rewrote the kernel page table\n"); fail = 1;
+                } else {
+                    put("  KI-42 user map left the kernel page table unchanged\n");
+                }
+                if (*probe != before) {
+                    put("  FAIL: KI-42 kernel data at 0x200000 changed by the user map\n"); fail = 1;
+                }
+            }
+        }
         mem_vmm_destroy_address_space(uas);
         put("  user AS destroyed\n");
     }
 
+    if (*(u64*)pt_phys != kernel_leaf_before || kpd0[1] != kernel_pte_before) {
+        put("  FAIL: KI-42 kernel page table differs after user-AS destroy\n"); fail = 1;
+    }
     u8 after_destroy = *probe;
     if (after_destroy != before) {
         put("  FAIL: kernel 0x200000 unreadable/corrupted after user AS destroy\n");
@@ -805,6 +836,38 @@ static int diag_vmkernelpt(void) {
         extern int mem_pmm_frame_is_free(u64 paddr);
         if (mem_pmm_frame_is_free(pt_phys)) {
             put("  FAIL: kernel PT frame was FREED by user-AS destroy (BUG-0136)\n");
+            fail = 1;
+        }
+    }
+
+    /* KI-42: the kernel's own 4 KiB page tables hold supervisor mappings
+     * only.  A leaf carrying the USER bit there is the footprint of a user
+     * mapping that landed in a table the kernel owns (measured on the
+     * unfixed kernel: 223 such leaves in the 0x600000-0x800000 table after
+     * brk growth to 0x700000). */
+    {
+        u64 tables = 0, user_leaves = 0;
+        u64 *kpml4 = (u64*)kcr3;
+        for (int i4 = 0; i4 < 512; i4++) {
+            if (!(kpml4[i4] & VMM_FLAG_PRESENT) || (kpml4[i4] & 0x80)) continue;
+            u64 *kpp = (u64*)(kpml4[i4] & 0x000FFFFFFFFFF000ULL);
+            for (int i3 = 0; i3 < 512; i3++) {
+                if (!(kpp[i3] & VMM_FLAG_PRESENT) || (kpp[i3] & 0x80)) continue;
+                u64 *kpd = (u64*)(kpp[i3] & 0x000FFFFFFFFFF000ULL);
+                for (int i2 = 0; i2 < 512; i2++) {
+                    if (!(kpd[i2] & VMM_FLAG_PRESENT) || (kpd[i2] & 0x80)) continue;
+                    u64 *kpt = (u64*)(kpd[i2] & 0x000FFFFFFFFFF000ULL);
+                    tables++;
+                    for (int i1 = 0; i1 < 512; i1++)
+                        if ((kpt[i1] & (VMM_FLAG_PRESENT | VMM_FLAG_USER)) ==
+                            (VMM_FLAG_PRESENT | VMM_FLAG_USER)) user_leaves++;
+                }
+            }
+        }
+        put("  KI-42 kernel 4K tables checked: "); put_u64(tables);
+        put("  USER leaves: "); put_u64(user_leaves); put("\n");
+        if (user_leaves != 0) {
+            put("  FAIL: KI-42 the kernel page tables carry USER leaves\n");
             fail = 1;
         }
     }

@@ -726,10 +726,12 @@ mem_vmm_as_t create_user_address_space(void) {
     u64 *pd0 = (u64*)pd0_phys;
     pdpt[0] = pd0_phys | 0x007;
 
-    /* Copy kernel PD0 entries (512 x 2MiB huge pages, supervisor-only) */
+    /* Copy kernel PD0 entries (512 x 2MiB regions, supervisor-only).  An
+     * entry of a region the kernel already split is a link to the KERNEL's
+     * 4 KiB page table: KI-42 keeps such tables read-only for this address
+     * space (walk_pt copies one before the first write). */
     u64 *mem_vmm_kern_pd0 = (u64*)(mem_vmm_kern_pdpt[0] & 0x000FFFFFFFFFF000ULL);
     for (int i = 0; i < 512; i++) pd0[i] = mem_vmm_kern_pd0[i];
-
     /* BUG-AUD-2a-001 FIX (P0, WP-fix-critical-security): PDPT[1..3]
      * (1-4 GiB) used to SHARE the kernel's PD physical pages, so any
      * kernel-side walk_pt(create=1) at >= 1 GiB (e.g. the kthread
@@ -803,37 +805,53 @@ mem_vmm_as_t create_user_address_space(void) {
      * walk can succeed for ring-0 in supervisor mode (USER bit on
      * intermediate tables is required so user code can traverse to
      * its own leaf PTEs which ARE User-flagged). */
-    pd0[2] = pt_phys | 0x007;
+    /* KI-42: tag the table as this address space's own (walk_pt and the
+     * destroy path free only tagged private tables). */
+    pd0[2] = pt_phys | 0x007 | VMM_FLAG_PT_OWNER;
 
     return pml4_phys;
 }
 
-/* WP-08a: Copy all user-accessible pages from src_as to a new address space. */
+/* WP-08a: Copy all user-accessible pages from src_as to a new address space.
+ * KI-42 (WP-11b-realtek-wired-nic-fix4): every page of the child is written
+ * through mem_vmm_map_page().  A creating walk copies a kernel-owned page
+ * table before it writes, and the leaf it writes is tagged as the child's,
+ * so the child never writes into a table the kernel owns.  The old code
+ * built the child's page tables by hand and wrote each copied leaf straight
+ * into whatever table the child's entry linked - for a region the kernel had
+ * already split, that was the kernel's live table. */
 mem_vmm_as_t copy_user_address_space(mem_vmm_as_t src_as) {
     if (src_as == 0) return 0;
     mem_vmm_as_t dst_as = create_user_address_space();
     if (dst_as == 0) return 0;
 
     u64 *src_pml4 = (u64*)src_as;
-    u64 *dst_pml4 = (u64*)dst_as;
 
-    for (int pml4_idx = 0; pml4_idx < 4; pml4_idx++) {
-        u64 pml4e = src_pml4[pml4_idx];
-        if (!(pml4e & VMM_FLAG_PRESENT)) continue;
-        u64 *src_pdpt = (u64*)(pml4e & 0x000FFFFFFFFFF000ULL);
-        u64 dst_pdpte = dst_pml4[pml4_idx];
-        if (!(dst_pdpte & VMM_FLAG_PRESENT)) continue;
-        u64 *dst_pdpt = (u64*)(dst_pdpte & 0x000FFFFFFFFFF000ULL);
+    /* PML4[0] only: every mapping of a process lives below 512 GiB, and
+     * PML4[1..3] are the kernel's own entries in every address space. */
+    if (!(src_pml4[0] & VMM_FLAG_PRESENT)) return dst_as;
+    u64 *src_pdpt = (u64*)(src_pml4[0] & 0x000FFFFFFFFFF000ULL);
 
-        for (int pdpt_idx = 0; pdpt_idx < 512; pdpt_idx++) {
-            u64 pdpte = src_pdpt[pdpt_idx];
-            if (!(pdpte & VMM_FLAG_PRESENT)) continue;
-            u64 *src_pd = (u64*)(pdpte & 0x000FFFFFFFFFF000ULL);
-            u64 dst_pdpte2 = dst_pdpt[pdpt_idx];
-            u64 *dst_pd;
-            if (!(dst_pdpte2 & VMM_FLAG_PRESENT)) {
-                u64 pd_phys = mem_pmm_alloc_frame();
-                if (pd_phys == 0) {
+    for (int pdpt_idx = 0; pdpt_idx < 512; pdpt_idx++) {
+        u64 pdpte = src_pdpt[pdpt_idx];
+        if (!(pdpte & VMM_FLAG_PRESENT)) continue;
+        u64 *src_pd = (u64*)(pdpte & 0x000FFFFFFFFFF000ULL);
+
+        for (int pd_idx = 0; pd_idx < 512; pd_idx++) {
+            u64 pde = src_pd[pd_idx];
+            if (!(pde & VMM_FLAG_PRESENT)) continue;
+            if (pde & 0x80) continue;  /* skip huge pages */
+
+            u64 *src_pt = (u64*)(pde & 0x000FFFFFFFFFF000ULL);
+            u64 region = ((u64)pdpt_idx << 30) | ((u64)pd_idx << 21);
+
+            for (int pt_idx = 0; pt_idx < 512; pt_idx++) {
+                u64 pte = src_pt[pt_idx];
+                if (!(pte & VMM_FLAG_PRESENT)) continue;
+                if (!(pte & VMM_FLAG_USER)) continue;
+                u64 src_phys = pte & 0x000FFFFFFFFFF000ULL;
+                u64 dst_phys = mem_pmm_alloc_frame();
+                if (dst_phys == 0) {
                     /* BUG-0279 FIX (A2-15b): OOM must not return a
                      * half-copied address space (the old code returned
                      * the partial dst_as and sys_fork then spawned a
@@ -843,71 +861,15 @@ mem_vmm_as_t copy_user_address_space(mem_vmm_as_t src_as) {
                     mem_vmm_destroy_address_space(dst_as);
                     return 0;
                 }
-                dst_pd = (u64*)pd_phys;
-                memset(dst_pd, 0, PMM_PAGE_SIZE);
-                dst_pdpt[pdpt_idx] = pd_phys | 0x007;
-            } else {
-                dst_pd = (u64*)(dst_pdpte2 & 0x000FFFFFFFFFF000ULL);
-            }
-
-            for (int pd_idx = 0; pd_idx < 512; pd_idx++) {
-                u64 pde = src_pd[pd_idx];
-                if (!(pde & VMM_FLAG_PRESENT)) continue;
-                if (pde & 0x80) continue;  /* skip huge pages */
-
-                u64 *src_pt = (u64*)(pde & 0x000FFFFFFFFFF000ULL);
-                u64 dst_pde = dst_pd[pd_idx];
-                u64 *dst_pt;
-
-                if (!(dst_pde & VMM_FLAG_PRESENT)) {
-                    u64 pt_phys = mem_pmm_alloc_frame();
-                    if (pt_phys == 0) {
-                        /* BUG-0279 FIX (A2-15b): OOM must not return a
-                         * half-copied address space (the old code returned
-                         * the partial dst_as and sys_fork spawned a child
-                         * on a broken AS that died at its first missing
-                         * page). Tear the partial copy down and report
-                         * failure so the fork fails cleanly. */
-                        mem_vmm_destroy_address_space(dst_as);
-                        return 0;
-                    }
-                    dst_pt = (u64*)pt_phys;
-                    memset(dst_pt, 0, PMM_PAGE_SIZE);
-                    dst_pd[pd_idx] = pt_phys | 0x007;
-                } else if (dst_pde & 0x80) {
-                    /* Split dst huge page into a PT */
-                    u64 huge_phys = dst_pde & 0x000FFFFFFFE00000ULL;
-                    u64 huge_flags = dst_pde & 0xFFF;
-                    u64 pt_phys = mem_pmm_alloc_frame();
-                    if (pt_phys == 0) {
-                        /* BUG-0279 FIX (A2-15b): same fail-closed rollback. */
-                        mem_vmm_destroy_address_space(dst_as);
-                        return 0;
-                    }
-                    dst_pt = (u64*)pt_phys;
-                    memset(dst_pt, 0, PMM_PAGE_SIZE);
-                    for (int i = 0; i < 512; i++)
-                        dst_pt[i] = (huge_phys + (u64)i * PMM_PAGE_SIZE) | (huge_flags & ~0x80ull);
-                    dst_pd[pd_idx] = pt_phys | 0x007;
-                } else {
-                    dst_pt = (u64*)(dst_pde & 0x000FFFFFFFFFF000ULL);
-                }
-
-                for (int pt_idx = 0; pt_idx < 512; pt_idx++) {
-                    u64 pte = src_pt[pt_idx];
-                    if (!(pte & VMM_FLAG_PRESENT)) continue;
-                    if (!(pte & VMM_FLAG_USER)) continue;
-                    u64 src_phys = pte & 0x000FFFFFFFFFF000ULL;
-                    u64 dst_phys = mem_pmm_alloc_frame();
-                    if (dst_phys == 0) {
-                        /* BUG-0279 FIX (A2-15b): same fail-closed rollback. */
-                        mem_vmm_destroy_address_space(dst_as);
-                        return 0;
-                    }
-                    memcpy((void*)dst_phys, (void*)src_phys, PMM_PAGE_SIZE);
-                    u64 flags = pte & 0xFFF;
-                    flags |= (pte & VMM_FLAG_NOEXEC);
-                    dst_pt[pt_idx] = dst_phys | flags;
+                memcpy((void*)dst_phys, (void*)src_phys, PMM_PAGE_SIZE);
+                u64 flags = pte & 0xFFF;
+                flags |= (pte & VMM_FLAG_NOEXEC);
+                if (mem_vmm_map_page(dst_as, region | ((u64)pt_idx << 12),
+                                     dst_phys, flags) != 0) {
+                    /* BUG-0279 FIX (A2-15b): same fail-closed rollback. */
+                    mem_pmm_free_frame(dst_phys);
+                    mem_vmm_destroy_address_space(dst_as);
+                    return 0;
                 }
             }
         }

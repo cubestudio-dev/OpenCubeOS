@@ -1,0 +1,6 @@
+l1: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1 finished 11:18:43
+deep: exit=0 === 35/35 checks passed, 0 failed ===
+step deep finished 11:19:09
+batch done
+rc=0

@@ -42,6 +42,15 @@
  * pages. Bits 9-11 are PTE/PDE "available to software" per the x86-64
  * paging spec - the CPU ignores them. */
 #define VMM_FLAG_PT_OWNER 0x400
+/* KI-42 (WP-11b-realtek-wired-nic-fix4): explicit OWNERSHIP tag on a leaf
+ * PTE.  mem_vmm_map_page() sets it on every page it maps for a NON-kernel
+ * address space, whatever the access rights are (a PROT_NONE page is
+ * still a page of that process).  mem_vmm_unmap_page() and
+ * mem_vmm_protect_page() act on tagged leaves only, and mem_vmm_is_mapped()
+ * counts them as mapped.  Kernel identity leaves - the ones a non-kernel
+ * address space inherits from the kernel's tables - never carry the tag:
+ * they are kernel state and stay read-only for that address space. */
+#define VMM_FLAG_PAGE_OWNER 0x800
 
 /* Default kernel page flags: present + writable. */
 #define VMM_FLAGS_KERNEL (VMM_FLAG_PRESENT | VMM_FLAG_WRITE)
@@ -69,11 +78,19 @@ mem_vmm_as_t mem_vmm_kernel_as(void);
 
 /* Create a new address space. Returns a PML4 physical address, or 0 on failure.
  * The new space has the kernel region mapped (so kernel code is accessible)
- * but user space is empty. */
+ * but user space is empty.
+ * KI-42: the new space starts from copies of the kernel's entries, so some
+ * of them link the KERNEL's own page tables.  Such tables are never written
+ * through: the first map that needs one copies it into a frame of this
+ * address space (walk_pt), and the kernel's table stays untouched. */
 mem_vmm_as_t mem_vmm_create_address_space(void);
 
 /* Destroy an address space and free all its page tables.
- * Do NOT call this on the kernel address space. */
+ * Do NOT call this on the kernel address space.
+ * KI-42: only tables and pages that address space owns are freed.  A table
+ * frame the kernel also links (same frame as the kernel's entry for that
+ * slot) is kernel-owned and is skipped; a leaf is freed only when it is
+ * tagged VMM_FLAG_PAGE_OWNER. */
 void mem_vmm_destroy_address_space(mem_vmm_as_t as);
 
 /* Map a virtual page to a physical page in the given address space.
@@ -81,15 +98,25 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as);
  * Returns 0 on success, -1 on failure. */
 int mem_vmm_map_page(mem_vmm_as_t as, u64 vaddr, u64 paddr, u64 flags);
 
-/* Unmap a virtual page. Returns the physical address that was mapped, or 0. */
+/* Unmap a virtual page. Returns the physical address that was mapped, or 0.
+ * KI-42: in a non-kernel address space only a leaf tagged
+ * VMM_FLAG_PAGE_OWNER can be unmapped; a kernel identity leaf (shared
+ * table or snapshot copy) makes this a no-op that returns 0. */
 u64 mem_vmm_unmap_page(mem_vmm_as_t as, u64 vaddr);
 
 /* Change protection flags of a mapped page.
- * Returns 0 on success, -1 if the page wasn't mapped. */
+ * Returns 0 on success, -1 if the page wasn't mapped.
+ * KI-42: in a non-kernel address space only a leaf tagged
+ * VMM_FLAG_PAGE_OWNER can be re-protected (a kernel identity leaf never
+ * gains USER rights this way). */
 int mem_vmm_protect_page(mem_vmm_as_t as, u64 vaddr, u64 flags);
 
 /* Query whether a virtual address is mapped. Returns 1 if mapped, 0 if not.
- * If paddr_out is non-NULL, stores the physical address. */
+ * If paddr_out is non-NULL, stores the physical address.
+ * KI-42: for the kernel address space every PRESENT leaf counts.  For any
+ * other address space only a leaf tagged VMM_FLAG_PAGE_OWNER counts: the
+ * kernel identity leaves it inherited are kernel state, not a mapping of
+ * that address space. */
 int mem_vmm_is_mapped(mem_vmm_as_t as, u64 vaddr, u64 *paddr_out);
 
 /* BUG-AUD-2a-001 FIX (P0): user-pointer validation variant - the leaf

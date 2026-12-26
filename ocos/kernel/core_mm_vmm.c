@@ -14,6 +14,7 @@
 #include "core_lib_string.h"
 #include "arch_exceptions.h"
 #include "arch_idt.h"
+#include "core_lib_klog.h"   /* KI-42: fail-loud when destroy meets an untagged table */
 
 /* Page table structure constants. */
 #define PML4_INDEX(v) (((v) >> 39) & 0x1FF)
@@ -111,6 +112,71 @@ static volatile u64 *pml4_entry_ptr(mem_vmm_as_t as, u64 vaddr) {
     return &pml4[PML4_INDEX(vaddr)];
 }
 
+/* ---- KI-42 (WP-11b-realtek-wired-nic-fix4): table ownership ------------- */
+/* The kernel identity map starts as 2 MiB huge PDEs, and every page-granular
+ * kernel operation (kthread guard pages, device windows) turns the PDE of its
+ * region into a pointer to a 4 KiB page table.  A non-kernel address space
+ * begins from copies of the kernel's entries, so each such entry names the
+ * KERNEL's live table.  While the table is shared, a map, unmap or protect
+ * the process makes inside that region lands in the kernel's own table.
+ * Measured on a default boot (evidence/wp-11b-fix4/ki42/before-*.txt): the
+ * regions 0x600000-0x800000 and 0xA00000-0xC00000 hold kthread stacks and
+ * are split before the first user process exists; brk growth to 0x700000
+ * (the p0leak regression shape) then left the kernel table with 223 USER
+ * leaves and unmapped kthread stack pages.
+ *
+ * Rule: a non-kernel address space never writes through a table the kernel
+ * owns.
+ *  - a creating walk that meets the kernel's table copies it into a frame
+ *    of its own and tags the link VMM_FLAG_PT_OWNER (the kernel's entry is
+ *    not touched);
+ *  - a non-creating walk that meets an untagged 4 KiB table returns NULL:
+ *    no leaf in it is a mapping of this address space;
+ *  - every leaf mem_vmm_map_page() writes for a non-kernel address space is
+ *    tagged VMM_FLAG_PAGE_OWNER, and unmap/protect/is_mapped act on tagged
+ *    leaves only.
+ * Kernel identity leaves stay visible in such address spaces (the copies keep
+ * them, so kernel code on a user CR3 resolves identity addresses as before)
+ * but for the owner they are a read-only snapshot. */
+/* Full flush for the current address space: toggle CR4.PGE and reload
+ * CR3 (TLB and paging-structure caches), used whenever a link of the
+ * current address space points somewhere else than before. */
+static void flush_current_as(mem_vmm_as_t as) {
+    if (as != mem_vmm_current_as()) return;
+    __asm__ volatile(
+        "mov %%cr4, %%rax\n"
+        "and $0xFFFFFFFFFFFFFF7F, %%rax\n"
+        "mov %%rax, %%cr4\n"
+        "or $0x80, %%rax\n"
+        "mov %%rax, %%cr4\n"
+        "mov %%cr3, %%rax\n"
+        "mov %%rax, %%cr3\n"
+        ::: "rax", "memory"
+    );
+}
+
+static int links_kernel_table(volatile u64 *entry, u64 kern_entry) {
+    if (!(*entry & VMM_FLAG_PRESENT) || (*entry & 0x80)) return 0;
+    if (!(kern_entry & VMM_FLAG_PRESENT)) return 0;
+    return PDE_SAME_FRAME(*entry, kern_entry);
+}
+
+/* Copy the table that *entry links into a frame private to this address
+ * space and retag the link VMM_FLAG_PT_OWNER.  Returns 0, or -1 when no
+ * frame is available (the linked table is left as it was).  When the
+ * address space is current the CPU may still hold the old link in its
+ * paging-structure caches, so they are flushed (the same flush the 2 MiB
+ * split does); the translations themselves do not change. */
+static int privatize_table(mem_vmm_as_t as, volatile u64 *entry) {
+    u64 old = *entry;
+    u64 phys = mem_pmm_alloc_frame();
+    if (phys == 0) return -1;
+    memcpy((void*)phys, (const void*)(old & PTE_ADDR_MASK), PMM_PAGE_SIZE);
+    *entry = phys | (old & 0xFFF) | VMM_FLAG_PT_OWNER;
+    flush_current_as(as);
+    return 0;
+}
+
 /* Walk the page table hierarchy. If `create` is non-zero, allocate
  * intermediate tables as needed. Returns a pointer to the final PTE,
  * or NULL if the hierarchy doesn't exist and create is 0. */
@@ -120,8 +186,14 @@ static volatile u64 *pml4_entry_ptr(mem_vmm_as_t as, u64 vaddr) {
 static volatile u64 *walk_pt(mem_vmm_as_t as, u64 vaddr, int create) {
     /* BUG-0136 FIX (A1-10): any PT allocated below is PRIVATE to this AS
      * when the AS is not the kernel AS; tag the linking PDE so destroy can
-     * free tables by ownership instead of by position/shape convention. */
-    const u64 owner = (as != g_kernel_pml4) ? VMM_FLAG_PT_OWNER : 0;
+     * free tables by ownership instead of by position/shape convention.
+     * KI-42: the same tag marks every table of a non-kernel AS (PDPT, PD
+     * and PT level) and tells a walk that the table may be written. */
+    const int own = (as != g_kernel_pml4);
+    const u64 owner = own ? VMM_FLAG_PT_OWNER : 0;
+    const u64 *kern_pml4 = (const u64*)g_kernel_pml4;
+    const u64 *kern_pdpt = (kern_pml4[0] & VMM_FLAG_PRESENT)
+                            ? (const u64*)(kern_pml4[0] & PTE_ADDR_MASK) : 0;
 
     volatile u64 *pml4e = pml4_entry_ptr(as, vaddr);
     if (!(*pml4e & VMM_FLAG_PRESENT)) {
@@ -130,8 +202,12 @@ static volatile u64 *walk_pt(mem_vmm_as_t as, u64 vaddr, int create) {
         if (pt_phys == 0) return NULL;
         /* Zero the new page table (identity-mapped, so we can write to it). */
         memset((void*)pt_phys, 0, PMM_PAGE_SIZE);
-        *pml4e = pt_phys | VMM_FLAG_PRESENT | VMM_FLAG_WRITE | VMM_FLAG_USER;
-    } else if (create) {
+        *pml4e = pt_phys | VMM_FLAG_PRESENT | VMM_FLAG_WRITE | VMM_FLAG_USER | owner;
+    } else if (own && links_kernel_table(pml4e, kern_pml4[PML4_INDEX(vaddr)])) {
+        /* KI-42: the PDPT the kernel links - copy it before any write. */
+        if (create && privatize_table(as, pml4e) != 0) return NULL;
+    }
+    if (create) {
         /* Ensure U flag is set so user-mode can traverse. */
         *pml4e |= VMM_FLAG_USER;
     }
@@ -143,8 +219,13 @@ static volatile u64 *walk_pt(mem_vmm_as_t as, u64 vaddr, int create) {
         u64 pt_phys = mem_pmm_alloc_frame();
         if (pt_phys == 0) return NULL;
         memset((void*)pt_phys, 0, PMM_PAGE_SIZE);
-        *pdpte = pt_phys | VMM_FLAG_PRESENT | VMM_FLAG_WRITE | VMM_FLAG_USER;
-    } else if (create) {
+        *pdpte = pt_phys | VMM_FLAG_PRESENT | VMM_FLAG_WRITE | VMM_FLAG_USER | owner;
+    } else if (own && links_kernel_table(pdpte, kern_pdpt ? kern_pdpt[PDPT_INDEX(vaddr)] : 0)) {
+        /* KI-42: a PD the kernel links (the plain mem_vmm_create_address_space
+         * shape shares them) - copy it before any write. */
+        if (create && privatize_table(as, pdpte) != 0) return NULL;
+    }
+    if (create) {
         /* Ensure U flag is set so user-mode can traverse. */
         *pdpte |= VMM_FLAG_USER;
     }
@@ -176,18 +257,14 @@ static volatile u64 *walk_pt(mem_vmm_as_t as, u64 vaddr, int create) {
         }
         *pde = pt_phys | (huge_flags & ~0x80) | VMM_FLAG_USER | owner;
         /* Flush TLB for this address range. */
-        if (as == mem_vmm_current_as()) {
-            __asm__ volatile(
-                "mov %%cr4, %%rax\n"
-                "and $0xFFFFFFFFFFFFFF7F, %%rax\n"
-                "mov %%rax, %%cr4\n"
-                "or $0x80, %%rax\n"
-                "mov %%rax, %%cr4\n"
-                "mov %%cr3, %%rax\n"
-                "mov %%rax, %%cr3\n"
-                ::: "rax", "memory"
-            );
-        }
+        flush_current_as(as);
+    } else if (own && !(*pde & VMM_FLAG_PT_OWNER)) {
+        /* KI-42: a 4 KiB table this address space did not create is the
+         * kernel's (inherited through a copied entry).  No leaf in it is a
+         * mapping of this address space: a read-only walk stops here, and a
+         * creating walk copies the table first. */
+        if (!create) return NULL;
+        if (privatize_table(as, pde) != 0) return NULL;
     }
 
     u64 *pt = (u64*)(*pde & PTE_ADDR_MASK);
@@ -201,7 +278,10 @@ int mem_vmm_map_page(mem_vmm_as_t as, u64 vaddr, u64 paddr, u64 flags) {
     volatile u64 *pte = walk_pt(as, vaddr, 1);
     if (!pte) return -1;
 
-    *pte = (paddr & PTE_ADDR_MASK) | (flags & PTE_FLAGS_MASK);
+    /* KI-42: a page mapped for a non-kernel address space is tagged as
+     * owned by it; see VMM_FLAG_PAGE_OWNER. */
+    *pte = (paddr & PTE_ADDR_MASK) | (flags & PTE_FLAGS_MASK)
+           | ((as != g_kernel_pml4) ? VMM_FLAG_PAGE_OWNER : 0);
     if (as == mem_vmm_current_as()) invlpg(vaddr);
     return 0;
 }
@@ -209,6 +289,8 @@ int mem_vmm_map_page(mem_vmm_as_t as, u64 vaddr, u64 paddr, u64 flags) {
 u64 mem_vmm_unmap_page(mem_vmm_as_t as, u64 vaddr) {
     volatile u64 *pte = walk_pt(as, vaddr, 0);
     if (!pte || !(*pte & VMM_FLAG_PRESENT)) return 0;
+    /* KI-42: a kernel identity leaf is not this address space's to unmap. */
+    if (as != g_kernel_pml4 && !(*pte & VMM_FLAG_PAGE_OWNER)) return 0;
 
     /* P3-3 FIX: Return the FULL old PTE (address + flags) so callers
      * can inspect the PRESENT bit (and any other flags) to decide
@@ -226,9 +308,12 @@ u64 mem_vmm_unmap_page(mem_vmm_as_t as, u64 vaddr) {
 int mem_vmm_protect_page(mem_vmm_as_t as, u64 vaddr, u64 flags) {
     volatile u64 *pte = walk_pt(as, vaddr, 0);
     if (!pte || !(*pte & VMM_FLAG_PRESENT)) return -1;
+    /* KI-42: re-protecting a kernel identity leaf would hand USER rights to
+     * kernel memory; only a page this address space owns may change. */
+    if (as != g_kernel_pml4 && !(*pte & VMM_FLAG_PAGE_OWNER)) return -1;
 
     u64 paddr = *pte & PTE_ADDR_MASK;
-    *pte = paddr | (flags & PTE_FLAGS_MASK);
+    *pte = paddr | (flags & PTE_FLAGS_MASK) | (*pte & VMM_FLAG_PAGE_OWNER);
     if (as == mem_vmm_current_as()) invlpg(vaddr);
     return 0;
 }
@@ -236,6 +321,9 @@ int mem_vmm_protect_page(mem_vmm_as_t as, u64 vaddr, u64 flags) {
 int mem_vmm_is_mapped(mem_vmm_as_t as, u64 vaddr, u64 *paddr_out) {
     volatile u64 *pte = walk_pt(as, vaddr, 0);
     if (!pte || !(*pte & VMM_FLAG_PRESENT)) return 0;
+    /* KI-42: in a non-kernel address space only an owned leaf is mapped;
+     * kernel identity leaves are kernel state. */
+    if (as != g_kernel_pml4 && !(*pte & VMM_FLAG_PAGE_OWNER)) return 0;
     if (paddr_out) *paddr_out = *pte & PTE_ADDR_MASK;
     return 1;
 }
@@ -256,6 +344,8 @@ int mem_vmm_is_mapped_user(mem_vmm_as_t as, u64 vaddr, int require_write,
                            u64 *paddr_out) {
     volatile u64 *pte = walk_pt(as, vaddr, 0);
     if (!pte || !(*pte & VMM_FLAG_PRESENT)) return 0;
+    /* KI-42: a leaf of a non-kernel address space must also be owned by it. */
+    if (as != g_kernel_pml4 && !(*pte & VMM_FLAG_PAGE_OWNER)) return 0;
     if (!(*pte & VMM_FLAG_USER)) return 0;
     if (require_write && !(*pte & VMM_FLAG_WRITE)) return 0;
     if (paddr_out) *paddr_out = *pte & PTE_ADDR_MASK;
@@ -434,6 +524,21 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
                     continue;
                 }
 
+                /* KI-42 (WP-11b-realtek-wired-nic-fix4): a 4 KiB table that
+                 * diverged from the kernel's entry is private to this AS only
+                 * when it carries the owner tag (walk_pt, the fork copy and
+                 * the PD0[2] table of create_user_address_space all set it).
+                 * An untagged table is kernel state whatever its entry says
+                 * - a stale copy of a kernel link, for instance - and is
+                 * never walked or freed. */
+                if (!(pd0[k] & VMM_FLAG_PT_OWNER)) {
+                    klog_write(KLOG_WARN, "vmm",
+                               "destroy: PD0[%u] is an untagged table (hi 0x%x lo 0x%x); left in place",
+                               (unsigned)k, (unsigned)(pd0[k] >> 32),
+                               (unsigned)pd0[k]);
+                    continue;
+                }
+
                 /* Regular page table: per-user. Walk and free user pages. */
                 u64 pt_phys = pd0[k] & PTE_ADDR_MASK;
                 u64 *pt = (u64*)pt_phys;
@@ -464,6 +569,12 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
              * through this AS): free its USER leaves, then the PT. */
             for (int k = 1; k < 4; k++) {
                 if (!(pdpt[k] & VMM_FLAG_PRESENT)) continue;
+                /* KI-42: a PD page the kernel also links is kernel-owned (a
+                 * plain address space that copied only its PD0 reaches this
+                 * path with PDPT[1..3] still pointing at the kernel's PDs).
+                 * It is neither walked nor freed. */
+                if (mem_vmm_kern_pdpt && (mem_vmm_kern_pdpt[k] & VMM_FLAG_PRESENT) &&
+                    PDE_SAME_FRAME(pdpt[k], mem_vmm_kern_pdpt[k])) continue;
                 u64 pd_phys = pdpt[k] & PTE_ADDR_MASK;
                 u64 *pd = (u64*)pd_phys;
                 u64 *kern_pd = (mem_vmm_kern_pdpt &&
@@ -475,6 +586,8 @@ void mem_vmm_destroy_address_space(mem_vmm_as_t as) {
                     if (kern_pd && PDE_SAME_FRAME(pd[l], kern_pd[l]))
                         continue;  /* verbatim kernel snapshot entry */
                     if (pd[l] & 0x80) continue;   /* huge: kernel-owned */
+                    /* KI-42: only a tagged table is private to this AS. */
+                    if (!(pd[l] & VMM_FLAG_PT_OWNER)) continue;
                     u64 pt_phys2 = pd[l] & PTE_ADDR_MASK;
                     u64 *pt2 = (u64*)pt_phys2;
                     for (int m = 0; m < 512; m++) {
