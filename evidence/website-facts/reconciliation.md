@@ -20,6 +20,7 @@ Fact source: `build/fact-source.json` (built by `tools/audit/build_fact_source.s
 | F every Docs sidebar history link has a page (246 links) | PASS |  |
 | F every history URL is a Release in docs/data/releases.json (127 rows) | PASS |  |
 | F first history row == update.json version | PASS |  |
+| H four assets reachable | PASS |  |
 | S docs/data/stats.json == the tree's enumeration (195,669 lines, 896 files) | PASS |  |
 
 | Surface | Claim | Found | Expected | Result | Note |
@@ -225,5 +226,18 @@ Fact source: `build/fact-source.json` (built by `tools/audit/build_fact_source.s
 | docs/zh/manual/dictionary | entries == enumeration | 327 (missing 0, extra 0) | 327 | PASS | regenerate with tools/docs/cap_examples.py + tools/docs/gen_dictionary.py |
 | docs/manual/commands | pages == enumeration (+ the marked tui* pages) | 327 pages | 327 built + 9 tui* | PASS | missing: [] |
 | docs/zh/manual/commands | pages == enumeration (+ the marked tui* pages) | 327 pages | 327 built + 9 tui* | PASS | missing: [] |
+| online / | HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data) | 200, referenced | 200, referenced | PASS |  |
+| online /download.html | HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data) | 200, referenced | 200, referenced | PASS |  |
+| online /architecture.html | HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data) | 200, referenced | 200, referenced | PASS |  |
+| online /history.html | HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data) | 200, referenced | 200, referenced | PASS |  |
+| online /about.html | HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data) | 200, referenced | 200, referenced | PASS |  |
+| online /docs/ | HTTP 200 with the current version | 200, 3.0.0-WP-11b-realtek-wired-nic-fix3 | 3.0.0-WP-11b-realtek-wired-nic-fix3 | PASS | old version text: ['3.0.0-WP-01', '3.0.0-WP-04', '3.0.0-WP-06c', '3.0.0-WP-07-ocire-loop-perfect'] |
+| online /docs/history/ | HTTP 200 with the current version | 200, 3.0.0-WP-11b-realtek-wired-nic-fix3 | 3.0.0-WP-11b-realtek-wired-nic-fix3 | PASS | old version text: ['3.0.0-WP-01', '3.0.0-WP-04', '3.0.0-WP-06c', '3.0.0-WP-07-ocire-loop-perfect'] |
+| online /docs/zh/history/ | HTTP 200 with the current version | 200, 3.0.0-WP-11b-realtek-wired-nic-fix3 | 3.0.0-WP-11b-realtek-wired-nic-fix3 | PASS | old version text: ['3.0.0-WP-01', '3.0.0-WP-04', '3.0.0-WP-06c', '3.0.0-WP-07-ocire-loop-perfect'] |
+| online asset | opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso | HTTP 200 | 200 | PASS |  |
+| online asset | opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip | HTTP 200 | 200 | PASS |  |
+| online asset | opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz | HTTP 200 | 200 | PASS |  |
+| online asset | ISO .sha256 | HTTP 200 | 200 | PASS |  |
+| online | ISO sha256 == site-data.js | 5aad523d315edf7d… | 5aad523d315edf7d… | PASS |  |
 
 Allowed exceptions (tools/audit/website_facts_allow.json): 10
