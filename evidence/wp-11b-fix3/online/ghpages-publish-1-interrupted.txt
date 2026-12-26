@@ -1,0 +1,8 @@
+First publish attempt of WP-11b-fix3 (tools/publish_site.py --prune-stale, started 2026-12-26T00:22Z
+approximately): the executor of the working environment restarted while the upload was running
+(about 1050 of 1514 files had been uploaded). The script creates ONE tree and ONE commit at the very
+end, so nothing reached gh-pages: the ref was read afterwards and still held
+0125379a4439383d70deeb2f69450406b9728791 (the fix2 deploy). Its log file was lost with the restart.
+The site was rebuilt from the restored commit (a921d045a, fetched back from the remote) and published
+again: ghpages-publish-2.log. The token link /tmp/.gh-token-pub (a symlink to the token file, made for
+the publish script) was removed after each run.

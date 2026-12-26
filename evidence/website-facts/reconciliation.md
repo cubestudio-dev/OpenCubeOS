@@ -47,7 +47,7 @@ Fact source: `build/fact-source.json` (built by `tools/audit/build_fact_source.s
 | version | README.md mentions the version | yes | yes | PASS |  |
 | build | update.json build | 677 | 677 | PASS |  |
 | build | site-data.js build | 677 | 677 | PASS |  |
-| build | git rev-list --count HEAD + offset | 656 + 21 = 677 | the derivation | PASS | > 660 required for WP-11b-fix3: yes |
+| build | git rev-list --count v3.0.0-WP-11b-realtek-wired-nic-fix3 + offset | 656 + 21 = 677 | the derivation | PASS | > 660 required for WP-11b-fix3: yes |
 | website/out/about.html | commands stated | 327 | 327 | PASS |  |
 | website/out/about.html | lines stated | 195669 | 195,669 | PASS |  |
 | website/out/about.html | ops stated | 239 | 239 | PASS |  |

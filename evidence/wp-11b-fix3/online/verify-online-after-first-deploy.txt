@@ -1,0 +1,31 @@
+=== 0. fact source (the code enumeration; every figure comes from here)
+  PASS  fact source: all internal cross-checks pass
+=== A. website/assets/site-data.js
+  PASS  A stats block == fact source (16 keys)
+  PASS  A l1svc list == docs/data/interfaces.json (20 services, sum 239)
+=== B. version and build
+  PASS  B one version everywhere (Makefile, update.json, site-data) and README states it
+  PASS  B update.json build == site-data build == derived build (677)
+=== C. facade sources (website/*.html, assets/i18n.js)
+  PASS  C facade phrases
+=== D. built site (website/out)
+  PASS  D no unresolved {stats.*}/{svc.*} placeholder
+  PASS  D out/assets/site-data.js == the source
+  PASS  D index.html stat strip carries the fact numbers
+  PASS  D facade phrases in the build
+=== E. Markdown surfaces (EN + zh)
+  PASS  E Markdown phrases on 173 surfaces
+=== F. history surfaces
+  PASS  F tools/gen_manifest.py --check
+  PASS  F tools/gen_history_index.py --check
+  PASS  F tools/gen_history_data.py --check
+  PASS  F every Docs sidebar history link has a page (246 links)
+  PASS  F every history URL is a Release in docs/data/releases.json (127 rows)
+  PASS  F first history row == update.json version
+=== G. dictionary and command pages against the enumeration
+=== H. online (https://ocos.cubestudio.cn)
+  PASS  H four assets reachable
+=== S. fact-source freshness (docs/data/stats.json against the tree)
+  PASS  S docs/data/stats.json == the tree's enumeration (195,669 lines, 896 files)
+verify_website_facts: 232 check(s), 0 FAIL; table evidence/website-facts/reconciliation.md
+verify_website_facts: ALL CHECKS PASS (<home>/projects/OpenCubeOS/work/OpenCubeOS/evidence/website-facts/reconciliation.md)

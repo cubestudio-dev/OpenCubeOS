@@ -89,11 +89,11 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     <p class="sub" data-i18n-html="feat.sub">A real kernel, not a demo: preemptive scheduling, four-level paging, ring-3 processes, a VFS over four filesystems, a full TCP/IP stack with TLS and SSH (client <i>and</i> server), {stats.drivers} drivers in {stats.driverFamilies} declared families plus the driver framework, crash dumps, hardware watchdogs, and OTA A/B updates.</p>
     <div class="feat-grid">
       <div class="feat"><div class="k" data-i18n="feat.k.boot">boot</div><h3 data-i18n="feat.boot.h">OCBL - the in-tree bootloader</h3>
-        <p data-i18n="feat.boot.p">One ISO boots both firmware paths through OCBL, the self-written bootloader (16&amp;rarr;32&amp;rarr;64-bit long mode, dynamic disk scan) - no GRUB anywhere in the 3.0.0 chain.</p></div>
+        <p data-i18n="feat.boot.p">One ISO boots both firmware paths through OCBL, the self-written bootloader (16&rarr;32&rarr;64-bit long mode, dynamic disk scan) - no GRUB anywhere in the 3.0.0 chain.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.memory">memory</div><h3 data-i18n="feat.mem.h">PMM / VMM / heap</h3>
         <p data-i18n="feat.mem.p">Bitmap physical manager over the multiboot2 map, 4-level paging, kmalloc with coalescing and stack/heap growth by page fault.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.cpu">cpu</div><h3 data-i18n="feat.cpu.h">Preemptive scheduler</h3>
-        <p data-i18n="feat.cpu.p">Priority + round-robin over TCBs, 100&amp;nbsp;Hz tick, soft-timer wheel, IST-separated exception stacks, live 3/3 trap self-test on every boot.</p></div>
+        <p data-i18n="feat.cpu.p">Priority + round-robin over TCBs, 100&nbsp;Hz tick, soft-timer wheel, IST-separated exception stacks, live 3/3 trap self-test on every boot.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.ring3">ring-3</div><h3 data-i18n="feat.ring3.h">User programs</h3>
         <p data-i18n="feat.ring3.p">ELF loader, {stats.syscalls} syscalls, fork/exec/pipes/signals/select/mmap, an in-tree shared-object loader with dlsym and PIE relocations - and the SYS_L1SVC + SYS_NETCMD service bridges.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.net">net</div><h3 data-i18n="feat.net.h">TCP/IP + TLS + SSH</h3>
@@ -111,7 +111,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
       <div class="feat"><div class="k" data-i18n="feat.k.ota">ota</div><h3 data-i18n="feat.ota.h">A/B updates</h3>
         <p data-i18n="feat.ota.p">Manifest-driven OTA with SHA256 + signature verification, staged install onto the inactive slot, automatic rollback.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.l1">l1</div><h3 data-i18n="feat.l1.h">{stats.services} services / {stats.interfaces} ops</h3>
-        <p data-i18n="feat.l1.p">The ring-3 surface is the contract: {stats.services} SYS_L1SVC service categories with {stats.interfaces} numbered ops, every operational command class behind one syscall. The v1&amp;rarr;v2 mapping table ships in INTERFACES.md.</p></div>
+        <p data-i18n="feat.l1.p">The ring-3 surface is the contract: {stats.services} SYS_L1SVC service categories with {stats.interfaces} numbered ops, every operational command class behind one syscall. The v1&rarr;v2 mapping table ships in INTERFACES.md.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.drv">l0-drv</div><h3 data-i18n="feat.drv.h">The driver framework</h3>
         <p data-i18n="feat.drv.p">Add a driver by adding a file: metadata registration, a device tree, power hooks (children-first suspend), hotplug events, failure isolation and a deterministic init order - {stats.drivers} declared drivers in {stats.driverFamilies} family names coexist with the framework path.</p></div>
     </div>
@@ -125,7 +125,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     <div class="steps">
       <div class="step"><div class="n">1</div><div>
         <h3 data-i18n="qs.s1.h">Boot the ISO in QEMU</h3>
-        <p data-i18n="qs.s1.p">One command - the ISO is self-contained, 512&amp;nbsp;MiB of RAM is comfortable.</p>
+        <p data-i18n="qs.s1.p">One command - the ISO is self-contained, 512&nbsp;MiB of RAM is comfortable.</p>
         <div class="cmd"><span class="c">$</span> qemu-system-x86_64 -m 512 -cdrom opencube-<span class="oc-ver">3.0.0</span>.iso \
       -netdev user,id=n1 -device e1000,netdev=n1</div>
       </div></div>

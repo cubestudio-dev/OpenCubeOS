@@ -117,6 +117,19 @@
     }
   }
 
+  /* Dictionary strings are written as HTML: they carry entities such as
+     &nbsp; / &rarr; / &gt;.  A text node has to show the character, not the
+     entity, so the string is decoded once before it goes into textContent,
+     a placeholder or an alt text (WP-11b-fix3: the homepage showed
+     "100&nbsp;Hz" literally).  textarea.innerHTML turns entities into plain
+     text and executes nothing. */
+  function asText(s) {
+    if (s.indexOf("&") < 0) return s;
+    var t = document.createElement("textarea");
+    t.innerHTML = s;
+    return t.value;
+  }
+
   function applyLang(lang) {
     window.OC_LANG = lang;
     var dict = window.I18N && window.I18N[lang];
@@ -129,7 +142,7 @@
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute("data-i18n");
-      if (dict[k] !== undefined) nodes[i].textContent = resolveStats(dict[k]);
+      if (dict[k] !== undefined) nodes[i].textContent = asText(resolveStats(dict[k]));
     }
     /* html nodes (values may embed <span id=..> placeholders) */
     var htmls = document.querySelectorAll("[data-i18n-html]");
@@ -141,20 +154,20 @@
     var phs = document.querySelectorAll("[data-i18n-ph]");
     for (var p = 0; p < phs.length; p++) {
       var pk = phs[p].getAttribute("data-i18n-ph");
-      if (dict[pk] !== undefined) phs[p].setAttribute("placeholder", resolveStats(dict[pk]));
+      if (dict[pk] !== undefined) phs[p].setAttribute("placeholder", asText(resolveStats(dict[pk])));
     }
     /* image alt texts (accessibility, follows the language) */
     var alts = document.querySelectorAll("[data-i18n-alt]");
     for (var al = 0; al < alts.length; al++) {
       var ak = alts[al].getAttribute("data-i18n-alt");
-      if (dict[ak] !== undefined) alts[al].setAttribute("alt", resolveStats(dict[ak]));
+      if (dict[ak] !== undefined) alts[al].setAttribute("alt", asText(resolveStats(dict[ak])));
     }
 
     /* page title */
     var tt = document.querySelector("title");
     if (tt) {
       var tk = tt.getAttribute("data-i18n");
-      if (tk && dict[tk] !== undefined) tt.textContent = resolveStats(dict[tk]);
+      if (tk && dict[tk] !== undefined) tt.textContent = asText(resolveStats(dict[tk]));
     }
 
     /* language segment buttons */

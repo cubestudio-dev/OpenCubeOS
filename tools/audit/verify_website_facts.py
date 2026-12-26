@@ -331,7 +331,16 @@ def main():
     sdv = sdv.group(1) if sdv else ""
     sdb = re.search(r"^\s*build:\s*(\d+)", sd, re.M)
     sdb = int(sdb.group(1)) if sdb else 0
-    count = int(subprocess.run(["git", "-C", ROOT, "rev-list", "--count", "HEAD"], capture_output=True, text=True).stdout)
+    # The build number is derived at the RELEASE commit of the version - the
+    # commit the tag v<version> points at - not at HEAD: the commits that
+    # close a release follow its tag, and their count is not the release's.
+    # In a checkout that has no such tag HEAD is used, and the row says so.
+    basis = "v%s" % upd.get("version", "")
+    has_tag = subprocess.run(["git", "-C", ROOT, "rev-parse", "--verify", "--quiet", basis + "^{commit}"],
+                             capture_output=True, text=True).stdout.strip()
+    if not has_tag:
+        basis = "HEAD"
+    count = int(subprocess.run(["git", "-C", ROOT, "rev-list", "--count", basis], capture_output=True, text=True).stdout)
     off = int(re.search(r"^OC_KERNEL_BUILD_OFFSET[ \t]*[?:]?=[ \t]*(\d+)", read("Makefile"), re.M).group(1))
     derived = count + off
     readme = re.search(VER_RE, read("README.md"))
@@ -347,7 +356,7 @@ def main():
            "versions differ or the current version is missing from README.md")
     row("build", "update.json build", str(upd.get("build")), str(derived), upd.get("build") == derived)
     row("build", "site-data.js build", str(sdb), str(derived), sdb == derived)
-    row("build", "git rev-list --count HEAD + offset", "%d + %d = %d" % (count, off, derived), "the derivation",
+    row("build", "git rev-list --count %s + offset" % basis, "%d + %d = %d" % (count, off, derived), "the derivation",
          True, "> 660 required for WP-11b-fix3: %s" % ("yes" if derived > 660 else "NO"))
     result("B update.json build == site-data build == derived build (%d)" % derived,
            upd.get("build") == derived == sdb, "differs")
@@ -478,14 +487,25 @@ def main():
             except Exception as e:
                 return 0, str(e).encode()
 
-        for page in ("", "download.html", "architecture.html", "history.html", "about.html", "docs/", "docs/history/", "docs/zh/history/"):
+        # The five facade pages take their figures and their version from
+        # assets/site-data.js at run time, so the version string is not in
+        # their HTML (WP-11b-fix3); they must reference the data file.  The
+        # docs pages are static and must carry the version string themselves.
+        FACADE = ("", "download.html", "architecture.html", "history.html", "about.html")
+        for page in FACADE + ("docs/", "docs/history/", "docs/zh/history/"):
             st, body = get("/" + page if page else "/")
             h = body.decode("utf-8", "replace")
-            hit = re.search(VER_RE, h)
             old = set(re.findall(VER_RE, h)) - {upd.get("version")}
-            row("online /" + page, "HTTP 200 with the current version", "%d, %s" % (st, hit.group(0) if hit else "-"),
-                upd.get("version"), st == 200 and hit is not None and hit.group(0) == upd.get("version"),
-                ("old version text: %s" % sorted(old)[:4]) if old else "")
+            if page in FACADE:
+                ref = "assets/site-data.js" in h
+                row("online /" + page, "HTTP 200 and assets/site-data.js referenced (the figures and the version are run-time data)",
+                    "%d, %s" % (st, "referenced" if ref else "NOT referenced"), "200, referenced", st == 200 and ref,
+                    ("old version text: %s" % sorted(old)[:4]) if old else "")
+            else:
+                hit = re.search(VER_RE, h)
+                row("online /" + page, "HTTP 200 with the current version", "%d, %s" % (st, hit.group(0) if hit else "-"),
+                    upd.get("version"), st == 200 and hit is not None and hit.group(0) == upd.get("version"),
+                    ("old version text: %s" % sorted(old)[:4]) if old else "")
         worst = 0
         for name in ("opencube-%s.iso" % upd["version"], "opencube-%s-src.zip" % upd["version"],
                      "opencube-%s-update.tar.gz" % upd["version"]):

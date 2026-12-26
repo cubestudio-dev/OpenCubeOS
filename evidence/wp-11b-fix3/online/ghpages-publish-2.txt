@@ -1,0 +1,55 @@
+reading remote tree ...
+remote blobs: 4051
+pruning 417 stale paths (250.9 MB on gh-pages)
+placeholder check: 1236 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1236 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1514 files, 243.8 MB
+blob cache entries: 0
+  50/1514
+  100/1514
+  150/1514
+  200/1514
+  250/1514
+  300/1514
+  350/1514
+  400/1514
+  450/1514
+  500/1514
+  550/1514
+  600/1514
+  650/1514
+  700/1514
+  750/1514
+  800/1514
+  850/1514
+  900/1514
+  950/1514
+  1000/1514
+  1050/1514
+  1100/1514
+  1150/1514
+  1200/1514
+  1250/1514
+  1300/1514
+  1350/1514
+  1400/1514
+  1450/1514
+  1500/1514
+  1514/1514
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1 retry 3: Sorry, your request timed out.  It's likely that your input was too large to process.  Consider building the tree incrementally, or building the commits you need in a local clone of the repository and then pushing them to GitHub.
+  batch 1/1 (1931 entries) -> 98c44987c7
+new tree: 98c44987c75ee650feacf82dc0a7e45cf6f94624
+verified: 3912 blobs, 3634 kept from base, 417 pruned
+commit: 7d20c3476b5a70034c2f05fca6580fb5a05c9268
+gh-pages -> 7d20c3476b5a70034c2f05fca6580fb5a05c9268 err: None
