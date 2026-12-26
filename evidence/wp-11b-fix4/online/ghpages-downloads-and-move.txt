@@ -1,0 +1,26 @@
+# the five release files written into downloads/ (Git Data API) and the five files of the release before moved to downloads/archive/<version>/ (the same blobs)
+## downloads upload
+blob ok  opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso                10336256 bytes  9678422bae8d
+blob ok  ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso                     5345280 bytes  daad5d169b77
+blob ok  opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz       1222562 bytes  1aafab751abb
+blob ok  opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip            18459599 bytes  2ec55fc487dc
+blob ok  opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso.sha256              115 bytes  7c5cb1bf8bb3
+gh-pages head: 838f80fca166 -> 4f01e6eddfd534849bd1735685fdce2d3eb4d5b7
+## move
+downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix3.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/ocse-3.0.0-WP-11b-realtek-wired-nic-fix3.iso  blob b1184fff0ad0 size 5249024
+downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip  blob c984fadaa1ef size 18143185
+downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz  blob f88212513863 size 1220316
+downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso  blob 8c70709b22b3 size 10332160
+downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso.sha256 -> downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso.sha256  blob cfe22a32908e size 115
+head 4f01e6eddfd534849bd1735685fdce2d3eb4d5b7 | to move: 5 | staying in downloads/: 5
+   stays: downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso
+   stays: downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip
+   stays: downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz
+   stays: downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso
+   stays: downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso.sha256
+new gh-pages commit 4b671a143d510e4843209660ae6cf8553f50a849
+moved with the same blob id and removed from downloads/: 5 of 5
+downloads/ (current area) now: ['downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso', 'downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip', 'downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz', 'downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso', 'downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso.sha256']
+downloads/archive/ blobs: 26
+## pages build of the gh-pages head 4b671a143 (API pages/builds/latest)
+commit 4b671a143d510e4843209660ae6cf8553f50a849 | status built | created 2026-12-26T08:13:28Z | updated 2026-12-26T08:14:36Z | error {'message': None}

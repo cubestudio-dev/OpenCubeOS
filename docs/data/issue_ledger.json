@@ -1520,8 +1520,8 @@
   "number": "52",
   "slug": "history-table-iso-links-have-no-site-file",
   "status": "Reserved",
-  "note": "found in the reference audit of the 21 old download paths (spec 4.6): the ISO column of the 'Previous releases' table of the download page (website/assets/app.js) links `downloads/opencube-<version>.iso` for every row unless the row carries iso_url; only the current release and the five versions of the history download area have a file there (three sampled paths answer 404); those five carry iso_url to their archive copies since this package (measured 200); the fallback of the other rows is unchanged - outside the six items; Reserved",
-  "note_zh": "核对 21 条旧下载路径的引用关系时发现（规格 4.6）：下载页“历史版本”表的 ISO 列对每一行链接 `downloads/opencube-<version>.iso`（行带 `iso_url` 时用其值）；站点上只有当前版本与历史下载区的五个版本有对应文件（抽查三个路径为 404）；这五个版本自本包起带 `iso_url` 指向历史下载区的副本（实测 200）；其余行的回退链接未改——不在六项范围之内；立项，未修"
+  "note": "found in the reference audit of the 21 old download paths (spec 4.6): the ISO column of the 'Previous releases' table of the download page (website/assets/app.js) links `downloads/opencube-<version>.iso` for every row unless the row carries iso_url; only the current release and the six versions of the history download area have a file there (three sampled paths answer 404); those six carry iso_url to their archive copies since this package (measured 200 each; the sixth is the release before this one, whose site files moved to the archive when 3.0.0-WP-11b-realtek-wired-nic-fix4 became current); the fallback of the other rows is unchanged - outside the six items; Reserved",
+  "note_zh": "核对 21 条旧下载路径的引用关系时发现（规格 4.6）：下载页“历史版本”表的 ISO 列对每一行链接 `downloads/opencube-<version>.iso`（行带 `iso_url` 时用其值）；站点上只有当前版本与历史下载区的六个版本有对应文件（抽查三个路径为 404）；这六个版本自本包起带 `iso_url` 指向历史下载区的副本（逐个实测 200；第六个是本版之前的 fix3，其站点文件在 3.0.0-WP-11b-realtek-wired-nic-fix4 成为当前版本时移入历史下载区）；其余行的回退链接未改——不在六项范围之内；立项，未修"
  },
  {
   "new_id": "WP-refactor-to-nak-architecture_WP-11b-fix4-P3-53-draft-release-not-publicly-visible-Reserved",
@@ -1534,5 +1534,77 @@
   "status": "Reserved",
   "note": "recorded while closing the 3.0.0-NAK item (spec 4.7): the GitHub Release 445287333 (tag v3.0.0-NAK, four assets of 2026-11-14) is a draft and stays one - not deleted, its assets untouched; measured on 2026-12-26: the public API answers 404 by tag, the public list holds 0 drafts, the tag's page seen without a login shows the annotated tag and not the Release, the authenticated list returns the draft (evidence/wp-11b-fix4/nak-draft/visibility.txt); the site's history page and the history index state the status; whether the Release is published or stays a draft is the maintainer's decision - Reserved",
   "note_zh": "处理 3.0.0-NAK 一项收尾时登记（规格 4.7）：GitHub Release 445287333（标签 `v3.0.0-NAK`，2026-11-14 的四个资产）是草稿并保持为草稿——没有删除，资产未动；2026-12-26 实测：公开 API 按标签查询为 404，公开列表里草稿为 0 条，不登录看到的标签页面是注释标签的页面而不是 Release，带凭据的列表查询返回该草稿（`evidence/wp-11b-fix4/nak-draft/visibility.txt`）；站点的历史页与历史索引写明状态；这个 Release 是发布还是保持草稿由维护者决定——已立项，未修"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P3-54-diag-vmkernelpt-output-not-localized-Reserved",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "54",
+  "slug": "diag-vmkernelpt-output-not-localized",
+  "status": "Reserved",
+  "note": "found at the closing of the package while checking the language rule (spec 19: every system string supports i18n): the ring-3 half of vmkernelpt (services/diag/src/svc_diag_l1.c) writes its lines with put(), which copies the text untranslated - as every line of that service does; the ten KI-42 lines this package added are English only and are in no translation table (etc/i18n/l0/en.json and zh.json hold 1,195 keys each, none of this service); the one klog line the kernel fix added (a VMM destroy that meets an untagged table is left in place) is English like every klog line; translating them means changing the service and the kernel after the Release - Reserved",
+  "note_zh": "本包收尾时核对语言要求时发现（规约 19：系统内所有字符串必须支持 i18n）：`vmkernelpt` 的 ring-3 半边（`services/diag/src/svc_diag_l1.c`）用 `put()` 写输出，原样拷贝文本、不经翻译——该服务的每一行都如此；本包新增的十行 KI-42 输出只有英文，不在任何翻译表里（`etc/i18n/l0/en.json` 与 `zh.json` 各 1,195 个键，没有这个服务的条目）；内核修复新增的一行 klog（销毁时遇到未标记的表，留在原处）与所有 klog 行一样是英文；翻译它们要在 Release 之后改服务与内核——立项，未修"
+ },
+ {
+  "new_id": "WP-10d_WP-11b-fix4-P3-55-publish-tools-pass-token-on-curl-command-line-Reserved",
+  "old_id": "-",
+  "owner": "WP-10d",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "55",
+  "slug": "publish-tools-pass-token-on-curl-command-line",
+  "status": "Reserved",
+  "note": "found at the closing of the package while reading the token trace scan: three tools of the repository hand the Authorization header to curl as a process argument - tools/publish_site.py (every API call of a site publish, so the token is in the argument list of the curl process for the length of each call), tools/github_release_wp08.sh (two calls of the WP08 release helper, reading GITHUB_TOKEN) and the usage note of tools/gen_history_docs.py; any process of the same host can read it while it runs (a single-user sandbox in this package; the two local push helpers were moved to the git environment in fix3, old KI-WP11B-39); passing the header through curl's standard-input configuration instead is a change of the tools after the Release - Reserved",
+  "note_zh": "本包收尾时读 Token 踟迹扫描的结果发现：仓库里有三个工具把 Authorization 请求头当作 curl 的进程参数传递——`tools/publish_site.py`（站点发布的每一次 API 调用；每次调用期间 Token 都在 curl 进程的参数表里）、`tools/github_release_wp08.sh`（WP08 发布辅助脚本的两处调用，读 `GITHUB_TOKEN`）与 `tools/gen_history_docs.py` 的用法说明；运行期间同一主机的任何进程都能读到它（本包在单用户的沙盒里；两个本地推送辅助脚本已在 fix3 改为经 git 进程的环境变量传入，旧 KI-WP11B-39）；改成经 curl 的标准输入配置传递请求头是 Release 之后对工具的改动——立项，未修"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P2-56-history-docs-generator-raises-on-unquoted-line-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P2",
+  "number": "56",
+  "slug": "history-docs-generator-raises-on-unquoted-line",
+  "status": "Fixed",
+  "note": "found at the closing of the package while writing this release's deep page: since the quote-marker repair of commit e22139105 (row 50) tools/gen_history_docs.py raised AttributeError in escape_angle_outside_code on every line that does not start with a blockquote marker - re.match(...).group(0) without a check for None - and a Release body's lines are not pre-quoted, so the generator could not write a page for any body; it had not been run since that commit (the deep pages of this package are written by a local script that calls the same function); fixed: the match result is checked and a line without a marker keeps an empty prefix; checked on lines that are plain, quoted, fenced and code-span, and by running the generator over 100 Releases to a scratch directory (exit 0, 100 pages, no line starting with a literal '&gt;')",
+  "note_zh": "本包收尾时写本版的深度页发现：自提交 e22139105 的引用标记修复（第 50 条）起，`tools/gen_history_docs.py` 在 `escape_angle_outside_code` 里对每一行不以引用标记开头的文本抛出 AttributeError——`re.match(...).group(0)` 没有判空——而 Release 正文的行并没有预先加引用前缀，所以生成器写不出任何一个正文的页面；该提交之后没有运行过它（本包的深度页由本地脚本写出，调用同一个函数）；已修复：判断匹配结果，没有标记的行前缀为空；用普通行、引用行、围栏行与代码片段行检查，并把 100 个 Release 生成到工作区临时目录（exit 0，100 页，没有以字面 “&gt;” 开头的行）"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P3-57-download-dictionary-duplicate-key-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "57",
+  "slug": "download-dictionary-duplicate-key",
+  "status": "Fixed",
+  "note": "found at the closing of the package: commit 2d9ec2c40 wrote the text of the history download area into the Chinese dictionary of website/assets/i18n.js twice - two identical lines under the key dl.arch.sub (a duplicate key of an object literal: the page was shown from the second one, nothing looked wrong); the closing commit drops the duplicate line and states six earlier releases in the text; the 16 dl.arch.* keys now appear once in each dictionary",
+  "note_zh": "本包收尾时发现：提交 2d9ec2c40 把历史下载区的文案在 `website/assets/i18n.js` 的中文词典里写了两遍——`dl.arch.sub` 之下两行相同的内容（对象字面量里的重复键：页面用的是第二行，显示上没有异常）；收尾提交去掉重复的一行并把文案改为六个较早版本；16 个 `dl.arch.*` 键现在在每部词典里各出现一次"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P3-58-naming-rule-numbering-wording-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "58",
+  "slug": "naming-rule-numbering-wording",
+  "status": "Fixed",
+  "note": "found at the closing of the package: the issue-naming chapter written in commit bfbbc22cf (docs/dev/)naming-nak.md and its Chinese page) said the number increases in the order of discovery within the pair of owner and finder, while the ledger numbers every issue in the order of discovery of the finding package - rows 51, 52 and 55 belong to WP-10-audit-p2-fix4, WP-14 and WP-10d and carry the next numbers of the sequence of WP-11b-fix4; the closing commit rewrites the rule as the data applies it (the validator checks a number per pair of owner and finder)",
+  "note_zh": "本包收尾时发现：提交 bfbbc22cf 写进 `docs/dev/naming-nak.md` 及其中文页的“问题命名”一章把编号写成“按所属/发现这一对里的发现顺序递增”，而台账对每个问题都是按发现工作包的发现顺序编号——第 51、52、55 条的归属分别是 WP-10-audit-p2-fix4、WP-14、WP-10d，编号沿用的是 WP-11b-fix4 序列里的下一个数；收尾提交把规则改写成数据实际的用法（校验器按“所属/发现”这一对检查编号不重复）"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P3-59-placeholder-exemption-code-span-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "59",
+  "slug": "placeholder-exemption-code-span",
+  "status": "Fixed",
+  "note": "the exemption entry of WP-11b-fix2 (commit b4525904c) for the sentence of docs/zh/dev/coding-style.md did not match the page - the marker has been in a code span in that page since the tree was restored - and it stayed unseen because the gate looks at the files a release changed; this package touched the page (commit bfbbc22cf), it entered the scope and the first release build (at f2c49bfcf) stopped at the gate; commit 61991b6af made the backticks optional; the gate passes (8 sentences exempt)",
+  "note_zh": "WP-11b-fix2（提交 b4525904c）为 `docs/zh/dev/coding-style.md` 的一句话写的豁免条目从来匹配不上该页面——自代码树恢复起那句话里的标记就带着反引号——门禁只看发行改动过的文件，所以一直没显现；本包动了这个页面（提交 bfbbc22cf）之后它进入检查范围，第一次发行构建（在 f2c49bfcf）停在占位门禁；提交 61991b6af 把反引号写成可选；门禁通过（8 句豁免）"
  }
 ]

@@ -1,0 +1,19 @@
+WP-11b-fix4 - published Releases compared between two API snapshots (nothing printed but public fields)
+first snapshot: releases-list.json (file written 2026-12-26T04:35:29Z)
+final snapshot: releases-list-final-2.json (file written 2026-12-26T08:50:10Z)
+
+Release id 445287333
+  tag_name v3.0.0-NAK | name: 3.0.0-NAK | draft True -> True | prerelease False -> False | immutable False
+  created_at 2026-11-14T12:29:09Z -> 2026-11-14T12:29:09Z | published_at 2026-11-14T12:40:07Z -> 2026-11-14T12:40:07Z
+  body sha256 320b4eb496eca47c -> 320b4eb496eca47c (equal)
+  assets: 4 -> 4 (ids the same)
+    asset 747582086 opencube-3.0.0-NAK.iso size 4210688 digest sha256:4173306208d5 updated 2026-11-14T13:30:04Z -> 2026-11-14T13:30:04Z unchanged
+      download_count 0 -> 0 (not a modification)
+    asset 747582194 ocse-3.0.0-NAK.iso size 5040128 digest sha256:432c04775485 updated 2026-11-14T13:30:07Z -> 2026-11-14T13:30:07Z unchanged
+      download_count 1 -> 1 (not a modification)
+    asset 747582351 OpenCubeOS-3.0.0-NAK-update.tar.gz size 1402867 digest sha256:338025ed648c updated 2026-11-14T13:30:09Z -> 2026-11-14T13:30:09Z unchanged
+      download_count 0 -> 0 (not a modification)
+    asset 747582449 OpenCubeOS-src-3.0.0-NAK.zip size 6088727 digest sha256:87fe44ef0a70 updated 2026-11-14T13:30:12Z -> 2026-11-14T13:30:12Z unchanged
+      download_count 0 -> 0 (not a modification)
+
+RESULT: every compared field is equal in the two snapshots - nothing of these Releases was modified

@@ -1,0 +1,46 @@
+# the first run of the publisher was stopped at the 10-minute limit of its background shell (nothing had been written: gh-pages head read back unchanged, f4392ae1e); its output:
+2026-12-26T07:53:12Z publish P1 start
+reading remote tree ...
+remote blobs: 3948
+pruning 490 stale paths (18.7 MB on gh-pages)
+placeholder check: 1248 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1248 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1761 files, 250.4 MB
+blob cache entries: 1524
+  50/1761
+  100/1761
+  150/1761
+  200/1761
+  250/1761
+  300/1761
+  350/1761
+  400/1761
+  450/1761
+  500/1761
+  550/1761
+  600/1761
+  650/1761
+  700/1761
+  750/1761
+  800/1761
+  850/1761
+  900/1761
+  950/1761
+  1000/1761
+  1050/1761
+  1100/1761
+  1150/1761
+  1200/1761
+  1250/1761
+  1300/1761
+  1350/1761
+  1400/1761
+  1450/1761

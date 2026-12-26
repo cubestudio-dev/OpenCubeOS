@@ -1,0 +1,30 @@
+online check after the first publish of 3.0.0-WP-11b-realtek-wired-nic-fix4 - 2026-12-26T08:16:54Z
+1) current download area (HTTP GET; the four assets against /home/z/projects/OpenCubeOS/work/scratch-fix4/dist-688)
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso         HTTP 200  10336256 bytes  IDENTICAL  [cdn HIT, age 97]
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip     HTTP 200  18459599 bytes  IDENTICAL  [cdn HIT, age 98]
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz HTTP 200   1222562 bytes  IDENTICAL  [cdn HIT, age 98]
+   ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso             HTTP 200   5345280 bytes  IDENTICAL  [cdn HIT, age 98]
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso.sha256  HTTP 200       115 bytes  IDENTICAL  [cdn DYNAMIC, age 0]
+   old current-area path of the release before (HEAD) opencube-…fix3.iso                                 HTTP 404 (gone from the current area)
+   old current-area path of the release before (HEAD) opencube-…fix3-src.zip                             HTTP 404 (gone from the current area)
+   old current-area path of the release before (HEAD) opencube-…fix3-update.tar.gz                       HTTP 404 (gone from the current area)
+   old current-area path of the release before (HEAD) ocse-…fix3.iso                                     HTTP 404 (gone from the current area)
+   old current-area path of the release before (HEAD) opencube-…fix3.iso.sha256                          HTTP 404 (gone from the current area)
+2) history download area: 26 archived paths, HTTP 200 for 26
+   downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/ocse-3.0.0-WP-11b-realtek-wired-nic-fix3.iso HTTP 200   5249024 bytes  sha256 of its Release asset
+   downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip HTTP 200  18143185 bytes  sha256 of its Release asset
+   downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz HTTP 200   1220316 bytes  sha256 of its Release asset
+   downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso HTTP 200  10332160 bytes  sha256 of its Release asset
+   the five files of 3.0.0-WP-11b-realtek-wired-nic-fix3 moved with the same blobs (gh-pages tree after the move, 5 of 5); 4 of 4 streamed with the Release digest
+   downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix3/…fix3.iso.sha256                           HTTP 200  names the fix3 ISO's sha256
+3) site data files against the tree /home/z/projects/OpenCubeOS/work/wt-release (the tag commit)
+   assets/site-data.js      HTTP 200  IDENTICAL  [cdn cache: HIT, last-modified: -, age: 94]
+   assets/history-data.js   HTTP 200  IDENTICAL  [cdn cache: HIT, last-modified: -, age: 93]
+   update.json              HTTP 200  IDENTICAL  [cdn cache: DYNAMIC, last-modified: -, age: 0]
+   update-v2.json           HTTP 200  IDENTICAL  [cdn cache: DYNAMIC, last-modified: -, age: 0]
+4) facade pages
+   /                    HTTP 200   18625 bytes  carries 'assets/site-data.js': True
+   /download.html       HTTP 200   24659 bytes  carries 'downloads/archive/': True
+   /history.html        HTTP 200   11839 bytes  carries 'assets/history-data.js': True
+   /docs/index.html     HTTP 200  198603 bytes  carries 'Open Cube OS': True
+RESULT: ALL MATCH

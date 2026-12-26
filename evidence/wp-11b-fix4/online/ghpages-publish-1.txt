@@ -1,0 +1,36 @@
+# first publish of the site of 3.0.0-WP-11b-realtek-wired-nic-fix4 (built at the tag commit 45d2af1e9) - publisher output, home path redacted
+2026-12-26T08:06:14Z publish P1 start (second run; the first was stopped at the 10-minute limit of its background shell before it built the tree; gh-pages head was read back unchanged: f4392ae1e)
+reading remote tree ...
+remote blobs: 3948
+pruning 490 stale paths (18.7 MB on gh-pages)
+placeholder check: 1248 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1248 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1761 files, 250.4 MB
+blob cache entries: 2043
+  1500/1761
+  1550/1761
+  1600/1761
+  1650/1761
+  1700/1761
+  1750/1761
+  1761/1761
+tree batches: 2
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1 retry 3: Server Error
+  batch 1/2 (2000 entries) -> 807cf7981f
+  batch 2/2 (251 entries) -> 7dd6c728b9
+new tree: 7dd6c728b9e27cd1a52f40a279a9d15d5163474c
+verified: 3977 blobs, 3458 kept from base, 490 pruned
+commit: 838f80fca16642942d22bb05c17866ee95715068
+gh-pages -> 838f80fca16642942d22bb05c17866ee95715068 err: None
+publish rc=0
+2026-12-26T08:10:38Z publish P1 end

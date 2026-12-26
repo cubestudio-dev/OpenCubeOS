@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-11b-realtek-wired-nic-fix3",
-    "build": 677,
-    "time": "2026-12-25",
-    "changes": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues.",
+    "version": "3.0.0-WP-11b-realtek-wired-nic-fix4",
+    "build": 688,
+    "time": "2026-12-26",
+    "changes": "3.0.0-WP-11b-realtek-wired-nic-fix4 release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues.",
-        "zh": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues."
+        "en": "3.0.0-WP-11b-realtek-wired-nic-fix4 release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-11b-realtek-wired-nic-fix4 release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz",
-    "package_sha256": "86ff64060bcf25706f8d43035d13f0ad14f78e9d34590d90a384f0c021c6c8d6",
-    "package_size": 1220316
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz",
+    "package_sha256": "fca78ca368a01ffedf4fb08eff7b438a58199ffcd55837a8298d5ecee8c366f0",
+    "package_size": 1222562
 }

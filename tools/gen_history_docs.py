@@ -63,8 +63,11 @@ def escape_angle_outside_code(text):
             continue
         # the blockquote markers of a line are Markdown, not text: they are
         # not escaped (a quoted Release body keeps its quote lines - until
-        # WP-11b-fix4 they came out as a literal "&gt;")
-        quote = re.match(r'^((?:> ?)+)', line).group(0)
+        # WP-11b-fix4 they came out as a literal "&gt;").  A line without a
+        # marker has none: `re.match` returns None there (until the closing
+        # of WP-11b-fix4 the function raised on every such line).
+        m = re.match(r'^((?:> ?)+)', line)
+        quote = m.group(0) if m else ''
         parts = re.split(r'(`[^`]*`)', line[len(quote):])
         for i, p in enumerate(parts):
             if p.startswith('`') and p.endswith('`') and len(p) >= 2:

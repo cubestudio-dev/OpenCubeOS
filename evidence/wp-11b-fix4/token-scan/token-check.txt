@@ -1,0 +1,17 @@
+# token check at the closing of WP-11b-fix4 (spec 4.1: last4 only) - 2026-12-26T08:34:57Z, scripts/gh_token_check.py (read-only: /user, rate limit class, read-only access to the public and the private repository)
+# ****FyqA: /user HTTP 401 -> unusable ({
+#   "message": "Bad credentials",
+#   "documentation_url": "https://docs.github.com/rest",)
+# ****nWFk: /user HTTP 200 login=cubestudio-dev scopes=None
+#     expires (UTC): 2027-03-22 10:02:33 UTC
+#     core rate limit: None/None
+#     public  OpenCubeOS...: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+#     private <repo>: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+# ****JGAL: /user HTTP 401 -> unusable ({
+#   "message": "Bad credentials",
+#   "documentation_url": "https://docs.github.com/rest",)
+# ****W0F4: /user HTTP 200 login=cubestudio-dev scopes=None
+#     expires (UTC): 2027-03-25 00:03:29 UTC
+#     core rate limit: None/None
+#     public  OpenCubeOS...: HTTP 200 permissions={'admin': True, 'maintain': True, 'push': True, 'triage': True, 'pull': True}
+#     private <repo>: HTTP 404 -> no access

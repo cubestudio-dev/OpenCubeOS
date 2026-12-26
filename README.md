@@ -16,7 +16,7 @@ inside such a region used to land in the kernel's own table; measured:
 and a ring-3 program that could read a kthread stack page - now 0, and
 the read faults). Every recorded issue has one id under the issue
 naming of the NAK conventions and is listed in the ledger
-(`tools/audit/issue_ledger.py`: 128 issues, the old ids kept); the
+(`tools/audit/issue_ledger.py`: 134 issues, the old ids kept); the
 known issues are translated in full; every history page states the
 same line figure; the 21 download paths that the site clean-up had
 removed are back in a separate history download area.

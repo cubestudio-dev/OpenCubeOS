@@ -1,0 +1,224 @@
+# token trace scan of WP-11b-fix4 (after the Release, before the closing commits) - raw report redacted: the private mirror names by the local redaction rule, the local home path as <home>
+# scopes: --git work/OpenCubeOS (all objects incl. unreachable, + working tree), --git <private bare mirror>, --files download (tokens dir excluded), --files the project dir (token copies excluded, .git/objects excluded), --files the session task dir, --files the session config dir
+2026-12-26T08:19:47Z token trace scan (after the Release, before the closing commits) start
+token trace scan - read-only; no token, no header, no reducible fragment is printed
+token files (values never printed): github_pat_1 (last4 FyqA), github_pat_2 (last4 nWFk), github_pat_3 (last4 JGAL), github_pat_4 (last4 W0F4)
+report file: <home>/projects/OpenCubeOS/work/scratch-fix4/token-scan/report-raw.txt
+
+== git object store + working tree: <home>/projects/OpenCubeOS/work/OpenCubeOS
+   objects named by rev-list --objects --all --reflog --indexed-objects: 83842
+   scanned: 85165 item(s), 13641115203 content bytes (13009.2 MiB); bare keyword occurrences: 641
+   hits of class pat-auth                                     66
+   actual token value present: no (0 hit(s))
+   objects with hits: 63; hit objects that no ref or reflog reaches: 0
+  [pat-auth] 0419f307641c type=blob size=208593 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 05029bdc29d7 type=blob size=208941 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 061912e495c1 type=blob size=204345 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 07e2c4902005 type=blob size=258377 path=docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] 091a2fe47a88 type=blob size=6049 path=tools/gen_history_docs.py | shape=word
+  [pat-auth] 09c7f947182b type=blob size=256311 path=docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] 13f3c5103578 type=blob size=202016 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 167b07f804c4 type=blob size=6049 path=tools/gen_history_docs.py | shape=word
+  [pat-auth] 1b128768f0c6 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 1e91a5768e3f type=blob size=5248 path=tools/gen_history_docs.py | shape=word
+  [pat-auth] 20cc8211ca3c type=blob size=64941 path=docs/assets/reports_WP-11b-fix2-结项报告.md.Bws41rvg.js | shape=word
+  [pat-auth] 2585ca76ceec type=blob size=258880 path=docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] 28285cb88332 type=blob size=205652 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 2aefa2f0b570 type=blob size=4469 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 2aefa2f0b570 type=blob size=4469 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 2c3f66b0e982 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 2f069704856c type=blob size=212878 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 2f39855fd34b type=blob size=213465 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 2fdfd765b18b type=blob size=203820 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 315f91b534a1 type=blob size=203820 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 32536f43f7e1 type=blob size=12386 path=tools/publish_site.py | shape=word
+  [pat-auth] 3a5bff6b3f16 type=blob size=62874 path=docs/assets/reports_WP-11b-fix2-结项报告.md.B49JytSs.js | shape=word
+  [pat-auth] 41ac6c97b1de type=blob size=4283 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 41ac6c97b1de type=blob size=4283 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 457779284098 type=blob size=207464 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 48ff9576267b type=blob size=203820 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 4def09459010 type=blob size=10150 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.md | shape=word
+  [pat-auth] 5b2b7cf05787 type=blob size=903264 path=audit/3.0.0-WP00-environment_restore/evidence/08-ci-build.log | shape=word
+  [pat-auth] 5bc297aa4616 type=blob size=206866 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 7508f760ccaf type=blob size=212878 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 7a6b9c72df99 type=blob size=208593 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 8384e06ea6b3 type=blob size=44704 path=docs/reports/WP-11b-fix2-结项报告.md | shape=literal literal_len=27
+  [pat-auth] 8acc0a69cd9c type=blob size=15628 path=tools/publish_site.py | shape=word
+  [pat-auth] 8be9f491b30f type=blob size=202016 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 8bf6661993f8 type=blob size=46221 path=docs/reports/WP-11b-fix2-结项报告.md | shape=literal literal_len=27
+  [pat-auth] 8c263fd31c07 type=blob size=4466 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] 8c263fd31c07 type=blob size=4466 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] 8dbc3c101416 type=blob size=208593 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 8f08570d6ee4 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] 956fc5023652 type=blob size=20027 path=docs/assets/manuals_wp-09b-peripheral-controllers-register-reference.md.BFwQKh_x.js | shape=code
+  [pat-auth] a09ded778712 type=blob size=208593 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] a39e98f92ec3 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] a72e46600317 type=blob size=8843 path=tools/publish_site.py | shape=word
+  [pat-auth] a77bbd052e61 type=blob size=205652 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] ac04be80bcc1 type=blob size=258377 path=docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] ad105a6303d6 type=blob size=50288 path=docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] b11eaac41619 type=blob size=213465 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] bb4d2c562479 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] c513d53f28d2 type=blob size=213465 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] c62679c359e9 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] c8017af1606f type=blob size=212099 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] c93524156c7b type=blob size=13923 path=tools/publish_site.py | shape=word
+  [pat-auth] c984eb7ba54c type=blob size=212878 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] cb7059aeeb4b type=blob size=65444 path=docs/assets/reports_WP-11b-fix2-结项报告.md.6kkuLz67.js | shape=word
+  [pat-auth] d3811a482da0 type=blob size=256311 path=docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] d38fa6ab05cc type=blob size=206262 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] d5635e5ed538 type=blob size=204938 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] df5ad55e9372 type=blob size=8474 path=tools/publish_site.py | shape=word
+  [pat-auth] e5079815c4ae type=blob size=9981 path=tools/publish_site.py | shape=word
+  [pat-auth] e722713163db type=blob size=47762 path=oc-os/docs/reports/WP-11b-fix2-结项报告.md | shape=literal literal_len=27
+  [pat-auth] eb470e35f4f0 type=blob size=209163 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] eba11207cfef type=blob size=15367 path=tools/publish_site.py | shape=word
+  [pat-auth] f13f2a4762f0 type=blob size=13421 path=tools/publish_site.py | shape=word
+  [pat-auth] f25a31935b87 type=blob size=213465 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+  [pat-auth] f38d3182ba5b type=blob size=48248 path=docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] fb56c5a87f16 type=blob size=213465 path=docs/manuals/wp-09b-peripheral-controllers-register-reference.html | shape=code
+   -- working tree (git ls-files -c -o --exclude-standard):
+  [pat-auth] worktree:docs/manuals/wp-09b-peripheral-controllers-register-reference.md | shape=word
+  [pat-auth] worktree:docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] worktree:tools/gen_history_docs.py | shape=word
+  [pat-auth] worktree:tools/github_release_wp08.sh | shape=code
+  [pat-auth] worktree:tools/github_release_wp08.sh | shape=code
+  [pat-auth] worktree:tools/publish_site.py | shape=word
+   scanned: 5266 item(s), 91009251 content bytes (86.8 MiB); bare keyword occurrences: 66
+   hits of class pat-auth                                     6
+   actual token value present: no (0 hit(s))
+
+== git object store + working tree: <home>/my-project/download/OpenCubeOS/private.git
+   objects named by rev-list --objects --all --reflog --indexed-objects: 22178
+   scanned: 22901 item(s), 2476717931 content bytes (2362.0 MiB); bare keyword occurrences: 448
+   hits of class pat-auth                                     14
+   actual token value present: no (0 hit(s))
+   objects with hits: 11; hit objects that no ref or reflog reaches: 0
+  [pat-auth] 1e91a5768e3f type=blob size=5248 path=oc-os/tools/gen_history_docs.py | shape=word
+  [pat-auth] 2aefa2f0b570 type=blob size=4469 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] 2aefa2f0b570 type=blob size=4469 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] 41ac6c97b1de type=blob size=4283 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 41ac6c97b1de type=blob size=4283 path=tools/github_release_wp08.sh | shape=code
+  [pat-auth] 4def09459010 type=blob size=10150 path=oc-os/docs/manuals/wp-09b-peripheral-controllers-register-reference.md | shape=word
+  [pat-auth] 5b2b7cf05787 type=blob size=903264 path=audit/3.0.0-WP00-environment_restore/evidence/08-ci-build.log | shape=word
+  [pat-auth] 8c263fd31c07 type=blob size=4466 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] 8c263fd31c07 type=blob size=4466 path=oc-os/tools/github_release_wp08.sh | shape=code
+  [pat-auth] c93524156c7b type=blob size=13923 path=oc-os/tools/publish_site.py | shape=word
+  [pat-auth] e722713163db type=blob size=47762 path=oc-os/docs/reports/WP-11b-fix2-结项报告.md | shape=literal literal_len=27
+  [pat-auth] eba11207cfef type=blob size=15367 path=oc-os/tools/publish_site.py | shape=word
+  [pat-auth] f13f2a4762f0 type=blob size=13421 path=oc-os/tools/publish_site.py | shape=word
+  [pat-auth] f38d3182ba5b type=blob size=48248 path=oc-os/docs/reports/WP-11b-fix2-结项报告.md | shape=word
+   -- working tree (git ls-files -c -o --exclude-standard):
+   scanned: 0 item(s), 0 content bytes (0.0 MiB); bare keyword occurrences: 0
+   actual token value present: no (0 hit(s))
+
+== files under <home>/my-project/download
+  [pat-auth] <home>/my-project/download/recovery.sh | shape=word
+  [pat-auth] <home>/my-project/download/toolchain/usr/lib/x86_64-linux-gnu/libcrypto.so.3 | shape=word
+  [pat-auth] <home>/my-project/download/toolchain/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8400.4 | shape=word
+  [pat-auth] <home>/my-project/download/pydeps/cryptography/hazmat/bindings/_rust.abi3.so | shape=word
+  [pat-auth] <home>/my-project/download/WP-11b-fix2/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] <home>/my-project/download/WP-11b-fix3/local-aids/fix2_push_one.sh | shape=word
+  [pat-auth] <home>/my-project/download/WP-11b-fix3/local-aids/fix2_push_tag.sh | shape=word
+  [pat-auth] <home>/my-project/download/OpenCubeOS/private.git/objects/pack/pack-c05339f4dfc5db1291d55466e13ef2e3d1f0a779.pack | shape=word
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pack | shape=code
+  [pat-auth] <home>/my-project/download/OpenCubeOS/public.git/objects/pack/pack-6c34308cd3ea920bf21f5346f8877055859b55ce.pack | shape=word
+   scanned: 5145 item(s), 1586175920 content bytes (1512.7 MiB); bare keyword occurrences: 561
+   hits of class pat-auth                                     15
+   actual token value present: no (0 hit(s))
+   directories skipped (excluded on the command line): <home>/my-project/download/tokens
+
+== files under <home>/projects/OpenCubeOS
+  [pat-auth] <home>/projects/OpenCubeOS/download/recovery.sh | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/toolchain/usr/lib/x86_64-linux-gnu/libcrypto.so.3 | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/toolchain/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8400.4 | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/pydeps/cryptography/hazmat/bindings/_rust.abi3.so | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/WP-11b-fix2/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/WP-11b-fix3/local-aids/fix2_push_one.sh | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/WP-11b-fix3/local-aids/fix2_push_tag.sh | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/private.git/objects/pack/pack-c05339f4dfc5db1291d55466e13ef2e3d1f0a779.p | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-e826216ef92dfda6a4c2c0dbd4ccb4b7dfea68e8.pa | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/download/OpenCubeOS/public.git/objects/pack/pack-6c34308cd3ea920bf21f5346f8877055859b55ce.pa | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix2_push_one.sh | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix4_ghpages_archive.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix2_push_tag.sh | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/gh_rest.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/gh_ghpages_downloads.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix2_report_build.py | shape=literal literal_len=27
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix2_report_build.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/gh_ghpages_restore.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/scripts/fix4_ghpages_move.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix2/report-draft.md | shape=literal literal_len=27
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix2/final/report-final.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix2/final/step1.md | shape=literal literal_len=27
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix2/final/base.md | shape=literal literal_len=27
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix2/final/report-rebuilt.md | shape=literal literal_len=27
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix3/scan-privacy.log | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/scratch-fix3/scan-privacy.log | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/docs/manuals/wp-09b-peripheral-controllers-register-reference.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/tools/publish_site.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/tools/gen_history_docs.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/tools/github_release_wp08.sh | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/tools/github_release_wp08.sh | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/out/docs/assets/manuals_wp-09b-peripheral-controllers-register-refer | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/out/docs/assets/reports_WP-11b-fix2-结项报告.md.-1z9VmVm.js | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/out/docs/manuals/wp-09b-peripheral-controllers-register-reference.ht | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/out/docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/docs-src/docs/manuals/wp-09b-peripheral-controllers-register-referen | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/wt-release/website/docs-src/docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/docs/manuals/wp-09b-peripheral-controllers-register-reference.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/docs/reports/WP-11b-fix2-结项报告.md | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/publish_site.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/gen_history_docs.py | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/github_release_wp08.sh | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/github_release_wp08.sh | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/__pycache__/publish_site.cpython-312.pyc | shape=literal literal_len=9
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/out/docs/assets/manuals_wp-09b-peripheral-controllers-register-refer | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/out/docs/assets/reports_WP-11b-fix2-结项报告.md.-1z9VmVm.js | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/out/docs/manuals/wp-09b-peripheral-controllers-register-reference.ht | shape=code
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/out/docs/reports/WP-11b-fix2-结项报告.html | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/docs-src/docs/manuals/wp-09b-peripheral-controllers-register-referen | shape=word
+  [pat-auth] <home>/projects/OpenCubeOS/work/OpenCubeOS/website/docs-src/docs/reports/WP-11b-fix2-结项报告.md | shape=word
+   scanned: 42632 item(s), 3179289176 content bytes (3032.0 MiB); bare keyword occurrences: 2197
+   hits of class pat-auth                                     56
+   actual token value present: no (0 hit(s))
+   directories skipped (excluded on the command line): <home>/projects/OpenCubeOS/download/tokens; <home>/projects/OpenCubeOS/work/OpenCubeOS/.git/objects
+
+== files under /tmp/zcode-1001
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bx0k8dcp6.output | shape=code
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/b59k00yn3.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bhu1y6juh.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bhu1y6juh.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/b4bv347vn.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bwy5zdh7p.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bhk3txf8h.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/b678oa9x4.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bqrgcxrih.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bdsq4e9i5.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/b7dc9s03y.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/b7dc9s03y.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bx4uoxl40.output | shape=word
+  [pat-auth] /tmp/zcode-1001/sess_f1e9037c-627c-4b9a-8777-63b917c5446a/tasks/bcb95qsr3.output | shape=word
+   scanned: 1241 item(s), 2734488 content bytes (2.6 MiB); bare keyword occurrences: 57
+   hits of class pat-auth                                     14
+   actual token value present: no (0 hit(s))
+
+== files under <home>/.zcode
+   scanned: 0 item(s), 0 content bytes (0.0 MiB); bare keyword occurrences: 0
+   actual token value present: no (0 hit(s))
+
+TOTAL content bytes scanned: 20977041969 (20005.3 MiB)
+KNOWN TOKEN VALUES FOUND: none (0 hit(s))
+scan rc=0
+2026-12-26T08:38:47Z token trace scan end
