@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/work/OpenCubeOS/tools/l1_regression_ush.py", line 60, in <module>
+    import pexpect
+ModuleNotFoundError: No module named 'pexpect'

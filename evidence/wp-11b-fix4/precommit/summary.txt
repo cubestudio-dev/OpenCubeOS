@@ -1,0 +1,36 @@
+l1: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1 finished 12:44:06
+l1-q35: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-q35 finished 12:44:33
+l1-rtl: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-rtl finished 12:45:00
+strict: exit=0 test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each
+step strict finished 12:46:01
+deep: exit=0 === 35/35 checks passed, 0 failed ===
+step deep finished 12:46:26
+deep-rtl: exit=0 === 35/35 checks passed, 0 failed ===
+step deep-rtl finished 12:46:52
+proto: exit=0
+step proto finished 12:47:11
+Terminated
+udp: runner exit=0
+udp: pcap verdict exit=0 tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4 rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0) 
+step udp finished 12:47:33
+Terminated
+fallback: wget: printed 17943 of 17943 body bytes to the console; printed body 17943 chars; identical to the page (17943 bytes): True
+save path: wget: the root is not writable, saving to /tmp/index.html; Saved 17943 bytes to /tmp/index.html
+wc: 17943 bytes
+wget fallback verdict: PASS
+wget: verdict exit=0
+step wget finished 12:48:27
+Terminated
+thru: exit=0
+   guest: byte verification 100% PASS
+   peer: 1 stream(s) served completely (want >= 1)
+thru: verdict=0
+step thru finished 12:48:46
+thru4: exit=0
+   guest: byte verification 100% PASS
+   peer: 4 stream(s) served completely (want >= 4)
+thru4: verdict=0
+step thru4 finished 12:49:06

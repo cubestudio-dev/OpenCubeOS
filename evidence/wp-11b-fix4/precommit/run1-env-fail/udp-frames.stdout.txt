@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/scripts/fix2_pcap_udp.py", line 113, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<home>/projects/OpenCubeOS/scripts/fix2_pcap_udp.py", line 35, in main
+    raw = open(sys.argv[1], "rb").read()
+          ~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix4/precommit/udp-guest.pcap'

@@ -1,0 +1,11 @@
+the three L1 battery steps rerun on the ISO the other twelve steps booted (the first chain run booted an 11:12 build of the same sources for them; see precommit/README.txt)
+start 13:39:29
+l1: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1 finished 13:39:56
+l1-q35: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-q35 finished 13:40:23
+l1-rtl: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-rtl finished 13:40:50
+batch done
+chain exit=0
+end 13:40:50

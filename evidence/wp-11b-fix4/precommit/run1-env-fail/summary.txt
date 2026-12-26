@@ -1,0 +1,68 @@
+l1: exit=1 ModuleNotFoundError: No module named 'pexpect'
+step l1 finished 12:39:34
+l1-q35: exit=1 ModuleNotFoundError: No module named 'pexpect'
+step l1-q35 finished 12:39:34
+l1-rtl: exit=1 ModuleNotFoundError: No module named 'pexpect'
+step l1-rtl finished 12:39:34
+strict: exit=0 test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each
+step strict finished 12:40:33
+deep: exit=1 ModuleNotFoundError: No module named 'pexpect'
+step deep finished 12:40:33
+deep-rtl: exit=1 ModuleNotFoundError: No module named 'pexpect'
+step deep-rtl finished 12:40:33
+proto: exit=1
+step proto finished 12:40:36
+Terminated
+udp: runner exit=1
+udp: pcap verdict exit=1           ~~~~^^^^^^^^^^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or directory: '<home>/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix4/precommit/udp-guest.pcap' 
+step udp finished 12:40:38
+Terminated
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/scripts/fix2_wget_verify.py", line 60, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<home>/projects/OpenCubeOS/scripts/fix2_wget_verify.py", line 22, in main
+    log = open(sys.argv[1], "rb").read().decode("latin-1")
+          ~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/projects/OpenCubeOS/work/OpenCubeOS/evidence/wp-11b-fix4/precommit/wget-fallback-rtl8139.log.txt'
+wget: verdict exit=1
+step wget finished 12:40:39
+Terminated
+thru: exit=1
+   guest: 'byte verification 100% PASS' NOT in the log
+   peer: 0 stream(s) served completely (want >= 1)
+thru: verdict=1
+step thru finished 12:40:41
+thru4: exit=1
+   guest: 'byte verification 100% PASS' NOT in the log
+   peer: 0 stream(s) served completely (want >= 4)
+thru4: verdict=1
+step thru4 finished 12:40:42
+https: exit=1
+step https finished 12:40:44
+Terminated
+ssh: exit=1
+step ssh finished 12:40:44
+dh: exit=1
+step dh finished 12:40:44
+grep: <home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcprun-syn.log: No such file or directory
+grep: <home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcprun-syn.log: No such file or directory
+tcp syn-drop:  failed connect(s);  PASS line(s); peer: 0 SYN dropped, 0 SYN answered
+cp: cannot stat '<home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcprun-syn.log': No such file or directory
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/scripts/fix2_pcap_list.py", line 8, in <module>
+    raw = open(sys.argv[1], "rb").read()
+          ~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcppeer-syn.pcap'
+grep: <home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcprun-loss.log: No such file or directory
+tcp loss:  PASS line(s); peer: 0 dropped, 0 retransmitted
+cp: cannot stat '<home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcprun-loss.log': No such file or directory
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/scripts/fix2_pcap_list.py", line 8, in <module>
+    raw = open(sys.argv[1], "rb").read()
+          ~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/projects/OpenCubeOS/work/scratch-fix2/fix2run/tcppeer-loss.pcap'
+tcp: done
+step tcp finished 12:40:47
+batch done
+chain exit=0

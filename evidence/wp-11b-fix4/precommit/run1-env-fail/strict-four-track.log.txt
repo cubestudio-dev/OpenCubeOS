@@ -1,0 +1,85 @@
+iso: <home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso
+iso sha256: 6d1a1b16bf8a4bffa8d37f60a1980386e00428e68cef423fac888356121be56f
+version-parity: kernel = 3.0.0-WP-11b-realtek-wired-nic-fix3 (build 680)
+version-parity: ocire  = 3.0.0-WP-11b-realtek-wired-nic-fix3 (build 680)
+version-parity: git rev-list --count HEAD = 659, +21 = 680
+version-parity: OK - kernel and OCIRE agree (3.0.0-WP-11b-realtek-wired-nic-fix3 build 680)
+mkdir -p <home>/projects/OpenCubeOS/work/OpenCubeOS/build
+BUILD="<home>/projects/OpenCubeOS/work/OpenCubeOS/build" bash <home>/projects/OpenCubeOS/work/OpenCubeOS/tools/build_iso.sh
+[build_iso] staging in <home>/projects/OpenCubeOS/work/OpenCubeOS/build/iso-stage
+[build_iso] staged 6 TM-VM historical kernel(s) under /lib/tmvm
+[build_iso] staged 316 L1 application ELF(s) under /l1apps
+[build_test_iso] boot image 51712 B = 101 load sectors
+fat_zero_dates: scrubbed <home>/projects/OpenCubeOS/work/OpenCubeOS/build/iso-stage/efi.img (bps=512 spc=1 root@0x1a00 data@0x3600)
+[build_test_iso] ESP: BOOTX64.EFI (40724 B)
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:<home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 2571m free
+Added to ISO image: directory '/'='<home>/projects/OpenCubeOS/work/OpenCubeOS/build/iso-stage'
+xorriso : UPDATE :     338 files added in 1 seconds
+xorriso : UPDATE :     338 files added in 1 seconds
+xorriso : WARNING : EFI boot equipment is provided but no directory /EFI/BOOT
+xorriso : WARNING : will emerge in the ISO filesystem. A popular method to
+xorriso : WARNING : prepare a USB stick on MS-Windows relies on having in the
+xorriso : WARNING : ISO filesystem a copy of the EFI System Partition tree.
+ISO image produced: 5048 sectors
+Written to medium : 5048 sectors at LBA 0
+Writing to 'stdio:<home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso' completed successfully.
+
+[build_test_iso] ISO: <home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso (10338304 B)
+iso_zero_ctime: 698 TF ctime stamp(s) zeroed (root extent lba=19 size=2048)
+[build_test_iso] RR TF ctime zeroed (deterministic ISO)
+[build_test_iso] El Torito catalog  : 47  1
+[build_test_iso] El Torito cat path : /boot.catalog
+[build_test_iso] El Torito images   :   N  Pltf  B   Emul  Ld_seg  Hdpt  Ldsiz         LBA
+[build_test_iso] El Torito boot img :   1  BIOS  y   none  0x0000  0x00    101         560
+[build_test_iso] El Torito boot img :   2  UEFI  y   none  0x0000  0x00   2048          48
+[build_test_iso] El Torito img path :   1  /OCRMECL.BIN
+[build_test_iso] El Torito img path :   2  /efi.img
+[build_iso] ISO: <home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso
+-rw-rw-r-- 1 z z 10338304 Dec 26 12:39 <home>/projects/OpenCubeOS/work/OpenCubeOS/build/opencube.iso
+bash tools/test_strict.sh
+test-strict: strict-bios-bios-seabios booting under: -cpu qemu64,enforce -machine pc,vmport=off -boot strict=on (bios)
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+test-strict: strict-bios-bios-seabios GREEN (OCRMECL -> OCBL -> kernel -> ush -> L1 hello + uname)
+test-strict: strict-uefi-ovmf booting under: -cpu qemu64,enforce -machine pc,vmport=off -boot strict=on (ovmf)
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+test-strict: strict-uefi-ovmf GREEN (OCRMECL -> OCBL -> kernel -> ush -> L1 hello + uname)
+test-strict: strict-bios-q35-seabios booting under: -cpu qemu64,enforce -machine q35,vmport=off -boot strict=on (bios)
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+test-strict: strict-bios-q35-seabios GREEN (OCRMECL -> OCBL -> kernel -> ush -> L1 hello + uname)
+test-strict: strict-uefi-q35-ovmf booting under: -cpu qemu64,enforce -machine q35,vmport=off -boot strict=on (ovmf)
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+test-strict: strict-uefi-q35-ovmf GREEN (OCRMECL -> OCBL -> kernel -> ush -> L1 hello + uname)
+test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each

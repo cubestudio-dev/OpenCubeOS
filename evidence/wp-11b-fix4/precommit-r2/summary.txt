@@ -1,0 +1,21 @@
+rerun of the four remaining steps after the first chain run was stopped during https (see run1 note)
+python3: <home>/.venv/bin/python3
+start 13:04:51
+https: exit=0
+Terminated
+step https finished 13:21:36
+ssh: exit=0
+step ssh finished 13:30:15
+dh: exit=0
+step dh finished 13:35:01
+tcp syn-drop: 0 failed connect(s); 1 PASS line(s); peer: 1 SYN dropped, 1 SYN answered
+Traceback (most recent call last):
+  File "<home>/projects/OpenCubeOS/scripts/fix2_pcap_list.py", line 46, in <module>
+    print("%4d %9.3f %4d %s -> %s %s" % (n, t, len(pkt), pkt[6:12].hex(':'), pkt[0:6].hex(':'), desc))
+BrokenPipeError: [Errno 32] Broken pipe
+tcp loss: 1 PASS line(s); peer: 7 dropped, 8 retransmitted
+tcp: done
+step tcp finished 13:35:51
+batch done
+chain exit=0
+end 13:35:51

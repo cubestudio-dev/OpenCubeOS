@@ -1,0 +1,15 @@
+# HTTPS E2E step of the pre-commit regression rerun (rtl8139) - how long its parts took
+# measured from the modification times of the runner's own logs (build/fix4-g8, copied here as *.log.txt)
+# runner: tools/run_fix4_https_e2e.py, started 13:04:51, 'https: exit=0' at 13:21:36 (8/8 checks PASS)
+
+file                        mtime     meaning
+https_kernel_refused.log    13:05:17  guest pass 'refused' finished
+https_kernel.log            13:05:43  guest pass 'main' finished (kernel log written at the end of boot_guest)
+https_server.log            13:12:23  server_log_wait(srv, deadline=400) returned: 400 s after the main pass - the deadline, not a marker
+https_kernel_observe.log    13:12:52  guest pass 'observe' finished
+https_observe.log           13:21:12  server_log_wait(srv_obs, deadline=500) returned: 500 s after the observe pass - the deadline, not a marker
+https_kernel_eof.log        13:21:36  guest pass 'eof' finished
+https_eof_server.log        13:21:36  server_log_wait(srv2, deadline=8) returned
+
+The test server prints none of the three markers server_log_wait() breaks on (close_notify, client closed, FAIL) and exits after one connection; os.read on the exhausted pipe returns b'' at once and the loop runs to its deadline.
+Recorded as WP-10-audit-p2-fix4_WP-11b-fix4-P3-51 (Reserved; not changed in this package).

@@ -1,0 +1,2 @@
+python3 for the chain: <home>/.venv/bin/python3
+pexpect from <home>/.venv/lib/python3.12/site-packages/pexpect/__init__.py

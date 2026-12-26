@@ -79,7 +79,7 @@ one id.  The id is written:
 - `number` - two digits, in the order of discovery within the pair of
   owner and finder; the count continues across the supplementary
   packages of a package (WP-11b found 01 to 43, its fix4 continued 44
-  to 51).  A number is never reused.
+  to 52).  A number is never reused.
 - `slug` - a short lower-case description with hyphens; it does not
   change.
 - `status` - the real-time status, one of the vocabulary below.  When
@@ -110,9 +110,9 @@ Examples: `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed`
 `docs/data/issue_ledger.json` holds one row per issue: the id, the
 old id (`-` when it never had one), owner, finder, level, number, slug,
 status and the basis of the status in English and Chinese.  On
-2026-12-26 it holds 126 issues: 88 Fixed, 20 Reserved, 10 Closed,
-6 RealHW-Pending, 2 Env-Limit; 16 at P0, 44 at P1, 38 at P2, 28 at P3;
-111 in the single form and 15 in the double form.
+2026-12-26 it holds 127 issues: 88 Fixed, 21 Reserved, 10 Closed,
+6 RealHW-Pending, 2 Env-Limit; 16 at P0, 44 at P1, 38 at P2, 29 at P3;
+111 in the single form and 16 in the double form.
 
 `KNOWN_ISSUES.md` is generated from the ledger and validated against
 it: every issue entry has a heading that starts with its id and a status
@@ -130,7 +130,7 @@ An issue that was recorded before the rule keeps its old id in the row
 (`old_id`) and in the status line of its entry; `resolve` answers to
 both.  The old forms are `KI-WP<n><X>-<nn>` (WP-10c: 1, WP-10d: 8,
 WP-11a: 20, WP-11b: 43), `K-nn` (11), `P-nn` (17), `O-nn` (2),
-`PA-nn` (4) and the label `06g1-catch-2` (1) - 107 of the 126 rows.
+`PA-nn` (4) and the label `06g1-catch-2` (1) - 107 of the 127 rows.
 The old id is written in a body only as history; the entry names its
 issue by the new id.
 
