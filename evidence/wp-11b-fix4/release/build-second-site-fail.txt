@@ -1,0 +1,32 @@
+# excerpt of the second tools/build_release.sh run of WP-11b-fix4 (a detached worktree at 61991b6af; log last written at 14:23:05 +0800 on 2026-12-26)
+# what it shows: steps 1-6 pass up to the site build, and website/build.sh stops on one page of the docs center
+
+== [1/6] clean build (make all) ==
+mkdir -p <home>/projects/OpenCubeOS/work/wt-release/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+== [2/6] reproducible-check ==
+== reproducible-check: build 1/2 ==
+f8377468025958f3dd39f43eccc82584b93c9c30d0601a1fee9038f106e0b92b  <home>/projects/OpenCubeOS/work/wt-release/build/opencube.elf
+== [3/6] boot gates ==
+  (reproducible-check's 'make clean' removed the staged assets; restaging)
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_l0_i18n.py
+== [4/6] deep gates SKIPPED (run with --deep for a release) ==
+== [5/6] release data ==
+gen_api_docs: interfaces.json - 127 declarations from 10 surface headers
+gen_api_docs: l1 registry merged - 316 listed programs (declares 316) + 0 hidden entries (registered, unlisted) + 3 ush builtins; command table now 327 rows; CONFIG_TUI=n: 9 tui* entries are not built (left out of every count)
+== [6/6] release documents: placeholder gate ==
+placeholder check: 354 file(s) in scope (core set, changes since v3.0.0-WP-11b-realtek-wired-nic-fix3)
+  docs/dev/coding-style.md:61: TODO  (exempt: placeholder_allow.txt)
+...
+  vitepress v1.6.4
+
+- building client + server bundles...
+x Build failed in 3.87s
+[31m✖[0m building client + server bundles...
+build error:
+[vite:vue] [plugin vite:vue] docs-src/docs/root/KNOWN_ISSUES.md (816:193): Element is missing end tag.
+file: <home>/projects/OpenCubeOS/work/wt-release/website/docs-src/docs/root/KNOWN_ISSUES.md:816:193
+[vite:vue] [plugin vite:vue] docs-src/docs/root/KNOWN_ISSUES.md (816:193): Element is missing end tag.
+file: <home>/projects/OpenCubeOS/work/wt-release/website/docs-src/docs/root/KNOWN_ISSUES.md:816:193
+...
+full log: 1693204 bytes, 1514 lines (kept outside the repository in the delivery directory).

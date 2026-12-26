@@ -1520,7 +1520,7 @@
   "number": "52",
   "slug": "history-table-iso-links-have-no-site-file",
   "status": "Reserved",
-  "note": "found in the reference audit of the 21 old download paths (spec 4.6): the ISO column of the 'Previous releases' table of the download page (website/assets/app.js) links downloads/opencube-<version>.iso for every row unless the row carries iso_url; only the current release and the five versions of the history download area have a file there (three sampled paths answer 404); those five carry iso_url to their archive copies since this package (measured 200); the fallback of the other rows is unchanged - outside the six items; Reserved",
+  "note": "found in the reference audit of the 21 old download paths (spec 4.6): the ISO column of the 'Previous releases' table of the download page (website/assets/app.js) links `downloads/opencube-<version>.iso` for every row unless the row carries iso_url; only the current release and the five versions of the history download area have a file there (three sampled paths answer 404); those five carry iso_url to their archive copies since this package (measured 200); the fallback of the other rows is unchanged - outside the six items; Reserved",
   "note_zh": "核对 21 条旧下载路径的引用关系时发现（规格 4.6）：下载页“历史版本”表的 ISO 列对每一行链接 `downloads/opencube-<version>.iso`（行带 `iso_url` 时用其值）；站点上只有当前版本与历史下载区的五个版本有对应文件（抽查三个路径为 404）；这五个版本自本包起带 `iso_url` 指向历史下载区的副本（实测 200）；其余行的回退链接未改——不在六项范围之内；立项，未修"
  }
 ]
