@@ -6,27 +6,20 @@
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-11b-realtek-wired-nic-fix3** - the
-third supplementary package of the Realtek wired NIC release. It closes
-the three kernel items fix2 had recorded as open, each with a measured
-root cause: a bounded wait inside a syscall now ends on time (the timer
-tick stands still inside a syscall, so every bounded wait of the
-network stack is also bounded by the TSC wall clock; `g6_test` T8, a
-TCP connect to a silent host, returned after 74.5 s on the fix2 tree
-and returns after about 2.9 s); `fork` inherits the parent's mmap
-region table, so a child can `munmap` / `mprotect` the pages it
-inherits (`g6_test` T2); and the `sshd` that never printed `listening`
-was a yield orphan race in the scheduler - one `cli` window instead of
-two, with a scheduler self-test at every boot. Two test-side defects
-went with them (`g6_test` T5 is re-runnable within one boot; `hello`
-and `print_u64` print their newlines). The website and the documents
-no longer carry hand-typed figures: the site's numbers come from the
-build's code enumeration, `tools/audit/verify_website_facts.sh`
-reconciles every figure of the website, the built site, the documents
-in both languages, the history and the dictionaries against it, and
-the history surfaces (index, per-release pages, sidebar) are generated
-from the Releases API - with deep pages, in both languages, for the
-three Releases that had none (WP-10c-fix1, WP-10d, WP-11a).
+Current release: **3.0.0-WP-11b-realtek-wired-nic-fix4** - the
+fourth supplementary package of the Realtek wired NIC release. A user
+address space no longer writes the kernel's page tables (the regions that
+hold the kthread stacks are split into 4 KiB tables before the first
+user process exists, and every map, unmap and protect a process made
+inside such a region used to land in the kernel's own table; measured:
+224 USER leaves in the kernel's tables after `brk` growth to 0x700000
+and a ring-3 program that could read a kthread stack page - now 0, and
+the read faults). Every recorded issue has one id under the issue
+naming of the NAK conventions and is listed in the ledger
+(`tools/audit/issue_ledger.py`: 127 issues, the old ids kept); the
+known issues are translated in full; every history page states the
+same line figure; the 21 download paths that the site clean-up had
+removed are back in a separate history download area.
 Environment limits (MSI/MSI-X, multi-queue/RSS, the
 RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
 **pending verification on real hardware** (真机待验).
