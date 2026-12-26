@@ -1606,5 +1606,17 @@
   "status": "Fixed",
   "note": "the exemption entry of WP-11b-fix2 (commit b4525904c) for the sentence of docs/zh/dev/coding-style.md did not match the page - the marker has been in a code span in that page since the tree was restored - and it stayed unseen because the gate looks at the files a release changed; this package touched the page (commit bfbbc22cf), it entered the scope and the first release build (at f2c49bfcf) stopped at the gate; commit 61991b6af made the backticks optional; the gate passes (8 sentences exempt)",
   "note_zh": "WP-11b-fix2（提交 b4525904c）为 `docs/zh/dev/coding-style.md` 的一句话写的豁免条目从来匹配不上该页面——自代码树恢复起那句话里的标记就带着反引号——门禁只看发行改动过的文件，所以一直没显现；本包动了这个页面（提交 bfbbc22cf）之后它进入检查范围，第一次发行构建（在 f2c49bfcf）停在占位门禁；提交 61991b6af 把反引号写成可选；门禁通过（8 句豁免）"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix4-P3-60-bold-markers-render-literal-in-readme-and-known-issues-Reserved",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "60",
+  "slug": "bold-markers-render-literal-in-readme-and-known-issues",
+  "status": "Reserved",
+  "note": "found at the closing of the package from a screenshot of the deployed Chinese deep page of this release (which carried one such marker of its own, repaired in the same closing commit): README.md (root, English; its mirror docs/root/README.md) - in the 'What it is' list a bold that opens on one source line and closes two lines later is broken because the second line starts with '+ ' and begins a new list item; the deployed page shows one pair of literal double asterisks (introduced by 153e60841 of WP-11b-fix3; the Chinese mirror shows none); docs/zh/root/KNOWN_ISSUES.md - four entries older than this package leave eight pairs of literal double asterisks on the deployed page (WP-happy-new-year-2027-P0-11: five lead-ins, WP-11a-P2-08: one, WP-10_WP-11a-P1-13: one, WP-11a-P2-14: one), the English root page none - a closing delimiter after a full stop or a bracket is followed directly by a letter, or a bold wraps code spans after a letter; counted on the deployed pages with the code spans removed and rendered block by block with markdown-it (CommonMark); repairing the older text means editing lines and their translation-memory strings - Reserved",
+  "note_zh": "本包收尾时从本版中文深度页的截图发现（那一处是本包自己的页面，同一个收尾提交里已改掉）：README.md（根文件的英文版及其镜像 docs/root/README.md）的“站点是什么”一节里，一处加粗跨两行源文本、被以“+ ”开头的续行拆成了新的列表项，部署页面上留着一对字面的双星号（由 WP-11b-fix3 的提交 153e60841 引入；中文镜像里没有）；docs/zh/root/KNOWN_ISSUES.md 里四个早于本包的条目在部署页面上留下八对字面的双星号（WP-happy-new-year-2027-P0-11 五处小标题、WP-11a-P2-08 一处、WP-10_WP-11a-P1-13 一处、WP-11a-P2-14 一处），英文根页面没有——收尾的定界符前面是句号或括号、后面直接是字母，或加粗在字母后面包着代码片段；计数方法是去掉代码片段后在部署页面上数，并用 markdown-it（CommonMark）逐块渲染；修补旧文本要改那些行及其翻译记忆里的字符串——立项，未修"
  }
 ]

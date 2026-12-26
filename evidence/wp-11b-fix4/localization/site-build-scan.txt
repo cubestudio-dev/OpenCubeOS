@@ -1,0 +1,15 @@
+# the site as built for the second and third publish (release worktree at the closing commit; its website/out) - content and name scans, counts only; the worktree's tracked files and its website/out
+content scan for token plaintext and the private mirror name (counts only)
+date: 2026-12-26T09:39:42Z
+token labels are last4 only: FyqA, nWFk, JGAL, W0F4
+tracked files + the new evidence files + the report: 5271 files, 91231924 bytes; token hits (FyqA, nWFk, JGAL, W0F4 order): [0, 0, 0, 0]; files with the private mirror name: 0
+the published site as built (website/out): 3958 files, 277226371 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0
+the release note and the Releases API dumps (2 file(s)): 3 files, 2002433 bytes; token hits: [0, 0, 0, 0]; private mirror name: 0
+
+manual files, all local (<home>/my-project/download/manuals, mode 600): 24
+tracked files + the new evidence files + the report: 5275; file names equal to a manual file name (with or without extension): 0
+published site files (website/out): 3960; names equal to a manual file name: 0
+spec file name among them: []
+token-like file names among them: []
+public texts scanned (KNOWN_ISSUES, README x2, e2e docs x2, the closing report, the release note, history-data.js, evidence/wp-11b-fix2..4/**): 779 files, 18710120 bytes
+spec lines of 60+ characters found verbatim in them: 0 of 20

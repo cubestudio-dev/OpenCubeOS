@@ -16,15 +16,15 @@ title: "v3.0.0-WP-11b-realtek-wired-nic-fix4 — Open Cube OS 3.0.0-WP-11b-realt
 
 3.0.0-WP-11b-realtek-wired-nic 的第四个补充整改包。六项，逐项办结或立项并写明原因：
 
-- **用户地址空间不再写内核的页表（`WP-11b-P0-42-user-as-shares-kernel-split-page-tables`，旧 KI-WP11B-42）。**内核线程栈所在的区域在第一个用户进程出现之前就已拆成 4 KiB 页表，而用户地址空间从内核表项的拷贝起步：进程在该区域里的 map、unmap、protect 过去会写进内核自己的页表（实测：`brk` 扩到 0x700000 之后内核页表里有 224 个 USER 叶项，一个 ring-3 探测程序读到了内核线程栈页）。现在：创建型行走写入前先复制内核链接的表，为非内核地址空间映射的叶项带归属标记，`fork` 经 `mem_vmm_map_page()` 映射子进程的页；修复后 `vmkernelpt` 报告 USER 叶项为 0，探测程序的读取触发缺页。
-- **每个记录过的问题有一个编号**（`docs/dev/naming-nak.md` 的“问题命名”一章）：`docs/data/issue_ledger.json` 共 134 条（写本页时；发行提交时为 127 条，第 53 至 59 条是 Release 之后在 `main` 上加的）——已修复 92、已立项未修 24、已关闭 10、真机待验 6、环境限制 2；其中 107 条有旧编号并保留。`tools/audit/issue_ledger.py` 校验台账，对新旧编号都能应答。
+- **用户地址空间不再写内核的页表**（`WP-11b-P0-42-user-as-shares-kernel-split-page-tables`，旧 KI-WP11B-42）。内核线程栈所在的区域在第一个用户进程出现之前就已拆成 4 KiB 页表，而用户地址空间从内核表项的拷贝起步：进程在该区域里的 map、unmap、protect 过去会写进内核自己的页表（实测：`brk` 扩到 0x700000 之后内核页表里有 224 个 USER 叶项，一个 ring-3 探测程序读到了内核线程栈页）。现在：创建型行走写入前先复制内核链接的表，为非内核地址空间映射的叶项带归属标记，`fork` 经 `mem_vmm_map_page()` 映射子进程的页；修复后 `vmkernelpt` 报告 USER 叶项为 0，探测程序的读取触发缺页。
+- **每个记录过的问题有一个编号**（`docs/dev/naming-nak.md` 的“问题命名”一章）：`docs/data/issue_ledger.json` 共 135 条（写本页时；发行提交时为 127 条，第 53 至 60 条是 Release 之后在 `main` 上加的）——已修复 92、已立项未修 25、已关闭 10、真机待验 6、环境限制 2；其中 107 条有旧编号并保留。`tools/audit/issue_ledger.py` 校验台账，对新旧编号都能应答。
 - **WP-10c-fix1 已立项**（`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved`）：标签、Release 正文与资产互不一致；已发布的内容没有动。
 - **中文面补齐**（旧 KI-WP11B-41）：已知问题正文全部译出，每个历史页都有中文页，`tools/audit/zh_mirror_check.py` 逐条目对照。
 - **每个历史面陈述同一个行数**：数字跟随事实源——本包开始时为 195,669，发行构建对含 KI-42 修复的树重新枚举后为 896 个文件 195,834 行（`tools/audit/verify_history_line_caliber.py`：ALL MATCH）。
 - **2026-12-26 站点清理时移除的 21 条下载路径在单独的历史下载区恢复**（`downloads/archive/<version>/<asset>`，同一批 git 对象）。
 - **3.0.0-NAK 草稿 Release 保留**，在其深度页上登记为草稿。
 
-**只在 QEMU 上验证**：`rtl8139` 动态验证，四轨矩阵在 pc 与 q35 上。本包没有任何一项在真机上跑过；驱动的环境限制仍为真机待验。已立项未修、各有原因：台账第 46 至 49 条、第 51 至 55 条，以及第 40 条（WP-10c-fix1，留给维护者决定）。
+**只在 QEMU 上验证**：`rtl8139` 动态验证，四轨矩阵在 pc 与 q35 上。本包没有任何一项在真机上跑过；驱动的环境限制仍为真机待验。已立项未修、各有原因：台账第 46 至 49 条、第 51 至 55 条、第 60 条，以及第 40 条（WP-10c-fix1，留给维护者决定）。
 
 ## 发行构建上的门禁
 
@@ -142,11 +142,11 @@ SHA256 digests of the four assets are in the asset digests of this release and o
   - `evidence/wp-11b-fix4/precommit/`（49 个文件）
   - `evidence/wp-11b-fix4/precommit-r2/`（20 个文件）
   - `evidence/wp-11b-fix4/precommit-r3/`（8 个文件）
-  - `evidence/wp-11b-fix4/release/`（23 个文件）
+  - `evidence/wp-11b-fix4/release/`（24 个文件）
   - `evidence/wp-11b-fix4/release-chain/`（38 个文件）
-  - `evidence/wp-11b-fix4/localization/`（2 个文件）
-  - `evidence/wp-11b-fix4/token-scan/`（2 个文件）
-  - `evidence/wp-11b-fix4/online/`（4 个文件）
+  - `evidence/wp-11b-fix4/localization/`（3 个文件）
+  - `evidence/wp-11b-fix4/token-scan/`（3 个文件）
+  - `evidence/wp-11b-fix4/online/`（15 个文件）
   - `evidence/wp-11b-fix4/screenshots/`（2 个文件）
 - `evidence/wp-11b-fix4/release/ci-granularity.txt` - 本包的 CI 粒度记录（每次推送一个提交，间隔至少 60 s）。
 - `evidence/wp-11b-fix4/token-scan/report.txt` - Token 踪迹扫描（只有计数与路径）。

@@ -16,15 +16,15 @@ title: "v3.0.0-WP-11b-realtek-wired-nic-fix4 — Open Cube OS 3.0.0-WP-11b-realt
 
 Fourth supplementary package of 3.0.0-WP-11b-realtek-wired-nic. Six items, each closed or registered with the reason it is not:
 
-- **A user address space no longer writes the kernel's page tables (`WP-11b-P0-42-user-as-shares-kernel-split-page-tables`, old KI-WP11B-42).** The regions that hold the kthread stacks are split into 4 KiB tables before the first user process exists, and a user address space began from copies of the kernel's entries: inside such a region every map, unmap and protect of a process landed in the kernel's own table (measured: 224 USER leaves in the kernel's tables after `brk` growth to 0x700000, and a ring-3 probe read a kthread stack page). Now a creating walk copies a kernel-linked table before it writes, leaves mapped for a non-kernel address space are tagged as owned by it, and `fork` maps the child's pages through `mem_vmm_map_page()`; `vmkernelpt` reports 0 USER leaves after the fix and the probe's read faults.
-- **Every recorded issue has one id** (`docs/dev/naming-nak.md`, chapter "Issue naming"): `134` issues in `docs/data/issue_ledger.json` when this page was written (127 at the release commit; rows 53 to 59 were added on `main` after the Release) - 92 Fixed, 24 Reserved, 10 Closed, 6 RealHW-Pending, 2 Env-Limit; 107 of them had an old id and keep it. `tools/audit/issue_ledger.py` validates the ledger and answers to the old ids and the new ones.
+- **A user address space no longer writes the kernel's page tables** (`WP-11b-P0-42-user-as-shares-kernel-split-page-tables`, old KI-WP11B-42). The regions that hold the kthread stacks are split into 4 KiB tables before the first user process exists, and a user address space began from copies of the kernel's entries: inside such a region every map, unmap and protect of a process landed in the kernel's own table (measured: 224 USER leaves in the kernel's tables after `brk` growth to 0x700000, and a ring-3 probe read a kthread stack page). Now a creating walk copies a kernel-linked table before it writes, leaves mapped for a non-kernel address space are tagged as owned by it, and `fork` maps the child's pages through `mem_vmm_map_page()`; `vmkernelpt` reports 0 USER leaves after the fix and the probe's read faults.
+- **Every recorded issue has one id** (`docs/dev/naming-nak.md`, chapter "Issue naming"): `135` issues in `docs/data/issue_ledger.json` when this page was written (127 at the release commit; rows 53 to 60 were added on `main` after the Release) - 92 Fixed, 25 Reserved, 10 Closed, 6 RealHW-Pending, 2 Env-Limit; 107 of them had an old id and keep it. `tools/audit/issue_ledger.py` validates the ledger and answers to the old ids and the new ones.
 - **WP-10c-fix1 is registered** (`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved`): the tag, the Release body and the assets disagree; nothing published was touched.
 - **The Chinese surfaces are complete** (old KI-WP11B-41): the known-issue bodies are translated, every history page has a Chinese page, and `tools/audit/zh_mirror_check.py` compares them entry by entry.
 - **One line figure on every history surface**: it follows the fact source - 195,669 when the package started, 195,834 lines across 896 files after the release build enumerated the tree with the KI-42 fix (`tools/audit/verify_history_line_caliber.py`: ALL MATCH).
 - **The 21 download paths that the site clean-up of 2026-12-26 had removed are back in a history download area** (`downloads/archive/<version>/<asset>`, the same git blobs).
 - **The 3.0.0-NAK draft Release is kept** and registered on its deep page as a draft.
 
-**Verified on QEMU only**: `rtl8139` dynamically, the four-track matrix on pc and q35. Nothing of this package ran on real hardware; the environment limits of the driver stay 真机待验. Reserved and not fixed, each with its reason: ledger rows 46 to 49, 51 to 55, and row 40 (WP-10c-fix1 - the maintainer's decision).
+**Verified on QEMU only**: `rtl8139` dynamically, the four-track matrix on pc and q35. Nothing of this package ran on real hardware; the environment limits of the driver stay 真机待验. Reserved and not fixed, each with its reason: ledger rows 46 to 49, 51 to 55 and 60, and row 40 (WP-10c-fix1 - the maintainer's decision).
 
 ## Gates on the release build
 
@@ -142,11 +142,11 @@ SHA256 digests of the four assets are in the asset digests of this release and o
   - `evidence/wp-11b-fix4/precommit/` (49 files)
   - `evidence/wp-11b-fix4/precommit-r2/` (20 files)
   - `evidence/wp-11b-fix4/precommit-r3/` (8 files)
-  - `evidence/wp-11b-fix4/release/` (23 files)
+  - `evidence/wp-11b-fix4/release/` (24 files)
   - `evidence/wp-11b-fix4/release-chain/` (38 files)
-  - `evidence/wp-11b-fix4/localization/` (2 files)
-  - `evidence/wp-11b-fix4/token-scan/` (2 files)
-  - `evidence/wp-11b-fix4/online/` (4 files)
+  - `evidence/wp-11b-fix4/localization/` (3 files)
+  - `evidence/wp-11b-fix4/token-scan/` (3 files)
+  - `evidence/wp-11b-fix4/online/` (15 files)
   - `evidence/wp-11b-fix4/screenshots/` (2 files)
 - `evidence/wp-11b-fix4/release/ci-granularity.txt` - the CI granularity record of this package (one commit per push, at least 60 s apart).
 - `evidence/wp-11b-fix4/token-scan/report.txt` - the token trace scan (counts and paths only).

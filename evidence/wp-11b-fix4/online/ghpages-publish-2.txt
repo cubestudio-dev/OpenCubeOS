@@ -1,0 +1,53 @@
+# second publish of the site of WP-11b-fix4 (docs built at 69a64c93c; parent 4b671a143) - publisher output, home path redacted; the 31 stale paths it names are hashed script bundles of the first build that no page references (left in place: no prune was asked for)
+2026-12-26T08:55:01Z publish P2 start (site built at 69a64c93c; parent 4b671a143)
+reading remote tree ...
+remote blobs: 3982
+WARNING: 31 stale paths on gh-pages are absent from <home>/projects/OpenCubeOS/work/wt-release/website/out; pass --prune-stale to remove them
+placeholder check: 1248 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1248 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1290 files, 251.0 MB
+blob cache entries: 2043
+  50/1290
+  100/1290
+  150/1290
+  200/1290
+  250/1290
+  300/1290
+  350/1290
+  400/1290
+  450/1290
+  500/1290
+  550/1290
+  600/1290
+  650/1290
+  700/1290
+  750/1290
+  800/1290
+  850/1290
+  900/1290
+  950/1290
+  1000/1290
+  1050/1290
+  1100/1290
+  1150/1290
+  1200/1290
+  1250/1290
+  1290/1290
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1/1 (1290 entries) -> 2c5054616e
+new tree: 2c5054616ec46cda6dfa06ad6f9310a0f4b11983
+verified: 4022 blobs, 3982 kept from base, 0 pruned
+commit: 03537ad9aef2e02b02d47e79bd0281acceaf0a64
+gh-pages -> 03537ad9aef2e02b02d47e79bd0281acceaf0a64 err: None
+publish rc=0
+2026-12-26T09:06:16Z publish P2 end
