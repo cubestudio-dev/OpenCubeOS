@@ -1,0 +1,88 @@
+# third publish of the site of WP-11b-fix4 (docs built at 40d82319e; parent 03537ad9a) - publisher output, home path redacted; the stale paths it names are hashed script bundles of earlier builds that no page references
+2026-12-26T09:44:12Z publish P3 start (site built at 40d82319e; parent 03537ad9a)
+reading remote tree ...
+remote blobs: 4022
+WARNING: 56 stale paths on gh-pages are absent from <home>/projects/OpenCubeOS/work/wt-release/website/out; pass --prune-stale to remove them
+placeholder check: 1247 file(s) in scope (explicit paths)
+  docs/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.html:198: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:22: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.html:26: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.html:22: TODO  (exempt: placeholder_allow.txt)
+placeholder check: PASS - no marker in 1247 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+to upload: 1273 files, 250.4 MB
+blob cache entries: 2083
+  50/1273
+  100/1273
+  150/1273
+  200/1273
+  250/1273
+  300/1273
+  350/1273
+  400/1273
+  450/1273
+  500/1273
+  550/1273
+  600/1273
+  650/1273
+  700/1273
+  750/1273
+  800/1273
+  850/1273
+  900/1273
+  950/1273
+  1000/1273
+  1050/1273
+  1100/1273
+  1150/1273
+  1200/1273
+  1250/1273
+  1273/1273
+tree batches: 1
+  batch 1 retry 1: Server Error
+  batch 1 retry 2: Server Error
+  batch 1/1 (1273 entries) -> 2a3fd5dfd8
+new tree: 2a3fd5dfd8f33bf5b3ae8c8d66cbfcca8a08ebf9
+verified: 4047 blobs, 4022 kept from base, 0 pruned
+commit: 178683b62bd94443f1ca34a940165b6922cc95c1
+gh-pages -> 178683b62bd94443f1ca34a940165b6922cc95c1 err: None
+publish rc=0
+2026-12-26T09:55:16Z publish P3 end
+## the site build of this publish: the first run of website/build.sh was killed (exit 137) with 2.2 GB of memory available (a python service of the sandbox held 5 GB); the second run, with NODE_OPTIONS=--max-old-space-size=1800, completed
+2026-12-26T09:42:34Z site build at 40d82319e start (second run; the first was killed, rc 137, with 2.2 GB of memory available)
+--- history surfaces must be generated, not hand-kept ---
+gen_history_index --check: OK (128 English pages, 128 Chinese pages, 120 published Releases, current 3.0.0-WP-11b-realtek-wired-nic-fix4)
+gen_history_data --check: OK (128 rows: 120 published Releases, 1 draft, 7 archaeology; first 3.0.0-WP-11b-realtek-wired-nic-fix4)
+--- syncing docs/ -> docs-src/docs/ (build-time copy) ---
+    1246 markdown pages
+--- building the docs center ---
+
+> opencubeos-website@1.0.0 docs:build
+> vitepress build docs-src
+
+
+  vitepress v1.6.4
+
+- building client + server bundles...
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32m✓[0m building client + server bundles...
+- rendering pages...
+[32m✓[0m rendering pages...
+build complete in 60.23s.
+--- assembling out/ (facade + docs center) ---
+about.html: 5 placeholder(s) resolved
+architecture.html: 71 placeholder(s) resolved
+download.html: 0 placeholder(s) resolved
+history.html: 0 placeholder(s) resolved
+index.html: 36 placeholder(s) resolved
+site_resolve_stats: 112 placeholder(s) resolved in out; keys used: 34; OK
+    out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
+build.sh: done.
+build rc=0

@@ -1,0 +1,46 @@
+final online check of 3.0.0-WP-11b-realtek-wired-nic-fix4 at 2026-12-26T09:57:22Z; site https://ocos.cubestudio.cn
+1) download page assets (HTTP GET, sha256 of the received bytes, compared with <home>/projects/OpenCubeOS/work/scratch-fix4/dist-688)
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso        HTTP 200  10336256 bytes  IDENTICAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip    HTTP 200  18459599 bytes  IDENTICAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz HTTP 200   1222562 bytes  IDENTICAL
+   ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso            HTTP 200   5345280 bytes  IDENTICAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso.sha256 HTTP 200  names the ISO's sha256
+2) site data files against the tree <home>/projects/OpenCubeOS/work/wt-release (through the site's domain, as a visitor gets them)
+   assets/site-data.js    HTTP 200  IDENTICAL  [cdn cache: EXPIRED, last-modified: -, age: 0]
+   assets/history-data.js HTTP 200  IDENTICAL  [cdn cache: EXPIRED, last-modified: -, age: 0]
+   update.json            HTTP 200  IDENTICAL  [cdn cache: DYNAMIC, last-modified: -, age: 0]
+   update-v2.json         HTTP 200  IDENTICAL  [cdn cache: DYNAMIC, last-modified: -, age: 0]
+3) pages
+   /                                                  HTTP 200  18625 bytes  version-string=-  expected-text=True  [assets/site-data.js]
+   /history.html                                      HTTP 200  11839 bytes  version-string=-  expected-text=True  [assets/history-data.js]
+   /download.html                                     HTTP 200  27115 bytes  version-string=-  expected-text=True  [downloads/archive/]
+   /docs/index.html                                   HTTP 200 200102 bytes  version-string=-  expected-text=True  [Open Cube OS]
+   /docs/history/3-0-0-wp-11b-realtek-wired-nic-fix4.html HTTP 200 232281 bytes  version-string=True  expected-text=-
+   /docs/history/3-0-0-wp-11b-realtek-wired-nic-fix4  HTTP 200 232281 bytes  version-string=True  expected-text=-
+   /docs/history/                                     HTTP 200 215026 bytes  version-string=-  expected-text=True  [complete version archive]
+   /docs/history/index.html                           HTTP 200 215026 bytes  version-string=-  expected-text=True  [complete version archive]
+   /docs/zh/history/3-0-0-wp-11b-realtek-wired-nic-fix4.html HTTP 200 232890 bytes  version-string=True  expected-text=-
+   /docs/zh/history/3-0-0-wp-11b-realtek-wired-nic-fix4 HTTP 200 232890 bytes  version-string=True  expected-text=-
+   /docs/zh/history/                                  HTTP 200 216549 bytes  version-string=True  expected-text=-
+   /docs/zh/history/index.html                        HTTP 200 216549 bytes  version-string=True  expected-text=-
+   /docs/reports/WP-11b-fix4-结项报告                     HTTP 200 253854 bytes  version-string=True  expected-text=-
+   /docs/reports/WP-11b-fix4-结项报告.html                HTTP 200 253854 bytes  version-string=True  expected-text=-
+   /docs/root/KNOWN_ISSUES                            HTTP 200 650716 bytes  version-string=-  expected-text=True  [WP-11b-P0-42-user-as-shares-kernel-split-pag]
+   /docs/root/KNOWN_ISSUES.html                       HTTP 200 650716 bytes  version-string=-  expected-text=True  [WP-11b-P0-42-user-as-shares-kernel-split-pag]
+   /docs/root/README                                  HTTP 200 210795 bytes  version-string=True  expected-text=True  [3.0.0-WP-11b-realtek-wired-nic-fix4]
+   /docs/dev/naming-nak                               HTTP 200 205033 bytes  version-string=-  expected-text=True  [Issue naming]
+   /assets/site-data.js                               HTTP 200  12423 bytes  version-string=True  expected-text=-
+   /assets/history-data.js                            HTTP 200 408589 bytes  version-string=True  expected-text=-
+   /update.json                                       HTTP 200    880 bytes  version-string=True  expected-text=-
+   /update-v2.json                                    HTTP 200    880 bytes  version-string=True  expected-text=-
+4) GitHub Release (token last4=W0F4)
+   API HTTP 200
+   release id 498172165, draft=False, prerelease=False, published_at=2026-12-26T07:52:24Z, tag=v3.0.0-WP-11b-realtek-wired-nic-fix4, name=Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix4 (build 688)
+   ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso              5345280 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip     18459599 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz   1222562 bytes digest MATCHES-LOCAL
+   opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso         10336256 bytes digest MATCHES-LOCAL
+   assets: 4
+   body: build derivation stated (True), Chinese summary present (True)
+5) history download area: 26 archived paths, HTTP 200 for 26
+RESULT: ALL MATCH

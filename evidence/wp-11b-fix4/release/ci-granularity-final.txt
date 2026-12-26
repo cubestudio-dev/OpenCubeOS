@@ -1,9 +1,9 @@
 # WP-11b-fix4: CI trigger granularity - one commit per push, >= 60 s apart
-# written 2026-12-26T09:18:54Z by scripts/fix4_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
+# written 2026-12-26T09:59:48Z by scripts/fix4_ci_granularity.py from the GitHub API (actions/runs?branch=main) and git
 # workflow: .github/workflows/build.yml (on: push, branches: [main]); token last4: W0F4
 # base (the last commit before the first push of this package): df253a9be
 
-10 commits after the base. Every push command of this package pushed one commit
+11 commits after the base. Every push command of this package pushed one commit
 (git push <sha>:refs/heads/main; scripts/fix4_push_seq.sh), and the next push started
 not before 65 s after the previous one had returned (the script waits; the 'reflog'
 column shows the local clock of each successful push, UTC+8). What the platform did
@@ -18,8 +18,10 @@ with each push is the 'run' column (API: the run whose head is that commit).
 - 45d2af1e9  run: 51917103775 completed/success  2026-12-26T07:43:12Z  | reflog: 2026-12-26T15:43:11  (67 s after the previous entry) | WP-11b-fix4: the path in the note of row 52 is a code span
 - bcf75d657  run: 51919739694 completed/success  2026-12-26T08:08:38Z  | reflog: 2026-12-26T16:08:36  (1525 s after the previous entry) | WP-11b-fix4: evidence of the release build 688 and of the CI runs; led
 - 69a64c93c  run: 51924284646 completed/success  2026-12-26T08:51:26Z  | reflog: 2026-12-26T16:51:24  (2568 s after the previous entry) | WP-11b-fix4: release closure - history row and deep pages, the release
+- 40d82319e  run: 51929573193 completed/success  2026-12-26T09:40:40Z  | reflog: 2026-12-26T17:40:38  (2954 s after the previous entry) | WP-11b-fix4: online verification of the second deployment; ledger row 
 
 Query (API, actions/runs?branch=main): runs created per push, newest first
+  51929573193  40d82319e  event=push  completed/success  created 2026-12-26T09:40:40Z  updated 2026-12-26T09:43:12Z  WP-11b-fix4: online verification of the second deployment; ledger row…
   51924284646  69a64c93c  event=push  completed/success  created 2026-12-26T08:51:26Z  updated 2026-12-26T08:54:20Z  WP-11b-fix4: release closure - history row and deep pages, the releas…
   51919739694  bcf75d657  event=push  completed/success  created 2026-12-26T08:08:38Z  updated 2026-12-26T08:11:26Z  WP-11b-fix4: evidence of the release build 688 and of the CI runs; le…
   51917103775  45d2af1e9  event=push  completed/success  created 2026-12-26T07:43:12Z  updated 2026-12-26T07:45:38Z  WP-11b-fix4: the path in the note of row 52 is a code span
@@ -79,6 +81,5 @@ Query (API, actions/runs?branch=main): runs created per push, newest first
   50267901081  a98e15d66  event=push  completed/success  created 2026-12-18T09:37:06Z  updated 2026-12-18T09:39:37Z  fix(ssh): the receive idle timeout was too short for a slow peer ($4.2)
   50242037125  a8346a4ca  event=push  completed/success  created 2026-12-18T06:41:47Z  updated 2026-12-18T06:44:27Z  fix(ssh): the receive idle timeout was too short for a slow peer ($4.2)
   50241028471  ba54289cf  event=push  completed/success  created 2026-12-18T06:34:10Z  updated 2026-12-18T06:36:49Z  fix(ssh): the receive idle timeout was too short for a slow peer ($4.2)
-  50239478111  b014fd3a8  event=push  completed/success  created 2026-12-18T06:22:40Z  updated 2026-12-18T06:24:37Z  fix(ssh): the receive idle timeout was too short for a slow peer ($4.2)
 
-commits with a run of their own: 10 of 10; without a run: 0; without a reflog entry: 0
+commits with a run of their own: 11 of 11; without a run: 0; without a reflog entry: 0
