@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED zh mirror of the repository-root KNOWN_ISSUES.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
-     the source of truth is the root file. Entries: 102, translated in full: 5,
-     title only: 97, body only: 0, English verbatim: 0 -->
+     the source of truth is the root file. Entries: 111, translated in full: 77,
+     title only: 0, body only: 0, English verbatim: 0, source already Chinese: 34 -->
 
 # 已知问题
 
@@ -11,226 +11,353 @@
 镜像中）；**全部十七条在 2.1.0 修复**。v1 时代的问题档案
 在 `docs/archive/KNOWN_ISSUES.md`。
 
+## ## 问题台账 - 新命名下的全部问题
+
+问题命名规范见 `docs/dev/naming-nak.md` 的“问题命名”一章。数据源是 `docs/data/issue_ledger.json`，`tools/audit/issue_ledger.py check` 校验，`resolve` 后跟旧编号、新编号或其一部分即可查询。状态是实时状态：取条目自身及其后被引用处的最新陈述，依据列写明出处；没有后续陈述的沿用条目最后写下的状态。状态随事实变化，全名随之变化，不含状态的前缀不变。
+
+| 新编号 | 旧编号 | 等级 | 状态 | 所属 / 发现工作包 | 依据 |
+|---|---|---|---|---|---|
+| `WP-02-P1-01-ocire-embed-ocos-side-unimplemented-Fixed` | 无 | P1 | 已修复 | WP-02 / WP-02 | CLOSED by WP-03 G4 (supervised battery 3/3) |
+| `WP-03-P3-01-kill-refusal-reports-generic-error-Reserved` | 无 | P3 | 已立项（未修） | WP-03 / WP-03 | declared post-WP-03 limitation (by design); no later change recorded |
+| `WP-03-P2-02-bare-sti-hlt-park-in-four-paths-Reserved` | 无 | P2 | 已立项（未修） | WP-03 / WP-03 | declared post-WP-03 limitation; a timed-block wakeup primitive is future scheduler work |
+| `WP-03-P3-03-direct-boot-entry-unsupervised-Closed` | 无 | P3 | 已关闭 | WP-03 / WP-03 | declared post-WP-03: a direct boot is unsupervised by definition |
+| `WP-06g1-P2-01-make-all-does-not-rebuild-userprogs-Fixed` | 06g1-catch-2 | P2 | 已修复 | WP-06g1 / WP-06g1 | CLOSED by WP06g2: userprogs_data.h is a real make target |
+| `WP-06g2-P1-01-pypinyin-import-breaks-clean-ci-Fixed` | 无 | P1 | 已修复 | WP-06g2 / WP-06g2 | delivery-fix addendum: the generator is self-contained |
+| `WP-06g2-P1-02-site-data-stray-brace-syntax-error-Fixed` | 无 | P1 | 已修复 | WP-06g2 / WP-06g2 | delivery-fix addendum: structure repaired, stable line restored |
+| `WP-06g2-P3-03-workflow-branch-filter-phantom-Closed` | 无 | P3 | 已关闭 | WP-06g2 / WP-06g2 | the "branches: ain]" entry was a terminal-transcription artifact; retired |
+| `WP-06g2-P3-04-run-fix4-regression-stale-assertions-Reserved` | 无 | P3 | 已立项（未修） | WP-06g2 / WP-06g2 | the v2.x-era battery asserts the oc> boot flow; tools/run_fix4_regression.py still carries that assertion in the current tree (checked in WP-11b-fix4); it needs an assertion refresh |
+| `WP-06g2-P3-05-l0-diag-bodies-keep-english-text-Fixed` | 无 | P3 | 已修复 | WP-06g2 / WP-06g2 | the WP-i18n-rebase-and-json-tool L0 resource (etc/i18n/l0/{en,zh}.json, 1195 keys incl. wp_* and diag_l1_*) carries the diagnostic/test-class text through l0_tr_() (checked in WP-11b-fix4); English column headers and state words are the zh_CN convention that stands |
+| `WP-06g2-P3-06-tui-desktop-pages-remain-english-Fixed` | 无 | P3 | 已修复 | WP-06g2 / WP-06g2 | the desktop pages render through tui_tr(en, zh) pairs (svc_tui_dt_*.c, checked in WP-11b-fix4); the package that introduced them was not traced |
+| `WP-06g2-P3-07-ime-phrase-library-622-words-Reserved` | 无 | P3 | 已立项（未修） | WP-06g2 / WP-06g2 | declared WP06g2 boundary; tools/ime_phrases.txt holds 622 entries (WP-11b-fix4 count) |
+| `WP-07-P3-01-make-test-host-programs-do-not-build-Reserved` | K-01 | P3 | 已立项（未修） | WP-07 / WP-07 | declared at the WP-07 close-out; WP-11b-fix4 run of tools/run_host_tests.py (make test): 17 passed, 1 build-failed (host_scsi_test.c: undefined reference to driver_block_part_unregister_children), 2 skipped for fixtures |
+| `WP-07-P2-02-uefi-payload-dies-with-i6300-watchdog-Reserved` | K-02 | P2 | 已立项（未修） | WP-07 / WP-07 | declared at the WP-07 close-out; carried over unchanged; predates WP-07 |
+| `WP-07-P3-03-update-site-cdn-cached-assets-Reserved` | K-03 | P3 | 已立项（未修） | WP-07 / WP-07 | declared at the WP-07 close-out; carried over unchanged |
+| `WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved` | K-04 | P0 | 已立项（未修） | WP-08 / WP-08 | pre-existing PMM IRQ-atomicity; the WP-08 record names it a separate work package; no later fix recorded |
+| `WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved` | K-05 | P1 | 已立项（未修） | WP-08 / WP-08 | ocire/ocire.mk still orders the key file only by the generator's mtime (checked in WP-11b-fix4); carried over |
+| `WP-08_WP-presentation-consistency-audit-P0-03-wp08-release-manifest-package-size-off-by-one-Fixed` | PA-03 | P0 | 已修复 | WP-08 / WP-presentation-consistency-audit | hotfix 2379f93b |
+| `WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed` | KI-WP11A-12 | P1 | 已修复 | WP-09 / WP-11a | pre-existing WP-09 sshd defect; FOUND+FIXED in WP-11a (KI-WP11A-15, -17, -18), server direction 5/5 |
+| `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | KI-WP11A-13 | P1 | 已修复 | WP-10 / WP-11a | the TLS client was last touched by WP-10; FOUND+FIXED in WP-11a, final 8/8 PASS |
+| `WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved` | 无 | P3 | 已立项（未修） | WP-10-audit-p2-fix4 / WP-11b-fix4 | found while running the pre-commit regression of WP-11b-fix4: server_log_wait() of tools/run_fix4_https_e2e.py returns early only on the markers close_notify / client closed / FAIL; the test server prints none of them and exits, so the read of the exhausted pipe returns at once and the loop runs to its deadline - measured 400 s after the main pass and 500 s after the observe pass; the step took 16 min 45 s (8/8 checks PASS); the results are not affected; registered, not fixed: outside the six items of the package |
+| `WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved` | KI-WP10C-01 | P2 | 已立项（未修） | WP-10c / WP-10c | not fixed in WP-10c: needs an environment that observes the host block layer's async completion |
+| `WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved` | KI-WP11B-40 | P2 | 已立项（未修） | WP-10c / WP-11b | WP-10c-fix1 (rechecked in WP-11b-fix4: Releases API read-only, git, the published ISO booted): the tag points at the parent of the rework commit; the Release body is the base package's text (build 599, L1 30/33) while the assets are build 601; six logs named by the closing report and the commit message were never committed (only l1_reg_fix1.out); registered as Reserved, the published tag, body and assets were not touched |
+| `WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed` | KI-WP10D-01 | P1 | 已修复 | WP-10d / WP-10d | FIXED in WP-10d, re-verified 10/10 boots |
+| `WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved` | KI-WP10D-02 | P3 | 已立项（未修） | WP-10d / WP-10d | OPEN by design: explicitly out of scope for WP-10d |
+| `WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed` | KI-WP10D-04 | P2 | 已关闭 | WP-10d / WP-10d | recorded as an environment limit; from WP-11b on dhtest completes 5/5 on this host (WP-11b and WP-11b-fix3 reports) |
+| `WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed` | KI-WP10D-06 | P0 | 已修复 | WP-10d / WP-10d | FIXED in WP-10d (ICH9 RCBA GCS page mapped) |
+| `WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed` | KI-WP10D-07 | P2 | 已修复 | WP-10d / WP-10d | the release chain passes --l1-registry / --help-capture and the generator refuses the downgrade (KI-WP11B-36, KI-WP11B-43, WP-11b-fix3) |
+| `WP-10d-P1-08-publish-site-deployed-nothing-Fixed` | KI-WP10D-08 | P1 | 已修复 | WP-10d / WP-10d | FIXED in WP-10d |
+| `WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed` | KI-WP11A-01 | P0 | 已修复 | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed` | KI-WP11A-02 | P1 | 已修复 | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-03-nic-update-stats-never-called-Fixed` | KI-WP11A-03 | P1 | 已修复 | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending` | KI-WP11A-04 | P2 | 真机待验 | WP-11a / WP-11a | I217 implemented from the A-grade manual, I218 from the same family at B grade (WP-11a closing report) |
+| `WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed` | KI-WP11A-05 | P1 | 已修复 | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending` | KI-WP11A-06 | P1 | 真机待验 | WP-11a / WP-11a | FOUND+FIXED: the queue base is read at probe; real hardware pending (WP-11a closing report) |
+| `WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending` | KI-WP11A-07 | P1 | 真机待验 | WP-11a / WP-11a | FOUND+FIXED: 1069 lines incl. TX/RX ring; real hardware pending (WP-11a closing report) |
+| `WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending` | KI-WP11A-08 | P2 | 真机待验 | WP-11a / WP-11a | B-grade implementation, 819 lines; real hardware pending |
+| `WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit` | KI-WP11A-09 | P3 | 环境限制 | WP-11a / WP-11a | max_queue_num is always 0 under a user-mode netdev |
+| `WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit` | KI-WP11A-10 | P2 | 环境限制 | WP-11a / WP-11a | bounded by the upper TCP buffers and TCG |
+| `WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed` | KI-WP11A-11 | P2 | 已修复 | WP-11a / WP-11a | FOUND+FIXED: ice/igb/ixgbe resume hooks added (WP-11a closing report) |
+| `WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed` | KI-WP11A-14 | P2 | 已关闭 | WP-11a / WP-11a | SELF-INFLICTED then RESOLVED BY REVERT |
+| `WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed` | KI-WP11A-15 | P1 | 已修复 | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED |
+| `WP-11a-P3-16-https-7of7-was-a-false-positive-Closed` | KI-WP11A-16 | P3 | 已关闭 | WP-11a / WP-11a | HISTORICAL FALSE POSITIVE, retracted; kept as the record of the mechanism |
+| `WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed` | KI-WP11A-17 | P1 | 已修复 | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED (426 s -> 29,180 ticks) |
+| `WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed` | KI-WP11A-18 | P1 | 已修复 | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED (SSH_RECV_IDLE_TICKS = 1500) |
+| `WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed` | KI-WP11A-19 | P2 | 已修复 | WP-11a / WP-11a | the check is paired with a serial-idle barrier |
+| `WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed` | KI-WP10D-03 | P0 | 已修复 | WP-11b / WP-10d | the fault class of KI-WP11A-20; removed by the KI-WP11B-11 fix in WP-11b-fix1 (7020 forks, 0 halts); not re-tested on its own |
+| `WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` | KI-WP11A-20 | P0 | 已修复 | WP-11b / WP-11a | one-off #GP in WP-11a; the class was root-caused and removed in WP-11b-fix1 (KI-WP11B-11) |
+| `WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed` | KI-WP11B-01 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed` | KI-WP11B-02 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed` | KI-WP11B-03 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed` | KI-WP11B-04 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed` | KI-WP11B-05 | P0 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b (SELF-INTRODUCED) |
+| `WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending` | KI-WP11B-06 | P2 | 真机待验 | WP-11b / WP-11b | formal environment-limit record of WP-11b-fix1; still real hardware pending and not passed |
+| `WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending` | KI-WP11B-07 | P1 | 真机待验 | WP-11b / WP-11b | IMPLEMENTED in WP-11b-fix1; RTL8169 family from the datasheets, real hardware pending |
+| `WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` | KI-WP11B-08 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed` | KI-WP11B-09 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed` | KI-WP11B-10 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed` | KI-WP11B-11 | P0 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1: kernel stack moved off the static stack; 120 boots, 7020 forks, 0 halts |
+| `WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed` | KI-WP11B-12 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed` | KI-WP11B-13 | P2 | 已修复 | WP-11b / WP-11b | all four items closed: item 1 by the KI-WP11B-12 fix (WP-11b-fix1); items 2, 3 and 4 fixed in WP-11b-fix2 (the entry's own fix2 status block) |
+| `WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed` | KI-WP11B-14 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed` | KI-WP11B-15 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed` | KI-WP11B-16 | P2 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b; since WP-11b-fix4 the publisher never treats a path under downloads/ as stale (the history download area downloads/archive/ must survive every publish) |
+| `WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed` | KI-WP11B-17 | P1 | 已修复 | WP-11b / WP-11b | FOUND by the fix1 regression, FIXED in WP-11b-fix1 |
+| `WP-11b-P1-18-ipv4-udp-checksum-Fixed` | KI-WP11B-18 | P1 | 已修复 | WP-11b / WP-11b | FIXED in WP-11b-fix2 |
+| `WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed` | KI-WP11B-19 | P0 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 |
+| `WP-11b-P1-20-console-fallback-body-mojibake-Fixed` | KI-WP11B-20 | P1 | 已修复 | WP-11b / WP-11b | FIXED in WP-11b-fix2 |
+| `WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed` | KI-WP11B-21 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 (fs_root_mount_tmp) |
+| `WP-11b-P1-22-process-table-pid-registration-Fixed` | KI-WP11B-22 | P1 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 |
+| `WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed` | KI-WP11B-23 | P2 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix3 |
+| `WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed` | KI-WP11B-24 | P1 | 已修复 | WP-11b / WP-11b | handled where found; FIXED in WP-11b-fix3 |
+| `WP-11b-P2-25-ahci-stress-verdict-Fixed` | KI-WP11B-25 | P2 | 已修复 | WP-11b / WP-11b | FOUND+FIXED in the tool's verdict (WP-11b-fix2) |
+| `WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed` | KI-WP11B-26 | P3 | 已关闭 | WP-11b / WP-11b | CORRECTION of a fix1 record |
+| `WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed` | KI-WP11B-27 | P0 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix2 (KI-WP11B-27 same-frame test) |
+| `WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed` | KI-WP11B-28 | P1 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-29-mirrors-not-regenerated-Fixed` | KI-WP11B-29 | P2 | 已修复 | WP-11b / WP-11b | FOUND at the closing check, FIXED for this release; process root cause KI-WP11B-36 |
+| `WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed` | KI-WP11B-30 | P2 | 已修复 | WP-11b / WP-11b | FIXED in WP-11b-fix3 |
+| `WP-11b-P3-31-hello-and-print-u64-newline-Fixed` | KI-WP11B-31 | P3 | 已修复 | WP-11b / WP-11b | FIXED in WP-11b-fix3 |
+| `WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed` | KI-WP11B-32 | P3 | 已关闭 | WP-11b / WP-11b | RECORD of WP-11b-fix2; rule for later packages |
+| `WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed` | KI-WP11B-33 | P3 | 已修复 | WP-11b / WP-11b | DONE in WP-11b-fix3 |
+| `WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed` | KI-WP11B-34 | P3 | 已修复 | WP-11b / WP-11b | DONE in WP-11b-fix3 |
+| `WP-11b-P3-35-fix2-dropped-select-wording-Closed` | KI-WP11B-35 | P3 | 已关闭 | WP-11b / WP-11b | CORRECTION of fix2 wording |
+| `WP-11b-P2-36-website-static-numbers-Fixed` | KI-WP11B-36 | P2 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-37-website-stale-counts-Fixed` | KI-WP11B-37 | P2 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-38-three-releases-without-history-page-Fixed` | KI-WP11B-38 | P2 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P3-39-fix2-report-correction-Closed` | KI-WP11B-39 | P3 | 已关闭 | WP-11b / WP-11b | CORRECTION of a fix2 report |
+| `WP-11b-P2-41-chinese-surface-gaps-Fixed` | KI-WP11B-41 | P2 | 已修复 | WP-11b / WP-11b | OPEN in WP-11b-fix3; CLOSED by WP-11b-fix4 (spec 4.4: the 64 issue bodies, the 10 history pages, the EN/ZH cross-check) |
+| `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` | KI-WP11B-42 | P0 | 已修复 | WP-11b / WP-11b | NOT FIXED in WP-11b-fix3 (a scope decision); FOUND, measured and FIXED in WP-11b-fix4 (spec 4.3) |
+| `WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed` | KI-WP11B-43 | P2 | 已修复 | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` | 无 | P0 | 已修复 | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; fixed by the same change set (owned-leaf rule in core_mm_vmm.c) |
+| `WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix4 | read from the code while evaluating KI-WP11B-42; fixed by the same change set (cr3test PASS after) |
+| `WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved` | 无 | P3 | 已立项（未修） | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; reachability of the entry not verified; unchanged |
+| `WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved` | 无 | P3 | 已立项（未修） | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; unchanged, no failing case measured |
+| `WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved` | 无 | P3 | 已立项（未修） | WP-11b / WP-11b-fix4 | confirmed while evaluating KI-WP11B-42; the copy condition is unchanged |
+| `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved` | 无 | P3 | 已立项（未修） | WP-11b / WP-11b-fix4 | found while closing KI-WP11B-41: docs/zh/root/INTERFACES.md copies the 970 identifier-table rows and the English prose of INTERFACES.md verbatim (the translation memory declares the document language-neutral); no translation was written; whether the reference tables are to be translated is undecided |
+| `WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix4 | found while handling the 3.0.0-NAK history page: tools/gen_history_docs.py escaped the leading '> ' of quote lines into '&gt;' (89 files, 91 lines on docs/history and docs/zh/history); fixed in the generator (the quote marker is taken out before the escape and written back), the pages repaired |
+| `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved` | KI-WP10D-05 | P3 | 已立项（未修） | WP-12 / WP-10d | pre-existing gate debt, 7 of 14 scenarios; no later update recorded |
+| `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` | P-01 | P0 | 已修复 | WP-2.0.0 / WP-2.0.0 | all seventeen fixed in 2.1.0 (the table's own statement) |
+| `WP-2.0.0-P1-02-release-note-numbers-contradict-Fixed` | P-02 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | 2.1.0 release note uses the self-consistent ledger |
+| `WP-2.0.0-P1-03-v1-to-v2-mapping-rows-missing-Fixed` | P-03 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | Part 1c maps all 233 |
+| `WP-2.0.0-P1-04-no-per-entry-interface-comparison-Fixed` | P-04 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | INTERFACES.md Part 2c |
+| `WP-2.0.0-P1-05-no-deletion-register-Fixed` | P-05 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | INTERFACES.md Part 2d |
+| `WP-2.0.0-P1-06-architecture-docs-described-v1-tree-Fixed` | P-06 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | rewritten, EN + zh |
+| `WP-2.0.0-P1-07-process-docs-stale-Fixed` | P-07 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | all updated to the v2 reality |
+| `WP-2.0.0-P1-08-no-per-app-l1-testing-Fixed` | P-08 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | the 2.1.0 matrix adds the L1 per-app record |
+| `WP-2.0.0-P1-09-makefile-comment-wrong-Fixed` | P-09 | P1 | 已修复 | WP-2.0.0 / WP-2.0.0 | comment corrected |
+| `WP-2.0.0-P2-10-website-stats-stale-Fixed` | P-10 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | update_website.sh regenerates the stats block |
+| `WP-2.0.0-P2-11-main-tree-release-assets-missing-Fixed` | P-11 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | 2.1.0 assets committed to the public main |
+| `WP-2.0.0-P2-12-update-manifests-stale-Fixed` | P-12 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | update_website.sh writes both copies |
+| `WP-2.0.0-P2-13-evidence-logs-missing-Fixed` | P-13 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | the five logs are real files of the 2.1.0 run |
+| `WP-2.0.0-P2-14-command-count-caliber-Fixed` | P-14 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | caliber stated in commands.json + INTERFACES.md |
+| `WP-2.0.0-P2-15-manual-pages-stale-Fixed` | P-15 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | 251 pages regenerated, EN + zh |
+| `WP-2.0.0-P2-16-governance-docs-stale-Fixed` | P-16 | P2 | 已修复 | WP-2.0.0 / WP-2.0.0 | SYNC-RULES.md rewritten, WORK_LOG.md extended |
+| `WP-2.0.0-P3-17-text-defects-Fixed` | P-17 | P3 | 已修复 | WP-2.0.0 / WP-2.0.0 | the link defect was a false positive; the rest corrected |
+| `WP-2.1.0-P1-01-wp10-tui-suite-df-after-checkupdate-Fixed` | O-01 | P1 | 已修复 | WP-2.1.0 / WP-2.1.0 | fixed in 2.2.0 (kernel stack depth) |
+| `WP-2.1.0-P1-02-wait4-fork-parent-tid-bookkeeping-Fixed` | O-02 | P1 | 已修复 | WP-2.1.0 / WP-2.1.0 | fixed in 2.2.0 (deterministic bookkeeping) |
+| `WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed` | K-08 | P0 | 已修复 | WP-compat-and-security-hardening / WP-compat-and-security-hardening | CLOSED by construction in WP-severe-fix-and-closure: 20/20 boots |
+| `WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed` | K-10 | P0 | 已修复 | WP-compat-and-security-hardening / WP-compat-and-security-hardening | CLOSED in WP-severe-fix-and-closure: the handoff magic check was the wrong PE behind the entry |
+| `WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed` | K-11 | P0 | 已修复 | WP-happy-new-year-2027 / WP-happy-new-year-2027 | fixed in 3.0.0-WP-lapic-and-iso9660-fix (its page: "根除 K-11"; arch_lapic.c lapic_ensure_mapped) |
+| `WP-presentation-consistency-audit-P2-01-enum-apps-misses-job-builtins-Fixed` | PA-01 | P2 | 已修复 | WP-presentation-consistency-audit / WP-presentation-consistency-audit | reconciled caliber 311 |
+| `WP-presentation-consistency-audit-P2-02-gen-api-docs-undercounts-l1svc-ops-Fixed` | PA-02 | P2 | 已修复 | WP-presentation-consistency-audit / WP-presentation-consistency-audit | 221 numbered ops |
+| `WP-presentation-consistency-audit-P2-04-bug-list-leaked-internal-structure-Fixed` | PA-04 | P2 | 已修复 | WP-presentation-consistency-audit / WP-presentation-consistency-audit | archived to the private mirror, removed from the public tree |
+| `WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved` | K-07 | P2 | 已立项（未修） | WP-runtime-hardening-and-experience-rebase / WP-runtime-hardening-and-experience-rebase | a disk driver in OCRMECL belongs to a future work package; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase |
+| `WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed` | K-09 | P2 | 已关闭 | WP-severe-fix-and-closure / WP-severe-fix-and-closure | CLOSED as misdiagnosed: the network stack was healthy, the harness was not |
+| `WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved` | K-06 | P2 | 已立项（未修） | WP-tui-input-encoding-hardening / WP-tui-input-encoding-hardening | no input source delivers while boot services are live; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase |
+
 ## 2.0.0 问题 - 全部在 2.1.0 修复
 
-| # | 类别 | 问题 | 2.1.0 修复方式 |
-|---|-------|-------|-------------------|
-| P-01 | P0 CI/发布门禁 | v2.0.0 的发布代码在 CI runner 上编译失败（tui_core.c 对端口 0x3F8/0x3FD 使用 imm8 "Nd" 约束的 in/out——端口 >= 0x100 必须经 DX）。全部 15 次 v2.0.0 CI 运行都是红的；发布以本地绿/CI 红出厂，未声明。 | 端口 I/O 强制经 `%dx`（"d" 约束、u16 操作数）；加上途中发现并修复的另外两个 CI 环境陷阱：runner 的 GRUB（2.12+）丢掉了 `efi_uga.mod`（模块清单现在对照已安装的 GRUB 过滤），以及 gcc >= 15 默认 C23，`typedef u8 bool` 与原生 `_Bool` 关键字冲突（core/types.h 在 C23 下保留编译器的 bool，gnu11 下用 u8）。CI 重新变绿并成为硬发布门禁。 |
-| P-02 | P1 发布数据 | 发布说明的数字自相矛盾（"251 条命令中的 134 条已迁移" vs "251 = 99+133+19"；99+134+19=252）。 | 2.1.0 发布说明使用自洽的账目：251 = 99 L0 + 133 SVC + 19 内建；v1 基线 233，全部映射（INTERFACES.md Part 1c）。 |
-| P-03 | P1 兼容性契约 | v1->v2 映射表为 233 条命令的基线只有 231 行：`health export` 和 `health watch` 被一个无空格解析正则静默丢弃。 | 生成器已修复；Part 1c 映射全部 233 条，零 MISSING。 |
-| P-04 | P1 接口真相 | 没有逐条目的 162->158 对照；"register 类接口已消失"是过度概括。 | INTERFACES.md Part 2c：基于完整 v1 Part 2 真相的逐条目表（278 条声明：267 公开、6 内化、5 消失）；interfaces.json 报告当前的 17/158 面及 v1 命运字段。 |
-| P-05 | P1 删除 | 没有删除登记表；两处真实删除从未声明。 | INTERFACES.md Part 2d 声明全部五处删除（init/probe 管线）及其验证过的 v2 替代；register 类的陈述精确化。 |
-| P-06 | P1 文档 | ARCHITECTURE.md 描述的是 v1 树（kernel/、userprogs/、233、53 个系统调用、162、"默认启动进 oc>"）。 | 按真实树重写（两个环、54 个系统调用、17/158、ush 默认入口），EN + zh 镜像。 |
-| P-07 | P1 流程文档 | versioning.md（无 +21 偏移）、process.md（WP- tag、v1 门禁）、dev/build.md、dev/e2e-suites.md、manual/index.md、BUILDING.md L141 全是 v1 时代内容。 | 全部更新到 v2 现实（v-tag、六套件矩阵 + L1 逐应用门禁、+21 偏移成文、当前数字）。 |
-| P-08 | P1 测试覆盖 | 没有逐应用 L1 测试；v1 的 28 项用户程序回归测试组缺席 2.0.0 矩阵。 | 2.1.0 矩阵新增 L1 逐应用记录（ush + 每个内嵌程序被执行）；见 docs/dev/e2e-suites.md。 |
-| P-09 | P1 注释 | Makefile 注释声称 tui/chinese "已重写为 L1 Ring-3 应用"，而两棵树仍编译进内核。 | 注释已更正（tui/chinese 保持 L0 驻留；l1apps/ 只装 ush + 内嵌程序）。 |
-| P-10 | P2 网站数据 | site-data.js 的 stats.lines=130,011 vs 真实 130,495；update_website.sh 把过期统计块原样前移。 | update_website.sh 从 docs/data/*.json 重新生成统计块；站点数字始终与数据文件一致。 |
-| P-11 | P2 资产 | 公开仓库 main 树不含发布 ISO/SRC（只有私有镜像 + gh-pages 有），与发布说明矛盾。 | 2.1.0 资产提交进公开 main（website/public/downloads/），与 Release/gh-pages 逐字节一致。 |
-| P-12 | P2 资产 | website/public/update*.json 仍携带 WP-13/build-259 清单（顶层数对是 2.0.0/302）。 | update_website.sh 逐字节写入两份副本（顶层 + public/）。 |
-| P-13 | P2 证据 | 2.0.0 证据 README 引用的五份套件日志在两个仓库中都不存在；asset_hashes.txt 里的 SRC 文件名是错的。 | 五份日志是 2.1.0 运行重新生成的真实文件（evidence/），asset_hashes.txt 命名实际发布的文件。 |
-| P-14 | P2 计数口径 | commands.json 的 count_l1_svc=133 vs 真实的 142 行 ush SVC 表——9 个双宿主名被静默归给 L0；interfaces.json 仍携带 v1 的 162 官方计数。 | 口径在 commands.json + INTERFACES.md Part 1b 中精确陈述（142 行、9 个双宿主、账目 251 不变）；interfaces.json 报告 17/158。 |
-| P-15 | P2 文档 | docs/manual/commands 是 v1 产物（234 页，"Registered in: shell/..." 路径）；23 条 v2 新命令没有页面。 | 完全重新生成：251 页（EN + zh），真实 v2 归属、幽灵页清除、帮助提示取自 l1svc_defs.h。 |
-| P-16 | P2 治理 | 私有镜像的 SYNC-RULES.md 描述的树布局已不存在；2.0.0 的过程日志不在仓库里。 | SYNC-RULES.md 按当前布局重写；过程记录延伸到 2.1.0（都在私有镜像中）。 |
-| P-17 | P3 文本缺陷 | docs/dev/index.md 一条链接被标记为 "ost-tests (missing h)"；wp14_site_v2 证据目录名；379 文件口径注记。 | 该链接缺陷查明是误报（字节级检查显示 `[host-tests]` 一直是对的——postcheck 证据中的显示伪影吃掉了 `[h` 序列；已如实记录）。证据目录命名在 2.1.0 更正，文件数口径写入数据注记。 |
+| # | 问题台账编号 | 类别 | 问题 | 2.1.0 修复方式 |
+|---|---|---|---|---|
+| P-01 | `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` |P0 CI/发布门禁 | v2.0.0 的发布代码在 CI runner 上编译失败（tui_core.c 对端口 0x3F8/0x3FD 使用 imm8 "Nd" 约束的 in/out——端口 >= 0x100 必须经 DX）。全部 15 次 v2.0.0 CI 运行都是红的；发布以本地绿/CI 红出厂，未声明。 | 端口 I/O 强制经 `%dx`（"d" 约束、u16 操作数）；加上途中发现并修复的另外两个 CI 环境陷阱：runner 的 GRUB（2.12+）丢掉了 `efi_uga.mod`（模块清单现在对照已安装的 GRUB 过滤），以及 gcc >= 15 默认 C23，`typedef u8 bool` 与原生 `_Bool` 关键字冲突（core/types.h 在 C23 下保留编译器的 bool，gnu11 下用 u8）。CI 重新变绿并成为硬发布门禁。 |
+| P-02 | `WP-2.0.0-P1-02-release-note-numbers-contradict-Fixed` |P1 发布数据 | 发布说明的数字自相矛盾（"251 条命令中的 134 条已迁移" vs "251 = 99+133+19"；99+134+19=252）。 | 2.1.0 发布说明使用自洽的账目：251 = 99 L0 + 133 SVC + 19 内建；v1 基线 233，全部映射（INTERFACES.md Part 1c）。 |
+| P-03 | `WP-2.0.0-P1-03-v1-to-v2-mapping-rows-missing-Fixed` |P1 兼容性契约 | v1->v2 映射表为 233 条命令的基线只有 231 行：`health export` 和 `health watch` 被一个无空格解析正则静默丢弃。 | 生成器已修复；Part 1c 映射全部 233 条，零 MISSING。 |
+| P-04 | `WP-2.0.0-P1-04-no-per-entry-interface-comparison-Fixed` |P1 接口真相 | 没有逐条目的 162->158 对照；"register 类接口已消失"是过度概括。 | INTERFACES.md Part 2c：基于完整 v1 Part 2 真相的逐条目表（278 条声明：267 公开、6 内化、5 消失）；interfaces.json 报告当前的 17/158 面及 v1 命运字段。 |
+| P-05 | `WP-2.0.0-P1-05-no-deletion-register-Fixed` |P1 删除 | 没有删除登记表；两处真实删除从未声明。 | INTERFACES.md Part 2d 声明全部五处删除（init/probe 管线）及其验证过的 v2 替代；register 类的陈述精确化。 |
+| P-06 | `WP-2.0.0-P1-06-architecture-docs-described-v1-tree-Fixed` |P1 文档 | ARCHITECTURE.md 描述的是 v1 树（kernel/、userprogs/、233、53 个系统调用、162、"默认启动进 oc>"）。 | 按真实树重写（两个环、54 个系统调用、17/158、ush 默认入口），EN + zh 镜像。 |
+| P-07 | `WP-2.0.0-P1-07-process-docs-stale-Fixed` |P1 流程文档 | versioning.md（无 +21 偏移）、process.md（WP- tag、v1 门禁）、dev/build.md、dev/e2e-suites.md、manual/index.md、BUILDING.md L141 全是 v1 时代内容。 | 全部更新到 v2 现实（v-tag、六套件矩阵 + L1 逐应用门禁、+21 偏移成文、当前数字）。 |
+| P-08 | `WP-2.0.0-P1-08-no-per-app-l1-testing-Fixed` |P1 测试覆盖 | 没有逐应用 L1 测试；v1 的 28 项用户程序回归测试组缺席 2.0.0 矩阵。 | 2.1.0 矩阵新增 L1 逐应用记录（ush + 每个内嵌程序被执行）；见 docs/dev/e2e-suites.md。 |
+| P-09 | `WP-2.0.0-P1-09-makefile-comment-wrong-Fixed` |P1 注释 | Makefile 注释声称 tui/chinese "已重写为 L1 Ring-3 应用"，而两棵树仍编译进内核。 | 注释已更正（tui/chinese 保持 L0 驻留；l1apps/ 只装 ush + 内嵌程序）。 |
+| P-10 | `WP-2.0.0-P2-10-website-stats-stale-Fixed` |P2 网站数据 | site-data.js 的 stats.lines=130,011 vs 真实 130,495；update_website.sh 把过期统计块原样前移。 | update_website.sh 从 docs/data/*.json 重新生成统计块；站点数字始终与数据文件一致。 |
+| P-11 | `WP-2.0.0-P2-11-main-tree-release-assets-missing-Fixed` |P2 资产 | 公开仓库 main 树不含发布 ISO/SRC（只有私有镜像 + gh-pages 有），与发布说明矛盾。 | 2.1.0 资产提交进公开 main（website/public/downloads/），与 Release/gh-pages 逐字节一致。 |
+| P-12 | `WP-2.0.0-P2-12-update-manifests-stale-Fixed` |P2 资产 | website/public/update*.json 仍携带 WP-13/build-259 清单（顶层数对是 2.0.0/302）。 | update_website.sh 逐字节写入两份副本（顶层 + public/）。 |
+| P-13 | `WP-2.0.0-P2-13-evidence-logs-missing-Fixed` |P2 证据 | 2.0.0 证据 README 引用的五份套件日志在两个仓库中都不存在；asset_hashes.txt 里的 SRC 文件名是错的。 | 五份日志是 2.1.0 运行重新生成的真实文件（evidence/），asset_hashes.txt 命名实际发布的文件。 |
+| P-14 | `WP-2.0.0-P2-14-command-count-caliber-Fixed` |P2 计数口径 | commands.json 的 count_l1_svc=133 vs 真实的 142 行 ush SVC 表——9 个双宿主名被静默归给 L0；interfaces.json 仍携带 v1 的 162 官方计数。 | 口径在 commands.json + INTERFACES.md Part 1b 中精确陈述（142 行、9 个双宿主、账目 251 不变）；interfaces.json 报告 17/158。 |
+| P-15 | `WP-2.0.0-P2-15-manual-pages-stale-Fixed` |P2 文档 | docs/manual/commands 是 v1 产物（234 页，"Registered in: shell/..." 路径）；23 条 v2 新命令没有页面。 | 完全重新生成：251 页（EN + zh），真实 v2 归属、幽灵页清除、帮助提示取自 l1svc_defs.h。 |
+| P-16 | `WP-2.0.0-P2-16-governance-docs-stale-Fixed` |P2 治理 | 私有镜像的 SYNC-RULES.md 描述的树布局已不存在；2.0.0 的过程日志不在仓库里。 | SYNC-RULES.md 按当前布局重写；过程记录延伸到 2.1.0（都在私有镜像中）。 |
+| P-17 | `WP-2.0.0-P3-17-text-defects-Fixed` |P3 文本缺陷 | docs/dev/index.md 一条链接被标记为 "ost-tests (missing h)"；wp14_site_v2 证据目录名；379 文件口径注记。 | 该链接缺陷查明是误报（字节级检查显示 `[host-tests]` 一直是对的——postcheck 证据中的显示伪影吃掉了 `[h` 序列；已如实记录）。证据目录命名在 2.1.0 更正，文件数口径写入数据注记。 |
 
 ## 2.1.0 遗留问题 - 全部在 2.2.0 修复
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-| # | Class | Issue | Fixed in 2.2.0 by |
-|---|-------|-------|-------------------|
-| O-01 | kernel | wp10_tui suite #DF after the closing checkupdate SVC round (2.0.0 and 2.1.0 identical; declared in the 2.1.0 delivery dossier). Root cause: the deepest real kernel call chain (SYS_L1SVC -> ota_update_check -> http_get_body 6000 B frame -> net_tls_https_get 2144 -> tls13_do_handshake -> crypto_x509_verify_chain 1872 -> crypto_rsa_verify_pss 2704 -> crypto_bn_mod_exp 4160 -> mont_mul 1200 -> mont_redc 1856; -fstack-usage sum ~23.6 KB) plus a timer/e1000 IRQ nesting on the same stack exceeded the 20 KiB usable kthread stack (24 KiB alloc minus the unmapped guard page). Recorded crash: rip=crypto_bn_mont_redc+0x2A, rsp 20,880 B below the stack top inside the guard page. | OC_KTHREAD_STACK_PAGES 6 -> 10 (40 KiB window / 36 KiB usable, ~8 KiB headroom over the measured worst chain + IRQ nesting; cost 512 KiB of the ~505 MiB PMM pool). The corrupted #DF panic banner ("andled" -> "handled") is fixed too. Verified: the exact crashing chunk (wp10_tui tail + ush SVC rounds incl. checkupdate over live HTTPS) now runs to "12/12 checks passed" with the real checkupdate report and no panic. Commit 4293e94. |
-| O-02 | kernel | Flaky wait4-vs-fork timing race (the 2.1.0 open item). Misdiagnosed at 2.1.0 as an interrupt-timing race; actually DETERMINISTIC bookkeeping: when a process died, its children's g_procs entries kept parent_tid = the dead tid; after the tid was freed and reused, the new task's wait4(any-child) collected a stale zombie's exit code and returned before its own child was scheduled (g6_exec_a printed "child status = 142" = 128+SIGSEGV of pf_test's #PF-killed unwaited child, verdict ahead of the child's first output). Reproduced pre-fix in a same-boot marathon AND in a fresh boot with the zombie sources ahead of the victim (2/2 boots). | Orphan-detach in user_process_reap_resources (every entry still pointing at the dying tid -> sentinel -1, unownable by any task), plus the sys_fork half-product corpse paths (address-space copy failure / task creation failure) also detach - the living parent never collects a child POSIX says was never created. Verified: fresh-boot battery 20/20 boots CLEAN (pre-fix 2/2 hit the anomaly); same-boot marathon g6_exec_a = 138 both rounds; same-boot stress (zombie sources + wait4 family x 8 rounds = 80 runs) 0 anomalies, 8/8 status 138. Commit 11d2127. |
+| # | 问题台账编号 | 类别 | 问题 | 2.2.0 修复方式 |
+|---|---|---|---|---|
+| O-01 | `WP-2.1.0-P1-01-wp10-tui-suite-df-after-checkupdate-Fixed` | 内核 | wp10_tui 套件在收尾的 checkupdate SVC 轮之后发生 #DF（2.0.0 与 2.1.0 表现相同；已在 2.1.0 交付档案中声明）。根因：最深的一条真实内核调用链（SYS_L1SVC -> ota_update_check -> http_get_body 6000 B 栈帧 -> net_tls_https_get 2144 -> tls13_do_handshake -> crypto_x509_verify_chain 1872 -> crypto_rsa_verify_pss 2704 -> crypto_bn_mod_exp 4160 -> mont_mul 1200 -> mont_redc 1856；-fstack-usage 合计 ~23.6 KB），再加上同一栈上定时器/e1000 中断的嵌套，超过了 20 KiB 的可用内核线程栈（24 KiB 分配减去未映射的守护页）。记录到的崩溃：rip=crypto_bn_mont_redc+0x2A，rsp 位于栈顶之下 20,880 B 处、落在守护页内。 | OC_KTHREAD_STACK_PAGES 6 -> 10（40 KiB 窗口 / 36 KiB 可用，相对实测到的最坏调用链 + 中断嵌套留有 ~8 KiB 余量；代价是 ~505 MiB PMM 池中的 512 KiB）。损坏的 #DF panic 横幅（"andled" -> "handled"）也已修复。验证：此前恰好崩溃的片段（wp10_tui 尾部 + ush 的 SVC 轮，含经真实 HTTPS 的 checkupdate）现在跑到 "12/12 checks passed"，带有真实的 checkupdate 报告且无 panic。提交 4293e94。 |
+| O-02 | `WP-2.1.0-P1-02-wait4-fork-parent-tid-bookkeeping-Fixed` | 内核 | wait4 与 fork 之间偶发的时序竞态（2.1.0 的遗留项）。在 2.1.0 被误诊为中断时序竞态；实际上是确定性的簿记问题：进程死亡时，其子进程在 g_procs 中的条目仍保持 parent_tid = 那个已死的 tid；该 tid 被释放并复用之后，新任务的 wait4（任意子进程）会收走一个陈旧僵尸进程的退出码，并在自己的子进程被调度之前就返回（g6_exec_a 打印 "child status = 142" = 128+SIGSEGV，来自 pf_test 那个被 #PF 杀死且无人等待的子进程，判定抢在子进程的首个输出之前）。修复前在同一次启动的马拉松测试中、以及在僵尸来源排在该受害者之前的全新启动中都复现了（2/2 次启动）。 | 在 user_process_reap_resources 中做孤儿脱钩（每个仍指向濒死 tid 的条目 -> 哨兵 -1，任何任务都无法认领），另外 sys_fork 的半成品残留路径（地址空间拷贝失败 / 任务创建失败）同样脱钩——在世的父进程永远不会收走一个 POSIX 认定从未创建过的子进程。验证：全新启动测试组 20/20 次启动干净（修复前 2/2 命中异常）；同次启动马拉松两轮 g6_exec_a = 138；同次启动压力测试（僵尸来源 + wait4 家族 x 8 轮 = 80 次运行）0 异常，8/8 状态 138。提交 11d2127。 |
 
 ## 遗留问题
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+下列三项 WP-07 已声明的限制是已知的、已接受的，并且
+有跟踪的（每一行：现象 / 影响 / 当前处理 / 后续
+归属）。它们都不是 WP-07 引入的回归；这三项
+都在 WP-07 收尾时声明，是 3.0.0 恢复生命周期的诚实
+边界。
 
-The three WP-07 declared limitations below are known, accepted and
-tracked (each row: phenomenon / impact / current handling / future
-ownership).  None of them is a regression introduced by WP-07; all
-three were declared at the WP-07 close-out and are the honest
-boundary of the 3.0.0 recovery lifecycle.
+| # | 问题台账编号 | 现象 | 影响 | 当前处理 | 后续归属 |
+|---|---|---|---|---|---|
+| K-01 | `WP-07-P3-01-make-test-host-programs-do-not-build-Reserved` | `make test` 无法构建 19 个主机侧单元测试程序（主机单元测试组早于 3.0.0 的树重组；受影响的程序引用的是重组前的路径和头文件）。 | 仅影响主机侧单元检查。内核、全部 L1 应用、六套件运行时矩阵（31/31）、dhtest、SSH E2E 和 HTTPS E2E 均不受影响，全绿。 | 作为继承的基线限制予以接受——是声明过的，不是被静默跳过。CI 实际执行的发布门禁（编译 0 个错误/0 个警告、六套件运行时矩阵、L1 逐应用记录）不包含 `make test`。 | 未来的某个工作包会按当前树布局刷新主机单元测试组；在此之前，回归的分量由运行时套件承担。 |
+| K-02 | `WP-07-P2-02-uefi-payload-dies-with-i6300-watchdog-Reserved` | 挂上 i6300ESB PCI watchdog 设备时，UEFI（OVMF）的 OCBL 载荷路径在槽位扫描之后死亡；对未经修改的 pre-WP07 加载器做受控重建，以逐字节相同的方式失败，因此该缺陷早于 WP-07。 | 仅影响 UEFI watchdog 链。不挂该设备时，整条 UEFI 监视路径已实测验证；BIOS 形态带有完整的、已验证的 watchdog 机制（菜单空闲复位、挂起检测、判定引导失败计数、[R]/[C] 与 [W]/[R]/[C] 接管菜单）。 | 作为已知的平台限制予以接受：BIOS 链必须完整通过（它确实通过）；不带 i6300ESB 的 UEFI 启动已经验证并受支持。 | 未来的某个工作包会调查 OCBL-EFI + i6300ESB 的共存问题（UEFI BlockIo/固件服务与 PCI watchdog 的交互）。 |
+| K-03 | `WP-07-P3-03-update-site-cdn-cached-assets-Reserved` | 更新站点的 CDN 可能继续以旧的资产文件名提供缓存副本，因此客户端在获取刚改名的清单/资产时，可能在一次 Release 之后的一段时间内收到 404。 | 仅影响 OTA 客户端，且只在改名后的缓存传播窗口期内。 | 双命名回退：每个改过名的资产都同时发布旧、新两种文件名变体，因此无论命中缓存的还是已传播的名称，OTA 获取都会成功。 | 今后避免改名；只要较旧的 CDN 缓存还可能存在，双命名回退就保持不变。 |
 
-| # | Phenomenon | Impact | Current handling | Future ownership |
-|---|------------|--------|------------------|------------------|
-| K-01 | `make test` fails to build 19 of the host-side unit-test programs (the host unit-test battery predates the 3.0.0 tree restructure; the affected programs reference pre-restructure paths and includes). | Host-side unit checks only.  The kernel, all L1 apps, the six-suite runtime matrix (31/31), dhtest, SSH E2E and HTTPS E2E are unaffected and fully green. | Accepted as an inherited baseline limitation - declared, not silently skipped.  The release gates that CI actually enforces (compile 0 errors/0 warnings, six-suite runtime matrix, L1 per-app record) do not include `make test`. | A future work package refreshes the host unit-test battery for the current tree layout; until then the runtime suites carry the regression weight. |
-| K-02 | With the i6300ESB PCI watchdog device attached, the UEFI (OVMF) OCBL payload path dies after the slot scan; a controlled rebuild of the UNMODIFIED pre-WP07 loader fails byte-identically, so the defect predates WP-07. | The UEFI watchdog chain only.  Without the device attached the entire UEFI monitor path is verified live; the BIOS flavor carries the COMPLETE verified watchdog mechanism (menu idle reset, hang detection, judged-boot-failure counting, [R]/[C] and [W]/[R]/[C] takeover menus). | Accepted as a known platform limitation: the BIOS chain must pass fully (it does); UEFI boots without the i6300ESB are verified and supported. | A future work package investigates the OCBL-EFI + i6300ESB coexistence (the UEFI BlockIo/firmware-services interaction with the PCI watchdog). |
-| K-03 | The update-site CDN may keep serving cached copies under old asset filenames, so a client fetching a freshly renamed manifest/asset can receive a 404 for a while after a release. | OTA clients only, and only during the cache-propagation window after a rename. | Dual-naming fallback: both the old and new filename variants are published for every renamed asset, so the OTA fetch succeeds against either the cached or the propagated name. | Renames are avoided going forward; the dual-naming fallback stays in place for as long as older CDN caches may exist. |
+更早的边界声明，无论已关闭还是已被取代，都保留在下面
+作为记录。WP-02 声明的诚实边界（**`WP-02-P1-01-ocire-embed-ocos-side-unimplemented-Fixed`** - OCIRE 内嵌的 OCOS
+一侧未实现：没有 oc.* 事实解析，没有
+SIGNAL_OK，没有 watchdog 解除武装，没有 agent 通道）已由 WP-03
+G4 关闭（`src/L0/services/ocembed/`，受监督测试组 3/3，见
+`evidence/3_0_0_wp03_g4_ocembed/`）。声明的 WP-03 之后的限制
+（属设计使然，并非缺陷）：
 
-Earlier boundary declarations, closed or superseded, are kept below
-for the record.  The WP-02 declared honest boundary (the OCOS side
-of the OCIRE embed was unimplemented: no oc.* fact parsing, no
-SIGNAL_OK, no watchdog disarm, no agent channel) is CLOSED by WP-03
-G4 (`src/L0/services/ocembed/`, the supervised battery 3/3 in
-`evidence/3_0_0_wp03_g4_ocembed/`).  Declared post-WP-03 limitations
-(by design, not defects):
-
-- The ush `kill` reports "no such process" when a kill of the
-  ocire_guard agent is REFUSED - the syscall ABI carries a single
-  error code, so the refusal text is generic; the true reason is in
-  the kernel log (klog WARN "kill refused: ocire_guard process").
-- The pre-G5 bare `sti;hlt` park remains in four proven paths
-  (sys_read's keyboard wait, the wp8cd fg wait, the sdhci timed
-  wait, the OTA settle loop): the preempted-halt freeze it can cause
-  was fixed for the power sleep (timer-callback + block) and never
-  observed on those four; a real timed-block wakeup primitive is
-  future scheduler work.
-- The direct-boot GRUB entry ("Open Cube OS (direct boot)") carries
-  no oc.* facts: a direct boot is unsupervised by definition (no
-  signal, no protection) - the supervisor entry is the only
-  supervised path.
+- **`WP-03-P3-01-kill-refusal-reports-generic-error-Reserved`**: ush 的 `kill` 在对 ocire_guard agent 的 kill 被
+  拒绝时报告 "no such process"——系统调用 ABI 只带单一的
+  错误码，所以拒绝文本是笼统的；真实原因在
+  内核日志里（klog WARN "kill refused: ocire_guard process"）。
+- **`WP-03-P2-02-bare-sti-hlt-park-in-four-paths-Reserved`**: G5 之前的裸 `sti;hlt` 停驻仍留在四条已证实的路径中
+  （sys_read 的键盘等待、wp8cd 的 fg 等待、sdhci 的定时
+  等待、OTA 的 settle 循环）：它可能引起的被抢占停机冻结
+  已在电源睡眠上修复（定时器回调 + 阻塞），而在这四条
+  路径上从未观察到；真正的定时阻塞唤醒原语属于
+  未来的调度器工作。
+- **`WP-03-P3-03-direct-boot-entry-unsupervised-Closed`**: 直接启动的 GRUB 条目（"Open Cube OS (direct boot)"）不携带
+  任何 oc.* 事实：直接启动按定义就是无监督的（没有
+  信号，没有保护）——监督者条目是唯一
+  受监督的路径。
 
 ## 3.0.0-WP06g2 备注
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+WP06g1 收尾时的 "make all does not rebuild userprogs" 缺口（**`WP-06g1-P2-01-make-all-does-not-rebuild-userprogs-Fixed`**）
+（即 06g1 的 catch-2）已由 WP06g2 关闭：`src/L0/core/userprogs_data.h`
+现在是一个真实的 make 目标（任何比该头文件新的 L1 源码、i18n 资源或生成器
+脚本都会重新生成它；`make all` 和 `make iso`
+都带有这一先决条件；生成是幂等的——写入前逐字节比较，
+未变时保留 mtime）。两个方向都已实测验证：
+一个做了标记的应用经 `make all` 进入 ISO，与全新
+构建逐字节一致，而撤销标记会重新生成原来的头文件。
 
-The WP06g1 close-out's "make all does not rebuild userprogs" gap
-(the 06g1 catch-2) is CLOSED by WP06g2: `src/L0/core/userprogs_data.h`
-is a real make target now (any L1 source, i18n resource, or generator
-script newer than the header regenerates it; `make all` and `make iso`
-both carry the prerequisite; the emit is idempotent - byte-compare
-before write, mtime kept when unchanged).  Live-verified both ways: a
-marked app rides `make all` into the ISO byte-identical with the fresh
-build, and reverting the mark regenerates the original header.
+WP06g2 声明的边界（诚实的限制，并非缺陷）：
 
-Declared WP06g2 boundaries (honest limits, not defects):
+- **`WP-06g2-P3-05-l0-diag-bodies-keep-english-text-Fixed`**: L0 诊断/测试类服务的正文（*_test 与 wp 风格
+  程序捕获的输出）保留其英文技术文本；
+  面向用户的句子类（文件工具的用法/错误/描述、
+  注册表提示、编辑器、IME、shell）经 i18n 资源
+  做到双语。列标题与状态
+  词有意保持英文（zh_CN 语言环境的约定——CJK
+  宽度会破坏对齐）。
+- **`WP-06g2-P3-06-tui-desktop-pages-remain-english-Fixed`**: OCSE 安装向导的 GUI 文本在 WP-06c
+  已是双语（用它自己的词典）；TUI 桌面页面在本
+  批次仍为英文。
+- **`WP-06g2-P3-07-ime-phrase-library-622-words-Reserved`**: IME 词组库是 622 个手工编写的高频词；
+  单字照旧覆盖全部 3755 个 level-1 汉字。
 
-- The L0 diagnostic/test-class service bodies (the *_test and wp-style
-  programs' captured outputs) keep their English technical text; the
-  user-facing sentence class (usage/errors/descriptions of the file
-  tools, the registry hints, the editors, the IME, the shell) is
-  bilingual through the i18n resources.  Column headers and state
-  words deliberately stay English (the zh_CN locale convention - CJK
-  width would break the alignment).
-- The OCSE install-wizard GUI text was already bilingual in WP-06c
-  (its own dictionary); the TUI desktop pages remain English this
-  batch.
-- The IME phrase library is 622 hand-authored high-frequency words;
-  single characters cover all 3755 level-1 hanzi as before.
+WP06g2 交付修复补遗（收尾之后，同一批次）：
 
-WP06g2 delivery-fix addendum (post-close-out, same batch):
+- **`WP-06g2-P1-01-pypinyin-import-breaks-clean-ci-Fixed`**: 收尾推送始终未能让 CI 变绿：词组库
+  生成器 import 了 pypinyin，而干净的 CI 环境（按设计没有 pip
+  包）在 ISO 步骤上以 ModuleNotFoundError 失败。
+  生成器现在是自包含的——拼音由
+  pinyin_data.c 自己的单字表合成（即引擎
+  自身匹配的那些音节），十个多音字词以
+  词典读音作为显式对放在列表里；生成出的
+  表与用 pypinyin 构建的表逐字节一致。拼错的
+  显式对无法通过合法音节分解检查。
+- **`WP-06g2-P1-02-site-data-stray-brace-syntax-error-Fixed`**: wp06g1 站点携带的 site-data.js 在
+  dev 块之后有一个多余的 `},`——这是 SyntaxError，于是 window.SITE_DATA 从未加载，而
+  app.js 填充层（统计、下载卡片、历史表）自 wp06g1 起
+  静默地跑在静态 HTML 回退上。结构
+  已修复，数据也在同一遍中更正：stable 行
+  重新是 2.2.0/316（收尾时曾把里程碑推进
+  stable 槽位，那会让 OTA 通道指向一个
+  从未上传的包），dev 块携带的是
+  真实的 WP06g2 对（构建 403）。
+- **`WP-06g2-P3-03-workflow-branch-filter-phantom-Closed`**: WP06g3 更正——以前挂在
+  此处的 "branches: ain]" 条目是个幻影。一次字节级审计（用 od -c 对照
+  fef5f41、0226e8c 和 HEAD）显示工作流的过滤器
+  自文件创建那天起读的就是 `branches: [main]`；
+  "ain]" 这一读法是终端转录伪影（
+  shell 输出显示层把字面的 '[m' 当作
+  ANSI SGR 复位序列吃掉了），从来不是真的笔误。从未
+  需要过任何工作流改动；该条目已撤销。
 
-- The close-out push never reached a green CI: the phrase-library
-  generator imported pypinyin, and the clean CI environment (no pip
-  packages, by design) failed the ISO step with ModuleNotFoundError.
-  The generator is now self-contained - the pinyin composes from
-  pinyin_data.c's own single-char table (the syllables the engine
-  itself matches), and the ten polyphonic words carry their
-  dictionary readings as explicit pairs in the list; the emitted
-  table is byte-identical to the pypinyin-built one.  A misspelled
-  explicit pair cannot pass the legal-syllable decomposition check.
-- The site-data.js the wp06g1 site carried had a stray `},` after the
-  dev block - a SyntaxError, so window.SITE_DATA never loaded and the
-  app.js fill layer (stats, download cards, history table) silently
-  ran on the static HTML fallbacks since wp06g1.  The structure is
-  repaired and the data corrected in the same pass: the stable line
-  is 2.2.0/316 again (the close-out had pushed the milestone into
-  the stable slot, which would have pointed the OTA channel at a
-  package that was never uploaded), and the dev block carries the
-  real WP06g2 pair (build 403).
-- WP06g3 correction - the "branches: ain]" entry that used to ride
-  here was a phantom.  A byte-level audit (od -c against
-  fef5f41, 0226e8c, and HEAD) shows the workflow filters have
-  read `branches: [main]` since the day the file was created;
-  the "ain]" reading was a terminal-transcription artifact (the
-  shell-output display layer eats a literal '[m' as if it were
-  an ANSI SGR reset sequence), never a real typo.  No workflow
-  change was ever needed; the entry is retired.
+- **`WP-06g2-P3-04-run-fix4-regression-stale-assertions-Reserved`**: tools/run_fix4_regression.py（v2.x 时代的 28 项检查测试组）断言的是
+  旧的启动流程（`oc>` L0 恢复 shell 提示符、v1.0.0
+  横幅、"233 commands"）——主 ISO 许多个批次以来一直直接启动到
+  L1 shell（`ush>`），因此该测试组无法
+  按现状通过，发布 SOP 也不带 --deep 运行。它需要
+  刷新断言；wp06g3 的测试组（serial_enc、ocse_enc、
+  editor_rework、ocire_menu、install_ocire）和 https e2e 7/7
+  承担本批次的回归分量。
 
-- tools/run_fix4_regression.py (the v2.x-era 28-check battery) asserts
-  the old boot flow (the `oc>` L0 recovery-shell prompt, the v1.0.0
-  banner, "233 commands") - the main ISO has booted straight to the
-  L1 shell (`ush>`) for many batches now, so the battery cannot pass
-  as-is and the release SOP runs without --deep.  It needs an
-  assertion refresh; the wp06g3 batteries (serial_enc, ocse_enc,
-  editor_rework, ocire_menu, install_ocire) and the https e2e 7/7
-  carry this batch's regression weight.
+## WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved（WP-08，实机发现）：`pmmrace` 触发既有的 PMM 竞争，可使内核 panic
 
-## K-04（WP-08，实机发现）：`pmmrace` 触发既有的 PMM 竞争，可使内核 panic
+> **问题台账：** `WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved` | 旧编号：K-04 | 等级：P0 | 状态：已立项（未修） | 依据：PMM 的中断原子性属既有缺陷；WP-08 记录把它列为独立工作包；其后没有修复记录
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+竞态，可使内核 panic
 
-race that can panic the kernel
+- `pmmrace` 让进程上下文中的 `mem_pmm_alloc_contig()` 与
+  IRQ 上下文的分配器竞争（PIT 超频到 ~7.9 kHz）。PMM
+  位图操作在 IRQ 抢占面前不是原子的，因此不利的交错会
+  破坏帧记账；在用的帧被
+  释放并重写，系统以 `#UD` 死亡（观察到：
+  空闲任务保存的 RIP 被改写为 3）。
+- 既有缺陷，并非由 WP-08 引入：在未改动的
+  基线 f5af2ab（上一个 Release）上以完整长度的运行复现——
+  三次基线运行分别得到一次 panic、一次超时窗口未命中和
+  一次干净的 `result=PASS (atomic)`；结果取决于
+  IRQ/循环相位的对齐，也就是纯属运气。
+- WP-08 的启动时驱动框架工作改变了这一相位，
+  使致命的交错在几秒内触发（3/3 次运行），
+  而不再是罕见的倒霉运行。框架本身
+  不碰 PMM；只移除框架的启动调用，或只
+  移除测试驱动，就恢复旧的（依然有问题的）概率——
+  触发因素是时序，不是代码。
+- 未在此修复：正确的修复是让 PMM
+  的 alloc/free 路径具备 IRQ 原子性（一个独立的 PMM 工作包）。
+  在那之前不要把 `pmmrace` 通过当作 PMM 原子性的
+  证据——它自己的 "PASS (atomic)" 判定只覆盖它挺过来的那些轮次。
 
-- `pmmrace` races `mem_pmm_alloc_contig()` in process context against
-  the IRQ-context allocator (PIT overclocked to ~7.9 kHz).  The PMM
-  bitmap operations are not atomic against IRQ preemption, so a
-  losing interleaving corrupts the frame accounting; live frames get
-  freed and rewritten, and the system dies with `#UD` (observed:
-  the idle task's saved RIP clobbered to 3).
-- PRE-EXISTING, not introduced by WP-08: reproduced on the untouched
-  baseline f5af2ab (the previous release) with a full-length run -
-  three baseline runs gave one panic, one timeout-window miss and
-  one clean `result=PASS (atomic)`; the outcome is a function of
-  IRQ/loop phase alignment, i.e. pure chance.
-- WP-08's boot-time driver-framework work shifts that phase, which
-  makes the fatal interleaving fire within seconds (3/3 runs)
-  instead of being a rare unlucky run.  The framework itself does
-  not touch the PMM; removing just the framework boot call, or just
-  the test drivers, restores the old (still broken) odds - the
-  trigger is timing, not code.
-- NOT fixed here: the proper fix is IRQ-atomicity for the PMM
-  alloc/free paths (a PMM work package of its own).  Do not treat
-  `pmmrace` passing as evidence of PMM atomicity until then - its
-  own "PASS (atomic)" verdict only covers the rounds it survived.
+## WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved（WP-08，实机发现）：全新克隆可能悄悄轮换 OCIRE 的 Ed25519 更新验证密钥
 
-## K-05（WP-08，实机发现）：全新克隆可能悄悄轮换 OCIRE 的 Ed25519 更新验证密钥
+> **问题台账：** `WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved` | 旧编号：K-05 | 等级：P1 | 状态：已立项（未修） | 依据：ocire/ocire.mk 仍只按生成器的 mtime 决定密钥文件的先后（WP-11b-fix4 核对）；未修
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+OCIRE Ed25519 更新验证密钥
 
-OCIRE Ed25519 update-verification key
-
-- `ocire/ocire.mk` declares `ocire/generated/ocire_ed25519_pub.c:
-  tools/gen_ocire_ed25519.py` with no order guard, so `make` regenerates
-  the keypair whenever the generator script's checkout mtime beats the
-  committed key file's.  A fresh clone therefore rotates the OCIRE key
-  at first build about half the time (checkout order decides), and the
-  private half lands in the gitignored `build/ocire/keys/` - the tree
-  and the artifacts stay self-consistent, but byte-reproducibility
-  across clones is gone and any external key pinning would break.
-- Live-caught this session: the fresh clone regenerated the key at the
-  first `make all`; the rotated key is committed WITH this release so
-  git matches the shipped artifacts.
-- Proper fix (not this package): make the rule idempotent (emit only
-  when the file is absent, or anchor the regeneration on an explicit
-  `make ocire-keygen` target).
+- `ocire/ocire.mk` 声明了 `ocire/generated/ocire_ed25519_pub.c:
+  tools/gen_ocire_ed25519.py`，没有顺序保护，因此只要生成器
+  脚本的检出 mtime 晚于
+  已提交密钥文件的，`make` 就重新生成
+  密钥对。于是全新克隆在首次构建时约有一半的
+  概率轮换 OCIRE 密钥（由检出顺序决定），而
+  私钥那一半落在被 gitignore 的 `build/ocire/keys/` 里——源码树
+  与产物保持自洽，但跨克隆的逐字节可复现性没有了，任何外部密钥固定都会失效。
+- 本次会话实测发现：全新克隆在第一次
+  `make all` 时就重新生成了密钥；轮换后的密钥随本次 Release
+  一起提交，使 git 与出厂产物一致。
+- 正确的修复（不在本包内）：让该规则幂等（只在
+  文件缺失时生成，或把重新生成锚定在一个显式的
+  `make ocire-keygen` 目标上）。
 
 ## WP-presentation-consistency-audit 备注（均已在本次包内修复）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+由该审计发现并修复的表现层缺陷——记录
+在此，是因为它们是已发布数字/工具中的真实缺陷，
+每一个都有根因：
 
-Presentation-layer defects found and fixed by the audit - recorded
-here because they were real defects in published numbers/tools, each
-with a root cause:
+- **`WP-presentation-consistency-audit-P2-01-enum-apps-misses-job-builtins-Fixed`**（旧编号 PA-01）：`tools/docs/enum_apps.sh` 没有枚举
+  shell 的作业控制内建命令（`jobs` / `fg` / `bg`），因此
+  已发布的命令数（308）低估了实时的 `help -a`
+  面（300 个程序 + 12 行内建）。枚举器已修复；
+  词典、commands.json 和每一处已发布的数字都改为
+  对账后的口径 **311 = 300 个 ring-3 程序 + 11 个 ush
+  内建**（`help` 本身是 ring-3 程序，同时充当
+  第 12 行内建）。
+- **`WP-presentation-consistency-audit-P2-02-gen-api-docs-undercounts-l1svc-ops-Fixed`**（旧编号 PA-02）：`tools/gen_api_docs.py` 少算了
+  L1SVC 操作面（发布的是 208）：解析器把 20 个
+  `L1SVC_CAT_*` 标识符算作操作，没能归属 WP-08 的
+  drvfw 块（其横幅不带 `services/<folder>`），并且
+  丢掉了每个没有尾随注释的操作。已修复；该操作面
+  就是头文件真相 **221 个编号操作**（INTERFACES.md 中
+  的各服务表现在恰好求和一致）。
+- **`WP-08_WP-presentation-consistency-audit-P0-03-wp08-release-manifest-package-size-off-by-one-Fixed`**（旧编号 PA-03）：WP-08 的 Release 清单
+  （update.json）携带 `package_size: 1512893`，而出厂的
+  OTA 容器是 1512894 字节——1 个字节的转录失误，
+  内核 OTA 下载器会因此拒绝（它按 Content-Length
+  核对清单大小）。Release 之后立即以热修复 `2379f93b` 修复；
+  在此记录以留审计踪迹。
+- **`WP-presentation-consistency-audit-P2-04-bug-list-leaked-internal-structure-Fixed`**（旧编号 PA-04）：根目录的 `bug-list.md` 泄露了内部审计
+  结构（私有仓库的报告布局、用户对话的
+  转述）。已归档到私有镜像并从公开
+  树中移除；GitHub Issues 仍是公开的缺陷记录。
 
-- **PA-01 (fixed)**: `tools/docs/enum_apps.sh` did not enumerate the
-  shell job-control built-ins (`jobs` / `fg` / `bg`), so the
-  published command count (308) understated the live `help -a`
-  surface (300 programs + 12 builtin rows). Fixed in the enumerator;
-  the dictionary, commands.json and every published number moved to
-  the reconciled caliber **311 = 300 ring-3 programs + 11 ush
-  built-ins** (`help` itself is a ring-3 program and dual-homes as
-  the 12th builtin row).
-- **PA-02 (fixed)**: `tools/gen_api_docs.py` under-counted the
-  L1SVC op surface (published 208): the parser counted the 20
-  `L1SVC_CAT_*` identifiers as ops, failed to attribute the WP-08
-  drvfw block (its banner carries no `services/<folder>`), and
-  dropped every op with no trailing comment. Fixed; the surface is
-  the header truth **221 numbered ops** (per-service tables in
-  INTERFACES.md now sum exactly).
-- **PA-03 (fixed, recorded)**: the WP-08 release manifest
-  (update.json) carried `package_size: 1512893` while the shipped
-  OTA container is 1512894 bytes - a 1-byte transcription slip that
-  the kernel OTA downloader would reject (it enforces the manifest
-  size against Content-Length). Fixed by hotfix `2379f93b` right
-  after the release; recorded here for the audit trail.
-- **PA-04 (fixed)**: the root `bug-list.md` leaked internal audit
-  structure (private-repo report layout, user-conversation
-  paraphrases). Archived to the private mirror and removed from the
-  public tree; GitHub Issues remains the public defect record.
+## WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved（WP-tui-input-encoding-hardening 4.6 扩展排查）：引导服务存活期间
 
-## K-06（WP-tui-input-encoding-hardening 4.6 扩展排查）：引导服务存活期间
+> **问题台账：** `WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved` | 旧编号：K-06 | 等级：P2 | 状态：已立项（未修） | 依据：引导服务存活期间没有输入源；经 3.0.0-WP-boot-stack-vmware-and-nak-rebase 原样沿用
 
 OVMF 下的 OCBL 菜单无法通过键盘操作
 
@@ -253,78 +380,82 @@ OVMF 下的 OCBL 菜单无法通过键盘操作
 - 候选后续修复：基于 `WaitForEvent` 的菜单等待循环（倒计时期间驱动
   固件事件系统）。超出本包范围，在此登记。
 
-## K-07 UEFI 轨不再扫描非引导磁盘（WP-runtime-hardening）
+## WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved UEFI 轨不再扫描非引导磁盘（WP-runtime-hardening）
+
+> **问题台账：** `WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved` | 旧编号：K-07 | 等级：P2 | 状态：已立项（未修） | 依据：OCRMECL 里的磁盘驱动属后续工作包；经 3.0.0-WP-boot-stack-vmware-and-nak-rebase 原样沿用
 
 OCRMECL 的 post-EBS 架构下，OCBL 的唯一磁盘后端是引导介质的 RAM 副本：多盘扫描、
 A/B 槽位引导与外部 loader 链式加载在 UEFI 轨不可用（BIOS 轨不受影响）。修复方向：
 在 OCRMECL 中增加磁盘驱动（AHCI/NVMe/virtio），属后续工作包。
 
-## K-08（WP-compat-and-security-hardening）：已在 WP-severe-fix-and-closure
+## WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed（WP-compat-and-security-hardening）：已在 WP-severe-fix-and-closure
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed` | 旧编号：K-08 | 等级：P0 | 状态：已修复 | 依据：在 WP-severe-fix-and-closure 按构造修复：20/20 次启动
 
-- CLOSED: root-caused and fixed with a three-layer defense; 20/20
-  consecutive boots with the real release string in the banner,
-  `uname -r` exact, `uname -a` full, zero panics (the acceptance
-  battery ran on default-splash boots - the race's home turf).
-- Root cause (live-caught with the monitor hunter + a 2.7 GB
-  interrupt trace): `l1_launcher_boot_default()` registered
-  `g_l1_entry_pid` only AFTER `user_process_create()` returned and
-  `boot_state_advance()` printed, while the launcher kthread was
-  already READY - a timer preemption in that window ran ush to its
-  first syscall before the pid existed, the L1_READY one-shot failed
-  its pid compare, `boot_splash_finish()` never ran, and the
-  still-installed splash hook (suppress console) swallowed the
-  whole banner + first prompt while ush sat healthy in its getch
-  spin-wait.
-- Fix layers: (1) the root - create + register inside ONE
-  interrupts-off window (the timer IRQ is the only preemption
-  source on this single-CPU design), and the failed-start path now
-  tears the splash down; (2) the second line - while
-  `g_l1_entry_pid==0` the first syscall from ANY pid triggers the
-  one-shot (the default entry is the only ring-3 process at boot);
-  (3) the symptom layer - the uname op (L1SVC_DISP_UNAME) is a pure
-  buffer fill like LANG_GET (byte-identical shapes, no kcap console
-  capture in the banner path; interactive `uname`/`-r`/`-a` are
-  unchanged).
-- Evidence: evidence/wp-severe-fix-and-closure/b-k08-uname-race.md
-  + the hunt transcripts.
+- 已关闭：已查明根因并以三层防御修复；20/20
+  次连续启动的横幅里都是真实的 Release 字符串，
+  `uname -r` 精确、`uname -a` 完整，零 panic（验收
+  测试组跑在默认开屏画面的启动上——正是该竞态的高发地）。
+- 根因（用监视器猎手 + 一份 2.7 GB
+  中断追踪实测抓到）：`l1_launcher_boot_default()` 直到
+  `user_process_create()` 返回并且
+  `boot_state_advance()` 打印之后才注册 `g_l1_entry_pid`，而启动器内核线程
+  此时已经 READY——该窗口内的一次定时器抢占让 ush 跑到了它的
+  第一次系统调用，那时 pid 还不存在，L1_READY 一次性触发
+  的 pid 比对失败，`boot_splash_finish()` 从未运行，而
+  仍安装着的开屏钩子（抑制控制台）吞掉了
+  整个横幅 + 第一个提示符，此时 ush 正健康地待在它的 getch
+  自旋等待里。
+- 修复分层：（1）根——在同一个关中断窗口内完成创建 + 注册
+  （定时器 IRQ 是这一单 CPU 设计中唯一的抢占
+  来源），启动失败的路径现在
+  会拆除开屏画面；（2）第二道线——只要
+  `g_l1_entry_pid==0`，来自任何 pid 的第一次系统调用都会触发
+  一次性触发（默认入口是启动时唯一的 ring-3 进程）；
+  （3）症状层——uname 操作（L1SVC_DISP_UNAME）是纯粹的
+  缓冲区填充，和 LANG_GET 一样（字节相同的形状，横幅
+  路径中没有 kcap 控制台捕获；交互式的 `uname`/`-r`/`-a`
+  不变）。
+- 证据：evidence/wp-severe-fix-and-closure/b-k08-uname-race.md
+  + 排查记录。
 
-## K-09（WP-severe-fix-and-closure）：以"误诊"关闭——网络栈是健康的，
+## WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed（WP-severe-fix-and-closure）：以"误诊"关闭——网络栈是健康的，
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed` | 旧编号：K-09 | 等级：P2 | 状态：已关闭 | 依据：以“误诊”关闭：网络栈是健康的，不健康的是测试台
 
-- CLOSED (the original claim refuted with counters): the WP-compat
-  entry blamed "the sandbox network" for the HTTPS/SSH E2E failures.
-  The WP-severe-fix-and-closure hunt proved the opposite with the
-  kernel's own counters (netstat: DHCP served, ARP resolved, ICMP
-  4/4, TCP up, a plain-HTTP download saved) and with a REAL TLS 1.2
-  session - the actual defects were: (1) the one-shot TLS test server
-  died on the kernel's TLS1.3-first hello (the RFC 7507 fallback
-  reconnect then hit a dead listener), (2) the `-serial mon:stdio`
-  harness channel measurably starves the QEMU main loop in this
-  sandbox (ping 2/4 vs 4/4 over a unix-socket serial - both E2E
-  runners now drive the guest over a unix socket), (3) the
-  stale-prompt match fired the next command into a still-running
-  one, which exposed (4) a REAL kernel defect: the COM1 RX
-  edge-loss window (a 16550 level-held INTR behind the 8259's edge
-  trigger could strand a pasted command line in the FIFO forever) -
-  fixed with a 10 ms tick-bailout RX poll.  The HTTPS E2E now runs
-  8/8; the SSH E2E's OUTBOUND scene passes (ssh-auth + ssh-exec).
-- REMAINING (the honest boundary): the SSH INBOUND scene (host
-  paramiko client -> guest sshd through the hostfwd) still fails
-  with a timing-dependent strand - captured with the full pcap, the
-  stalled-connection monitor dump (rtx_len==0, window open, state
-  ESTABLISHED, the guest's KEXINIT never reaching the wire) and the
-  new netstat TX-errors counter (zero - the driver never saw a
-  failed frame).  Defenses landed: the beyond-queue ACK no longer
-  silently drops the send queue, and net_poll carries a per-poll
-  flush nudger for accepted-but-unsent data.  Evidence:
-  evidence/wp-severe-fix-and-closure/b-k09-e2e-network.md.
-- Workaround: outbound SSH (the kernel ssh client) is fully green;
-  the inbound sshd path is the single remaining item.
+- 已关闭（原先的说法被计数器推翻）：WP-compat
+  条目把 HTTPS/SSH E2E 的失败归咎于 "the sandbox network"。
+  WP-severe-fix-and-closure 的排查用内核
+  自己的计数器（netstat：DHCP 已服务、ARP 已解析、ICMP
+  4/4、TCP 起来了、一次纯 HTTP 下载已保存）和一次真实的 TLS 1.2
+  会话证明了相反的情况——实际的缺陷是：（1）一次性 TLS 测试服务器
+  死于内核的 TLS1.3 优先的 hello（RFC 7507 回退
+  重连随后撞上一个已死的监听者），（2）`-serial mon:stdio`
+  这一夹具通道在本沙箱中可测量地饿死 QEMU 主循环
+  （ping 2/4 对比经 unix 套接字串口的 4/4——两个 E2E
+  运行器现在都经 unix 套接字驱动客户机），（3）
+  陈旧提示符匹配把下一条命令打进一个仍在运行的
+  命令里，由此暴露了（4）一个真实的内核缺陷：COM1 RX
+  边沿丢失窗口（8259 的边沿触发后面的 16550 电平保持 INTR
+  可能把一条粘贴的命令行永远困在 FIFO 里）——
+  已用 10 ms 的 tick 退出 RX 轮询修复。HTTPS E2E 现在
+  跑到 8/8；SSH E2E 的出站场景通过（ssh-auth + ssh-exec）。
+- 仍然存在（诚实的边界）：SSH 入站场景（主机
+  paramiko 客户端 -> 经 hostfwd 到客户机 sshd）仍然因
+  一个依赖时序的卡滞而失败——已用完整的 pcap、
+  停滞连接的监视器转储（rtx_len==0，窗口打开，状态
+  ESTABLISHED，客户机的 KEXINIT 从未到达线路）和
+  新的 netstat TX 错误计数器（零——驱动从未看到
+  失败的帧）捕获。已落地的防御：超出队列的 ACK 不再
+  静默丢弃发送队列，并且 net_poll 带有一个逐次轮询的
+  刷新推动器，用于已接受但未发送的数据。证据：
+  evidence/wp-severe-fix-and-closure/b-k09-e2e-network.md。
+- 变通办法：出站 SSH（内核 ssh 客户端）全绿；
+  入站 sshd 路径是唯一剩余的项。
 
-## K-10（WP-compat-and-security-hardening）：已在 WP-severe-fix-and-closure
+## WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed（WP-compat-and-security-hardening）：已在 WP-severe-fix-and-closure
+
+> **问题台账：** `WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed` | 旧编号：K-10 | 等级：P0 | 状态：已修复 | 依据：在 WP-severe-fix-and-closure 修复：交接魔数检查读错了入口后面的 PE
 
 关闭——单字符 '!' 之死是入口后放错了 PE
 
@@ -348,17 +479,17 @@ A/B 槽位引导与外部 loader 链式加载在 UEFI 轨不可用（BIOS 轨不
 - 证据：evidence/wp-severe-fix-and-closure/b-k10-ocire-uefi.md +
   build/ocire/test-*.log。
 
-## K-11（WP-happy-new-year-2027，实机发现）：早期启动在 LAPIC LVT 定时器寄存器上的间歇性 #PF（cr2=0xFEE000F0）
+## WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed（WP-happy-new-year-2027，实机发现）：早期启动在 LAPIC LVT 定时器寄存器上的间歇性 #PF（cr2=0xFEE000F0）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed` | 旧编号：K-11 | 等级：P0 | 状态：已修复 | 依据：在 3.0.0-WP-lapic-and-iso9660-fix 修复（该页：“根除 K-11”；arch_lapic.c 的 lapic_ensure_mapped）
 
-on the LAPIC LVT timer register (cr2=0xFEE000F0)
+在 LAPIC LVT 定时器寄存器上（cr2=0xFEE000F0）
 
-**Status: OPEN.  Deliberately NOT fixed in this work package - recorded
-here for the follow-up kernel patch package.**
+**状态：OPEN。有意不在本工作包内修复——记录
+在此，留给后续的内核补丁包。**
 
-- **Phenomenon.** Roughly one boot in three, the OCOS kernel dies during
-  early boot with an unhandled page fault before the ring-3 shell starts:
+- **现象。**大约每三次启动有一次，OCOS 内核在
+  早期启动期间死于未处理的页错误，发生在 ring-3 shell 启动之前：
 
       *** EXCEPTION 14: #PF Page Fault ***
         error_code=0x0000000000000008   (present, supervisor, instruction fetch)
@@ -367,39 +498,39 @@ here for the follow-up kernel patch package.**
         cr2=0x00000000FEE000F0  (faulting address)
       KERNEL PANIC (no crash handler installed)
 
-  `0xFEE000F0` is LAPIC base + 0xF0, i.e. the LVT Timer register of the
-  local APIC.  The boot log stops right after
+  `0xFEE000F0` 是 LAPIC 基址 + 0xF0，即本地 APIC 的
+  LVT 定时器寄存器。启动日志恰好停在
   `partscan: 1 partition device(s) registered` /
-  `abupdate: no disk with an A/B partition layout found`, i.e. during
-  driver-dependent service init, before `ush>`.
+  `abupdate: no disk with an A/B partition layout found` 之后，也就是在
+  依赖驱动的服务初始化期间，在 `ush>` 之前。
 
-- **Impact.** Boot-only and intermittent: a retry boots normally.  When a
-  data disk is attached the failure is noticed more often (the disk makes
-  the boot path longer, widening the window), but the defect is NOT caused
-  by the disk: it also occurs with the plain ISO and no extra devices.
+- **影响。**仅发生在启动时，且是间歇性的：重试即可正常启动。
+  挂上数据盘时该失败更常被注意到（磁盘让
+  启动路径更长，从而扩大了窗口），但该缺陷并不是
+  由磁盘引起的：只带裸 ISO、不带额外设备时它同样出现。
 
-- **Scope / attribution.** This is a pre-existing L0 kernel defect
-  (local-APIC MMIO not mapped when the LVT timer is first programmed on
-  this path).  It is unrelated to the WP-happy-new-year-2027 time machine
-  (TM-VM), which is a pure ring-3 application: the same ISO boots normally
-  on retry and TM-VM has never been observed to trigger it.  Verified by
-  re-running the identical ISO ten times with and without the TM-VM data
-  disk attached.
+- **范围 / 归属。**这是一个既有的 L0 内核缺陷
+  （在这条路径上首次编程 LVT 定时器时本地 APIC 的 MMIO 尚未映射）。
+  它与 WP-happy-new-year-2027 时间机器
+  （TM-VM）无关，后者是纯粹的 ring-3 应用：同一个 ISO
+  重试即可正常启动，而且从未观察到 TM-VM 触发它。已通过
+  在挂与不挂 TM-VM 数据盘的两种情况下把这个同一的 ISO 重跑十次
+  加以验证。
 
-- **Current handling.** Not fixed here (explicit instruction for this work
-  package: defect isolation - the kernel must not be touched by a festive
-  egg package).  Operators seeing this panic should simply boot again.
+- **当前处理。**不在此修复（对本工作包的明确指示：
+  缺陷隔离——内核不得被一个节日
+  彩蛋包触碰）。看到这一 panic 的操作者只需再启动一次。
 
-- **Future ownership.** A dedicated kernel patch package: map the LAPIC
-  MMIO window (0xFEE00000-0xFEE00FFF) before any LVT/LCR programming on
-  every AP bring-up path, and add a regression gate that boots the ISO
-  N times and requires N/N clean starts.
+- **后续归属。**一个专门的内核补丁包：在每条 AP 启动路径上，
+  于任何 LVT/LCR 编程之前映射 LAPIC
+  MMIO 窗口（0xFEE00000-0xFEE00FFF），并增加一道回归门禁：把该 ISO
+  启动 N 次并要求 N/N 次干净启动。
 
 ---
 
-## KI-WP10C-01：1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
+## WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved：1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved` | 旧编号：KI-WP10C-01 | 等级：P2 | 状态：已立项（未修） | 依据：WP-10c 未修：需要一个能观察宿主块层异步完成的环境
 
 - **现象**：`scsi_stress 1024 256`（1 GiB 连续写 + 读回校验）在
   QEMU 上间歇失败，频率约 1/3 到 1/4。失败时串口打印
@@ -441,20 +572,20 @@ here for the follow-up kernel patch package.**
   插桩）来定位；确认后若属驱动侧责任再修，若属 QEMU 模型侧则上报上游。
   在取证完成前，**不得把该缺陷记为已解决**。
 
-## KI-WP10D-01（WP-10d，实机发现并在本次包内修复）：早期启动在 SDHCI BAR 窗口上的间歇性 `#PF`（cr2 = BAR0 + 0x2C）
+## WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed（WP-10d，实机发现并在本次包内修复）：早期启动在 SDHCI BAR 窗口上的间歇性 `#PF`（cr2 = BAR0 + 0x2C）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed` | 旧编号：KI-WP10D-01 | 等级：P1 | 状态：已修复 | 依据：在 WP-10d 修复，10/10 次启动复核
 
-**Status: FIXED in WP-10d.** Root-caused, fixed and re-verified 10/10 boots.
+**状态：已在 WP-10d 修复。** 已查明根因、修复，并在 10/10 次启动中重新验证。
 
-- **Same defect class as K-11.** K-11 (above) records an intermittent
-  early-boot `#PF` with `error_code=0x0` on the LAPIC window
-  (`cr2=0xFEE000F0`), roughly 1 boot in 10, and deliberately left it open
-  for a dedicated kernel patch package. WP-10d hit the identical failure on
-  a different MMIO window and did fix it on the SDHCI path.
+- **与 K-11 属同一类缺陷。** K-11（上文）记录了 LAPIC 窗口上的一次
+  间歇性早期启动 `#PF`（`error_code=0x0`、
+  `cr2=0xFEE000F0`），大约 10 次启动中出现 1 次，并有意留待专门的
+  内核补丁包处理。WP-10d 在另一个 MMIO 窗口上遇到了完全相同的失败，
+  并且确实在 SDHCI 路径上修复了它。
 
-- **Phenomenon (captured twice, ~2/20 boots).** Right after
-  `partscan: 1 partition device(s) registered`, before `ush>`:
+- **现象（捕获到两次，约 2/20 次启动）。** 紧接着
+  `partscan: 1 partition device(s) registered` 之后、`ush>` 之前：
 
       *** EXCEPTION 14: #PF Page Fault ***
         error_code=0x0000000000000000   (not present, supervisor, read)
@@ -463,95 +594,95 @@ here for the follow-up kernel patch package.**
         cr2=0x00000000FEBB102C
       KERNEL PANIC (no crash handler installed)
 
-  `0xFEBB102C` is `sdhci-pci` BAR0 (`0xFEBB1000`) + `0x2C`
-  (`SDHC_CLKCON`), and `0x1FC985` disassembles to `mov 0x2c(%rdx),%eax` —
-  the first MMIO access in `sdhci_host_hw_init()`, emitted by the aligned
-  read-modify-write of `sd_w8(SDHCI_SOFTWARE_RESET=0x2F, RESET_ALL)`.
+  `0xFEBB102C` 即 `sdhci-pci` 的 BAR0（`0xFEBB1000`）+ `0x2C`
+  （`SDHC_CLKCON`），而 `0x1FC985` 反汇编为 `mov 0x2c(%rdx),%eax`——
+  这是 `sdhci_host_hw_init()` 中的第一次 MMIO 访问，由
+  `sd_w8(SDHCI_SOFTWARE_RESET=0x2F, RESET_ALL)` 的对齐读-改-写生成。
 
-- **Root cause.** The boot identity map covers 3..4 GiB with 2 MiB pages but
-  that window is not guaranteed present when a driver probes its BAR. Every
-  other MMIO driver in the tree maps its own pages explicitly before the
-  first access (`drv_time_hpet.c`, `drv_storage_virtio_blk.c`'s
-  `virtio_blk_map_mmio`, `drv_net_e1000e.c`, which documents the same
-  `#PF cr2=0xFEB85400 error_code=0x0`). `drv_storage_sdhci.c` was the only
-  one that dereferenced `driver_pci_read_bar()` directly.
+- **根因。** 启动恒等映射以 2 MiB 页覆盖 3..4 GiB，但
+  当驱动探测其 BAR 时，该窗口并不保证存在。树中其余每一个
+  MMIO 驱动都在首次访问之前显式映射自己的页（`drv_time_hpet.c`、
+  `drv_storage_virtio_blk.c` 的
+  `virtio_blk_map_mmio`、`drv_net_e1000e.c`，后者记录了同样的
+  `#PF cr2=0xFEB85400 error_code=0x0`）。`drv_storage_sdhci.c` 是唯一一个
+  直接解引用 `driver_pci_read_bar()` 的驱动。
 
-- **Ruled out by measurement** (not by reasoning): boot-stack overrun into
-  `__boot_pd` (`rsp=0x3C3D70` is identical in crash and clean runs; 656 B of
-  headroom, so depth is not the discriminator); a corrupted
-  `__boot_pd[2037]` (read back as `0x00FEA00083`, base `0xFEA00000`,
-  correctly covering `0xFEBB1000`; PMM reserves the whole kernel image so
-  the tables are never recycled); a wrong BAR value (guest `lspci` reports
-  `bar0raw=0xfebb1000`, exactly what QEMU assigns).
+- **经测量排除**（而非凭推理）：启动栈越界进入
+  `__boot_pd`（`rsp=0x3C3D70` 在崩溃与干净的运行中完全相同；余量为 656 B，
+  所以深度不是判别依据）；`__boot_pd[2037]` 损坏
+  （回读为 `0x00FEA00083`，基址 `0xFEA00000`，
+  正确覆盖 `0xFEBB1000`；PMM 保留整个内核镜像，
+  所以这些表从不被回收）；BAR 值错误（客户机 `lspci` 报告
+  `bar0raw=0xfebb1000`，正是 QEMU 分配的值）。
 
-- **Fix.** New `sdhci_map_mmio()` maps the pages of the BAR with
-  `mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg, PRESENT|WRITE)` before the
-  first register access, called from `driver_sdhci_init()` and from the
-  hot-plug INSERT callback (the mapping can be lost at any time, not only at
-  boot). `SDHCI_MMIO_LEN = 0x100` (register set `0x00..0xFF`, SD Host
-  Controller Simplified Spec 3.0, 2.1), so one page covers it.
+- **修复。** 新增的 `sdhci_map_mmio()` 在首次寄存器访问之前用
+  `mem_vmm_map_page(mem_vmm_kernel_as(), pg, pg, PRESENT|WRITE)`
+  映射该 BAR 的页，它由 `driver_sdhci_init()` 以及热插拔 INSERT 回调调用
+  （映射可能在任意时刻丢失，不只在启动时）。`SDHCI_MMIO_LEN = 0x100`
+  （寄存器组 `0x00..0xFF`，
+  SD Host Controller Simplified Spec 3.0，2.1），所以一页即可覆盖。
 
-- **Verification.** 10 consecutive boots with the GPT SD image attached:
-  **10/10 clean, 0 panic** (pre-fix 2/20 crashed). §4.5 hot-plug and §4.6
-  joint stress re-run after the change: both PASS, 0 panic. Evidence:
-  `evidence/wp-10d-storage-sd-mmc-and-partition/sdhci-mmio-mapping-fix.md`.
+- **验证。** 挂上 GPT SD 镜像连续启动 10 次：
+  **10/10 干净，0 次 panic**（修复前 2/20 次崩溃）。变更之后重跑 §4.5 热插拔和 §4.6
+  联合压力测试：均 PASS，0 次 panic。证据：
+  `evidence/wp-10d-storage-sd-mmc-and-partition/sdhci-mmio-mapping-fix.md`。
 
-- **Residual (belongs to K-11's owner, not to WP-10d).** *Why* the 3..4 GiB
-  PDEs can be absent after the identity map was built is still open. WP-10d
-  removes the latent assumption from the SDHCI driver; the kernel-level
-  question (and the LAPIC window) remains with the dedicated kernel patch
-  package. Note that `arch_lapic.c` already carries a per-access
-  `lapic_ensure_mapped()` re-verification workaround for exactly this.
+- **遗留问题（归 K-11 的负责人，不归 WP-10d）。** 在恒等映射建立之后，3..4 GiB
+  的 PDE *为什么*会缺失，这一点仍未解决。WP-10d
+  从 SDHCI 驱动里移除了这一潜在假设；内核层面的
+  问题（以及 LAPIC 窗口）仍归专门的内核补丁
+  包处理。注意 `arch_lapic.c` 已经带着一个逐次访问的
+  `lapic_ensure_mapped()` 重新验证变通，正是为此。
 
-## KI-WP10D-02（WP-10d，范围决定）：不支持从 SD 卡执行 ELF
+## WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved（WP-10d，范围决定）：不支持从 SD 卡执行 ELF
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved` | 旧编号：KI-WP10D-02 | 等级：P3 | 状态：已立项（未修） | 依据：按设计保留未修：明确不在 WP-10d 范围内
 
-**Status: OPEN by design — explicitly out of scope for WP-10d.**
+**状态：按设计保持未关闭——明确超出 WP-10d 的范围。**
 
-- **What is not supported.** `sys_execve` of an ELF image that lives on an
-  SD-card path (e.g. `exec /mnt/app.elf` where `/mnt` is a VFS mount backed
-  by `sda`/`sdapN`). Booting, partition parsing, mounting and ordinary file
-  I/O on the SD card are all supported and verified; only *execution* of an
-  ELF whose backing store is the SD card is not.
+- **不支持的内容。** 对位于 SD 卡路径上的 ELF 镜像执行 `sys_execve`
+  （例如 `exec /mnt/app.elf`，其中 `/mnt` 是一个由
+  `sda`/`sdapN` 支撑的 VFS 挂载）。SD 卡上的启动、分区解析、挂载以及普通文件
+  I/O 都受支持并已验证；
+  只有后备存储是 SD 卡的 ELF 的*执行*不受支持。
 
-- **Why (verified in code, not assumed).** `sys_execve` does NOT take an
-  arbitrary path: it reduces the request to a bare program *name* and
-  resolves that name through `core_userprog_lookup()`
-  (`ocos/services/sysapi/src/svc_sysapi_syscall.c`), which asks
-  `l1_disk_load()` to look the name up only in the two fixed roots
-  `/l1apps` and `/bootmedia/l1apps`
-  (`ocos/services/l1/src/svc_l1_disk.c`, `l1_disk_root[]`). A path such as
-  `/mnt/app.elf` is therefore not a name, matches no directory entry, and
-  returns "command not found" — the loader never even opens it.
-  Note this is a *path-resolution scope* limitation, NOT a paging one:
-  `l1_read_file()` already reads a whole ELF into `kmalloc`'d memory
-  (capped at 1 MiB) and hands the kernel a flat buffer, so the execution
-  machinery itself is file-system agnostic. Moving `/l1apps` onto the SD
-  card works; putting an ELF somewhere else on the SD card and naming it by
-  path does not.
+- **原因（已在代码中核实，而非假定）。** `sys_execve` 并不接受
+  任意路径：它把请求归约为一个裸的程序*名*，并
+  通过 `core_userprog_lookup()` 解析该名字
+  （`ocos/services/sysapi/src/svc_sysapi_syscall.c`），后者要求
+  `l1_disk_load()` 只在两个固定根目录
+  `/l1apps` 和 `/bootmedia/l1apps`
+  （`ocos/services/l1/src/svc_l1_disk.c`、`l1_disk_root[]`）中查找该名字。
+  因此像 `/mnt/app.elf` 这样的路径不是一个名字，匹配不到任何目录项，
+  并返回“command not found”——加载器甚至从不打开它。
+  注意这是一个*路径解析范围*方面的限制，而不是分页方面的限制：
+  `l1_read_file()` 已经把整个 ELF 读入 `kmalloc` 分配的内存
+  （上限为 1 MiB）并把一个平坦缓冲区交给内核，所以执行
+  机制本身与文件系统无关。把 `/l1apps` 移到 SD
+  卡上可行；把一个 ELF 放在 SD 卡上别的地方并
+  用路径来指名则不可行。
 
-- **Impact.** None for WP-10d's acceptance criteria: §4.6 requires copying
-  309+ files to the SD card and reading them back byte-for-byte, which
-  passes (`src=309 copied=309 verified=309 bytes=1078184`), and §4.7
-  explicitly lists this item as out of scope and to be recorded here.
+- **影响。** 对 WP-10d 的验收标准没有影响：§4.6 要求把
+  309+ 个文件复制到 SD 卡上并逐字节读回，这是
+  通过的（`src=309 copied=309 verified=309 bytes=1078184`），而 §4.7
+  明确把本项列为超出范围并要求记录在此。
 
-- **Future ownership.** A follow-up package that lets `sys_execve` accept a
-  real path (or adds the SD mount to the `l1_disk_root[]` search list) and
-  then loads the image through the VFS. Do not claim SD-card ELF execution
-  until that lands.
+- **后续归属。** 一个让 `sys_execve` 接受真实
+  路径（或把 SD 挂载加入 `l1_disk_root[]` 搜索列表）并
+  随后经 VFS 加载镜像的后续工作包。在那落地之前，
+  不要声称支持从 SD 卡执行 ELF。
 
 ---
 
-## KI-WP10D-03（WP-10d，实机发现，不归本次修复）：进程页表持有非规范源帧时 `copy_user_address_space()` → `memcpy()` 内出现 `#GP`
+## WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed（WP-10d，实机发现，不归本次修复）：进程页表持有非规范源帧时 `copy_user_address_space()` → `memcpy()` 内出现 `#GP`
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed` | 旧编号：KI-WP10D-03 | 等级：P0 | 状态：已修复 | 依据：与 KI-WP11A-20 同一故障类；由 WP-11b-fix1 的 KI-WP11B-11 修复消除（7020 次 fork，0 次停机）；未单独重测
 
-**Status: OPEN — pre-existing, outside this package's scope, recorded
-because it was observed live during WP-10d regression.**
+**状态：未关闭——既有问题，超出本包范围，记录于此是因为
+它在 WP-10d 回归期间被实机观测到。**
 
-- **Symptom.** `dhtest` (and, once, a `sys_fork` during a GPT test) can die
-  with:
+- **症状。** `dhtest`（以及，有一次，GPT 测试期间的一次 `sys_fork`）可能
+  死于：
 
   ```
   *** EXCEPTION 13: #GP General Protection ***
@@ -559,95 +690,95 @@ because it was observed live during WP-10d regression.**
     rdi=0000000000A1E000 rsi=0006669066C3F000 rdx=0000000000001000
   ```
 
-- **Where.** `0x10C4A0` is `memcpy`'s `movzbl (%rsi,%rax,1),%ecx` — the
-  first byte load from the source. Call trace:
+- **位置。** `0x10C4A0` 是 `memcpy` 的 `movzbl (%rsi,%rax,1),%ecx`——
+  从源地址加载第一个字节的指令。调用跟踪：
   `arch_isr_common → core_syscall_dispatch → sys_fork →
-  copy_user_address_space → memcpy`. `rsi` is the `src_phys` argument, i.e.
-  `pte & 0x000FFFFFFFFFF000`.
+  copy_user_address_space → memcpy`。`rsi` 是 `src_phys` 参数，即
+  `pte & 0x000FFFFFFFFFF000`。
 
-- **Why it faults.** `rsi = 0x0006669066C3F000` is **non-canonical**
-  (bits 63:48 = `0x0006`, not all-zero) and its PFN (`0x669066c3f`) is
-  ~105 TB, far beyond this guest's 512 MiB. A legal frame cannot look like
-  that, so the *source PTE* being walked already carried garbage in bits
-  36..51. Note `0x000FFFFFFFFFF000` only clears bit 52 and above — it does
-  **not** sanitise bits 36..51, so a damaged PTE passes through the mask
-  unchanged and becomes a faulting address.
+- **为什么出错。** `rsi = 0x0006669066C3F000` 是**非规范的**
+  （位 63:48 = `0x0006`，并非全零），其 PFN（`0x669066c3f`）为
+  ~105 TB，远超本客户机的 512 MiB。合法的帧不可能是这个样子，所以
+  正被遍历的*源 PTE* 的 36..51 位早已带着垃圾数据。注意
+  `0x000FFFFFFFFFF000` 只清掉第 52 位及以上——它**不会**净化
+  36..51 位，所以受损的 PTE 原样穿过该掩码，
+  变成一个引发错误的地址。
 
-- **Ruled out (measured).**
-  - The two observed crashes had **byte-identical** register dumps
-    (`rdi=0xA1E000`, `rsi=0x0006669066C3F000`, `rdx=0x1000`,
-    `rsp=0x7D9E28`, `rip=0x10C4A0`) — deterministic, not random corruption.
-  - Fork in general is healthy: `hello` and `ls` both fork+exec fine on the
-    same build (probe logs `/tmp/diag_probe.log`).
-  - Instrumenting `copy_user_address_space()` to print the offending PTE
-    and its `[pml4,pdpt,pd,pt]` indices, and to *skip* non-canonical source
-    frames instead of faulting, made the panic disappear — but the run then
-    simply timed out on `dhtest` without ever printing a `DIAG-BADPTE` line,
-    so the corrupt entry is not reached on every run and the exact writer
-    is still unproven. **Do not claim this is understood.**
+- **已排除（实测）。**
+  - 两次观测到的崩溃有着**逐字节相同**的寄存器转储
+    （`rdi=0xA1E000`、`rsi=0x0006669066C3F000`、`rdx=0x1000`、
+    `rsp=0x7D9E28`、`rip=0x10C4A0`）——是确定性的，不是随机损坏。
+  - fork 总体上是健康的：`hello` 和 `ls` 在同一构建上
+    都能正常 fork+exec（探测日志 `/tmp/diag_probe.log`）。
+  - 给 `copy_user_address_space()` 插桩，让它打印有问题的 PTE
+    及其 `[pml4,pdpt,pd,pt]` 索引，并*跳过*非规范的源
+    帧而不是出错，这使 panic 消失了——但那次运行随后
+    只是在 `dhtest` 上超时，从未打印任何 `DIAG-BADPTE` 行，
+    所以损坏的表项并非每次运行都会被触及，确切的写入者
+    仍未得到证实。**不要声称这个问题已经弄清楚。**
 
-- **Not caused by WP-10d.** The whole fork path
-  (`ocos/kernel/core_usermode.c`, `core_mm_vmm.c`,
-  `arch/x86_64/arch_isr.S`) is untouched by this package — `git status`
-  reports all three clean. The diagnosis instrumentation was added, run,
-  and then fully reverted (`git status` clean again, and the diagnostic
-  string count is 0).
+- **并非由 WP-10d 引起。** 整条 fork 路径
+  （`ocos/kernel/core_usermode.c`、`core_mm_vmm.c`、
+  `arch/x86_64/arch_isr.S`）未被本包改动——`git status`
+  报告这三个文件全部干净。诊断插桩被加入、运行，
+  随后被完全回退（`git status` 再次干净，
+  诊断字符串计数为 0）。
 
-- **Interaction with WP-10d acceptance.** `dhtest` is slow by nature, not
-  by defect: the WP-10c evidence records `2048-bit modexp time: 405640 ms`
-  for a single operation under TCG, and `dhtest` performs several. Runs
-  with 900 s / 1200 s / 1800 s per-command timeouts therefore end in
-  `<<TIMEOUT>>` rather than a verdict. A run given 3300 s is the one
-  treated as authoritative for this package.
+- **与 WP-10d 验收的相互作用。** `dhtest` 慢是出于本性，
+  而不是缺陷：WP-10c 的证据记录了在 TCG 下
+  单次运算 `2048-bit modexp time: 405640 ms`，而 `dhtest` 要执行若干次。因此，
+  采用每条命令 900 s / 1200 s / 1800 s 超时的运行最终以
+  `<<TIMEOUT>>` 收场而不是一个判定结果。给予 3300 s 的那次运行
+  是本包视为权威的那一次。
 
-- **Future ownership.** Someone who owns the MM/fork area: find the writer
-  that stores a garbage high half into a user PTE (candidates: a
-  `mem_vmm_map_page` caller passing a non-frame value, or a flags/NOEXEC
-  merge that shifts into bits 36..51), then add a cheap assertion in
-  `copy_user_address_space()` that fails the fork cleanly (`return 0`)
-  instead of faulting in `memcpy`.
+- **后续归属。** 由负责 MM/fork 领域的人来做：找到那个
+  把垃圾数据写进用户 PTE 高半部分的写入者（候选：传入了非帧值的
+  `mem_vmm_map_page` 调用者，或是移位进入 36..51 位的
+  flags/NOEXEC 合并），然后在
+  `copy_user_address_space()` 中加一个低成本的断言，干净地让 fork 失败（`return 0`），
+  而不是在 `memcpy` 中出错。
 
 ---
 
-## KI-WP10D-04（WP-10d，环境限制，非回归）：`dhtest` 的 2048 位模幂在 TCG 下于本主机无法稳定完成
+## WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed（WP-10d，环境限制，非回归）：`dhtest` 的 2048 位模幂在 TCG 下于本主机无法稳定完成
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed` | 旧编号：KI-WP10D-04 | 等级：P2 | 状态：已关闭 | 依据：记为环境限制；自 WP-11b 起 dhtest 在本主机 5/5 完成（WP-11b 与 WP-11b-fix3 报告）
 
-**Status: OPEN — environment limitation. NOT treated as a regression of
-this package, and NOT a system defect.**
+**状态：未关闭——环境限制。不视为本包的回归，
+也不是系统缺陷。**
 
-**Observation.** On the WP-10d build, `dhtest` was run twice with a
-3600 s per-command timeout in a clean environment (one QEMU only, load
-average < 1):
+**观测。** 在 WP-10d 构建上，`dhtest` 以每条命令
+3600 s 的超时在干净的环境中运行了两次（只有一个 QEMU，负载
+均值 < 1）：
 
-| run | wall clock | serial output | verdict |
+| 运行 | 墙钟时间 | 串口输出 | 判定 |
 |---|---|---|---|
-| 1 | 48 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
-| 2 | 46 min, killed by hand | 0 bytes after the `dhtest` echo | no verdict |
+| 1 | 48 min，手动终止 | `dhtest` 回显之后 0 字节 | 无判定 |
+| 2 | 46 min，手动终止 | `dhtest` 回显之后 0 字节 | 无判定 |
 
-In both runs the QEMU vCPU was genuinely executing, not hung: a sampled
-vCPU thread was in state `R` and the QEMU process consumed
-**74–76 % CPU** continuously (measured as a delta of `/proc/<pid>/stat`
-fields 14+15 over 10–15 s windows).
+两次运行中 QEMU vCPU 都确实在执行，并没有挂起：被采样的
+vCPU 线程处于 `R` 状态，QEMU 进程持续占用
+**74–76 % CPU**（以 `/proc/<pid>/stat` 的
+第 14+15 个字段在 10–15 s 窗口内的差值测得）。
 
-**Why the serial log is silent (this is expected, not a fault).** The
-service body is reached through
-`crypto_l1_dispatch()` → `core_kcap_run_fn()` → `kcap_begin()`, and
-`kcap_begin()` installs the KCAP capture hook, which *suppresses both the
-framebuffer and the serial port* while capturing (see the comment at
-`ocos/kernel/core_kcap.c:60-64`). So every `screen_console_puts()` inside
-`crypto_cmd_dhtest()` — including its very first line — goes into an
-in-memory buffer, and the whole text is emitted at once by
-`l1svc_main()`'s `puts_(out)` when the service returns. The WP-10c
-baseline shows exactly this shape: `[runner] got 1043 chars for
-'dhtest'` arriving in one piece. **Therefore "the serial log has been
-silent for N minutes" is NOT evidence of a hang** and must not be used as
-a judgement criterion; the only valid criteria are whether the vCPU is
-still running and whether a final `5/5 correctness tests passed` line
-ever arrives.
+**串口日志为何沉默（这是预期行为，不是故障）。** 服务体经
+以下路径到达：
+`crypto_l1_dispatch()` → `core_kcap_run_fn()` → `kcap_begin()`，而
+`kcap_begin()` 会安装 KCAP 捕获钩子，该钩子在捕获期间*同时抑制帧缓冲
+和串口*（见 `ocos/kernel/core_kcap.c:60-64` 处的注释）。所以
+`crypto_cmd_dhtest()` 里的每一个 `screen_console_puts()`——
+包括它的第一行在内——都写入一个
+内存缓冲区，整段文本在服务返回时由
+`l1svc_main()` 的 `puts_(out)` 一次性发出。WP-10c 的
+基线显示的正是这种形态：`[runner] got 1043 chars for
+'dhtest'` 整块到达。**因此“串口日志已经沉默了
+N 分钟”并不是挂起的证据**，不得
+用作判定标准；唯一有效的标准是 vCPU 是否
+仍在运行，以及是否最终会有一行 `5/5 correctness tests passed`
+到达。
 
-**Why this is not a regression of WP-10d.** The package changes nothing in
-the crypto service or in the bignum arithmetic:
+**为什么这不是 WP-10d 的回归。** 本包没有改动
+加密服务或大数算术中的任何东西：
 
 ```
 $ git diff 4fb5f362..HEAD -- ocos/services/crypto/ \
@@ -655,114 +786,114 @@ $ git diff 4fb5f362..HEAD -- ocos/services/crypto/ \
 (empty)
 ```
 
-`4fb5f362` is the WP-10c release commit. The build flags are also
-unchanged (`git diff 4fb5f362..HEAD -- Makefile` shows no `CFLAGS`,
-`-O`, or `-mno-sse` change). So the modexp cost is byte-for-byte the same
-code path the WP-10c release exercised.
+`4fb5f362` 是 WP-10c Release 的提交。构建标志也
+没有变化（`git diff 4fb5f362..HEAD -- Makefile` 显示 `CFLAGS`、
+`-O` 或 `-mno-sse` 没有改动）。所以模幂开销所在的代码路径，与 WP-10c Release
+当时执行的代码路径逐字节相同。
 
-**Historical baseline.** The WP-10c package recorded on this same host:
+**历史基线。** WP-10c 包在同一主机上记录了：
 
 ```
   TLS KEX (2 modexp) time: 277700 ms
   2048-bit modexp time: 405640 / 0 ms
 ```
 
-i.e. ~405 s for **one** 2048-bit modexp, and `dhtest` performs it several
-times (the fixed-vector test plus 3 identical determinism runs, plus a
-scale sweep whose `len=256` case alone is ~len^3). Total ≈ 20 min of
-*visible* timing. The two WP-10d runs exceeded that by more than 2× and
-had to be stopped, which is consistent with TCG timing variance on a
-load-sharing ARM host rather than with a functional regression — but
-**this write-up does not claim the run would have passed.** It is
-recorded as UNFINISHED, which is the honest status.
+也就是说，**一次** 2048 位模幂约需 ~405 s，而 `dhtest` 要执行若干次
+（固定向量测试加上 3 次相同的确定性运行，再加上一次
+规模扫描，仅其 `len=256` 一例就是 ~len^3）。*可见*计时
+总计 ≈ 20 min。WP-10d 的两次运行超过这一数值 2× 以上，不得不
+被停止，这与负载共享的 ARM 主机上 TCG 的时序波动相符，而不是与
+功能性回归相符——但
+**这份记录并不声称该运行本会通过。** 它
+被记为未完成，这是如实的状态。
 
-**Regression evidence used instead of a fresh `dhtest` run:**
+**代替重新运行 `dhtest` 而采用的回归证据：**
 
 1. `git diff 4fb5f362..HEAD -- ocos/services/crypto/ ocos/kernel/core_umul64*`
-   is **empty** — no crypto/bignum code was touched by this package;
-2. `tools/l1_regression_ush.py` → **`summary: 33/33 OK, 0 failure(s)`**;
-3. `make test-strict` → **BOTH TRACKS GREEN**;
-4. the WP-10c release record (tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk`,
-   build 601) in which `dhtest` reported `5/5 correctness tests passed`
-   and `determinism (3 runs): IDENTICAL` on the same crypto code path.
+   为**空**——本包没有触碰任何 crypto/bignum 代码；
+2. `tools/l1_regression_ush.py` → **`summary: 33/33 OK, 0 failure(s)`**；
+3. `make test-strict` → **两条轨全绿**；
+4. WP-10c Release 记录（Tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk`，
+   构建 601），其中 `dhtest` 在同一 crypto 代码路径上报告了 `5/5 correctness tests passed`
+   和 `determinism (3 runs): IDENTICAL`。
 
-**Optional spot check (not a primary acceptance item).** If a live
-signal is wanted, run a reduced-size modexp — `crypto_dh_modexp_n()` with
-a 512-bit operand completes in seconds under TCG and exercises the same
-arithmetic routines. The full 2048-bit `dhtest` should be re-run on a
-host with KVM (or given a multi-hour window on an idle TCG host) rather
-than in a shared CI window.
+**可选的抽查（不是主要验收项）。** 如果想要
+一个实况信号，就运行一次缩小规模的模幂——`crypto_dh_modexp_n()` 配合
+512 位操作数在 TCG 下几秒内即可完成，并且执行的是同一批
+算术例程。完整的 2048 位 `dhtest` 应当在配有 KVM 的
+主机上重跑（或者在空闲的 TCG 主机上给一个多小时的时间窗），而不是
+在共享的 CI 时间窗里。
 
-**Update (WP-11b, 2026-12-24, rebuilt environment).** On the rebuilt
-host (x86_64, TCG only, no KVM) `dhtest` ran to completion inside a
-900 s command budget: `5/5 correctness tests passed`,
-`determinism (3 runs): IDENTICAL`, printed timings 67070 ms (1024-bit
-modexp), 149400 ms (TLS KEX), 223996 ms (2048-bit modexp); about 5.2 min
-wall clock from the command to the prompt. That is **one** run; the
-variance that left the two runs above UNFINISHED was not re-measured, so
-the entry stays OPEN as an environment limit rather than being closed.
-Evidence: `evidence/wp-11b-realtek-wired-nic/dhtest-rtl8139.log.txt`.
+**更新（WP-11b，2026-12-24，重建后的环境）。** 在重建的
+主机上（x86_64，仅 TCG，无 KVM），`dhtest` 在
+900 s 的命令预算内跑完了：`5/5 correctness tests passed`、
+`determinism (3 runs): IDENTICAL`，打印的计时为 67070 ms（1024 位
+模幂）、149400 ms（TLS KEX）、223996 ms（2048 位模幂）；从该命令到
+提示符返回大约 5.2 min 墙钟时间。这只是**一次**运行；使上面两次运行
+未完成的那种波动并没有被重新测量，所以
+该条目作为环境限制保持未关闭，而不是被关闭。
+证据：`evidence/wp-11b-realtek-wired-nic/dhtest-rtl8139.log.txt`。
 
 ---
 
-## KI-WP10D-05（WP-10d，本次发现，既有欠账）：WP-12 watchdog/日志 E2E 门仍断言已删除的 L0 恢复 shell 与可写的 /var/log，其 14 个场景中有 7 个无法通过
+## WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved（WP-10d，本次发现，既有欠账）：WP-12 watchdog/日志 E2E 门仍断言已删除的 L0 恢复 shell 与可写的 /var/log，其 14 个场景中有 7 个无法通过
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved` | 旧编号：KI-WP10D-05 | 等级：P3 | 状态：已立项（未修） | 依据：既有的门禁欠账，14 个场景里的 7 个；其后无更新记录
 
-**Status: OPEN — pre-existing gate debt, not a WP-10d regression.**
+**状态：未关闭——既有的门禁欠账，不是 WP-10d 的回归。**
 
-`tools/wp12_watchdog_logging_e2e.py` reports **7/14 scenarios PASS** on a
-current ISO. The failures are all assertions about functionality that no
-longer exists, not defects in the code under test:
+`tools/wp12_watchdog_logging_e2e.py` 在当前 ISO 上报告
+**7/14 个场景 PASS**。这些失败全都是关于已不复存在的
+功能的断言，而不是被测代码中的缺陷：
 
-| scenario | assertion | why it cannot pass |
+| 场景 | 断言 | 为什么无法通过 |
 |---|---|---|
-| S4, S5 | `file: /var/log/kernel.log open, N bytes (rotate at N, keep 3)` | the guest prints `file: /var/log/kernel.log not open (no filesystem mounted?)` — an ISO-direct-boot environment has no writable root filesystem |
-| S10 | `health: exported N bytes to /var/log/health.json` | same, no writable `/var/log` |
-| S11 | output contains `Type 'help' for commands` | that string **no longer exists anywhere in the tree** (`grep -rn` over `ocos/` = 0 hits); 3.0.0's WP-03 removed the L0 user plane |
-| S12, S13 | `watchdog hw start` must really reset and land back in that prompt | there is no such prompt to land in |
+| S4、S5 | `file: /var/log/kernel.log open, N bytes (rotate at N, keep 3)` | 客户机打印 `file: /var/log/kernel.log not open (no filesystem mounted?)`——ISO 直接启动的环境没有可写的根文件系统 |
+| S10 | `health: exported N bytes to /var/log/health.json` | 同上，没有可写的 `/var/log` |
+| S11 | 输出包含 `Type 'help' for commands` | 该字符串**在树里的任何地方都不复存在**（对 `ocos/` 执行 `grep -rn` = 0 处命中）；3.0.0 的 WP-03 移除了 L0 用户面 |
+| S12、S13 | `watchdog hw start` 必须真正复位并落回那个提示符 | 没有这样的提示符可以落入 |
 
-**Structural cause.** `ush` has deliberately refused `exit` since
-3.0.0-WP04-fix1 (`ocos/l1apps/ush/main.c:545-558`; the comment reads
-"there is nothing to exit TO. WP-03 removed the L0 user plane, so once
-ush exits the launcher returns into kmain's bare halt loop"). Both
-`qemu_runner.boot_to_recovery()` and the E2E's own `run_boot()` still
-drive the OLD flow (reach `ush>` -> send `exit` -> wait for the `oc>`
-banner), so they block on a prompt that will never appear.
+**结构性原因。** 自 3.0.0-WP04-fix1 起，
+`ush` 就有意拒绝 `exit`（`ocos/l1apps/ush/main.c:545-558`；注释写着
+“there is nothing to exit TO. WP-03 removed the L0 user plane, so once
+ush exits the launcher returns into kmain's bare halt loop”）。
+`qemu_runner.boot_to_recovery()` 和 E2E 自己的 `run_boot()` 仍在
+驱动旧的流程（到达 `ush>` -> 发送 `exit` -> 等待 `oc>`
+横幅），所以它们阻塞在一个永远不会出现的提示符上。
 
-**Partial fix applied in WP-10d** (this makes three scenarios honest
-again, failures 12 -> 7):
-- `tools/qemu_runner.py boot_to_recovery()`: additionally accept
-  `ush>` as a valid terminal state when `exit` is refused, instead of
-  raising TIMEOUT.
-- `tools/wp12_watchdog_logging_e2e.py run_boot()`: accept
-  `(?:ush>|oc>)` as the command-completion prompt.  Matching only `oc>`
-  made every `expect()` time out, which folded several commands' output
-  into one chunk and produced bogus counts (e.g. `dmesg 5 -> 38 lines`).
-  With this fixed, S1b/S3/S6 flip from FAIL to PASS.
+**WP-10d 中应用的局部修复**（这让三个场景重新变得诚实，
+失败数由 12 -> 7）：
+- `tools/qemu_runner.py boot_to_recovery()`：在 `exit` 被拒绝时
+  额外把 `ush>` 接受为有效的终止状态，而不是
+  抛出 TIMEOUT。
+- `tools/wp12_watchdog_logging_e2e.py run_boot()`：接受
+  `(?:ush>|oc>)` 作为命令完成的提示符。只匹配 `oc>`
+  会让每个 `expect()` 超时，从而把若干条命令的输出
+  合并成一块并产生虚假的计数（例如 `dmesg 5 -> 38 lines`）。
+  修好之后，S1b/S3/S6 由 FAIL 翻转为 PASS。
 
-**Not touched by WP-10d:**
-`git diff --name-only 4fb5f362..HEAD | grep -iE "watchdog|klog|logcat|dmesg|health"` is empty.
+**WP-10d 未触及：**
+`git diff --name-only 4fb5f362..HEAD | grep -iE "watchdog|klog|logcat|dmesg|health"` 为空。
 
-**Release handling.** `tools/build_release.sh --deep` still runs the gate
-for the record and prints the honest score into
-`evidence/release_wp12_e2e.log`; it does not silently drop it or report a
-fake green.  Making the gate meaningful again (either give the test
-environment a writable `/var/log` or re-target the assertions at the
-ush-era surface) is its own work package.
+**Release 处理。** `tools/build_release.sh --deep` 仍然为了留档而运行该门禁，
+并把如实的分数打印到
+`evidence/release_wp12_e2e.log`；它不会悄悄丢弃它，也不会报告
+虚假的绿色。让该门禁重新有意义（给测试
+环境一个可写的 `/var/log`，或把断言重新对准
+ush 时代的界面）本身是一项独立的工作包。
 
-The other deep gate, `tools/run_fix4_regression.py`, is green:
-**31/31 checks passed, 0 failed**.
+另一项深度门禁 `tools/run_fix4_regression.py` 为绿：
+**31/31 项检查通过，0 项失败**。
 
 ---
 
-## KI-WP10D-06（WP-10d，本次发现并修复）：每次 UEFI 启动都在 watchdog_init 里以 #PF panic，原因是 ICH9 RCBA GCS 页未映射即被解引用
+## WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed（WP-10d，本次发现并修复）：每次 UEFI 启动都在 watchdog_init 里以 #PF panic，原因是 ICH9 RCBA GCS 页未映射即被解引用
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed` | 旧编号：KI-WP10D-06 | 等级：P0 | 状态：已修复 | 依据：在 WP-10d 修复（ICH9 RCBA GCS 页已映射）
 
-**Status: FIXED.**
+**状态：已修复。**
 
-Symptom: booting the ISO under OVMF/UEFI died before the shell:
+症状：在 OVMF/UEFI 下启动 ISO 时在进入 shell 之前就死掉：
 
 ```
 *** EXCEPTION 14: #PF Page Fault ***
@@ -772,33 +903,33 @@ KERNEL PANIC (no crash handler installed): ring-0 exception 14
 System halted.
 ```
 
-`addr2line` resolves `rip=0x128ED5` into **`watchdog_init`**.
-`cr2 = 0xFED1F410` is exactly `RCBA (0xFED1C000) + 0x3410`, i.e. the
-ICH9 **GCS** register (`ICH9_CC_GCS`, QEMU `hw/i386/ich9.h`).
+`addr2line` 把 `rip=0x128ED5` 解析为 **`watchdog_init`**。
+`cr2 = 0xFED1F410` 正是 `RCBA (0xFED1C000) + 0x3410`，即
+ICH9 的 **GCS** 寄存器（`ICH9_CC_GCS`，QEMU 的 `hw/i386/ich9.h`）。
 
-Cause: `ocos/services/crash/src/svc_crash_watchdog.c hw_probe_tco()`
-enabled the RCBA chip-config window and then dereferenced GCS directly:
+原因：`ocos/services/crash/src/svc_crash_watchdog.c hw_probe_tco()`
+启用了 RCBA 芯片配置窗口，随后直接解引用 GCS：
 
 ```c
 volatile u32 *gcs = (volatile u32*)(uintptr_t)(g_rcba + 0x3410);
 u32 gcs_v = *gcs;      /* <-- unmapped under OVMF */
 ```
 
-The comment above it even noted "SeaBIOS does not touch it, so the
-driver enables it ... itself", and that held for the BIOS track: SeaBIOS
-had already mapped that page, so the unconditional read worked.  OVMF
-maps a different set of pages, so the very same read faulted.  This is
-the **same defect class as the SDHCI BAR #PF** (KI-WP10D-01): firmware
-MMIO assumed present instead of explicitly mapped.
+它上方的注释甚至已经指出“SeaBIOS does not touch it, so the
+driver enables it ... itself”，而这在 BIOS 轨上确实成立：SeaBIOS
+早已映射了该页，所以那次无条件读取可以工作。OVMF
+映射的是另一组页，所以完全相同的读取出了错。这与
+SDHCI BAR #PF 是**同一类缺陷**（KI-WP10D-01）：固件
+MMIO 被当作已经存在，而不是被显式映射。
 
-Why it surfaced in WP-10d: the release chain's UEFI boot gate only
-became reachable once the OVMF path resolution was fixed (KI-WP10D-05
-adjacent work).  Before that the gate failed earlier, on a missing
-pflash image, and never got far enough to expose this panic.  The defect
-itself pre-dates WP-10d.
+它为什么在 WP-10d 浮现：Release 链的 UEFI 启动门禁只在
+OVMF 路径解析被修好之后才变得可达（与 KI-WP10D-05
+相邻的工作）。在此之前，该门禁更早就失败了，败在
+缺少 pflash 镜像上，从未走得足够远以暴露这个 panic。缺陷
+本身早于 WP-10d。
 
-Fix: map the RCBA page before the first GCS access, using the same
-helper pattern the SDHCI driver uses:
+修复：在首次访问 GCS 之前映射 RCBA 页，用的是与 SDHCI 驱动相同的
+辅助函数模式：
 
 ```c
 u64 gcs_addr = g_rcba + 0x3410;
@@ -808,29 +939,29 @@ u64 gcs_addr = g_rcba + 0x3410;
 volatile u32 *gcs = (volatile u32*)(uintptr_t)gcs_addr;
 ```
 
-Verified after the fix, UEFI boot (`q35` + `OVMF_CODE_4M` + writable VARS):
-- `PANIC=0` (was: one kernel panic per boot)
-- both boot-gate strings present (`Type 'help' for built-in commands`,
-  `Open Cube OS User-space Shell`)
-- watchdog logs correctly on the UEFI track:
-  `TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)` and
+修复之后已验证，UEFI 启动（`q35` + `OVMF_CODE_4M` + 可写的 VARS）：
+- `PANIC=0`（此前：每次启动一次内核 panic）
+- 两个启动门禁字符串都存在（`Type 'help' for built-in commands`、
+  `Open Cube OS User-space Shell`）
+- watchdog 在 UEFI 轨上记录正确：
+  `TCO probe: RCBA=0xfed1c000 GCS=0x0 (NO_REBOOT bit 0)` 和
   `Intel TCO found: PMBASE=0x600 TCOBASE=0x660 CNT=0x0 (RUNNING)`
 
 ---
 
-## KI-WP10D-07（WP-10d，本次发现）：gen_api_docs 无法枚举 L1 命令面，`--pages` 因此清掉 303 个真实命令页，网站构建随后因 422 个死链失败
+## WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed（WP-10d，本次发现）：gen_api_docs 无法枚举 L1 命令面，`--pages` 因此清掉 303 个真实命令页，网站构建随后因 422 个死链失败
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed` | 旧编号：KI-WP10D-07 | 等级：P2 | 状态：已修复 | 依据：发行链传入 --l1-registry / --help-capture，生成器拒绝降级（KI-WP11B-36、KI-WP11B-43，WP-11b-fix3）
 
-**Status: OPEN (tooling debt) — worked around in the release chain.**
+**状态：未关闭（工具欠账）——已在 Release 链中规避。**
 
-`tools/gen_api_docs.py --pages --pages-zh` deletes every
-`docs/(zh/)manual/commands/*.md` whose command is missing from its
-`cmds` table ("purge ghost pages", `gen_api_docs.py:1004-1018`).  That
-is a sound idea, but the table is built from a runtime registry
-capture, and the shipped capture `evidence/help_a_runtime.txt` is a
-**build-535 boot log** containing no registry rows.  Measured effect on
-this tree:
+`tools/gen_api_docs.py --pages --pages-zh` 会删除每一个
+其命令不在 `cmds` 表中的
+`docs/(zh/)manual/commands/*.md`（“purge ghost pages”，`gen_api_docs.py:1004-1018`）。
+这是个合理的想法，但该表是由一次运行时注册表
+捕获构建的，而随包发布的捕获 `evidence/help_a_runtime.txt` 是一份
+**构建 535 的启动日志**，不含任何注册表行。在本树上的
+实测效果：
 
 ```
 gen_api_docs: command pages - 9 pages across 1 domains
@@ -839,93 +970,93 @@ gen_api_docs: command pages (en) - purged 303 stale page(s)
 gen_api_docs: command pages (zh) - purged 303 stale page(s)
 ```
 
-`docs/data/commands.json` after the run: `count_v2_surface = 9`,
-`count_l0 = 0`, `count_l1_svc = 0`, `count_l1_builtin = 9` - only the
-ush builtins survive.  But those 303 commands **do exist**:
-`ocos/l1apps/` holds 286 source directories and `ocos/apps/` 309 `.elf`
-files, and the previous release (`4fb5f362`) shipped 313 pages.
+运行之后的 `docs/data/commands.json`：`count_v2_surface = 9`、
+`count_l0 = 0`、`count_l1_svc = 0`、`count_l1_builtin = 9`——只有
+ush 内建命令幸存。但那 303 条命令**确实存在**：
+`ocos/l1apps/` 有 286 个源码目录，`ocos/apps/` 有 309 个 `.elf`
+文件，而上一个 Release（`4fb5f362`）曾交付 313 个页面。
 
-Consequence: `website/build.sh` (vitepress) then fails with **422 dead
-links**, because the hand-written manual pages still link to the purge
-targets - `manual/function-dictionary.md`, `troubleshooting/error-codes.md`
-and `troubleshooting/network-issues.md` (plus their zh copies).  The
-release chain could therefore never complete step 5.
+后果：`website/build.sh`（vitepress）随后因 **422 个死链**
+而失败，因为手写的手册页面仍然链接到被清除的
+目标——`manual/function-dictionary.md`、`troubleshooting/error-codes.md`
+和 `troubleshooting/network-issues.md`（以及它们的 zh 副本）。因此
+Release 链始终无法完成第 5 步。
 
-Why the capture is useless: the live-scrape path is broken too.
-`capture_help_via_qemu()` waits for an `oc>` prompt that 3.0.0 no longer
-has (same root cause as KI-WP10D-05), and `help`/`help -a` output goes
-through the ush **pager** ("[-- lines 1-23/353  PgDn:next PgUp:prev
-q:quit --]"), so a single `sendline("help -a")` only ever captures the
-first screen.
+为什么这份捕获没有用：实时抓取路径也是坏的。
+`capture_help_via_qemu()` 等待的 `oc>` 提示符在 3.0.0 里已不复
+存在（与 KI-WP10D-05 根因相同），而 `help`/`help -a` 的输出要经过
+ush 的**分页器**（“[-- lines 1-23/353  PgDn:next PgUp:prev
+q:quit --]”），所以单次 `sendline("help -a")` 只能捕获
+第一屏。
 
-**Workaround in WP-10d:** `tools/build_release.sh` now calls
-`gen_api_docs.py --help-capture ... --md` without `--pages`/`--pages-zh`,
-so the data files and `INTERFACES.md` are still regenerated but the
-command pages are not purged.  The 303 pages were restored from
-`4fb5f362` and are intact.
+**WP-10d 中的规避：** `tools/build_release.sh` 现在调用
+`gen_api_docs.py --help-capture ... --md`，不带 `--pages`/`--pages-zh`，
+所以数据文件和 `INTERFACES.md` 仍会重新生成，但
+命令页不会被清除。这 303 个页面已从
+`4fb5f362` 恢复并且完好。
 
-**Real fix (separate work package):** regenerate the registry capture
-with a pager-aware, ush-era scrape (send `help -a`, feed the pager until
-it reports the last screen or send `q`, parse the A-Z registry rows), and
-make `capture_help_via_qemu()` wait on `ush>` instead of `oc>`.
+**真正的修复（独立的工作包）：** 用一次
+能感知分页器的、ush 时代的抓取重新生成注册表捕获（发送 `help -a`，持续喂给
+分页器直到它报告最后一屏或发送 `q`，解析 A-Z 的注册表行），并
+让 `capture_help_via_qemu()` 等待 `ush>` 而不是 `oc>`。
 
-**Update (WP-11b, 2026-12-24) - resolved for this tree.**
-`evidence/help_a_runtime.txt` is a pager-aware `help -a` capture of the
-delivered build again (header 314 programs, 314 rows). With it supplied as
-both `--help-capture` and `--l1-registry`, `gen_api_docs.py --md --pages
---pages-zh` merged "314 listed programs + 9 hidden entries" into a
-334-row table and regenerated 334 pages per language with nothing purged
-(21 pages per language were missing before - `nic_thru`, `i40e`, `ice`,
-`nvme_*` and others - and were added). Two things the entry above did not
-see:
+**更新（WP-11b，2026-12-24）——对这棵树已解决。**
+`evidence/help_a_runtime.txt` 重新是一份对所交付
+构建的分页器感知的 `help -a` 捕获（标头为 314 个程序，314 行）。把它同时作为
+`--help-capture` 和 `--l1-registry` 提供后，`gen_api_docs.py --md --pages
+--pages-zh` 把“314 listed programs + 9 hidden entries”合并进一张
+334 行的表，并按每种语言重新生成 334 个页面，没有清除任何页面
+（此前每种语言缺 21 个页面——`nic_thru`、`i40e`、`ice`、
+`nvme_*` 等——这些已被补上）。上面这条记录没有
+看到的两点：
 
-* the purge was caused by the missing `--l1-registry` argument as much as
-  by the stale capture: `make api-docs` passes it, the `--pages` run and
-  step 5 of `build_release.sh` did not;
-* step 5 therefore also rewrote `docs/data/commands.json`,
-  `INTERFACES.md` ("command homes: 9 total") and the website's stats block
-  ("commands: 9") on every release run - the committed files and the
-  published site carried that state from WP-10d until now.
-  `build_release.sh` now passes the registry; the files and the site
-  read 334 again.
+* 清除的原因既在于缺少 `--l1-registry` 参数，也同样
+  在于过期的捕获：`make api-docs` 传了这个参数，而 `--pages` 那次运行和
+  `build_release.sh` 的第 5 步没有传；
+* 因此第 5 步还在每次 Release 运行时改写了 `docs/data/commands.json`、
+  `INTERFACES.md`（“command homes: 9 total”）以及网站的统计块
+  （“commands: 9”）——已提交的文件和
+  已发布的站点从 WP-10d 一直到此刻都带着这个状态。
+  `build_release.sh` 现在传入注册表；这些文件和站点
+  重新读到 334。
 
-Still open from the "real fix" list: `capture_help_via_qemu()` inside the
-generator (the `--qemu` path) waits on a prompt 3.0.0 no longer has; it
-was not touched.
+“真正的修复”清单中仍未解决的一项：生成器内部的 `capture_help_via_qemu()`
+（`--qemu` 路径）仍在等待一个 3.0.0 已不再有的提示符；它
+没有被触及。
 
 ---
 
-## KI-WP10D-08（WP-10d，本次发现并修复）：publish_site.py 什么都没部署却报告成功，其分批方式也永远完不成一次完整发布
+## WP-10d-P1-08-publish-site-deployed-nothing-Fixed（WP-10d，本次发现并修复）：publish_site.py 什么都没部署却报告成功，其分批方式也永远完不成一次完整发布
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10d-P1-08-publish-site-deployed-nothing-Fixed` | 旧编号：KI-WP10D-08 | 等级：P1 | 状态：已修复 | 依据：在 WP-10d 修复
 
-**Status: FIXED.**
+**状态：已修复。**
 
-Two defects in `tools/publish_site.py`, both hit while publishing the
-build-610 site.
+`tools/publish_site.py` 中的两个缺陷，都是在发布
+构建 610 的站点时遇到的。
 
-**1. `OUT = 'out'` is resolved from the caller's cwd.**  It only works if
-the operator happens to run the script from `website/` - undocumented,
-and not what any other `tools/` script does.  Run from the repo root and
-`os.walk('out')` finds nothing, so `local_paths` and `todo` both come out
-**empty**: the script prints `to upload: 0 files, 0.0 MB` and then
-publishes a tree identical to the live one.  The deploy is a silent
-no-op that reads exactly like success.
+**1. `OUT = 'out'` 是从调用者的 cwd 解析的。** 只有当
+操作者恰好从 `website/` 运行该脚本时它才有效——这一点没有文档，
+而且其他任何 `tools/` 脚本都不这样做。从仓库根目录运行时，
+`os.walk('out')` 什么也找不到，所以 `local_paths` 和 `todo` 结果都为
+**空的**：脚本打印 `to upload: 0 files, 0.0 MB`，然后
+发布一棵与线上完全相同的树。这次部署是一次静默的
+空操作，读起来与成功毫无区别。
 
-Measured proof it was lying: three consecutive runs reported no work
-while the live site still served `build: 601`, and for the same file the
-local blob sha (`5fbba8d8...`) differed from the live one
-(`d7c6f64c...`) - there plainly *was* work.  Fixed by resolving `out/`
-from the repository root.
+实测证据表明它在撒谎：连续三次运行都报告没有工作，
+而线上站点仍在提供 `build: 601`，并且对同一个文件，
+本地的 blob sha（`5fbba8d8...`）与线上的
+（`d7c6f64c...`）不同——显然*有*工作可做。通过从仓库根目录解析 `out/`
+修复。
 
-**2. `chunk(entries, 300)` chained each batch onto the previous tree.**
-By batch 13 the chain was deep enough that GitHub answered every retry
-with a bare `404` on `POST /git/trees`, so a full publish could never
-complete.  The opposite extreme also fails: one flat call carrying all
-1207 entries / 228 MB gets `Sorry, your request timed out. It's likely
+**2. `chunk(entries, 300)` 把每一批都链到前一棵树上。**
+到第 13 批时，这条链已经足够深，GitHub 对每次重试都只用
+一个裸 `404` 回应 `POST /git/trees`，所以完整的发布永远无法
+完成。另一个极端同样失败：一次携带全部
+1207 个条目 / 228 MB 的扁平调用得到 `Sorry, your request timed out. It's likely
 that your input was too large to process. Consider building the tree
-incrementally`.  The working point is a single flat call with the
-retries the script already had:
+incrementally`。可行的工作点是单次扁平调用，
+再加上脚本本来就有的重试：
 
 ```
 batch 1 retry 1: Server Error
@@ -936,358 +1067,285 @@ verified: 3770 blobs, 3745 kept from base, 13 pruned
 gh-pages -> fc17b5dc21c0d9d33153798a7928eb4905048064 err: None
 ```
 
-Note the safety check did its job throughout: an attempted
-per-directory incremental build was **refused** ("tree would drop 3732
-files, e.g. assets/app.js, ...") rather than silently shipping a
-gutted site.
+注意安全检查自始至终都在起作用：一次按目录增量构建的尝试
+被**拒绝**了（“tree would drop 3732
+files, e.g. assets/app.js, ...”），而不是静默地发布一个
+被掏空的站点。
 
-After the fix, gh-pages serves build 610: live `update.json` and
-`assets/site-data.js` both report 610, the published ISO sha256 matches
-the released artifact (`d6957ffd...`), 1182 doc pages, 3809 tree
-entries, `truncated: false`.
+修复之后，gh-pages 提供构建 610：线上的 `update.json` 和
+`assets/site-data.js` 都报告 610，已发布 ISO 的 sha256 与
+已发布的产物（`d6957ffd...`）相符，1182 个文档页，3809 个树
+条目，`truncated: false`。
 
 ---
 
-## KI-WP11A-01（WP-11a，本次发现并修复）：bus_pci_msix_enable() 解引用了未映射 BAR 的物理地址，第一次写 MSI-X 表就以 #PF 使内核 panic
+## WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed（WP-11a，本次发现并修复）：bus_pci_msix_enable() 解引用了未映射 BAR 的物理地址，第一次写 MSI-X 表就以 #PF 使内核 panic
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed` | 旧编号：KI-WP11A-01 | 等级：P0 | 状态：已修复 | 依据：在 WP-11a 发现并修复
 
-Booting the guest with `OC_NETDEV="e1000e,netdev=n1"` died before the
-shell came up:
+以 `OC_NETDEV="e1000e,netdev=n1"` 启动客户机，在
+shell 起来之前就死了：
 
 ```
 *** EXCEPTION 14: #PF *** error_code=0x2 rip=0x21FDB8 cr2=0xFEBD0000
 KERNEL PANIC (no crash handler installed)
 ```
 
-`addr2line -e build/opencube.elf -f -C 0x21FDB8` named
-`bus_pci_msix_enable`; `objdump` showed the failing instruction was
-`mov %eax,(%rbx)` - the first write into the MSI-X table.
+`addr2line -e build/opencube.elf -f -C 0x21FDB8` 指认了
+`bus_pci_msix_enable`；`objdump` 显示出错的指令是
+`mov %eax,(%rbx)`——对 MSI-X 表的第一次写。
 
-Root cause: `bus_pci_msix_enable()` and `bus_pci_msix_mask()` computed
-their base pointer as
+根因：`bus_pci_msix_enable()` 和 `bus_pci_msix_mask()` 把
+各自的基址指针计算为
 
 ```c
 u64 base = b->virt ? b->virt : b->base;   /* WRONG */
 ```
 
-The fallback made the code write to the **physical** BAR address when
-`virt` was 0. The kernel identity-maps only the first 4 GiB, so any
-BAR above that is unmapped and the write faults. `bus_pci_map_bars()`
-deliberately sets `virt = 0` exactly for that case - the comment there
-already says a driver should "fail its probe honestly instead of
-writing to a wild address" - and the MSI-X path defeated that policy.
+这一回退使得代码在 `virt` 为 0 时写向 **物理** BAR 地址。
+内核只对前 4 GiB 做恒等映射，因此任何
+高于它的 BAR 都是未映射的，这次写就会出错。`bus_pci_map_bars()`
+恰恰是为这种情况有意设 `virt = 0`——那里的注释
+已经写明驱动应当 "fail its probe honestly instead of
+writing to a wild address"——而 MSI-X 路径挫败了这一策略。
 
-Fix: both functions now bail out early instead of falling back:
+修复：两个函数现在都提前退出，而不是回退：
 
 ```c
 if (b->virt == 0) return -1;
 u64 base = b->virt;
 ```
 
-The driver then degrades to polling, which is the honest outcome for a
-BAR it cannot reach.
+驱动随后退化为轮询，对一个它够不到的
+BAR 而言，这就是诚实的结果。
 
-## KI-WP11A-02（WP-11a，本次发现并修复）：bus_pci_enumerate() 对设备表 memset，抹掉了每个 BAR 的 `virt` 别名，重新枚举后所有驱动的 MSI-X 都悄然退化为轮询
+## WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed（WP-11a，本次发现并修复）：bus_pci_enumerate() 对设备表 memset，抹掉了每个 BAR 的 `virt` 别名，重新枚举后所有驱动的 MSI-X 都悄然退化为轮询
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed` | 旧编号：KI-WP11A-02 | 等级：P1 | 状态：已修复 | 依据：在 WP-11a 发现并修复
 
-After KI-WP11A-01 was fixed, the same e1000e probe reported
-`irq=polling vec=0` instead of the `irq=msix vec=48` it had achieved in
-earlier runs. Temporary diagnostics inside the e1000e IRQ setup printed
+KI-WP11A-01 修复之后，同一个 e1000e 探测报告的是
+`irq=polling vec=0`，而不是它早先各次运行中取得的 `irq=msix vec=48`。
+e1000e 中断设置里的临时诊断打印出
 
 ```
 [diag] bar0 base=0x0feb80000 size=0x000020000 virt=0x000000000
 ```
 
-i.e. `virt` was 0 for **every** BAR, even though the BAR base was well
-below 4 GiB and therefore perfectly mappable.
+也就是说 **每一个** BAR 的 `virt` 都是 0，尽管 BAR 基址远
+低于 4 GiB，因此完全可映射。
 
-Root cause: `bus_pci_enumerate()` opens with
+根因：`bus_pci_enumerate()` 开头是
 
 ```c
 memset(g_devices, 0, sizeof(g_devices));
 ```
 
-and `bus_pci_init()` used to call `bus_pci_enumerate()` and only then
-map the BARs. Any **second** enumeration therefore zeroed the `virt`
-aliases that had already been installed. Several callers re-enumerate
-without remapping: `drv_bus_pci.c:147`, `drv_bus_pcie.c:74`,
-`drv_storage_virtio_blk.c:1082`, `svc_diag_l1.c:1376`.
+而 `bus_pci_init()` 过去是先调用 `bus_pci_enumerate()`，然后才
+映射 BAR。因此任何 **第二次** 枚举都会把已经装好的 `virt`
+别名清零。有若干调用者只重新枚举、不重新映射：
+`drv_bus_pci.c:147`、`drv_bus_pcie.c:74`、
+`drv_storage_virtio_blk.c:1082`、`svc_diag_l1.c:1376`。
 
-This is a textbook "the symptom is in the driver, the bug is in the
-bus" case. A probe that re-enumerated got a BAR table whose every
-`virt` was 0, so `bus_pci_msix_enable()` (after KI-WP11A-01) correctly
-refused and MSI-X silently became polling - with no error message
-anywhere in the chain.
+这是一个教科书式的“症状在驱动，缺陷在总线”的
+案例。重新枚举的探测拿到的是一张每个
+`virt` 都是 0 的 BAR 表，于是 `bus_pci_msix_enable()`（KI-WP11A-01 之后）正确地
+拒绝了，MSI-X 静默地变成了轮询——链路上任何地方
+都没有错误消息。
 
-Fix: BAR mapping moved **inside** `bus_pci_enumerate()`, right after
-`scan_bus()` and before the bridge counting, so the mapping can never
-be separated from the table it belongs to. The now-redundant mapping
-loops in `bus_pci_init()` and in the rescan insert path were deleted.
-`bus_pci_map_bars()` is idempotent, so the remaining direct callers are
-safe.
+修复：BAR 映射移到了 `bus_pci_enumerate()` **内部**，就在
+`scan_bus()` 之后、桥计数之前，这样映射就永远不会
+与它所属的表分离。`bus_pci_init()` 和重扫描插入路径中
+如今多余的映射循环已删除。
+`bus_pci_map_bars()` 是幂等的，所以余下的直接调用者
+是安全的。
 
-Verification: `irq=msix vec=48` is back, no panic, ISO size back to
-10250240 B (no diagnostic residue), and igb independently reports
-`irq=msix vec=30`.
+验证：`irq=msix vec=48` 回来了，没有 panic，ISO 大小回到
+10250240 B（无诊断残留），igb 独立报告
+`irq=msix vec=30`。
 
-## KI-WP11A-03（WP-11a，本次发现并修复）：driver_nic_*_update_stats() 在三个驱动里都有定义却从未被调用，所有硬件统计都打印为 0
+## WP-11a-P1-03-nic-update-stats-never-called-Fixed（WP-11a，本次发现并修复）：driver_nic_*_update_stats() 在三个驱动里都有定义却从未被调用，所有硬件统计都打印为 0
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P1-03-nic-update-stats-never-called-Fixed` | 旧编号：KI-WP11A-03 | 等级：P1 | 状态：已修复 | 依据：在 WP-11a 发现并修复
 
-`drv_net_e1000e.c`, `drv_net_igb.c` and `drv_net_ixgbe.c` each defined
-a `driver_nic_*_update_stats()` that reads the read-clear hardware
-counters (`GPRC`, `GPTC`, `RXERRC`, `RLEC`). None of them was ever
-called from anywhere.
+`drv_net_e1000e.c`、`drv_net_igb.c` 和 `drv_net_ixgbe.c` 各自定义了一个
+`driver_nic_*_update_stats()`，它读取读清除的硬件
+计数器（`GPRC`、`GPTC`、`RXERRC`、`RLEC`）。它们当中没有任何一个
+曾在任何地方被调用。
 
-Consequence: after five successful pings the diagnostic command printed
-`hw gprc=0 gptc=0` - not an error, just a plausible-looking zero. This
-is the most dangerous class of defect: a feature that was written but
-never wired up, producing output that looks like a working idle
-counter.
+后果：五次成功的 ping 之后，诊断命令打印的是
+`hw gprc=0 gptc=0`——不是错误，只是一个看上去合理的零。这是
+最危险的一类缺陷：一个写好了却
+从未接线接通的功能，产生的输出看上去像一个正常工作的空闲
+计数器。
 
-Two of the three drivers additionally never printed `gprc`/`gptc` at
-all (`igb` printed them nowhere, `ixgbe` printed only `rxerr`), so even
-after wiring the calls up the values would have stayed invisible.
+三个驱动中还有两个从未打印过 `gprc`/`gptc`
+（`igb` 在任何地方都没打印它们，`ixgbe` 只打印了 `rxerr`），因此即使
+把调用接上之后，这些值也依然不可见。
 
-Fix: `update_stats()` is now called from each `print_state()` right
-after the `!d->up` guard, and `igb`/`ixgbe` got the missing
-`hw gprc=... gptc=...` output lines.
+修复：`update_stats()` 现在由每个 `print_state()` 调用，位置就在
+`!d->up` 守卫之后，并且 `igb`/`ixgbe` 得到了缺失的
+`hw gprc=... gptc=...` 输出行。
 
-Verified against real traffic, not taken on faith: five ping replies
-produce `igb: hw gprc=5 gptc=5 rxerr=0` and
-`e1000e: hw gprc=5 gptc=5 rxerr=0 rlec=0`.
+对照真实流量验证过，不是凭信任接受：五个 ping 回复产生
+`igb: hw gprc=5 gptc=5 rxerr=0` 和
+`e1000e: hw gprc=5 gptc=5 rxerr=0 rlec=0`。
 
-## KI-WP11A-04（WP-11a，资料所限，真机待验）：I217/I218 没有可获得的 Intel 数据手册，其器件专属寄存器未实现
+## WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending（WP-11a，资料所限，真机待验）：I217/I218 没有可获得的 Intel 数据手册，其器件专属寄存器未实现
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending` | 旧编号：KI-WP11A-04 | 等级：P2 | 状态：真机待验 | 依据：I217 按 A 级手册实现，I218 按同家族以 B 级实现（WP-11a 结项报告）
 
-The 82574, 82576, 82580, 82583V, 82598, 82599, I210, I350, X550, XL710,
-E810 and I219 datasheets were all obtained and are cited in
-`docs/reports/WP-11a-intel-wired-nic-驱动官方手册查证记录.md`.
+82574、82576、82580、82583V、82598、82599、I210、I350、X550、XL710、E810 与 I219 的数据手册均已获得，并在 `docs/reports/WP-11a-intel-wired-nic-驱动官方手册查证记录.md` 中引用。
 
-**I217/I218 are the exception.** `www.intel.com` and its regional
-mirrors return 403 (Akamai) for the document, and the
-`cdrdv2.intel.com` `getContent` endpoint returns 200 without a
-`fileName`, so no file can be retrieved.
+**I217/I218 是例外。** `www.intel.com` 及其区域镜像对该文档返回 403（Akamai），`cdrdv2.intel.com` 的 `getContent` 端点返回 200 但没有 `fileName`，因此取不到文件。
 
-Per 「严禁凭记忆写代码」, no register sequence for the I217/I218
-part-specific blocks (PHY power management, AMT interaction) was
-written from memory, and the 82574 values were **not** reused as a
-stand-in. The e1000e driver matches the I218 device IDs it can justify
-from Intel's supported-chip list, but claims no I217/I218-only feature.
+按「严禁凭记忆写代码」，I217/I218 器件专有模块（PHY 电源管理、AMT 交互）的寄存器序列没有凭记忆编写，82574 的数值也**没有**被当作替身沿用。e1000e 驱动匹配它能从 Intel 的支持芯片清单中给出依据的 I218 器件 ID，但不声称任何 I217/I218 独有的功能。
 
-Status: 真机待验 / source unavailable.
+状态：真机待验 / 无法获得数据手册。
 
-## KI-WP11A-05（WP-11a，本次发现并修复）：ixgbe 从错误的描述符字段读 RSS 哈希，结果恒为 0
+## WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed（WP-11a，本次发现并修复）：ixgbe 从错误的描述符字段读 RSS 哈希，结果恒为 0
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed` | 旧编号：KI-WP11A-05 | 等级：P1 | 状态：已修复 | 依据：在 WP-11a 发现并修复
 
-The ixgbe receive path read the RSS hash from `cmd_type_len`
-(advanced descriptor offset 8). Per 82599 datasheet Table 7-16 the hash
-lives at offset 4-7, i.e. in the **high 32 bits** of the descriptor's
-`addr` field.
+ixgbe 接收路径从 `cmd_type_len` 读取 RSS 哈希
+（高级描述符偏移 8）。按 82599 数据手册的表 7-16，哈希
+位于偏移 4-7，即描述符
+`addr` 字段的 **高 32 位**。
 
-Result: the hash was always 0 or garbage, so RSS appeared configured
-but no queue was ever selected by it.
+结果：哈希始终是 0 或垃圾值，于是 RSS 看上去已配置，
+但从来没有队列被它选中。
 
-Fix: `(u32)(desc->addr >> 32)`.
+修复：`(u32)(desc->addr >> 32)`。
 
-## KI-WP11A-06（WP-11a，真机待验）：i40e 假定 PFLAN_QALLOC.FIRSTQ == 0
+## WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending（WP-11a，真机待验）：i40e 假定 PFLAN_QALLOC.FIRSTQ == 0
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending` | 旧编号：KI-WP11A-06 | 等级：P1 | 状态：真机待验 | 依据：发现并修复：队列基址在探测时读取；真机待验（WP-11a 结项报告）
 
-The i40e driver has no BAR0 descriptor base/length registers to program -
-queue bases go to firmware through the admin queue
-(`CONFIG_TX_QUEUE` 0x0203 / `CONFIG_RX_QUEUE` 0x0202) and the driver
-only writes `QTX_TAIL` / `QRX_TAIL`.
+i40e 驱动没有可编程的 BAR0 描述符基址/长度寄存器——队列基址经管理队列交给固件（`CONFIG_TX_QUEUE` 0x0203 / `CONFIG_RX_QUEUE` 0x0202），驱动只写 `QTX_TAIL` / `QRX_TAIL`。
 
-The global queue index is `local + PFLAN_QALLOC.FIRSTQ`. The driver
-assumes `FIRSTQ == 0`. QEMU has **no i40e model**, so this could not be
-exercised; on real hardware a non-zero FIRSTQ would make every doorbell
-write target the wrong queue.
+全局队列索引是 `local + PFLAN_QALLOC.FIRSTQ`。驱动假定 `FIRSTQ == 0`。QEMU **没有 i40e 模型**，所以这一点无法演练；在真机上，非零的 FIRSTQ 会让每次门铃写敲到错误的队列上。
 
-Status: 真机待验. The assumption is written into the driver's header
-comment rather than hidden.
+状态：真机待验。这一假定写在驱动头部的注释里，没有藏起来。
 
-## KI-WP11A-07（WP-11a，已声明的范围决定，真机待验）：E810（ice）的收发数据通路未实现——这是有意为之
+## WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending（WP-11a，已声明的范围决定，真机待验）：E810（ice）的收发数据通路未实现——这是有意为之
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending` | 旧编号：KI-WP11A-07 | 等级：P1 | 状态：真机待验 | 依据：发现并修复：1069 行，含 TX/RX 环；真机待验（WP-11a 结项报告）
 
-`drv_net_ice.c` implements PCI matching (9 E810 device IDs), the full
-64 MiB BAR0 map, the `PF_FW_*` admin queue pair, MAC read from
-`PRTPM_SAL/SAH`, MSI/MSI-X through WP-09a, and RSS key/LUT delivery
-over the admin queue.
+`drv_net_ice.c` 实现了 PCI 匹配（9 个 E810 器件 ID）、完整的 64 MiB BAR0 映射、`PF_FW_*` 管理队列对、从 `PRTPM_SAL/SAH` 读取 MAC、经 WP-09a 的 MSI/MSI-X，以及经管理队列下发 RSS 密钥/LUT。
 
-**It does not implement TX/RX.** `send`/`recv` return -1, bump
-`tx_errors`/`rx_errors`, and `num_tx_queues`/`num_rx_queues` stay 0.
-The diagnostic command ends with
+**它没有实现 TX/RX。** `send`/`recv` 返回 -1，`tx_errors`/`rx_errors` 递增，`num_tx_queues`/`num_rx_queues` 保持为 0。诊断命令的结尾是
 
 ```
 ice: scope=identify+AQ+MAC+MSI-X+RSS-config; datapath=NOT-IMPLEMENTED
      (真机待验, see KNOWN_ISSUES.md)
 ```
 
-Why: the E810 transmit path is driven by the Tx Comm Scheduler doorbell
-(`QTX_COMM_DBELL 0x002C0000 + 4*DBQM`) together with
-`QTX_COMM_HEAD` and a completion-queue chain
-(`GLCOMM_CQ_CTL 0x000F0000 + 4*CQ`,
-`GLTCLAN_CQ_CNTX0 0x000F0800 + 4*CQ`). Driving it requires the exact
-field layouts of the **queue context** and **CQ context**. Those layouts
-could not be recovered from the 2750-page datasheet: a page sweep over
-pp. 1780-1960 for `QTX_TAIL[` / `QINT_RQCTL[` / `QINT_TQCTL[` returned
-nothing, and `QTX_TAIL` / `QINT_RQCTL` rows are absent from the default
-text extraction entirely.
+原因：E810 的发送路径由 Tx Comm Scheduler 门铃（`QTX_COMM_DBELL 0x002C0000 + 4*DBQM`）连同 `QTX_COMM_HEAD` 和一条完成队列链（`GLCOMM_CQ_CTL 0x000F0000 + 4*CQ`、`GLTCLAN_CQ_CNTX0 0x000F0800 + 4*CQ`）驱动。驱动它需要**队列上下文**与 **CQ 上下文**的精确字段布局。这些布局没能从 2750 页的数据手册里还原出来：在第 1780–1960 页逐页检索 `QTX_TAIL[` / `QINT_RQCTL[` / `QINT_TQCTL[` 一无所获，默认的文本提取里也完全没有 `QTX_TAIL` / `QINT_RQCTL` 这两行。
 
-Rather than guess the context layout and ship a driver that silently
-corrupts descriptors, the datapath is declared unimplemented. The
-device is still registered so that it is **visible but not usable** -
-its state and its scope statement can then be inspected, which is the
-only honest way to report it.
+与其猜一个上下文布局、交付一个会悄悄破坏描述符的驱动，数据路径被声明为未实现。器件仍然注册，于是它**可见但不可用**——这样它的状态和范围声明可以被检视，这是报告它的唯一诚实的方式。
 
-Note also that cross-generation register copying is provably invalid
-here: E810 vs XL710 differ in every analogous register (see the
-verification record §0.3).
+另注：跨代复制寄存器在这里可以被证明是无效的：E810 与 XL710 的每一个对应寄存器都不同（见查证记录 §0.3）。
 
-Status: 真机待验 / datapath deliberately out of scope.
+状态：真机待验 / 数据路径按声明不在范围内。
 
-## KI-WP11A-08（WP-11a，B 级实现，真机待验）：E835 没有寄存器级数据手册；驱动确实写了，依据是同族架构加上可独立验证的硬件原理
+## WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending（WP-11a，B 级实现，真机待验）：E835 没有寄存器级数据手册；驱动确实写了，依据是同族架构加上可独立验证的硬件原理
+
+> **问题台账：** `WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending` | 旧编号：KI-WP11A-08 | 等级：P2 | 状态：真机待验 | 依据：B 级实现，819 行；真机待验
 
 ### 已存在的（A 级证据）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-E835 is real: 7 nm, up to 200GbE, SKUs `E835-CCEM1`, `E835-XXVDA2`,
-`EZE835CCAM1`. Intel's product brief (docid 913514) states at line 13
-that driver compatibility covers "800 Series Controllers (E835, E830,
-and E810)" and at line 35 that the 800 series is the 200Gb/100Gb E835
-family. PCI device IDs `0x1248`, `0x1249`, `0x124a`, `0x1256` come from
-the public `pci.ids` database (vendor `0x8086`), which is A-grade for
-identification purposes.
+E835 是真实存在的：7 nm，最高 200GbE，SKU 有 `E835-CCEM1`、`E835-XXVDA2`、
+`EZE835CCAM1`。Intel 的产品简介（docid 913514）在第 13 行
+声明驱动兼容性涵盖 "800 Series Controllers (E835, E830,
+and E810)"，并在第 35 行声明 800 系列就是 200Gb/100Gb 的 E835
+产品族。PCI 设备 ID `0x1248`、`0x1249`、`0x124a`、`0x1256` 来自
+公开的 `pci.ids` 数据库（厂商 `0x8086`），就识别用途而言它是 A 级
+证据。
 
 ### 不存在的（且从不声称）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+E835 **没有寄存器级数据手册**——只有那份 4 页的
+简介。“驱动兼容”并不意味着“相同的寄存器映射”：
+验证记录中的 E810 与 XL710 对比证明 Intel
+会在不同架构之间整体地重命名、重新编号寄存器。
 
-There is **no register-level datasheet** for E835 - only the 4-page
-brief. "Driver compatible" does not mean "identical register map": the
-E810-vs-XL710 comparison in the verification record proves Intel
-renames and renumbers registers wholesale between architectures.
-
-**Therefore E835 has zero A-grade register evidence.** No E810 address
-is presented as an E835 fact anywhere in this repository.
+**因此 E835 的 A 级寄存器证据为零。**本仓库中没有任何地方
+把 E810 的地址当作 E835 的事实来陈述。
 
 ### 实现了什么，依据是什么（B 级）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+`ocos/drivers/net/drv_net_e835.c` 实现了完整的探测，外加
+队列/描述符/数据通路驱动。它的证据等级是 **B-GRADE**，
+由两个可独立核查的来源构建而成：
 
-`ocos/drivers/net/drv_net_e835.c` implements a complete probe plus
-queue/descriptor/datapath driver. Its evidence class is **B-GRADE**,
-built from two independently checkable sources:
-
-1. **Same-family architecture**: the brief itself declares 800-series
-   driver compatibility (line 13), so the LAN queue register layout
-   (`PFLAN_*`, `QRX_*`, `QTX_*`, `GLTCLAN_*`) is ASSUMED shared with
-   E810. The header comment labels every such offset `ASSUMPTION`, not
-   fact.
-2. **Linux hardware principles**: queue-enable handshake (write
-   `QENA_REQ`, poll `QENA_STAT`), TAIL doorbell advance, descriptor DD
-   bit as hardware completion, `EOP|RS` command bits in the TX
-   descriptor - general Intel queue-engine behaviour visible in the
-   in-tree Linux drivers. The implementation is **independently
-   written**, Apache-2.0, with **no GPL code copied** (license
-   isolation).
+1. **同族架构**：简介本身声明了 800 系列的
+   驱动兼容性（第 13 行），因此 LAN 队列寄存器布局
+   （`PFLAN_*`、`QRX_*`、`QTX_*`、`GLTCLAN_*`）被假定为与
+   E810 共享。头文件注释把每一个这样的偏移都标注为 `ASSUMPTION`，而不是
+   事实。
+2. **Linux 硬件原理**：队列使能握手（写
+   `QENA_REQ`、轮询 `QENA_STAT`）、TAIL 门铃推进、描述符 DD
+   位作为硬件完成标志、TX
+   描述符中的 `EOP|RS` 命令位——通用的 Intel 队列引擎行为，在
+   树内 Linux 驱动中可见。实现是 **独立
+   编写的**，采用 Apache-2.0，**没有复制任何 GPL 代码**（许可
+   隔离）。
 
 ### 有意不声称
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-RSS and MSI-X multi-vector are **not implemented for E835**: both need
-the Admin Queue (AQ) engine, which only an A-grade register manual can
-specify. Claiming them from a same-family guess would be fabrication.
+RSS 和 MSI-X 多向量 **未在 E835 上实现**：两者都需要
+管理队列（AQ）引擎，而它只有 A 级寄存器手册才能
+给出规定。凭同族推测去声称它们就是捏造。
 
 ### 为什么 B 级风险可见而非隐藏
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+E835 的 `send`/`recv` 只在器件真正置起某个描述符的 DD 位时才报告成功。如果按同家族推定的偏移是错的，失败会以探测失败或数据路径死掉的形式露出来——**它不可能悄悄地假装在工作**。在真机上跑一次就能证伪或证实它。
 
-E835 `send`/`recv` only report success when the device genuinely sets a
-descriptor DD bit. If the same-family offset assumption is wrong, the
-failure surfaces as probe failure or a dead datapath - **it cannot
-silently pretend to work**. One run on real hardware falsifies or
-confirms it.
+状态：**B 级已实现 / 真机待验**。在结项报告里列在 B 级一栏，从不混入 A 级证据。
 
-Status: **B 级已实现 / 真机待验 (B-grade implemented, pending real
-hardware)**. Listed in the closure report under the B-grade column,
-never mixed into A-grade evidence.
+## WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit（WP-11a，环境限制，非驱动缺陷）：QEMU 的 e1000e 模型无法演示 RX 多队列，用户态 netdev 下 max_queue_num 恒为 0
 
-## KI-WP11A-09（WP-11a，环境限制，非驱动缺陷）：QEMU 的 e1000e 模型无法演示 RX 多队列，用户态 netdev 下 max_queue_num 恒为 0
+> **问题台账：** `WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit` | 旧编号：KI-WP11A-09 | 等级：P3 | 状态：环境限制 | 依据：用户态 netdev 下 max_queue_num 恒为 0
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-QEMU's e1000e exposes queue configuration only through
-`conf.peers.queues`:
+QEMU 的 e1000e 仅通过 `conf.peers.queues` 暴露队列配置：
 
 ```c
 /* hw_net_e1000e.c:325 */
 s->core.max_queue_num = s->conf.peers.queues ? s->conf.peers.queues - 1 : 0;
 ```
 
-Neither way of requesting more queues works on QEMU 10.2.1:
+在 QEMU 10.2.1 上，请求更多队列的两种方式都不起作用：
 
 - `-device e1000e,queues=2` -> `Property 'e1000e.queues' not found`
 - `-netdev user,id=n1,queues=2` -> `Invalid parameter 'queues'`
 
-So `max_queue_num` is always 0 and RX can only ever use queue 0. TX
-still round-robins across the driver's queues
-(`hw_net_e1000e_core.c:635` clamps with
-`int target_queue = MIN(core->max_queue_num, queue_index);`).
+因此 `max_queue_num` 始终为 0，RX 永远只能使用队列 0。TX 仍在驱动的各个队列之间轮转（`hw_net_e1000e_core.c:635` 用 `int target_queue = MIN(core->max_queue_num, queue_index);` 进行钳制）。
 
-This is an emulator limitation and is recorded rather than papered over.
-What IS proven dynamically for e1000e: MSI-X at `vec=48`, two rings
-programmed and reported (`queues rx=2 tx=2`), RSS configured with
-`reta=128 keylen=40`, a live non-zero RSS hash (`last_hash=0x0000004a`),
-TX distribution across both queues (`q0 tx=3 q1 tx=2`), and 5/5 hardware
-packet counters matching 5 ping replies. RX landing entirely on queue 0
-is the emulator's doing, not the driver's.
+这是模拟器的一项限制，对其如实记录，而不是加以掩盖。对 e1000e 已动态证明的有：`vec=48` 的 MSI-X，两个环已完成编程并上报（`queues rx=2 tx=2`），RSS 已配置为 `reta=128 keylen=40`，存在实时的非零 RSS 哈希（`last_hash=0x0000004a`），TX 在两个队列上均有分发（`q0 tx=3 q1 tx=2`），以及 5/5 的硬件数据包计数器与 5 个 ping 应答相符。RX 完全落在队列 0 上是模拟器所致，而不是驱动的问题。
 
-igb, which QEMU models with 16 queues and 10 MSI-X vectors, does
-demonstrate the same properties at a larger scale: `queues rx=4 tx=4
-msix_vectors=10 irq=msix vec=30`, `last_hash=0xd3dc8600`, TX spread over
-all four queues, `hw gprc=5 gptc=5`.
+QEMU 将 igb 建模为 16 个队列和 10 个 MSI-X 向量，igb 确实以更大的规模演示了同样的特性：`queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30`，`last_hash=0xd3dc8600`，TX 分布在全部四个队列上，`hw gprc=5 gptc=5`。
 
-## KI-WP11A-10（WP-11a，环境限制，非缺陷）：QEMU TCG 下 64 MiB 单流吞吐为 0.116 MiB/s
+## WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit（WP-11a，环境限制，非缺陷）：QEMU TCG 下 64 MiB 单流吞吐为 0.116 MiB/s
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit` | 旧编号：KI-WP11A-10 | 等级：P2 | 状态：环境限制 | 依据：受上层 TCP 缓冲与 TCG 限制
 
-Measured on the igb model with the RTC-anchored clock
-(`core_rtc_unix_now()`, not PIT ticks):
+在 igb 模型上使用以 RTC 为基准的时钟测量（`core_rtc_unix_now()`，而非 PIT 计数）：
 
-| Shape | Bytes verified | Corruption | RTC elapsed | Rate |
+| 形态 | 已校验字节数 | 损坏 | RTC 计时 | 速率 |
 |---|---|---|---|---|
-| 1 stream x 64 MiB | 67108864 | 0 | 548 s | **0.116 MiB/s** |
-| 4 streams x 16 MiB | 67108864 | 0 | 142 s | **0.450 MiB/s** |
+| 1 条流 x 64 MiB | 67108864 | 0 | 548 s | **0.116 MiB/s** |
+| 4 条流 x 16 MiB | 67108864 | 0 | 142 s | **0.450 MiB/s** |
 
-Both are **100% byte-verified** (`corrupt=0`, `byte verification 100%
-PASS`), and both were cross-checked against the host peer's own log,
-which recorded `mib=64` and four separate `mib=16` connections. The
-single-stream shape is dramatically slower than the 4-stream shape
-because the guest's single TCP connection is bound by
-`rx_buf[8192]` / `TCP_RTX_BUF_SIZE 4096` and a 100 ms receive poll,
-while four connections overlap that latency.
+两者均为 **100% 字节校验通过**（`corrupt=0`，`byte verification 100% PASS`），并且都与主机对端自己的日志做了交叉核对，该日志记录了 `mib=64` 和四个独立的 `mib=16` 连接。单流形态比 4 流形态慢得多，因为客户机的单条 TCP 连接受限于 `rx_buf[8192]` / `TCP_RTX_BUF_SIZE 4096` 以及 100 ms 的接收轮询，而四条连接可以使这段延迟相互重叠。
 
-The rate is the real achieved rate under TCG, not a target. TCG being
-slow is not grounds to skip integrity verification, and no throughput
-number here was extrapolated from a smaller run.
+该速率是在 TCG 下实际达到的速率，而不是目标值。TCG 速度慢不是跳过完整性校验的理由，这里的任何吞吐量数字都没有从更小规模的运行外推得出。
 
-Status: environment limit, integrity fully verified.
+状态：环境限制，完整性已完全校验。
 
-## KI-WP11A-11（WP-11a，既有欠账，非本次引入）：只有 e1000e 家族有 S3 恢复重放钩子
+## WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed（WP-11a，既有欠账，非本次引入）：只有 e1000e 家族有 S3 恢复重放钩子
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed` | 旧编号：KI-WP11A-11 | 等级：P2 | 状态：已修复 | 依据：发现并修复：加入 ice/igb/ixgbe 的恢复重放钩子（WP-11a 结项报告）
 
-`driver_nic_resume()` in `ocos/services/net/src/svc_net_drivers.c`
-calls exactly one replay function:
+`ocos/services/net/src/svc_net_drivers.c` 中的 `driver_nic_resume()` 只调用一个重放函数：
 
 ```c
 void driver_nic_resume(void) {
@@ -1295,50 +1353,28 @@ void driver_nic_resume(void) {
 }
 ```
 
-`driver_nic_e1000e_resume()` is a genuine, complete register replay
-(rewrites BAR0 from the probe-time value, restores the PCI command
-register, re-programs CTRL/RCTL/RFCTL, re-arms **all** RX queues, and
-deliberately re-sets `RFCTL.EXSTEN` so the extended descriptor format
-and its RSS hash dword are not silently lost across a sleep).
+`driver_nic_e1000e_resume()` 是一个真正完整的寄存器重放（用探测时的值重写 BAR0，恢复 PCI 命令寄存器，重新编程 CTRL/RCTL/RFCTL，重新武装**所有** RX 队列，并特意重新置位 `RFCTL.EXSTEN`，以使扩展描述符格式及其 RSS 哈希双字不会在一次睡眠过程中被悄悄丢失）。
 
-The igb, ixgbe, i40e and ice drivers have **no** equivalent hook, so a
-system that resumed with one of those families in use would come back
-with a device whose registers were reset by the platform but whose
-rings still hold pre-sleep state - the classic "NIC is up but the first
-packets vanish" failure.
+igb、ixgbe、i40e 和 ice 驱动**没有**等效的钩子，因此在使用其中某个系列的情况下恢复的系统，返回时设备的寄存器已被平台复位，但其环仍保持着睡眠前的状态 —— 这就是典型的“网卡已启动，但最初的数据包消失”故障。
 
-This is **pre-existing debt**, not a WP-11a regression: before this
-work package the only Intel family with any multi-queue/RSS state to
-restore was e1000e, so a single replay hook covered the whole surface.
-Adding one per family is real work (each family's power-on sequence and
-queue re-arm order differ, and the i40e/ice admin queue has to be
-re-established through firmware), and it is outside the WP-11a
-acceptance list.
+这是**既有债务**，而不是 WP-11a 回归：在本工作包之前，唯一拥有需要恢复的多队列/RSS 状态的 Intel 系列是 e1000e，因此单个重放钩子就覆盖了整个范围。为每个系列添加一个钩子是一项实际工作（各系列的上电时序和队列重新武装的顺序各不相同，并且 i40e/ice 的管理队列必须通过固件重新建立），而且这超出了 WP-11a 验收清单的范围。
 
-Status: recorded, not fixed. A future package should generalise
-`driver_nic_resume()` into a per-family vtable slot rather than adding
-more hardcoded calls.
+状态：已记录，未修复。未来的工作包应将 `driver_nic_resume()` 泛化为按系列划分的虚函数表槽位，而不是继续添加硬编码的调用。
 
 ---
 
-## KI-WP11A-12（WP-11a，WP-09 SSH 代码的既有缺陷，由 §4.8 SSH 联测发现）：客户机 sshd 在 NEWKEYS 之后发出一个分块错误的加密包，主机→客户机的 SSH 会话因此中止
+## WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed（WP-11a，WP-09 SSH 代码的既有缺陷，由 §4.8 SSH 联测发现）：客户机 sshd 在 NEWKEYS 之后发出一个分块错误的加密包，主机→客户机的 SSH 会话因此中止
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed` | 旧编号：KI-WP11A-12 | 等级：P1 | 状态：已修复 | 依据：WP-09 既有的 sshd 缺陷；在 WP-11a 发现并修复（KI-WP11A-15、-17、-18），服务器方向 5/5
 
-**Status: OPEN — pre-existing defect in `ocos/services/net/src/svc_net_sshd.c`
-(the server side of the SSH stack, delivered by WP-09), NOT a defect of
-the WP-11a NIC drivers and NOT introduced by this package.** Recorded
-here because §4.8 requires the SSH end-to-end item to be reported
-truthfully rather than claimed as passing.
+**状态：OPEN — `ocos/services/net/src/svc_net_sshd.c` 中的既有缺陷（SSH 协议栈的服务端，由 WP-09 交付），不是 WP-11a 网卡驱动的缺陷，也不是本工作包引入的。** 在此记录，是因为 §4.8 要求如实报告 SSH 端到端项，而不是宣称其通过。
 
-**What was tested.** `tools/ssh_g11a_e2e.py` drives both directions
-against a real QEMU guest on an emulated Intel NIC:
+**测试内容。** `tools/ssh_g11a_e2e.py` 在模拟的 Intel 网卡上，针对真实的 QEMU 客户机驱动两个方向的测试：
 
-- Direction A (guest is the **SSH client**, host runs a paramiko server):
-  `<guest> ssh 10.0.2.2 2222 oc oc`.
-- Direction B (guest is the **SSH server**, host is the paramiko client):
+- 方向 A（客户机是 **SSH 客户端**，主机运行 paramiko 服务端）：`<guest> ssh 10.0.2.2 2222 oc oc`。
+- 方向 B（客户机是 **SSH 服务端**，主机是 paramiko 客户端）：
 
-**Direction A PASSES end to end** on the WP-11a build:
+**方向 A 在 WP-11a 构建上端到端 PASS**：
 
 ```
 [ssh] TCP connected
@@ -1357,12 +1393,9 @@ against a real QEMU guest on an emulated Intel NIC:
 [g11a] PASS ssh-exec
 ```
 
-That direction is the one that exercises the WP-11a receive and
-transmit datapaths (the guest's `send`/`recv` both traverse the Intel
-NIC rings), so the NIC-side result is genuinely green.
+该方向正是走 WP-11a 接收与发送数据路径的方向（客户机的 `send`/`recv` 都经由 Intel 网卡的环），所以网卡侧的结果确实是 green。
 
-**Direction B fails inside the guest's SSH server, after the network
-work is already done.** The guest side reaches:
+**方向 B 在客户机的 SSH 服务端内部失败，此时网络部分的工作已经完成。** 客户机一侧到达：
 
 ```
 [sshd] banner exchange OK
@@ -1374,84 +1407,50 @@ work is already done.** The guest side reaches:
 [sshd] session failed (code 12)
 ```
 
-and the host-side paramiko client fails with:
+而主机侧的 paramiko 客户端失败，报错为：
 
 ```
 paramiko.ssh_exception.SSHException: Invalid packet blocking
   File "/usr/lib/python3/dist-packages/paramiko/packet.py", line 544
 ```
 
-**Root cause, measured on the wire (not guessed).** A `-object
-filter-dump` capture of the session (`/tmp/g11a_net.pcap`) shows the
-first ciphertext packet the guest sends after `NEWKEYS` is **616 bytes**:
+**根因，在线路上实测所得（并非猜测）。** 用 `-object
+filter-dump` 抓取的会话数据（`/tmp/g11a_net.pcap`）显示，客户机在 `NEWKEYS` 之后发送的第一个密文包是 **616 字节**：
 
 ```
 14:29:30.520882 IP 10.0.2.15.ssh > 10.0.2.2.41366: Flags [P.], ... length 616
 14:29:30.668242 IP 10.0.2.15.ssh > 10.0.2.2.41366: Flags [P.], ... length 616
 ```
 
-With the negotiated parameters (aes128-ctr, hmac-sha2-256 ⇒ 32-byte
-MAC) that is `total_unenc = 616 - 32 = 584`, and `584 % 16 = 8`.
-RFC 4253 §6 requires the unencrypted portion of an encrypted packet to
-be an exact multiple of the cipher block size (16 for AES). paramiko's
-`packet.py:544` rejects exactly that:
-`if (packet_size - len(leftover)) % self.__block_size_in != 0`.
+按协商出的参数（aes128-ctr、hmac-sha2-256 ⇒ 32 字节 MAC），即 `total_unenc = 616 - 32 = 584`，而 `584 % 16 = 8`。RFC 4253 §6 要求加密包的未加密部分必须是密码分组大小的整数倍（AES 为 16）。paramiko 的 `packet.py:544` 拒绝的正是这种情况：`if (packet_size - len(leftover)) % self.__block_size_in != 0`。
 
-**Where the bad length comes from.** It is *not* the padding formula in
-`net_sshd_send_packet_encrypted()`. That formula
-(`pad_block = 16 - ((6 + payload_len) % 16)`, `+16` when `< 4`) is
-provably always 16-aligned — exhaustively checked for every
-`payload_len` in 0..599:
+**错误的长度从何而来。** 它*不是* `net_sshd_send_packet_encrypted()` 中的填充公式。该公式（`pad_block = 16 - ((6 + payload_len) % 16)`，`+16` 为 `< 4` 时的取值）可以证明始终按 16 对齐——已对 0..599 内的每个 `payload_len` 穷举检验：
 
 ```
 $ python3 -c "<formula> ... for pl in range(0,600): ..."
 # zero misaligned totals
 ```
 
-So the 616-byte packet is produced on a path that does not go through
-that helper's arithmetic — i.e. the defect is in the WP-09 sshd's own
-packet-emission sequencing around the NEWKEYS transition, not in the
-shared padding rule.
+所以这个 616 字节的包是在一条不经过该辅助函数算术的路径上产生的——也就是说，缺陷出在 WP-09 sshd 自身在 NEWKEYS 切换前后的发包时序上，而不是出在共用的填充规则上。
 
-**Why this is out of WP-11a scope and is not being "fixed by guessing".**
-The WP-11a acceptance criteria are the NIC inventory, per-family
-coverage, MSI/MSI-X, multi-queue + RSS, the full feature set, the
-bus/framework integration, the throughput stress and the upper-protocol
-joint tests. The failing component is the WP-09 SSH *server* protocol
-implementation. Rewriting it here would be exactly the
-「不得过度解耦，不得重复造轮子」violation the work package forbids, and
-patching the framing without first reproducing the emitter path in
-isolation would be guessing. The honest state is:
+**为什么这超出 WP-11a 的范围，以及为什么不“靠猜测来修”。** WP-11a 的验收标准是网卡清单、按系列覆盖、MSI/MSI-X、多队列 + RSS、完整特性集、总线/框架集成、吞吐压力测试和上层协议联测。出故障的组件是 WP-09 的 SSH *服务端*协议实现。在这里重写它恰恰就是工作包所禁止的「不得过度解耦，不得重复造轮子」违规，而不先孤立复现发出路径就直接修补成帧就是猜测。如实的状态是：
 
-- SSH client direction (which exercises the Intel NIC datapath): **PASS**.
-- SSH server direction (WP-09 sshd framing): **FAIL, pre-existing**,
-  handed to the WP-09 owner with the wire evidence above.
+- SSH 客户端方向（该方向走的是 Intel 网卡数据路径）：**PASS**。
+- SSH 服务端方向（WP-09 sshd 成帧）：**FAIL, pre-existing**，已连同上面的线路证据移交给 WP-09 的负责人。
 
-**Evidence retained.** `/tmp/ssh_e2e.log` (full run output),
-`/tmp/g11a_net.pcap` (wire capture), and the packet-length arithmetic
-above.
+**保留的证据。** `/tmp/ssh_e2e.log`（完整的运行输出）、`/tmp/g11a_net.pcap`（线路抓包），以及上面的包长算术。
 
-**Follow-up for whoever owns WP-09.** Reproduce the post-NEWKEYS
-emission with a fixed `payload_len`, dump `total_unenc` at every
-`net_send()` call site in the sshd (the `net_sshd_sshd_send_pkt` log
-line already prints the first 32 bytes and `total_unenc`), and find the
-call that bypasses `net_sshd_send_packet_encrypted()`. Do **not** "fix"
-`net_sshd_send_packet_encrypted()` — its arithmetic is correct.
+**给 WP-09 负责人的后续事项。** 用固定的 `payload_len` 复现 NEWKEYS 之后的发包，在 sshd 中每个 `net_send()` 调用点转储 `total_unenc`（`net_sshd_sshd_send_pkt` 日志行已经打印前 32 字节和 `total_unenc`），找出绕过 `net_sshd_send_packet_encrypted()` 的那处调用。**不要**“修复” `net_sshd_send_packet_encrypted()`——它的算术是正确的。
 
 ---
 
-## KI-WP11A-13（WP-11a，§4.8 上层协议联测结果）：本环境下经 TLS 1.3/1.2 的 HTTPS 无法完成，历史上的“7/7 HTTPS”门含假阳性
+## WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed（WP-11a，§4.8 上层协议联测结果）：本环境下经 TLS 1.3/1.2 的 HTTPS 无法完成，历史上的“7/7 HTTPS”门含假阳性
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | 旧编号：KI-WP11A-13 | 等级：P1 | 状态：已修复 | 依据：TLS 客户端最后一次改动在 WP-10；在 WP-11a 发现并修复，最终 8/8 PASS
 
-**Status: OPEN — the HTTPS item of §4.8 is reported as NOT PASSING. The
-failure is in the TLS client (`ocos/services/net/src/svc_net_tls.c`,
-last touched by WP-10), not in the WP-11a Intel NIC drivers.** No TLS
-source file was modified by this work package (verified:
-`git diff --name-only | grep -cE "tls|ssh"` is 0 for kernel sources).
+**状态：OPEN — §4.8 的 HTTPS 项报告为 NOT PASSING。故障出在 TLS 客户端（`ocos/services/net/src/svc_net_tls.c`，最后由 WP-10 修改），而不在 WP-11a 的 Intel 网卡驱动中。** 本工作包没有修改任何 TLS 源文件（已验证：对内核源码而言 `git diff --name-only | grep -cE "tls|ssh"` 为 0）。
 
-**Plain HTTP passes on the same build and the same NIC**, which is the
-control that isolates the fault to TLS rather than to the datapath:
+**明文 HTTP 在同一构建、同一网卡上通过**，这是把故障隔离到 TLS 而非数据路径的对照：
 
 ```
 --- [wget http://10.0.2.2:8899/] ---
@@ -1462,7 +1461,7 @@ Connected.
 <title>Directory listing for /</title>
 ```
 
-HTTPS fails:
+HTTPS 失败：
 
 ```
 ush> wget https://10.0.2.2:8443/hello.txt
@@ -1470,7 +1469,7 @@ Connecting to 10.0.2.2:8443/hello.txt (TLS)
 TLS failed (code 1)
 ```
 
-and the OpenSSL test server on the host side sees the same event:
+而主机侧的 OpenSSL 测试服务器看到的是同一事件：
 
 ```
 [srv] TCP accepted from ('127.0.0.1', 56376)
@@ -1480,32 +1479,20 @@ and the OpenSSL test server on the host side sees the same event:
 [srv] TIMEOUT waiting for kernel connection
 ```
 
-So the TLS 1.3 hello is torn down by the guest, and the RFC 7507 TLS
-1.2 fallback connection never reaches the server at all.
+所以 TLS 1.3 的 hello 是由客户机拆掉的，而 RFC 7507 的 TLS 1.2 回退连接根本没有到达服务器。
 
-**The historical gate reported 7/7 on this host and those passes do not
-survive inspection.** `tools/run_fix4_https_e2e.py` decides its first
-checks by substring-matching logs that prove nothing:
+**历史上的门禁在这台主机上报告了 7/7，而这些通过经不起审视。** `tools/run_fix4_https_e2e.py` 靠对日志做子串匹配来判定它最初的几项检查，而这些日志什么也证明不了：
 
 ```python
 results.append(("1 TLS handshake (kernel connected)", "Connecting" in kout and "(TLS)" in kout))
 results.append(("2 TLS1.2 + 0x0067 negotiated", not re.search(...) in slog ...))
 ```
 
-- Check 1 only requires the words `Connecting` and `(TLS)` in the guest
-  output. The guest prints `Connecting to 10.0.2.2:8443/hello.txt (TLS)`
-  *before* it attempts the handshake, so this check passes even when the
-  very next line is `TLS failed (code 1)`.
-- Check 2 matches the cipher suite in the **server's start-up banner**
-  (`[srv] listening on 127.0.0.1:8443 (TLS1.2, DHE-RSA-AES128-SHA256)`),
-  which is printed before any client connects. It can never fail while
-  the server starts.
-- Check 4's expected string is `"body=24"`, which is also the literal
-  text of the check's own *name* (`"4 canonical body served (body=24)"`);
-  the name and the evidence string are indistinguishable in the report.
+- 检查 1 只要求客户机输出中出现 `Connecting` 和 `(TLS)` 这两个词。客户机在尝试握手*之前*就打印 `Connecting to 10.0.2.2:8443/hello.txt (TLS)`，所以即使下一行就是 `TLS failed (code 1)`，这项检查也会通过。
+- 检查 2 匹配的是**服务器启动横幅**中的密码套件（`[srv] listening on 127.0.0.1:8443 (TLS1.2, DHE-RSA-AES128-SHA256)`），该横幅在任何客户端连接之前就已打印。只要服务器能够启动，它就永远不会失败。
+- 检查 4 的预期字符串是 `"body=24"`，这也是该检查自身*名称*的字面文本（`"4 canonical body served (body=24)"`）；在报告里，名称与证据字符串无法区分。
 
-On this host the real kernel log for that run is
-`build/fix4-g8/https_kernel.log`:
+在这台主机上，那次运行的真实内核日志是 `build/fix4-g8/https_kernel.log`：
 
 ```
 Connecting to 10.0.2.2:8443/hello.txt (TLS)
@@ -1514,38 +1501,21 @@ ush> cat /wget_https.html
 cat: cannot open /wget_https.html
 ```
 
-**Reporting decision.** Per §4.10 (「不得把未验证项伪装为已通过」) and the
-work package's 「真实第一，拒绝造假」 discipline, WP-11a records HTTPS as
-**not passing**, with the false-positive mechanism documented above so
-nobody re-reads the old 7/7 as evidence. The NIC-side conclusion that
-*does* hold is that plain HTTP, ARP, DHCP, DNS, ICMP and the SSH client
-direction all complete over the Intel datapath, so the driver is not the
-component under suspicion.
+**报告决定。** 依据 §4.10（「不得把未验证项伪装为已通过」）和工作包的「真实第一，拒绝造假」纪律，WP-11a 将 HTTPS 记为**未通过**，并在上文记录了误报机制，以免有人把旧的 7/7 重新当作证据。*确实*成立的网卡侧结论是：明文 HTTP、ARP、DHCP、DNS、ICMP 以及 SSH 客户端方向都能在 Intel 数据路径上完成，所以驱动并不是受怀疑的组件。
 
-**Not invoked:** the 🛑 circuit breaker. The breaker is reserved for
-confirmed third-party/environment defects that block a task; here the
-fault is reproduced deterministically in first-party TLS code, so there
-is nothing to break out of — it is a defect report, not a blocked test.
+**未触发：**🛑 熔断器。熔断器只留给已确认的、会阻塞某项任务的第三方/环境缺陷；这里的故障是在第一方 TLS 代码中确定性地复现出来的，所以没有什么需要从中跳出——这是一份缺陷报告，而不是被阻塞的测试。
 
-**Follow-up for the WP-10/TLS owner.** Capture the first flight of the
-guest's ClientHello (`-object filter-dump`) and compare it against what
-`net_tls13_do_handshake()` believes it wrote; the server closing with
-`UNEXPECTED_EOF_WHILE_READING` means the guest hung up, so look at the
-guest's own error path (`TLS_ERR_*` just before the `net_close`) before
-touching the record layer.
+**给 WP-10/TLS 负责人的后续事项。** 抓取客户机 ClientHello 的第一个 flight（`-object filter-dump`），与 `net_tls13_do_handshake()` 认为自己写出的内容比对；服务器以 `UNEXPECTED_EOF_WHILE_READING` 关闭连接，意味着客户机挂断了，所以在动记录层之前，先看客户机自己的错误路径（`TLS_ERR_*`，紧挨着 `net_close` 之前）。
 
 ---
 
-## KI-WP11A-14（WP-11a，本次包内自伤后回退）：CMOS RTC 不能作吞吐排空循环的进度时钟——用它会悄然截断健康传输
+## WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed（WP-11a，本次包内自伤后回退）：CMOS RTC 不能作吞吐排空循环的进度时钟——用它会悄然截断健康传输
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed` | 旧编号：KI-WP11A-14 | 等级：P2 | 状态：已关闭 | 依据：自引入，随后以回退解决
 
-**Status: RESOLVED BY REVERT. Recorded because the wrong intermediate
-state was measured live, and because the same mistake is easy to repeat.**
+**状态：已通过回退解决。之所以记录在案，是因为错误的中间状态曾被实机测量过，也因为同样的错误很容易重犯。**
 
-**What happened.** The first 4 x 16 MiB `nic_thru` run of this package
-hung until the 1800 s command budget expired with **zero** output — not
-even the `STALL` line. The drain loop's only stall bound was:
+**发生了什么。** 本工作包的第一次 4 x 16 MiB `nic_thru` 运行一直挂起，直到 1800 s 的命令时限耗尽，输出为**零** —— 连 `STALL` 行都没有。排空循环唯一的停滞上界是：
 
 ```c
 u64 stall_start = core_timer_ticks();
@@ -1553,29 +1523,13 @@ u64 stall_start = core_timer_ticks();
 else if (core_timer_ticks() - stall_start > 300ull * (u64)OC_TIMER_HZ)
 ```
 
-and `net_recv()` answers `-1` ("no data yet") whenever its short wait
-window finds nothing, so `live` never reached 0 and the tick difference
-never advanced far enough to trip.
+而 `net_recv()` 在其短暂等待窗口内找不到数据时总是返回 `-1`（“尚无数据”），因此 `live` 从未到达 0，tick 差值也从未增长到足以触发它的程度。
 
-**The mistake.** Reasoning that the tick counter is IRQ-driven (the
-K-09 note above `net_recv()` documents exactly that hazard), the bound
-was replaced with the CMOS RTC (`core_rtc_unix_now()`), on the theory
-that RTC wall time always advances. It does not behave that way in this
-guest. Three consecutive live runs recorded idle spans of **`0 s`,
-`1 s` and `1 s`** and tripped the 300 s bound **within about one second
-of real time**, cutting transfers that were still perfectly healthy at
-exactly **182,880 bytes per stream** (identical across 1-stream and
-4-stream runs, which is what a hard bound rather than a network fault
-looks like).
+**错误所在。** 基于 tick 计数器由 IRQ 驱动这一推断（`net_recv()` 上方的 K-09 注释恰好记录了这一风险），该上界被替换为 CMOS RTC（`core_rtc_unix_now()`），理由是 RTC 墙钟时间总是前进的。但在这个客户机中它并非如此。连续三次实机运行记录到的空闲时长为**`0 s`、`1 s` 和 `1 s`**，并在**大约一秒的真实时间**内触发了 300 s 的上界，把在恰好 **每条流 182,880 字节** 处仍然完全健康的传输截断了（1 流和 4 流运行中的数值相同，这正是硬性上界而非网络故障的表现）。
 
-An iteration cap was tried next and was also wrong: under TCG a
-`net_recv()` that finds no data returns almost immediately while the
-tick counter is frozen, so 1,000,000 empty passes cost **less than one
-wall-clock second** and truncated the same way. **An iteration count is
-not a time bound.**
+接下来尝试了迭代次数上限，它同样是错的：在 TCG 下，找不到数据的 `net_recv()` 几乎立即返回，而 tick 计数器是冻结的，因此 1,000,000 次空转耗时**不到一秒的墙钟时间**，并以同样的方式截断了传输。**迭代次数不是时间上界。**
 
-**The fix that holds.** The original `core_timer_ticks()` bound was
-restored verbatim. With it, the reference shapes complete:
+**奏效的修复。** 原来的 `core_timer_ticks()` 上界被原样恢复。有了它，参考形态即可完成：
 
 ```
 nic_thru: stream 0 seed=4660 rx=16777216 want=16777216 corrupt=0 PASS
@@ -1588,36 +1542,23 @@ nic_thru: rate_mib_per_s=0.444 (measured over the whole transfer)
 nic_thru: byte verification 100% PASS
 ```
 
-`rtc_sec=144` here matches the archived 142 s reference run (0.444 vs
-0.450 MiB/s), so the RTC **is** a valid CLOCK for measuring a completed
-interval — it is simply **not** a valid PROGRESS signal inside a poll
-loop, where the interval it gets sampled over is a fraction of a second
-and the register read is not guaranteed to have advanced.
+这里的 `rtc_sec=144` 与存档的 142 s 参考运行相符（0.444 对 0.450 MiB/s），因此 RTC **确实**是用于测量已完成区间的有效时钟（CLOCK） —— 它只是**不是**轮询循环内部的有效进度信号（PROGRESS），因为在轮询循环中，对它采样的区间只有一秒的一小部分，并且不保证寄存器读取值已经前进。
 
-**Lesson recorded in the code**: the restored block carries a comment
-naming the RTC attempt and why it was reverted, so the next person does
-not "improve" the bound into the same trap. The distinction that
-matters — **RTC for interval measurement, tick/iteration-independent
-progress detection must use a source that provably advances per pass** —
-is stated there explicitly.
+**代码中记录的教训**：恢复后的代码块带有一条注释，其中点名了 RTC 尝试及其被回退的原因，以免下一个人把这个上界“改进”成同样的陷阱。真正重要的区别 —— **RTC 用于区间测量，不依赖 tick/迭代的进度检测必须使用每次遍历都可证明会前进的源** —— 在那里有明确的说明。
 
-### KI-WP11A-13 更新（WP-11a，同一会话）：三个假阳性检查已打补丁，诚实的结果是 2/8——而非 7/7
+### WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed 更新（WP-11a，同一会话）：三个假阳性检查已打补丁，诚实的结果是 2/8——而非 7/7
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | 旧编号：KI-WP11A-13 | 等级：P1 | 状态：已修复 | 依据：TLS 客户端最后一次改动在 WP-10；在 WP-11a 发现并修复，最终 8/8 PASS
 
-The original entry above reported that `tools/run_fix4_https_e2e.py`
-reported `PASS 1` and `PASS 2` from evidence that could not distinguish
-success from failure. All three defective predicates are now rewritten
-in `tools/run_fix4_https_e2e.py`, each requiring evidence that exists
-**only after** the thing it claims:
+上面的原始条目报告称，`tools/run_fix4_https_e2e.py` 依据无法区分成功与失败的证据报告了 `PASS 1` 和 `PASS 2`。所有三个有缺陷的断言现在都已在 `tools/run_fix4_https_e2e.py` 中重写，每个断言都要求其证据仅在它所声称的事情发生**之后**才存在：
 
-| check | old predicate (unfalsifiable) | new predicate (post-success only) |
+| 检查项 | 旧断言（不可证伪） | 新断言（仅在成功之后） |
 |---|---|---|
-| 1 | guest output contains `Connecting` **and** `(TLS)` — both printed BEFORE the handshake is attempted | server log contains `[srv] TCP accepted from` (logged on accept) |
-| 2 | server log matches `TLS1.2\|DHE-RSA-AES128-SHA256` — the **start-up banner** at `https_test_server.py:71`, printed before any client connects | server log contains `[srv] TLS handshake OK` (only after `do_handshake()` returns, `:118`) **and** negotiated `TLSv1.2` **and** guest printed no `TLS failed` |
-| 4 | server log contains `body=24` — indistinguishable from the check's own label | canonical body marker `hello-from-opencube-tls` present in **both** server log and guest output |
+| 1 | 客户机输出包含 `Connecting` **且**包含 `(TLS)` —— 两者都在尝试握手之前打印 | 服务器日志包含 `[srv] TCP accepted from`（在 accept 时记录） |
+| 2 | 服务器日志匹配 `TLS1.2\|DHE-RSA-AES128-SHA256` —— 位于 `https_test_server.py:71` 的**启动横幅**，在任何客户端连接之前打印 | 服务器日志包含 `[srv] TLS handshake OK`（仅在 `do_handshake()` 返回之后，`:118`）**且**协商到 `TLSv1.2` **且**客户机没有打印 `TLS failed` |
+| 4 | 服务器日志包含 `body=24` —— 与检查项自身的标签无法区分 | 规范的正文标记 `hello-from-opencube-tls` 在服务器日志和客户机输出**两者**中均存在 |
 
-Re-run on the current build (`evidence/wp-11a-intel-wired-nic/proto-https-real-2of8-*.log.txt`):
+在当前构建上重新运行（`evidence/wp-11a-intel-wired-nic/proto-https-real-2of8-*.log.txt`）：
 
 ```
   FAIL  0 self-signed chain REFUSED by default (#21)
@@ -1631,10 +1572,7 @@ Re-run on the current build (`evidence/wp-11a-intel-wired-nic/proto-https-real-2
 === 2/8 HTTPS E2E checks passed ===
 ```
 
-`PASS 1` is genuine this time: the server really did accept a socket
-(`[srv] TCP accepted from ('127.0.0.1', 57662)`), so the guest's TCP
-path reached the host. Everything past the TCP accept fails, and the
-two logs agree on why:
+这一次 `PASS 1` 是真实的：服务器确实接受了一个套接字（`[srv] TCP accepted from ('127.0.0.1', 57662)`），因此客户机的 TCP 路径到达了主机。TCP accept 之后的一切都失败了，并且两份日志对原因的说法一致：
 
 ```
 guest : Connecting to 10.0.2.2:8443/hello.txt (TLS)
@@ -1644,250 +1582,125 @@ server: first connection closed in handshake (SSLEOFError: [SSL:
 server: TIMEOUT waiting for kernel connection
 ```
 
-**So HTTPS remains NOT passing — now measured with a sound harness
-instead of hidden behind one.** The defect is in the TLS 1.2 handshake
-(`code 1`), which is WP-10 / `ocos/services/net/src/svc_net_tls.c`
-territory; this package modified **no** TLS source (`git diff
---name-only | grep -cE "tls"` = 0 for kernel sources). It is recorded
-here as an inherited blocker, not as a WP-11a regression, and it is
-**not** claimed as passing anywhere in the closure report.
+**因此 HTTPS 仍然未通过 —— 现在它是用一个健全的测试框架测得的，而不是被这样的框架所掩盖。** 缺陷出在 TLS 1.2 握手（`code 1`）上，这属于 WP-10 / `ocos/services/net/src/svc_net_tls.c` 的范围；本工作包没有修改**任何** TLS 源码（就内核源码而言，`git diff --name-only | grep -cE "tls"` = 0）。在此将其记录为继承的阻塞项，而不是 WP-11a 回归，并且在收尾报告的任何地方都**没有**声称它通过。
 
-The harness correction matters on its own: any earlier "HTTPS 7/7"
-claim produced by this script must be regarded as unsound.
+测试框架的这项修正是有独立意义的：由此脚本产生的任何早先的“HTTPS 7/7”说法都必须视为不健全的。
 
-## KI-WP11A-15（WP-11a，真实内核缺陷，已发现并修复）：新入站的 sshd 用第二条 SSH 横幅向活动会话自己的连接打招呼，所有客户端都以“Invalid packet blocking”中止
+## WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed（WP-11a，真实内核缺陷，已发现并修复）：新入站的 sshd 用第二条 SSH 横幅向活动会话自己的连接打招呼，所有客户端都以“Invalid packet blocking”中止
+
+> **问题台账：** `WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed` | 旧编号：KI-WP11A-15 | 等级：P1 | 状态：已修复 | 依据：真实的内核缺陷，发现并修复
 
 ### 症状
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-`tools/ssh_g11a_e2e.py` server-direction checks were flaky in the worst
-way: one ISO passed all three (`sshd-listen`, `sshd-exec`,
-`sshd-capture-log`), and minutes later the SAME ISO failed at the banner
-stage with
+`tools/ssh_g11a_e2e.py` 的服务器方向检查以最糟糕的方式表现出不稳定：一个 ISO 通过了全部三项检查（`sshd-listen`、`sshd-exec`、`sshd-capture-log`），而几分钟之后，同一个 ISO 在横幅阶段失败，报出
 
 ```
 paramiko.ssh_exception.SSHException: Invalid packet blocking
 ```
 
-Repeated runs reproduced the failure deterministically, which rules out
-"TCG is slow" and "the harness is racing".
+重复运行可以确定性地复现该失败，这就排除了“TCG 很慢”和“测试框架存在竞态”。
 
 ### 根因（由抓包证明，而非推断）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-A `filter-dump` of a failing run showed the guest sending TWO banner
-segments at consecutive sequence numbers **on the one connection the
-client was using**:
+对一次失败运行的 `filter-dump` 显示，客户机以连续的序号发送了两个横幅报文段，并且是**在客户端正在使用的那一条连接上**：
 
 ```
 +6.046  guest->host seq=...583 len=31  "SSH-2.0-Open..."
 +6.048  guest->host seq=...614 len=31  "SSH-2.0-Open..."
 ```
 
-A client that has already consumed one protocol version line reads the
-second one where a binary KEXINIT packet belongs. paramiko's framing
-check then fails and it aborts.
+已经消费了一行协议版本行的客户端，会在本应出现二进制 KEXINIT 数据包的位置读到第二行。paramiko 的分帧检查于是失败并中止。
 
-The second banner came from `net_sshd_probe_extra_connection()`, the
-"one session at a time" feature: it re-entered `net_accept()` while the
-session was live, and `net_accept()` matched peers by
-`(local_port, sock_fd < 0, ESTABLISHED)`. The probe could be handed a
-**second descriptor onto the session's own TCP connection**, then sent
-it `SSHD_BANNER` followed by a `DISCONNECT` - corrupting the live
-session's byte stream.
+第二个横幅来自 `net_sshd_probe_extra_connection()`，即“一次只允许一个会话”的特性：它在会话仍然存活时重新进入了 `net_accept()`，而 `net_accept()` 按 `(local_port, sock_fd < 0, ESTABLISHED)` 匹配对端。探测可能被交付一个**指向该会话自身 TCP 连接的第二个描述符**，随后向它发送 `SSHD_BANNER`，接着发送一个 `DISCONNECT` —— 从而破坏了存活会话的字节流。
 
 ### 修复
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-1. `net_sshd_probe_extra_connection()` now takes the session's socket
-   and compares it with what `net_accept()` returned, using a new
-   `net_socket_same_conn(fd_a, fd_b)` accessor (added to
-   `svc_net_core.c` / `svc_net_core.h`). Identical connection => the
-   extra descriptor is closed and the peer is left strictly alone.
-2. A genuinely different peer is still refused exactly as before
-   (banner + `DISCONNECT` + close), so the security behaviour is
-   preserved.
-3. `g_sshd_session_active` now tracks whether the session slot is
-   occupied, documenting the invariant that made the bug possible.
+1. `net_sshd_probe_extra_connection()` 现在接收会话的套接字，并使用新的 `net_socket_same_conn(fd_a, fd_b)` 访问器（已添加到 `svc_net_core.c` / `svc_net_core.h`）将其与 `net_accept()` 的返回值进行比较。相同的连接 => 关闭多余的描述符，并完全不干预对端。
+2. 真正不同的对端仍然会像以前一样被拒绝（横幅 + `DISCONNECT` + 关闭），因此安全行为得以保留。
+3. `g_sshd_session_active` 现在跟踪会话槽是否被占用，并把使该 bug 成为可能的不变式记录了下来。
 
 ### 验证
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-`tools/ssh_g11a_e2e.py` on the rebuilt ISO: **5/5 ALL PASS**
-(`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`,
-`sshd-capture-log`). The serial trace shows the exec completing and the
-session closing cleanly.
+在重新构建的 ISO 上运行 `tools/ssh_g11a_e2e.py`：**5/5 全部通过**（`ssh-auth`、`ssh-exec`、`sshd-listen`、`sshd-exec`、`sshd-capture-log`）。串口跟踪记录显示 exec 完成，并且会话干净地关闭。
 
 ### 为什么这很难抓到，且不得回归
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+重复的横幅在串口日志中不可见（它是应用层消息在 TCP 层面的重复），在一次通过的运行中也不可见。**今后对 `net_accept()` 的对端匹配规则或 sshd 的额外连接探测的任何修改，都必须保留这一身份检查。** 使用 `-object filter-dump` 复现，并统计每条连接上的 `SSH-2.0-` 报文段数量：恰好一个才是合法的。
 
-The duplicate banner is invisible in the serial log (it is TCP-level
-duplication of an application-level message) and invisible in a passing
-run. **Any future change to `net_accept()`'s peer-matching rule or to
-sshd's extra-connection probe must keep the identity check.** Reproduce
-with `-object filter-dump` and count `SSH-2.0-` segments per connection:
-exactly one is legal.
+## WP-11a-P3-16-https-7of7-was-a-false-positive-Closed（WP-11a，历史假阳性，现已撤回）：早先的“HTTPS 7/7”说法不成立，记为假阳性而非历史
 
-## KI-WP11A-16（WP-11a，历史假阳性，现已撤回）：早先的“HTTPS 7/7”说法不成立，记为假阳性而非历史
+> **问题台账：** `WP-11a-P3-16-https-7of7-was-a-false-positive-Closed` | 旧编号：KI-WP11A-16 | 等级：P3 | 状态：已关闭 | 依据：历史误报，已撤回；保留作为机理的记录
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+早先 WP-11a 材料中出现的“HTTPS 7/7”这一数字是由 `tools/run_fix4_https_e2e.py` 产生的，而该脚本的**三个原始断言不可能失败**：每一个都由启动噪声或由测试自身注入的子串所满足，因此这些检查无法报告失败。一个不会变红的门禁就不是门禁。
 
-The "HTTPS 7/7" figure that appeared in earlier WP-11a material was
-produced by `tools/run_fix4_https_e2e.py` whose **three original
-predicates could not fail**: each one was satisfied by boot noise or by
-a substring that the test itself injected, so the checks were incapable
-of reporting a failure. A gate that cannot go red is not a gate.
+在此明确记录这一点，是为了让后来的读者不会把它误认为回归（“以前是 7/7，现在是 8/8”）。诚实的先后顺序是：
 
-This is recorded here explicitly so that no later reader mistakes it
-for a regression ("it used to be 7/7, now it is 8/8"). The honest
-sequence is:
+- 声称的 7/7 => **假阳性，已撤回**（本条目）；
+- 断言被重写为可证伪之后的真实 HTTPS 结果：**8/8 PASS**，已动态验证。
 
-- claimed 7/7 => **false positive, retracted** (this entry);
-- real HTTPS result after the predicates were rewritten to be
-  falsifiable: **8/8 PASS**, dynamically verified.
+重写后的测试框架本身也经过了双向验证：它在正常工作的构建上报告 PASS，在故意弄坏的构建上报告 FAIL。今后对这些断言的任何修改都必须保持这一性质。
 
-The rewritten harness was itself validated in both directions: it
-reports PASS on a working build and FAIL on a deliberately broken one.
-Any future edit to those predicates must preserve that property.
+## WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed（WP-11a，真实内核缺陷，已发现并修复）：SSH 关键路径上的同步串口日志给一次握手增加了约 426 s
 
-## KI-WP11A-17（WP-11a，真实内核缺陷，已发现并修复）：SSH 关键路径上的同步串口日志给一次握手增加了约 426 s
+> **问题台账：** `WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed` | 旧编号：KI-WP11A-17 | 等级：P1 | 状态：已修复 | 依据：真实的内核缺陷，发现并修复（426 s 降到 29,180 tick）
 
 ### 症状
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-Incoming-sshd sessions stalled after NEWKEYS: the guest appeared to do
-nothing for minutes, and paramiko clients gave up at `auth_timeout`.
+入站的 sshd 会话在 NEWKEYS 之后停滞：客户机看起来几分钟内什么都没做，paramiko 客户端在 `auth_timeout` 处放弃。
 
 ### 根因（由带节拍时间戳的追踪证明）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-`screen_console_puts()` drives the emulated 16550 UART synchronously; a
-single `[sshd] ...` line costs roughly **1000 timer ticks** under QEMU
-TCG. The pre-fix trace showed
+`screen_console_puts()` 同步驱动模拟的 16550 UART；在 QEMU TCG 下，一行 `[sshd] ...` 大约耗费 **1000 个定时器 tick**。修复前的跟踪记录显示
 
 ```
 @29045   recv_enc OK: type=5 plen=16
 @456005  SEND pkt: ... total_unenc=32
 ```
 
-i.e. **426,960 ticks (~426 s) between receiving SERVICE_REQUEST and
-sending SERVICE_ACCEPT**, while the pcap showed the reply leaving
-420.3 s after the request - exactly the client's `auth_timeout`. The
-stall sat inside two `net_sshd_log_hex()` calls (`SERVICE_REQUEST
-payload:` and `SERVICE_ACCEPT payload:`), because that helper called
-`screen_console_puts` directly and bypassed the log deferral that had
-been added for the KEX phase only.
+即在接收到 SERVICE_REQUEST 与发出 SERVICE_ACCEPT 之间相隔 **426,960 个 tick（约 426 s）**，而 pcap 显示应答在请求发出 420.3 s 之后才离开 —— 这恰好等于客户端的 `auth_timeout`。停滞位于两次 `net_sshd_log_hex()` 调用（`SERVICE_REQUEST payload:` 和 `SERVICE_ACCEPT payload:`）内部，因为该辅助函数直接调用 `screen_console_puts`，绕过了此前仅为 KEX 阶段添加的日志延迟。
 
 ### 修复
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-1. Defer sshd serial logging for the **whole session**, not just KEX:
-   entries are appended to a 4096-byte ring (`g_sshd_logring`,
-   `g_sshd_log_defer`) and flushed once at session end, on every exit
-   path.
-2. `net_sshd_log_hex()` now formats through `net_sshd_log()`; it must
-   **never** call `screen_console_puts` directly again.
-3. The channel loop treats a post-exec receive timeout as a normal peer
-   close (`return 0`, logged) instead of reporting failure.
+1. 对**整个会话**而不只是 KEX 延迟 sshd 串口日志：日志条目被追加到一个 4096 字节的环（`g_sshd_logring`、`g_sshd_log_defer`）中，并在会话结束时沿每一条退出路径一次性刷出。
+2. `net_sshd_log_hex()` 现在通过 `net_sshd_log()` 进行格式化；它**绝不能**再直接调用 `screen_console_puts`。
+3. 通道循环把 exec 之后的接收超时当作正常的对端关闭处理（`return 0`，并记录日志），而不是报告失败。
 
 ### 验证
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-The same handshake dropped from ~456,000 ticks to **~29,180 ticks
-(~3 s)**, and `exec_command("uname")` returned `Open Cube OS`.
+同一次握手从约 456,000 个 tick 降至**约 29,180 个 tick（约 3 s）**，并且 `exec_command("uname")` 返回了 `Open Cube OS`。
 
 ### 不要撤销这一修复
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+这个停滞看上去完全像是“TCG 只是很慢”这样的环境方面的借口，并且有一段时间也被如此接受。它是一个真实存在的、位于关键路径上的日志记录缺陷。**今后在 sshd 会话路径内新增的任何日志记录都必须经过 `net_sshd_log()`**，以使延迟机制仍然适用。
 
-The stall looked exactly like a "TCG is simply slow" environment excuse
-and was accepted as such for a while. It was a real
-logging-on-the-critical-path defect. **Any new logging added inside the
-sshd session paths must go through `net_sshd_log()`** so that deferral
-still applies.
+### WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed（WP-11a，真实内核缺陷，已发现并修复）：SSH 接收空闲超时为 8 s，会中止慢但健康的对端
 
-### KI-WP11A-18（WP-11a，真实内核缺陷，已发现并修复）：SSH 接收空闲超时为 8 s，会中止慢但健康的对端
+> **问题台账：** `WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed` | 旧编号：KI-WP11A-18 | 等级：P1 | 状态：已修复 | 依据：真实的内核缺陷，发现并修复（SSH_RECV_IDLE_TICKS = 1500）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+**现象。** `g11a` 门禁的服务器方向检查 3–5 失败，paramiko 报告 `Error reading SSH protocol banner[Errno 104] Connection reset by peer`，而客户机的 `sshd` 显然是健康的（它已打印 `host key: per-installation`、`listening on port 22`，并接受了连接）。
 
-**Symptom.** The `g11a` gate's server-direction checks 3–5 failed with
-paramiko reporting `Error reading SSH protocol banner[Errno 104]
-Connection reset by peer`, while the guest `sshd` was demonstrably
-healthy (it had printed `host key: per-installation`, `listening on port
-22`, and accepted the connection).
+**根因。** 两个相互独立的原因，都是真实存在的，也都已修复：
 
-**Root cause.** Two independent causes, both real, both fixed:
+1. **内核。** `svc_net_ssh.c` 中的每一个阻塞读都使用裸字面量 `800` 个 tick 作为其字节间空闲预算。在 `OC_TIMER_HZ=100` 的情况下，这相当于 8 s 的墙钟时间 —— 对于局域网对端没有问题，但对于仿真主机上 NEWKEYS 之后的第一个应答来说**并非如此**：对端必须进行 RSA 解密、验证 MAC，并在一个新密钥下重新加密，仅这一步在 TCG 下测得就超过 8 s。因此客户端中止了一个仅仅是很慢的会话，并报告 `[ssh] failed to receive CHANNEL_OPEN_CONFIRMATION`。这正是本工作包绝不能交付的假阴性类别。全部七处字面量现在都是 `SSH_RECV_IDLE_TICKS = 1500`（15 s）。
+   *该预算是一个空闲计时器*：每收到一个字节它都会被重置，因此一个什么也不传送的对端仍然会在同样数量的 tick 之后因毫无进展而放弃。调大它不能掩盖挂起。
 
-1. **Kernel.** Every blocking read in `svc_net_ssh.c` used a bare
-   literal `800` ticks as its inter-byte idle budget. With
-   `OC_TIMER_HZ=100` that is 8 s of wall clock — fine for a LAN peer,
-   but **not** for the first reply after NEWKEYS on an emulated host:
-   the peer must RSA-decrypt, verify a MAC and re-encrypt under a fresh
-   key, and that step alone measured above 8 s under TCG. The client
-   therefore aborted a session that was merely slow, reporting
-   `[ssh] failed to receive CHANNEL_OPEN_CONFIRMATION`. This is exactly
-   the false-negative class this package must not ship. All seven
-   literals are now `SSH_RECV_IDLE_TICKS = 1500` (15 s).
-   *The budget is an idle timer*: it is reset on every received byte,
-   so a peer that delivers nothing still gives up after the same number
-   of ticks with no progress. Raising it cannot mask a hang.
+2. **测试框架（而非内核）。** `sc("sshd 22 oc oc", 60)` 在一个过时的 `ush>` 提示符上返回，而此时客户机仍在 `screen_console_puts()` 中，逐字符地向模拟 UART 输出 `[sshd] listening on port 22 ...`（仅那一行同步输出就约需 1000 个 tick）。主机在 `net_accept()` 变得可访问之前约 14 s 就已拨号；QEMU 用 RST 回应了排队中的 SYN，于是三项检查都对着一个从未有机会读取客户端横幅的服务器而失败。门禁现在为启动分配了合理的时限（`420 s`），在拨号之前等待串口线路真正空闲，并重试连接。通过的断言没有改变 —— 重试循环并不是降低了标准。
 
-2. **Harness (not the kernel).** `sc("sshd 22 oc oc", 60)` returned on a
-   stale `ush>` while the guest was still inside
-   `screen_console_puts()` emitting `[sshd] listening on port 22 ...`
-   character-by-character to the emulated UART (~1000 ticks for that
-   one synchronous line). The host dialled ~14 s before
-   `net_accept()` was reachable; QEMU answered the queued SYN with an
-   RST, and three checks failed against a server that never got to read
-   the client's banner. The gate now budgets the start properly
-   (`420 s`), waits for a genuinely idle serial line before dialling,
-   and retries the connect. The pass predicate is unchanged — a retry
-   loop is not a lowered bar.
+**已验证。** 在重新构建的 ISO 上，`tools/ssh_g11a_e2e.py` → `[g11a] ALL PASS`（5/5：`ssh-auth`、`ssh-exec`、`sshd-listen`、`sshd-exec`、`sshd-capture-log`），**客户机方向和服务器方向**均通过。证据：`evidence/wp-11a-intel-wired-nic/ssh-g11a-e2e-ALLPASS.log.txt`。
 
-**Verified.** `tools/ssh_g11a_e2e.py` → `[g11a] ALL PASS` (5/5:
-`ssh-auth`, `ssh-exec`, `sshd-listen`, `sshd-exec`, `sshd-capture-log`)
-on the rebuilt ISO, **client direction AND server direction**. Evidence:
-`evidence/wp-11a-intel-wired-nic/ssh-g11a-e2e-ALLPASS.log.txt`.
+**对评审者的诊断价值。** 决定性的手段是一个最小复现，它与失败的门禁恰好只在一个变量上不同 —— `sshd` 的启动时限。取 120 s 时：握手 6.3 s，`uname` → `Open Cube OS`。取门禁的 60 s 时：在横幅处收到 RST。单一受控的差异把“不稳定”变成了“由特定原因造成”。
 
-**Diagnostic value for reviewers.** The decisive instrument was a
-minimal repro that differed from the failing gate in exactly one
-variable — the `sshd` start budget. With 120 s: handshake 6.3 s, `uname`
-→ `Open Cube OS`. With the gate's 60 s: RST at the banner. A single
-controlled difference converts "flaky" into "caused by".
+### WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed（WP-11a，门的自检）：一个在其所指对象尚不存在时就触发的 PASS 判定
 
-### KI-WP11A-19（WP-11a，门的自检）：一个在其所指对象尚不存在时就触发的 PASS 判定
+> **问题台账：** `WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed` | 旧编号：KI-WP11A-19 | 等级：P2 | 状态：已修复 | 依据：检查与串口空闲屏障配对
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+`sshd-listen` 最初在串口流中*出现*字符串 `listening on port 22` 时即判定通过。由于这一行是由仍在进行中的同一次同步 UART 写操作输出的，因此该断言可能在监听套接字尚不可访问时就已经为真 —— 它可能在一个什么也接受不了的服务器上通过（上面提到的立即 RST 证明了这一点：`sshd-listen` 为 PASS，而客户端得到的是 `Connection reset by peer`）。现在该检查与一个串口空闲屏障配对，因此只有当 UART 线路空闲且 `net_accept()` 真正处于轮询中时才能通过。这与已撤回的 HTTPS 7/7（KI-WP11A-16）所记录的假绿机制相同：*务必追问一个断言是否可能因错误的原因而为真。*
 
-`sshd-listen` originally passed on the *appearance* of the string
-`listening on port 22` in the serial stream. Because that line is
-emitted by the same synchronous UART write that is still in progress,
-the predicate could be true while the listening socket was not yet
-reachable — it could pass on a server that could not accept anything
-(the immediate RST above proves it: `sshd-listen` was PASS while the
-client got `Connection reset by peer`). The check is now paired with a
-serial-idle barrier so it can only pass once the UART line is free and
-`net_accept()` is actually spinning. This is the same false-green
-mechanism recorded for the retracted HTTPS 7/7 (KI-WP11A-16): *always
-ask whether a predicate can be true for the wrong reason.*
+### WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed（WP-11a，观察到一次真实的一次性内核 #GP；不可复现，不在本次包改动的代码内）：两台 QEMU 客户机并发运行时，fork() 在 copy_user_address_space() 内崩溃过一次
 
-### KI-WP11A-20（WP-11a，观察到一次真实的一次性内核 #GP；不可复现，不在本次包改动的代码内）：两台 QEMU 客户机并发运行时，fork() 在 copy_user_address_space() 内崩溃过一次
+> **问题台账：** `WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` | 旧编号：KI-WP11A-20 | 等级：P0 | 状态：已修复 | 依据：WP-11a 的一次性 #GP；该故障类已在 WP-11b-fix1 定位根因并消除（KI-WP11B-11）
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
-
-**What was seen.** During the *first* HTTPS regression attempt on the
-final tree, the `insecure=False` boot (the default-policy REFUSES pass)
-took a `#GP` on `wget https://...` and panicked, with a nested panic
-while flushing the report:
+**所见现象。** 在最终树上进行*首次* HTTPS 回归尝试时，`insecure=False` 启动（默认策略的 REFUSES 轮）遭遇了 `#GP`（发生在 `wget https://...` 上）并 panic，同时在刷新报告时出现嵌套 panic：
 
 ```
 *** EXCEPTION 13: #GP General Protection ***  rip=0x000000000010C4A0
@@ -1897,270 +1710,143 @@ while flushing the report:
   rax=0000000000000000  (faulting instruction is the memcpy in the trace)
 ```
 
-Symbolised against `build/opencube.elf`:
+对照 `build/opencube.elf` 做符号化后：
 
-| address | symbol |
+| 地址 | 符号 |
 |---|---|
-| `0x10C4A0` | `memcpy` (faulting frame) |
+| `0x10C4A0` | `memcpy`（出错帧） |
 | `0x112ED6` | `copy_user_address_space` |
 | `0x1C2E36` | `sys_fork` |
 | `0x112804` | `core_syscall_dispatch` |
 | `0x22B367` | `arch_isr_common` |
-| `0x126E4B` | `crashlog_flush` (the nested panic) |
+| `0x126E4B` | `crashlog_flush`（嵌套 panic） |
 
-`rsi = 0x0006669066C3F000` is not a physical address (far outside the
-3 GiB `PMM_MAX_PAGES` window and not 4096-aligned in any meaningful
-sense), i.e. `src_phys = pte & 0x000FFFFFFFFFF000` was derived from an
-entry that should never have been copied.
+`rsi = 0x0006669066C3F000` 不是一个物理地址（远在 3 GiB 的 `PMM_MAX_PAGES` 窗口之外，而且无论如何都谈不上 4096 对齐），也就是说 `src_phys = pte & 0x000FFFFFFFFFF000` 是从一个本不应被复制的表项推导出来的。
 
-**Why this is not attributable to this package.** `git diff
-1a9e695e..HEAD --stat` touches only `ocos/services/net/src/svc_net_ssh.c`
-(a receive *timeout* constant) plus test scripts and website data. No
-kernel memory-management file changed; `copy_user_address_space()` is
-byte-identical to the previous release. So the latent hazard predates
-WP-11a.
+**为什么这不能归因于本包。** `git diff
+1a9e695e..HEAD --stat` 只触及 `ocos/services/net/src/svc_net_ssh.c`（一个接收*超时*常量），外加测试脚本和网站数据。没有任何内核内存管理文件被改动；`copy_user_address_space()` 与上一个 Release 逐字节相同。所以这个潜在隐患早于 WP-11a。
 
-**The latent hazard is documented in the tree already.**
-`ocos/kernel/core_mm_pmm.c:179-197` warns that
-`copy_user_address_space()` `memcpy`s to/from *raw physical* frames
-through the identity map, and that a frame landing in the remapped
-`0x400000-0x600000` user window resolves to garbage or faults. That file
-reserves the window to keep the identity assumption true, and notes the
-same assumption was previously broken deterministically by WP-10a's
-early allocations. The fault above is exactly that failure mode
-appearing once.
+**这个潜在隐患在树中已有记载。** `ocos/kernel/core_mm_pmm.c:179-197` 警告说，`copy_user_address_space()` 经由恒等映射向/从*裸物理*帧做 `memcpy`，并且落在被重映射的 `0x400000-0x600000` 用户窗口中的帧会解析为垃圾数据或者触发异常。该文件预留了这个窗口以保持恒等假设成立，并指出同一假设此前曾被 WP-10a 的早期分配确定性地打破过。上面这次异常正是该失效模式出现了一次。
 
-**Reproduction attempts (all clean, no #GP):**
+**复现尝试（全部干净，没有 #GP）：**
 
-| attempt | result |
+| 尝试 | 结果 |
 |---|---|
-| isolated `wget` with `insecure=False` on the final ISO | `TLS failed (code 1)`, no fault |
-| full clean HTTPS regression on the final ISO (serial, no overlap) | **8/8 PASS**, `refused` path clean |
-| same ISO, `insecure=True` boot | `Saved 24 bytes`, no fault |
+| 在最终 ISO 上单独运行 `wget`（`insecure=False`） | `TLS failed (code 1)`，无异常 |
+| 在最终 ISO 上做完整、干净的 HTTPS 回归（串行，无重叠） | **8/8 PASS**，`refused` 路径干净 |
+| 同一 ISO，`insecure=True` 启动 | `Saved 24 bytes`，无异常 |
 
-The distinguishing condition in the failing case was **two QEMU guests
-running at once** (the SSH gate was still on the serial line at 12:53
-when the HTTPS regression started). Both guests are 512 MiB and the host
-had ~2.9 GiB free, so this was not host OOM; it is consistent with
-guest-side allocation-order sensitivity in the pre-existing identity-map
-assumption, not with a deterministic code path.
+失败情形中起区分作用的条件是**两个 QEMU 客户机同时在运行**（在 HTTPS 回归开始的 12:53，SSH 门禁仍挂在串行线上）。两台客户机都是 512 MiB，而主机尚有 ~2.9 GiB 空闲，所以这不是主机 OOM；这与既有恒等映射假设中对客户机侧分配顺序的敏感性相符，而不是与某条确定性代码路径相符。
 
-**Honest disposition.** NOT fixed here — changing
-`copy_user_address_space()`/the PMM reservation is kernel-memory work
-outside this work package's scope, and a speculative change to the
-allocator would be exactly the kind of unreviewed edit that caused the
-WP-10a regression the comment describes. It is recorded because a panic
-that was actually observed must never be silently dropped (§三), and it
-is marked NOT REPRODUCIBLE so nobody mistakes it for a WP-11a
-regression. Recommended follow-up: make `copy_user_address_space()`
-address frames through a guaranteed identity alias (or assert
-`phys < 0x400000 || phys >= 0x600000` per frame) in the WP that owns the
-MM, and re-run fork under concurrent-guest load as the reproducer.
+**如实处置。** 此处并未修复——修改 `copy_user_address_space()`/PMM 预留属于内核内存方面的工作，超出本工作包的范围，而对分配器做一次投机性的改动，恰恰就是那条注释所描述的、曾引发 WP-10a 回归的那种未经审查的改动。之所以记录下来，是因为实际观察到的 panic 绝不能被悄悄丢弃（§三），并且它被标记为 NOT REPRODUCIBLE，以免有人把它误当成 WP-11a 回归。建议的后续工作：在负责 MM 的那个 WP 中，让 `copy_user_address_space()` 通过有保证的恒等别名来访问帧（或者逐帧断言 `phys < 0x400000 || phys >= 0x600000`），并在并发客户机负载下重跑 fork 作为复现手段。
 
-Also fixed while diagnosing (real harness defect): `boot_guest()` called
-`child.kill()` without `child.wait()`, leaving the QEMU guest a zombie.
-That made the crashed boot *look* like a harness hang - the runner sat
-blocked while `ps` showed `<defunct>` - and the failure was never
-reported as a failure. Now it waits, so a crashed guest surfaces
-normally.
+诊断期间顺带修复的（真实的测试框架缺陷）：`boot_guest()` 调用了 `child.kill()` 却没有 `child.wait()`，使 QEMU 客户机变成僵尸进程。这使得崩溃的那次启动*看起来*像测试框架挂起——运行器一直阻塞着，而 `ps` 显示 `<defunct>`——失败也从未被报告为失败。现在它会等待了，所以崩溃的客户机会正常地暴露出来。
 
 ---
 
-### KI-WP11B-01（WP-11b，本次发现并修复，既有构建缺陷）：`make all` 从不重新生成 L0 i18n 表，新键以裸键名发布
+### WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed（WP-11b，本次发现并修复，既有构建缺陷）：`make all` 从不重新生成 L0 i18n 表，新键以裸键名发布
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed` | 旧编号：KI-WP11B-01 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** A clean build of the WP-11b tree printed the new status
-labels as their keys (`rtl8139: pci=00:03.0net_rtl8139_rtl_ioc000...`)
-although every key existed in `etc/i18n/l0/{en,zh}.json`.
+**现象。** 对 WP-11b 代码树做一次干净构建时，新的状态标签被打印成了它们的键（`rtl8139: pci=00:03.0net_rtl8139_rtl_ioc000...`），尽管每个键都存在于 `etc/i18n/l0/{en,zh}.json` 中。
 
-**Root cause.** `L0_I18N_GEN` was assigned *below* the `$(KERNEL)` rule
-that lists it as a prerequisite. GNU make expands rule prerequisites
-while it reads the rule, so the dependency was the empty string: nothing
-ever asked for the generated table, and the committed
-`ocos/kernel/core_lib_i18n_data.c` went stale silently. A second ordering
-hazard sat behind it: even when the rule fired at link time, the object
-had already been compiled from the stale `.c`.
+**根因。** `L0_I18N_GEN` 的赋值位于把它列为先决条件的 `$(KERNEL)` 规则*下方*。GNU make 在读取规则的时候就展开规则的先决条件，所以这个依赖是空字符串：从来没有任何东西请求过这张生成的表，已提交的 `ocos/kernel/core_lib_i18n_data.c` 就悄无声息地过时了。它背后还藏着第二个顺序隐患：即使该规则在链接时触发，目标文件也已经从过时的 `.c` 编译完了。
 
-**Fix.** The variable is defined before the kernel rule and holds the
-`OC_ROOT`-absolute path - the same file name the object rule depends on -
-so the generator runs before `core_lib_i18n_data.o` compiles.
+**修复。** 该变量定义在内核规则之前，并保存 `OC_ROOT` 绝对路径——与目标文件规则所依赖的是同一个文件名——因此生成器在 `core_lib_i18n_data.o` 编译之前运行。
 
-**Verification.** Incremental and clean builds both print
-`gen_l0_i18n: ...`; the RTL8139 status lines come out translated
-(`evidence/wp-11b-realtek-wired-nic/four-component-all.log.txt`,
-`.../proto-*.log.txt`).
+**验证。** 增量构建和干净构建都会打印 `gen_l0_i18n: ...`；RTL8139 状态行输出为已翻译（`evidence/wp-11b-realtek-wired-nic/four-component-all.log.txt`、`.../proto-*.log.txt`）。
 
-### KI-WP11B-02（WP-11b，本次发现并修复，既有总线缺陷）：PCI 层把 Interrupt PIN 存进 `irq_line`，把 Min_Gnt 存进 `irq_pin`
+### WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed（WP-11b，本次发现并修复，既有总线缺陷）：PCI 层把 Interrupt PIN 存进 `irq_line`，把 Min_Gnt 存进 `irq_pin`
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed` | 旧编号：KI-WP11B-02 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** The RTL8139 handler bound through the new
-`bus_pci_irq_alloc_intx()` reported `irq=intx line=1` and never ran
-(`rx_irq=0` after real ARP and ping traffic).
+**现象。** 经新的 `bus_pci_irq_alloc_intx()` 绑定的 RTL8139 处理函数报告 `irq=intx line=1`，并且从未运行过（在真实的 ARP 和 ping 流量之后 `rx_irq=0`）。
 
-**Root cause.** `bus_pci_core.c` read the dword at 0x3C and took
-`(irq >> 8) & 0xFF` as the line and `(irq >> 16) & 0xFF` as the pin.
-0x3C is the Interrupt Line, 0x3D the Interrupt Pin, 0x3E Min_Gnt
-(PCI Local Bus Spec 3.0, type-0 header). The device tree had therefore
-been publishing the pin number as the IRQ resource, and the INTx path
-bound handlers to "line 1..4" (= INTA..INTD) where nothing fires.
+**根因。** `bus_pci_core.c` 读取 0x3C 处的 dword，把 `(irq >> 8) & 0xFF` 当作中断线，把 `(irq >> 16) & 0xFF` 当作中断引脚。0x3C 是 Interrupt Line，0x3D 是 Interrupt Pin，0x3E 是 Min_Gnt（PCI Local Bus Spec 3.0，type-0 头部）。因此设备树一直把引脚号当作 IRQ 资源发布，INTx 路径把处理函数绑定到 "line 1..4"（= INTA..INTD）上，而那里什么都不会触发。
 
-**Fix.** `irq_line = irq & 0xFF` (0x3C), `irq_pin = (irq >> 8) & 0xFF`
-(0x3D).
+**修复。** `irq_line = irq & 0xFF`（0x3C），`irq_pin = (irq >> 8) & 0xFF`（0x3D）。
 
-**Verification.** `rtl8139` now reports `irq=intx line=11` and
-`rx_irq` grows with received frames (2 after the ARP tests, 6 after a
-4-reply ping).
+**验证。** `rtl8139` 现在报告 `irq=intx line=11`，`rx_irq` 随接收到的帧增长（ARP 测试之后为 2，一次 4 个应答的 ping 之后为 6）。
 
-### KI-WP11B-03（WP-11b，本次发现并修复，既有驱动缺陷）：RTL8139 驱动从未选中 64 KiB 接收环
+### WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed（WP-11b，本次发现并修复，既有驱动缺陷）：RTL8139 驱动从未选中 64 KiB 接收环
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed` | 旧编号：KI-WP11B-03 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** Bulk TCP over the RTL8139 model stalled: `nic_thru`
-received 8640 bytes and then nothing for 300 s, while ARP, ping and a
-4 KiB HTTP page worked.
+**现象。** 经 RTL8139 型号的大流量 TCP 停滞：`nic_thru` 收到 8640 字节后 300 s 内再无任何数据，而 ARP、ping 和一个 4 KiB 的 HTTP 页面都正常。
 
-**Root cause.** The WP-10b driver allocated a 64 KiB + 16 ring and
-advanced CAPR with 64 KiB arithmetic, but programmed `RCR` without the
-RBLEN1,0 bits (12-11). Those stayed at their power-on value `00` = 8 KiB
-+ 16 (RTL8139C(L) Datasheet Rev 1.6, section 6.8, text lines 1015-1019),
-so the chip wrapped at 8 KiB while the driver read on to 64 KiB. After
-the first 8 KiB the read cursor no longer matched the write pointer:
-a "bad header" soft reset followed, the frames in flight were lost, and
-TCP waited on retransmission.
+**根因。** WP-10b 的驱动分配了 64 KiB + 16 的环，并用 64 KiB 的算术推进 CAPR，但写 `RCR` 时没有带 RBLEN1,0 位（12-11）。这些位停留在上电值 `00` = 8 KiB + 16（RTL8139C(L) Datasheet Rev 1.6，第 6.8 节，正文第 1015-1019 行），于是芯片在 8 KiB 处回绕，而驱动一直读到 64 KiB。过了最初的 8 KiB 之后，读游标不再与写指针匹配：随后是一次 "bad header" 软复位，传输中的帧丢失，TCP 等待重传。
 
-**Fix.** `RCR` now carries `RBLEN = 11` (64 KiB + 16); the WRAP bit
-stays 0 ("invalid when Rx buffer is selected to 64K bytes").
+**修复。** `RCR` 现在带有 `RBLEN = 11`（64 KiB + 16）；WRAP 位保持为 0（"invalid when Rx buffer is selected to 64K bytes"）。
 
-**Verification.** `nic_thru 10.0.2.2 8901 1 1`: `rx=1048576 ...
-corrupt=0 PASS` in 7 s; the 64 MiB and 4x16 MiB shapes are in the
-WP-11b evidence directory.
+**验证。** `nic_thru 10.0.2.2 8901 1 1`：7 s 内 `rx=1048576 ... corrupt=0 PASS`；64 MiB 和 4x16 MiB 形态在 WP-11b 证据目录中。
 
-### KI-WP11B-04（WP-11b，本次发现并修复，既有缺陷）：RTL8139 接收长度把四个 CRC 字节算了进去
+### WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed（WP-11b，本次发现并修复，既有缺陷）：RTL8139 接收长度把四个 CRC 字节算了进去
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed` | 旧编号：KI-WP11B-04 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**What.** The packet-header length counts the CRC (the RUNT definition
-of datasheet 6.1 reads "media header + data + CRC"; Linux 8139too.c
-1971-1975 subtracts 4, "Omit the four octet CRC from the length"). The
-driver handed the raw length to the stack: short frames carried four
-FCS bytes and a 1514-byte frame was truncated to the caller's buffer.
+**问题所在。** 数据包头的长度把 CRC 也算了进去（数据手册 6.1 节的 RUNT 定义写作 "media header + data + CRC"；Linux 8139too.c 第 1971-1975 行减去 4，"Omit the four octet CRC from the length"）。驱动把原始长度交给了协议栈：短帧带着四个 FCS 字节，而 1514 字节的帧被截断到调用者的缓冲区。
 
-**Fix.** The frame length handed up is `plen - 4` (a header shorter
-than 4 is treated as a bad header); a frame still longer than the
-caller's buffer is consumed and counted as dropped, never handed out
-truncated.
+**修复。** 向上交出的帧长度为 `plen - 4`（短于 4 的头部被当作坏头部）；仍长于调用者缓冲区的帧会被消费并计为丢弃，绝不截断后交出。
 
-### KI-WP11B-05（WP-11b，本次发现并修复，自引入）：第二次 `ifconfig hw <mac>` 使内核三重故障
+### WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed（WP-11b，本次发现并修复，自引入）：第二次 `ifconfig hw <mac>` 使内核三重故障
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed` | 旧编号：KI-WP11B-05 | 等级：P0 | 状态：已修复 | 依据：在 WP-11b 发现并修复（自引入）
 
-**Symptom.** `ifconfig hw 02:11:22:33:44:55` worked; a second
-`ifconfig hw` on the same boot killed the guest with no serial output
-(`[runner] EOF`). QEMU's `-d int,cpu_reset` log showed the chain: a
-write page fault inside `strcat` at the top of the kernel stack, then
-the recursive fetch faults, then `Triple fault`.
+**现象。** `ifconfig hw 02:11:22:33:44:55` 可以工作；同一次启动中第二次 `ifconfig hw` 会杀死客户机且没有串口输出（`[runner] EOF`）。QEMU 的 `-d int,cpu_reset` 日志显示了这条链：先是 `strcat` 内部发生在内核栈顶部的写页错误，然后是递归的取指错误，然后是 `Triple fault`。
 
-**Root cause.** The new code called `format_mac(g_mac, macstr)` on an
-uninitialised stack buffer. `format_mac()` appends with `strcat()`, so
-it concatenated the address onto stack garbage; `strcat(hwbuf, macstr)`
-then copied until it walked off the stack. The first call only survived
-because its garbage happened to contain a zero early.
+**根因。** 新代码对一个未初始化的栈缓冲区调用 `format_mac(g_mac, macstr)`。`format_mac()` 用 `strcat()` 追加，所以它把地址拼接到了栈上的垃圾数据之后；随后 `strcat(hwbuf, macstr)` 一直复制，直到越出栈。第一次调用之所以挺过来，只是因为它的垃圾数据恰好较早地含有一个零。
 
-**Fix.** `macstr[0] = 0;` before the call, as the stock status path
-already does. Verified with four consecutive station-address writes in
-one boot plus the family test in between.
+**修复。** 在调用之前 `macstr[0] = 0;`，正如原有的状态路径已经在做的那样。已用同一次启动中连续四次站点地址写入、并在其间穿插 family 测试进行了验证。
 
-**Do not repeat.** Every `format_*()` helper in `svc_net_core.c`
-appends; a caller that does not pre-clear the target is a latent
-kernel-stack overflow.
+**不要重蹈覆辙。** `svc_net_core.c` 中的每个 `format_*()` 辅助函数都是追加式的；不预先清零目标缓冲区的调用者是一个潜在的内核栈溢出。
 
-### KI-WP11B-06（WP-11b：真机待验 -> WP-11b-fix1：正式的环境限制记录；仍为真机待验且未通过）：MSI/MSI-X、四个 RX 队列 + RSS 以及 RTL8169/8168/8125/8126/810x 各代
+### WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending（WP-11b：真机待验 -> WP-11b-fix1：正式的环境限制记录；仍为真机待验且未通过）：MSI/MSI-X、四个 RX 队列 + RSS 以及 RTL8169/8168/8125/8126/810x 各代
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending` | 旧编号：KI-WP11B-06 | 等级：P2 | 状态：真机待验 | 依据：WP-11b-fix1 的正式环境限制记录；仍为真机待验、未通过
 
-QEMU has no model for RTL8169/8168/8125/8126/810x. The driver
-(`drv_net_rtl8169.c`) is reviewed against the Realtek datasheets
-(A-grade) and the Linux / vendor reference sources (B-grade) only, and
-is marked **真机待验** everywhere it is reported. Specifically unverified
-on silicon:
+QEMU 没有 RTL8169/8168/8125/8126/810x 的模型。驱动（`drv_net_rtl8169.c`）只对照 Realtek 数据手册（A 级）和 Linux / 厂商参考源码（B 级）做了审阅，并且在报告它的每一处都标为 **真机待验**。具体在芯片上未经验证的有：
 
-1. MSI-X (entry 0) / MSI delivery and the INTx fallback for
-   RTL8169..8168B (the INTx path itself is verified on RTL8139).
-2. Four RX queues + RSS on RTL8168H, 8125B/BP/D and 8126A, including
-   the read-back gate (RSS control register + queue-count register).
-3. RTL8125BP / RTL8125D: no A-grade manual and no mainline support -
-   the register layout is extrapolated from 8125B (vendor headers only).
-4. RTL8125 with four RX queues: per-queue `ISR1..3/IMR1..3` fed by ONE
-   vector. The vendor multi-vector path (20-31 vectors, new TX
-   descriptor format, TCAM, MCU patches) is **not implemented**.
-5. RTL8126A's 5000M link bit (one source: the vendor header).
-6. PHY tuning tables, PHY-MCU firmware patches, the 8411B OCP fix and
-   EEE are **not ported** (GPL data, unverifiable here); ASPM and clock
-   request are deliberately left off.
-7. The frame offloads of this family (KI-WP11B-07): both TX descriptor
-   generations, receive de-tagging and the receive checksum verdict.
+1. MSI-X（表项 0）/ MSI 投递，以及 RTL8169..8168B 的 INTx 回退（INTx 路径本身已在 RTL8139 上验证）。
+2. RTL8168H、8125B/BP/D 和 8126A 上的四个 RX 队列 + RSS，包括回读门禁（RSS 控制寄存器 + 队列数寄存器）。
+3. RTL8125BP / RTL8125D：没有 A 级手册，也没有主线支持——寄存器布局是从 8125B 外推的（仅有厂商头文件）。
+4. 带四个 RX 队列的 RTL8125：每队列的 `ISR1..3/IMR1..3` 都只由一个向量馈送。厂商的多向量路径（20-31 个向量、新的 TX 描述符格式、TCAM、MCU 补丁）**未实现**。
+5. RTL8126A 的 5000M 链路位（只有一个来源：厂商头文件）。
+6. PHY 调优表、PHY-MCU 固件补丁、8411B 的 OCP 修复和 EEE 均**未移植**（GPL 数据，在此无法验证）；ASPM 和时钟请求是有意保持关闭的。
+7. 该家族的帧卸载（KI-WP11B-07）：两代 TX 描述符、接收去标签和接收校验和判定。
 
-**The record (WP-11b-fix1, spec 4.7).** Three attempts on different
-paths were made for each item; every reason is the emulator's verbatim
-answer, kept under `evidence/wp-11b-fix1/env-limit/`. A source compliance
-proof follows each item. **Every item stays 真机待验; none of them is
-reported as passed.**
+**记录（WP-11b-fix1，规范 4.7）。** 对每一项都在不同路径上做了三次尝试；每条理由都是模拟器的逐字回答，保存在 `evidence/wp-11b-fix1/env-limit/` 下。每项之后附有源码合规证明。**每一项仍是 真机待验；没有一项报为通过。**
 
-*A. MSI / MSI-X delivery*
+*A. MSI / MSI-X 投递*
 
-| path | what was tried | verbatim outcome |
+| 路径 | 尝试了什么 | 逐字结果 |
 |---|---|---|
-| 1 - other device parameters | `qemu-system-x86_64 -L <qemu> -L <seabios> -device rtl8169,netdev=n1` (then `rtl8168`, `rtl8125`, `rtl8126`, `rtl810x`) | `qemu-system-x86_64: -device rtl8169,netdev=n1: 'rtl8169' is not a valid device model name`, `exit=1` - same for the other four names; `-device help` lists one Realtek model, `name "rtl8139", bus PCI` (`qemu-device-probe.txt`) |
-| 2 - the one Realtek model there is | boot the ISO on `-device rtl8139`, read the driver's interrupt state | `rtl8139: irq=intx line=11`, `queues rx=1 tx=1 msix_vectors=0 rss=off`, `hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS` - the chip has no MSI capability, so the driver's MSI/MSI-X branch cannot be entered with it (`rtl8139-model-lines.txt`) |
-| 3 - another bus configuration | PCIe machine with a generic device: `OC_EXTRA_QEMU_ARGS="-M q35 -device pci-testdev"`, then `lspci`, `rtl8168`, `rtl8125`, `rtl8126`, `rtl810x` | on the release build (642) the shell comes up (`System  : QEMU Standard PC (Q35 + ICH9, 2009)`), the medium is the ICH9 AHCI CD `sda` (`block devices: 1 registered`), and every one of the commands answers `ush: command not found` - on Q35 no L1 program starts at all, although the boot log says `L1 apps: 316 program(s) on disk at /l1apps........ OK` (KI-WP11B-19; the previous release behaves the same way). Nothing can be observed about a device binding on this path: 真机待验 (`env-limit/q35-pci-testdev-boot.log.txt`). |
+| 1 - 换设备参数 | `qemu-system-x86_64 -L <qemu> -L <seabios> -device rtl8169,netdev=n1`（然后是 `rtl8168`、`rtl8125`、`rtl8126`、`rtl810x`） | `qemu-system-x86_64: -device rtl8169,netdev=n1: 'rtl8169' is not a valid device model name`、`exit=1`——其余四个名字同样；`-device help` 只列出一个 Realtek 模型，`name "rtl8139", bus PCI`（`qemu-device-probe.txt`） |
+| 2 - 现有的唯一 Realtek 模型 | 在 `-device rtl8139` 上启动 ISO，读取驱动的中断状态 | `rtl8139: irq=intx line=11`、`queues rx=1 tx=1 msix_vectors=0 rss=off`、`hw limits: 1 tx ring, 1 rx ring, no MSI/MSI-X, no RSS`——芯片没有 MSI 能力，所以用它是进不了驱动的 MSI/MSI-X 分支的（`rtl8139-model-lines.txt`） |
+| 3 - 换总线配置 | 带一个通用设备的 PCIe 机型：`OC_EXTRA_QEMU_ARGS="-M q35 -device pci-testdev"`，然后是 `lspci`、`rtl8168`、`rtl8125`、`rtl8126`、`rtl810x` | 在发行构建 642 上 shell 能起来（`System  : QEMU Standard PC (Q35 + ICH9, 2009)`），介质是 ICH9 AHCI CD `sda`（`block devices: 1 registered`），而这些命令每一条都回答 `ush: command not found`——在 Q35 上根本没有 L1 程序启动，尽管启动日志说 `L1 apps: 316 program(s) on disk at /l1apps........ OK`（KI-WP11B-19；上一个 Release 的表现相同）。在这条路径上关于设备绑定什么也观察不到：真机待验（`env-limit/q35-pci-testdev-boot.log.txt`）。 |
 
-Compliance proof: clauses M01-M07 of
-`source-compliance-check.txt` (all anchors found) - early revisions clear
-Config2.MSIEnable under config unlock and take INTx only [r8169:5139-5147;
-Config2 at 0x53: RTL8169 DS register map; the bit itself, "MSIEnable =
-(1 << 5), 8169 only", is B grade - r8169:420, the datasheet text has no
-MSI bit]; 8168C and later allow every
-interrupt type with exactly one vector and fall back to INTx
-[r8169:5149-5153, 4910]; IntrMask / IntrStatus at 0x3C / 0x3E and every
-mask bit position against the RTL8169 datasheet interrupt chapter (A
-grade); the per-queue status / mask registers of 8168H and 8125 against
-the vendor headers [r8168 r8168.h:1315-1328, r8125 r8125.h:1464-1465].
+合规证明：`source-compliance-check.txt` 的 M01-M07 条款（所有锚点均已找到）——早期修订版在配置解锁后清除 Config2.MSIEnable，只使用 INTx [r8169:5139-5147；0x53 处的 Config2：RTL8169 DS 寄存器图；该位本身，"MSIEnable = (1 << 5), 8169 only"，是 B 级——r8169:420，数据手册正文没有 MSI 位]；8168C 及之后的版本允许每一种中断类型且恰好只有一个向量，并回退到 INTx [r8169:5149-5153, 4910]；对照 RTL8169 数据手册的中断章节核对了位于 0x3C / 0x3E 的 IntrMask / IntrStatus 以及每一个掩码位的位置（A 级）；对照厂商头文件核对了 8168H 和 8125 的每队列状态 / 掩码寄存器 [r8168 r8168.h:1315-1328, r8125 r8125.h:1464-1465]。
 
-*B. Four RX queues + RSS*
+*B. 四个 RX 队列 + RSS*
 
-| path | what was tried | verbatim outcome |
+| 路径 | 尝试了什么 | 逐字结果 |
 |---|---|---|
-| 1 - other device parameters | the five family names | as in A.1 (`qemu-device-probe.txt`) |
-| 2 - the one Realtek model there is | `-device rtl8139` | `queues rx=1 tx=1 ... rss=off` - a single-queue chip; there is no multi-queue datapath to run (`rtl8139-model-lines.txt`) |
-| 3 - another test method | the only multi-queue NIC models QEMU has are Intel's: `OC_NETDEV=igb`, then `igb`, `igb_test` | on the release build (642) `lspci` shows `00:03.0 8086:10c9 ... MSI-X(10)`, `igb` reports `queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30` and `rss=on reta=128 keylen=40`, and `igb_test` passes its three checks - the generic queue / RSS / MSI-X framework runs on Intel's model; the RTL8168H / 8125 registers are not touched by it: 真机待验 (`env-limit/igb-model-queues.log.txt`). |
+| 1 - 换设备参数 | 五个家族名 | 同 A.1（`qemu-device-probe.txt`） |
+| 2 - 现有的唯一 Realtek 模型 | `-device rtl8139` | `queues rx=1 tx=1 ... rss=off`——单队列芯片；没有多队列数据通路可跑（`rtl8139-model-lines.txt`） |
+| 3 - 换测试方法 | QEMU 仅有的多队列 NIC 模型都是 Intel 的：`OC_NETDEV=igb`，然后是 `igb`、`igb_test` | 在发行构建 642 上 `lspci` 显示 `00:03.0 8086:10c9 ... MSI-X(10)`，`igb` 报 `queues rx=4 tx=4 msix_vectors=10 irq=msix vec=30` 和 `rss=on reta=128 keylen=40`，`igb_test` 通过了它的三项检查——通用的队列 / RSS / MSI-X 框架在 Intel 的模型上可运行；RTL8168H / 8125 的寄存器它碰不到：真机待验（`env-limit/igb-model-queues.log.txt`）。 |
 
-Compliance proof: clauses Q01-Q05 - the chip set [r8168 r8168_n.c
-"HwSuppNumRxQueues = 4", r8125 r8125_n.c, r8126 r8126_n.c], the 8168H
-key / control / queue-count registers through ERI and the table at 0x90
-[r8168 r8168.h], the 8125 registers at 0x4500-0x4800 [r8125
-r8125.h:1506-1509], 8126 on the 8125 addresses [r8126 r8126.h], the
-40-byte key.
+合规证明：Q01-Q05 条款——芯片集合 [r8168 r8168_n.c "HwSuppNumRxQueues = 4", r8125 r8125_n.c, r8126 r8126_n.c]，经由 ERI 的 8168H 密钥 / 控制 / 队列数寄存器以及 0x90 处的表 [r8168 r8168.h]，0x4500-0x4800 处的 8125 寄存器 [r8125 r8125.h:1506-1509]，位于 8125 地址上的 8126 [r8126 r8126.h]，40 字节密钥。
 
-*C. The RTL8169/8168/8125/8126/810x generations*
+*C. RTL8169/8168/8125/8126/810x 代际*
 
-| path | what was tried | verbatim outcome |
+| 路径 | 尝试了什么 | 逐字结果 |
 |---|---|---|
-| 1 - other device parameters | the five family names | as in A.1 (`qemu-device-probe.txt`) |
-| 2 - a device with the wrong PCI ID | QEMU has no device with a Realtek ID; `pci-testdev` (1b36:0005) was attached to see whether anything binds | on the release build (642) the shell comes up (`System  : QEMU Standard PC (Q35 + ICH9, 2009)`), the medium is the ICH9 AHCI CD `sda` (`block devices: 1 registered`), and every one of the commands answers `ush: command not found` - on Q35 no L1 program starts at all, although the boot log says `L1 apps: 316 program(s) on disk at /l1apps........ OK` (KI-WP11B-19; the previous release behaves the same way). Nothing can be observed about a device binding on this path: 真机待验 (`env-limit/q35-pci-testdev-boot.log.txt`). |
-| 3 - another test method | mechanical source check instead of a boot (`fix1_compliance_check.py`: every clause must be found in this tree AND in its reference, otherwise MISSING and a non-zero exit), plus the RTL8139 C+ mode as the nearest relative that an emulator can run - results on it are not transferred to other chips | 48 clauses, `MISSING anchors: 0`; the XID table holds all 47 active mainline entries with the same version numbers and order (`source-compliance-check.txt`) |
+| 1 - 换设备参数 | 五个家族名 | 同 A.1（`qemu-device-probe.txt`） |
+| 2 - PCI ID 不对的设备 | QEMU 没有 Realtek ID 的设备；接上了 `pci-testdev`（1b36:0005）看是否会有东西绑定 | 在发行构建 642 上 shell 能起来（`System  : QEMU Standard PC (Q35 + ICH9, 2009)`），介质是 ICH9 AHCI CD `sda`（`block devices: 1 registered`），而这些命令每一条都回答 `ush: command not found`——在 Q35 上根本没有 L1 程序启动，尽管启动日志说 `L1 apps: 316 program(s) on disk at /l1apps........ OK`（KI-WP11B-19；上一个 Release 的表现相同）。在这条路径上关于设备绑定什么也观察不到：真机待验（`env-limit/q35-pci-testdev-boot.log.txt`）。 |
+| 3 - 换测试方法 | 以机械的源码核对代替启动（`fix1_compliance_check.py`：每一条款都必须在本树中并且在其参考中被找到，否则记为 MISSING 并以非零状态退出），外加 RTL8139 的 C+ 模式（模拟器能运行的最近亲属）——在它上面得到的结果不迁移到别的芯片 | 共 48 条条款，`MISSING anchors: 0`；XID 表包含全部 47 条活跃的主线条目，版本号与顺序都相同（`source-compliance-check.txt`） |
 
-Compliance proof: clauses G01-G05, K01-K22 and K30-K38 (48 clauses with M01-M07 and Q01-Q05; re-run on the release tree `26764375b`, `MISSING anchors: 0`; chip table, the 8126A
-5000M bits, Rx status bits, CR / TPPoll / TCR / RCR / RDSAR / RMS, the
-two TX descriptor generations, C+CR bits, TAVA / PID / IPF / TCPF, the
-MaxTxPacketSize bound, "no LRO", "no VID filter register").
+合规证明：G01-G05、K01-K22 和 K30-K38 条款（连同 M01-M07 和 Q01-Q05 共 48 条；在发行树 `26764375b` 上重跑，`MISSING anchors: 0`；芯片表、8126A 的 5000M 位、Rx 状态位、CR / TPPoll / TCR / RCR / RDSAR / RMS、两代 TX 描述符、C+CR 位、TAVA / PID / IPF / TCPF、MaxTxPacketSize 上界、"no LRO"、"no VID filter register"）。
 
-**What the compliance check found, and its fix.** The two later
-RTL8168CP rows of the XID table were swapped against the mainline table:
-XID 0x3c9 is VER_23 = `rtl_hw_start_8168cp_2`, the second 0x3c8 (mask
-0x7c8) is VER_24 = `rtl_hw_start_8168cp_3` [r8169:2299-2300, 3838-3839].
-Fixed in WP-11b-fix1; it only takes effect on real hardware: 真机待验.
+**合规检查发现了什么，以及其修复。** XID 表中靠后的两行 RTL8168CP 相对主线条目表是互换的：XID 0x3c9 是 VER_23 = `rtl_hw_start_8168cp_2`，第二个 0x3c8（掩码 0x7c8）是 VER_24 = `rtl_hw_start_8168cp_3` [r8169:2299-2300, 3838-3839]。已在 WP-11b-fix1 中修复；它只在真机上才生效：真机待验。
 
 **WP-11b-fix2 的复测（发行构建 660，2026-12-25）。** 三条路径在发行 ISO 上重跑，
 每项仍是 真机待验，没有一项报为通过（`evidence/wp-11b-fix2/env-limit/`）：
@@ -2175,238 +1861,86 @@ Fixed in WP-11b-fix1; it only takes effect on real hardware: 真机待验.
 fix2 没有改动 Realtek 驱动（相对 fix1 tag 的差异只在 `drv_storage_ahci.c` 与
 `drv_storage_ata.c`），条目与引用行号不变，重跑记录即上表所列文件。
 
-Escape hatch for a machine where the multi-queue path misbehaves:
-`rtl8168_test mq off` (or any of the four family test commands) switches
-every C+ chip that is up to a single queue at the next poll tick; it is
-a B-grade path too and the status line must be read after it.
+在多队列路径行为异常的机器上的逃生口：`rtl8168_test mq off`（或四个家族测试命令中的任意一个）会在下一个轮询时刻把每一颗已启用的 C+ 芯片切到单队列；它同样是一条 B 级路径，之后必须读取状态行。
 
-### KI-WP11B-07（WP-11b：未实现 -> WP-11b-fix1：已实现——栈接口与 RTL8139 C+ 模式在 QEMU 上验证，RTL8169 家族依数据手册实现，真机待验）：Realtek 有线家族的 VLAN 标签处理、VID 过滤、TX 校验和卸载、TSO 与 LRO
+### WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending（WP-11b：未实现 -> WP-11b-fix1：已实现——栈接口与 RTL8139 C+ 模式在 QEMU 上验证，RTL8169 家族依数据手册实现，真机待验）：Realtek 有线家族的 VLAN 标签处理、VID 过滤、TX 校验和卸载、TSO 与 LRO
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending` | 旧编号：KI-WP11B-07 | 等级：P1 | 状态：真机待验 | 依据：在 WP-11b-fix1 实现；RTL8169 家族依据数据手册，真机待验
 
-The supplementary spec of WP-11b-fix1 calls this item "KI-WP11B-13"
-(section 三 and 4.4 of that spec); in this file it has always been
-KI-WP11B-07.
+WP-11b-fix1 的补充规范把这一项称为"KI-WP11B-13"（该规范的第三节和 4.4 节）；在本文件中它一直是 KI-WP11B-07。
 
-**What exists since WP-11b-fix1.**
+**自 WP-11b-fix1 起已有的内容。**
 
-- Stack interface `services/net/interface/svc_net_offload.h` (NAK name
-  `svc_<net>_<offload>`; declarations only, implemented in
-  `services/net/src/svc_net_offload.c`): capability bits, a per-frame
-  transmit request (`vlan_tag` / `vlan_tci`, `csum_ip` / `csum_l4`,
-  `tso` / `mss`), a per-frame receive report (tag, checksum verdict),
-  the VID filter and counters. A driver takes part through five optional
-  hooks of `driver_nic_ops_ext_t`. Whatever the device does not take, the
-  stack completes in software (`svc_net_offload_sw_complete`,
-  `svc_net_offload_vlan_insert` / `_extract`), so the frame on the wire
-  is complete on every path. Commands: `nic_offload` (status / on / off /
-  tso-test / selftest) and `nic_vlan` (tag / filter).
-- RTL8139 (PCI revision >= 0x20): the C+ descriptor datapath - C+CR
-  RxVLAN / RxChkSum, Tx descriptors with TAGC + VLAN_TAG,
-  IPCS / TCPCS / UDPCS and LGSEN + MSS. It is switched on only on
-  request (`nic_offload on ...`); the non-Plus path stays the default.
-  There is no VID filter register in this silicon: the filter is done by
-  the stack (with the filter on, only the VIDs in the table are
-  received).
-- RTL8169/8110, RTL8168/8111, RTL8125, RTL8126 (`drv_net_rtl8169.c`):
-  both descriptor generations - IPCS / UDPCS / TCPCS and LGSEN + MSS per
-  the RTL8169 datasheet (A grade), IPv4 / TCP / UDP checksum and "giant
-  send IPv4" per the mainline driver for 8102E and 8168C onward
-  (B grade) - gated per descriptor; one descriptor per frame, so a
-  large-send frame is limited to MaxTxPacketSize (8064 B, 4992 B from
-  the 8111E-VL on). Receive de-tagging and the receive checksum verdict
-  are reported as the C+CR read-back shows them.
-- LRO: no chip of either family coalesces received segments in silicon
-  (neither datasheet lists it, neither reference driver implements it),
-  so the capability bit is not advertised.
+- 栈接口 `services/net/interface/svc_net_offload.h`（NAK 名 `svc_<net>_<offload>`；仅有声明，实现在 `services/net/src/svc_net_offload.c`）：能力位、逐帧的发送请求（`vlan_tag` / `vlan_tci`、`csum_ip` / `csum_l4`、`tso` / `mss`）、逐帧的接收报告（标签、校验和判定）、VID 过滤器和计数器。驱动通过 `driver_nic_ops_ext_t` 的五个可选钩子参与。设备不接手的部分，由栈在软件中补全（`svc_net_offload_sw_complete`、`svc_net_offload_vlan_insert` / `_extract`），所以线路上的帧在每一条路径上都是完整的。命令：`nic_offload`（status / on / off / tso-test / selftest）和 `nic_vlan`（tag / filter）。
+- RTL8139（PCI 修订版 >= 0x20）：C+ 描述符数据通路——C+CR RxVLAN / RxChkSum，带 TAGC + VLAN_TAG 的 Tx 描述符，IPCS / TCPCS / UDPCS 以及 LGSEN + MSS。它只在被请求时才开启（`nic_offload on ...`）；非 Plus 路径仍是默认。这颗硅片里没有 VID 过滤寄存器：过滤由栈来完成（过滤器打开时，只接收表中的那些 VID）。
+- RTL8169/8110、RTL8168/8111、RTL8125、RTL8126（`drv_net_rtl8169.c`）：两代描述符——按 RTL8169 数据手册（A 级）的 IPCS / UDPCS / TCPCS 和 LGSEN + MSS，以及按主线驱动中面向 8102E 和 8168C 及之后版本的 IPv4 / TCP / UDP 校验和与"giant send IPv4"（B 级）——逐描述符门控；每帧一个描述符，所以大发送帧受限于 MaxTxPacketSize（8064 B，从 8111E-VL 起为 4992 B）。接收去标签和接收校验和判定按 C+CR 回读所显示的样子报告。
+- LRO：两个家族中没有任何一颗芯片在硅片内合并收到的分段（两份数据手册都没有列出它，两个参考驱动也都没有实现它），所以能力位没有被通告。
 
-**Dynamically verified on QEMU's `rtl8139`** - the only Realtek model,
-and it emulates the C+ mode (it reports revision 0x20). The numbers below
-are from the run on the released code
-(`evidence/wp-11b-fix1/ki13/offload-cplus/cplus.log.txt` and
-`cplus.pcap.txt`). Evidence in
-`evidence/wp-11b-fix1/ki13/offload-cplus/` and `evidence/wp-11b-fix1/ki13/vlan-two-guests/`:
-`nic_offload selftest` 3/3 (tag insert/extract, software TCP and UDP
-completion); with every offload on, a DNS query and a 1 MiB TCP transfer
-whose every frame the device checksummed (992 frames by the driver's
-counter), and the peer received the byte stream intact; two large-send
-frames (MSS 1460 / 8192 B and MSS 512 / 4096 B) left the device as
-6 + 8 segments with continuous sequence numbers; 2002 frames of the
-guest in the capture, `bad_ip=0 bad_l4=0`; a VLAN tag of VID 100 on four
-frames. Two guests on a socket netdev (`fix1_vlan_two_vm.py`, 13 steps
-S0-S6): untagged baseline, hardware tag + hardware strip, VID filter
-drop and admit, tagged replies dropped and admitted by the other side,
-software tag + software strip with both NICs back in non-Plus mode,
-tags off.
+**在 QEMU 的 `rtl8139` 上做了动态验证**——这是唯一的 Realtek 模型，而且它模拟 C+ 模式（它报告修订版 0x20）。下面的数字来自在已发行代码上的那次运行（`evidence/wp-11b-fix1/ki13/offload-cplus/cplus.log.txt` 和 `cplus.pcap.txt`）。证据在 `evidence/wp-11b-fix1/ki13/offload-cplus/` 和 `evidence/wp-11b-fix1/ki13/vlan-two-guests/` 中：`nic_offload selftest` 3/3（标签插入/提取，软件 TCP 和 UDP 补全）；在所有卸载都打开的情况下，一次 DNS 查询和一次 1 MiB 的 TCP 传输，其每一帧都由设备计算了校验和（按驱动的计数器为 992 帧），对端收到的字节流完好无损；两个大发送帧（MSS 1460 / 8192 B 和 MSS 512 / 4096 B）以 6 + 8 个段离开设备，序号连续；抓包中该客户机的帧有 2002 个，`bad_ip=0 bad_l4=0`；四帧上带有 VID 100 的 VLAN 标签。两个客户机挂在 socket netdev 上（`fix1_vlan_two_vm.py`，13 个步骤 S0-S6）：无标签基线、硬件标签 + 硬件剥离、VID 过滤的丢弃与放行、带标签的回包被另一边丢弃和放行、软件标签 + 软件剥离且两块 NIC 都回到非 Plus 模式、标签关闭。
 
-**Not emulable - environment-limit records, not "passed":** (a) the
-RTL8169 family offload: three attempts and the clause-by-clause
-compliance check in KI-WP11B-06 (clauses K01-K22 of
-`evidence/wp-11b-fix1/env-limit/source-compliance-check.txt`; the RTL8139 C+
-register facts of the dynamically verified part are clauses K30-K38 of the same
-file), 真机待验;
-(b) the receive checksum verdict of the RTL8139: QEMU's model writes no
-PID / IPF / TCPF bits, so the driver reports `checked=0` for every frame
-(`rx(csum checked-bad/vlan)=0-0/...` in the transcripts), 真机待验;
-(c) LRO: none in silicon.
+**无法模拟——是环境受限记录，而不是“通过”：**（a）RTL8169 家族的卸载：三次尝试以及 KI-WP11B-06 中的逐条款合规检查（`evidence/wp-11b-fix1/env-limit/source-compliance-check.txt` 的 K01-K22 条款；动态验证部分的 RTL8139 C+ 寄存器事实是同一文件的 K30-K38 条款），真机待验；（b）RTL8139 的接收校验和判定：QEMU 的模型不写 PID / IPF / TCPF 位，所以驱动对每一帧都报告 `checked=0`（记录中的 `rx(csum checked-bad/vlan)=0-0/...`），真机待验；（c）LRO：硅片内没有。
 
-**Found and fixed while verifying it.** (1) `nic_vlan filter add <vid>`
-took the VID from the wrong word of the argument line and always
-printed the usage. (2) The tag word of a C+ receive descriptor was read
-before the status word showed the descriptor complete; QEMU's model
-writes the status word first and the tag word right after it, so one
-de-tagged frame of a run was reported as untagged and passed the VID
-filter (the two-guest test, S4, "one reply of four passed"). The tag
-word is read only after OWN is seen clear now. (3) The software VLAN tag
-insertion overwrote the EtherType instead of moving it. (4) The software
-completion looked for the EtherType at the wrong offset.
+**在验证过程中发现并修复的问题。**（1）`nic_vlan filter add <vid>` 从参数行的错误字中取 VID，并且总是打印用法。（2）C+ 接收描述符的标签字在状态字显示描述符完成之前就被读取；QEMU 的模型先写状态字、紧接着写标签字，所以一次运行中有一个已被去标签的帧被报告为无标签并通过了 VID 过滤器（双客户机测试，S4，"one reply of four passed"）。现在只在看到 OWN 已清零之后才读取标签字。（3）软件 VLAN 标签插入覆盖了 EtherType，而不是把它移走。（4）软件补全在错误的偏移处查找 EtherType。
 
-**Environment facts relied upon, not defects:** QEMU user-mode
-networking drops 802.1Q-tagged frames, so a tagging guest gets no answer
-from the host (the two-guest VLAN test uses a socket netdev instead).
-The SYN of a connect is not retransmitted while `net_connect()` waits
-for the SYN-ACK (stock behaviour, unchanged; see KI-WP11B-08).
+**所依赖的环境事实，而非缺陷：** QEMU 的用户态网络会丢弃带 802.1Q 标签的帧，所以打标签的客户机从主机得不到应答（双客户机 VLAN 测试改用 socket netdev）。连接的 SYN 在 `net_connect()` 等待 SYN-ACK 期间不会重传（原有行为，未改动；见 KI-WP11B-08）。
 
-### KI-WP11B-08（WP-11b，本次发现并修复，既有 TCP 栈缺陷）：定时器中断的轮询与线程的 TCP 发送序列竞争
+### WP-11b-P1-08-tcp-timer-poll-races-send-Fixed（WP-11b，本次发现并修复，既有 TCP 栈缺陷）：定时器中断的轮询与线程的 TCP 发送序列竞争
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` | 旧编号：KI-WP11B-08 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** On the RTL8139 4-stream gate the first stream sometimes
-retransmitted the same 8 request bytes every RTO (0.59 s), with
-`SND.NXT` 8 bytes ahead of the bytes it had ever sent; the peer
-answered each with a duplicate ACK and the stream slowed to one segment
-per RTO. A second shape was `net_connect` timing out in SYN_SENT although
-the peer had answered the SYN. A QEMU capture showed the request twice
-on the wire at the same sequence number, 1 ms apart, then again at
-`seq+8` (`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`,
-slice 1 and 3). In the kept loop of the stock stack (4 streams x 4 MiB,
-host CPU burner next to the guest) 3 of 5 boots hit one of the two
-shapes - iterations 2 and 5 stalled, iteration 4 ended in
-`DBG-CONNTMO` / `connect FAILED` (`tcp-stock-stack-4x4mib-under-load-summary.txt`
-and the two boot logs next to it). An unloaded run of the stock stack
-was not kept, so the loop's behaviour without load is not on record.
+**现象。** 在 RTL8139 4 流门禁上，第一条流有时每个 RTO（0.59 s）都重传同样的 8 个请求字节，`SND.NXT` 比它实际发送过的字节超前 8 个字节；对端对每一次都回一个重复 ACK，这条流慢到每个 RTO 一个报文段。第二种形态是 `net_connect` 在 SYN_SENT 状态超时，尽管对端已经应答了 SYN。QEMU 抓包显示该请求以同一序号在线路上出现了两次，相隔 1 ms，之后又出现在 `seq+8`（`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`，片段 1 和 3）。在保留下来的原版协议栈循环（4 流 x 4 MiB，客户机旁运行着主机 CPU 负载程序）中，5 次启动里有 3 次命中两种形态之一——第 2 和第 5 轮迭代停滞，第 4 轮迭代以 `DBG-CONNTMO` / `connect FAILED` 结束（`tcp-stock-stack-4x4mib-under-load-summary.txt` 及其旁边的两份启动日志）。原版协议栈在无负载下的一次运行没有保留，所以该循环在无负载时的行为没有记录。
 
-**Root cause.** `net_tcp_flush_queued()` (thread context: `net_tcp_send`,
-`net_recv`, close) transmits and only then accounts the bytes in
-`rtx_sent`/`our_seq`; interrupts stay enabled across the transmit (an
-ARP miss waits for a reply). The 10 ms timer poll runs the same flush
-(the queue nudger) and the ACK slide. An interrupt landing between a
-thread's transmit and its bookkeeping transmitted the same bytes a
-second time and slid the ACK under the thread, which then counted them
-again. Serial trace of one hit (RTL8139, host CPU load):
+**根因。** `net_tcp_flush_queued()`（线程上下文：`net_tcp_send`、`net_recv`、close）先发送，之后才把字节数记入 `rtx_sent`/`our_seq`；发送期间中断保持开启（ARP 未命中时要等待应答）。10 ms 定时器轮询运行同样的冲刷（队列推动器）和 ACK 滑动。落在线程的发送与其记账之间的中断会把同样的字节再发送一次，并在该线程之下滑动 ACK，线程随后又把它们计了一次。一次命中（RTL8139，主机 CPU 负载）的串口跟踪：
 
     DBG-NUDGE-IN-TX 00000008 00000000   interrupt flush inside the thread flush
     DBG-SLIDE-IN-TX 00000008 00000008   interrupt ACK slide inside the thread flush
     DBG-TXEND 00000000 00000008         thread send ended: rtx_len 0, rtx_sent 8
     DBG-TXINCONS 00000000 00001009      rtx_seq 0x1009: every RTO re-sends 8 stale bytes
 
-The same interleaving between `net_tcp_send_raw(TCP_SYN)` and
-`our_seq += 1` made the interrupt process the SYN-ACK against the
-pre-SYN sequence number and reject it (`ack != our_seq`); this stack's
-connect budget is 300 ticks, about 0.29 s (see KI-WP11B-12), shorter
-than the peer's SYN retransmission.
+`net_tcp_send_raw(TCP_SYN)` 与 `our_seq += 1` 之间的同样交错，使中断按 SYN 之前的序号处理 SYN-ACK 并把它拒掉（`ack != our_seq`）；本协议栈的 connect 预算是 300 个 tick，约 0.29 s（见 KI-WP11B-12），比对端的 SYN 重传更短。
 
-**Fix** (`svc_net_core.c`). A thread-context send sequence owns its
-connection (`tx_busy`, published with interrupts masked): the queued
-flush, the SYN of `net_tcp_connect` and the FIN of `net_tcp_close`.
-The interrupt-context poll never touches an owned connection: the
-nudger flush and the RTO sweep skip it, and a frame addressed to it is
-put aside (one slot, `g_tcp_deferred`) and processed first by the next
-poll, so segments keep their order and no ACK is dropped or applied to
-half-updated state. The flag is cleared when the sequence is over, so
-the deferral lasts microseconds. `net_poll` learns its context from
-`net_timer_cb` (`g_net_poll_in_irq`).
+**修复**（`svc_net_core.c`）。线程上下文的发送序列持有它的连接（`tx_busy`，在中断屏蔽状态下发布）：队列冲刷、`net_tcp_connect` 的 SYN 和 `net_tcp_close` 的 FIN。中断上下文的轮询从不触碰已被持有的连接：推动器冲刷和 RTO 扫描都跳过它，发往它的帧会被搁置（一个槽位，`g_tcp_deferred`），并由下一次轮询最先处理，因此各报文段保持其顺序，没有 ACK 被丢弃或应用到只更新了一半的状态上。序列结束时该标志被清除，所以搁置只持续几微秒。`net_poll` 从 `net_timer_cb`（`g_net_poll_in_irq`）得知自己的上下文。
 
-**Verification.** 5 boots x 3 runs of `nic_thru 10.0.2.2 8902 16 4`
-(4 streams x 16 MiB) with a host CPU burner: 15/15 `byte verification
-100% PASS`, 0 stalls, 0 inconsistent send accounting (trace line
-absent); rates 9.1-12.8 MiB/s (`tcp-fixed-stack-4x16mib-under-load-summary.txt`).
-A sixth boot hit the fork-time fault of KI-WP11B-11 before its first
-command. The hit itself - `DBG-NUDGE-IN-TX`, `DBG-SLIDE-IN-TX`,
-`DBG-TXEND`, `DBG-TXINCONS` in one boot - is in
-`tcp-race-hit-serial-trace-boot.log.txt`. The spec shapes on the final
-tree are in `evidence/wp-11b-realtek-wired-nic/`.
+**验证。** 在主机 CPU 负载程序运行时，5 次启动 x 3 轮 `nic_thru 10.0.2.2 8902 16 4`（4 流 x 16 MiB）：15/15 `byte verification 100% PASS`，0 次停滞，0 次发送记账不一致（跟踪行缺席）；速率 9.1-12.8 MiB/s（`tcp-fixed-stack-4x16mib-under-load-summary.txt`）。第六次启动在其第一条命令之前就命中了 KI-WP11B-11 的 fork 时故障。命中本身——一次启动中的 `DBG-NUDGE-IN-TX`、`DBG-SLIDE-IN-TX`、`DBG-TXEND`、`DBG-TXINCONS`——在 `tcp-race-hit-serial-trace-boot.log.txt` 中。最终代码树上的规格形态在 `evidence/wp-11b-realtek-wired-nic/` 中。
 
-**Correction (WP-11b-fix1, see KI-WP11B-17).** The "put aside" part of
-this fix never ran: `net_tcp_frame_owned()` looked its connection up with
-the two ports swapped and matched nothing, so the interrupt poll kept
-processing frames of owned connections. The nudger and RTO rules (they
-test `tx_busy` directly) worked. The second shape above - a SYN-ACK
-rejected inside `net_tcp_connect()` - therefore stayed open at about one
-connect in 70; the 15/15 verification above could not tell
-the difference: at about one failed connect in 70, 15 boots of four connects pass
-by probability alone (about 40 %). Fixed in WP-11b-fix1.
+**更正（WP-11b-fix1，见 KI-WP11B-17）。** 该修复中“搁置”的那部分从未运行：`net_tcp_frame_owned()` 查找连接时把两个端口弄反了，什么也匹配不上，所以中断轮询继续处理已被持有连接的帧。推动器和 RTO 规则（它们直接检测 `tx_busy`）是有效的。因此上面的第二种形态——在 `net_tcp_connect()` 内部被拒的 SYN-ACK——仍然存在，频率约为每 70 次 connect 一次；上面的 15/15 验证分辨不出这个差别：按大约每 70 次 connect 失败一次的频率，15 次启动、每次四次 connect 仅凭概率就能通过（约 40 %）。已在 WP-11b-fix1 修复。
 
-### KI-WP11B-09（WP-11b，本次发现并修复，既有 TCP 栈缺陷）：把 rx_buf 填到最后一字节的报文被丢弃且不发 ACK
+### WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed（WP-11b，本次发现并修复，既有 TCP 栈缺陷）：把 rx_buf 填到最后一字节的报文被丢弃且不发 ACK
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed` | 旧编号：KI-WP11B-09 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** Bulk TCP over the RTL8139 model ran at 0.12-0.47 MiB/s in
-every shape, and a 4-stream run could slow to about 1.4 KiB/s (one
-1440-byte segment every 0.59 s = the peer's RTO) until the runner's
-timeout. QEMU capture of one stalled stream: the guest advertised
-`win=1356`, the peer sent exactly 1356 bytes, the guest did not ACK,
-and from then on each peer segment arrived ahead of the hole
-(`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`,
-slice 2: packets 697-719).
+**现象。** 经 RTL8139 型号的大流量 TCP 在每种形态下都只跑到 0.12-0.47 MiB/s，而一次 4 流运行可能慢到约 1.4 KiB/s（每 0.59 s 一个 1440 字节的报文段 = 对端的 RTO），直到运行器超时。一条停滞流的 QEMU 抓包：客户机通告 `win=1356`，对端恰好发送了 1356 字节，客户机没有 ACK，从那以后对端的每个报文段都落在空洞之前（`evidence/wp-11b-realtek-wired-nic/tcp-stock-stack-wire-evidence.txt`，片段 2：包 697-719）。
 
-**Root cause.** Two receive-side rules of the stock stack.
+**根因。** 原版协议栈接收侧的两条规则。
 
-1. In-order data was taken only if `rx_len + payload_len < 8192`
-   (strict). The advertised window was the exact free space, so a peer
-   that filled the window to the last byte had its last segment dropped
-   without an ACK - the documented "acts as a zero window" branch.
-2. After that drop every following full-size segment was out of order
-   and the cache only holds segments up to 1024 bytes (`TCP_OOO_SEG`,
-   MSS is 1440/1460), so they were dropped too; recovery was one
-   segment per peer RTO.
+1. 按序数据只有在 `rx_len + payload_len < 8192` 时才被接受（严格小于）。通告的窗口就是精确的剩余空间，所以把窗口填到最后一字节的对端，其最后一个报文段被丢弃且没有 ACK——即文档中记载的 "acts as a zero window" 分支。
+2. 这次丢弃之后，后面每个满长报文段都是乱序的，而缓存只保存不超过 1024 字节的报文段（`TCP_OOO_SEG`，MSS 为 1440/1460），所以它们也被丢弃；恢复速度是对端每个 RTO 一个报文段。
 
-**Fix** (`svc_net_core.c`). The in-order test (and the cache drain)
-take a segment that ends exactly at the buffer end (`<=`). The
-advertised window keeps 64 bytes back (`TCP_RX_HEADROOM`): the stock
-"tiny non-zero window" of 64 bytes that an almost full buffer
-advertises is then always backed by real space.
+**修复**（`svc_net_core.c`）。按序检测（以及缓存排空）现在接受恰好结束在缓冲区末尾的报文段（`<=`）。通告的窗口保留 64 字节的余量（`TCP_RX_HEADROOM`）：几乎全满的缓冲区所通告的原有的“64 字节微小非零窗口”，此后总是有真实空间支撑。
 
-**Verification.** Same loop as KI-WP11B-08: 15/15 four-stream runs pass
-at 9.1-12.8 MiB/s where the stock tree ran at 0.12-0.47 MiB/s. The
-cache size itself is unchanged (a real packet loss still recovers at
-one segment per peer RTO, see KI-WP11B-13).
+**验证。** 与 KI-WP11B-08 相同的循环：15/15 的四流运行通过，速率为 9.1-12.8 MiB/s，而原版代码树跑在 0.12-0.47 MiB/s。缓存大小本身未变（真实的丢包仍然按对端每个 RTO 一个报文段的速度恢复，见 KI-WP11B-13）。
 
-### KI-WP11B-10（WP-11b，本次发现并修复，既有缺陷）：表中一有连接，`tcpstats` 就溢出其 120 字节行缓冲
+### WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed（WP-11b，本次发现并修复，既有缺陷）：表中一有连接，`tcpstats` 就溢出其 120 字节行缓冲
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed` | 旧编号：KI-WP11B-10 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b 发现并修复
 
-**Symptom.** `tcpstats` right after a transfer faulted the kernel:
-`#GP` in `memcpy` with a text fragment as the destination pointer.
+**现象。** 一次传输之后的 `tcpstats` 使内核出错：`memcpy` 中发生 `#GP`，目标指针是一段文本片段。
 
-**Root cause.** The per-connection row of `net_cmd_tcpstats` (conn
-index, state and nine numbers plus three option words and the
-localised congestion-control text) is up to 295 bytes; it was built in
-`char buf[120]`. With an empty connection table the loop body never
-ran, which is why the command had been harmless.
+**根因。** `net_cmd_tcpstats` 的每连接行（连接索引、状态和九个数字，外加三个选项字以及本地化的拥塞控制文本）最长可达 295 字节；它是在 `char buf[120]` 里构造的。连接表为空时循环体从不执行，这就是该命令此前无害的原因。
 
-**Fix.** `char buf[320]`, with the bound stated next to it.
+**修复。** `char buf[320]`，并在其旁边写明了上界。
 
-The faulting boot is kept as
-`evidence/wp-11b-realtek-wired-nic/tcp-tcpstats-overflow-boot.log.txt`
-(`rdi = 7261767474722030`, i.e. the characters "0 rttvar" used as the
-destination pointer; `rip = memcpy+5`).
+出故障的那次启动保存为 `evidence/wp-11b-realtek-wired-nic/tcp-tcpstats-overflow-boot.log.txt`（`rdi = 7261767474722030`，即字符 "0 rttvar" 被用作目标指针；`rip = memcpy+5`）。
 
-**Verification.** `tcpstats` after each of the 15 loop runs printed
-`TCP reliability stats:` and the kernel stayed up; on the final tree
-`tcpstats` ran after the 64 MiB and the 4 x 16 MiB shapes without a
-fault.
+**验证。** 15 轮循环的每一轮之后，`tcpstats` 都打印了 `TCP reliability stats:`，内核保持运行；在最终代码树上，`tcpstats` 在 64 MiB 和 4 x 16 MiB 形态之后运行，没有故障。
 
-### KI-WP11B-11（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：KI-WP11A-20 一类问题的复发——copy_user_address_space() 内 fork 时的 #GP/#PF 使内核停住
+### WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：`WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` 一类问题的复发——copy_user_address_space() 内 fork 时的 #GP/#PF 使内核停住
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed` | 旧编号：KI-WP11B-11 | 等级：P0 | 状态：已修复 | 依据：在 WP-11b-fix1 发现并修复：内核栈移出静态栈；120 次启动、7020 次 fork、0 次停机
 
-**Resolution (WP-11b-fix1) - root cause, fix and measurement are at the end
-of this entry.** The text below is the WP-11b observation, kept as written.
+**处理结果（WP-11b-fix1）——根因、修复和测量结果在本条目末尾。** 以下文字是 WP-11b 的观察记录，按当时所写保留。
 
-**What was seen.** Four boots of the WP-11b loops stopped in the same
-place: ush forks to launch the first command of the boot and the kernel
-takes an exception in the page-table copy of fork():
+**观察到的情况。** WP-11b 循环的四次启动停在了同一处：ush fork 以启动本次启动的第一条命令，内核在 fork() 的页表复制中发生异常：
 
     rip = memcpy+0x10   rdi = <fresh destination frame>
     rsi = rbp = <garbage source>   rdx = 0x1000   (rcx = 0: first chunk)
@@ -2416,211 +1950,63 @@ takes an exception in the page-table copy of fork():
     *** KERNEL PANIC: ring-0 exception 13 (#GP) / 14 (#PF) ***
       policy: HALT - system stopped (safe halt loop)
 
-| boot | command | exception | source (rsi) | host at the time |
+| 启动 | 命令 | 异常 | 源 (rsi) | 当时主机状态 |
 |---|---|---|---|---|
-| 4-stream loop x2 | `ping` | #GP | 0x0000909090909000 | host CPU burner next to the guest |
-| 4-stream loop x1 | `ping` | #PF | 0x00000000FFFFF000 | host CPU burner next to the guest |
-| final 60-boot fork stress, boot 36 | `rtl8139_test` | #GP | 0x0003411B7FC08000 | nothing else running |
+| 4 流循环 x2 | `ping` | #GP | 0x0000909090909000 | 客户机旁运行着主机 CPU 负载程序 |
+| 4 流循环 x1 | `ping` | #PF | 0x00000000FFFFF000 | 客户机旁运行着主机 CPU 负载程序 |
+| 最终的 60 次启动 fork 压力测试，第 36 次启动 | `rtl8139_test` | #GP | 0x0003411B7FC08000 | 没有其他程序在运行 |
 
-Every one of them **halted the machine**. The fault is taken in ring 0
-(inside `sys_fork`), so it is the kernel's own panic path, not a
-user-process kill; the exception number only depends on the garbage
-value (0x909090909000 and 0x3411B7FC08000 are non-canonical -> #GP,
-0xFFFFF000 is canonical but unmapped -> #PF). Under the burner about 3 %
-of the 4-stream boots hit it; in the final unloaded 60-boot loop 1 of
-60 did.
+其中每一次都**使机器停机**。该故障发生在 ring 0（`sys_fork` 内部），所以走的是内核自己的 panic 路径，不是杀死用户进程；异常号只取决于垃圾值（0x909090909000 和 0x3411B7FC08000 是非规范地址 -> #GP，0xFFFFF000 是规范地址但未映射 -> #PF）。在负载程序运行时，约 3 % 的 4 流启动命中了它；在最终的无负载 60 次启动循环中，60 次里有 1 次命中。
 
-**Where the garbage comes from.** `copy_user_address_space()`
-(core_usermode.c) walks the parent's page tables by casting the entry's
-physical address to a pointer (relying on the identity map) and copies
-each present user page with `memcpy((void*)dst_phys, (void*)src_phys,
-0x1000)`. The value it masked was not a page-table entry at all, so
-either the table page read did not return the frame's real content or
-the entry did not describe a mapped frame. WP-10a/10c already reserve
-the 0x400000-0x600000 window and the kernel-tail sliver for exactly this
-kind of aliasing (core_mm_pmm.c), which is why these hits are rare; the
-remaining path was not found. Nothing in the Realtek NIC or net stack
-code is on the stack. Not fixed here: it is outside this package and
-needs the MM owner's page-table lifetime review.
+**垃圾值的来源。** `copy_user_address_space()`（core_usermode.c）把页表项的物理地址强制转换成指针（依赖恒等映射）来遍历父进程的页表，并用 `memcpy((void*)dst_phys, (void*)src_phys, 0x1000)` 复制每个存在的用户页。它掩码取出的值根本不是一个页表项，所以要么是页表页的读取没有返回该帧的真实内容，要么是该页表项并没有描述一个已映射的帧。WP-10a/10c 已经为这种别名问题预留了 0x400000-0x600000 窗口和内核尾部的那一小片（core_mm_pmm.c），这就是这些命中很少发生的原因；剩下的那条路径没有找到。栈上没有任何 Realtek 网卡或网络栈代码。此处未修复：它在本包范围之外，需要 MM 负责人对页表生命周期进行审查。
 
-**Result of the 60-boot fork stress on the delivered tree: 59 OK,
-1 halted (boot 36)** - `evidence/wp-11b-realtek-wired-nic/
-fork-stress-60boots.txt` lists every boot,
-`fork-stress-final-boot36.log.txt` holds the complete serial log with
-registers and the stack scan, and `tcp-fault-boot-under-load.log.txt`
-holds one of the loaded-loop hits (the #PF shape). A 1-in-60 boot that
-ends in a kernel halt is not acceptable for a daily-use system; whether
-to open a dedicated fix is the user's decision.
+**在交付的代码树上进行 60 次启动 fork 压力测试的结果：59 次正常，1 次停机（第 36 次启动）** - `evidence/wp-11b-realtek-wired-nic/fork-stress-60boots.txt` 列出了每一次启动，`fork-stress-final-boot36.log.txt` 保存了带寄存器和栈扫描的完整串口日志，`tcp-fault-boot-under-load.log.txt` 保存了带负载循环中的一次命中（#PF 形态）。60 次启动里出现 1 次以内核停机告终的启动，对一个日常使用的系统来说是不可接受的；是否开启一项专门的修复由用户决定。
 
-**Root cause (WP-11b-fix1) - measured.** `__boot_pd` of
-`core_boot_entry.S` is four 4 KiB page-directory tables (16 KiB, the 4 GiB
-identity map) with the static 32 KiB boot stack directly above them, so the
-tail of page directory #3 (the 3-4 GiB window) ends exactly at
-`__boot_stack_bottom`. The same place overflowed before (the K-11 comment
-there: a 16 KiB stack, 528 bytes of headroom on a failing boot; fixed then
-by doubling the stack). After the PMM and heap are up, `kmain` calls
-`aml_load_table_phys(acpi_dsdt_phys())` and the AML interpreter nests
-methods: one level costs 1824 bytes (on the build 642 kernel ELF:
-`exec_one_term` frame 1040 + `call_method` 752 + `exec_range` 32;
-`AML_MAX_CALL_DEPTH` is 16), up to 29184 bytes of nesting on a 32768-byte
-stack. A watermark probe in two instrumented boots before the fix read the
-same number: `first-fork lowest=0x...3eb050 used_of_stack=32688
-headroom=80` (`evidence/wp-11b-fix1/ki11/stack-watermark/`). A timer
-interrupt that arrives at that depth pushes its own frames below the stack
-bottom, into the tail of page directory #3. In the two instrumented boots
-that hit, the entries 56 to 152 bytes below the stack bottom held
-`core_sched_tick+0x2b` / `+0x1eb`, `arch_isr_common+0x27` and two
-addresses inside the boot stack - return addresses of the timer interrupt
-path itself, checked against the kernel ELF of the very debug ISO that ran
-(`evidence/wp-11b-fix1/ki11/hit-debug5-boot12-symbol-check.txt`,
-`hit-debug6-boot8-symbol-check.txt`). The kernel's own LAPIC entry there
-(re-mapped later by `arch_lapic.c`; inferred, since it lies inside the
-overwritten range yet was not reported damaged) keeps working, but every
-later user address space copies the damaged directory, and the page-table
-walk of `copy_user_address_space()` follows text addresses as if they were
-page tables - the #GP/#PF of the table above. It is not an allocator fault:
-a shadow of every PMM allocation and free of two instrumented runs showed no
-double allocation and no free of an unowned frame
-(`evidence/wp-11b-fix1/ki11/pmm-shadow-debug5/`, `pmm-shadow-debug6/`; 60
-boots each, one hit each: boot 12 and boot 8). The "nothing else running"
-boot 36 of the table needed no host load: 80 bytes of headroom fail as soon
-as one interrupt lands at the deepest point. Measured on this QEMU machine
-only; other firmware (other DSDTs, other nesting depths) was not measured.
+**根因（WP-11b-fix1）——已测量。** `core_boot_entry.S` 的 `__boot_pd` 是四张 4 KiB 的页目录表（16 KiB，即 4 GiB 恒等映射），其上方紧挨着静态的 32 KiB 启动栈，所以页目录 #3（3-4 GiB 窗口）的尾部恰好结束在 `__boot_stack_bottom`。同一位置以前溢出过（那里的 K-11 注释：16 KiB 的栈，在一次失败的启动上余量为 528 字节；当时通过把栈加倍修复）。PMM 和堆就绪之后，`kmain` 调用 `aml_load_table_phys(acpi_dsdt_phys())`，AML 解释器对方法逐层嵌套：一层占用 1824 字节（在构建 642 的内核 ELF 上：`exec_one_term` 帧 1040 + `call_method` 752 + `exec_range` 32；`AML_MAX_CALL_DEPTH` 为 16），在一个 32768 字节的栈上最多嵌套 29184 字节。修复前两次插桩启动中的水位探针读到了同一个数：`first-fork lowest=0x...3eb050 used_of_stack=32688 headroom=80`（`evidence/wp-11b-fix1/ki11/stack-watermark/`）。在这一深度到来的定时器中断会把它自己的帧压到栈底之下，进入页目录 #3 的尾部。在命中的那两次插桩启动中，栈底之下 56 到 152 字节处的页表项保存的是 `core_sched_tick+0x2b` / `+0x1eb`、`arch_isr_common+0x27` 和两个启动栈内的地址——定时器中断路径自身的返回地址，已对照实际运行的那张 debug ISO 的内核 ELF 核实（`evidence/wp-11b-fix1/ki11/hit-debug5-boot12-symbol-check.txt`、`hit-debug6-boot8-symbol-check.txt`）。内核自己在这里的 LAPIC 项（之后由 `arch_lapic.c` 重新映射；这是推断，因为它位于被覆盖的范围内却没有被报告为损坏）仍在工作，但此后每个用户地址空间都复制这份已损坏的目录，`copy_user_address_space()` 的页表遍历就把文本地址当成页表来走——即上表中的 #GP/#PF。这不是分配器故障：对两次插桩运行中每一次 PMM 分配和释放所做的影子记录显示，没有重复分配，也没有释放不属于任何人的帧（`evidence/wp-11b-fix1/ki11/pmm-shadow-debug5/`、`pmm-shadow-debug6/`；各 60 次启动，各命中一次：第 12 次启动和第 8 次启动）。表中“没有其他程序在运行”的第 36 次启动不需要主机负载：80 字节的余量，只要有一个中断落在最深处就会失效。仅在这台 QEMU 机器上测量；其他固件（其他 DSDT、其他嵌套深度）没有测量。
 
-**Fix.** Right after `mem_vmm_init()` `kmain` moves off the static
-stack: it takes 128 KiB of PMM memory for a new kernel stack with an
-unmapped guard page below it and continues in `kmain_late()` on it
-(`arch_boot_run_on_stack`, `arch_boot_stack.S`). On the same boot the
-ACPI recursion then uses 32576 of those bytes with 94400 bytes left
-(the static stack had 1344 bytes left at its deepest point).
+**修复。** `mem_vmm_init()` 之后 `kmain` 立即离开静态栈：它从 PMM 内存中取 128 KiB 作为新的内核栈，其下方是一个未映射的保护页，并在该栈上于 `kmain_late()` 中继续运行（`arch_boot_run_on_stack`、`arch_boot_stack.S`）。在同一次启动中，ACPI 递归随后使用了这些字节中的 32576 个，还剩 94400 字节（静态栈在其最深处只剩 1344 字节）。
 
-**Measured.** On the released code (build 642), two runs of 60 boots x 60
-launches, every boot's complete serial log kept and audited line by line
-(`fix1_fork_audit.py`; the loop script's own `forks=60` is its argument, not
-a count). Second run, made on its own: 60 boots, every boot ran all 60
-launches - 3600 forks, 0 kernel panics, 0 lost prompts
-(`evidence/wp-11b-fix1/ki11/final-60boots-rerun/`). First run, inside the
-full regression chain: 60 boots, of which 3 came up without programs
-(KI-WP11B-13 item 3: boots 4 and 11 with `L1 apps: 0 program(s)`, boot 32
-with `NO MEDIUM`; no launch, so no fork happened in them) and 57 ran all 60
-launches - 3420 forks, 0 panics, 0 lost prompts
-(`evidence/wp-11b-fix1/ki11/final-60boots/`). Together: 120 boots, 3 without
-programs, 7020 forks, 0 halts. On the fix as first built (an instrumented
-build): 59 of 60 boots ran 60 launches (3540, no report), 1 boot came up
-without programs (`evidence/wp-11b-fix1/ki11/intermediate-60boots/`). Before
-the fix the same loop reported the damaged page directory in 1 of 56 boots
-that had programs (`pmm-shadow-debug5/`) and in 1 of 55 (`pmm-shadow-debug6/`).
-Not masked by luck: the distance to the overflow went from 80 bytes to 94 KiB.
+**测量结果。** 在已发布的代码（构建 642）上，做了两轮各 60 次启动 x 60 次 launch 的运行，每次启动的完整串口日志都保留下来并逐行审计（`fix1_fork_audit.py`；循环脚本自己的 `forks=60` 是它的参数，不是计数）。第二轮单独进行：60 次启动，每次启动都跑完了全部 60 次 launch——3600 次 fork，0 次内核 panic，0 个丢失的提示符（`evidence/wp-11b-fix1/ki11/final-60boots-rerun/`）。第一轮在完整的回归链内进行：60 次启动，其中 3 次启动后没有程序（KI-WP11B-13 第 3 项：第 4 和第 11 次启动带 `L1 apps: 0 program(s)`，第 32 次启动带 `NO MEDIUM`；没有 launch，所以其中没有发生 fork），57 次跑完了全部 60 次 launch——3420 次 fork，0 次 panic，0 个丢失的提示符（`evidence/wp-11b-fix1/ki11/final-60boots/`）。合计：120 次启动，3 次没有程序，7020 次 fork，0 次停机。在最初构建的修复版本（一个插桩构建）上：60 次启动中 59 次跑了 60 次 launch（3540，无报告），1 次启动后没有程序（`evidence/wp-11b-fix1/ki11/intermediate-60boots/`）。修复前，同一循环在有程序的 56 次启动中有 1 次报告了页目录损坏（`pmm-shadow-debug5/`），在 55 次中有 1 次（`pmm-shadow-debug6/`）。并非被运气掩盖：距溢出的距离从 80 字节变成了 94 KiB。
 
-**What is NOT claimed.** The recursion depth of the AML interpreter is
-unchanged (16 levels, about 1.8 KiB per level); with the new stack it is
-no longer near any limit, but the interpreter was not made iterative.
+**未声称的内容。** AML 解释器的递归深度未变（16 层，每层约 1.8 KiB）；有了新栈之后它不再接近任何限制，但解释器没有被改成迭代式的。
 
-### KI-WP11B-12（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：网络超时按 1024 Hz 计数节拍，而计算却用 OC_TIMER_HZ = 100
+### WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：网络超时按 1024 Hz 计数节拍，而计算却用 OC_TIMER_HZ = 100
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed` | 旧编号：KI-WP11B-12 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix1 发现并修复
 
-`core_timer_ticks()` increments once per RTC periodic interrupt
-(`core_timer_rtc_tick`, "1024 Hz"), while `OC_TIMER_HZ` is 100 (the PIT
-fallback). Measured on the RTL8139 gate: 1024 ticks per 100 network
-timer callbacks, which are 10 ms apart. Every tick-based budget in the
-network stack is therefore about ten times shorter than its comment
-says: `net_tcp_connect` waits 300 ticks = 0.29 s, TIME_WAIT dwells
-1000 ticks = 1 s, the initial RTO is 29 ms, `nic_thru`'s "300 s" stall
-bound is 29 s. The stack works with the shorter values, but they make a
-lost SYN-ACK unrecoverable inside the connect budget (KI-WP11B-08).
+`core_timer_ticks()` 每个 RTC 周期中断递增一次（`core_timer_rtc_tick`，"1024 Hz"），而 `OC_TIMER_HZ` 是 100（PIT 回退）。在 RTL8139 门禁上测量：每 100 次网络定时器回调 1024 个 tick，回调之间相隔 10 ms。因此协议栈中每个基于 tick 的预算都比其注释所说的短约十倍：`net_tcp_connect` 等待 300 个 tick = 0.29 s，TIME_WAIT 停留 1000 个 tick = 1 s，初始 RTO 为 29 ms，`nic_thru` 的 "300 s" 停滞界限为 29 s。协议栈用这些较短的值也能工作，但它们使丢失的 SYN-ACK 在 connect 预算内无法恢复（KI-WP11B-08）。
 
-**Fix (WP-11b-fix1).** One unit under both tick sources: the tick counter
-is derived from the millisecond counter (`g_tick_count = g_boot_ms /
-OC_TIMER_MS_PER_TICK` in `core_timer.c`, one tick per 10 ms) instead of
-being incremented once per RTC interrupt. The RTC rate is now private to
-`core_timer.c`; nothing else was changed, no budget constant was touched.
+**修复（WP-11b-fix1）。** 在两种 tick 源之下统一为一个单位：tick 计数器改为由毫秒计数器导出（`core_timer.c` 中的 `g_tick_count = g_boot_ms / OC_TIMER_MS_PER_TICK`，每 10 ms 一个 tick），而不是每个 RTC 中断递增一次。RTC 频率现在只在 `core_timer.c` 内部使用；其他什么都没有改，没有任何预算常量被触碰。
 
-**Measured before and after** with the same script, two guests on a
-socket netdev and the peer frozen with the QEMU monitor so that nothing
-answers (wall time of each command; `fix1_tick_timing.py`). Before: an
-ISO of the previously delivered source (6d1ffd635, the same source as the
-634 release). After: the release build 642
-(`evidence/wp-11b-fix1/ki12/ki12-tick-before-6d1ffd63.log.txt`,
-`ki12/tick-after.log.txt`):
+**修复前后的测量**用同一脚本进行：两个客户机在一个 socket netdev 上，并用 QEMU 监视器把对端冻结，使得没有任何应答（每条命令的挂钟时间；`fix1_tick_timing.py`）。修复前：先前交付的源码（6d1ffd635，与 Release 634 相同的源码）的一个 ISO。修复后：Release 构建 642（`evidence/wp-11b-fix1/ki12/ki12-tick-before-6d1ffd63.log.txt`、`ki12/tick-after.log.txt`）：
 
-| what is waited for | comment in the code | before | after |
+| 等待的对象 | 代码中的注释 | 之前 | 之后 |
 |---|---|---|---|
-| the kernel's own counters (`stats`) | 1 tick = 10 ms | 1023.96 ticks per second | 100.01 ticks per second |
-| ICMP echo wait, 4 x 3000 ms | 12.0 s | 1.26 s | 12.11 s |
-| ARP resolve, 4 x 300 ticks | "3 seconds at 100Hz = 300 ticks" | 1.26 s | 13.03 s |
-| TCP connect, 300 ticks | "3 second timeout" | 0.33 s | 3.11 s |
-| DHCP, 3 x 800 ms | wall-clock ms | 2.51 s | 2.69 s |
+| 内核自己的计数器（`stats`） | 1 tick = 10 ms | 1023.96 ticks per second | 100.01 ticks per second |
+| ICMP echo 等待，4 x 3000 ms | 12.0 s | 1.26 s | 12.11 s |
+| ARP 解析，4 x 300 ticks | "3 seconds at 100Hz = 300 ticks" | 1.26 s | 13.03 s |
+| TCP connect，300 ticks | "3 second timeout" | 0.33 s | 3.11 s |
+| DHCP，3 x 800 ms | wall-clock ms | 2.51 s | 2.69 s |
 
-DHCP was already wall-clock (it converts with `core_timer_now_ms()`), and
-is unchanged - shown as the control. ARP, ICMP and TCP now wait what
-their comments say; the 1 to 9 per cent they wait beyond the comment was
-not attributed separately. After the fix a first `nic_thru` connect right
-after `dhcp` - to a host whose ARP entry does not exist yet - succeeded in
-every boot that attempted one, without a priming ping: two loops of 20
-boots in C+ mode and two of 12 boots in non-Plus mode, 62 of 62 connects
-(`fix1_connect_stress.sh`, `evidence/wp-11b-fix1/ki12/ki12-connect-stress-*/`;
-two boots of the 64 came up without programs or without a medium and
-attempted nothing). That also retires item 1 of KI-WP11B-13.
+DHCP 本来就按挂钟时间计算（它用 `core_timer_now_ms()` 换算），没有变化——作为对照列出。ARP、ICMP 和 TCP 现在等待的时间与其注释一致；它们超出注释多等的那 1% 到 9% 没有单独归因。修复之后，紧跟在 `dhcp` 之后、在一个 ARP 表项尚不存在的主机上进行的第一次 `nic_thru` connect，在每一次尝试它的启动中都成功了，无需预热 ping：C+ 模式下两轮各 20 次启动，非 Plus 模式下两轮各 12 次启动，62 次 connect 中的 62 次（`fix1_connect_stress.sh`、`evidence/wp-11b-fix1/ki12/ki12-connect-stress-*/`；64 次启动中有两次启动后没有程序或没有介质，什么也没有尝试）。这也了结了 KI-WP11B-13 的第 1 项。
 
-The protocol joint test after the fix (ARP / DHCP / DNS / ICMP / HTTP,
-then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
+修复之后的协议联测（ARP / DHCP / DNS / ICMP / HTTP，随后是 HTTPS 和 SSH）记录在 WP-11b-fix1 结项报告中。
 
-### KI-WP11B-13（WP-11b，观察到，未修复，本次包之外的既有行为）：Realtek 测试者在真实网线上会遇到的三件事
+### WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed（WP-11b，观察到，未修复，本次包之外的既有行为）：Realtek 测试者在真实网线上会遇到的三件事
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed` | 旧编号：KI-WP11B-13 | 等级：P2 | 状态：已修复 | 依据：四项全部关闭：第 1 项由 KI-WP11B-12 的修复解决（WP-11b-fix1）；第 2、3、4 项在 WP-11b-fix2 修复（本条目的 fix2 状态块）
 
-1. **Cold ARP.** `net_connect` to a host whose ARP entry is absent
-   failed after three ARP exchanges inside its (short, KI-WP11B-12)
-   budget; the first `ping <host>` primes the cache and every later
-   connect works. All WP-11b gates prime ARP with a ping first.
-   Resolved by the KI-WP11B-12 fix (WP-11b-fix1): with the real 3 s
-   budget the connect succeeds without a priming ping.
-2. **Loss recovery.** The out-of-order cache holds four segments of at
-   most 1024 bytes; full-size segments are not cached. On a link with
-   real packet loss each lost full-size segment is recovered by a peer
-   RTO (about one segment per RTO). QEMU user networking loses no
-   frames, so this only matters on hardware (真机待验).
-3. **Boot without programs.** One boot of a 60-boot loop (earlier
-   session) came up with `cd0` unregistered (`block devices: 0
-   registered`, no L1 programs) and recovered on the next boot. The
-   WP-11b-fix1 loops of 2026-12-24 (`fix1_boot_census.py`, boot logs of
-   the release build 642: `evidence/wp-11b-fix1/ki13-boot/census-build642.txt`)
-   show it in two shapes - `root: NO MEDIUM - mounted empty ramfs at /`
-   (no block device registered) and `cd0` registered and the iso9660
-   volume mounted as root but `L1 apps: 0 program(s) on disk at
-   /l1apps` - and in both, `ush: command not found` for every L1 program
-   while the next boot is normal:
-   - release build 642, inside the regression chain: 6 of 136 boots
-     (4.4 %): fork-stress boots 4, 11, 32; connect-stress boots cp 13 and
-     np 7; iteration 21 of the loaded 4 x 16 MiB loop;
-   - release build 642, the re-runs made afterwards with nothing else on
-     the host: 0 of 96 boots (60-boot fork stress, 32 connect-stress
-     boots, protocol and VLAN re-runs);
-   - the instrumented and intermediate fix1 builds of the same day
-     (unfixed source plus debug output, and the first fixed build): 7 of
-     120 boots in the fork loops with the PMM shadow, 1 of 60 on the first
-     fixed build, 2 of 168 in the 4 x 16 MiB loops of that afternoon;
-   - **the previous release (build 634) in the same loop in the same
-     time window** (`evidence/wp-11b-fix1/ki13-boot/ab634-60boots/`): 1 of
-     48 boots (boot 11, `L1 apps: 0 program(s)`) - the loop was stopped
-     by hand after boot 48, which took the KI-WP11B-11 halt; the WP-11b
-     60-boot loop of the same morning had 0 of 60.
-   So it is a stock boot defect that the previous release shows as well
-   under these conditions, not something WP-11b-fix1 introduced; its
-   frequency varied between 0 % and 4 % from loop to loop on the same
-   ISO. Boot path (medium probe, L1 enumeration), not in code this
-   package touched; root cause not searched here (the logs differ from a
-   normal boot only after the driver stage: the IDE CD is not registered,
-   silently - `ATA/IDE PIO driver (LBA28) ... OK` is printed either
-   way). A boot like this counts as "not run" in any loop, never as a
-   pass; the fork-stress counts above (`fix1_fork_audit.py`) exclude it
-   from the launches.
-4. **A refused connect waits the full budget.** `net_tcp_connect()` only
-   checks for ESTABLISHED inside its 300-tick wait, so a peer that
-   answers a SYN with RST is reported as `connect FAILED` after the whole
-   3 s (0.29 s before the KI-WP11B-12 fix). Stock behaviour, not
-   changed.
+1. **冷 ARP。** `net_connect` 连到一个 ARP 表里没有条目的主机时，在它（很短的，KI-WP11B-12）的预算内经三次 ARP 交换后失败；第一次 `ping <host>` 预热了缓存，之后的每次连接都能成功。WP-11b 的所有门禁都先用 ping 预热 ARP。已由 KI-WP11B-12 的修复（WP-11b-fix1）解决：有了真实的 3 s 预算，不做预热 ping 连接也能成功。
+2. **丢包恢复。** 乱序缓存容纳 4 条至多 1024 字节的段；整段不被缓存。在有真实丢包的链路上，每一条丢失的整段都要靠对端的 RTO 来恢复（每个 RTO 约恢复一条段）。QEMU 的 user 网络不丢帧，所以这只在硬件上才有影响（真机待验）。
+3. **启动没有程序。** 60 次启动的循环（更早的会话）里有 1 次启动后 `cd0` 未注册（`block devices: 0
+   registered`，没有 L1 程序），并在下一次启动恢复。2026-12-24 的各轮 WP-11b-fix1 循环（`fix1_boot_census.py`，发行构建 642 的启动日志：`evidence/wp-11b-fix1/ki13-boot/census-build642.txt`）显示它以两种形态出现——`root: NO MEDIUM - mounted empty ramfs at /`（没有注册任何块设备），以及 `cd0` 已注册、iso9660 卷已挂载为根、但 `L1 apps: 0 program(s) on disk at
+   /l1apps`——两种形态下每个 L1 程序都是 `ush: command not found`，而下一次启动正常：
+   - 发行构建 642，在回归链内：136 次启动中 6 次（4.4 %）：fork 压力的第 4、11、32 次启动；connect 压力的 cp 第 13 次与 np 第 7 次启动；带负载的 4 x 16 MiB 循环的第 21 轮；
+   - 发行构建 642，之后在宿主机上没有其他任何东西时做的重跑：96 次启动中 0 次（60 次启动的 fork 压力、32 次 connect 压力启动、协议与 VLAN 的重跑）；
+   - 同一天的带插桩的和中间的 fix1 构建（未修复的源码加上调试输出，以及第一个已修复的构建）：带 PMM 影子的 fork 循环里 120 次启动中 7 次，第一个已修复的构建上 60 次中 1 次，那天下午的 4 x 16 MiB 循环里 168 次中 2 次；
+   - **上一个 Release（构建 634）在同一时间窗口里跑同一个循环**（`evidence/wp-11b-fix1/ki13-boot/ab634-60boots/`）：48 次启动中 1 次（第 11 次启动，`L1 apps: 0 program(s)`）——循环在第 48 次启动之后被手工停掉，那一次启动遇上了 KI-WP11B-11 的停机；同一天上午 WP-11b 的 60 次启动循环是 60 次中 0 次。
+   所以这是一个存量的启动缺陷，上一个 Release 在同样的条件下也会出现，而不是 WP-11b-fix1 引入的东西；在同一个 ISO 上，它的出现频率随循环不同在 0 % 到 4 % 之间变化。启动路径（介质探测、L1 枚举），不在本工作包碰过的代码里；根因没有在这里追查（日志与正常启动的差别只在驱动阶段之后才出现：IDE 光驱没有被注册，而且是无声的——`ATA/IDE PIO driver (LBA28) ... OK` 两种情况下都会打印）。这样的一次启动在任何循环里都计为“未运行”，从不计为通过；上面 fork 压力的那几个计数（`fix1_fork_audit.py`）都把它排除在启动次数之外。
+4. **被拒绝的连接会等满预算。** `net_tcp_connect()` 在它 300 tick 的等待里只检查 ESTABLISHED，所以对 SYN 回以 RST 的对端，要等满整个 3 s 之后才被报成 `connect FAILED`（在 KI-WP11B-12 修复之前是 0.29 s）。存量行为，未改动。
 
 > **WP-11b-fix2 状态（2026-12-25）：第 2、3、4 项已修复。** 证据在
 > `evidence/wp-11b-fix2/`。第 1 项仍以 fix1 的结论为准。
@@ -2699,115 +2085,46 @@ then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
 > 1 s 间隔重发、最多 3 次、序号不变（原来只发一次）：对端丢第 1 个 SYN，
 > 旧实现连接失败，新实现第 2 个 SYN 被应答、传输通过（`tcp/summary.txt`）。
 
-### KI-WP11B-14（WP-11b：一度当作环境与预算问题 -> WP-11b-fix1：发现并修复，是自 BUG-0075 起树内的真实缺陷）：每次安装的 SSH 主机密钥生成永不结束，SSH 端到端门在每个出厂全新的配置卷上都失败
+### WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed（WP-11b：一度当作环境与预算问题 -> WP-11b-fix1：发现并修复，是自 BUG-0075 起树内的真实缺陷）：每次安装的 SSH 主机密钥生成永不结束，SSH 端到端门在每个出厂全新的配置卷上都失败
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed` | 旧编号：KI-WP11B-14 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix1 发现并修复
 
-**Symptom (WP-11b).** In the final batch `tools/ssh_g11a_e2e.py` reported
-`FAIL sshd-listen` and `FAIL sshd-exec` on the `rtl8139` model: the
-guest printed
+**现象（WP-11b）。** 在最后一批中，`tools/ssh_g11a_e2e.py` 在 `rtl8139` 型号上报告 `FAIL sshd-listen` 和 `FAIL sshd-exec`：客户机打印了
 
     [sshd] host key generation running in background (sshd-hkgen); Ctrl+C stops WAITING only
     [sshd] generating per-installation host key (RSA-2048, one-time)...
 
-and never reached `[sshd] listening on port 22` inside the gate's
-listen budget of 600 s. Evidence:
-`evidence/wp-11b-realtek-wired-nic/ssh-g11a-e2e-rtl8139-fresh-volume.log.txt`.
+并且在门禁 600 s 的监听预算之内始终没有到达 `[sshd] listening on port 22`。证据：`evidence/wp-11b-realtek-wired-nic/ssh-g11a-e2e-rtl8139-fresh-volume.log.txt`。
 
-**What WP-11b concluded, wrongly.** "An emulator-and-budget problem":
-the keygen takes long under TCG and a 600 s budget cannot cover it. The
-one measurement of WP-11b was stopped at 0 min 00 s and proves nothing
-(`fresh-keygen-timing/`); the ">300 s" was a comment, never a reading.
+**WP-11b 得出的（错误）结论。** “一个模拟器与预算问题”：在 TCG 下密钥生成很慢，600 s 的预算覆盖不了。WP-11b 仅有的那一次测量在 0 min 00 s 处被中止，什么也证明不了（`fresh-keygen-timing/`）；">300 s" 是一条注释，从来不是一次读数。
 
-**What WP-11b-fix1 found first (still wrong).** The listen budget was
-raised to 3600 s and the prime search was given a sieve. The gate on
-build 640 then printed `generating per-installation host key` for 67
-minutes and `[g11a] FAIL sshd-listen` when the 3600 s were over
-(`evidence/wp-11b-fix1/ki14/before-build640-3600s-timeout.log.txt`). No
-budget would ever have covered it.
+**WP-11b-fix1 最先发现的（仍然错误）。** 监听预算被提高到 3600 s，素数搜索被加上了筛法。在构建 640 上，门禁随后打印 `generating per-installation host key` 达 67 分钟，并在 3600 s 结束时打印 `[g11a] FAIL sshd-listen`（`evidence/wp-11b-fix1/ki14/before-build640-3600s-timeout.log.txt`）。任何预算都永远覆盖不了它。
 
-**Root cause (WP-11b-fix1).** Three defects in `svc_net_sshd.c`, all as
-old as the per-installation keygen (BUG-0075, 2026-10-06), and each one
-of them alone stops the generation for good. No run on record ever
-generated a host key in the guest (the success line `host key generation
-took ...` appears in no earlier log).
+**根因（WP-11b-fix1）。** `svc_net_sshd.c` 中的三处缺陷，都和每次安装的密钥生成一样古老（BUG-0075，2026-10-06），其中任何一处单独就足以让生成永远停下来。记录在案的运行中，从来没有哪一次在客户机里生成出主机密钥（成功行 `host key generation took ...` 不出现在任何更早的日志中）。
 
-1. `be_shr1()` shifted the other way: towards the most significant byte,
-   a doubling that puts a zero into bit 0. Every "halve until odd" loop
-   of the keygen therefore ran forever - inside `rsa_probable_prime()`
-   (p-1 is always even) and, had it ever got there, inside
-   `rsa_modinv_e65537()`. An instrumented build printed `MR test 1
-   start` and nothing else for six minutes; the host-side replica of the
-   loop with the helper as it stood is still looping after 100001 shifts,
-   with a real right shift it ends after 5.
-2. `rsa_probable_prime()` computed "p-1" with `be_inc()`. With p+1 the
-   exponent is (p+1)/2^s, a number below p-1 that no Fermat identity
-   makes 1: a true prime never passes (host-side replica of the function
-   once the halving loop works: 12 of 12 true primes rejected as the line
-   stood, 12 of 12 accepted with p-1).
-3. `rsa_modinv_e65537()` used the "+ modulus, then halve" step of the
-   binary extended gcd, which is exact only for an odd modulus; phi is
-   even. With the halving fixed it returns a wrong d for every pair
-   (host-side replica: 200 of 200).
+1. `be_shr1()` 朝另一个方向移位：朝最高有效字节移位，这是一次翻倍，会在位 0 放入一个零。因此密钥生成中每一个“折半直到为奇数”的循环都永远运行下去——在 `rsa_probable_prime()` 内部（p-1 总是偶数），而且假如它曾经走到那一步，也会在 `rsa_modinv_e65537()` 内部。一个插桩构建打印了 `MR test 1 start`，随后六分钟内再无其他输出；用当时那个样子的辅助函数在主机侧复刻这个循环，100001 次移位之后仍在循环，而用真正的右移则在 5 次之后结束。
+2. `rsa_probable_prime()` 用 `be_inc()` 计算 "p-1"。用 p+1 时，指数是 (p+1)/2^s，一个小于 p-1 的数，没有任何费马恒等式能使它变成 1：真素数永远通不过（折半循环修好之后该函数在主机侧的复刻：在该行原样时 12 个真素数中有 12 个被拒，用 p-1 时 12 个中有 12 个被接受）。
+3. `rsa_modinv_e65537()` 用的是二元扩展 gcd 中“加模数、再折半”的那一步，它只对奇数模数精确；phi 是偶数。折半修好之后，它对每一对素数都返回错误的 d（主机侧复刻：200 个中的 200 个）。
 
-They were found one by one: by reading the function while the 3600 s gate
-was running, and each next one only after the previous one was fixed and
-the guest still did not finish. Every one was confirmed on the host with
-an exact replica of the code before anything was changed.
+它们是一个接一个找到的：在 3600 s 门禁运行期间阅读该函数，而下一处只在前一处修复、客户机仍然没有完成之后才找到。每一处在改动任何东西之前，都先在主机上用代码的精确复刻做了确认。
 
-**Fix (WP-11b-fix1).** `be_shr1()` halves; `be_dec()` gives p-1
-(`be_inc()` had no other caller and is gone); `rsa_modinv_e65537()`
-computes e^-1 modulo m, the odd part of phi = 2^a * m, by the binary
-extended gcd and lifts it bit by bit to d*e = 1 (mod 2^a) (the C function
-of the tree, compiled for the host from the source text: right for 805 of
-805 prime pairs of 1024, 256 and 40 bits and the tiny ones, and refusing
-the two pairs with 65537 | phi - `evidence/wp-11b-fix1/ki14/host-validation.txt`);
-a pair whose phi is
-divisible by 65537 gets new primes instead of a failed key. From the
-earlier fix1 commit around it: the prime search sieves a batch of 2048
-consecutive odd candidates against every prime below 65536 before any
-Miller-Rabin round, the guest reports the real cost of the generation
-(ms and the number of Miller-Rabin tests), the host key path is `/etc`
-with the legacy `/config` read as fallback, and the gate's listen budget
-is 3600 s.
+**修复（WP-11b-fix1）。** `be_shr1()` 做折半；`be_dec()` 给出 p-1（`be_inc()` 没有其他调用者，已经移除）；`rsa_modinv_e65537()` 按二元扩展 gcd 计算 e^-1 模 m 的结果（m 是 phi = 2^a * m 的奇数部分），并把它逐位提升到 d*e = 1 (mod 2^a)（代码树中的这个 C 函数，由源码文本编译到主机上运行：对 1024、256 和 40 位的 805 对素数以及那些很小的素数对中的 805 对都正确，并拒绝 65537 | phi 的那两对——`evidence/wp-11b-fix1/ki14/host-validation.txt`）；phi 能被 65537 整除的素数对会得到新的素数，而不是一个失败的密钥。来自它周围更早的 fix1 提交：素数搜索在任意一轮 Miller-Rabin 之前，先把一批 2048 个连续的奇数候选对 65536 以下的每个素数过筛；客户机报告生成的真实开销（毫秒数和 Miller-Rabin 测试次数）；主机密钥路径是 `/etc`，传统的 `/config` 作为回退读取；门禁的监听预算是 3600 s。
 
-**Measured (TCG, this host, no KVM).** On the release build (642), a factory-fresh config volume, RTL8139 model: `[sshd] host key generation took 10570 ms, Miller-Rabin tests p/q: 29/33`, then `listening on port 22`, and all five checks of `tools/ssh_g11a_e2e.py` PASS (ssh-auth, ssh-exec, sshd-listen, sshd-exec, sshd-capture-log; the whole gate 8 min 28 s, most of it the guest's one 2048-bit signature under TCG). A first measurement on the first fixed build read 4400 ms with 14/23 tests; the per-round cost differed between the two runs (about 65 ms vs about 115 ms per round) and the reason was not found. Evidence: `evidence/wp-11b-fix1/ki14/`. On real hardware the generation is expected to take well under a second - an inference, not measured.
+**测量结果（TCG，本主机，无 KVM）。** 在 Release 构建（642）上，出厂全新的配置卷，RTL8139 型号：`[sshd] host key generation took 10570 ms, Miller-Rabin tests p/q: 29/33`，随后是 `listening on port 22`，`tools/ssh_g11a_e2e.py` 的五项检查全部 PASS（ssh-auth、ssh-exec、sshd-listen、sshd-exec、sshd-capture-log；整个门禁 8 min 28 s，其中大部分是客户机在 TCG 下的一次 2048 位签名）。在第一个修好的构建上的首次测量读数是 4400 ms、14/23 次测试；两次运行的每轮开销不同（每轮约 65 ms 对约 115 ms），原因没有找到。证据：`evidence/wp-11b-fix1/ki14/`。在真机上，生成预计远少于一秒——这是推断，未测量。
 
-**Also passing, unchanged.** With keys provisioned by the repository's
-own tool `python3 tools/host_keygen_etc.py` (host-generated host key,
-client identity and authorized_keys written into `build/etc.img
-::/config/`), the guest reports `[sshd] host key: per-installation (1
-authorized key)` at once and the gate passes without any generation
-(WP-11a 5/5 and the WP-11b record were made that way).
+**同样通过，未改动。** 用仓库自己的工具 `python3 tools/host_keygen_etc.py` 配置好密钥之后（主机生成的主机密钥、客户端身份和 authorized_keys 写入 `build/etc.img::/config/`），客户机立刻报告 `[sshd] host key: per-installation (1 authorized key)`，门禁在没有任何生成的情况下通过（WP-11a 5/5 和 WP-11b 的记录就是这样做的）。
 
-### KI-WP11B-15（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：`ifconfig` 与 `netstat` 的包计数在每个已注册 NIC 驱动上都停在 0
+### WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed（WP-11b：观察到，未修复 -> WP-11b-fix1：发现并修复）：`ifconfig` 与 `netstat` 的包计数在每个已注册 NIC 驱动上都停在 0
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed` | 旧编号：KI-WP11B-15 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix1 发现并修复
 
-**Symptom.** After DHCP, a DNS query, four pings and an HTTP download,
-`ifconfig` on the `rtl8139` model printed `RX packets: 0  TX packets: 0`
-while the driver itself had counted `tx=20 rx=17` (`rtl8139`). Evidence:
-`evidence/wp-11b-realtek-wired-nic/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`.
+**症状。** 在 DHCP、一次 DNS 查询、四次 ping 和一次 HTTP 下载之后，`ifconfig` 在 `rtl8139` 型号上打印的是 `RX packets: 0  TX packets: 0`，而驱动自己已计数到 `tx=20 rx=17`（`rtl8139`）。证据：`evidence/wp-11b-realtek-wired-nic/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`。
 
-**Why.** `g_stats.rx_packets` / `tx_packets` are incremented only in the
-legacy paths (`net_virtio_recv`, `e1000_send` in `svc_net_core.c`). The
-registered-driver path returns early from `eth_send()` through
-`driver_nic_send()` and receives through `driver_nic_recv()` in
-`net_poll()` without touching the counters, so every PCI NIC driver has
-shown 0 / 0 since the drivers moved to the registry. The per-driver
-counters (`rtl8139`, `rtl8168`, `e1000e` status commands) are real.
+**原因。** `g_stats.rx_packets` / `tx_packets` 只在遗留路径里递增（`net_virtio_recv`、`e1000_send`，在 `svc_net_core.c` 中）。已注册驱动的路径从 `eth_send()` 经 `driver_nic_send()` 提前返回，并经 `driver_nic_recv()` 在 `net_poll()` 中接收，全程不碰这些计数器，所以自驱动迁移到注册表以来，每个 PCI 网卡驱动显示的都是 0 / 0。各驱动自己的计数器（`rtl8139`、`rtl8168`、`e1000e` 的 status 命令）是真实的。
 
-**Fix (WP-11b-fix1).** The two choke points through which every
-registered driver moves frames now count: `net_stats_count_tx()` in
-`driver_nic_send()` and `driver_nic_send_offload()`,
-`net_stats_count_rx()` in `driver_nic_recv()` and
-`driver_nic_recv_offload()`, and the driver's error returns are counted
-as TX errors. The legacy virtio / e1000 helpers keep their own counting,
-so nothing is counted twice.
+**修复（WP-11b-fix1）。** 每个已注册驱动搬送帧都要经过的两个必经点现在会计数：`net_stats_count_tx()` 位于 `driver_nic_send()` 和 `driver_nic_send_offload()` 中，`net_stats_count_rx()` 位于 `driver_nic_recv()` 和 `driver_nic_recv_offload()` 中，并且驱动的错误返回会被计为 TX 错误。遗留的 virtio / e1000 辅助函数保留它们自己的计数，所以没有任何东西被计数两次。
 
-**Measured (WP-11b-fix1, release build 642, `rtl8139` model, after DHCP, a DNS
-query, a ping and a 1 MiB TCP transfer; `evidence/wp-11b-fix1/ki15/`).** The
-driver's own status line and the two commands agree:
+**实测（WP-11b-fix1，发行构建 642，`rtl8139` 型号，在 DHCP、一次 DNS 查询、一次 ping 和一次 1 MiB TCP 传输之后；`evidence/wp-11b-fix1/ki15/`）。** 驱动自己的状态行与这两条命令的结果一致：
 
 ```
 rtl8139: pci=00:03.0 io=0xc000 link=up tx=1000 rx=742
@@ -2818,13 +2135,7 @@ rtl8139: rx_missed=0
   TX errors (driver): 0
 ```
 
-The peer (`thru_srv.py`) logged `sent=1048576 complete`. Still as before and
-out of scope: `netstat` prints `ARP requests: 0` although ARP requests went
-out - a third, older counter. One non-zero exit on the same capture is
-recorded as it happened: `pcap_verify.py` exits 1 with `bad_l4=2` because the
-two DNS queries the guest sent carry UDP checksum 0 (no checksum, which IPv4
-UDP allows; see KI-WP11B-18). That is not a packet counter and not a
-regression of this package.
+对端（`thru_srv.py`）记录了 `sent=1048576 complete`。与之前一样、仍超出范围的是：`netstat` 打印 `ARP requests: 0`，尽管 ARP 请求已经发出——这是第三个更早的计数器。同一次抓包中有一处非零退出，照实记录如下：`pcap_verify.py` 以退出码 1 退出并报 `bad_l4=2`，因为客户机发出的两个 DNS 查询的 UDP 校验和为 0（即不设校验和，IPv4 的 UDP 允许这样做；见 KI-WP11B-18）。这不是包计数器，也不是本工作包的回归。
 
 > **WP-11b-fix2：ARP 请求计数已修。** `netstat` 的 ARP 请求数原来只在收到
 > ARP 请求时递增，自己发出的请求不计。现在在两处发送点计数
@@ -2834,150 +2145,54 @@ regression of this package.
 > KI-WP11B-15 抓包里的 `bad_l4=2` 是 UDP 校验和为 0 的 DNS 查询，随 KI-WP11B-18
 > 的修复消失。
 
-### KI-WP11B-16（WP-11b，本次发现并修复，发布工具）：`publish_site.py` 删除了 gh-pages 的 `downloads/`，尽管并未给出 `--prune-stale`
+### WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed（WP-11b，本次发现并修复，发布工具）：`publish_site.py` 删除了 gh-pages 的 `downloads/`，尽管并未给出 `--prune-stale`
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed` | 旧编号：KI-WP11B-16 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b 发现并修复；自 WP-11b-fix4 起发布器不再把 downloads/ 下的路径当作过期（历史下载区 downloads/archive/ 必须在每次发布后保留）
 
-**Symptom.** The WP-11b site publish printed "WARNING: 60 stale paths on
-gh-pages are absent from .../website/out; pass --prune-stale to remove
-them" and then, in the same run, "60 pruned". The 60 paths were 47
-hashed chunk files of the previous docs build and all 13 files of
-`downloads/` - the live release assets (WP-10c-fix1, WP-11a and the four
-WP-11b files that had been put there a few minutes earlier). `out/` never
-contains `downloads/`, so every publish would have removed them; a
-`curl` of the download URLs returned 404 for the minutes in between.
+**现象。** WP-11b 站点发布打印了 "WARNING: 60 stale paths on gh-pages are absent from .../website/out; pass --prune-stale to remove them"，然后在同一次运行中打印了 "60 pruned"。这 60 个路径是上一个文档构建的 47 个带哈希的分块文件，以及 `downloads/` 的全部 13 个文件——线上的 Release 资产（WP-10c-fix1、WP-11a 以及几分钟前放进去的四个 WP-11b 文件）。`out/` 从不包含 `downloads/`，所以每次发布都会把它们删掉；在这中间的几分钟里，对这些下载 URL 的 `curl` 返回 404。
 
-**Root cause.** The branch that prints the warning (`elif stale:`) did not
-clear the `stale` list, and the loop that builds the tree entries adds a
-deletion entry (`'sha': None`) for every item of that list, so an "add or
-replace only" publish deleted the stale paths anyway. The tree-loss check
-that guards the publish treats a path in `stale` as deliberately pruned,
-so it raised no objection.
+**根因。** 打印该警告的分支（`elif stale:`）没有清空 `stale` 列表，而构建树条目的循环为该列表中的每一项都添加一个删除条目（`'sha': None`），所以一次“只添加或替换”的发布仍然删除了这些过期路径。守卫发布的树丢失检查把 `stale` 中的路径当作有意修剪的，所以没有提出异议。
 
-**Fix** (`tools/publish_site.py`): the warning branch sets `stale = []`.
+**修复**（`tools/publish_site.py`）：警告分支设置 `stale = []`。
 
-**Recovery.** The 13 download files were restored from the previous
-gh-pages head with their own blob shas (`gh_ghpages_restore.py --prefix
-downloads/`, gh-pages `8c7e6f99` -> `5603d46a`); the four WP-11b files
-and the older ones download again with HTTP 200 and the sha256 of the
-local build (`evidence/wp-11b-realtek-wired-nic/release-online-roundtrip.txt`).
-The 47 obsolete chunk files were left removed, which is what a rebuild is
-supposed to do.
+**恢复。** 13 个下载文件用它们自己的 blob sha 从上一个 gh-pages 头恢复（`gh_ghpages_restore.py --prefix downloads/`，gh-pages `8c7e6f99` -> `5603d46a`）；四个 WP-11b 文件以及更早的那些文件重新可以下载，返回 HTTP 200，sha256 与本地构建一致（`evidence/wp-11b-realtek-wired-nic/release-online-roundtrip.txt`）。47 个过时的分块文件保持删除状态，这正是重新构建应当做的事。
 
-### KI-WP11B-17（WP-11b-fix1：由 fix1 回归发现，在此修复；缺陷随 WP-11b 引入）：`net_tcp_frame_owned()` 用交换过的端口查找连接，KI-WP11B-08 的帧延迟从未生效，SYN-ACK 竞争仍然存在
+### WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed（WP-11b-fix1：由 fix1 回归发现，在此修复；缺陷随 WP-11b 引入）：`net_tcp_frame_owned()` 用交换过的端口查找连接，`WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` 的帧延迟从未生效，SYN-ACK 竞争仍然存在
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed` | 旧编号：KI-WP11B-17 | 等级：P1 | 状态：已修复 | 依据：由 fix1 回归发现，在 WP-11b-fix1 修复
 
-**Symptom.** The fix1 regression gate `nic_thru 10.0.2.2 <port> 16 4`
-(4 streams x 16 MiB, every byte verified) failed intermittently on the
-release candidate `7d6cc6f9a` (build 639):
+**现象。** fix1 回归门禁 `nic_thru 10.0.2.2 <port> 16 4`（4 流 x 16 MiB，每个字节都校验）在 Release 候选 `7d6cc6f9a`（构建 639）上间歇性失败：
 
     nic_thru: stream N connect FAILED
 
-N was 1 or 2, never the first stream; `nic_thru` stops at the first
-failure, so no byte moved in such a boot. 3 of 53 boots: 14:33:53 in the
-regression chain, 1 of 12 in a reproduction loop, 1 of 40 in a loop that
-dumped the stack's state through the QEMU monitor; one more of the same
-shape on the intermediate build 637 at 13:32 (report section 6.7 first
-called it "one observation, not reproduced" - that was wrong, see below).
-Every capture shows the same picture: the host answered the SYN within a
-millisecond, the guest never ACKed that SYN-ACK, the connection stayed
-SYN_SENT until the 3 s budget, and libslirp retransmits a SYN-ACK only
-after about 6 s. Driver and stack counters equal the wire (`rx` counts
-every frame including the SYN-ACK, `rx_missed=0`; bad-checksum,
-netfilter-drop and deferral counters all 0): the frame was delivered and
-then not applied. Evidence:
-`evidence/wp-11b-fix1/ki17/before/` (boot logs, captures, monitor dumps).
+N 为 1 或 2，从来不是第一条流；`nic_thru` 在第一次失败处停止，所以在这样的启动中没有字节被移动。53 次启动中有 3 次：回归链中的 14:33:53，复现循环中 12 次里的 1 次，在一个通过 QEMU 监视器转储协议栈状态的循环中 40 次里的 1 次；在中间构建 637 上 13:32 又有一次同样形态（报告 6.7 节最初称它为“一次观察，未复现”——那是错的，见下文）。每次抓包都显示同样的图景：主机在一毫秒内应答了 SYN，客户机从未对那个 SYN-ACK 发 ACK，连接一直停在 SYN_SENT 直到 3 s 的预算用完，而 libslirp 只在约 6 s 之后才重传 SYN-ACK。驱动和协议栈的计数器与线路上的一致（`rx` 对包括 SYN-ACK 在内的每一帧都计数，`rx_missed=0`；坏校验和、netfilter 丢弃和搁置的计数器全为 0）：帧已被交付，随后却没有被应用。证据：`evidence/wp-11b-fix1/ki17/before/`（启动日志、抓包、监视器转储）。
 
-**Root cause (measured).** Counter instrumentation without any serial
-output in the hot paths, run under host CPU load, reproduced the failure
-2 of 30 boots (`ki17/before/dbg2-load/`). Its rows read: SYN-ACK reaching
-the TCP input on a SYN_SENT connection 3, rejected for `ack != our_seq` 1,
-connect timeouts 1, **frames put aside 0 - in all about 80 instrumented
-boots**. The SYN-ACK had been processed while `our_seq` was still the
-pre-SYN value, inside `net_tcp_connect()` between the transmission of
-the SYN and `our_seq += 1`: exactly the second shape of KI-WP11B-08,
-which the ownership written there was supposed to close.
+**根因（已测量）。** 在热路径中没有任何串口输出的计数器插桩，在主机 CPU 负载下运行，复现了该失败，30 次启动中有 2 次（`ki17/before/dbg2-load/`）。它记录的行是：在 SYN_SENT 连接上到达 TCP 输入的 SYN-ACK 3 次，因 `ack != our_seq` 被拒 1 次，connect 超时 1 次，**被搁置的帧 0——在全部约 80 次插桩启动中都是如此**。SYN-ACK 是在 `our_seq` 仍是 SYN 之前的值时被处理的，即 `net_tcp_connect()` 内部在 SYN 的发送与 `our_seq += 1` 之间：正是 KI-WP11B-08 的第二种形态，那里写入的持有机制本应把它关上。
 
-It did not close it, because `net_tcp_frame_owned()` read the segment's
-source port into `dport_be` and its destination port into `sport_be` and
-passed both to `net_tcp_find_conn(ip, local_port, remote_port)` in that
-order: it asked for a connection whose local port is the peer's port. No
-inbound segment can match that; the function returned 0 for every frame.
-So the interrupt poll never put anything aside, and a 10 ms timer poll
-landing in the few hundred microseconds between the SYN's transmission
-and its bookkeeping processed the SYN-ACK against 0x1000 instead of
-0x1001 and dropped it. The frequency follows from the window: about one
-connect in 70 (3 of 212 connects on build 639), and never stream 0 in the
-five kept hits.
+它没有关上，因为 `net_tcp_frame_owned()` 把报文段的源端口读进 `dport_be`，把目的端口读进 `sport_be`，并按这个顺序把两者传给 `net_tcp_find_conn(ip, local_port, remote_port)`：它查找的是一个本地端口等于对端端口的连接。没有任何入站报文段能匹配它；该函数对每一帧都返回 0。所以中断轮询从未搁置任何东西，而一个落在 SYN 的发送与其记账之间那几百微秒内的 10 ms 定时器轮询，按 0x1000 而不是 0x1001 处理这个 SYN-ACK 并把它丢弃。频率由这个窗口决定：约每 70 次 connect 一次（构建 639 上 212 次 connect 中有 3 次），在保留下来的五次命中中从来没有流 0。
 
-**Fix (WP-11b-fix1, `svc_net_core.c`).** Two changes, both in the
-WP-11b code:
+**修复（WP-11b-fix1，`svc_net_core.c`）。** 两处改动，都在 WP-11b 的代码中：
 
-1. The ports are read and passed the way `net_tcp_handle_packet()` does:
-   source port = `remote_port`, destination port = `local_port`.
-2. The deferral applies to the interrupt poll only. A thread-context poll
-   that meets an owned connection is nested inside the owner's own
-   sequence - `net_arp_resolve()` polls while the owner's transmit waits
-   for the ARP reply. Had the deferral applied there too (the lookup fixed
-   alone), the owner would put its own connection's frame aside, return
-   without reading the ring, and never read the ARP reply queued behind
-   it: the resolve would time out after 3 s at every ARP cache expiry
-   (300 s) in a long session. This was found by reading the code before
-   the release build, not by a failure on record.
+1. 端口的读取和传递方式与 `net_tcp_handle_packet()` 相同：源端口 = `remote_port`，目的端口 = `local_port`。
+2. 搁置只适用于中断轮询。遇到已被持有连接的线程上下文轮询嵌套在持有者自己的序列之内——`net_arp_resolve()` 在持有者的发送等待 ARP 应答时进行轮询。假如搁置也适用于那里（只修查找），持有者就会把自己连接的帧搁置，不读环就返回，永远读不到排在它后面的 ARP 应答：在一次长会话中，每次 ARP 缓存过期（300 s）时解析都会在 3 s 后超时。这是在 Release 构建之前通过阅读代码发现的，不是由记录在案的某次失败发现的。
 
-**Verification.**
+**验证。**
 
-- Forced race window (debug patch v3, `evidence/wp-11b-fix1/scripts/`):
-  `net_tcp_connect()` waits 25 ms with interrupts enabled between the SYN
-  and `our_seq += 1`, so the real timer poll meets the SYN-ACK inside the
-  window; nothing else is forced. Pre-fix source: 3 of 3 boots
-  `stream 0 connect FAILED` (rows: 1 SYN-ACK read, 0 put aside, 1
-  rejected). Fixed source: 3 of 3 `byte verification 100% PASS` (rows: 4
-  SYN-ACKs put aside, 4 processed, 0 rejected) (`ki17/ab/`).
-- Release candidate with the lookup fix, instrumented, host CPU load,
-  same loop that failed 2 of 30 before: 30 of 30 PASS.
-- Release build `26764375b` (build 642, the released code), host CPU load, the
-  same loop: `RESULT: iterations=30 fails=1` - 29 iterations `PASS` with
-  `0 connect-failed-lines`, and iteration 21 is a boot that came up with
-  `root: NO MEDIUM` (`block devices: 0 registered`, KI-WP11B-13 item 3), so no
-  connect was attempted in it
-  (`evidence/wp-11b-fix1/ki17/after/final-build-load/`). Not one
-  `stream N connect FAILED` in the 29 real runs; the unfixed instrumented
-  build failed 2 of 30 in this loop.
+- 强制的竞争窗口（debug 补丁 v3，`evidence/wp-11b-fix1/scripts/`）：`net_tcp_connect()` 在 SYN 与 `our_seq += 1` 之间开中断等待 25 ms，使得真实的定时器轮询在窗口内遇上 SYN-ACK；没有强制任何别的东西。修复前的源码：3 次启动中 3 次 `stream 0 connect FAILED`（行：读到 1 个 SYN-ACK，搁置 0 个，拒绝 1 个）。修复后的源码：3 次中 3 次 `byte verification 100% PASS`（行：搁置 4 个 SYN-ACK，处理 4 个，拒绝 0 个）（`ki17/ab/`）。
+- 带查找修复的 Release 候选，插桩，主机 CPU 负载，与此前 30 次中失败 2 次的同一循环：30 次中 30 次 PASS。
+- Release 构建 `26764375b`（构建 642，已发布的代码），主机 CPU 负载，同一循环：`RESULT: iterations=30 fails=1` - 29 轮迭代 `PASS`，`0 connect-failed-lines`，而第 21 轮迭代是一次启动后带 `root: NO MEDIUM` 的启动（`block devices: 0 registered`，KI-WP11B-13 第 3 项），所以其中没有尝试任何 connect（`evidence/wp-11b-fix1/ki17/after/final-build-load/`）。在这 29 次真实运行中没有一次 `stream N connect FAILED`；未修复的插桩构建在同一循环中 30 次里失败了 2 次。
 
-**Not changed.** `net_tcp_connect()` still sends the SYN once and waits
-300 ticks (KI-WP11B-08, stock behaviour): a SYN-ACK that is really lost is
-not recovered inside the budget. With the race closed, no such case is on
-record.
+**未改动。** `net_tcp_connect()` 仍然只发送一次 SYN 并等待 300 个 tick（KI-WP11B-08，原有行为）：真正丢失的 SYN-ACK 在预算之内不会被恢复。竞争关上之后，没有这样的用例在记录中。
 
-### KI-WP11B-18（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：已修复）：除非开启校验和卸载，IPv4 UDP 数据报离开客户机时没有校验和
+### WP-11b-P1-18-ipv4-udp-checksum-Fixed（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：已修复）：除非开启校验和卸载，IPv4 UDP 数据报离开客户机时没有校验和
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-18-ipv4-udp-checksum-Fixed` | 旧编号：KI-WP11B-18 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix2 修复
 
-**Observation.** `pcap_verify.py` on the KI-WP11B-15 capture of the release
-build (642) exits 1 with `bad_l4=2`: the two DNS queries the guest sent
-carry UDP checksum 0 (`evidence/wp-11b-fix1/ki15/ki15-counters.pcap.txt`).
-The send path does it on purpose: `net_udp_send()` puts 0 into the checksum
-field unless the active device computes the checksum in hardware, in which
-case the field carries the pseudo-header sum for the device
-(`svc_net_core.c`; the raw DHCP frames are sent without a checksum too).
-The stack has sent UDP this way since before WP-11b. IPv4 allows it (RFC
-768: "An all zero transmitted checksum value means that the transmitter
-generated no checksum"); the receive side (BUG-0072) accepts 0 and
-verifies every non-zero checksum.
+**观察。** 对 发行构建（642）的 KI-WP11B-15 抓包运行 `pcap_verify.py`，它以退出码 1 退出并报出 `bad_l4=2`：客户机发出的两条 DNS 查询带的 UDP 校验和为 0（`evidence/wp-11b-fix1/ki15/ki15-counters.pcap.txt`）。发送路径是有意这样做的：除非当前设备在硬件里计算校验和，`net_udp_send()` 都往校验和字段里放 0；设备会计算时，该字段放的是供设备使用的伪首部和（`svc_net_core.c`；原始 DHCP 帧也是不带校验和发出的）。协议栈早在 WP-11b 之前就一直这样发送 UDP。IPv4 允许这样做（RFC 768：“全零的已发送校验和值表示发送方没有生成校验和”）；接收侧（BUG-0072）接受 0，并验证每一个非零校验和。
 
-**Effect.** A receiver that insists on a UDP checksum drops such a
-datagram. The peers of the regression (QEMU's user-mode resolver and the
-test servers) accept them, so every DNS lookup of the regression is
-answered. The capture checker does not treat 0 as "no checksum", so a
-capture of a boot without offload shows these frames as `bad_l4`; with
-`nic_offload on csum` on a device that computes it, the frames carry a
-valid checksum (`bad_l4=0` in `evidence/wp-11b-fix1/ki13/offload-cplus/`).
+**影响。** 坚持要有 UDP 校验和的接收方会丢弃这样的数据报。回归里的对端（QEMU 的 user 模式解析器和各测试服务器）接受它们，所以回归里的每次 DNS 查询都得到了应答。抓包检查器不把 0 当作“无校验和”，所以未开卸载的一次启动的抓包会把这些帧显示为 `bad_l4`；在会计算校验和的设备上执行 `nic_offload on csum` 后，这些帧带有有效的校验和（`evidence/wp-11b-fix1/ki13/offload-cplus/` 里是 `bad_l4=0`）。
 
-**Not fixed here.** Whether the software path should always compute the
-UDP checksum (one pass over each datagram) is left for the next work
-package; it is not a regression and it is not part of KI-WP11B-15.
+**此处未修复。** 软件路径是否应当总是计算 UDP 校验和（每个数据报多走一遍），留待下一个工作包；它不是回归，也不属于 KI-WP11B-15。
 
 **WP-11b-fix2：已修复——软件发送路径现在计算 UDP 校验和。** `net_udp_send()`
 对每个 IPv4 UDP 数据报计算 RFC 768 校验和（伪首部 + UDP 长度 + 载荷，奇数
@@ -2990,41 +2205,17 @@ DHCP 与 DNS 查询抓包）：客户机发出的 UDP 帧 12 个，校验和有�
 错误 0，其中奇数长度 4 个；对端发来 12 个，有效 12（`evidence/wp-11b-fix2/release-chain/udp-frames.txt`、
 `release-chain/udp-guest.pcap.txt`）。硬件校验和卸载开着时仍由设备计算，与之前相同。
 
-### KI-WP11B-19（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：发现并修复；此前相同）：在 Q35 机器上没有 L1 程序启动——每个程序都“command not found”，尽管程序都列在磁盘上
+### WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：发现并修复；此前相同）：在 Q35 机器上没有 L1 程序启动——每个程序都“command not found”，尽管程序都列在磁盘上
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed` | 旧编号：KI-WP11B-19 | 等级：P0 | 状态：已修复 | 依据：在 WP-11b-fix2 发现并修复
 
-**Symptom.** Release build 642 booted on `-M q35 -device pci-testdev` (the
-third path of the environment-limit record above): `lspci`, `rtl8168`,
-`rtl8125`, `rtl8126`, `rtl810x` and `rtl8139` all answer
-`ush: command not found`, although the boot log says
-`L1 apps: 316 program(s) on disk at /l1apps........ OK` and
-`root: mounted iso9660 from sda at / (physical medium)`
-(`evidence/wp-11b-fix1/env-limit/q35-pci-testdev-boot.log.txt`). The same
-ISO runs every one of them on the default `pc` machine.
+**症状。** 发行构建 642 在 `-M q35 -device pci-testdev` 上启动（上面环境限制记录的第 3 条路径）：`lspci`、`rtl8168`、`rtl8125`、`rtl8126`、`rtl810x` 与 `rtl8139` 全都回 `ush: command not found`，尽管启动日志写着 `L1 apps: 316 program(s) on disk at /l1apps........ OK` 和 `root: mounted iso9660 from sda at / (physical medium)`（`evidence/wp-11b-fix1/env-limit/q35-pci-testdev-boot.log.txt`）。同一个 ISO 在默认的 `pc` 机器上能运行其中的每一个。
 
-**Not a regression of this package.** The previous release (build 634)
-booted the same way answers the same for `lspci`, `rtl8139` and `echo`, with
-`L1 apps: 314 program(s) on disk at /l1apps........ OK`
-(`evidence/wp-11b-fix1/ki13-boot/q35-pci-testdev-boot-build634.log.txt`).
-The generic device is not the cause: without `pci-testdev`, plain `-M q35`,
-build 642 answers the same for `lspci`, `echo` and `rtl8139`
-(`evidence/wp-11b-fix1/ki13-boot/q35-no-testdev-boot-build642.log.txt`).
+**不是本工作包的回归。** 上一个 Release（构建 634）以同样方式启动时，对 `lspci`、`rtl8139` 与 `echo` 的应答相同，启动日志是 `L1 apps: 314 program(s) on disk at /l1apps........ OK`（`evidence/wp-11b-fix1/ki13-boot/q35-pci-testdev-boot-build634.log.txt`）。通用设备不是原因：不带 `pci-testdev`、只用 `-M q35` 时，构建 642 对 `lspci`、`echo` 与 `rtl8139` 的应答也一样（`evidence/wp-11b-fix1/ki13-boot/q35-no-testdev-boot-build642.log.txt`）。
 
-**What the logs show.** On Q35 the medium is the ICH9 AHCI CD, registered as
-`sda` (`block devices: 1 registered`;
-`ata_dma: no PCI IDE controller with BMDMA found - drives stay on PIO`); on
-the `pc` machine it is the IDE CD `cd0` (`block devices: 2 registered`). The
-directory scan of `/l1apps` succeeds and the shell comes up, but reading a
-program file fails, so `l1_disk_load()` returns NULL and the shell reports
-"command not found" (`ocos/services/l1/interface/svc_l1_disk.h`). The release
-boot gates look for the shell banner only, which appears - so the UEFI (Q35)
-boot gate passes on a system where no program can be started.
+**日志说明了什么。** 在 Q35 上介质是 ICH9 AHCI 光驱，注册为 `sda`（`block devices: 1 registered`；`ata_dma: no PCI IDE controller with BMDMA found - drives stay on PIO`）；在 `pc` 机器上它是 IDE 光驱 `cd0`（`block devices: 2 registered`）。`/l1apps` 的目录扫描成功，shell 也起来了，但读程序文件失败，于是 `l1_disk_load()` 返回 NULL，shell 报出 "command not found"（`ocos/services/l1/interface/svc_l1_disk.h`）。Release 启动门禁只查找 shell 横幅，而横幅是出现的——所以在没有任何程序能启动的系统上，UEFI（Q35）启动门禁照样通过。
 
-**Not fixed here.** Found while recording the environment-limit attempts; it
-belongs to the AHCI / `sda` block path and the ISO9660 read path, not to the
-Realtek work. Consequence as observed: the Q35 / UEFI configuration is not
-usable beyond the shell built-ins.
+**此处未修复。** 它是在记录环境限制的各次尝试时发现的；属于 AHCI / `sda` 块设备路径和 ISO9660 读路径，不属于 Realtek 那部分工作。观察到的后果：Q35 / UEFI 配置除了 shell 内建命令之外不可用。
 
 **WP-11b-fix2：已找到根因并修复。** 根因是 `drv_storage_ahci.c` 里的两处缺陷，
 各自单独就能让程序起不来：
@@ -3058,34 +2249,15 @@ usable beyond the shell built-ins.
 验证：fix1 发行 ISO 在 q35 / UEFI 轨上于 `hello` 与 `uname` 两项判 FAIL，退出码 1
 （`evidence/wp-11b-fix2/gates/boot-gate-negative-fix1-iso-q35.txt`）。
 
-### KI-WP11B-20（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：已修复）：`wget` 的控制台回退只打印与头部一同到达的正文
+### WP-11b-P1-20-console-fallback-body-mojibake-Fixed（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：已修复）：`wget` 的控制台回退只打印与头部一同到达的正文
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-20-console-fallback-body-mojibake-Fixed` | 旧编号：KI-WP11B-20 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix2 修复
 
-**Observation.** In the protocol joint test of the final chain (release build
-642) `wget http://10.0.2.2:8899/` printed `Connected.` and
-`wget: cannot create file, printing to console:` and then nothing
-(`evidence/wp-11b-fix1/regression/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`).
-The same command printed the whole 233-byte test page in the two runs made
-right afterwards (`evidence/wp-11b-fix1/regression/wget-rerun-wget.log.txt` with the
-capture - GET, reply, `frames=9 bad_ip=0 bad_l4=0`, the server logged
-`"GET / HTTP/1.0" 200 -` - and `regression/proto-arp-dhcp-dns-icmp-http-rtl8139-rerun.log.txt`).
-That is 1 of 3 runs on 2026-12-24.
+**观察。** 在最终链（发行构建 642）的协议联测里，`wget http://10.0.2.2:8899/` 打印了 `Connected.` 和 `wget: cannot create file, printing to console:`，之后什么也没有（`evidence/wp-11b-fix1/regression/proto-arp-dhcp-dns-icmp-http-rtl8139.log.txt`）。同一条命令在紧接着做的两次运行里打印了整个 233 字节的测试页（`evidence/wp-11b-fix1/regression/wget-rerun-wget.log.txt`，连同抓包——GET、应答、`frames=9 bad_ip=0 bad_l4=0`，服务器记下 `"GET / HTTP/1.0" 200 -`——以及 `regression/proto-arp-dhcp-dns-icmp-http-rtl8139-rerun.log.txt`）。即 2026-12-24 的 3 次运行中的 1 次。
 
-**Cause (read in `net_cmd_wget()`, `svc_net_core.c`).** The root is read-only,
-so the save always takes the console fallback. The fallback prints
-`body_received` bytes - the body bytes that came in the first `net_recv()`
-together with the headers - and returns; the rest of the body (Phase 2) is
-read only on the file path. When the server sends the body in a segment of
-its own (python's `http.server` writes headers and body separately; whether
-the two are coalesced on the wire depends on timing), `body_received` is 0
-and nothing is printed although the HTTP exchange itself completed (the
-headers were received and `Content-Length` parsed).
+**原因（读自 `net_cmd_wget()`、`svc_net_core.c`）。** 根是只读的，所以保存总是走控制台回退。回退打印 `body_received` 个字节——即在第一次 `net_recv()` 中与首部一起到达的正文字节——然后返回；正文的其余部分（Phase 2）只在存盘路径上读。当服务器把正文放在单独的一段里发送时（python 的 `http.server` 把首部和正文分开写；两者在线路上是否合并取决于时序），`body_received` 为 0，于是尽管 HTTP 交换本身已经完成（首部已收到、`Content-Length` 已解析），也什么都不打印。
 
-**Not fixed here.** Not a regression: `net_cmd_wget()` is not touched by
-this package, and the same command printed its body in the WP-11b run. The
-joint test's HTTP line therefore reads: headers received in 3 of 3 runs, body
-printed in 2 of 3.
+**此处未修复。** 不是回归：本工作包没有动 `net_cmd_wget()`，而且同一条命令在 WP-11b 的运行里打印了它的正文。所以联测的 HTTP 一行读作：3 次运行中 3 次收到首部，3 次中 2 次打印了正文。
 
 **WP-11b-fix2：已修复。** 两层原因，读代码加实测
 （`evidence/wp-11b-fix2/wget/wget-fallback-before-fix-build12.log.txt`、`wget/wget-fallback-comparison.txt`）：
@@ -3108,53 +2280,19 @@ printed in 2 of 3.
 （`wget: the root is not writable, saving to /tmp/index.html`、`Saved 13685 bytes`），
 控制台回退只在连 `/tmp` 里也建不出文件时才发生。
 
-### KI-WP11B-21（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：发现并修复——系统提供 /tmp，各门读取真实判定，而构建 605-642 的绿并非真实）：`g6_test` T5（每进程 cwd，BUG-0278）在仅从光盘启动的每次启动中都失败，且两道回归门都不报告
+### WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed（WP-11b-fix1：观察到，未修复 -> WP-11b-fix2：发现并修复——系统提供 /tmp，各门读取真实判定，而构建 605-642 的绿并非真实）：`g6_test` T5（每进程 cwd，BUG-0278）在仅从光盘启动的每次启动中都失败，且两道回归门都不报告
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed` | 旧编号：KI-WP11B-21 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix2 发现并修复（fs_root_mount_tmp）
 
-**Observation.** The deep gate of the release build
-(`tools/run_fix4_regression.py`, inside
-`evidence/wp-11b-fix1/release/release-build-deep-build642.log.txt` at
-`--- [run g6_test] ---`) prints `g6_test: T5 per-proc-cwd start`,
-`g6_test: T5 FAIL` and ends `g6_test: failed tests = 1` / `g6_test: FAIL`,
-in the same run that the gate reports as
-`=== 31/31 checks passed, 0 failed ===`. The L1 battery
-(`tools/l1_regression_ush.py`) logs the same lines and still records
-`g6_test OK` and `33/33 OK`.
+**观察。** 发行构建的全量门禁（`tools/run_fix4_regression.py`，在 `evidence/wp-11b-fix1/release/release-build-deep-build642.log.txt` 里的 `--- [run g6_test] ---` 处）打印 `g6_test: T5 per-proc-cwd start`、`g6_test: T5 FAIL`，并以 `g6_test: failed tests = 1` / `g6_test: FAIL` 结束，而门禁对同一次运行报告的是 `=== 31/31 checks passed, 0 failed ===`。L1 电池（`tools/l1_regression_ush.py`）记录了同样的行，却仍记下 `g6_test OK` 和 `33/33 OK`。
 
-**Since when.** Committed logs in this tree: `g6_test: failed tests = 0`
-in the 2026-11-28 release regression
-(`evidence/wp-severe-fix-and-closure/release/regression-31.txt`), and
-`failed tests = 1` from build 605 on
-(`evidence/wp-10d-storage-sd-mmc-and-partition/regression-l1-33of33-build605.txt`,
-then WP-11a build 614, WP-11b build 634 and the fix1 builds 639 and 642).
-No log from between those two dates is in the tree, so the first failing
-commit is not pinned.
+**从何时起。** 本代码树里已提交的日志：2026-11-28 的 Release 回归里是 `g6_test: failed tests = 0`（`evidence/wp-severe-fix-and-closure/release/regression-31.txt`），而从构建 605 起是 `failed tests = 1`（`evidence/wp-10d-storage-sd-mmc-and-partition/regression-l1-33of33-build605.txt`，随后是 WP-11a 构建 614、WP-11b 构建 634 以及 fix1 构建 639 与 642）。代码树里没有这两个日期之间的日志，所以第一个失败的提交未能确定。
 
-**Cause (measured in one boot of the release ISO;
-`evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`,
-`scripts/fix1_g6_t5_probe.py`).** T5 starts with `mkdir("/tmp/g6a")`,
-`mkdir("/tmp/g6b")` and `chdir("/tmp/g6a")` and takes its `t5_pfail`
-branch when the `chdir` fails. On a boot from the CD without a disk `mount`
-prints `VFS mount table: / iso9660 (dev=cd0)`; `ls /tmp` lists nothing and
-`mkdir /tmp/g6a` answers `mkdir: cannot create '/tmp/g6a'` (so does
-`mkdir /zz1`). The two `mkdir` calls fail silently, the `chdir` fails and
-the test stops before it reaches the per-process check. In the 2026-11-28
-log the root was a ramfs (`vfs: mounted ramfs at /`).
+**原因（在 Release ISO 的一次启动里测得；`evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`、`scripts/fix1_g6_t5_probe.py`）。** T5 以 `mkdir("/tmp/g6a")`、`mkdir("/tmp/g6b")` 和 `chdir("/tmp/g6a")` 开始，并在 `chdir` 失败时走它的 `t5_pfail` 分支。在只从光盘启动、没有磁盘的启动上，`mount` 打印 `VFS mount table: / iso9660 (dev=cd0)`；`ls /tmp` 列不出任何东西，`mkdir /tmp/g6a` 回的是 `mkdir: cannot create '/tmp/g6a'`（`mkdir /zz1` 也一样）。两次 `mkdir` 调用无声地失败，`chdir` 失败，测试在走到每进程检查之前就停下了。在 2026-11-28 的日志里根是 ramfs（`vfs: mounted ramfs at /`）。
 
-**What this does and does not say.** The other six sub-tests (T1, T2, T3,
-T4, T6, T7) print `=PASS=`. BUG-0278 itself - the cwd is per process - is
-not verified by this test since build 605, in either direction: T5 never
-reaches it. Whether the root should be writable again when no medium holds
-a writable file system (a mount-policy decision), or the test should create
-its directories under a path that exists, is not decided here. Nothing in
-`g6_test.asm` or in the mount code is changed by this package.
+**这说明了什么、没说明什么。** 其余 6 个子测试（T1、T2、T3、T4、T6、T7）打印 `=PASS=`。BUG-0278 本身——cwd 是每进程各自的——自构建 605 起就没有被这个测试验证过，哪个方向都没有：T5 从未走到它。当没有任何介质持有可写文件系统时根是否应当重新可写（一个挂载策略决定），还是测试应当在一条已存在的路径下创建它的目录，这里不做决定。本工作包没有改动 `g6_test.asm` 或挂载代码里的任何东西。
 
-**Why the gates are green.** The deep gate's check is
-`("g6_test full chain pass", "run g6_test", r"failed tests = 0|g6_test.*PASS|g6_test.*all.*pass|\bT7\b.*=PASS=|\b=PASS=")`:
-any `=PASS=` line of another sub-test satisfies it. The L1 battery is a
-liveness battery by design (`OK` = the command was found, the shell still
-answers, no panic text); it does not read a program's own verdict.
+**门禁为什么是绿的。** 全量门禁的检查是 `("g6_test full chain pass", "run g6_test", r"failed tests = 0|g6_test.*PASS|g6_test.*all.*pass|\bT7\b.*=PASS=|\b=PASS=")`：另一个子测试的任何一行 `=PASS=` 都能满足它。L1 电池按设计是存活检测电池（`OK` = 找到了命令、shell 仍会应答、没有 panic 文本）；它不读程序自己的判定。
 
 **WP-11b-fix2：修的是系统，并更正历史结论。**
 
@@ -3212,9 +2350,9 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 一次，严格判定）；全量门禁 35/35（e1000、rtl8139 各一次）。日志在
 `evidence/wp-11b-fix2/release-chain/`。
 
-### KI-WP11B-22（WP-11b-fix2：发现并修复，修复与进程表一样古老）：已死但未被 wait 的子进程被下一个进程覆盖，父进程的 wait4(pid) 返回 -1
+### WP-11b-P1-22-process-table-pid-registration-Fixed（WP-11b-fix2：发现并修复，修复与进程表一样古老）：已死但未被 wait 的子进程被下一个进程覆盖，父进程的 wait4(pid) 返回 -1
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-22-process-table-pid-registration-Fixed` | 旧编号：KI-WP11B-22 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix2 发现并修复
 
 严格判定 `pf_test` 时看到：父进程按 pid `wait4` 自己的子进程，4 次运行里 3 次
 返回 -1、状态变量原样未动。原因：`sys_fork` 与 `user_process_create` 各自取
@@ -3226,9 +2364,9 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 修复后 `pf_test`、`stackovf` 打印两个子进程的状态 142 并通过；证据是它们在
 `evidence/wp-11b-fix2/release-chain/` 各次电池与全量门禁里的结论行。
 
-### KI-WP11B-23（WP-11b-fix2：在代码中观察到，未修复 -> WP-11b-fix3：发现并修复）：fork 复制 mmap 游标，却不复制父进程的 mmap 区域表
+### WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed（WP-11b-fix2：在代码中观察到，未修复 -> WP-11b-fix3：发现并修复）：fork 复制 mmap 游标，却不复制父进程的 mmap 区域表
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed` | 旧编号：KI-WP11B-23 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 `sys_fork` 自 BUG-0274 起把父进程的 `mmap_base` 与 `next_solib_addr` 一并复制给
 子进程（子进程的地址空间是父进程的完整深拷贝），而 BUG-0281 的
@@ -3248,9 +2386,9 @@ inherited page`（`evidence/wp-11b-fix3/ki/ki23-before-g6.log`），修复后通
 （`ki/after-clean-verify.log`，同一启动里连续三次运行 `g6_test` 全部 PASS）。
 新的 `exec` 仍从 `USER_MMAP_BASE` 与空表开始。
 
-### KI-WP11B-24（WP-11b-fix2：发现；在发现处处理 -> WP-11b-fix3：修在等待处：每处有界等待同时受 TSC 墙钟界限约束）：系统调用在 IF=0 下运行，其中的 tick 计时有界等待永不完成
+### WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed（WP-11b-fix2：发现；在发现处处理 -> WP-11b-fix3：修在等待处：每处有界等待同时受 TSC 墙钟界限约束）：系统调用在 IF=0 下运行，其中的 tick 计时有界等待永不完成
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed` | 旧编号：KI-WP11B-24 | 等级：P1 | 状态：已修复 | 依据：在发现处处理；在 WP-11b-fix3 修复
 
 `int 0x80` 的门是中断门（`arch_idt.c`，向量 0x80 的标志字 0xEE），入口清 IF；
 分发链本身不重新打开中断，只有个别会阻塞的系统调用在执行前 `sti`（read、
@@ -3291,9 +2429,9 @@ tick 计数器在 QEMU TCG 下相差约百分之四，所以读数略低于 3 s�
 `ki/hang-gdb.txt` 只有串口记录）；结论是：给系统调用体开中断在这个内核上不安全，
 该版本已整体撤回，`core_usermode.c` 回到 fix2 的状态。
 
-### KI-WP11B-25（WP-11b-fix2：在工具的判定中发现并修复）：`ahci_stress` 用在进程上下文中不会增长的 中断计数来判定中断路由
+### WP-11b-P2-25-ahci-stress-verdict-Fixed（WP-11b-fix2：在工具的判定中发现并修复）：`ahci_stress` 用在进程上下文中不会增长的 中断计数来判定中断路由
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-25-ahci-stress-verdict-Fixed` | 旧编号：KI-WP11B-25 | 等级：P2 | 状态：已修复 | 依据：在工具的判定里发现并修复（WP-11b-fix2）
 
 `ahci_stress` 以“跑完一轮后 MSI 计数是否增加”来判定中断路由；它在进程里
 运行，而系统调用带 IF=0（KI-WP11B-24），所以计数不会增加，判定会报“中断数为
@@ -3301,9 +2439,9 @@ tick 计数器在 QEMU TCG 下相差约百分之四，所以读数略低于 3 s�
 `ahci_stress` 在“中断数为 0 且轮询完成数非 0”时如实报告这一事实，而不是
 判为路由失败；中断数非 0 时的原有判定不变。新的报告行是 L0 i18n 串。
 
-### KI-WP11B-26（WP-11b-fix2：对一条 fix1 记录的更正）：fix1 的“L1 33/33 on rtl8139”跑在 e1000 模型上
+### WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed（WP-11b-fix2：对一条 fix1 记录的更正）：fix1 的“L1 33/33 on rtl8139”跑在 e1000 模型上
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed` | 旧编号：KI-WP11B-26 | 等级：P3 | 状态：已关闭 | 依据：对 fix1 记录的更正
 
 fix1 的结项报告与 Release 正文写有“L1 regression 33/33 OK on the default NIC
 and on `rtl8139`”。当时 `tools/l1_regression_ush.py` 的 QEMU 参数里没有任何
@@ -3313,9 +2451,9 @@ netdev / device 选项，也不读 `OC_NETDEV`（fix1 tag 下的该文件里出�
 在 rtl8139 模型上没有跑过 L1 电池；fix2 在三个模型上各跑一次（33/33），模型
 写在各自日志的第一行。
 
-### KI-WP11B-27（WP-11b-fix2：发现并修复，比本次包更古老的真实内核缺陷）：地址空间拆除时释放了活跃的内核页表，因为 Accessed 位让它看起来像私有的
+### WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed（WP-11b-fix2：发现并修复，比本次包更古老的真实内核缺陷）：地址空间拆除时释放了活跃的内核页表，因为 Accessed 位让它看起来像私有的
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed` | 旧编号：KI-WP11B-27 | 等级：P0 | 状态：已修复 | 依据：在 WP-11b-fix2 发现并修复（KI-WP11B-27 的同帧判定）
 
 把 `g6_oom` 在同一次启动里跑第二遍，内核必然崩溃（构建 60 之前的树；
 `evidence/wp-11b-fix2/kernel/g6oom-second-run-panic.log.txt`）：
@@ -3344,9 +2482,9 @@ PASS、0 次 panic（`kernel/g6oom-x10-after-fix-build60.log.txt`），发行构
 活页表；一次 9 个程序的检查里空闲页数前后相同（未复现泄漏）。这一条没有
 结论，记在这里供后续核查。
 
-### KI-WP11B-28（WP-11b-fix2：观察到一次，不可复现 -> WP-11b-fix3：发现并修复：一次 yield 的孤儿竞争）：`sshd` 生成主机密钥后从未打印 `listening on port 22`，当时有三个孤儿客户机加载着宿主机
+### WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed（WP-11b-fix2：观察到一次，不可复现 -> WP-11b-fix3：发现并修复：一次 yield 的孤儿竞争）：`sshd` 生成主机密钥后从未打印 `listening on port 22`，当时有三个孤儿客户机加载着宿主机
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed` | 旧编号：KI-WP11B-28 | 等级：P1 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 预检链的 SSH 门禁（构建 60 的 ISO，2026-12-25 13:15–13:33）里，客户机打印
 `[sshd] host key generation took 35040 ms` 与
@@ -3380,9 +2518,9 @@ sha256 记在 `ki/ki28-before-iso.sha256`。fix2 那次日志（`ssh/ssh-g11a-st
 没有留下能区分“本竞争”与“宿主机负载”的调度器痕迹，所以“它就是当时那次”是推断
 而不是证明；竞争本身、它的失败形态与它的修复都是实测的。
 
-### KI-WP11B-29（WP-11b-fix2：收尾检查时发现，为本次发布修复；发行流程原不重新生成）：根文档的文档中心镜像此前未重新生成——站点的 Known issues、README 与 Interfaces 页还停在 fix1
+### WP-11b-P2-29-mirrors-not-regenerated-Fixed（WP-11b-fix2：收尾检查时发现，为本次发布修复；发行流程原不重新生成）：根文档的文档中心镜像此前未重新生成——站点的 Known issues、README 与 Interfaces 页还停在 fix1
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-29-mirrors-not-regenerated-Fixed` | 旧编号：KI-WP11B-29 | 等级：P2 | 状态：已修复 | 依据：收尾检查时发现，为该次发行修复；流程根因是 KI-WP11B-36
 
 `docs/root/KNOWN_ISSUES.md`、`README.md`、`INTERFACES.md` 等是根目录文档的生成
 镜像（`tools/gen_api_docs.py --pages --md`，`docs/root/` 里每个文件的第一行写着
@@ -3409,9 +2547,9 @@ WP-11b-fix3 把两点都改掉了：(1) 镜像生成进了发行流程（`tools/
 (2) 中文镜像改由翻译记忆生成（`tools/docs/gen_zh_root.py` + `zh_root_tm.json`），
 结构、顺序、数字与英文根文件不可能再不一致（见 KI-WP11B-36、KI-WP11B-41）。
 
-### KI-WP11B-30（WP-11b-fix3，在 fix2 的证据中发现，在此修复）：`g6_test` 的 T5 在同一次启动里不能重跑
+### WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed（WP-11b-fix3，在 fix2 的证据中发现，在此修复）：`g6_test` 的 T5 在同一次启动里不能重跑
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed` | 旧编号：KI-WP11B-30 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 修复
 
 fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而没有写进任何报告的现象：在
 发行构建 660 的 ISO 上同一次启动里连续运行 `g6_test`，T5（每进程 cwd，BUG-0278）
@@ -3425,9 +2563,9 @@ fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而
 “偶发”是一次测量假象，不是内核缺陷；它之所以拖到本包，是因为我在 fix2 没有把它
 追到底，也没有如实记下来（记在这里，也算对那一处沉默的更正）。
 
-### KI-WP11B-31（WP-11b-fix3，在本包的证据中发现，在此修复）：`hello` 不打印换行，`print_u64` 覆盖了自己的换行
+### WP-11b-P3-31-hello-and-print-u64-newline-Fixed（WP-11b-fix3，在本包的证据中发现，在此修复）：`hello` 不打印换行，`print_u64` 覆盖了自己的换行
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-31-hello-and-print-u64-newline-Fixed` | 旧编号：KI-WP11B-31 | 等级：P3 | 状态：已修复 | 依据：在 WP-11b-fix3 修复
 
 两处都只影响输出格式，却让证据难读：(1) `hello.asm` 的长度是字面量 20，比
 “20 个字符 + 换行”少一个字节，换行从不写出，下一个提示符接在同一行上——fix2 的每
@@ -3438,9 +2576,9 @@ fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而
 3851g6_test: =PASS=`）。数字现在从 `rsp+19` 开始。修复后：`hello from userspace` 独占
 一行，`T6 dlopen count = 3896` 后面换行（`ki/after-clean-verify.log`）。
 
-### KI-WP11B-32（WP-11b-fix3，对 WP-11b-fix2 的记录；对后续包的规范）：提交 `96b998da5` 没有自己的 CI run——它是“无法核实”，不是已测
+### WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed（WP-11b-fix3，对 WP-11b-fix2 的记录；对后续包的规范）：提交 `96b998da5` 没有自己的 CI run——它是“无法核实”，不是已测
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed` | 旧编号：KI-WP11B-32 | 等级：P3 | 状态：已关闭 | 依据：对 WP-11b-fix2 的记录；留给后续工作包的规则
 
 事实（`evidence/wp-11b-fix2/release/ci-granularity.txt`，GitHub API
 `actions/runs?branch=main` 与本机 `git reflog show origin/main`）：fix2 的基点之后有
@@ -3476,9 +2614,9 @@ run，均为 success：`50bd03910` 51866399874、`88462738b` 51866519867、`bc5c
 51866850600、`968729169` 51866989865。变基之前对四个旧提交的推送全部被远端拒绝
 （non-fast-forward），没有任何东西到达远端，也就不存在 run。
 
-### KI-WP11B-33（WP-11b-fix3，已完成）：fix2 的启动验收串口日志移出仓库进入本地归档；索引保留
+### WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed（WP-11b-fix3，已完成）：fix2 的启动验收串口日志移出仓库进入本地归档；索引保留
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed` | 旧编号：KI-WP11B-33 | 等级：P3 | 状态：已修复 | 依据：在 WP-11b-fix3 完成
 
 fix2 的两次启动验收（200 次连续启动，然后 8 个并行循环下 200 次）把 400 份串口
 日志（5,179,129 字节）提交进了仓库（`evidence/wp-11b-fix2/boot/`）。本包把它们
@@ -3493,9 +2631,9 @@ WP-11b-fix3 的交付目录 `download/WP-11b-fix3/evidence-archive/`（交付机
 文件比对（0 处不一致）。往后的证据提交照此精简：提交结论行、摘要与索引，成批的
 原始日志归档到交付目录并在索引里写明位置与校验值。
 
-### KI-WP11B-34（WP-11b-fix3，已完成）：fix2 的故障注入工具已成为树内正式工具，并带用法文档
+### WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed（WP-11b-fix3，已完成）：fix2 的故障注入工具已成为树内正式工具，并带用法文档
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed` | 旧编号：KI-WP11B-34 | 等级：P3 | 状态：已修复 | 依据：在 WP-11b-fix3 完成
 
 fix2 为找“启动后没有 L1 程序”的第二个根因（KI-WP11B-13 第 3 点：IDE 通道仍在
 复位时模拟器丢弃了一次选盘写入）写了几个本地辅助工具，它们留在仓库之外，复现
@@ -3508,9 +2646,9 @@ fix2 为找“启动后没有 L1 程序”的第二个根因（KI-WP11B-13 第 3
 全部延迟上正常启动（`evidence/wp-11b-fix2/boot/`）。往后的回归可以在任何构建上
 重跑这个矩阵。
 
-### KI-WP11B-35（WP-11b-fix3，对 fix2 措辞的更正）：被丢弃的选盘读回的是 0xFF/0xFF，而非“签名 0/0”
+### WP-11b-P3-35-fix2-dropped-select-wording-Closed（WP-11b-fix3，对 fix2 措辞的更正）：被丢弃的选盘读回的是 0xFF/0xFF，而非“签名 0/0”
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-35-fix2-dropped-select-wording-Closed` | 旧编号：KI-WP11B-35 | 等级：P3 | 状态：已关闭 | 依据：对 fix2 措辞的更正
 
 fix2 的提交说明 `8f8d3c2b1`、Release 正文与 KNOWN_ISSUES 的 KI-WP11B-13 第 3 点都
 写成“探测读到空单元的寄存器：签名 0/0”。跟踪（`boot/injection/trace-build659-3000us.txt`）
@@ -3522,9 +2660,9 @@ fix2 的提交说明 `8f8d3c2b1`、Release 正文与 KNOWN_ISSUES 的 KI-WP11B-1
 （`docs/history/3-0-0-wp-11b-realtek-wired-nic-fix2.md`；该 Release 没有中文页）里引用的同一句话。
 根因、修复与验证不受影响。
 
-### KI-WP11B-36（WP-11b-fix3，发现并修复——KI-WP11B-29 的流程根因）：镜像从未重新生成，因为发行流程从未跑过它
+### WP-11b-P2-36-website-static-numbers-Fixed（WP-11b-fix3，发现并修复——`WP-11b-P2-29-mirrors-not-regenerated-Fixed` 的流程根因）：镜像从未重新生成，因为发行流程从未跑过它
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-36-website-static-numbers-Fixed` | 旧编号：KI-WP11B-36 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 KI-WP11B-29 在 fix2 收尾时只处理了症状（手工重新生成一次镜像）。本包找到了流程
 根因：`tools/gen_api_docs.py` 里英文镜像的同步写在 `if args.pages:` 之下，而发行
@@ -3540,9 +2678,9 @@ KI-WP11B-29 在 fix2 收尾时只处理了症状（手工重新生成一次镜�
 匹配到 1 行、核对形同虚设（“capture lists 1”）；现在按实际行格式解析，
 `capture lists 316 (declares 316); MISSING in v2: none`。
 
-### KI-WP11B-37（WP-11b-fix3，发现并修复）：官网带着旧发行版本的静态数字
+### WP-11b-P2-37-website-stale-counts-Fixed（WP-11b-fix3，发现并修复）：官网带着旧发行版本的静态数字
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-37-website-stale-counts-Fixed` | 旧编号：KI-WP11B-37 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 官网是手写的静态数字，随发行变化时没人改：首页 `313 registered; 8 hidden`（事实：
 316 个注册表程序，隐藏 0），统计带 303 条命令（事实 327），架构页“20 services /
@@ -3560,9 +2698,9 @@ programs”。本包把数字改为数据驱动：`website/assets/site-data.js` 
 （函数词典、接口词典、架构页、README 镜像等，两种语言）一并改正。对账表与逐项
 结果在 `evidence/wp-11b-fix3/website/`。
 
-### KI-WP11B-38（WP-11b-fix3，发现并修复）：三个 Release 没有历史页，手写的历史索引与事实不符
+### WP-11b-P2-38-three-releases-without-history-page-Fixed（WP-11b-fix3，发现并修复）：三个 Release 没有历史页，手写的历史索引与事实不符
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P2-38-three-releases-without-history-page-Fixed` | 旧编号：KI-WP11B-38 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 (1) WP-10c-fix1、WP-10d、WP-11a 三个已发布 Release 没有历史深度页（两种语言都
 没有）；本包按同样的事实源补齐（`docs/history/` 与 `docs/zh/history/` 各三页：版本、
@@ -3578,9 +2716,9 @@ programs”。本包把数字改为数据驱动：`website/assets/site-data.js` 
 `tools/gen_history_index.py`（索引页、指针页、侧边栏模块）；两个 `--check` 都是门，
 发行流程与 `website/build.sh` 都跑。
 
-### KI-WP11B-39（WP-11b-fix3，对一份 fix2 报告的更正）：fix2 报告中关于 Token 事故的说法有误
+### WP-11b-P3-39-fix2-report-correction-Closed（WP-11b-fix3，对一份 fix2 报告的更正）：fix2 报告中关于 Token 事故的说法有误
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-11b-P3-39-fix2-report-correction-Closed` | 旧编号：KI-WP11B-39 | 等级：P3 | 状态：已关闭 | 依据：对 fix2 报告的更正
 
 fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 Token 的两句话不对：
 它说推送期间被 `ps` 带参数抓到的是 Token 的“前约 20 个字符”，并说“它没有进入任何
@@ -3596,22 +2734,22 @@ fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 To
 `/proc/<pid>/environ` 才看得到。本包的五次提交推送与标签推送都用改后的脚本，每次推送
 只推一个提交、两次推送之间至少 65 s；推送进行期间不运行带参数的进程列表。
 
-### KI-WP11B-40（WP-11b-fix3，写 10c-fix1 历史页时发现；不归本包改动）：WP-10c-fix1 的标签、Release 正文与资产互不一致
+### WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved（WP-11b-fix3：写 10c-fix1 深度页时发现 -> WP-11b-fix4：已立项，未改动）：WP-10c-fix1 的标签、Release 正文与资产互不一致
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+> **问题台账：** `WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved` | 旧编号：KI-WP11B-40 | 等级：P2 | 状态：已立项（未修） | 依据：WP-10c-fix1（WP-11b-fix4 复核：Releases API 只读查询、git、启动已发布的 ISO）：标签指向返工提交的父提交；Release 正文是基础包的原文（构建 599、L1 30/33），资产是构建 601；结项报告与提交说明点名的六份日志从未提交（只有 l1_reg_fix1.out）；立项为未修，已发布的标签、正文与资产未改动
 
-写 `docs/history/3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1.md` 时对账发现：
-(a) 标签指向的提交是资产源提交的父提交——资产是修复提交构建的，而标签打在它
-之前；(b) Release 正文写的是 build 599 / 33 / 33，而资产的实际构建号是 601；
-(c) 正文点名的六份运行日志从未提交进仓库，只有 `l1_reg_fix1.out`（33/33）在；
-(d) 资产 `.iso.sha256` 与 ISO 实际的 sha256 一致（125 字节）。已发布的 Tag 与资产
-不在本包范围内，我没有移动标签、没有改动那份 Release 的正文或资产——它们是已经
-发布出去的东西；这里如实记录，由用户决定是否处理。那一页把这些按“发现时的原样”
-写明了。
+WP-11b-fix3 写 `docs/history/3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1.md` 时对账发现；WP-11b-fix4（规格 4.2）立项，立项时按下述来源复核（2026-12-26：Releases API 只读查询、本地 git、公开的资产下载地址）。
 
-### KI-WP11B-41（WP-11b-fix3，未完成，如实写明）：中文各面仍然缺少的东西
+- **标签指向返工提交的父提交。** `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1` 是 `e17890d81`（2026-12-13，基础包的一次站点数据提交，`git rev-list --count` 579）上的轻量标签；返工代码提交 `52a0f600d`（2026-12-14，“WP-10c fix1: ext4 multi-block write corruption (user DMA address) + L1 regression 33/33”，count 580，+ 21 = 601）是它的子提交。`-src.zip` 按约定从标签切出，因而不含返工提交。
+- **Release 正文是基础包的原文。** 正文标题为 “Open Cube OS 3.0.0-WP-10c-storage-scsi-sas-virtio-blk”，验证一节写 “Verification (build 599)”、L1 电池 30/33，`uname` 串为 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk build 599`（不带 `-fix1`）；正文没有提到返工。
+- **资产。** Release `480513342`（2026-12-13T14:51:24Z 发布，非草稿）有 5 个资产，均在 2026-12-13 18:37 UTC 上传：`opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso`（10,176,512 字节，摘要 `5f1cc9c4…c9c4`）、`ocse-…-fix1.iso`（5,199,872 字节）、`…-fix1-update.tar.gz`（1,172,207 字节）、`…-fix1-src.zip`（17,060,349 字节）、`…-fix1.iso.sha256`（125 字节）。返工结项报告记录的 ISO sha256 与 ISO 资产的摘要相同，报告的版本串为 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1`、构建 601（深度页“Found while writing this page”一节）。
+- **证据。** 返工的证据只有 `evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/l1_reg_fix1.out`（`summary: 33/33 OK, 0 failure(s)`）在仓库里；结项报告与提交说明点名的六份日志（`ext4_verify_3files.log`、`ext4_309apps_final.log`、`conc_run1.log`、`conc_run2.log`、`conc_legacy.log`、`ext4_ls.log`）从未提交。
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+本包没有移动标签、没有改动那份 Release 的正文或资产、没有重写历史提交。深度页（中英两版）与官网历史行已标注此项为“已立项、未修”。是否回溯（把标签移到返工提交、改正正文、补传证据）由用户决定。
+
+### WP-11b-P2-41-chinese-surface-gaps-Fixed（WP-11b-fix3：记为未关闭 -> WP-11b-fix4：已关闭）：中文页面尚缺的内容
+
+> **问题台账：** `WP-11b-P2-41-chinese-surface-gaps-Fixed` | 旧编号：KI-WP11B-41 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 记为未关闭；由 WP-11b-fix4 关闭（规格 4.4：64 条问题正文、10 个历史页、中英对照检查）
 
 如实记录、没有假装完成：(1) 历史：10 个已发布 Release 没有中文深度页（10a、10b、
 fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、
@@ -3625,25 +2763,33 @@ lapic-and-iso9660-fix、happy-new-year-2027、11b、11b-fix1、11b-fix2；EN 索
 `## Development flow`，它们的正文为空、子条目已全译）。正文翻译量大，
 没有塞进本包；译文写进 `tools/docs/zh_root_tm.json`，不写进生成的镜像。
 
-### KI-WP11B-42（WP-11b-fix3，未修复——一项已写明的范围决定）：用户地址空间仍与内核共享已拆分的页表
+> **WP-11b-fix4 关闭记录（2026-12-26）**：(1) 三个 Release 的中文深度页已补齐——11b、11b-fix1、11b-fix2 由英文页译出（`docs/zh/history/`，引用的 Release 正文原样保留并附中文全译）；另七个（10a、10b、fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、lapic-and-iso9660-fix、happy-new-year-2027）的英文页正文已是中文，复制为中文页。`docs/history/` 的 129 个页面在 `docs/zh/history/` 各有一个对应页面。(2) `KNOWN_ISSUES.md` 里正文为英文的条目全部译出，译文在 `tools/docs/zh_root_tm.json`：镜像 111 个条目里 77 条有译文、34 条的源文本本身是中文、0 条仍是英文；六个中英混排的条目（`WP-11b-P2-13-…-Fixed`、`WP-11b-P1-15-…-Fixed`、`WP-11b-P1-18-…-Fixed`、`WP-11b-P0-19-…-Fixed`、`WP-11b-P1-20-…-Fixed`、`WP-11b-P1-21-…-Fixed`）译出英文段落、保留原有中文段落。(3) 生成器 `tools/docs/gen_zh_root.py` 现在识别已是中文的源正文（不再给它加“以下正文为英文原文”的标记），支持嵌套条目的键与台账状态行的中文形式；中英对照检查 `tools/audit/zh_mirror_check.py`（条目数量、编号、状态、内容）全部通过，证据在 `evidence/wp-11b-fix4/zh/`。(4) 根文档镜像里原先被缩写的 16 个条目（README 5、BUILDING 8、CONTRIBUTING 1、FAQ 1、ARCHITECTURE 1）按英文原文重译。(5) 仍然缺的：INTERFACES.md 的正文，记为 `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved`。
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+### WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed（WP-11b-fix3：未修复，属范围决定 -> WP-11b-fix4：发现、实测、修复）：用户地址空间曾与内核共用拆分后的页表
 
-KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本包逐项处理时的结论如下。
-现象（读代码所得，KI-WP11B-27）：内核地址空间里，每个内核线程栈的守护页所在的
-2 MiB 大页被拆成 4 KiB 页表（`core_sched.c`，`mem_vmm_split_huge_page()`）；之后创建的
-用户地址空间按值复制内核的 PD0，与内核共用同一张页表。于是落在这样一个 2 MiB
-区域内的用户映射，其页表项会写进内核正在使用的页表。fix2 没有复现任何故障：一次
-9 个程序的检查里空闲页数前后相同。本包没有改动它，原因是范围与风险：要消除共享，
-需要让每个用户地址空间对这些区域持有自己的页表副本，并在创建、exec、fork、销毁各
-路径上同步——这是 VMM 的结构性改动，不是一次修复；在没有失败用例的情况下动它，
-风险大于收益，也超出本补充包的范围（规格 4.3：“确实无法修复或属范围外的，说明
-原因并记入 KNOWN_ISSUES.md”）。本包对它的全部诚实结论是：这是设计上的共享，已知，
-没有在任何测试里造成过失败；本包没有新的测量，也没有新的结论。
+> **问题台账：** `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` | 旧编号：KI-WP11B-42 | 等级：P0 | 状态：已修复 | 依据：在 WP-11b-fix3 作为范围决定记下未修；在 WP-11b-fix4 发现、实测并修复（规格 4.3）
 
-### KI-WP11B-43（WP-11b-fix3，已发现并修复——口径改为匹配当前树里的生成数据块）：源码行数随上一次构建而变
+KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项。WP-11b-fix3 作为范围决定记下未修；WP-11b-fix4（规格 4.3）立项并处理，结论与证据如下。
 
-<!-- 以下正文为英文原文：本条的中文译文尚未写入 tools/docs/zh_root_tm.json -->
+**形态（读代码）。** 内核地址空间起始于 2 MiB 大页的恒等映射；每个按页粒度的内核操作（内核线程栈的守护页、设备窗口）把它所在区域的 PDE 换成指向 4 KiB 页表的指针。非内核地址空间从内核表项的拷贝起步：用户地址空间按值复制内核的 PD0（`create_user_address_space()`），于是已拆分区域的那一项就是内核正在使用的页表的链接。共享期间，进程在该区域内的 map、unmap、protect 都写进内核的页表；`copy_user_address_space()` 手工搭建子进程页表时，把复制出的叶项直接写进该链接所指的表。
+
+**修复前的测量（512 MiB；未修复的内核 = fix3 源码加上 `vmkernelpt` 的检查与演示程序；`evidence/wp-11b-fix4/ki42/before-512m.txt`）。** 默认启动后、第一个用户进程出现之前，0x600000–0x800000 与 0xA00000–0xC00000 两个区域（内核线程栈所在）已经拆分。`p0leak` 把 brk 扩到 0x700000（同一区域）之后运行 `vmkernelpt`：`FAIL: KI-42 user map rewrote the kernel page table`、`FAIL: KI-42 kernel page table differs after user-AS destroy`、`KI-42 kernel 4K tables checked: 7  USER leaves: 224`。本地构建的环 3 演示程序 `ki42poc`（未入库）对 0x601000 起 0x3000 字节调用 `mprotect(…, PROT_READ|PROT_WRITE)`（返回 0）后读 0x603FC0–0x603FDF（内核线程栈顶以下 64 字节）：读返回，`ki42poc: read returned - the kthread stack page is readable from ring 3`。
+
+**修复（`core_mm_vmm.c`、`core_mm_vmm.h`、`core_usermode.c`）。** 规则：非内核地址空间从不写入内核拥有的页表。
+
+- 创建型行走遇到内核链接的页目录或页表（与内核同帧、未带 `VMM_FLAG_PT_OWNER`）时，先把它复制成自己的一帧并给链接打上该标记，内核的表项不动；非创建型行走遇到未标记的 4 KiB 页表返回 NULL——该表里没有本地址空间的叶项。
+- `mem_vmm_map_page()` 为非内核地址空间写入的叶项带 `VMM_FLAG_PAGE_OWNER`；`mem_vmm_unmap_page()`、`mem_vmm_protect_page()`、`mem_vmm_is_mapped()` 与 `mem_vmm_is_mapped_user()` 在非内核地址空间里只作用于带标记的叶项。内核恒等映射的叶项在这些地址空间里仍然可见（内核在用户 CR3 上照旧解析恒等地址），对其拥有者只是只读快照。
+- `copy_user_address_space()` 改为只沿 `src_pml4[0]` 逐表遍历，每个带 PRESENT 与 USER 的叶项经 `mem_vmm_map_page()` 写入子进程；分配失败按 BUG-0279 回滚（销毁子地址空间，返回 0）。
+- `mem_vmm_destroy_address_space()`：PD0 里未带标记的表、PDPT[1..3] 里与内核同帧的页目录原地保留，前者打一条 klog WARN。
+- `vmkernelpt`（`svc_diag_l1.c` 的 `diag_vmkernelpt`）加入 KI-42 检查：在用户地址空间映射一页前后比较内核页表，再遍历内核的全部 4 KiB 页表统计 USER 叶项。
+
+**修复后的测量。** `vmkernelpt` PASS：`KI-42 user map left the kernel page table unchanged`；512 MiB 时 `KI-42 kernel 4K tables checked: 5  USER leaves: 0`，1 GiB 时 `… checked: 13  USER leaves: 0`（`evidence/wp-11b-fix4/ki42/after-512m.txt`、`after-1024m.txt`）。`ki42poc` 的 `mprotect` 返回 0，随后的读触发 `#PF`（`cr2=0x603FC0`），`[user] process killed by exception (vector=14), kernel continues`。`p0leak`、`vmtest`、`cr3test` PASS。发行构建上的 L1 电池 33/33、深度门禁 35/35（`evidence/wp-11b-fix4/`）；fork、mmap、mprotect、信号、共享库、PIE 与重定位程序逐项冒烟通过。
+
+**没有验证的。** 全部测量都在 QEMU 上，没有真机。评估中发现的相邻问题记为 `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` 与 `WP-11b_WP-11b-fix4-P3-45` 至 `…-P3-48` 四条。
+
+### WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed（WP-11b-fix3，已发现并修复——口径改为匹配当前树里的生成数据块）：源码行数随上一次构建而变
+
+> **问题台账：** `WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed` | 旧编号：KI-WP11B-43 | 等级：P2 | 状态：已修复 | 依据：在 WP-11b-fix3 发现并修复
 
 发现过程：本包的发行构建（`tools/build_release.sh`）第 5 步写出的 `docs/data/stats.json`
 是 208,906 行，而同一提交上手写的各处页面是 208,912 行。逐文件比对两棵树，唯一
@@ -3678,3 +2824,59 @@ KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本�
 顺带修掉的一个坑：不带 `--l1-registry` / `--help-capture` 运行 `tools/gen_api_docs.py`
 会把 327 行的 `docs/data/commands.json` 覆盖成 9 行（本包里真发生过一次，从提交里
 恢复）；现在生成器拒绝这种降级覆盖（`make api-docs` 与发行流程都带这两个参数）。
+
+### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed: 只看 PRESENT 位的三项 VMM 操作把内核叶项当成本地址空间的映射
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` | 旧编号：无 | 等级：P0 | 状态：已修复 | 依据：评估 KI-WP11B-42 时发现；由同一改动集修复（`core_mm_vmm.c` 的自有叶项规则）
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时发现。`mem_vmm_is_mapped()`、`mem_vmm_unmap_page()` 与 `mem_vmm_protect_page()` 原先只看叶项的 PRESENT 位。非内核地址空间里看得见内核恒等映射的叶项（表项拷贝而来，已拆分区域直接链接内核的页表），于是落在内核链接的页表里的地址被当成本地址空间的映射：`is_mapped` 返回 1，`unmap` 清掉内核正在使用的页表项，`protect` 改写它。
+
+调用处里按 PRESENT 判定的一处：`svc_sysapi_syscall.c` 静态 ELF 装载路径的 BSS 清零循环用 `mem_vmm_is_mapped()` 判断该页是否已有映射；同一文件的动态装载路径已改用 `mem_vmm_is_mapped_user()`，其注释写明了同一形态：拆分区域的 512 个 PRESENT-but-SUPERVISOR 子项让只看 PRESENT 的判定回答“已映射”，循环跳过分配，用户态首次写入即缺页。
+
+修复（与 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 同一改动集）：非内核地址空间里这三项操作只作用于带 `VMM_FLAG_PAGE_OWNER` 的叶项（由 `mem_vmm_map_page()` 写入），`mem_vmm_is_mapped_user()` 同样要求该标记。
+
+验证：`vmkernelpt` 在 512 MiB 与 1 GiB 下 PASS（内核 4 KiB 页表 USER 叶项 0）；L1 电池 33/33、深度门禁 35/35，其中 `reloc_test`、`pie_test`、`main_dyn`、`dyn_hello` 通过（`evidence/wp-11b-fix4/`）。BSS 起点恰好落在拆分区域页边界的静态 ELF 没有单独构造，该调用处修复前的故障形态与修复后的行为都没有单独测量。
+
+### WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed: `mem_vmm_create_address_space()` 建出的普通地址空间与内核共用页目录
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed` | 旧编号：无 | 等级：P3 | 状态：已修复 | 依据：评估 KI-WP11B-42 时从代码读出；由同一改动集修复（`cr3test` 修复后 PASS）
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时从代码读出，故障形态未单独复现。`mem_vmm_create_address_space()` 建出的地址空间（diag 的 `vmtest`、`cr3test` 使用）：PML4[1..3] 直接是内核的表项，PDPT 是内核 PDPT 的逐项拷贝，页目录本身仍与内核共用，靠“约定只读”保证安全（函数注释：“PDs themselves remain shared and read-only by convention”）。在这个形状的地址空间上，一次带 create 的行走落在共用的页目录上时，新页表就建在内核的页目录页里，对内核和所有共用该页目录的地址空间可见；销毁路径只释放与内核 PDPT 不同的 PDPT 项之下的子树。`cr3test` 在 4 GiB 的映射就是一次这样的行走。
+
+修复（与 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 同一改动集）：创建型行走遇到内核链接的 PDPT 项或页目录时先复制成自己的副本并打上 `VMM_FLAG_PT_OWNER`；非创建型行走遇到未标记的表返回 NULL；销毁时 PDPT[1..3] 里与内核同帧的页目录、PD0 里未标记的表原地保留（后者打一条 klog WARN）。修复后 `vmtest`、`cr3test` PASS（`evidence/wp-11b-fix4/ki42/after-512m.txt`）。
+
+### WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved: 内核自带的 `core_syscall_write()` 里的 PRESENT-only 检查
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved` | 旧编号：无 | 等级：P3 | 状态：已立项（未修） | 依据：评估 KI-WP11B-42 时发现；入口是否可达未核实，未改动
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时发现，未改动。`core_usermode.c` 的 `core_syscall_write()` 与 `core_syscall_write_and_exit()`（`g_syscalls[1]`）在输出前用 `mem_vmm_is_mapped()` 逐页核对用户缓冲区，判定只看 PRESENT 位，与 `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` 记录的三项操作是同一类。`WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 的改动之后，这两处检查在非内核地址空间里只对自有的叶项返回 1，与它们的用途一致。内核自带的这张系统调用表在当前树里是否仍被走到没有核实（L1 程序的系统调用由 sysapi 服务经 L1SVC 处理）；代码保持原样。
+
+### WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved: 窗口以下的 mprotect 对未映射的页也返回成功
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved` | 旧编号：无 | 等级：P3 | 状态：已立项（未修） | 依据：评估 KI-WP11B-42 时发现；未改动，没有测得失败用例
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时读代码发现，未改动，没有测得失败用例。`sys_mem_mprotect()`（`svc_sysapi_syscall.c`）对窗口（`USER_MMAP_BASE` 以上）内的范围先核对 mmap 区表的覆盖，不在区表内则返回 -1；窗口以下的范围（brk、装载器与共享库的代码和数据，供 W^X 的 RELRO 过程使用）沿用历史行为：循环调用 `mem_vmm_protect_page()`，不看返回值，最后返回 0。范围里若有未映射的页，这些页没有被改保护，调用仍返回成功。
+
+### WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved: fork 不复制 PROT_NONE 页
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved` | 旧编号：无 | 等级：P3 | 状态：已立项（未修） | 依据：评估 KI-WP11B-42 时确认；复制条件未改动
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时确认，未改动。`copy_user_address_space()` 只复制带 PRESENT 与 USER 两位的叶项；`PROT_NONE` 页按设计映射为 PRESENT 而不带 USER（`sys_mem_mprotect` 的注释），于是 fork 不复制它们：子进程在父进程的 PROT_NONE 页处没有映射，mmap 区表则随 KI-WP11B-23 的修复一并继承。父进程与子进程访问这些地址都触发缺页，结果相同；差别在子进程对该范围执行 munmap 或 mprotect 时操作的是不存在的页。没有改动复制条件，没有构造用例测量。
+
+### WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved: INTERFACES.md 的中文镜像正文仍是英文
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved` | 旧编号：无 | 等级：P3 | 状态：已立项（未修） | 依据：关闭 KI-WP11B-41 时发现：`docs/zh/root/INTERFACES.md` 原样复制 INTERFACES.md 的 970 行标识符表与英文说明（翻译记忆把该文档声明为语言中立）；没有写译文；参考表是否翻译未定
+
+关闭 `WP-11b-P2-41-chinese-surface-gaps-Fixed` 时发现。`tools/docs/zh_root_tm.json` 对 INTERFACES.md 声明 `verbatim_ok`（语言中立的标识符表：不加标记、只计数），生成器把正文原样复制：`docs/zh/root/INTERFACES.md` 的 38 个条目都有中文标题，正文是 INTERFACES.md 的 970 行表格与约 6.7 KB 的英文说明。本包没有为它写译文；`tools/audit/zh_mirror_check.py` 对该文档按声明放行。这份参考表是否翻译、表格里的说明文字如何处理，未决定。
+
+### WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed: 生成的历史页把引用行的标记写成了 "&gt;"
+
+> **问题台账：** `WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed` | 旧编号：无 | 等级：P3 | 状态：已修复 | 依据：处理 3.0.0-NAK 的历史页时发现：`tools/gen_history_docs.py` 把引用行行首的 `> ` 转义成 `&gt;`（`docs/history/` 与 `docs/zh/history/` 里 89 个文件、91 行）；已在生成器里修复（转义前取出引用标记，转义后写回），页面已修复
+
+WP-11b-fix4 处理 3.0.0-NAK 的历史页时发现。`tools/gen_history_docs.py` 在写入页面前把正文里的 `<` 与 `>` 转义成 `&lt;` / `&gt;`（代码块与反引号内除外），引用行行首的 `> ` 也被转义，页面上显示为字面的 `&gt;`：`docs/history/` 与 `docs/zh/history/` 里 89 个文件、91 行。修复：转义前取出行首的引用标记、转义后原样写回（`tools/gen_history_docs.py`）；已有页面逐文件把行首的 `&gt;` 还原为 `>`（代码块内不动）。正文的其余转义不变。
+
+### WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved: HTTPS E2E 的服务器日志等待空转到截止时间
+
+> **问题台账：** `WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved` | 旧编号：无 | 等级：P3 | 状态：已立项（未修） | 依据：运行 WP-11b-fix4 的提交前回归时发现：`tools/run_fix4_https_e2e.py` 的 `server_log_wait()` 只在 `close_notify` / `client closed` / `FAIL` 三个标记出现时提前返回；测试服务器不打印它们就退出，管道读尽后读取立即返回，循环一直跑到截止时间——实测主通过之后 400 s、观测通过之后 500 s；该步耗时 16 分 45 秒（8/8 项通过）；结果不受影响；立项，未修：不在本包六项范围之内
+
+运行 WP-11b-fix4 的提交前回归时发现。`tools/run_fix4_https_e2e.py` 的 `server_log_wait()` 只在服务器输出里出现 `close_notify`、`client closed`、`FAIL` 三个标记之一时提前返回；测试服务器（`tools/https_test_server.py`）服务一次连接后不打印这些标记就退出，管道读尽后 `os.read` 立即返回空字节串，循环一直跑到截止时间。提交前回归重跑的实测（`evidence/wp-11b-fix4/precommit-r2/https-server-log-wait-timing.txt`，按运行器自己写出的日志的修改时间计）：主通过的客座机日志写于 13:05:43，服务器日志写于 13:12:23，间隔 400 s，等于截止时间；观测通过的客座机日志写于 13:12:52，服务器日志写于 13:21:12，间隔 500 s，等于截止时间。整步 13:04:51 开始、13:21:36 结束，8/8 项通过。第一次运行在 13:01 被停在这一段等待里时，没有客座机在运行，等待进程处于运行态。该函数随文件在 WP-10-AUDIT_P2-fix4（提交 `b5c519e7f`）引入；400 s 与 500 s 的截止时间来自提交 `27b62af7c`（2026-12-18）。本包没有改动它：不在六项范围之内，状态为已立项（未修）。第一次回归链在 13:01 被停时曾被误判为挂起，剩余四步在新目录里重跑，见 `evidence/wp-11b-fix4/precommit/README.txt`。

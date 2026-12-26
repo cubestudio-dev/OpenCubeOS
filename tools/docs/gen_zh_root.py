@@ -36,7 +36,11 @@ Translation-memory shape::
                        "title_rules": [["<regex over the English title>", "<replacement>"]],
                        "verbatim_ok": true,
                        "entries": {"<English title, one line>":
-                                   {"zh_title": "...", "zh_body": "..."}}}}
+                                   {"zh_title": "...", "zh_body": "..."},
+                                   "<parent title> / <English title>":
+                                   {"zh_body": "..."},
+                                   "<English title, one line>":
+                                   {"zh_title": "...", "zh_status": "..."}}}}
 
 "title_rules" translates a title by pattern, carrying numbers over from
 the English (a version string, an operation count); an explicit entry
@@ -44,7 +48,16 @@ wins over a rule.  "verbatim_ok" marks a document whose bodies are
 language-neutral (identifier tables): they are copied without the
 marker and only counted.
 
-A body may be null/missing: the entry is then counted as title-only.
+A body may be null/missing: the entry is then counted as title-only,
+unless the English body is itself written in Chinese (counted as
+"source already Chinese": copied as it is, without the marker).
+
+An entry nested under another one (a sub-heading of an issue entry) may
+be addressed as "<parent title> / <title>": two entries can carry the
+same heading (two "Symptom" sections) and still get their own body.
+"zh_status" is the Chinese rendering of the English status line that
+tools/audit/issue_ledger.py writes under an issue heading; when the
+body starts with that line, the mirror shows the Chinese one instead.
 """
 import argparse
 import json
@@ -112,17 +125,49 @@ def body_text(body_lines):
     return "\n".join(body_lines).strip("\n")
 
 
+CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+LATIN = re.compile(r"[A-Za-z]{2,}")
+STATUS_EN = re.compile(r"^> \*\*Issue ledger:\*\* ")
+NOSTR = re.compile(r"`[^`\n]*`|<!--.*?-->|https?://\S+")
+
+
+def source_is_zh(body):
+    """True when the English page's body is written in Chinese already (its
+    Latin words are identifiers): then it needs no translation and no marker."""
+    plain = NOSTR.sub(" ", body)
+    han = len(CJK.findall(plain))
+    latin = len(LATIN.findall(plain))
+    return han > 0 and han >= 0.3 * (han + latin)
+
+
+def lookup(tm, parent, key):
+    """The translation-memory entry of a heading: the exact heading key, or
+    "<parent heading> / <heading>" for an entry nested under another (two
+    entries may carry the same heading, e.g. "Symptom"); the nested entry
+    wins where both exist."""
+    ent = tm.get("entries", {})
+    e = dict(ent.get(key, {}))
+    if parent:
+        e.update(ent.get(parent + " / " + key, {}))
+    return e
+
+
 def build(src, tm):
     entries = parse(src)
     out = []
-    full = partial = verbatim = 0
+    full = partial = verbatim = source_zh = 0
+    stack = []                       # (level, key) of the entries that enclose the current one
     for k, (t, b, lvl) in enumerate(entries):
         if k == 0:
             pre = tm.get("preamble")
             out.append(pre if pre else body_text(b))
             continue
         key = title_key(t)
-        e = tm.get("entries", {}).get(key)
+        while stack and stack[-1][0] >= lvl:
+            stack.pop()
+        parent = stack[-1][1] if stack else None
+        e = lookup(tm, parent, key)
+        stack.append((lvl, key))
         zh_title = (e or {}).get("zh_title")
         if not zh_title:
             # a rule keeps numbers that the title carries (a version, an op
@@ -138,12 +183,19 @@ def build(src, tm):
         else:
             out.append("\n".join(t))
         body = body_text(b)
+        zh_status = (e or {}).get("zh_status")
+        if zh_status and STATUS_EN.match(body):     # the ledger status line of the entry
+            nl = body.find("\n")
+            body = zh_status + ("\n" + body[nl + 1:] if nl >= 0 else "")
         if zh_body:
             out.append(zh_body.strip())
             if zh_title:
                 full += 1
             else:                      # translated body under an English title
                 partial += 1
+        elif source_is_zh(body):
+            source_zh += 1             # the source entry itself is written in Chinese
+            out.append(body)
         else:
             if body and not tm.get("verbatim_ok"):
                 out.append(VERBATIM_MARK)
@@ -152,7 +204,7 @@ def build(src, tm):
             if not zh_title:
                 verbatim += 1         # nothing translated
     text = "\n\n".join(out) + "\n"
-    return text, len(entries) - 1, full, partial, verbatim
+    return text, len(entries) - 1, full, partial, verbatim, source_zh
 
 
 def main():
@@ -165,7 +217,7 @@ def main():
     with open(a.tm, encoding="utf-8") as f:
         tm_all = json.load(f)
     lines = []
-    total = [0, 0, 0, 0]      # entries, full, body-only, verbatim
+    total = [0, 0, 0, 0, 0]  # entries, full, body-only, verbatim, source already Chinese
     for src_name, zh_name in DOCS:
         if a.only and a.only != src_name:
             continue
@@ -176,13 +228,13 @@ def main():
         with open(src_path, encoding="utf-8") as f:
             src = f.read()
         tm = tm_all.get(src_name, {})
-        text, n, full, partial, verb = build(src, tm)
-        title_only = n - full - partial - verb
+        text, n, full, partial, verb, src_zh = build(src, tm)
+        title_only = n - full - partial - verb - src_zh
         gen = ("<!-- GENERATED zh mirror of the repository-root %s - maintained by\n"
                "     tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);\n"
                "     the source of truth is the root file. Entries: %d, translated in full: %d,\n"
-               "     title only: %d, body only: %d, English verbatim: %d -->\n"
-               % (src_name, n, full, title_only, partial, verb))
+               "     title only: %d, body only: %d, English verbatim: %d, source already Chinese: %d -->\n"
+               % (src_name, n, full, title_only, partial, verb, src_zh))
         spdx = "<!-- SPDX-License-Identifier: Apache-2.0 -->\n"
         if text.startswith(spdx):
             text = spdx + gen + text[len(spdx):]
@@ -191,14 +243,14 @@ def main():
         dst = os.path.join(a.root, "docs/zh/root", zh_name)
         with open(dst, "w", encoding="utf-8") as f:
             f.write(text)
-        title_only = n - full - partial - verb
+        total[0] += n; total[1] += full; total[2] += partial; total[3] += verb; total[4] += src_zh
         lines.append("%-18s entries %3d  translated in full %3d  title only %3d  "
-                     "body only %2d  English verbatim %3d"
-                     % (src_name, n, full, title_only, partial, verb))
-        total[0] += n; total[1] += full; total[2] += partial; total[3] += verb
-    lines.append("%-18s entries %3d  translated in full %3d  title only %3d  body only %2d  English verbatim %3d"
+                     "body only %2d  English verbatim %3d  source already Chinese %3d"
+                     % (src_name, n, full, title_only, partial, verb, src_zh))
+    lines.append("%-18s entries %3d  translated in full %3d  title only %3d  "
+                 "body only %2d  English verbatim %3d  source already Chinese %3d"
                  % ("TOTAL", total[0], total[1],
-                    total[0] - total[1] - total[2] - total[3], total[2], total[3]))
+                    total[0] - total[1] - total[2] - total[3] - total[4], total[2], total[3], total[4]))
     report = "\n".join(lines) + "\n"
     sys.stdout.write(report)
     rp = a.report or os.path.join(a.root, "evidence/presentation-audit/zh-mirror-report.txt")

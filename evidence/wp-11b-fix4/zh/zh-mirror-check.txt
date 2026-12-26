@@ -1,0 +1,9 @@
+KNOWN_ISSUES.md    entries compared 111
+README.md          entries compared 8
+ARCHITECTURE.md    entries compared 8
+BUILDING.md        entries compared 14
+CONTRIBUTING.md    entries compared 14
+FAQ.md             entries compared 9
+INTERFACES.md      entries compared 38
+LICENSE            entries compared 0
+RESULT: ALL MATCH - 202 entries compared entry by entry (count, ids, status, content); every Chinese entry carries no English prose

@@ -1,9 +1,9 @@
-KNOWN_ISSUES.md    entries 102  translated in full   5  title only  97  body only  0  English verbatim   0
-README.md          entries   8  translated in full   8  title only   0  body only  0  English verbatim   0
-ARCHITECTURE.md    entries   8  translated in full   8  title only   0  body only  0  English verbatim   0
-BUILDING.md        entries  14  translated in full  13  title only   1  body only  0  English verbatim   0
-CONTRIBUTING.md    entries  14  translated in full  13  title only   1  body only  0  English verbatim   0
-FAQ.md             entries   9  translated in full   9  title only   0  body only  0  English verbatim   0
-INTERFACES.md      entries  38  translated in full   0  title only  38  body only  0  English verbatim   0
-LICENSE            entries   0  translated in full   0  title only   0  body only  0  English verbatim   0
-TOTAL              entries 193  translated in full  56  title only 137  body only  0  English verbatim   0
+KNOWN_ISSUES.md    entries 111  translated in full  77  title only   0  body only  0  English verbatim   0  source already Chinese  34
+README.md          entries   8  translated in full   8  title only   0  body only  0  English verbatim   0  source already Chinese   0
+ARCHITECTURE.md    entries   8  translated in full   8  title only   0  body only  0  English verbatim   0  source already Chinese   0
+BUILDING.md        entries  14  translated in full  13  title only   1  body only  0  English verbatim   0  source already Chinese   0
+CONTRIBUTING.md    entries  14  translated in full  13  title only   1  body only  0  English verbatim   0  source already Chinese   0
+FAQ.md             entries   9  translated in full   9  title only   0  body only  0  English verbatim   0  source already Chinese   0
+INTERFACES.md      entries  38  translated in full   0  title only  38  body only  0  English verbatim   0  source already Chinese   0
+LICENSE            entries   0  translated in full   0  title only   0  body only  0  English verbatim   0  source already Chinese   0
+TOTAL              entries 202  translated in full 128  title only  40  body only  0  English verbatim   0  source already Chinese  34

@@ -22,6 +22,7 @@
 | [pr-workflow](pr-workflow.md) | PR 门槛，按顺序 |
 | [portability](portability.md) | 更严格工具链的类别 + 编译开关契约 |
 | [coding-style](coding-style.md) | C、汇编、命名、限额纪律 |
+| [naming-nak](naming-nak.md) | NAK 命名规范：文件、符号、工作包、发行，以及问题命名（`WP-…-P<等级>-<编号>-<简述>-<状态>`）、状态词表、问题台账 |
 | [ocire](ocire.md) | 独立恢复内核（第二个 L0） |
 
 ## 各部分位置

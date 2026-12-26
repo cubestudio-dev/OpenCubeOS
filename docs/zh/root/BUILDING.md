@@ -2,13 +2,11 @@
 <!-- GENERATED zh mirror of the repository-root BUILDING.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
      the source of truth is the root file. Entries: 14, translated in full: 13,
-     title only: 1, body only: 0, English verbatim: 0 -->
+     title only: 1, body only: 0, English verbatim: 0, source already Chinese: 0 -->
 
 # 构建 Open Cube OS
 
-下文的一切都是可执行的现实：文件名、目标与检查来自
-`Makefile`、`tools/build.sh`、`tools/build.ps1` 和 CI 流水线
-（`.github/workflows/build.yml`）。
+以下每一项都是可执行的现实：文件名、目标与检查都来自 `Makefile`、`tools/build.sh`、`build.ps1` 与 CI 流水线（`.github/workflows/build.yml`）。
 
 ## 你得到什么
 
@@ -55,6 +53,12 @@ sudo apt-get install gcc nasm xorriso mtools \
 git clone https://github.com/cubestudio-dev/OpenCubeOS.git
 cd OpenCubeOS
 tools/build.sh        # = make all
+# or step by step:
+make -j"$(nproc)" kernel
+make iso
+```
+
+版本横幅来自 Makefile 中的 `OC_RELEASE_VERSION`（可用 `make OC_RELEASE_VERSION=<string>` 覆盖；Makefile 中的值就是已发布的版本——规则见 `docs/release/versioning.md`）。构建号是提交数加上 +21 的对齐偏移（见 Makefile 中的说明），因此公开序列始终保持在已公布的 274 之上。
 
 ### 启动与测试
 
@@ -65,13 +69,18 @@ make test         # host unit tests
 make shot-bios    # boot screenshot capture
 ```
 
-开启网络：加上 `-netdev user,id=n1 -device e1000,netdev=n1`
-（`run-bios` 目标已经加了），然后在客户机里 `dhcp`。
+开启网络：加上 `-netdev user,id=n1 -device e1000,netdev=n1`（`run-bios` 目标已经这样做了），然后在客户机内执行 `dhcp`。
 
 ### 可复现验证
 
 ```
 make reproducible-check
+# reproducible-check: PASS - ELF byte-identical across two clean builds
+```
+
+确定性来源（均已在代码树内验证）：没有 `__DATE__`/`__TIME__`/`__TIMESTAMP__` 宏，`grub-mkimage` 对相同输入的输出稳定，链接顺序固定，`strip --strip-debug` 会移除带路径的节。SRC zip 按其构造方式就是确定性的（`git archive`：树顺序、提交的 mtime、索引中的权限）。OTA 包中含有以 UTC 表示的构建日期——它在一天之内可逐字节复现，这就是文档所载明的保证。
+
+`SOURCE_DATE_EPOCH` 在导出后会被遵从，并被转发给各打包子工具。
 
 ### 交叉编译（ARM64 / RISC-V 上线 shell）
 
@@ -94,16 +103,11 @@ x86_64。
 
 ## Windows
 
-`build.ps1`（PowerShell）把构建转发给同一份 Makefile，从
-最优的可用环境开始，顺序如下：
+`build.ps1`（PowerShell）按以下顺序，从最佳可用环境把构建转发给同一个 Makefile：
 
-1. **WSL2**（推荐）——带上述 Linux 依赖的 Debian/Ubuntu
-   WSL 发行版。脚本用 `wslpath` 翻译 Windows 路径并在
-   WSL 里运行 `make`。
-2. **MSYS2**——本地安装的 MSYS2，PATH 上有 `mingw-w64`
-   gcc、nasm、mtools、xorriso、grub 包。
-3. 否则脚本打印需要安装的确切包并以非零
-   状态退出。
+1. **WSL2**（推荐）——带有上述 Linux 依赖项的 Debian/Ubuntu WSL 发行版。脚本用 `wslpath` 转换 Windows 路径，并在 WSL 内运行 `make`。
+2. **MSYS2**——本地安装的 MSYS2，其 PATH 上有 `mingw-w64` gcc、nasm、mtools、xorriso、grub 软件包。
+3. 否则，脚本会打印需要安装的确切软件包，并以非零值退出。
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1            # full pipeline
@@ -118,44 +122,25 @@ make menuconfig         # interactive configurator (tools/oc_menuconfig.sh)
 make CONFIG_TUI=h       # one-shot override (tri-state: y / h / n)
 ```
 
-选项：`CONFIG_TUI`（三态）、`CONFIG_NVME`、`CONFIG_AHCI`、
-`CONFIG_VIRTIO_BLK`。`CONFIG_CHINESE` 已不复存在（自 WP-03 起
-CJK 显示流水线总是编入；2.x 的开关对已成历史）。
+可选项：`CONFIG_TUI`（三态）、`CONFIG_NVME`、`CONFIG_AHCI`、`CONFIG_VIRTIO_BLK`。`CONFIG_CHINESE` 已不复存在（自 WP-03 起，CJK 显示流水线始终会被编译进来；2.x 的那些开关对已成为历史）。
 
-`CONFIG_TUI` 控制整个 TUI 面（`services/tui` 的 L0 部分 + 9 个
-`tui*` L1 应用），有三个状态：
+`CONFIG_TUI` 以三种状态控制整个 TUI 平面（`services/tui` 的 L0 主体 + 9 个 `tui*` L1 应用）：
 
-| 状态 | 是否构建 | 是否列出（`help -a`） | 直接调用（`tui-ext`） |
-|------|----------|----------------------|----------------------|
-| `n`（默认） | 否——`services/tui/src` 被滤除，`gen_userprogs.py` 跳过 9 个应用文件夹（镜像、注册表项与 i18n 资源一并消失） | 不出现 | `command not found`（从未注册） |
-| `h` | 是 | 隐藏（`k_hidden[]`，全部 9 项） | 拦截：`<name>: entry hidden by build configuration (CONFIG_TUI)` + `command not found` |
-| `y` | 是 | 9 个全部列出 | 运行 |
+| 状态 | 是否构建？ | 是否列出（`help -a`） | 直接调用（`tui-ext`） |
+|-------|--------|--------------------|--------------------------|
+| `n`（默认） | 否——`services/tui/src` 被过滤掉，`gen_userprogs.py` 跳过这 9 个应用文件夹（镜像、注册表条目和 i18n 资源全部消失） | 不存在 | `command not found`（从未注册） |
+| `h` | 是 | 隐藏（`k_hidden[]`，全部 9 个条目） | 被拦截：`<name>: entry hidden by build configuration (CONFIG_TUI)` + `command not found` |
+| `y` | 是 | 全部 9 个都列出 | 运行 |
 
-`h` 的拦截位于 execve 解析的汇点（`core_userprog_lookup` +
-`sys_execve`），因此每条直接调用路径（shell、作业 API、远程 exec）
-都由同一策略覆盖；消息经系统 i18n 表渲染（`get_text`、
-`MSG_TUI_ENTRY_BLOCKED`）并跟随 `lang en|zh`。翻转开关会自动重新
-生成程序注册表（一个受 cmp 保护的值戳驱动 `userprogs_data.h`），
-所以在 `n` 的树上 `make kernel CONFIG_TUI=y` 只需一条命令。块驱动
-开关不变：`CONFIG_NVME=n` 等会丢弃驱动目标文件并把它的 init 桩掉
-（config_gen.h），op 编号保持稳定，关闭的路径是被真正滤除的代码，
-而非删除的代码。
+`h` 拦截位于 execve 解析的汇集处（`core_userprog_lookup` + `sys_execve`），因此每一条直接调用路径（shell、作业 API、远程执行）都由同一项策略覆盖；消息经系统 i18n 表（`get_text`、`MSG_TUI_ENTRY_BLOCKED`）渲染，并遵循 `lang en|zh`。翻转这个开关会自动重新生成程序注册表（由 cmp 守护的值戳驱动 `userprogs_data.h`），所以在 `n` 代码树上执行 `make kernel CONFIG_TUI=y` 一条命令即可。块设备驱动的各个开关保持不变：`CONFIG_NVME=n` 等会丢弃驱动目标文件，并以存根替代其 init（config_gen.h），操作编号保持稳定，而且被关闭的路径是真正被过滤掉的代码，而不是被删除的代码。
 
 ## 构建缓存
 
-编译缓存（`tools/oc_cc.sh`）按内容寻址：键是编译器身份 +
-完整参数 + 源文件及每个头依赖的内容哈希。发布树上实测：
-冷 46.6 秒 -> 热 14.4 秒（186/186 个对象命中，3.2 倍），
-热输出与冷输出逐字节一致。缓存控制：`make cache-stats`、
-`make cache-clear`。
+编译缓存（`tools/oc_cc.sh`）按内容寻址：键为编译器标识 + 完整标志 + 源文件以及每个头文件依赖项的内容哈希。在 Release 代码树上实测：冷态 46.6 s -> 热态 14.4 s（186/186 个目标文件命中，3.2x），热态输出与冷态逐字节相同。缓存控制：`make cache-stats`、`make cache-clear`。
 
 ## 可脚本化的构建 API
 
-`tools/build.sh` 把自己的流水线暴露为可 source 的函数
-（`build_all`、`build_iso`、`config_load`、`cache_lookup`、
-`cross_compile`、……），`tools/build.sh api-selftest` 验证
-8 个规格化接口。发布脚本与 CI 组合它们，而不是去解析
-make 输出。
+`tools/build.sh` 以可 source 的函数形式公开自己的流水线（`build_all`、`build_iso`、`config_load`、`cache_lookup`、`cross_compile`、...），并由 `tools/build.sh api-selftest` 验证规格所规定的 8 个接口。Release 脚本和 CI 组合使用这些函数，而不是解析 make 的输出。
 
 ## CI
 

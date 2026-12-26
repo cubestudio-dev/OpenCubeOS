@@ -2,7 +2,7 @@
 <!-- GENERATED zh mirror of the repository-root CONTRIBUTING.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
      the source of truth is the root file. Entries: 14, translated in full: 13,
-     title only: 1, body only: 0, English verbatim: 0 -->
+     title only: 1, body only: 0, English verbatim: 0, source already Chinese: 0 -->
 
 # 为 Open Cube OS 做贡献
 
@@ -112,30 +112,15 @@ CI（`.github/workflows/build.yml`）在每个 PR 上运行构建、
 
 ## 版本号纪律（3.0.0 阶段）
 
-**一个阶段，一个版本主干。** 在 3.0.0 阶段的 74 个工作包走完之前，
-发布版本号固定为 `3.0.0-WP-<工作包名>`。minor 与 patch 号**不得**
-自行变动：任何贡献者、任何单个工作包都不得在本阶段抬升 patch 号、
-minor 号或 major 号——主干始终是 `3.0.0`。工作包只把自己写进后缀，
-绝不抬升主干。
+**一个阶段，一个版本主干。** 在构成 3.0.0 阶段的 74 个工作包全部完成之前，发布版本固定为 `3.0.0-WP-<work-package-name>`。次要号和补丁号这两个组成部分**不会**自行变动：在本阶段，任何贡献者、任何单独行事的工作包，都不得调高补丁号、次要号或主号——主干始终是 `3.0.0`。工作包在后缀中署名；它从不抬高主干。
 
-**`Makefile` 里的字面量是唯一真源。** `Makefile`（`Makefile:102`）中的
-`OC_RELEASE_VERSION` 是版本串的唯一权威——内核横幅、`uname`、OTA 清单
-与 ISO 全部取自它。改动这个字面量属于**发布动作**而非代码改动：必须
-由工作包授权，并且会牵动整棵代码树。
+**Makefile 字面量是唯一的真实来源。** `Makefile` 中的 `OC_RELEASE_VERSION`（`Makefile:102`）是版本字符串的唯一权威——内核横幅、`uname`、OTA 清单和 ISO 都从它那里取值。编辑这个字面量是一种*发布动作*，而不是代码变更：它需要工作包授权，并且会把整棵代码树一并拖动。
 
-**版本串分布在多处，改动必须全覆盖。** 同一串版本号出现在 `Makefile`、
-`README.md`、`docs/release/`、`website/` 静态页与
-`website/assets/site-data.js`、`update.json` / `update-v2.json` 清单、
-git tag 名，以及资产文件名（`.iso`、`-src.zip`、`-update.tar.gz`）中。
-只改一处从来不算版本变更——版本变更是全仓对账。验收是机械的：
-`git grep -n '<旧版本号>'` 必须查无残留，只允许有据可查的非版本号误命中
-（上游 npm 包版本号、文档保留 IP、归档证据文件名）。
+**版本号存在于许多地方；变更必须触及所有这些地方。** 同一个字符串出现在 `Makefile`、`README.md`、`docs/release/`、`website/` 静态页面和 `website/assets/site-data.js`、`update.json` / `update-v2.json` 清单、git 标签名以及资产文件名（`.iso`、`-src.zip`、`-update.tar.gz`）中。只改动其中一处永远不算版本变更——版本变更是一次全仓库范围的对齐。验收是机械的：`git grep -n '<old-version>'` 必须不返回任何内容，已记录在案的非版本匹配（上游 npm 软件包版本、文档中的 IP 字面量、归档的证据文件名）除外。
 
-**违反即视为发布事故。** 未经授权的版本号跃升按发布事故处理，而不是
-笔误。回滚流程为：全仓替换版本串 → 重打 tag → 重传资产 → 重部署
-gh-pages——按此顺序，每一步之间 `git grep` 检查必须为绿。
+**违规即发布事故。** 未经授权的版本跳跃会被当作一次发布事故来处理，而不是当作笔误。回滚流程是：在全仓库范围内替换该字符串、重新打标签、重新上传资产、重新部署 gh-pages——按此顺序进行，并在各步骤之间保持 `git grep` 检查通过。
 
-参考：`docs/release/versioning.md`（版本管理规则、构建号与兼容承诺）。
+参见 `docs/release/versioning.md`（版本号规则、构建号和兼容性承诺）。
 
 ### 发布历史纪律（每次发布必须执行）
 

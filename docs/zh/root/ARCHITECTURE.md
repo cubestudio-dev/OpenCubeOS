@@ -2,7 +2,7 @@
 <!-- GENERATED zh mirror of the repository-root ARCHITECTURE.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
      the source of truth is the root file. Entries: 8, translated in full: 8,
-     title only: 0, body only: 0, English verbatim: 0 -->
+     title only: 0, body only: 0, English verbatim: 0, source already Chinese: 0 -->
 
 # Open Cube OS 架构
 
@@ -70,50 +70,44 @@ Open Cube OS 是一个双环系统：
 ## L0 树（3.0.0 布局）
 
 ```
-ocos/kernel/      L0 服务内核，一个扁平文件夹：core_boot_*.c
-                  （组合根——启动入口、长模式入口、kmain、L1 启动器、
-                  启动自检；可依赖每一层）与 core_* 机制（串口/fb
-                  控制台平台文本层、i18n 表、klog 环、配置存储、
-                  调度、同步、定时器、用户态、PMM/VMM/堆、注册表）、
-                  arch/（x86_64、arm64、riscv）与 generated/
-                  （config_gen.h、version_gen.h、启动数据块）。
-                  不依赖其上任何东西。
-ocos/drivers/     硬件驱动，一个家族一个文件夹（audio bus
-                  display framework input misc net storage time
-                  usb），位于驱动框架（drv_framework.c）之上。不依赖
-                  服务。
-ocos/services/    根服务——文件夹即接口切面：audio block camera
-                  crash crypto diag display encoding font fs
-                  health ipc klog l1 loader net ocembed power
-                  selfhost sysapi time tui usb watchdog，位于
-                  svc_framework.c 之上。可依赖 ocos/kernel 与
-                  ocos/drivers/（并且，在存在真实依赖处，可依赖其他
-                  服务——例如 fs 先于 selfhost）。
-ocos/interface/   每个 ring-3 程序都据其编译的头文件契约
-                  （l1_api_*.h、l1_svc_ops.h、l1_crt_entry.asm、…）
-                  ——自身绝不是应用。
-ocos/l1apps/      ring-3 世界：316 个程序（283 个程序文件夹 + 7 个
-                  平坦 .c + 26 个平坦 .asm）——ush（唯一
-                  OC_L1_APP_DECL 的应用兼默认入口）、编辑器、
-                  中文控制台 + 输入法，以及每个应用一条命令（由
-                  tools/gen_userprogs.py 发现，`make userprogs`
-                  构建）。
-ocbl/       OCBL，树内引导加载器（BIOS stage 1 + EFI 入口、
-            启动菜单、ocbl-install 目标）——独立的 freestanding
-            构建（ocbl/ocbl.mk）。不属于 L0。
-ocire/      独立恢复内核（独立的 freestanding 二进制，在
-            ocire/ocire.mk 中自行构建）。不属于 L0。
+ocos/kernel/      the L0 service kernel, one flat folder: core_boot_*.c
+                  (the composition roots - boot entry, long-mode entry,
+                  kmain, the L1 launcher, the boot self-tests; may depend
+                  on every layer) and the core_* mechanisms (the
+                  serial/fb console platform text layer, the i18n
+                  tables, the klog ring, the config store, scheduling,
+                  sync, timers, usermode, PMM/VMM/heap, the registry),
+                  arch/ (x86_64, arm64, riscv) and generated/
+                  (config_gen.h, version_gen.h, the boot data blob).
+                  Depends on nothing above it.
+ocos/drivers/     hardware drivers, one folder per family (audio bus
+                  display framework input misc net storage time usb) on
+                  the driver framework (drv_framework.c).  No services
+                  dependencies.
+ocos/services/    root services - the folder is the interface facet:
+                  audio block camera crash crypto diag display encoding
+                  font fs health ipc klog l1 loader net ocembed power
+                  selfhost sysapi time tui usb watchdog, on
+                  svc_framework.c.  May depend on ocos/kernel and
+                  ocos/drivers/ (and, where a real dependency exists,
+                  on other services - fs before selfhost, for example).
+ocos/interface/   the header-only contract every ring-3 program
+                  compiles against (l1_api_*.h, l1_svc_ops.h,
+                  l1_crt_entry.asm, ...) - never an app itself.
+ocos/l1apps/      the ring-3 world: 316 programs (283 app folders + 7 flat
+                  .c + 26 flat .asm) - ush (the one OC_L1_APP_DECL
+                  application and the default entry), the editor, the
+                  Chinese console + IME, and one command per app
+                  (discovered by tools/gen_userprogs.py, built by
+                  `make userprogs`).
+ocbl/       OCBL, the in-tree bootloader (BIOS stage 1 + EFI entry,
+            the boot menu, the ocbl-install target) - a separate
+            freestanding build (ocbl/ocbl.mk). NOT part of L0.
+ocire/      the independent recovery kernel (a separate freestanding
+            binary, own build in ocire/ocire.mk).  NOT part of L0.
 ```
 
-**依赖规则**（由 `tools/check_deps.py` 强制执行，在测试矩阵中运行）：
-`ocos/kernel/` 不得依赖 `ocos/drivers/` 或 `ocos/services/`；
-`ocos/drivers/` 不得依赖 `ocos/services/`；`ocos/l1apps/` 不得 include
-它们中的任何一个。WP-03 G5 因此需要的倒置：平台控制台栈归内核所有
-（`ocos/kernel/core_console_*.c`）；klog 环是核心机制
-（`core_lib_klog.c`），其磁盘侧汇位于 `ocos/services/klog`，作为
-emit 钩子安装；崩溃捕获位于 `ocos/services/crash`，把它的处理器装进
-核心拥有的 panic 槽；配置存储把键值机制留在核心
-（`core_lib_config.c`），fs 后端由 `ocos/services/fs` 安装。
+**依赖规则**（由 `tools/check_deps.py` 强制执行，在测试矩阵中运行）：`ocos/kernel/` 不得依赖 `ocos/drivers/` 或 `ocos/services/`；`ocos/drivers/` 不得依赖 `ocos/services/`；`ocos/l1apps/` 不得包含它们中的任何一个。WP-03 G5 中由此要求的倒置：平台控制台栈归内核所有（`ocos/kernel/core_console_*.c`）；klog 环是核心机制（`core_lib_klog.c`），其落盘汇点位于 `ocos/services/klog`，作为 emit 钩子安装；崩溃捕获位于 `ocos/services/crash`，并把它的处理函数安装到由核心拥有的 panic 槽位中；配置存储把键值机制保留在核心中（`core_lib_config.c`），fs 后端从 `ocos/services/fs` 安装。
 
 ## 加一个文件即扩展
 

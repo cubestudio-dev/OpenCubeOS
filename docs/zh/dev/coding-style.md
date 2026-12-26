@@ -30,14 +30,18 @@
 
 ## 命名
 
-- 文件：`kernel/<area>/core_<thing>.c`、`drivers/<bus>/driver_<hw>.c`、
-  `shell/shell_cmds_<domain>.c`、`fs/fs_<fs>.c` - 树的布局就是
-  分类法（文档生成器按它分组）。
+- 文件：每个目录一个前缀——`ocos/kernel/core_<area>_<thing>.c`、
+  `ocos/drivers/<bus>/drv_<bus>_<device>.c`、
+  `ocos/services/<name>/src/svc_<name>_<thing>.c`——树的布局就是
+  分类法（文档生成器按它分组）；每个前缀及其文件数见
+  [naming-nak.md](naming-nak.md)。
 - 符号：`<module>_<verb>_<object>`（如 `driver_block_flush`、
   `klog_write`、`ota_ab_install`）。静态辅助函数保持文件内
   私有。
 - 带模块前缀的全大写常量（`OC_MB2_TAG_END`、
   `SHELL_MAX_COMMANDS`）。
+- 代码树的规则（各目录的文件前缀、工作包、发行、证据）与问题命名汇集在
+  [naming-nak.md](naming-nak.md)。
 
 ## 限额是设计的一部分
 

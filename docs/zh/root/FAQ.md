@@ -2,7 +2,7 @@
 <!-- GENERATED zh mirror of the repository-root FAQ.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
      the source of truth is the root file. Entries: 9, translated in full: 9,
-     title only: 0, body only: 0, English verbatim: 0 -->
+     title only: 0, body only: 0, English verbatim: 0, source already Chinese: 0 -->
 
 # FAQ - Open Cube OS
 
@@ -90,30 +90,17 @@ qemu-system-x86_64 -m 512 -cdrom opencube-<version>.iso
 
 ## 限制与设计选择
 
-**需要多少内存？**
-在 512 MiB 的 QEMU 客户机里舒适运行。物理内存管理器解析
-multiboot2 内存映射，管理引导加载器报告的一切；PMM 中
-没有固定上限。
+**它需要多少 RAM？**
+它在 512 MiB 的 QEMU 客户机中可以从容运行。物理内存管理器解析 multiboot2 内存映射，并管理引导加载程序所报告的一切内存；PMM 中没有固定的上限。
 
-**为什么是 100 Hz 定时器？**
-PIT 编程在 100 Hz（`core/core_timer.h`）——10 毫秒
-tick 驱动调度器的轮转片和软定时器
-轮。HPET 和 TSC 额外作为时源受支持（`hpet`、`pmtimer`、
-`tsc` 命令），但 PIT 仍是 tick 源。
+**为什么定时器是 100 Hz？**
+PIT 被编程为 100 Hz（`core/core_timer.h`）——10 ms 的节拍驱动调度器的轮转时间片和软定时器轮。此外还支持 HPET 和 TSC 作为时间源（`hpet`、`pmtimer`、`tsc` 命令），但 PIT 仍然是节拍源。
 
-**命令能被移除吗？**
-不能悄悄移除——接口契约说命令面只增不减；任何真实删除
-必须在删除登记表中声明（`INTERFACES.md` Part 2d；v2.0.0 树
-只移除了五条 init/probe 管线条目，每条都随其替代者一同
-声明）。L0 注册表上限是 `SHELL_MAX_COMMANDS`（256，2.2.0
-时注册了 99 条——留有增长余量；限制住在
-`recovery/shell.h`）。
+**命令可以被移除吗？**
+不会悄悄移除——接口契约规定命令面只会增长；任何真正的删除都必须在删除登记簿中声明（`INTERFACES.md` 第 2d 部分；v2.0.0 代码树只移除了五个 init/probe 接线条目，每一条都连同其替代项一并声明）。L0 不再注册任何命令（2.x 的 L0 shell 及其上限已不复存在）；ring-3 程序注册表（`ocos/kernel/userprogs_data.h`）由 `tools/gen_userprogs.py` 生成，而回归门禁强制执行下限（>= 292）。
 
-**我的文件去哪儿？**
-默认 `ramfs`（内存中、易失）；你挂载或格式化的
-FAT32 / exFAT / ext4 卷（来自 ush 的 `mkfs.fat32` 等）是持久的；
-32 MiB 的 `/etc` 卷跨重启保存配置（`etc.img`、
-`opencube.conf`）。
+**我的文件放在哪里？**
+默认是 `ramfs`（在内存中，易失）；你挂载或格式化的 FAT32 / exFAT / ext4 卷（`mkfs.fat32` 等，来自 ush）是持久的；32 MiB 的 `/etc` 卷保存跨重启的配置（`etc.img`、`opencube.conf`）。
 
 ## 网络
 

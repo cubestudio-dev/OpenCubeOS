@@ -33,13 +33,18 @@ The tree is self-consistent; match it.
 
 ## Naming
 
-- Files: `kernel/<area>/core_<thing>.c`, `drivers/<bus>/driver_<hw>.c`,
-  `shell/shell_cmds_<domain>.c`, `fs/fs_<fs>.c` - the tree's layout
-  IS the taxonomy (the docs generator groups by it).
+- Files: one prefix per directory - `ocos/kernel/core_<area>_<thing>.c`,
+  `ocos/drivers/<bus>/drv_<bus>_<device>.c`,
+  `ocos/services/<name>/src/svc_<name>_<thing>.c` - the tree's layout
+  IS the taxonomy (the docs generator groups by it); every prefix with
+  its count is in [naming-nak.md](naming-nak.md).
 - Symbols: `<module>_<verb>_<object>` (e.g. `driver_block_flush`,
   `klog_write`, `ota_ab_install`). Static helpers stay file-local.
 - All-caps constants with a module prefix (`OC_MB2_TAG_END`,
   `SHELL_MAX_COMMANDS`).
+- The rules of the tree (file prefixes per directory, packages, releases,
+  evidence) and the issue naming are collected in
+  [naming-nak.md](naming-nak.md).
 
 ## Limits are part of the design
 

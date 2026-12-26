@@ -7,34 +7,167 @@ release shipped with the seventeen issues below (found by the
 **all seventeen are fixed in 2.1.0**. The v1-era issue archive
 lives in `docs/archive/KNOWN_ISSUES.md`.
 
+## Issue ledger - every issue under the new naming
+
+The naming rule is the chapter "Issue naming" of `docs/dev/naming-nak.md`. The data source is `docs/data/issue_ledger.json`; `tools/audit/issue_ledger.py check` validates it and `resolve` with an old id, a new id or a part of one queries it. The status is the real-time status: the latest statement of the entry and of every later record that names it (the basis column names the source); an entry without a later statement keeps the status it last recorded. The status changes with the facts and so does the full name; the prefix before the status stays the same.
+
+| New id | Old id | Level | Status | Owner / finding package | Basis of the status |
+|---|---|---|---|---|---|
+| `WP-02-P1-01-ocire-embed-ocos-side-unimplemented-Fixed` | none | P1 | Fixed | WP-02 / WP-02 | CLOSED by WP-03 G4 (supervised battery 3/3) |
+| `WP-03-P3-01-kill-refusal-reports-generic-error-Reserved` | none | P3 | Reserved | WP-03 / WP-03 | declared post-WP-03 limitation (by design); no later change recorded |
+| `WP-03-P2-02-bare-sti-hlt-park-in-four-paths-Reserved` | none | P2 | Reserved | WP-03 / WP-03 | declared post-WP-03 limitation; a timed-block wakeup primitive is future scheduler work |
+| `WP-03-P3-03-direct-boot-entry-unsupervised-Closed` | none | P3 | Closed | WP-03 / WP-03 | declared post-WP-03: a direct boot is unsupervised by definition |
+| `WP-06g1-P2-01-make-all-does-not-rebuild-userprogs-Fixed` | 06g1-catch-2 | P2 | Fixed | WP-06g1 / WP-06g1 | CLOSED by WP06g2: userprogs_data.h is a real make target |
+| `WP-06g2-P1-01-pypinyin-import-breaks-clean-ci-Fixed` | none | P1 | Fixed | WP-06g2 / WP-06g2 | delivery-fix addendum: the generator is self-contained |
+| `WP-06g2-P1-02-site-data-stray-brace-syntax-error-Fixed` | none | P1 | Fixed | WP-06g2 / WP-06g2 | delivery-fix addendum: structure repaired, stable line restored |
+| `WP-06g2-P3-03-workflow-branch-filter-phantom-Closed` | none | P3 | Closed | WP-06g2 / WP-06g2 | the "branches: ain]" entry was a terminal-transcription artifact; retired |
+| `WP-06g2-P3-04-run-fix4-regression-stale-assertions-Reserved` | none | P3 | Reserved | WP-06g2 / WP-06g2 | the v2.x-era battery asserts the oc> boot flow; tools/run_fix4_regression.py still carries that assertion in the current tree (checked in WP-11b-fix4); it needs an assertion refresh |
+| `WP-06g2-P3-05-l0-diag-bodies-keep-english-text-Fixed` | none | P3 | Fixed | WP-06g2 / WP-06g2 | the WP-i18n-rebase-and-json-tool L0 resource (etc/i18n/l0/{en,zh}.json, 1195 keys incl. wp_* and diag_l1_*) carries the diagnostic/test-class text through l0_tr_() (checked in WP-11b-fix4); English column headers and state words are the zh_CN convention that stands |
+| `WP-06g2-P3-06-tui-desktop-pages-remain-english-Fixed` | none | P3 | Fixed | WP-06g2 / WP-06g2 | the desktop pages render through tui_tr(en, zh) pairs (svc_tui_dt_*.c, checked in WP-11b-fix4); the package that introduced them was not traced |
+| `WP-06g2-P3-07-ime-phrase-library-622-words-Reserved` | none | P3 | Reserved | WP-06g2 / WP-06g2 | declared WP06g2 boundary; tools/ime_phrases.txt holds 622 entries (WP-11b-fix4 count) |
+| `WP-07-P3-01-make-test-host-programs-do-not-build-Reserved` | K-01 | P3 | Reserved | WP-07 / WP-07 | declared at the WP-07 close-out; WP-11b-fix4 run of tools/run_host_tests.py (make test): 17 passed, 1 build-failed (host_scsi_test.c: undefined reference to driver_block_part_unregister_children), 2 skipped for fixtures |
+| `WP-07-P2-02-uefi-payload-dies-with-i6300-watchdog-Reserved` | K-02 | P2 | Reserved | WP-07 / WP-07 | declared at the WP-07 close-out; carried over unchanged; predates WP-07 |
+| `WP-07-P3-03-update-site-cdn-cached-assets-Reserved` | K-03 | P3 | Reserved | WP-07 / WP-07 | declared at the WP-07 close-out; carried over unchanged |
+| `WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved` | K-04 | P0 | Reserved | WP-08 / WP-08 | pre-existing PMM IRQ-atomicity; the WP-08 record names it a separate work package; no later fix recorded |
+| `WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved` | K-05 | P1 | Reserved | WP-08 / WP-08 | ocire/ocire.mk still orders the key file only by the generator's mtime (checked in WP-11b-fix4); carried over |
+| `WP-08_WP-presentation-consistency-audit-P0-03-wp08-release-manifest-package-size-off-by-one-Fixed` | PA-03 | P0 | Fixed | WP-08 / WP-presentation-consistency-audit | hotfix 2379f93b |
+| `WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed` | KI-WP11A-12 | P1 | Fixed | WP-09 / WP-11a | pre-existing WP-09 sshd defect; FOUND+FIXED in WP-11a (KI-WP11A-15, -17, -18), server direction 5/5 |
+| `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | KI-WP11A-13 | P1 | Fixed | WP-10 / WP-11a | the TLS client was last touched by WP-10; FOUND+FIXED in WP-11a, final 8/8 PASS |
+| `WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved` | none | P3 | Reserved | WP-10-audit-p2-fix4 / WP-11b-fix4 | found while running the pre-commit regression of WP-11b-fix4: server_log_wait() of tools/run_fix4_https_e2e.py returns early only on the markers close_notify / client closed / FAIL; the test server prints none of them and exits, so the read of the exhausted pipe returns at once and the loop runs to its deadline - measured 400 s after the main pass and 500 s after the observe pass; the step took 16 min 45 s (8/8 checks PASS); the results are not affected; registered, not fixed: outside the six items of the package |
+| `WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved` | KI-WP10C-01 | P2 | Reserved | WP-10c / WP-10c | not fixed in WP-10c: needs an environment that observes the host block layer's async completion |
+| `WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved` | KI-WP11B-40 | P2 | Reserved | WP-10c / WP-11b | WP-10c-fix1 (rechecked in WP-11b-fix4: Releases API read-only, git, the published ISO booted): the tag points at the parent of the rework commit; the Release body is the base package's text (build 599, L1 30/33) while the assets are build 601; six logs named by the closing report and the commit message were never committed (only l1_reg_fix1.out); registered as Reserved, the published tag, body and assets were not touched |
+| `WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed` | KI-WP10D-01 | P1 | Fixed | WP-10d / WP-10d | FIXED in WP-10d, re-verified 10/10 boots |
+| `WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved` | KI-WP10D-02 | P3 | Reserved | WP-10d / WP-10d | OPEN by design: explicitly out of scope for WP-10d |
+| `WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed` | KI-WP10D-04 | P2 | Closed | WP-10d / WP-10d | recorded as an environment limit; from WP-11b on dhtest completes 5/5 on this host (WP-11b and WP-11b-fix3 reports) |
+| `WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed` | KI-WP10D-06 | P0 | Fixed | WP-10d / WP-10d | FIXED in WP-10d (ICH9 RCBA GCS page mapped) |
+| `WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed` | KI-WP10D-07 | P2 | Fixed | WP-10d / WP-10d | the release chain passes --l1-registry / --help-capture and the generator refuses the downgrade (KI-WP11B-36, KI-WP11B-43, WP-11b-fix3) |
+| `WP-10d-P1-08-publish-site-deployed-nothing-Fixed` | KI-WP10D-08 | P1 | Fixed | WP-10d / WP-10d | FIXED in WP-10d |
+| `WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed` | KI-WP11A-01 | P0 | Fixed | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed` | KI-WP11A-02 | P1 | Fixed | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-03-nic-update-stats-never-called-Fixed` | KI-WP11A-03 | P1 | Fixed | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending` | KI-WP11A-04 | P2 | RealHW-Pending | WP-11a / WP-11a | I217 implemented from the A-grade manual, I218 from the same family at B grade (WP-11a closing report) |
+| `WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed` | KI-WP11A-05 | P1 | Fixed | WP-11a / WP-11a | FOUND+FIXED in WP-11a |
+| `WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending` | KI-WP11A-06 | P1 | RealHW-Pending | WP-11a / WP-11a | FOUND+FIXED: the queue base is read at probe; real hardware pending (WP-11a closing report) |
+| `WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending` | KI-WP11A-07 | P1 | RealHW-Pending | WP-11a / WP-11a | FOUND+FIXED: 1069 lines incl. TX/RX ring; real hardware pending (WP-11a closing report) |
+| `WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending` | KI-WP11A-08 | P2 | RealHW-Pending | WP-11a / WP-11a | B-grade implementation, 819 lines; real hardware pending |
+| `WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit` | KI-WP11A-09 | P3 | Env-Limit | WP-11a / WP-11a | max_queue_num is always 0 under a user-mode netdev |
+| `WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit` | KI-WP11A-10 | P2 | Env-Limit | WP-11a / WP-11a | bounded by the upper TCP buffers and TCG |
+| `WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed` | KI-WP11A-11 | P2 | Fixed | WP-11a / WP-11a | FOUND+FIXED: ice/igb/ixgbe resume hooks added (WP-11a closing report) |
+| `WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed` | KI-WP11A-14 | P2 | Closed | WP-11a / WP-11a | SELF-INFLICTED then RESOLVED BY REVERT |
+| `WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed` | KI-WP11A-15 | P1 | Fixed | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED |
+| `WP-11a-P3-16-https-7of7-was-a-false-positive-Closed` | KI-WP11A-16 | P3 | Closed | WP-11a / WP-11a | HISTORICAL FALSE POSITIVE, retracted; kept as the record of the mechanism |
+| `WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed` | KI-WP11A-17 | P1 | Fixed | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED (426 s -> 29,180 ticks) |
+| `WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed` | KI-WP11A-18 | P1 | Fixed | WP-11a / WP-11a | REAL kernel defect FOUND and FIXED (SSH_RECV_IDLE_TICKS = 1500) |
+| `WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed` | KI-WP11A-19 | P2 | Fixed | WP-11a / WP-11a | the check is paired with a serial-idle barrier |
+| `WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed` | KI-WP10D-03 | P0 | Fixed | WP-11b / WP-10d | the fault class of KI-WP11A-20; removed by the KI-WP11B-11 fix in WP-11b-fix1 (7020 forks, 0 halts); not re-tested on its own |
+| `WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` | KI-WP11A-20 | P0 | Fixed | WP-11b / WP-11a | one-off #GP in WP-11a; the class was root-caused and removed in WP-11b-fix1 (KI-WP11B-11) |
+| `WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed` | KI-WP11B-01 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed` | KI-WP11B-02 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed` | KI-WP11B-03 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed` | KI-WP11B-04 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed` | KI-WP11B-05 | P0 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b (SELF-INTRODUCED) |
+| `WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending` | KI-WP11B-06 | P2 | RealHW-Pending | WP-11b / WP-11b | formal environment-limit record of WP-11b-fix1; still real hardware pending and not passed |
+| `WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending` | KI-WP11B-07 | P1 | RealHW-Pending | WP-11b / WP-11b | IMPLEMENTED in WP-11b-fix1; RTL8169 family from the datasheets, real hardware pending |
+| `WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` | KI-WP11B-08 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed` | KI-WP11B-09 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed` | KI-WP11B-10 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b |
+| `WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed` | KI-WP11B-11 | P0 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1: kernel stack moved off the static stack; 120 boots, 7020 forks, 0 halts |
+| `WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed` | KI-WP11B-12 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed` | KI-WP11B-13 | P2 | Fixed | WP-11b / WP-11b | all four items closed: item 1 by the KI-WP11B-12 fix (WP-11b-fix1); items 2, 3 and 4 fixed in WP-11b-fix2 (the entry's own fix2 status block) |
+| `WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed` | KI-WP11B-14 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed` | KI-WP11B-15 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix1 |
+| `WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed` | KI-WP11B-16 | P2 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b; since WP-11b-fix4 the publisher never treats a path under downloads/ as stale (the history download area downloads/archive/ must survive every publish) |
+| `WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed` | KI-WP11B-17 | P1 | Fixed | WP-11b / WP-11b | FOUND by the fix1 regression, FIXED in WP-11b-fix1 |
+| `WP-11b-P1-18-ipv4-udp-checksum-Fixed` | KI-WP11B-18 | P1 | Fixed | WP-11b / WP-11b | FIXED in WP-11b-fix2 |
+| `WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed` | KI-WP11B-19 | P0 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 |
+| `WP-11b-P1-20-console-fallback-body-mojibake-Fixed` | KI-WP11B-20 | P1 | Fixed | WP-11b / WP-11b | FIXED in WP-11b-fix2 |
+| `WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed` | KI-WP11B-21 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 (fs_root_mount_tmp) |
+| `WP-11b-P1-22-process-table-pid-registration-Fixed` | KI-WP11B-22 | P1 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix2 |
+| `WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed` | KI-WP11B-23 | P2 | Fixed | WP-11b / WP-11b | FOUND+FIXED in WP-11b-fix3 |
+| `WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed` | KI-WP11B-24 | P1 | Fixed | WP-11b / WP-11b | handled where found; FIXED in WP-11b-fix3 |
+| `WP-11b-P2-25-ahci-stress-verdict-Fixed` | KI-WP11B-25 | P2 | Fixed | WP-11b / WP-11b | FOUND+FIXED in the tool's verdict (WP-11b-fix2) |
+| `WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed` | KI-WP11B-26 | P3 | Closed | WP-11b / WP-11b | CORRECTION of a fix1 record |
+| `WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed` | KI-WP11B-27 | P0 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix2 (KI-WP11B-27 same-frame test) |
+| `WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed` | KI-WP11B-28 | P1 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-29-mirrors-not-regenerated-Fixed` | KI-WP11B-29 | P2 | Fixed | WP-11b / WP-11b | FOUND at the closing check, FIXED for this release; process root cause KI-WP11B-36 |
+| `WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed` | KI-WP11B-30 | P2 | Fixed | WP-11b / WP-11b | FIXED in WP-11b-fix3 |
+| `WP-11b-P3-31-hello-and-print-u64-newline-Fixed` | KI-WP11B-31 | P3 | Fixed | WP-11b / WP-11b | FIXED in WP-11b-fix3 |
+| `WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed` | KI-WP11B-32 | P3 | Closed | WP-11b / WP-11b | RECORD of WP-11b-fix2; rule for later packages |
+| `WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed` | KI-WP11B-33 | P3 | Fixed | WP-11b / WP-11b | DONE in WP-11b-fix3 |
+| `WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed` | KI-WP11B-34 | P3 | Fixed | WP-11b / WP-11b | DONE in WP-11b-fix3 |
+| `WP-11b-P3-35-fix2-dropped-select-wording-Closed` | KI-WP11B-35 | P3 | Closed | WP-11b / WP-11b | CORRECTION of fix2 wording |
+| `WP-11b-P2-36-website-static-numbers-Fixed` | KI-WP11B-36 | P2 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-37-website-stale-counts-Fixed` | KI-WP11B-37 | P2 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P2-38-three-releases-without-history-page-Fixed` | KI-WP11B-38 | P2 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b-P3-39-fix2-report-correction-Closed` | KI-WP11B-39 | P3 | Closed | WP-11b / WP-11b | CORRECTION of a fix2 report |
+| `WP-11b-P2-41-chinese-surface-gaps-Fixed` | KI-WP11B-41 | P2 | Fixed | WP-11b / WP-11b | OPEN in WP-11b-fix3; CLOSED by WP-11b-fix4 (spec 4.4: the 64 issue bodies, the 10 history pages, the EN/ZH cross-check) |
+| `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` | KI-WP11B-42 | P0 | Fixed | WP-11b / WP-11b | NOT FIXED in WP-11b-fix3 (a scope decision); FOUND, measured and FIXED in WP-11b-fix4 (spec 4.3) |
+| `WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed` | KI-WP11B-43 | P2 | Fixed | WP-11b / WP-11b | FOUND and FIXED in WP-11b-fix3 |
+| `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` | none | P0 | Fixed | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; fixed by the same change set (owned-leaf rule in core_mm_vmm.c) |
+| `WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed` | none | P3 | Fixed | WP-11b / WP-11b-fix4 | read from the code while evaluating KI-WP11B-42; fixed by the same change set (cr3test PASS after) |
+| `WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved` | none | P3 | Reserved | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; reachability of the entry not verified; unchanged |
+| `WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved` | none | P3 | Reserved | WP-11b / WP-11b-fix4 | found while evaluating KI-WP11B-42; unchanged, no failing case measured |
+| `WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved` | none | P3 | Reserved | WP-11b / WP-11b-fix4 | confirmed while evaluating KI-WP11B-42; the copy condition is unchanged |
+| `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved` | none | P3 | Reserved | WP-11b / WP-11b-fix4 | found while closing KI-WP11B-41: docs/zh/root/INTERFACES.md copies the 970 identifier-table rows and the English prose of INTERFACES.md verbatim (the translation memory declares the document language-neutral); no translation was written; whether the reference tables are to be translated is undecided |
+| `WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed` | none | P3 | Fixed | WP-11b / WP-11b-fix4 | found while handling the 3.0.0-NAK history page: tools/gen_history_docs.py escaped the leading '> ' of quote lines into '&gt;' (89 files, 91 lines on docs/history and docs/zh/history); fixed in the generator (the quote marker is taken out before the escape and written back), the pages repaired |
+| `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved` | KI-WP10D-05 | P3 | Reserved | WP-12 / WP-10d | pre-existing gate debt, 7 of 14 scenarios; no later update recorded |
+| `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` | P-01 | P0 | Fixed | WP-2.0.0 / WP-2.0.0 | all seventeen fixed in 2.1.0 (the table's own statement) |
+| `WP-2.0.0-P1-02-release-note-numbers-contradict-Fixed` | P-02 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | 2.1.0 release note uses the self-consistent ledger |
+| `WP-2.0.0-P1-03-v1-to-v2-mapping-rows-missing-Fixed` | P-03 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | Part 1c maps all 233 |
+| `WP-2.0.0-P1-04-no-per-entry-interface-comparison-Fixed` | P-04 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | INTERFACES.md Part 2c |
+| `WP-2.0.0-P1-05-no-deletion-register-Fixed` | P-05 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | INTERFACES.md Part 2d |
+| `WP-2.0.0-P1-06-architecture-docs-described-v1-tree-Fixed` | P-06 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | rewritten, EN + zh |
+| `WP-2.0.0-P1-07-process-docs-stale-Fixed` | P-07 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | all updated to the v2 reality |
+| `WP-2.0.0-P1-08-no-per-app-l1-testing-Fixed` | P-08 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | the 2.1.0 matrix adds the L1 per-app record |
+| `WP-2.0.0-P1-09-makefile-comment-wrong-Fixed` | P-09 | P1 | Fixed | WP-2.0.0 / WP-2.0.0 | comment corrected |
+| `WP-2.0.0-P2-10-website-stats-stale-Fixed` | P-10 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | update_website.sh regenerates the stats block |
+| `WP-2.0.0-P2-11-main-tree-release-assets-missing-Fixed` | P-11 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | 2.1.0 assets committed to the public main |
+| `WP-2.0.0-P2-12-update-manifests-stale-Fixed` | P-12 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | update_website.sh writes both copies |
+| `WP-2.0.0-P2-13-evidence-logs-missing-Fixed` | P-13 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | the five logs are real files of the 2.1.0 run |
+| `WP-2.0.0-P2-14-command-count-caliber-Fixed` | P-14 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | caliber stated in commands.json + INTERFACES.md |
+| `WP-2.0.0-P2-15-manual-pages-stale-Fixed` | P-15 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | 251 pages regenerated, EN + zh |
+| `WP-2.0.0-P2-16-governance-docs-stale-Fixed` | P-16 | P2 | Fixed | WP-2.0.0 / WP-2.0.0 | SYNC-RULES.md rewritten, WORK_LOG.md extended |
+| `WP-2.0.0-P3-17-text-defects-Fixed` | P-17 | P3 | Fixed | WP-2.0.0 / WP-2.0.0 | the link defect was a false positive; the rest corrected |
+| `WP-2.1.0-P1-01-wp10-tui-suite-df-after-checkupdate-Fixed` | O-01 | P1 | Fixed | WP-2.1.0 / WP-2.1.0 | fixed in 2.2.0 (kernel stack depth) |
+| `WP-2.1.0-P1-02-wait4-fork-parent-tid-bookkeeping-Fixed` | O-02 | P1 | Fixed | WP-2.1.0 / WP-2.1.0 | fixed in 2.2.0 (deterministic bookkeeping) |
+| `WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed` | K-08 | P0 | Fixed | WP-compat-and-security-hardening / WP-compat-and-security-hardening | CLOSED by construction in WP-severe-fix-and-closure: 20/20 boots |
+| `WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed` | K-10 | P0 | Fixed | WP-compat-and-security-hardening / WP-compat-and-security-hardening | CLOSED in WP-severe-fix-and-closure: the handoff magic check was the wrong PE behind the entry |
+| `WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed` | K-11 | P0 | Fixed | WP-happy-new-year-2027 / WP-happy-new-year-2027 | fixed in 3.0.0-WP-lapic-and-iso9660-fix (its page: "根除 K-11"; arch_lapic.c lapic_ensure_mapped) |
+| `WP-presentation-consistency-audit-P2-01-enum-apps-misses-job-builtins-Fixed` | PA-01 | P2 | Fixed | WP-presentation-consistency-audit / WP-presentation-consistency-audit | reconciled caliber 311 |
+| `WP-presentation-consistency-audit-P2-02-gen-api-docs-undercounts-l1svc-ops-Fixed` | PA-02 | P2 | Fixed | WP-presentation-consistency-audit / WP-presentation-consistency-audit | 221 numbered ops |
+| `WP-presentation-consistency-audit-P2-04-bug-list-leaked-internal-structure-Fixed` | PA-04 | P2 | Fixed | WP-presentation-consistency-audit / WP-presentation-consistency-audit | archived to the private mirror, removed from the public tree |
+| `WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved` | K-07 | P2 | Reserved | WP-runtime-hardening-and-experience-rebase / WP-runtime-hardening-and-experience-rebase | a disk driver in OCRMECL belongs to a future work package; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase |
+| `WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed` | K-09 | P2 | Closed | WP-severe-fix-and-closure / WP-severe-fix-and-closure | CLOSED as misdiagnosed: the network stack was healthy, the harness was not |
+| `WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved` | K-06 | P2 | Reserved | WP-tui-input-encoding-hardening / WP-tui-input-encoding-hardening | no input source delivers while boot services are live; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase |
+
 ## 2.0.0 issues - all fixed in 2.1.0
 
-| # | Class | Issue | Fixed in 2.1.0 by |
-|---|-------|-------|-------------------|
-| P-01 | P0 CI/release gate | The v2.0.0 release code failed to COMPILE on the CI runners (tui_core.c in/out with an imm8 "Nd" constraint on port 0x3F8/0x3FD - ports >= 0x100 must go through DX). All 15 v2.0.0 CI runs were red; the release shipped local-green/CI-red, undeclared. | Port I/O forced through `%dx` ("d" constraint, u16 operand); plus two further CI-environment traps found and fixed on the way: the runner GRUB (2.12+) dropped `efi_uga.mod` (module lists are now filtered against the installed GRUB), and gcc >= 15 defaults to C23 where `typedef u8 bool` collides with the native `_Bool` keyword (core/types.h keeps the compiler's bool under C23, u8 under gnu11). CI is green again and is a hard release gate. |
-| P-02 | P1 release data | Release-note numbers contradicted each other ("134 of the 251 commands moved" vs "251 = 99+133+19"; 99+134+19=252). | The 2.1.0 release note uses the self-consistent ledger: 251 = 99 L0 + 133 SVC + 19 built-ins; v1 baseline 233, all mapped (INTERFACES.md Part 1c). |
-| P-03 | P1 compatibility contract | The v1->v2 mapping table had 231 rows for a 233-command baseline: `health export` and `health watch` were silently dropped by a no-space parse regex. | Generator fixed; Part 1c maps all 233, zero MISSING. |
-| P-04 | P1 interface truth | No per-entry 162->158 comparison; "register-class interfaces gone" was an over-general summary. | INTERFACES.md Part 2c: the per-entry table over the complete v1 Part 2 truth (278 declarations: 267 public, 6 internalized, 5 gone); interfaces.json reports the current 17/158 surface + the v1 fate fields. |
-| P-05 | P1 deletions | No deletion register; the two real deletions were never declared. | INTERFACES.md Part 2d declares all five deletions (init/probe plumbing) with their verified v2 replacements; the register-class statement is exact. |
-| P-06 | P1 docs | ARCHITECTURE.md described the v1 tree (kernel/, userprogs/, 233, 53 syscalls, 162, "boots into oc> by default"). | Rewritten for the real tree (two rings, 54 syscalls, 17/158, ush default entry), EN + zh mirrors. |
-| P-07 | P1 process docs | versioning.md (no +21 offset), process.md (WP- tags, v1 gates), dev/build.md, dev/e2e-suites.md, manual/index.md, BUILDING.md L141 all v1-era. | All updated to the v2 reality (v-tags, six-suite matrix + L1 per-app gate, +21 offset documented, current numbers). |
-| P-08 | P1 test coverage | No per-app L1 testing; the v1 28-check user-program regression battery was absent from the 2.0.0 matrix. | The 2.1.0 matrix adds the L1 per-app record (ush + every embedded program executed); see docs/dev/e2e-suites.md. |
-| P-09 | P1 comments | The Makefile comment claimed tui/chinese were "rewritten as L1 ring-3 apps" while both trees are still compiled INTO the kernel. | Comment corrected (tui/chinese stay L0-resident; l1apps/ holds ush + the embedded programs only). |
-| P-10 | P2 website data | site-data.js stats.lines=130,011 vs the real 130,495; update_website.sh copied the stale stats block forward. | update_website.sh REGENERATES the stats block from docs/data/*.json; site numbers always match the data files. |
-| P-11 | P2 assets | The public repo main tree did not hold the release ISO/SRC (only the private mirror + gh-pages did), contradicting the release note. | 2.1.0 assets are committed to the public main (website/public/downloads/) byte-identical with the Release/gh-pages. |
-| P-12 | P2 assets | website/public/update*.json still carried WP-13/build-259 manifests (top-level pair was 2.0.0/302). | update_website.sh writes BOTH copies byte-identical (top level + public/). |
-| P-13 | P2 evidence | The five suite logs the 2.0.0 evidence README referenced did not exist in either repo; the SRC file name in asset_hashes.txt was wrong. | The five logs are real files regenerated by the 2.1.0 run (evidence/), and asset_hashes.txt names the actual published files. |
-| P-14 | P2 counting caliber | commands.json count_l1_svc=133 vs the 142 real ush SVC table rows - 9 dual-homed names silently attributed to L0; interfaces.json still carried the v1 162 official count. | Caliber stated exactly in commands.json + INTERFACES.md Part 1b (142 rows, 9 dual-homed, ledger 251 unchanged); interfaces.json reports 17/158. |
-| P-15 | P2 docs | docs/manual/commands was a v1 artifact (234 pages, "Registered in: shell/..." paths); the 23 v2-new commands had no pages. | Fully regenerated: 251 pages (EN + zh) with real v2 homes, ghost-page purge, help hints from l1svc_defs.h. |
-| P-16 | P2 governance | The private mirror's SYNC-RULES.md described a tree layout that no longer exists; the 2.0.0 work log was not in-repo. | SYNC-RULES.md rewritten for the current layout; WORK_LOG.md extended through 2.1.0 (both in the private mirror). |
-| P-17 | P3 text defects | A docs/dev/index.md link flagged as "ost-tests (missing h)"; the wp14_site_v2 evidence dir name; the 379-file caliber note. | The link defect turned out to be a FALSE POSITIVE (byte-level inspection shows `[host-tests]` was always correct - a display artifact had eaten the `[h` sequence in the postcheck evidence; recorded honestly). The evidence dir naming is corrected for 2.1.0 and the file-count caliber is documented in the data note. |
+| # | Ledger id | Class | Issue | Fixed in 2.1.0 by |
+|---|---|---|---|---|
+| P-01 | `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` | P0 CI/release gate | The v2.0.0 release code failed to COMPILE on the CI runners (tui_core.c in/out with an imm8 "Nd" constraint on port 0x3F8/0x3FD - ports >= 0x100 must go through DX). All 15 v2.0.0 CI runs were red; the release shipped local-green/CI-red, undeclared. | Port I/O forced through `%dx` ("d" constraint, u16 operand); plus two further CI-environment traps found and fixed on the way: the runner GRUB (2.12+) dropped `efi_uga.mod` (module lists are now filtered against the installed GRUB), and gcc >= 15 defaults to C23 where `typedef u8 bool` collides with the native `_Bool` keyword (core/types.h keeps the compiler's bool under C23, u8 under gnu11). CI is green again and is a hard release gate. |
+| P-02 | `WP-2.0.0-P1-02-release-note-numbers-contradict-Fixed` | P1 release data | Release-note numbers contradicted each other ("134 of the 251 commands moved" vs "251 = 99+133+19"; 99+134+19=252). | The 2.1.0 release note uses the self-consistent ledger: 251 = 99 L0 + 133 SVC + 19 built-ins; v1 baseline 233, all mapped (INTERFACES.md Part 1c). |
+| P-03 | `WP-2.0.0-P1-03-v1-to-v2-mapping-rows-missing-Fixed` | P1 compatibility contract | The v1->v2 mapping table had 231 rows for a 233-command baseline: `health export` and `health watch` were silently dropped by a no-space parse regex. | Generator fixed; Part 1c maps all 233, zero MISSING. |
+| P-04 | `WP-2.0.0-P1-04-no-per-entry-interface-comparison-Fixed` | P1 interface truth | No per-entry 162->158 comparison; "register-class interfaces gone" was an over-general summary. | INTERFACES.md Part 2c: the per-entry table over the complete v1 Part 2 truth (278 declarations: 267 public, 6 internalized, 5 gone); interfaces.json reports the current 17/158 surface + the v1 fate fields. |
+| P-05 | `WP-2.0.0-P1-05-no-deletion-register-Fixed` | P1 deletions | No deletion register; the two real deletions were never declared. | INTERFACES.md Part 2d declares all five deletions (init/probe plumbing) with their verified v2 replacements; the register-class statement is exact. |
+| P-06 | `WP-2.0.0-P1-06-architecture-docs-described-v1-tree-Fixed` | P1 docs | ARCHITECTURE.md described the v1 tree (kernel/, userprogs/, 233, 53 syscalls, 162, "boots into oc> by default"). | Rewritten for the real tree (two rings, 54 syscalls, 17/158, ush default entry), EN + zh mirrors. |
+| P-07 | `WP-2.0.0-P1-07-process-docs-stale-Fixed` | P1 process docs | versioning.md (no +21 offset), process.md (WP- tags, v1 gates), dev/build.md, dev/e2e-suites.md, manual/index.md, BUILDING.md L141 all v1-era. | All updated to the v2 reality (v-tags, six-suite matrix + L1 per-app gate, +21 offset documented, current numbers). |
+| P-08 | `WP-2.0.0-P1-08-no-per-app-l1-testing-Fixed` | P1 test coverage | No per-app L1 testing; the v1 28-check user-program regression battery was absent from the 2.0.0 matrix. | The 2.1.0 matrix adds the L1 per-app record (ush + every embedded program executed); see docs/dev/e2e-suites.md. |
+| P-09 | `WP-2.0.0-P1-09-makefile-comment-wrong-Fixed` | P1 comments | The Makefile comment claimed tui/chinese were "rewritten as L1 ring-3 apps" while both trees are still compiled INTO the kernel. | Comment corrected (tui/chinese stay L0-resident; l1apps/ holds ush + the embedded programs only). |
+| P-10 | `WP-2.0.0-P2-10-website-stats-stale-Fixed` | P2 website data | site-data.js stats.lines=130,011 vs the real 130,495; update_website.sh copied the stale stats block forward. | update_website.sh REGENERATES the stats block from docs/data/*.json; site numbers always match the data files. |
+| P-11 | `WP-2.0.0-P2-11-main-tree-release-assets-missing-Fixed` | P2 assets | The public repo main tree did not hold the release ISO/SRC (only the private mirror + gh-pages did), contradicting the release note. | 2.1.0 assets are committed to the public main (website/public/downloads/) byte-identical with the Release/gh-pages. |
+| P-12 | `WP-2.0.0-P2-12-update-manifests-stale-Fixed` | P2 assets | website/public/update*.json still carried WP-13/build-259 manifests (top-level pair was 2.0.0/302). | update_website.sh writes BOTH copies byte-identical (top level + public/). |
+| P-13 | `WP-2.0.0-P2-13-evidence-logs-missing-Fixed` | P2 evidence | The five suite logs the 2.0.0 evidence README referenced did not exist in either repo; the SRC file name in asset_hashes.txt was wrong. | The five logs are real files regenerated by the 2.1.0 run (evidence/), and asset_hashes.txt names the actual published files. |
+| P-14 | `WP-2.0.0-P2-14-command-count-caliber-Fixed` | P2 counting caliber | commands.json count_l1_svc=133 vs the 142 real ush SVC table rows - 9 dual-homed names silently attributed to L0; interfaces.json still carried the v1 162 official count. | Caliber stated exactly in commands.json + INTERFACES.md Part 1b (142 rows, 9 dual-homed, ledger 251 unchanged); interfaces.json reports 17/158. |
+| P-15 | `WP-2.0.0-P2-15-manual-pages-stale-Fixed` | P2 docs | docs/manual/commands was a v1 artifact (234 pages, "Registered in: shell/..." paths); the 23 v2-new commands had no pages. | Fully regenerated: 251 pages (EN + zh) with real v2 homes, ghost-page purge, help hints from l1svc_defs.h. |
+| P-16 | `WP-2.0.0-P2-16-governance-docs-stale-Fixed` | P2 governance | The private mirror's SYNC-RULES.md described a tree layout that no longer exists; the 2.0.0 work log was not in-repo. | SYNC-RULES.md rewritten for the current layout; WORK_LOG.md extended through 2.1.0 (both in the private mirror). |
+| P-17 | `WP-2.0.0-P3-17-text-defects-Fixed` | P3 text defects | A docs/dev/index.md link flagged as "ost-tests (missing h)"; the wp14_site_v2 evidence dir name; the 379-file caliber note. | The link defect turned out to be a FALSE POSITIVE (byte-level inspection shows `[host-tests]` was always correct - a display artifact had eaten the `[h` sequence in the postcheck evidence; recorded honestly). The evidence dir naming is corrected for 2.1.0 and the file-count caliber is documented in the data note. |
 
 ## 2.1.0 open issues - all fixed in 2.2.0
 
-| # | Class | Issue | Fixed in 2.2.0 by |
-|---|-------|-------|-------------------|
-| O-01 | kernel | wp10_tui suite #DF after the closing checkupdate SVC round (2.0.0 and 2.1.0 identical; declared in the 2.1.0 delivery dossier). Root cause: the deepest real kernel call chain (SYS_L1SVC -> ota_update_check -> http_get_body 6000 B frame -> net_tls_https_get 2144 -> tls13_do_handshake -> crypto_x509_verify_chain 1872 -> crypto_rsa_verify_pss 2704 -> crypto_bn_mod_exp 4160 -> mont_mul 1200 -> mont_redc 1856; -fstack-usage sum ~23.6 KB) plus a timer/e1000 IRQ nesting on the same stack exceeded the 20 KiB usable kthread stack (24 KiB alloc minus the unmapped guard page). Recorded crash: rip=crypto_bn_mont_redc+0x2A, rsp 20,880 B below the stack top inside the guard page. | OC_KTHREAD_STACK_PAGES 6 -> 10 (40 KiB window / 36 KiB usable, ~8 KiB headroom over the measured worst chain + IRQ nesting; cost 512 KiB of the ~505 MiB PMM pool). The corrupted #DF panic banner ("andled" -> "handled") is fixed too. Verified: the exact crashing chunk (wp10_tui tail + ush SVC rounds incl. checkupdate over live HTTPS) now runs to "12/12 checks passed" with the real checkupdate report and no panic. Commit 4293e94. |
-| O-02 | kernel | Flaky wait4-vs-fork timing race (the 2.1.0 open item). Misdiagnosed at 2.1.0 as an interrupt-timing race; actually DETERMINISTIC bookkeeping: when a process died, its children's g_procs entries kept parent_tid = the dead tid; after the tid was freed and reused, the new task's wait4(any-child) collected a stale zombie's exit code and returned before its own child was scheduled (g6_exec_a printed "child status = 142" = 128+SIGSEGV of pf_test's #PF-killed unwaited child, verdict ahead of the child's first output). Reproduced pre-fix in a same-boot marathon AND in a fresh boot with the zombie sources ahead of the victim (2/2 boots). | Orphan-detach in user_process_reap_resources (every entry still pointing at the dying tid -> sentinel -1, unownable by any task), plus the sys_fork half-product corpse paths (address-space copy failure / task creation failure) also detach - the living parent never collects a child POSIX says was never created. Verified: fresh-boot battery 20/20 boots CLEAN (pre-fix 2/2 hit the anomaly); same-boot marathon g6_exec_a = 138 both rounds; same-boot stress (zombie sources + wait4 family x 8 rounds = 80 runs) 0 anomalies, 8/8 status 138. Commit 11d2127. |
+| # | Ledger id | Class | Issue | Fixed in 2.2.0 by |
+|---|---|---|---|---|
+| O-01 | `WP-2.1.0-P1-01-wp10-tui-suite-df-after-checkupdate-Fixed` | kernel | wp10_tui suite #DF after the closing checkupdate SVC round (2.0.0 and 2.1.0 identical; declared in the 2.1.0 delivery dossier). Root cause: the deepest real kernel call chain (SYS_L1SVC -> ota_update_check -> http_get_body 6000 B frame -> net_tls_https_get 2144 -> tls13_do_handshake -> crypto_x509_verify_chain 1872 -> crypto_rsa_verify_pss 2704 -> crypto_bn_mod_exp 4160 -> mont_mul 1200 -> mont_redc 1856; -fstack-usage sum ~23.6 KB) plus a timer/e1000 IRQ nesting on the same stack exceeded the 20 KiB usable kthread stack (24 KiB alloc minus the unmapped guard page). Recorded crash: rip=crypto_bn_mont_redc+0x2A, rsp 20,880 B below the stack top inside the guard page. | OC_KTHREAD_STACK_PAGES 6 -> 10 (40 KiB window / 36 KiB usable, ~8 KiB headroom over the measured worst chain + IRQ nesting; cost 512 KiB of the ~505 MiB PMM pool). The corrupted #DF panic banner ("andled" -> "handled") is fixed too. Verified: the exact crashing chunk (wp10_tui tail + ush SVC rounds incl. checkupdate over live HTTPS) now runs to "12/12 checks passed" with the real checkupdate report and no panic. Commit 4293e94. |
+| O-02 | `WP-2.1.0-P1-02-wait4-fork-parent-tid-bookkeeping-Fixed` | kernel | Flaky wait4-vs-fork timing race (the 2.1.0 open item). Misdiagnosed at 2.1.0 as an interrupt-timing race; actually DETERMINISTIC bookkeeping: when a process died, its children's g_procs entries kept parent_tid = the dead tid; after the tid was freed and reused, the new task's wait4(any-child) collected a stale zombie's exit code and returned before its own child was scheduled (g6_exec_a printed "child status = 142" = 128+SIGSEGV of pf_test's #PF-killed unwaited child, verdict ahead of the child's first output). Reproduced pre-fix in a same-boot marathon AND in a fresh boot with the zombie sources ahead of the victim (2/2 boots). | Orphan-detach in user_process_reap_resources (every entry still pointing at the dying tid -> sentinel -1, unownable by any task), plus the sys_fork half-product corpse paths (address-space copy failure / task creation failure) also detach - the living parent never collects a child POSIX says was never created. Verified: fresh-boot battery 20/20 boots CLEAN (pre-fix 2/2 hit the anomaly); same-boot marathon g6_exec_a = 138 both rounds; same-boot stress (zombie sources + wait4 family x 8 rounds = 80 runs) 0 anomalies, 8/8 status 138. Commit 11d2127. |
 
 ## Open issues
 
@@ -44,38 +177,38 @@ ownership).  None of them is a regression introduced by WP-07; all
 three were declared at the WP-07 close-out and are the honest
 boundary of the 3.0.0 recovery lifecycle.
 
-| # | Phenomenon | Impact | Current handling | Future ownership |
-|---|------------|--------|------------------|------------------|
-| K-01 | `make test` fails to build 19 of the host-side unit-test programs (the host unit-test battery predates the 3.0.0 tree restructure; the affected programs reference pre-restructure paths and includes). | Host-side unit checks only.  The kernel, all L1 apps, the six-suite runtime matrix (31/31), dhtest, SSH E2E and HTTPS E2E are unaffected and fully green. | Accepted as an inherited baseline limitation - declared, not silently skipped.  The release gates that CI actually enforces (compile 0 errors/0 warnings, six-suite runtime matrix, L1 per-app record) do not include `make test`. | A future work package refreshes the host unit-test battery for the current tree layout; until then the runtime suites carry the regression weight. |
-| K-02 | With the i6300ESB PCI watchdog device attached, the UEFI (OVMF) OCBL payload path dies after the slot scan; a controlled rebuild of the UNMODIFIED pre-WP07 loader fails byte-identically, so the defect predates WP-07. | The UEFI watchdog chain only.  Without the device attached the entire UEFI monitor path is verified live; the BIOS flavor carries the COMPLETE verified watchdog mechanism (menu idle reset, hang detection, judged-boot-failure counting, [R]/[C] and [W]/[R]/[C] takeover menus). | Accepted as a known platform limitation: the BIOS chain must pass fully (it does); UEFI boots without the i6300ESB are verified and supported. | A future work package investigates the OCBL-EFI + i6300ESB coexistence (the UEFI BlockIo/firmware-services interaction with the PCI watchdog). |
-| K-03 | The update-site CDN may keep serving cached copies under old asset filenames, so a client fetching a freshly renamed manifest/asset can receive a 404 for a while after a release. | OTA clients only, and only during the cache-propagation window after a rename. | Dual-naming fallback: both the old and new filename variants are published for every renamed asset, so the OTA fetch succeeds against either the cached or the propagated name. | Renames are avoided going forward; the dual-naming fallback stays in place for as long as older CDN caches may exist. |
+| # | Ledger id | Phenomenon | Impact | Current handling | Future ownership |
+|---|---|---|---|---|---|
+| K-01 | `WP-07-P3-01-make-test-host-programs-do-not-build-Reserved` | Host-side unit checks only.  The kernel, all L1 apps, the six-suite runtime matrix (31/31), dhtest, SSH E2E and HTTPS E2E are unaffected and fully green. | Accepted as an inherited baseline limitation - declared, not silently skipped.  The release gates that CI actually enforces (compile 0 errors/0 warnings, six-suite runtime matrix, L1 per-app record) do not include `make test`. | A future work package refreshes the host unit-test battery for the current tree layout; until then the runtime suites carry the regression weight. |
+| K-02 | `WP-07-P2-02-uefi-payload-dies-with-i6300-watchdog-Reserved` | With the i6300ESB PCI watchdog device attached, the UEFI (OVMF) OCBL payload path dies after the slot scan; a controlled rebuild of the UNMODIFIED pre-WP07 loader fails byte-identically, so the defect predates WP-07. | The UEFI watchdog chain only.  Without the device attached the entire UEFI monitor path is verified live; the BIOS flavor carries the COMPLETE verified watchdog mechanism (menu idle reset, hang detection, judged-boot-failure counting, [R]/[C] and [W]/[R]/[C] takeover menus). | Accepted as a known platform limitation: the BIOS chain must pass fully (it does); UEFI boots without the i6300ESB are verified and supported. | A future work package investigates the OCBL-EFI + i6300ESB coexistence (the UEFI BlockIo/firmware-services interaction with the PCI watchdog). |
+| K-03 | `WP-07-P3-03-update-site-cdn-cached-assets-Reserved` | The update-site CDN may keep serving cached copies under old asset filenames, so a client fetching a freshly renamed manifest/asset can receive a 404 for a while after a release. | OTA clients only, and only during the cache-propagation window after a rename. | Dual-naming fallback: both the old and new filename variants are published for every renamed asset, so the OTA fetch succeeds against either the cached or the propagated name. | Renames are avoided going forward; the dual-naming fallback stays in place for as long as older CDN caches may exist. |
 
 Earlier boundary declarations, closed or superseded, are kept below
-for the record.  The WP-02 declared honest boundary (the OCOS side
+for the record.  The WP-02 declared honest boundary (**`WP-02-P1-01-ocire-embed-ocos-side-unimplemented-Fixed`** - the OCOS side
 of the OCIRE embed was unimplemented: no oc.* fact parsing, no
 SIGNAL_OK, no watchdog disarm, no agent channel) is CLOSED by WP-03
 G4 (`src/L0/services/ocembed/`, the supervised battery 3/3 in
 `evidence/3_0_0_wp03_g4_ocembed/`).  Declared post-WP-03 limitations
 (by design, not defects):
 
-- The ush `kill` reports "no such process" when a kill of the
+- **`WP-03-P3-01-kill-refusal-reports-generic-error-Reserved`**: The ush `kill` reports "no such process" when a kill of the
   ocire_guard agent is REFUSED - the syscall ABI carries a single
   error code, so the refusal text is generic; the true reason is in
   the kernel log (klog WARN "kill refused: ocire_guard process").
-- The pre-G5 bare `sti;hlt` park remains in four proven paths
+- **`WP-03-P2-02-bare-sti-hlt-park-in-four-paths-Reserved`**: The pre-G5 bare `sti;hlt` park remains in four proven paths
   (sys_read's keyboard wait, the wp8cd fg wait, the sdhci timed
   wait, the OTA settle loop): the preempted-halt freeze it can cause
   was fixed for the power sleep (timer-callback + block) and never
   observed on those four; a real timed-block wakeup primitive is
   future scheduler work.
-- The direct-boot GRUB entry ("Open Cube OS (direct boot)") carries
+- **`WP-03-P3-03-direct-boot-entry-unsupervised-Closed`**: The direct-boot GRUB entry ("Open Cube OS (direct boot)") carries
   no oc.* facts: a direct boot is unsupervised by definition (no
   signal, no protection) - the supervisor entry is the only
   supervised path.
 
 ## 3.0.0-WP06g2 notes
 
-The WP06g1 close-out's "make all does not rebuild userprogs" gap
+The WP06g1 close-out's "make all does not rebuild userprogs" gap (**`WP-06g1-P2-01-make-all-does-not-rebuild-userprogs-Fixed`**)
 (the 06g1 catch-2) is CLOSED by WP06g2: `src/L0/core/userprogs_data.h`
 is a real make target now (any L1 source, i18n resource, or generator
 script newer than the header regenerates it; `make all` and `make iso`
@@ -86,22 +219,22 @@ build, and reverting the mark regenerates the original header.
 
 Declared WP06g2 boundaries (honest limits, not defects):
 
-- The L0 diagnostic/test-class service bodies (the *_test and wp-style
+- **`WP-06g2-P3-05-l0-diag-bodies-keep-english-text-Fixed`**: The L0 diagnostic/test-class service bodies (the *_test and wp-style
   programs' captured outputs) keep their English technical text; the
   user-facing sentence class (usage/errors/descriptions of the file
   tools, the registry hints, the editors, the IME, the shell) is
   bilingual through the i18n resources.  Column headers and state
   words deliberately stay English (the zh_CN locale convention - CJK
   width would break the alignment).
-- The OCSE install-wizard GUI text was already bilingual in WP-06c
+- **`WP-06g2-P3-06-tui-desktop-pages-remain-english-Fixed`**: The OCSE install-wizard GUI text was already bilingual in WP-06c
   (its own dictionary); the TUI desktop pages remain English this
   batch.
-- The IME phrase library is 622 hand-authored high-frequency words;
+- **`WP-06g2-P3-07-ime-phrase-library-622-words-Reserved`**: The IME phrase library is 622 hand-authored high-frequency words;
   single characters cover all 3755 level-1 hanzi as before.
 
 WP06g2 delivery-fix addendum (post-close-out, same batch):
 
-- The close-out push never reached a green CI: the phrase-library
+- **`WP-06g2-P1-01-pypinyin-import-breaks-clean-ci-Fixed`**: The close-out push never reached a green CI: the phrase-library
   generator imported pypinyin, and the clean CI environment (no pip
   packages, by design) failed the ISO step with ModuleNotFoundError.
   The generator is now self-contained - the pinyin composes from
@@ -110,7 +243,7 @@ WP06g2 delivery-fix addendum (post-close-out, same batch):
   dictionary readings as explicit pairs in the list; the emitted
   table is byte-identical to the pypinyin-built one.  A misspelled
   explicit pair cannot pass the legal-syllable decomposition check.
-- The site-data.js the wp06g1 site carried had a stray `},` after the
+- **`WP-06g2-P1-02-site-data-stray-brace-syntax-error-Fixed`**: The site-data.js the wp06g1 site carried had a stray `},` after the
   dev block - a SyntaxError, so window.SITE_DATA never loaded and the
   app.js fill layer (stats, download cards, history table) silently
   ran on the static HTML fallbacks since wp06g1.  The structure is
@@ -119,7 +252,7 @@ WP06g2 delivery-fix addendum (post-close-out, same batch):
   the stable slot, which would have pointed the OTA channel at a
   package that was never uploaded), and the dev block carries the
   real WP06g2 pair (build 403).
-- WP06g3 correction - the "branches: ain]" entry that used to ride
+- **`WP-06g2-P3-03-workflow-branch-filter-phantom-Closed`**: WP06g3 correction - the "branches: ain]" entry that used to ride
   here was a phantom.  A byte-level audit (od -c against
   fef5f41, 0226e8c, and HEAD) shows the workflow filters have
   read `branches: [main]` since the day the file was created;
@@ -128,7 +261,7 @@ WP06g2 delivery-fix addendum (post-close-out, same batch):
   an ANSI SGR reset sequence), never a real typo.  No workflow
   change was ever needed; the entry is retired.
 
-- tools/run_fix4_regression.py (the v2.x-era 28-check battery) asserts
+- **`WP-06g2-P3-04-run-fix4-regression-stale-assertions-Reserved`**: tools/run_fix4_regression.py (the v2.x-era 28-check battery) asserts
   the old boot flow (the `oc>` L0 recovery-shell prompt, the v1.0.0
   banner, "233 commands") - the main ISO has booted straight to the
   L1 shell (`ush>`) for many batches now, so the battery cannot pass
@@ -137,8 +270,10 @@ WP06g2 delivery-fix addendum (post-close-out, same batch):
   editor_rework, ocire_menu, install_ocire) and the https e2e 7/7
   carry this batch's regression weight.
 
-## K-04 (WP-08, found live): `pmmrace` triggers a pre-existing PMM
+## WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved (WP-08, found live): `pmmrace` triggers a pre-existing PMM
 race that can panic the kernel
+
+> **Issue ledger:** `WP-08-P0-04-pmmrace-pmm-bitmap-irq-race-Reserved` | old id: K-04 | level: P0 | status: Reserved | basis: pre-existing PMM IRQ-atomicity; the WP-08 record names it a separate work package; no later fix recorded
 
 - `pmmrace` races `mem_pmm_alloc_contig()` in process context against
   the IRQ-context allocator (PIT overclocked to ~7.9 kHz).  The PMM
@@ -162,8 +297,10 @@ race that can panic the kernel
   `pmmrace` passing as evidence of PMM atomicity until then - its
   own "PASS (atomic)" verdict only covers the rounds it survived.
 
-## K-05 (WP-08, found live): a fresh clone can silently rotate the
+## WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved (WP-08, found live): a fresh clone can silently rotate the
 OCIRE Ed25519 update-verification key
+
+> **Issue ledger:** `WP-08-P1-05-fresh-clone-rotates-ocire-key-Reserved` | old id: K-05 | level: P1 | status: Reserved | basis: ocire/ocire.mk still orders the key file only by the generator's mtime (checked in WP-11b-fix4); carried over
 
 - `ocire/ocire.mk` declares `ocire/generated/ocire_ed25519_pub.c:
   tools/gen_ocire_ed25519.py` with no order guard, so `make` regenerates
@@ -186,7 +323,7 @@ Presentation-layer defects found and fixed by the audit - recorded
 here because they were real defects in published numbers/tools, each
 with a root cause:
 
-- **PA-01 (fixed)**: `tools/docs/enum_apps.sh` did not enumerate the
+- **`WP-presentation-consistency-audit-P2-01-enum-apps-misses-job-builtins-Fixed`** (old id PA-01): `tools/docs/enum_apps.sh` did not enumerate the
   shell job-control built-ins (`jobs` / `fg` / `bg`), so the
   published command count (308) understated the live `help -a`
   surface (300 programs + 12 builtin rows). Fixed in the enumerator;
@@ -194,27 +331,29 @@ with a root cause:
   the reconciled caliber **311 = 300 ring-3 programs + 11 ush
   built-ins** (`help` itself is a ring-3 program and dual-homes as
   the 12th builtin row).
-- **PA-02 (fixed)**: `tools/gen_api_docs.py` under-counted the
+- **`WP-presentation-consistency-audit-P2-02-gen-api-docs-undercounts-l1svc-ops-Fixed`** (old id PA-02): `tools/gen_api_docs.py` under-counted the
   L1SVC op surface (published 208): the parser counted the 20
   `L1SVC_CAT_*` identifiers as ops, failed to attribute the WP-08
   drvfw block (its banner carries no `services/<folder>`), and
   dropped every op with no trailing comment. Fixed; the surface is
   the header truth **221 numbered ops** (per-service tables in
   INTERFACES.md now sum exactly).
-- **PA-03 (fixed, recorded)**: the WP-08 release manifest
+- **`WP-08_WP-presentation-consistency-audit-P0-03-wp08-release-manifest-package-size-off-by-one-Fixed`** (old id PA-03): the WP-08 release manifest
   (update.json) carried `package_size: 1512893` while the shipped
   OTA container is 1512894 bytes - a 1-byte transcription slip that
   the kernel OTA downloader would reject (it enforces the manifest
   size against Content-Length). Fixed by hotfix `2379f93b` right
   after the release; recorded here for the audit trail.
-- **PA-04 (fixed)**: the root `bug-list.md` leaked internal audit
+- **`WP-presentation-consistency-audit-P2-04-bug-list-leaked-internal-structure-Fixed`** (old id PA-04): the root `bug-list.md` leaked internal audit
   structure (private-repo report layout, user-conversation
   paraphrases). Archived to the private mirror and removed from the
   public tree; GitHub Issues remains the public defect record.
 
-## K-06 (WP-tui-input-encoding-hardening 4.6, extended sweep): the
+## WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved (WP-tui-input-encoding-hardening 4.6, extended sweep): the
 OCBL menu cannot be driven from the keyboard under OVMF while boot
 services are live
+
+> **Issue ledger:** `WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved` | old id: K-06 | level: P2 | status: Reserved | basis: no input source delivers while boot services are live; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase
 
 - Symptom (live-verified twice with diagnostic builds): during the
   OCBL-EFI menu countdown, `ReadKeyStroke` never returns a key - not
@@ -242,7 +381,9 @@ services are live
   the firmware event system while the countdown runs.  Out of this
   package's scope; registered here.
 
-## K-07 (WP-runtime-hardening): the UEFI track no longer scans non-boot disks
+## WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved (WP-runtime-hardening): the UEFI track no longer scans non-boot disks
+
+> **Issue ledger:** `WP-runtime-hardening-and-experience-rebase-P2-07-uefi-track-no-nonboot-disk-scan-Reserved` | old id: K-07 | level: P2 | status: Reserved | basis: a disk driver in OCRMECL belongs to a future work package; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase
 
 Under the OCRMECL post-EBS architecture, OCBL's only disk backend is the
 RAM copy of the boot medium: multi-disk scanning, A/B slot boot, and
@@ -250,7 +391,9 @@ external loader chaining are unavailable on the UEFI track (the BIOS
 track is unaffected).  The fix direction - a disk driver (AHCI/NVMe/
 virtio) in OCRMECL - belongs to a future work package.
 
-## K-08 (WP-compat-and-security-hardening): CLOSED by construction in WP-severe-fix-and-closure - the banner race was the pid-registration window
+## WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed (WP-compat-and-security-hardening): CLOSED by construction in WP-severe-fix-and-closure - the banner race was the pid-registration window
+
+> **Issue ledger:** `WP-compat-and-security-hardening-P0-08-boot-banner-release-race-Fixed` | old id: K-08 | level: P0 | status: Fixed | basis: CLOSED by construction in WP-severe-fix-and-closure: 20/20 boots
 
 - CLOSED: root-caused and fixed with a three-layer defense; 20/20
   consecutive boots with the real release string in the banner,
@@ -279,7 +422,9 @@ virtio) in OCRMECL - belongs to a future work package.
 - Evidence: evidence/wp-severe-fix-and-closure/b-k08-uname-race.md
   + the hunt transcripts.
 
-## K-09 (WP-severe-fix-and-closure): CLOSED as misdiagnosed - the network stack was healthy; the harness was not.  One residual inbound-SSH boundary remains.
+## WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed (WP-severe-fix-and-closure): CLOSED as misdiagnosed - the network stack was healthy; the harness was not.  One residual inbound-SSH boundary remains.
+
+> **Issue ledger:** `WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed` | old id: K-09 | level: P2 | status: Closed | basis: CLOSED as misdiagnosed: the network stack was healthy, the harness was not
 
 - CLOSED (the original claim refuted with counters): the WP-compat
   entry blamed "the sandbox network" for the HTTPS/SSH E2E failures.
@@ -311,7 +456,9 @@ virtio) in OCRMECL - belongs to a future work package.
 - Workaround: outbound SSH (the kernel ssh client) is fully green;
   the inbound sshd path is the single remaining item.
 
-## K-10 (WP-compat-and-security-hardening): CLOSED in WP-severe-fix-and-closure - the single-'!' death was the wrong PE behind the entry
+## WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed (WP-compat-and-security-hardening): CLOSED in WP-severe-fix-and-closure - the single-'!' death was the wrong PE behind the entry
+
+> **Issue ledger:** `WP-compat-and-security-hardening-P0-10-uefi-scene-single-bang-death-Fixed` | old id: K-10 | level: P0 | status: Fixed | basis: CLOSED in WP-severe-fix-and-closure: the handoff magic check was the wrong PE behind the entry
 
 - CLOSED: all three UEFI scenes (shell/shutdown/reboot) green - the
   OCIRE battery 14/14 for the first time since it existed (all seven
@@ -335,8 +482,10 @@ virtio) in OCRMECL - belongs to a future work package.
 - Evidence: evidence/wp-severe-fix-and-closure/b-k10-ocire-uefi.md +
   build/ocire/test-*.log.
 
-## K-11 (WP-happy-new-year-2027, found live): intermittent early-boot #PF
+## WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed (WP-happy-new-year-2027, found live): intermittent early-boot #PF
 on the LAPIC LVT timer register (cr2=0xFEE000F0)
+
+> **Issue ledger:** `WP-happy-new-year-2027-P0-11-intermittent-early-boot-pf-lapic-window-Fixed` | old id: K-11 | level: P0 | status: Fixed | basis: fixed in 3.0.0-WP-lapic-and-iso9660-fix (its page: "根除 K-11"; arch_lapic.c lapic_ensure_mapped)
 
 **Status: OPEN.  Deliberately NOT fixed in this work package - recorded
 here for the follow-up kernel patch package.**
@@ -381,7 +530,9 @@ here for the follow-up kernel patch package.**
 
 ---
 
-## KI-WP10C-01: 1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
+## WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved: 1 GiB `scsi_stress` 间歇性停顿（LSI53C895A 后端）
+
+> **Issue ledger:** `WP-10c-P2-01-scsi-stress-intermittent-stall-lsi-Reserved` | old id: KI-WP10C-01 | level: P2 | status: Reserved | basis: not fixed in WP-10c: needs an environment that observes the host block layer's async completion
 
 - **现象**：`scsi_stress 1024 256`（1 GiB 连续写 + 读回校验）在
   QEMU 上间歇失败，频率约 1/3 到 1/4。失败时串口打印
@@ -423,8 +574,10 @@ here for the follow-up kernel patch package.**
   插桩）来定位；确认后若属驱动侧责任再修，若属 QEMU 模型侧则上报上游。
   在取证完成前，**不得把该缺陷记为已解决**。
 
-## KI-WP10D-01 (WP-10d, found live and FIXED in this package): intermittent
+## WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed (WP-10d, found live and FIXED in this package): intermittent
 ## early-boot `#PF` on the SDHCI BAR window (cr2 = BAR0 + 0x2C)
+
+> **Issue ledger:** `WP-10d-P1-01-early-boot-pf-sdhci-bar-window-Fixed` | old id: KI-WP10D-01 | level: P1 | status: Fixed | basis: FIXED in WP-10d, re-verified 10/10 boots
 
 **Status: FIXED in WP-10d.** Root-caused, fixed and re-verified 10/10 boots.
 
@@ -484,7 +637,9 @@ here for the follow-up kernel patch package.**
   package. Note that `arch_lapic.c` already carries a per-access
   `lapic_ensure_mapped()` re-verification workaround for exactly this.
 
-## KI-WP10D-02 (WP-10d, scope decision): executing an ELF from the SD card is NOT supported
+## WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved (WP-10d, scope decision): executing an ELF from the SD card is NOT supported
+
+> **Issue ledger:** `WP-10d-P3-02-exec-elf-from-sd-card-unsupported-Reserved` | old id: KI-WP10D-02 | level: P3 | status: Reserved | basis: OPEN by design: explicitly out of scope for WP-10d
 
 **Status: OPEN by design — explicitly out of scope for WP-10d.**
 
@@ -522,9 +677,11 @@ here for the follow-up kernel patch package.**
 
 ---
 
-## KI-WP10D-03 (WP-10d, found live, NOT ours to fix): `#GP` inside
+## WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed (WP-10d, found live, NOT ours to fix): `#GP` inside
 ## `copy_user_address_space()` → `memcpy()` when a process's page table holds
 ## a non-canonical source frame
+
+> **Issue ledger:** `WP-11b_WP-10d-P0-03-fork-gp-noncanonical-source-frame-Fixed` | old id: KI-WP10D-03 | level: P0 | status: Fixed | basis: the fault class of KI-WP11A-20; removed by the KI-WP11B-11 fix in WP-11b-fix1 (7020 forks, 0 halts); not re-tested on its own
 
 **Status: OPEN — pre-existing, outside this package's scope, recorded
 because it was observed live during WP-10d regression.**
@@ -588,8 +745,10 @@ because it was observed live during WP-10d regression.**
 
 ---
 
-## KI-WP10D-04 (WP-10d, ENVIRONMENT LIMIT, not a regression): `dhtest`'s
+## WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed (WP-10d, ENVIRONMENT LIMIT, not a regression): `dhtest`'s
 ## 2048-bit modexp is not reproducibly completing under TCG on this host
+
+> **Issue ledger:** `WP-10d-P2-04-dhtest-2048-bit-modexp-under-tcg-Closed` | old id: KI-WP10D-04 | level: P2 | status: Closed | basis: recorded as an environment limit; from WP-11b on dhtest completes 5/5 on this host (WP-11b and WP-11b-fix3 reports)
 
 **Status: OPEN — environment limitation. NOT treated as a regression of
 this package, and NOT a system defect.**
@@ -683,9 +842,11 @@ Evidence: `evidence/wp-11b-realtek-wired-nic/dhtest-rtl8139.log.txt`.
 
 ---
 
-## KI-WP10D-05 (WP-10d, FOUND here, PRE-EXISTING debt): the WP-12
+## WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved (WP-10d, FOUND here, PRE-EXISTING debt): the WP-12
 ## watchdog/logging E2E gate still asserts the deleted L0 recovery shell
 ## and a writable /var/log, so 7 of its 14 scenarios cannot pass
+
+> **Issue ledger:** `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Reserved` | old id: KI-WP10D-05 | level: P3 | status: Reserved | basis: pre-existing gate debt, 7 of 14 scenarios; no later update recorded
 
 **Status: OPEN — pre-existing gate debt, not a WP-10d regression.**
 
@@ -734,9 +895,11 @@ The other deep gate, `tools/run_fix4_regression.py`, is green:
 
 ---
 
-## KI-WP10D-06 (WP-10d, FOUND+FIXED here): every UEFI boot panicked
+## WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed (WP-10d, FOUND+FIXED here): every UEFI boot panicked
 ## with #PF in watchdog_init because the ICH9 RCBA GCS page was
 ## dereferenced without being mapped
+
+> **Issue ledger:** `WP-10d-P0-06-every-uefi-boot-panics-watchdog-init-Fixed` | old id: KI-WP10D-06 | level: P0 | status: Fixed | basis: FIXED in WP-10d (ICH9 RCBA GCS page mapped)
 
 **Status: FIXED.**
 
@@ -796,9 +959,11 @@ Verified after the fix, UEFI boot (`q35` + `OVMF_CODE_4M` + writable VARS):
 
 ---
 
-## KI-WP10D-07 (WP-10d, FOUND here): gen_api_docs cannot enumerate the
+## WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed (WP-10d, FOUND here): gen_api_docs cannot enumerate the
 ## L1 command surface, so `--pages` purges 303 real command pages and
 ## the website build then fails on 422 dead links
+
+> **Issue ledger:** `WP-10d-P2-07-gen-api-docs-purges-command-pages-Fixed` | old id: KI-WP10D-07 | level: P2 | status: Fixed | basis: the release chain passes --l1-registry / --help-capture and the generator refuses the downgrade (KI-WP11B-36, KI-WP11B-43, WP-11b-fix3)
 
 **Status: OPEN (tooling debt) — worked around in the release chain.**
 
@@ -873,9 +1038,11 @@ was not touched.
 
 ---
 
-## KI-WP10D-08 (WP-10d, FOUND+FIXED here): publish_site.py deployed
+## WP-10d-P1-08-publish-site-deployed-nothing-Fixed (WP-10d, FOUND+FIXED here): publish_site.py deployed
 ## nothing at all and reported success, and its tree batching could
 ## never finish a full publish
+
+> **Issue ledger:** `WP-10d-P1-08-publish-site-deployed-nothing-Fixed` | old id: KI-WP10D-08 | level: P1 | status: Fixed | basis: FIXED in WP-10d
 
 **Status: FIXED.**
 
@@ -926,9 +1093,11 @@ entries, `truncated: false`.
 
 ---
 
-## KI-WP11A-01 (WP-11a, FOUND+FIXED here): bus_pci_msix_enable()
+## WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed (WP-11a, FOUND+FIXED here): bus_pci_msix_enable()
 ## dereferenced the PHYSICAL address of an unmapped BAR and panicked
 ## the kernel with #PF on the very first MSI-X table write
+
+> **Issue ledger:** `WP-11a-P0-01-msix-enable-dereferences-unmapped-bar-Fixed` | old id: KI-WP11A-01 | level: P0 | status: Fixed | basis: FOUND+FIXED in WP-11a
 
 Booting the guest with `OC_NETDEV="e1000e,netdev=n1"` died before the
 shell came up:
@@ -966,9 +1135,11 @@ u64 base = b->virt;
 The driver then degrades to polling, which is the honest outcome for a
 BAR it cannot reach.
 
-## KI-WP11A-02 (WP-11a, FOUND+FIXED here): bus_pci_enumerate() memset
+## WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed (WP-11a, FOUND+FIXED here): bus_pci_enumerate() memset
 ## the device table and wiped every BAR `virt` alias, silently
 ## degrading MSI-X to polling on EVERY driver after a re-enumeration
+
+> **Issue ledger:** `WP-11a-P1-02-pci-enumerate-wipes-bar-virt-alias-Fixed` | old id: KI-WP11A-02 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11a
 
 After KI-WP11A-01 was fixed, the same e1000e probe reported
 `irq=polling vec=0` instead of the `irq=msix vec=48` it had achieved in
@@ -1010,9 +1181,11 @@ Verification: `irq=msix vec=48` is back, no panic, ISO size back to
 10250240 B (no diagnostic residue), and igb independently reports
 `irq=msix vec=30`.
 
-## KI-WP11A-03 (WP-11a, FOUND+FIXED here): driver_nic_*_update_stats()
+## WP-11a-P1-03-nic-update-stats-never-called-Fixed (WP-11a, FOUND+FIXED here): driver_nic_*_update_stats()
 ## was defined in three drivers but never called, so every hardware
 ## statistic printed as 0
+
+> **Issue ledger:** `WP-11a-P1-03-nic-update-stats-never-called-Fixed` | old id: KI-WP11A-03 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11a
 
 `drv_net_e1000e.c`, `drv_net_igb.c` and `drv_net_ixgbe.c` each defined
 a `driver_nic_*_update_stats()` that reads the read-clear hardware
@@ -1037,9 +1210,11 @@ Verified against real traffic, not taken on faith: five ping replies
 produce `igb: hw gprc=5 gptc=5 rxerr=0` and
 `e1000e: hw gprc=5 gptc=5 rxerr=0 rlec=0`.
 
-## KI-WP11A-04 (WP-11a, source limitation, 真机待验): I217/I218 have
+## WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending (WP-11a, source limitation, 真机待验): I217/I218 have
 ## no obtainable Intel datasheet, so their part-specific registers are
 ## not implemented
+
+> **Issue ledger:** `WP-11a-P2-04-i217-i218-no-datasheet-RealHW-Pending` | old id: KI-WP11A-04 | level: P2 | status: RealHW-Pending | basis: I217 implemented from the A-grade manual, I218 from the same family at B grade (WP-11a closing report)
 
 The 82574, 82576, 82580, 82583V, 82598, 82599, I210, I350, X550, XL710,
 E810 and I219 datasheets were all obtained and are cited in
@@ -1058,8 +1233,10 @@ from Intel's supported-chip list, but claims no I217/I218-only feature.
 
 Status: 真机待验 / source unavailable.
 
-## KI-WP11A-05 (WP-11a, FOUND+FIXED here): ixgbe read the RSS hash out
+## WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed (WP-11a, FOUND+FIXED here): ixgbe read the RSS hash out
 ## of the wrong descriptor field and always got zero
+
+> **Issue ledger:** `WP-11a-P1-05-ixgbe-rss-hash-wrong-field-Fixed` | old id: KI-WP11A-05 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11a
 
 The ixgbe receive path read the RSS hash from `cmd_type_len`
 (advanced descriptor offset 8). Per 82599 datasheet Table 7-16 the hash
@@ -1071,8 +1248,10 @@ but no queue was ever selected by it.
 
 Fix: `(u32)(desc->addr >> 32)`.
 
-## KI-WP11A-06 (WP-11a, 真机待验): i40e assumes
+## WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending (WP-11a, 真机待验): i40e assumes
 ## PFLAN_QALLOC.FIRSTQ == 0
+
+> **Issue ledger:** `WP-11a-P1-06-i40e-assumes-firstq-zero-RealHW-Pending` | old id: KI-WP11A-06 | level: P1 | status: RealHW-Pending | basis: FOUND+FIXED: the queue base is read at probe; real hardware pending (WP-11a closing report)
 
 The i40e driver has no BAR0 descriptor base/length registers to program -
 queue bases go to firmware through the admin queue
@@ -1087,8 +1266,10 @@ write target the wrong queue.
 Status: 真机待验. The assumption is written into the driver's header
 comment rather than hidden.
 
-## KI-WP11A-07 (WP-11a, scope-declared, 真机待验): the E810 (ice)
+## WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending (WP-11a, scope-declared, 真机待验): the E810 (ice)
 ## transmit/receive datapath is NOT implemented - deliberately
+
+> **Issue ledger:** `WP-11a-P1-07-e810-ice-datapath-not-implemented-RealHW-Pending` | old id: KI-WP11A-07 | level: P1 | status: RealHW-Pending | basis: FOUND+FIXED: 1069 lines incl. TX/RX ring; real hardware pending (WP-11a closing report)
 
 `drv_net_ice.c` implements PCI matching (9 E810 device IDs), the full
 64 MiB BAR0 map, the `PF_FW_*` admin queue pair, MAC read from
@@ -1127,9 +1308,11 @@ verification record §0.3).
 
 Status: 真机待验 / datapath deliberately out of scope.
 
-## KI-WP11A-08 (WP-11a, B-grade implementation, 真机待验): E835 has no
+## WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending (WP-11a, B-grade implementation, 真机待验): E835 has no
 ## register-level datasheet; a driver WAS written from same-family
 ## architecture plus independently verifiable hardware principles
+
+> **Issue ledger:** `WP-11a-P2-08-e835-no-register-datasheet-b-grade-RealHW-Pending` | old id: KI-WP11A-08 | level: P2 | status: RealHW-Pending | basis: B-grade implementation, 819 lines; real hardware pending
 
 ### What exists (A-grade evidence)
 
@@ -1188,9 +1371,11 @@ Status: **B 级已实现 / 真机待验 (B-grade implemented, pending real
 hardware)**. Listed in the closure report under the B-grade column,
 never mixed into A-grade evidence.
 
-## KI-WP11A-09 (WP-11a, environment limit, NOT a driver defect): QEMU's
+## WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit (WP-11a, environment limit, NOT a driver defect): QEMU's
 ## e1000e model cannot demonstrate RX multi-queue, because
 ## max_queue_num is always 0 under a user-mode netdev
+
+> **Issue ledger:** `WP-11a-P3-09-qemu-e1000e-no-rx-multiqueue-Env-Limit` | old id: KI-WP11A-09 | level: P3 | status: Env-Limit | basis: max_queue_num is always 0 under a user-mode netdev
 
 QEMU's e1000e exposes queue configuration only through
 `conf.peers.queues`:
@@ -1223,8 +1408,10 @@ demonstrate the same properties at a larger scale: `queues rx=4 tx=4
 msix_vectors=10 irq=msix vec=30`, `last_hash=0xd3dc8600`, TX spread over
 all four queues, `hw gprc=5 gptc=5`.
 
-## KI-WP11A-10 (WP-11a, environment limit, NOT a defect): 64 MiB
+## WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit (WP-11a, environment limit, NOT a defect): 64 MiB
 ## single-stream throughput runs at 0.116 MiB/s under QEMU TCG
+
+> **Issue ledger:** `WP-11a-P2-10-tcg-throughput-0-116-mib-per-s-Env-Limit` | old id: KI-WP11A-10 | level: P2 | status: Env-Limit | basis: bounded by the upper TCP buffers and TCG
 
 Measured on the igb model with the RTC-anchored clock
 (`core_rtc_unix_now()`, not PIT ticks):
@@ -1248,8 +1435,10 @@ number here was extrapolated from a smaller run.
 
 Status: environment limit, integrity fully verified.
 
-## KI-WP11A-11 (WP-11a, PRE-EXISTING debt, not introduced here): only
+## WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed (WP-11a, PRE-EXISTING debt, not introduced here): only
 ## the e1000e family has an S3 resume replay hook
+
+> **Issue ledger:** `WP-11a-P2-11-s3-resume-replay-only-e1000e-Fixed` | old id: KI-WP11A-11 | level: P2 | status: Fixed | basis: FOUND+FIXED: ice/igb/ixgbe resume hooks added (WP-11a closing report)
 
 `driver_nic_resume()` in `ocos/services/net/src/svc_net_drivers.c`
 calls exactly one replay function:
@@ -1286,9 +1475,11 @@ more hardcoded calls.
 
 ---
 
-## KI-WP11A-12 (WP-11a, PRE-EXISTING defect in WP-09 SSH code, found by
+## WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed (WP-11a, PRE-EXISTING defect in WP-09 SSH code, found by
 ## the §4.8 SSH joint test): the guest sshd emits a mis-blocked encrypted
 ## packet after NEWKEYS, so a host→guest SSH session aborts
+
+> **Issue ledger:** `WP-09_WP-11a-P1-12-sshd-misblocked-packet-after-newkeys-Fixed` | old id: KI-WP11A-12 | level: P1 | status: Fixed | basis: pre-existing WP-09 sshd defect; FOUND+FIXED in WP-11a (KI-WP11A-15, -17, -18), server direction 5/5
 
 **Status: OPEN — pre-existing defect in `ocos/services/net/src/svc_net_sshd.c`
 (the server side of the SSH stack, delivered by WP-09), NOT a defect of
@@ -1405,9 +1596,11 @@ call that bypasses `net_sshd_send_packet_encrypted()`. Do **not** "fix"
 
 ---
 
-## KI-WP11A-13 (WP-11a, §4.8 upper-protocol joint test result): HTTPS
+## WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed (WP-11a, §4.8 upper-protocol joint test result): HTTPS
 ## over TLS 1.3/1.2 does not complete in this environment, and the
 ## historical "7/7 HTTPS" gate contains FALSE POSITIVES
+
+> **Issue ledger:** `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | old id: KI-WP11A-13 | level: P1 | status: Fixed | basis: the TLS client was last touched by WP-10; FOUND+FIXED in WP-11a, final 8/8 PASS
 
 **Status: OPEN — the HTTPS item of §4.8 is reported as NOT PASSING. The
 failure is in the TLS client (`ocos/services/net/src/svc_net_tls.c`,
@@ -1501,9 +1694,11 @@ touching the record layer.
 
 ---
 
-## KI-WP11A-14 (WP-11a, SELF-INFLICTED then REVERTED during this package):
+## WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed (WP-11a, SELF-INFLICTED then REVERTED during this package):
 ## the CMOS RTC cannot be used as the progress clock for the throughput
 ## drain loop — using it silently truncated healthy transfers
+
+> **Issue ledger:** `WP-11a-P2-14-rtc-as-drain-clock-truncated-transfers-Closed` | old id: KI-WP11A-14 | level: P2 | status: Closed | basis: SELF-INFLICTED then RESOLVED BY REVERT
 
 **Status: RESOLVED BY REVERT. Recorded because the wrong intermediate
 state was measured live, and because the same mistake is easy to repeat.**
@@ -1566,8 +1761,10 @@ matters — **RTC for interval measurement, tick/iteration-independent
 progress detection must use a source that provably advances per pass** —
 is stated there explicitly.
 
-### KI-WP11A-13 update (WP-11a, same session): the three false-positive
+### WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed update (WP-11a, same session): the three false-positive
 ### checks have been PATCHED, and the honest result is 2/8 — not 7/7
+
+> **Issue ledger:** `WP-10_WP-11a-P1-13-https-tls-handshake-fails-false-positive-gate-Fixed` | old id: KI-WP11A-13 | level: P1 | status: Fixed | basis: the TLS client was last touched by WP-10; FOUND+FIXED in WP-11a, final 8/8 PASS
 
 The original entry above reported that `tools/run_fix4_https_e2e.py`
 reported `PASS 1` and `PASS 2` from evidence that could not distinguish
@@ -1619,9 +1816,11 @@ here as an inherited blocker, not as a WP-11a regression, and it is
 The harness correction matters on its own: any earlier "HTTPS 7/7"
 claim produced by this script must be regarded as unsound.
 
-## KI-WP11A-15 (WP-11a, REAL kernel defect FOUND and FIXED): incoming
+## WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed (WP-11a, REAL kernel defect FOUND and FIXED): incoming
 ## sshd greeted the live session's own connection with a second SSH
 ## banner, so every client aborted with "Invalid packet blocking"
+
+> **Issue ledger:** `WP-11a-P1-15-sshd-second-banner-on-live-session-Fixed` | old id: KI-WP11A-15 | level: P1 | status: Fixed | basis: REAL kernel defect FOUND and FIXED
 
 ### Symptom
 
@@ -1689,9 +1888,11 @@ sshd's extra-connection probe must keep the identity check.** Reproduce
 with `-object filter-dump` and count `SSH-2.0-` segments per connection:
 exactly one is legal.
 
-## KI-WP11A-16 (WP-11a, HISTORICAL FALSE POSITIVE, now retracted): the
+## WP-11a-P3-16-https-7of7-was-a-false-positive-Closed (WP-11a, HISTORICAL FALSE POSITIVE, now retracted): the
 ## earlier "HTTPS 7/7" claim was unsound and is recorded as a false
 ## positive, not as history
+
+> **Issue ledger:** `WP-11a-P3-16-https-7of7-was-a-false-positive-Closed` | old id: KI-WP11A-16 | level: P3 | status: Closed | basis: HISTORICAL FALSE POSITIVE, retracted; kept as the record of the mechanism
 
 The "HTTPS 7/7" figure that appeared in earlier WP-11a material was
 produced by `tools/run_fix4_https_e2e.py` whose **three original
@@ -1711,8 +1912,10 @@ The rewritten harness was itself validated in both directions: it
 reports PASS on a working build and FAIL on a deliberately broken one.
 Any future edit to those predicates must preserve that property.
 
-## KI-WP11A-17 (WP-11a, REAL kernel defect FOUND and FIXED): synchronous
+## WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed (WP-11a, REAL kernel defect FOUND and FIXED): synchronous
 ## serial logging on the SSH critical path added ~426 s to one handshake
+
+> **Issue ledger:** `WP-11a-P1-17-sync-serial-logging-on-ssh-path-Fixed` | old id: KI-WP11A-17 | level: P1 | status: Fixed | basis: REAL kernel defect FOUND and FIXED (426 s -> 29,180 ticks)
 
 ### Symptom
 
@@ -1762,8 +1965,10 @@ logging-on-the-critical-path defect. **Any new logging added inside the
 sshd session paths must go through `net_sshd_log()`** so that deferral
 still applies.
 
-### KI-WP11A-18 (WP-11a, REAL kernel defect FOUND and FIXED): the SSH
+### WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed (WP-11a, REAL kernel defect FOUND and FIXED): the SSH
 ### receive idle timeout was 8 s, which aborted slow-but-healthy peers
+
+> **Issue ledger:** `WP-11a-P1-18-ssh-receive-idle-timeout-8s-Fixed` | old id: KI-WP11A-18 | level: P1 | status: Fixed | basis: REAL kernel defect FOUND and FIXED (SSH_RECV_IDLE_TICKS = 1500)
 
 **Symptom.** The `g11a` gate's server-direction checks 3–5 failed with
 paramiko reporting `Error reading SSH protocol banner[Errno 104]
@@ -1810,8 +2015,10 @@ variable — the `sshd` start budget. With 120 s: handshake 6.3 s, `uname`
 → `Open Cube OS`. With the gate's 60 s: RST at the banner. A single
 controlled difference converts "flaky" into "caused by".
 
-### KI-WP11A-19 (WP-11a, gate self-check): a PASS predicate that fires
+### WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed (WP-11a, gate self-check): a PASS predicate that fires
 ### before the thing it names exists
+
+> **Issue ledger:** `WP-11a-P2-19-gate-pass-predicate-fires-early-Fixed` | old id: KI-WP11A-19 | level: P2 | status: Fixed | basis: the check is paired with a serial-idle barrier
 
 `sshd-listen` originally passed on the *appearance* of the string
 `listening on port 22` in the serial stream. Because that line is
@@ -1825,9 +2032,11 @@ serial-idle barrier so it can only pass once the UART line is free and
 mechanism recorded for the retracted HTTPS 7/7 (KI-WP11A-16): *always
 ask whether a predicate can be true for the wrong reason.*
 
-### KI-WP11A-20 (WP-11a, REAL one-off kernel #GP observed; NOT reproducible,
+### WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed (WP-11a, REAL one-off kernel #GP observed; NOT reproducible,
 ### NOT in code this package touched): fork() crashed once inside
 ### copy_user_address_space() while two QEMU guests ran concurrently
+
+> **Issue ledger:** `WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` | old id: KI-WP11A-20 | level: P0 | status: Fixed | basis: one-off #GP in WP-11a; the class was root-caused and removed in WP-11b-fix1 (KI-WP11B-11)
 
 **What was seen.** During the *first* HTTPS regression attempt on the
 final tree, the `insecure=False` boot (the default-policy REFUSES pass)
@@ -1911,8 +2120,10 @@ normally.
 
 ---
 
-### KI-WP11B-01 (WP-11b, FOUND+FIXED here, PRE-EXISTING build defect): `make all`
+### WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING build defect): `make all`
 ### never regenerated the L0 i18n table, so new keys shipped as raw key names
+
+> **Issue ledger:** `WP-11b-P1-01-l0-i18n-table-not-regenerated-Fixed` | old id: KI-WP11B-01 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** A clean build of the WP-11b tree printed the new status
 labels as their keys (`rtl8139: pci=00:03.0net_rtl8139_rtl_ioc000...`)
@@ -1935,8 +2146,10 @@ so the generator runs before `core_lib_i18n_data.o` compiles.
 (`evidence/wp-11b-realtek-wired-nic/four-component-all.log.txt`,
 `.../proto-*.log.txt`).
 
-### KI-WP11B-02 (WP-11b, FOUND+FIXED here, PRE-EXISTING bus defect): the PCI
+### WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING bus defect): the PCI
 ### layer stored the Interrupt PIN in `irq_line` and Min_Gnt in `irq_pin`
+
+> **Issue ledger:** `WP-11b-P1-02-pci-irq-line-and-pin-swapped-Fixed` | old id: KI-WP11B-02 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** The RTL8139 handler bound through the new
 `bus_pci_irq_alloc_intx()` reported `irq=intx line=1` and never ran
@@ -1956,8 +2169,10 @@ bound handlers to "line 1..4" (= INTA..INTD) where nothing fires.
 `rx_irq` grows with received frames (2 after the ARP tests, 6 after a
 4-reply ping).
 
-### KI-WP11B-03 (WP-11b, FOUND+FIXED here, PRE-EXISTING driver defect): the
+### WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING driver defect): the
 ### RTL8139 driver never selected the 64 KiB receive ring
+
+> **Issue ledger:** `WP-11b-P1-03-rtl8139-64k-rx-ring-not-selected-Fixed` | old id: KI-WP11B-03 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** Bulk TCP over the RTL8139 model stalled: `nic_thru`
 received 8640 bytes and then nothing for 300 s, while ARP, ping and a
@@ -1979,8 +2194,10 @@ stays 0 ("invalid when Rx buffer is selected to 64K bytes").
 corrupt=0 PASS` in 7 s; the 64 MiB and 4x16 MiB shapes are in the
 WP-11b evidence directory.
 
-### KI-WP11B-04 (WP-11b, FOUND+FIXED here, PRE-EXISTING): the RTL8139 receive
+### WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING): the RTL8139 receive
 ### length included the four CRC octets
+
+> **Issue ledger:** `WP-11b-P1-04-rtl8139-rx-length-includes-crc-Fixed` | old id: KI-WP11B-04 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **What.** The packet-header length counts the CRC (the RUNT definition
 of datasheet 6.1 reads "media header + data + CRC"; Linux 8139too.c
@@ -1993,8 +2210,10 @@ than 4 is treated as a bad header); a frame still longer than the
 caller's buffer is consumed and counted as dropped, never handed out
 truncated.
 
-### KI-WP11B-05 (WP-11b, FOUND+FIXED here, SELF-INTRODUCED): the second
+### WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed (WP-11b, FOUND+FIXED here, SELF-INTRODUCED): the second
 ### `ifconfig hw <mac>` triple-faulted the kernel
+
+> **Issue ledger:** `WP-11b-P0-05-second-ifconfig-hw-triple-fault-Fixed` | old id: KI-WP11B-05 | level: P0 | status: Fixed | basis: FOUND+FIXED in WP-11b (SELF-INTRODUCED)
 
 **Symptom.** `ifconfig hw 02:11:22:33:44:55` worked; a second
 `ifconfig hw` on the same boot killed the guest with no serial output
@@ -2016,10 +2235,12 @@ one boot plus the family test in between.
 appends; a caller that does not pre-clear the target is a latent
 kernel-stack overflow.
 
-### KI-WP11B-06 (WP-11b: REAL HARDWARE PENDING -> WP-11b-fix1: FORMAL
+### WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending (WP-11b: REAL HARDWARE PENDING -> WP-11b-fix1: FORMAL
 ### ENVIRONMENT-LIMIT RECORD; still REAL HARDWARE PENDING and NOT PASSED):
 ### MSI/MSI-X, four RX queues + RSS and the RTL8169/8168/8125/8126/810x
 ### generations
+
+> **Issue ledger:** `WP-11b-P2-06-msi-multiqueue-rss-realtek-real-hw-RealHW-Pending` | old id: KI-WP11B-06 | level: P2 | status: RealHW-Pending | basis: formal environment-limit record of WP-11b-fix1; still real hardware pending and not passed
 
 QEMU has no model for RTL8169/8168/8125/8126/810x. The driver
 (`drv_net_rtl8169.c`) is reviewed against the Realtek datasheets
@@ -2121,10 +2342,12 @@ Escape hatch for a machine where the multi-queue path misbehaves:
 every C+ chip that is up to a single queue at the next poll tick; it is
 a B-grade path too and the status line must be read after it.
 
-### KI-WP11B-07 (WP-11b: NOT IMPLEMENTED -> WP-11b-fix1: IMPLEMENTED - stack
+### WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending (WP-11b: NOT IMPLEMENTED -> WP-11b-fix1: IMPLEMENTED - stack
 ### interface and RTL8139 C+ mode verified on QEMU, RTL8169 family from the
 ### datasheets, 真机待验): VLAN tag handling, VID filter, TX checksum offload,
 ### TSO and LRO on the Realtek wired family
+
+> **Issue ledger:** `WP-11b-P1-07-vlan-offload-tso-lro-realtek-RealHW-Pending` | old id: KI-WP11B-07 | level: P1 | status: RealHW-Pending | basis: IMPLEMENTED in WP-11b-fix1; RTL8169 family from the datasheets, real hardware pending
 
 The supplementary spec of WP-11b-fix1 calls this item "KI-WP11B-13"
 (section 三 and 4.4 of that spec); in this file it has always been
@@ -2209,8 +2432,10 @@ from the host (the two-guest VLAN test uses a socket netdev instead).
 The SYN of a connect is not retransmitted while `net_connect()` waits
 for the SYN-ACK (stock behaviour, unchanged; see KI-WP11B-08).
 
-### KI-WP11B-08 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): the timer
+### WP-11b-P1-08-tcp-timer-poll-races-send-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): the timer
 ### interrupt's poll raced a thread's TCP send sequence
+
+> **Issue ledger:** `WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` | old id: KI-WP11B-08 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** On the RTL8139 4-stream gate the first stream sometimes
 retransmitted the same 8 request bytes every RTO (0.59 s), with
@@ -2278,8 +2503,10 @@ connect in 70; the 15/15 verification above could not tell
 the difference: at about one failed connect in 70, 15 boots of four connects pass
 by probability alone (about 40 %). Fixed in WP-11b-fix1.
 
-### KI-WP11B-09 (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): a segment
+### WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING TCP stack): a segment
 ### that filled rx_buf to its last byte was dropped without an ACK
+
+> **Issue ledger:** `WP-11b-P1-09-full-rx-buf-segment-dropped-no-ack-Fixed` | old id: KI-WP11B-09 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** Bulk TCP over the RTL8139 model ran at 0.12-0.47 MiB/s in
 every shape, and a 4-stream run could slow to about 1.4 KiB/s (one
@@ -2312,8 +2539,10 @@ at 9.1-12.8 MiB/s where the stock tree ran at 0.12-0.47 MiB/s. The
 cache size itself is unchanged (a real packet loss still recovers at
 one segment per peer RTO, see KI-WP11B-13).
 
-### KI-WP11B-10 (WP-11b, FOUND+FIXED here, PRE-EXISTING): `tcpstats` overflowed
+### WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed (WP-11b, FOUND+FIXED here, PRE-EXISTING): `tcpstats` overflowed
 ### its 120-byte line buffer as soon as a connection was in the table
+
+> **Issue ledger:** `WP-11b-P1-10-tcpstats-line-buffer-overflow-Fixed` | old id: KI-WP11B-10 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b
 
 **Symptom.** `tcpstats` right after a transfer faulted the kernel:
 `#GP` in `memcpy` with a text fragment as the destination pointer.
@@ -2336,9 +2565,11 @@ destination pointer; `rip = memcpy+5`).
 `tcpstats` ran after the 64 MiB and the 4 x 16 MiB shapes without a
 fault.
 
-### KI-WP11B-11 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
-### recurrence of the KI-WP11A-20 class, a fork-time #GP/#PF in
+### WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### recurrence of the `WP-11b_WP-11a-P0-20-fork-gp-in-address-space-copy-Fixed` class, a fork-time #GP/#PF in
 ### copy_user_address_space() that stops the kernel
+
+> **Issue ledger:** `WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow-Fixed` | old id: KI-WP11B-11 | level: P0 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix1: kernel stack moved off the static stack; 120 boots, 7020 forks, 0 halts
 
 **Resolution (WP-11b-fix1) - root cause, fix and measurement are at the end
 of this entry.** The text below is the WP-11b observation, kept as written.
@@ -2455,8 +2686,10 @@ Not masked by luck: the distance to the overflow went from 80 bytes to 94 KiB.
 unchanged (16 levels, about 1.8 KiB per level); with the new stack it is
 no longer near any limit, but the interpreter was not made iterative.
 
-### KI-WP11B-12 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
 ### network timeouts counted ticks at 1024 Hz but compute with OC_TIMER_HZ = 100
+
+> **Issue ledger:** `WP-11b-P1-12-network-timeouts-tick-vs-hz-Fixed` | old id: KI-WP11B-12 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix1
 
 `core_timer_ticks()` increments once per RTC periodic interrupt
 (`core_timer_rtc_tick`, "1024 Hz"), while `OC_TIMER_HZ` is 100 (the PIT
@@ -2504,8 +2737,10 @@ attempted nothing). That also retires item 1 of KI-WP11B-13.
 The protocol joint test after the fix (ARP / DHCP / DNS / ICMP / HTTP,
 then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
 
-### KI-WP11B-13 (WP-11b, OBSERVED, NOT FIXED, stock behaviour outside this
+### WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed (WP-11b, OBSERVED, NOT FIXED, stock behaviour outside this
 ### package): three things a Realtek tester meets on real wires
+
+> **Issue ledger:** `WP-11b-P2-13-realtek-tester-real-wire-stock-behaviour-Fixed` | old id: KI-WP11B-13 | level: P2 | status: Fixed | basis: all four items closed: item 1 by the KI-WP11B-12 fix (WP-11b-fix1); items 2, 3 and 4 fixed in WP-11b-fix2 (the entry's own fix2 status block)
 
 1. **Cold ARP.** `net_connect` to a host whose ARP entry is absent
    failed after three ARP exchanges inside its (short, KI-WP11B-12)
@@ -2636,10 +2871,12 @@ then HTTPS and SSH) is recorded in the WP-11b-fix1 closing report.
 > 1 s 间隔重发、最多 3 次、序号不变（原来只发一次）：对端丢第 1 个 SYN，
 > 旧实现连接失败，新实现第 2 个 SYN 被应答、传输通过（`tcp/summary.txt`）。
 
-### KI-WP11B-14 (WP-11b: taken for an environment and budget problem ->
+### WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed (WP-11b: taken for an environment and budget problem ->
 ### WP-11b-fix1: FOUND+FIXED, a real defect in the tree since BUG-0075): the
 ### per-installation SSH host key generation never ended, so the SSH
 ### end-to-end gate failed on every factory-fresh config volume
+
+> **Issue ledger:** `WP-11b-P1-14-ssh-host-key-generation-never-ends-Fixed` | old id: KI-WP11B-14 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix1
 
 **Symptom (WP-11b).** In the final batch `tools/ssh_g11a_e2e.py` reported
 `FAIL sshd-listen` and `FAIL sshd-exec` on the `rtl8139` model: the
@@ -2718,9 +2955,11 @@ client identity and authorized_keys written into `build/etc.img
 authorized key)` at once and the gate passes without any generation
 (WP-11a 5/5 and the WP-11b record were made that way).
 
-### KI-WP11B-15 (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
+### WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed (WP-11b: OBSERVED, NOT FIXED -> WP-11b-fix1: FOUND+FIXED):
 ### `ifconfig` and `netstat` packet counters stayed 0 on every registered
 ### NIC driver
+
+> **Issue ledger:** `WP-11b-P1-15-ifconfig-netstat-packet-counters-Fixed` | old id: KI-WP11B-15 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix1
 
 **Symptom.** After DHCP, a DNS query, four pings and an HTTP download,
 `ifconfig` on the `rtl8139` model printed `RX packets: 0  TX packets: 0`
@@ -2772,8 +3011,10 @@ regression of this package.
 > KI-WP11B-15 抓包里的 `bad_l4=2` 是 UDP 校验和为 0 的 DNS 查询，随 KI-WP11B-18
 > 的修复消失。
 
-### KI-WP11B-16 (WP-11b, FOUND+FIXED here, release tooling): `publish_site.py`
+### WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed (WP-11b, FOUND+FIXED here, release tooling): `publish_site.py`
 ### deleted the gh-pages `downloads/` although `--prune-stale` was not given
+
+> **Issue ledger:** `WP-11b-P2-16-publish-site-deletes-stale-paths-Fixed` | old id: KI-WP11B-16 | level: P2 | status: Fixed | basis: FOUND+FIXED in WP-11b; since WP-11b-fix4 the publisher never treats a path under downloads/ as stale (the history download area downloads/archive/ must survive every publish)
 
 **Symptom.** The WP-11b site publish printed "WARNING: 60 stale paths on
 gh-pages are absent from .../website/out; pass --prune-stale to remove
@@ -2801,10 +3042,12 @@ local build (`evidence/wp-11b-realtek-wired-nic/release-online-roundtrip.txt`).
 The 47 obsolete chunk files were left removed, which is what a rebuild is
 supposed to do.
 
-### KI-WP11B-17 (WP-11b-fix1: FOUND by the fix1 regression, FIXED here; the
+### WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed (WP-11b-fix1: FOUND by the fix1 regression, FIXED here; the
 ### defect came in with WP-11b): `net_tcp_frame_owned()` looked its connection
-### up with the ports swapped, so the frame deferral of KI-WP11B-08 never ran
+### up with the ports swapped, so the frame deferral of `WP-11b-P1-08-tcp-timer-poll-races-send-Fixed` never ran
 ### and the SYN-ACK race stayed open
+
+> **Issue ledger:** `WP-11b-P1-17-nic-thru-4-stream-gate-first-stream-Fixed` | old id: KI-WP11B-17 | level: P1 | status: Fixed | basis: FOUND by the fix1 regression, FIXED in WP-11b-fix1
 
 **Symptom.** The fix1 regression gate `nic_thru 10.0.2.2 <port> 16 4`
 (4 streams x 16 MiB, every byte verified) failed intermittently on the
@@ -2889,8 +3132,10 @@ WP-11b code:
 not recovered inside the budget. With the race closed, no such case is on
 record.
 
-### KI-WP11B-18 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): IPv4 UDP
+### WP-11b-P1-18-ipv4-udp-checksum-Fixed (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): IPv4 UDP
 ### datagrams leave the guest without a checksum unless checksum offload is on
+
+> **Issue ledger:** `WP-11b-P1-18-ipv4-udp-checksum-Fixed` | old id: KI-WP11B-18 | level: P1 | status: Fixed | basis: FIXED in WP-11b-fix2
 
 **Observation.** `pcap_verify.py` on the KI-WP11B-15 capture of the release
 build (642) exits 1 with `bad_l4=2`: the two DNS queries the guest sent
@@ -2927,9 +3172,11 @@ DHCP 与 DNS 查询抓包）：客户机发出的 UDP 帧 12 个，校验和有�
 错误 0，其中奇数长度 4 个；对端发来 12 个，有效 12（`evidence/wp-11b-fix2/release-chain/udp-frames.txt`、
 `release-chain/udp-guest.pcap.txt`）。硬件校验和卸载开着时仍由设备计算，与之前相同。
 
-### KI-WP11B-19 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED; the previous
+### WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED; the previous
 ### same): on the Q35 machine no L1 program starts - "command not found" for
 ### every program although the programs are listed on disk
+
+> **Issue ledger:** `WP-11b-P0-19-q35-pci-testdev-boot-death-Fixed` | old id: KI-WP11B-19 | level: P0 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix2
 
 **Symptom.** Release build 642 booted on `-M q35 -device pci-testdev` (the
 third path of the environment-limit record above): `lspci`, `rtl8168`,
@@ -2995,9 +3242,11 @@ usable beyond the shell built-ins.
 验证：fix1 发行 ISO 在 q35 / UEFI 轨上于 `hello` 与 `uname` 两项判 FAIL，退出码 1
 （`evidence/wp-11b-fix2/gates/boot-gate-negative-fix1-iso-q35.txt`）。
 
-### KI-WP11B-20 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): the console
+### WP-11b-P1-20-console-fallback-body-mojibake-Fixed (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FIXED): the console
 ### fallback of `wget` prints only the body bytes that arrived together with the
 ### headers
+
+> **Issue ledger:** `WP-11b-P1-20-console-fallback-body-mojibake-Fixed` | old id: KI-WP11B-20 | level: P1 | status: Fixed | basis: FIXED in WP-11b-fix2
 
 **Observation.** In the protocol joint test of the final chain (release build
 642) `wget http://10.0.2.2:8899/` printed `Connected.` and
@@ -3046,10 +3295,12 @@ printed in 2 of 3.
 控制台回退只在连 `/tmp` 里也建不出文件时才发生。
 
 
-### KI-WP11B-21 (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED - the system
+### WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed (WP-11b-fix1: OBSERVED, NOT FIXED -> WP-11b-fix2: FOUND+FIXED - the system
 ### provides /tmp, the gates read real verdicts, and the green of builds 605-642 was not real):
 ### `g6_test` T5 (per-process cwd, BUG-0278) fails on every boot from the CD
 ### alone, and neither regression gate reports it
+
+> **Issue ledger:** `WP-11b-P1-21-deep-gate-no-tmp-and-stale-verdicts-Fixed` | old id: KI-WP11B-21 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix2 (fs_root_mount_tmp)
 
 **Observation.** The deep gate of the release build
 (`tools/run_fix4_regression.py`, inside
@@ -3151,9 +3402,11 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 一次，严格判定）；全量门禁 35/35（e1000、rtl8139 各一次）。日志在
 `evidence/wp-11b-fix2/release-chain/`。
 
-### KI-WP11B-22 (WP-11b-fix2: FOUND+FIXED, the fix is as old as the process table):
+### WP-11b-P1-22-process-table-pid-registration-Fixed (WP-11b-fix2: FOUND+FIXED, the fix is as old as the process table):
 ### a dead-but-unwaited child was overwritten by the next process, and the
 ### parent's wait4(pid) returned -1
+
+> **Issue ledger:** `WP-11b-P1-22-process-table-pid-registration-Fixed` | old id: KI-WP11B-22 | level: P1 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix2
 
 严格判定 `pf_test` 时看到：父进程按 pid `wait4` 自己的子进程，4 次运行里 3 次
 返回 -1、状态变量原样未动。原因：`sys_fork` 与 `user_process_create` 各自取
@@ -3165,8 +3418,10 @@ every program ran and the shell answered)”只对电池当时判定的内容负
 修复后 `pf_test`、`stackovf` 打印两个子进程的状态 142 并通过；证据是它们在
 `evidence/wp-11b-fix2/release-chain/` 各次电池与全量门禁里的结论行。
 
-### KI-WP11B-23 (WP-11b-fix2: OBSERVED IN THE CODE, NOT FIXED -> WP-11b-fix3: FOUND+FIXED): fork copies the mmap
+### WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed (WP-11b-fix2: OBSERVED IN THE CODE, NOT FIXED -> WP-11b-fix3: FOUND+FIXED): fork copies the mmap
 ### cursor but not the mmap region table of the parent
+
+> **Issue ledger:** `WP-11b-P2-23-fork-does-not-inherit-mmap-table-Fixed` | old id: KI-WP11B-23 | level: P2 | status: Fixed | basis: FOUND+FIXED in WP-11b-fix3
 
 `sys_fork` 自 BUG-0274 起把父进程的 `mmap_base` 与 `next_solib_addr` 一并复制给
 子进程（子进程的地址空间是父进程的完整深拷贝），而 BUG-0281 的
@@ -3186,9 +3441,11 @@ inherited page`（`evidence/wp-11b-fix3/ki/ki23-before-g6.log`），修复后通
 （`ki/after-clean-verify.log`，同一启动里连续三次运行 `g6_test` 全部 PASS）。
 新的 `exec` 仍从 `USER_MMAP_BASE` 与空表开始。
 
-### KI-WP11B-24 (WP-11b-fix2: FOUND; handled where it was found -> WP-11b-fix3:
+### WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed (WP-11b-fix2: FOUND; handled where it was found -> WP-11b-fix3:
 ### FIXED at the waits: every bounded wait is also bounded by the TSC wall clock):
 ### a syscall runs with IF=0, so a tick-bounded wait inside it never completed
+
+> **Issue ledger:** `WP-11b-P1-24-syscall-bounded-waits-never-end-Fixed` | old id: KI-WP11B-24 | level: P1 | status: Fixed | basis: handled where found; FIXED in WP-11b-fix3
 
 `int 0x80` 的门是中断门（`arch_idt.c`，向量 0x80 的标志字 0xEE），入口清 IF；
 分发链本身不重新打开中断，只有个别会阻塞的系统调用在执行前 `sti`（read、
@@ -3229,9 +3486,11 @@ tick 计数器在 QEMU TCG 下相差约百分之四，所以读数略低于 3 s�
 `ki/hang-gdb.txt` 只有串口记录）；结论是：给系统调用体开中断在这个内核上不安全，
 该版本已整体撤回，`core_usermode.c` 回到 fix2 的状态。
 
-### KI-WP11B-25 (WP-11b-fix2: FOUND+FIXED in the tool's verdict): `ahci_stress`
+### WP-11b-P2-25-ahci-stress-verdict-Fixed (WP-11b-fix2: FOUND+FIXED in the tool's verdict): `ahci_stress`
 ### judged the interrupt routing by interrupt counts that cannot rise in process
 ### context
+
+> **Issue ledger:** `WP-11b-P2-25-ahci-stress-verdict-Fixed` | old id: KI-WP11B-25 | level: P2 | status: Fixed | basis: FOUND+FIXED in the tool's verdict (WP-11b-fix2)
 
 `ahci_stress` 以“跑完一轮后 MSI 计数是否增加”来判定中断路由；它在进程里
 运行，而系统调用带 IF=0（KI-WP11B-24），所以计数不会增加，判定会报“中断数为
@@ -3239,8 +3498,10 @@ tick 计数器在 QEMU TCG 下相差约百分之四，所以读数略低于 3 s�
 `ahci_stress` 在“中断数为 0 且轮询完成数非 0”时如实报告这一事实，而不是
 判为路由失败；中断数非 0 时的原有判定不变。新的报告行是 L0 i18n 串。
 
-### KI-WP11B-26 (WP-11b-fix2: CORRECTION OF A fix1 RECORD): the fix1 "L1 33/33 on
+### WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed (WP-11b-fix2: CORRECTION OF A fix1 RECORD): the fix1 "L1 33/33 on
 ### rtl8139" was run on the e1000 model
+
+> **Issue ledger:** `WP-11b-P3-26-fix1-l1-33of33-record-wrong-Closed` | old id: KI-WP11B-26 | level: P3 | status: Closed | basis: CORRECTION of a fix1 record
 
 fix1 的结项报告与 Release 正文写有“L1 regression 33/33 OK on the default NIC
 and on `rtl8139`”。当时 `tools/l1_regression_ush.py` 的 QEMU 参数里没有任何
@@ -3250,9 +3511,11 @@ netdev / device 选项，也不读 `OC_NETDEV`（fix1 tag 下的该文件里出�
 在 rtl8139 模型上没有跑过 L1 电池；fix2 在三个模型上各跑一次（33/33），模型
 写在各自日志的第一行。
 
-### KI-WP11B-27 (WP-11b-fix2: FOUND and FIXED, a real kernel defect older than this
+### WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed (WP-11b-fix2: FOUND and FIXED, a real kernel defect older than this
 ### package): the address-space teardown freed a live kernel page table because the
 ### Accessed bit made it look private
+
+> **Issue ledger:** `WP-11b-P0-27-destroy-frees-kernel-page-table-Fixed` | old id: KI-WP11B-27 | level: P0 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix2 (KI-WP11B-27 same-frame test)
 
 把 `g6_oom` 在同一次启动里跑第二遍，内核必然崩溃（构建 60 之前的树；
 `evidence/wp-11b-fix2/kernel/g6oom-second-run-panic.log.txt`）：
@@ -3281,9 +3544,11 @@ PASS、0 次 panic（`kernel/g6oom-x10-after-fix-build60.log.txt`），发行构
 活页表；一次 9 个程序的检查里空闲页数前后相同（未复现泄漏）。这一条没有
 结论，记在这里供后续核查。
 
-### KI-WP11B-28 (WP-11b-fix2: OBSERVED ONCE, NOT REPRODUCED -> WP-11b-fix3: FOUND and FIXED: a yield orphan race): `sshd`
+### WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed (WP-11b-fix2: OBSERVED ONCE, NOT REPRODUCED -> WP-11b-fix3: FOUND and FIXED: a yield orphan race): `sshd`
 ### never printed `listening on port 22` after generating its host key, while three
 ### orphaned guests loaded the host
+
+> **Issue ledger:** `WP-11b-P1-28-sshd-no-listening-yield-orphan-race-Fixed` | old id: KI-WP11B-28 | level: P1 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix3
 
 预检链的 SSH 门禁（构建 60 的 ISO，2026-12-25 13:15–13:33）里，客户机打印
 `[sshd] host key generation took 35040 ms` 与
@@ -3318,10 +3583,12 @@ sha256 记在 `ki/ki28-before-iso.sha256`。fix2 那次日志（`ssh/ssh-g11a-st
 而不是证明；竞争本身、它的失败形态与它的修复都是实测的。
 
 
-### KI-WP11B-29 (WP-11b-fix2: FOUND at the closing check, FIXED for this
+### WP-11b-P2-29-mirrors-not-regenerated-Fixed (WP-11b-fix2: FOUND at the closing check, FIXED for this
 ### release; the release flow does not regenerate it): the docs-center mirrors
 ### of the root documents had not been regenerated - the site's Known issues,
 ### README and Interfaces pages carried fix1
+
+> **Issue ledger:** `WP-11b-P2-29-mirrors-not-regenerated-Fixed` | old id: KI-WP11B-29 | level: P2 | status: Fixed | basis: FOUND at the closing check, FIXED for this release; process root cause KI-WP11B-36
 
 `docs/root/KNOWN_ISSUES.md`、`README.md`、`INTERFACES.md` 等是根目录文档的生成
 镜像（`tools/gen_api_docs.py --pages --md`，`docs/root/` 里每个文件的第一行写着
@@ -3348,8 +3615,10 @@ WP-11b-fix3 把两点都改掉了：(1) 镜像生成进了发行流程（`tools/
 (2) 中文镜像改由翻译记忆生成（`tools/docs/gen_zh_root.py` + `zh_root_tm.json`），
 结构、顺序、数字与英文根文件不可能再不一致（见 KI-WP11B-36、KI-WP11B-41）。
 
-### KI-WP11B-30 (WP-11b-fix3, FOUND in the fix2 evidence, FIXED here): `g6_test` T5
+### WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed (WP-11b-fix3, FOUND in the fix2 evidence, FIXED here): `g6_test` T5
 ### was not re-runnable within one boot
+
+> **Issue ledger:** `WP-11b-P2-30-g6-test-t5-not-rerunnable-Fixed` | old id: KI-WP11B-30 | level: P2 | status: Fixed | basis: FIXED in WP-11b-fix3
 
 fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而没有写进任何报告的现象：在
 发行构建 660 的 ISO 上同一次启动里连续运行 `g6_test`，T5（每进程 cwd，BUG-0278）
@@ -3363,8 +3632,10 @@ fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而
 “偶发”是一次测量假象，不是内核缺陷；它之所以拖到本包，是因为我在 fix2 没有把它
 追到底，也没有如实记下来（记在这里，也算对那一处沉默的更正）。
 
-### KI-WP11B-31 (WP-11b-fix3, FOUND in the evidence of this package, FIXED here):
+### WP-11b-P3-31-hello-and-print-u64-newline-Fixed (WP-11b-fix3, FOUND in the evidence of this package, FIXED here):
 ### `hello` printed no newline, and `print_u64` overwrote its own newline
+
+> **Issue ledger:** `WP-11b-P3-31-hello-and-print-u64-newline-Fixed` | old id: KI-WP11B-31 | level: P3 | status: Fixed | basis: FIXED in WP-11b-fix3
 
 两处都只影响输出格式，却让证据难读：(1) `hello.asm` 的长度是字面量 20，比
 “20 个字符 + 换行”少一个字节，换行从不写出，下一个提示符接在同一行上——fix2 的每
@@ -3375,8 +3646,10 @@ fix2 的工作里有一处我在日志中看到、记作“偶发、待查”而
 3851g6_test: =PASS=`）。数字现在从 `rsp+19` 开始。修复后：`hello from userspace` 独占
 一行，`T6 dlopen count = 3896` 后面换行（`ki/after-clean-verify.log`）。
 
-### KI-WP11B-32 (WP-11b-fix3, RECORD of WP-11b-fix2; rule for later packages):
+### WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed (WP-11b-fix3, RECORD of WP-11b-fix2; rule for later packages):
 ### commit `96b998da5` has no CI run of its own - it is "无法核实", not tested
+
+> **Issue ledger:** `WP-11b-P3-32-record-of-fix2-rule-for-later-packages-Closed` | old id: KI-WP11B-32 | level: P3 | status: Closed | basis: RECORD of WP-11b-fix2; rule for later packages
 
 事实（`evidence/wp-11b-fix2/release/ci-granularity.txt`，GitHub API
 `actions/runs?branch=main` 与本机 `git reflog show origin/main`）：fix2 的基点之后有
@@ -3412,8 +3685,10 @@ run，均为 success：`50bd03910` 51866399874、`88462738b` 51866519867、`bc5c
 51866850600、`968729169` 51866989865。变基之前对四个旧提交的推送全部被远端拒绝
 （non-fast-forward），没有任何东西到达远端，也就不存在 run。
 
-### KI-WP11B-33 (WP-11b-fix3, DONE): the fix2 boot-acceptance serial logs left the
+### WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed (WP-11b-fix3, DONE): the fix2 boot-acceptance serial logs left the
 ### tree for a local archive; the index stays
+
+> **Issue ledger:** `WP-11b-P3-33-boot-acceptance-logs-moved-to-delivery-Fixed` | old id: KI-WP11B-33 | level: P3 | status: Fixed | basis: DONE in WP-11b-fix3
 
 fix2 的两次启动验收（200 次连续启动，然后 8 个并行循环下 200 次）把 400 份串口
 日志（5,179,129 字节）提交进了仓库（`evidence/wp-11b-fix2/boot/`）。本包把它们
@@ -3428,8 +3703,10 @@ WP-11b-fix3 的交付目录 `download/WP-11b-fix3/evidence-archive/`（交付机
 文件比对（0 处不一致）。往后的证据提交照此精简：提交结论行、摘要与索引，成批的
 原始日志归档到交付目录并在索引里写明位置与校验值。
 
-### KI-WP11B-34 (WP-11b-fix3, DONE): the fault-injection tools of fix2 are
+### WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed (WP-11b-fix3, DONE): the fault-injection tools of fix2 are
 ### in-tree tools now, with a usage document
+
+> **Issue ledger:** `WP-11b-P3-34-fix2-fault-injection-tools-archived-Fixed` | old id: KI-WP11B-34 | level: P3 | status: Fixed | basis: DONE in WP-11b-fix3
 
 fix2 为找“启动后没有 L1 程序”的第二个根因（KI-WP11B-13 第 3 点：IDE 通道仍在
 复位时模拟器丢弃了一次选盘写入）写了几个本地辅助工具，它们留在仓库之外，复现
@@ -3442,8 +3719,10 @@ fix2 为找“启动后没有 L1 程序”的第二个根因（KI-WP11B-13 第 3
 全部延迟上正常启动（`evidence/wp-11b-fix2/boot/`）。往后的回归可以在任何构建上
 重跑这个矩阵。
 
-### KI-WP11B-35 (WP-11b-fix3, CORRECTION OF fix2 WORDING): the dropped select was
+### WP-11b-P3-35-fix2-dropped-select-wording-Closed (WP-11b-fix3, CORRECTION OF fix2 WORDING): the dropped select was
 ### read back as 0xFF/0xFF, not "signature 0/0"
+
+> **Issue ledger:** `WP-11b-P3-35-fix2-dropped-select-wording-Closed` | old id: KI-WP11B-35 | level: P3 | status: Closed | basis: CORRECTION of fix2 wording
 
 fix2 的提交说明 `8f8d3c2b1`、Release 正文与 KNOWN_ISSUES 的 KI-WP11B-13 第 3 点都
 写成“探测读到空单元的寄存器：签名 0/0”。跟踪（`boot/injection/trace-build659-3000us.txt`）
@@ -3455,8 +3734,10 @@ fix2 的提交说明 `8f8d3c2b1`、Release 正文与 KNOWN_ISSUES 的 KI-WP11B-1
 （`docs/history/3-0-0-wp-11b-realtek-wired-nic-fix2.md`；该 Release 没有中文页）里引用的同一句话。
 根因、修复与验证不受影响。
 
-### KI-WP11B-36 (WP-11b-fix3, FOUND and FIXED - the process root cause of
-### KI-WP11B-29): the mirrors were not regenerated because the release flow never ran it
+### WP-11b-P2-36-website-static-numbers-Fixed (WP-11b-fix3, FOUND and FIXED - the process root cause of
+### `WP-11b-P2-29-mirrors-not-regenerated-Fixed`): the mirrors were not regenerated because the release flow never ran it
+
+> **Issue ledger:** `WP-11b-P2-36-website-static-numbers-Fixed` | old id: KI-WP11B-36 | level: P2 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix3
 
 KI-WP11B-29 在 fix2 收尾时只处理了症状（手工重新生成一次镜像）。本包找到了流程
 根因：`tools/gen_api_docs.py` 里英文镜像的同步写在 `if args.pages:` 之下，而发行
@@ -3472,8 +3753,10 @@ KI-WP11B-29 在 fix2 收尾时只处理了症状（手工重新生成一次镜�
 匹配到 1 行、核对形同虚设（“capture lists 1”）；现在按实际行格式解析，
 `capture lists 316 (declares 316); MISSING in v2: none`。
 
-### KI-WP11B-37 (WP-11b-fix3, FOUND and FIXED): the website carried the static
+### WP-11b-P2-37-website-stale-counts-Fixed (WP-11b-fix3, FOUND and FIXED): the website carried the static
 ### numbers of earlier releases
+
+> **Issue ledger:** `WP-11b-P2-37-website-stale-counts-Fixed` | old id: KI-WP11B-37 | level: P2 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix3
 
 官网是手写的静态数字，随发行变化时没人改：首页 `313 registered; 8 hidden`（事实：
 316 个注册表程序，隐藏 0），统计带 303 条命令（事实 327），架构页“20 services /
@@ -3491,8 +3774,10 @@ programs”。本包把数字改为数据驱动：`website/assets/site-data.js` 
 （函数词典、接口词典、架构页、README 镜像等，两种语言）一并改正。对账表与逐项
 结果在 `evidence/wp-11b-fix3/website/`。
 
-### KI-WP11B-38 (WP-11b-fix3, FOUND and FIXED): three Releases had no history page,
+### WP-11b-P2-38-three-releases-without-history-page-Fixed (WP-11b-fix3, FOUND and FIXED): three Releases had no history page,
 ### and the hand-kept history index disagreed with the facts
+
+> **Issue ledger:** `WP-11b-P2-38-three-releases-without-history-page-Fixed` | old id: KI-WP11B-38 | level: P2 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix3
 
 (1) WP-10c-fix1、WP-10d、WP-11a 三个已发布 Release 没有历史深度页（两种语言都
 没有）；本包按同样的事实源补齐（`docs/history/` 与 `docs/zh/history/` 各三页：版本、
@@ -3508,8 +3793,10 @@ programs”。本包把数字改为数据驱动：`website/assets/site-data.js` 
 `tools/gen_history_index.py`（索引页、指针页、侧边栏模块）；两个 `--check` 都是门，
 发行流程与 `website/build.sh` 都跑。
 
-### KI-WP11B-39 (WP-11b-fix3, CORRECTION OF A fix2 REPORT): the fix2 report's
+### WP-11b-P3-39-fix2-report-correction-Closed (WP-11b-fix3, CORRECTION OF A fix2 REPORT): the fix2 report's
 ### statements about the token incident were wrong
+
+> **Issue ledger:** `WP-11b-P3-39-fix2-report-correction-Closed` | old id: KI-WP11B-39 | level: P3 | status: Closed | basis: CORRECTION of a fix2 report
 
 fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 Token 的两句话不对：
 它说推送期间被 `ps` 带参数抓到的是 Token 的“前约 20 个字符”，并说“它没有进入任何
@@ -3525,19 +3812,22 @@ fix2 结项报告（`docs/reports/WP-11b-fix2-结项报告.md` §九）关于 To
 `/proc/<pid>/environ` 才看得到。本包的五次提交推送与标签推送都用改后的脚本，每次推送
 只推一个提交、两次推送之间至少 65 s；推送进行期间不运行带参数的进程列表。
 
-### KI-WP11B-40 (WP-11b-fix3, FOUND while writing the 10c-fix1 history page; NOT
-### ours to change): the WP-10c-fix1 tag, its Release body and its assets disagree
+### WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved (WP-11b-fix3, FOUND while writing the 10c-fix1 history page -> WP-11b-fix4: REGISTERED, not changed): the WP-10c-fix1 tag, its Release body and its assets disagree
 
-写 `docs/history/3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1.md` 时对账发现：
-(a) 标签指向的提交是资产源提交的父提交——资产是修复提交构建的，而标签打在它
-之前；(b) Release 正文写的是 build 599 / 33 / 33，而资产的实际构建号是 601；
-(c) 正文点名的六份运行日志从未提交进仓库，只有 `l1_reg_fix1.out`（33/33）在；
-(d) 资产 `.iso.sha256` 与 ISO 实际的 sha256 一致（125 字节）。已发布的 Tag 与资产
-不在本包范围内，我没有移动标签、没有改动那份 Release 的正文或资产——它们是已经
-发布出去的东西；这里如实记录，由用户决定是否处理。那一页把这些按“发现时的原样”
-写明了。
+> **Issue ledger:** `WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved` | old id: KI-WP11B-40 | level: P2 | status: Reserved | basis: WP-10c-fix1 (rechecked in WP-11b-fix4: Releases API read-only, git, the published ISO booted): the tag points at the parent of the rework commit; the Release body is the base package's text (build 599, L1 30/33) while the assets are build 601; six logs named by the closing report and the commit message were never committed (only l1_reg_fix1.out); registered as Reserved, the published tag, body and assets were not touched
 
-### KI-WP11B-41 (WP-11b-fix3, OPEN, stated): what the Chinese surfaces still lack
+WP-11b-fix3 写 `docs/history/3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1.md` 时对账发现；WP-11b-fix4（规格 4.2）立项，立项时按下述来源复核（2026-12-26：Releases API 只读查询、本地 git、公开的资产下载地址）。
+
+- **标签指向返工提交的父提交。** `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1` 是 `e17890d81`（2026-12-13，基础包的一次站点数据提交，`git rev-list --count` 579）上的轻量标签；返工代码提交 `52a0f600d`（2026-12-14，“WP-10c fix1: ext4 multi-block write corruption (user DMA address) + L1 regression 33/33”，count 580，+ 21 = 601）是它的子提交。`-src.zip` 按约定从标签切出，因而不含返工提交。
+- **Release 正文是基础包的原文。** 正文标题为 “Open Cube OS 3.0.0-WP-10c-storage-scsi-sas-virtio-blk”，验证一节写 “Verification (build 599)”、L1 电池 30/33，`uname` 串为 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk build 599`（不带 `-fix1`）；正文没有提到返工。
+- **资产。** Release `480513342`（2026-12-13T14:51:24Z 发布，非草稿）有 5 个资产，均在 2026-12-13 18:37 UTC 上传：`opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso`（10,176,512 字节，摘要 `5f1cc9c4…c9c4`）、`ocse-…-fix1.iso`（5,199,872 字节）、`…-fix1-update.tar.gz`（1,172,207 字节）、`…-fix1-src.zip`（17,060,349 字节）、`…-fix1.iso.sha256`（125 字节）。返工结项报告记录的 ISO sha256 与 ISO 资产的摘要相同，报告的版本串为 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1`、构建 601（深度页“Found while writing this page”一节）。
+- **证据。** 返工的证据只有 `evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/l1_reg_fix1.out`（`summary: 33/33 OK, 0 failure(s)`）在仓库里；结项报告与提交说明点名的六份日志（`ext4_verify_3files.log`、`ext4_309apps_final.log`、`conc_run1.log`、`conc_run2.log`、`conc_legacy.log`、`ext4_ls.log`）从未提交。
+
+本包没有移动标签、没有改动那份 Release 的正文或资产、没有重写历史提交。深度页（中英两版）与官网历史行已标注此项为“已立项、未修”。是否回溯（把标签移到返工提交、改正正文、补传证据）由用户决定。
+
+### WP-11b-P2-41-chinese-surface-gaps-Fixed (WP-11b-fix3: OPEN, stated -> WP-11b-fix4: CLOSED): what the Chinese surfaces still lacked
+
+> **Issue ledger:** `WP-11b-P2-41-chinese-surface-gaps-Fixed` | old id: KI-WP11B-41 | level: P2 | status: Fixed | basis: OPEN in WP-11b-fix3; CLOSED by WP-11b-fix4 (spec 4.4: the 64 issue bodies, the 10 history pages, the EN/ZH cross-check)
 
 如实记录、没有假装完成：(1) 历史：10 个已发布 Release 没有中文深度页（10a、10b、
 fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、
@@ -3551,23 +3841,34 @@ lapic-and-iso9660-fix、happy-new-year-2027、11b、11b-fix1、11b-fix2；EN 索
 `## Development flow`，它们的正文为空、子条目已全译）。正文翻译量大，
 没有塞进本包；译文写进 `tools/docs/zh_root_tm.json`，不写进生成的镜像。
 
-### KI-WP11B-42 (WP-11b-fix3, NOT FIXED - a scope decision, stated): user address
-### spaces still share the kernel's split page tables
+> **WP-11b-fix4 关闭记录（2026-12-26）**：(1) 三个 Release 的中文深度页已补齐——11b、11b-fix1、11b-fix2 由英文页译出（`docs/zh/history/`，引用的 Release 正文原样保留并附中文全译）；另七个（10a、10b、fs-unification-rebase、vfs-real-root、legacy-tech-debt-cleanup、lapic-and-iso9660-fix、happy-new-year-2027）的英文页正文已是中文，复制为中文页。`docs/history/` 的 129 个页面在 `docs/zh/history/` 各有一个对应页面。(2) `KNOWN_ISSUES.md` 里正文为英文的条目全部译出，译文在 `tools/docs/zh_root_tm.json`：镜像 111 个条目里 77 条有译文、34 条的源文本本身是中文、0 条仍是英文；六个中英混排的条目（`WP-11b-P2-13-…-Fixed`、`WP-11b-P1-15-…-Fixed`、`WP-11b-P1-18-…-Fixed`、`WP-11b-P0-19-…-Fixed`、`WP-11b-P1-20-…-Fixed`、`WP-11b-P1-21-…-Fixed`）译出英文段落、保留原有中文段落。(3) 生成器 `tools/docs/gen_zh_root.py` 现在识别已是中文的源正文（不再给它加“以下正文为英文原文”的标记），支持嵌套条目的键与台账状态行的中文形式；中英对照检查 `tools/audit/zh_mirror_check.py`（条目数量、编号、状态、内容）全部通过，证据在 `evidence/wp-11b-fix4/zh/`。(4) 根文档镜像里原先被缩写的 16 个条目（README 5、BUILDING 8、CONTRIBUTING 1、FAQ 1、ARCHITECTURE 1）按英文原文重译。(5) 仍然缺的：INTERFACES.md 的正文，记为 `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved`。
 
-KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本包逐项处理时的结论如下。
-现象（读代码所得，KI-WP11B-27）：内核地址空间里，每个内核线程栈的守护页所在的
-2 MiB 大页被拆成 4 KiB 页表（`core_sched.c`，`mem_vmm_split_huge_page()`）；之后创建的
-用户地址空间按值复制内核的 PD0，与内核共用同一张页表。于是落在这样一个 2 MiB
-区域内的用户映射，其页表项会写进内核正在使用的页表。fix2 没有复现任何故障：一次
-9 个程序的检查里空闲页数前后相同。本包没有改动它，原因是范围与风险：要消除共享，
-需要让每个用户地址空间对这些区域持有自己的页表副本，并在创建、exec、fork、销毁各
-路径上同步——这是 VMM 的结构性改动，不是一次修复；在没有失败用例的情况下动它，
-风险大于收益，也超出本补充包的范围（规格 4.3：“确实无法修复或属范围外的，说明
-原因并记入 KNOWN_ISSUES.md”）。本包对它的全部诚实结论是：这是设计上的共享，已知，
-没有在任何测试里造成过失败；本包没有新的测量，也没有新的结论。
+### WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed (WP-11b-fix3: NOT FIXED, a scope decision -> WP-11b-fix4: FOUND, measured, FIXED): user address spaces shared the kernel's split page tables
 
-### KI-WP11B-43 (WP-11b-fix3, FOUND and FIXED - the caliber names the generated blobs
+> **Issue ledger:** `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` | old id: KI-WP11B-42 | level: P0 | status: Fixed | basis: NOT FIXED in WP-11b-fix3 (a scope decision); FOUND, measured and FIXED in WP-11b-fix4 (spec 4.3)
+
+KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项。WP-11b-fix3 作为范围决定记下未修；WP-11b-fix4（规格 4.3）立项并处理，结论与证据如下。
+
+**形态（读代码）。** 内核地址空间起始于 2 MiB 大页的恒等映射；每个按页粒度的内核操作（内核线程栈的守护页、设备窗口）把它所在区域的 PDE 换成指向 4 KiB 页表的指针。非内核地址空间从内核表项的拷贝起步：用户地址空间按值复制内核的 PD0（`create_user_address_space()`），于是已拆分区域的那一项就是内核正在使用的页表的链接。共享期间，进程在该区域内的 map、unmap、protect 都写进内核的页表；`copy_user_address_space()` 手工搭建子进程页表时，把复制出的叶项直接写进该链接所指的表。
+
+**修复前的测量（512 MiB；未修复的内核 = fix3 源码加上 `vmkernelpt` 的检查与演示程序；`evidence/wp-11b-fix4/ki42/before-512m.txt`）。** 默认启动后、第一个用户进程出现之前，0x600000–0x800000 与 0xA00000–0xC00000 两个区域（内核线程栈所在）已经拆分。`p0leak` 把 brk 扩到 0x700000（同一区域）之后运行 `vmkernelpt`：`FAIL: KI-42 user map rewrote the kernel page table`、`FAIL: KI-42 kernel page table differs after user-AS destroy`、`KI-42 kernel 4K tables checked: 7  USER leaves: 224`。本地构建的环 3 演示程序 `ki42poc`（未入库）对 0x601000 起 0x3000 字节调用 `mprotect(…, PROT_READ|PROT_WRITE)`（返回 0）后读 0x603FC0–0x603FDF（内核线程栈顶以下 64 字节）：读返回，`ki42poc: read returned - the kthread stack page is readable from ring 3`。
+
+**修复（`core_mm_vmm.c`、`core_mm_vmm.h`、`core_usermode.c`）。** 规则：非内核地址空间从不写入内核拥有的页表。
+
+- 创建型行走遇到内核链接的页目录或页表（与内核同帧、未带 `VMM_FLAG_PT_OWNER`）时，先把它复制成自己的一帧并给链接打上该标记，内核的表项不动；非创建型行走遇到未标记的 4 KiB 页表返回 NULL——该表里没有本地址空间的叶项。
+- `mem_vmm_map_page()` 为非内核地址空间写入的叶项带 `VMM_FLAG_PAGE_OWNER`；`mem_vmm_unmap_page()`、`mem_vmm_protect_page()`、`mem_vmm_is_mapped()` 与 `mem_vmm_is_mapped_user()` 在非内核地址空间里只作用于带标记的叶项。内核恒等映射的叶项在这些地址空间里仍然可见（内核在用户 CR3 上照旧解析恒等地址），对其拥有者只是只读快照。
+- `copy_user_address_space()` 改为只沿 `src_pml4[0]` 逐表遍历，每个带 PRESENT 与 USER 的叶项经 `mem_vmm_map_page()` 写入子进程；分配失败按 BUG-0279 回滚（销毁子地址空间，返回 0）。
+- `mem_vmm_destroy_address_space()`：PD0 里未带标记的表、PDPT[1..3] 里与内核同帧的页目录原地保留，前者打一条 klog WARN。
+- `vmkernelpt`（`svc_diag_l1.c` 的 `diag_vmkernelpt`）加入 KI-42 检查：在用户地址空间映射一页前后比较内核页表，再遍历内核的全部 4 KiB 页表统计 USER 叶项。
+
+**修复后的测量。** `vmkernelpt` PASS：`KI-42 user map left the kernel page table unchanged`；512 MiB 时 `KI-42 kernel 4K tables checked: 5  USER leaves: 0`，1 GiB 时 `… checked: 13  USER leaves: 0`（`evidence/wp-11b-fix4/ki42/after-512m.txt`、`after-1024m.txt`）。`ki42poc` 的 `mprotect` 返回 0，随后的读触发 `#PF`（`cr2=0x603FC0`），`[user] process killed by exception (vector=14), kernel continues`。`p0leak`、`vmtest`、`cr3test` PASS。发行构建上的 L1 电池 33/33、深度门禁 35/35（`evidence/wp-11b-fix4/`）；fork、mmap、mprotect、信号、共享库、PIE 与重定位程序逐项冒烟通过。
+
+**没有验证的。** 全部测量都在 QEMU 上，没有真机。评估中发现的相邻问题记为 `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` 与 `WP-11b_WP-11b-fix4-P3-45` 至 `…-P3-48` 四条。
+
+### WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed (WP-11b-fix3, FOUND and FIXED - the caliber names the generated blobs
 ### of the current tree): the source-line figure moved with the last build
+
+> **Issue ledger:** `WP-11b-P2-43-source-line-caliber-counts-generated-blobs-Fixed` | old id: KI-WP11B-43 | level: P2 | status: Fixed | basis: FOUND and FIXED in WP-11b-fix3
 
 发现过程：本包的发行构建（`tools/build_release.sh`）第 5 步写出的 `docs/data/stats.json`
 是 208,906 行，而同一提交上手写的各处页面是 208,912 行。逐文件比对两棵树，唯一
@@ -3602,3 +3903,59 @@ KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项；本�
 顺带修掉的一个坑：不带 `--l1-registry` / `--help-capture` 运行 `tools/gen_api_docs.py`
 会把 327 行的 `docs/data/commands.json` 覆盖成 9 行（本包里真发生过一次，从提交里
 恢复）；现在生成器拒绝这种降级覆盖（`make api-docs` 与发行流程都带这两个参数）。
+
+### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed: 只看 PRESENT 位的三项 VMM 操作把内核叶项当成本地址空间的映射
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` | old id: none | level: P0 | status: Fixed | basis: found while evaluating KI-WP11B-42; fixed by the same change set (owned-leaf rule in core_mm_vmm.c)
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时发现。`mem_vmm_is_mapped()`、`mem_vmm_unmap_page()` 与 `mem_vmm_protect_page()` 原先只看叶项的 PRESENT 位。非内核地址空间里看得见内核恒等映射的叶项（表项拷贝而来，已拆分区域直接链接内核的页表），于是落在内核链接的页表里的地址被当成本地址空间的映射：`is_mapped` 返回 1，`unmap` 清掉内核正在使用的页表项，`protect` 改写它。
+
+调用处里按 PRESENT 判定的一处：`svc_sysapi_syscall.c` 静态 ELF 装载路径的 BSS 清零循环用 `mem_vmm_is_mapped()` 判断该页是否已有映射；同一文件的动态装载路径已改用 `mem_vmm_is_mapped_user()`，其注释写明了同一形态：拆分区域的 512 个 PRESENT-but-SUPERVISOR 子项让只看 PRESENT 的判定回答“已映射”，循环跳过分配，用户态首次写入即缺页。
+
+修复（与 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 同一改动集）：非内核地址空间里这三项操作只作用于带 `VMM_FLAG_PAGE_OWNER` 的叶项（由 `mem_vmm_map_page()` 写入），`mem_vmm_is_mapped_user()` 同样要求该标记。
+
+验证：`vmkernelpt` 在 512 MiB 与 1 GiB 下 PASS（内核 4 KiB 页表 USER 叶项 0）；L1 电池 33/33、深度门禁 35/35，其中 `reloc_test`、`pie_test`、`main_dyn`、`dyn_hello` 通过（`evidence/wp-11b-fix4/`）。BSS 起点恰好落在拆分区域页边界的静态 ELF 没有单独构造，该调用处修复前的故障形态与修复后的行为都没有单独测量。
+
+### WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed: `mem_vmm_create_address_space()` 建出的普通地址空间与内核共用页目录
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-45-plain-diag-address-space-shares-kernel-pd-Fixed` | old id: none | level: P3 | status: Fixed | basis: read from the code while evaluating KI-WP11B-42; fixed by the same change set (cr3test PASS after)
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时从代码读出，故障形态未单独复现。`mem_vmm_create_address_space()` 建出的地址空间（diag 的 `vmtest`、`cr3test` 使用）：PML4[1..3] 直接是内核的表项，PDPT 是内核 PDPT 的逐项拷贝，页目录本身仍与内核共用，靠“约定只读”保证安全（函数注释：“PDs themselves remain shared and read-only by convention”）。在这个形状的地址空间上，一次带 create 的行走落在共用的页目录上时，新页表就建在内核的页目录页里，对内核和所有共用该页目录的地址空间可见；销毁路径只释放与内核 PDPT 不同的 PDPT 项之下的子树。`cr3test` 在 4 GiB 的映射就是一次这样的行走。
+
+修复（与 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 同一改动集）：创建型行走遇到内核链接的 PDPT 项或页目录时先复制成自己的副本并打上 `VMM_FLAG_PT_OWNER`；非创建型行走遇到未标记的表返回 NULL；销毁时 PDPT[1..3] 里与内核同帧的页目录、PD0 里未标记的表原地保留（后者打一条 klog WARN）。修复后 `vmtest`、`cr3test` PASS（`evidence/wp-11b-fix4/ki42/after-512m.txt`）。
+
+### WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved: 内核自带的 `core_syscall_write()` 里的 PRESENT-only 检查
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-46-core-syscall-write-dead-present-only-check-Reserved` | old id: none | level: P3 | status: Reserved | basis: found while evaluating KI-WP11B-42; reachability of the entry not verified; unchanged
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时发现，未改动。`core_usermode.c` 的 `core_syscall_write()` 与 `core_syscall_write_and_exit()`（`g_syscalls[1]`）在输出前用 `mem_vmm_is_mapped()` 逐页核对用户缓冲区，判定只看 PRESENT 位，与 `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` 记录的三项操作是同一类。`WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 的改动之后，这两处检查在非内核地址空间里只对自有的叶项返回 1，与它们的用途一致。内核自带的这张系统调用表在当前树里是否仍被走到没有核实（L1 程序的系统调用由 sysapi 服务经 L1SVC 处理）；代码保持原样。
+
+### WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved: 窗口以下的 mprotect 对未映射的页也返回成功
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-47-mprotect-below-window-reports-success-Reserved` | old id: none | level: P3 | status: Reserved | basis: found while evaluating KI-WP11B-42; unchanged, no failing case measured
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时读代码发现，未改动，没有测得失败用例。`sys_mem_mprotect()`（`svc_sysapi_syscall.c`）对窗口（`USER_MMAP_BASE` 以上）内的范围先核对 mmap 区表的覆盖，不在区表内则返回 -1；窗口以下的范围（brk、装载器与共享库的代码和数据，供 W^X 的 RELRO 过程使用）沿用历史行为：循环调用 `mem_vmm_protect_page()`，不看返回值，最后返回 0。范围里若有未映射的页，这些页没有被改保护，调用仍返回成功。
+
+### WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved: fork 不复制 PROT_NONE 页
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-48-fork-skips-prot-none-pages-Reserved` | old id: none | level: P3 | status: Reserved | basis: confirmed while evaluating KI-WP11B-42; the copy condition is unchanged
+
+评估 `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed` 时确认，未改动。`copy_user_address_space()` 只复制带 PRESENT 与 USER 两位的叶项；`PROT_NONE` 页按设计映射为 PRESENT 而不带 USER（`sys_mem_mprotect` 的注释），于是 fork 不复制它们：子进程在父进程的 PROT_NONE 页处没有映射，mmap 区表则随 KI-WP11B-23 的修复一并继承。父进程与子进程访问这些地址都触发缺页，结果相同；差别在子进程对该范围执行 munmap 或 mprotect 时操作的是不存在的页。没有改动复制条件，没有构造用例测量。
+
+### WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved: INTERFACES.md 的中文镜像正文仍是英文
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-49-interfaces-md-bodies-remain-english-Reserved` | old id: none | level: P3 | status: Reserved | basis: found while closing KI-WP11B-41: docs/zh/root/INTERFACES.md copies the 970 identifier-table rows and the English prose of INTERFACES.md verbatim (the translation memory declares the document language-neutral); no translation was written; whether the reference tables are to be translated is undecided
+
+关闭 `WP-11b-P2-41-chinese-surface-gaps-Fixed` 时发现。`tools/docs/zh_root_tm.json` 对 INTERFACES.md 声明 `verbatim_ok`（语言中立的标识符表：不加标记、只计数），生成器把正文原样复制：`docs/zh/root/INTERFACES.md` 的 38 个条目都有中文标题，正文是 INTERFACES.md 的 970 行表格与约 6.7 KB 的英文说明。本包没有为它写译文；`tools/audit/zh_mirror_check.py` 对该文档按声明放行。这份参考表是否翻译、表格里的说明文字如何处理，未决定。
+
+### WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed: 生成的历史页把引用行的标记写成了 "&gt;"
+
+> **Issue ledger:** `WP-11b_WP-11b-fix4-P3-50-history-pages-quote-marker-escaped-Fixed` | old id: none | level: P3 | status: Fixed | basis: found while handling the 3.0.0-NAK history page: tools/gen_history_docs.py escaped the leading '> ' of quote lines into '&gt;' (89 files, 91 lines on docs/history and docs/zh/history); fixed in the generator (the quote marker is taken out before the escape and written back), the pages repaired
+
+WP-11b-fix4 处理 3.0.0-NAK 的历史页时发现。`tools/gen_history_docs.py` 在写入页面前把正文里的 `<` 与 `>` 转义成 `&lt;` / `&gt;`（代码块与反引号内除外），引用行行首的 `> ` 也被转义，页面上显示为字面的 `&gt;`：`docs/history/` 与 `docs/zh/history/` 里 89 个文件、91 行。修复：转义前取出行首的引用标记、转义后原样写回（`tools/gen_history_docs.py`）；已有页面逐文件把行首的 `&gt;` 还原为 `>`（代码块内不动）。正文的其余转义不变。
+
+### WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved: HTTPS E2E 的服务器日志等待空转到截止时间
+
+> **Issue ledger:** `WP-10-audit-p2-fix4_WP-11b-fix4-P3-51-https-e2e-server-log-wait-spins-to-deadline-Reserved` | old id: none | level: P3 | status: Reserved | basis: found while running the pre-commit regression of WP-11b-fix4: server_log_wait() of tools/run_fix4_https_e2e.py returns early only on the markers close_notify / client closed / FAIL; the test server prints none of them and exits, so the read of the exhausted pipe returns at once and the loop runs to its deadline - measured 400 s after the main pass and 500 s after the observe pass; the step took 16 min 45 s (8/8 checks PASS); the results are not affected; registered, not fixed: outside the six items of the package
+
+运行 WP-11b-fix4 的提交前回归时发现。`tools/run_fix4_https_e2e.py` 的 `server_log_wait()` 只在服务器输出里出现 `close_notify`、`client closed`、`FAIL` 三个标记之一时提前返回；测试服务器（`tools/https_test_server.py`）服务一次连接后不打印这些标记就退出，管道读尽后 `os.read` 立即返回空字节串，循环一直跑到截止时间。提交前回归重跑的实测（`evidence/wp-11b-fix4/precommit-r2/https-server-log-wait-timing.txt`，按运行器自己写出的日志的修改时间计）：主通过的客座机日志写于 13:05:43，服务器日志写于 13:12:23，间隔 400 s，等于截止时间；观测通过的客座机日志写于 13:12:52，服务器日志写于 13:21:12，间隔 500 s，等于截止时间。整步 13:04:51 开始、13:21:36 结束，8/8 项通过。第一次运行在 13:01 被停在这一段等待里时，没有客座机在运行，等待进程处于运行态。该函数随文件在 WP-10-AUDIT_P2-fix4（提交 `b5c519e7f`）引入；400 s 与 500 s 的截止时间来自提交 `27b62af7c`（2026-12-18）。本包没有改动它：不在六项范围之内，状态为已立项（未修）。第一次回归链在 13:01 被停时曾被误判为挂起，剩余四步在新目录里重跑，见 `evidence/wp-11b-fix4/precommit/README.txt`。
