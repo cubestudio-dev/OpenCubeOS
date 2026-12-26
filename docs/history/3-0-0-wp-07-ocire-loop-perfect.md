@@ -12,7 +12,7 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 | **Date** | 2026-11-15 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07-ocire-loop-perfect) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 1,019 个 `.c/.h/.S/.asm` 文件 / 281,789 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 229 个 `L1SVC_*` 标识 |
 
@@ -27,7 +27,7 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 - [W] Wake from sleep failed. [R] Rollback to the previous OCOS version [C] Try to boot OCOS normally
 - Proven live: suspend, corrupt the 0x8000 wake trampoline, wake - the machine resets with SLEEP_ARMED surviving, exactly the dead-wake scenario.
 - New shell surface: `update`, `ls [slotA:|slotB:]`, `slots` (EN+zh help).
-- **代码规模变化**：相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup`，文件 +47、行数 +8,074。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup`。
 
 ## 修复内容
 
@@ -69,7 +69,7 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 
 ## 打下的基础
 
-- 该版代码树 **1,019 文件 / 281,789 行**，相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup` 净增 8,074 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 229 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

@@ -12,7 +12,7 @@ title: "WP-10c — 声卡驱动：HDA/AC97/SB16/ES1370/virtio-snd 与 USB Audio"
 | **Date** | 2026-10-02 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 203 个 `.c/.h/.S/.asm` 文件 / 70,391 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -30,7 +30,7 @@ title: "WP-10c — 声卡驱动：HDA/AC97/SB16/ES1370/virtio-snd 与 USB Audio"
 - 文档：`EXTENSIONS_WP10c.md`、`INTERFACES.md` 已更新
 - `virtio_snd_test`：**跳过**——QEMU 10 没有 virtio-snd-pci 设备模型；驱动会被探测（PCI 厂商/设备匹配），但本环境不可能有真实音频。
 - `sample_rate_test` 的 HDA 44.1 kHz 实际重编程跳过：QEMU-10 的 hda codec 模型在 44.1 kHz 下死循环；48 kHz 已现场验证，44.1 只检查能力位。
-- **代码规模变化**：相对上一版 `WP-10b`，文件 +27、行数 +8,946。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10b`。
 
 ## 修复内容
 
@@ -66,7 +66,7 @@ title: "WP-10c — 声卡驱动：HDA/AC97/SB16/ES1370/virtio-snd 与 USB Audio"
 
 ## 打下的基础
 
-- 该版代码树 **203 文件 / 70,391 行**，相对上一版 `WP-10b` 净增 8,946 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

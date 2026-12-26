@@ -12,7 +12,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 | **Date** | 2026-10-22 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-12-watchdog_logging) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 403 个 `.c/.h/.S/.asm` 文件 / 160,721 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -24,7 +24,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 - Health monitor: a 1 s sampler (CPU busy% from new scheduler idle/total counters, PMM + heap memory, task states, disk + network counters) with rising-edge alarms (mem 90%, tasks 64, cpu = 90% for 10 consecutive samples) and a JSON export (/var/log/health.json).
 - New commands: dmesg, logcat (-l/-m/-k/-t/-n + -f follow), logctl (status/level/enable/disable/clear/flush/rotate/threshold/export/filter/test), watchdog (status/slots/hw family + test kill|panic|log), health, health watch, health export - 226 -&gt; 233 total (SHELL_MAX_COMMANDS 232 -&gt; 256 after 232 filled exactly and silently refused the last registration, found live at the boot banner). L1 extension interfaces: 146 -&gt; 162 (klog 6 + watchdog 5 + health 5).
 - Assets: ISO 12,326,912 B (sha256 5e1d231de96c8681ff872df5dabff35454126e58252da151972af0e8ffb93314), SRC zip 3,797,140 B (07fc65b24aa93271b89e0b6cf8241f90090b9455e8a5c6c23362d37e10e8ff9d), update package 1,063,428 B (e1967c4cb5ddcaad5996fa44a1e304d255d76d688cc90d3dbc7b2233a4d31034) - 3-way identical with the site downloads. Build 250.
-- **代码规模变化**：相对上一版 `WP-11-crash_recovery`，文件 +12、行数 +2,820。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-11-crash_recovery`。
 
 ## 修复内容
 
@@ -62,7 +62,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 
 ## 打下的基础
 
-- 该版代码树 **403 文件 / 160,721 行**，相对上一版 `WP-11-crash_recovery` 净增 2,820 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

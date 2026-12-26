@@ -12,7 +12,7 @@ title: "v3.0.0-WP-severe-fix-and-closure — 兼容修复与版本回滚包：�
 | **Date** | 2026-11-28 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-severe-fix-and-closure) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 1,085 个 `.c/.h/.S/.asm` 文件 / 293,569 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -25,7 +25,7 @@ title: "v3.0.0-WP-severe-fix-and-closure — 兼容修复与版本回滚包：�
 - `tools/build_release.sh` published a build id 21 lower than the kernel it described (raw `rev-list --count` instead of count+offset). Because the update check compares build ids numerically, a release could look like a downgrade to a machine running it. The script now reads the offset from the `Makefile`; build = 532.
 - The OCSE installer kernel did not compile on gcc 15 (`-Werror=unterminated-string-initialization` on a legal 16-char table). One-byte widening through the sanctioned vendored-edit channel.
 - `/NOSPLASH.TXT` diagnostics switch was dead twice over: the probe returned early on an unsettled monitor flag and demanded a 1-byte read of a marker staged empty. With the splash on, `boot complete ... OK` and `exception self-test: 3/3` never reach serial.
-- **代码规模变化**：相对上一版 `v3.0.0-WP-boot-stack-vmware-and-nak-rebase`，文件 +5、行数 +2,164。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-boot-stack-vmware-and-nak-rebase`。
 ## 修复内容
 - **Defects the fixed boot exposed**
 - **Also fixed**
@@ -66,7 +66,7 @@ title: "v3.0.0-WP-severe-fix-and-closure — 兼容修复与版本回滚包：�
 
 ## 打下的基础
 
-- 该版代码树 **1,085 文件 / 293,569 行**，相对上一版 `v3.0.0-WP-boot-stack-vmware-and-nak-rebase` 净增 2,164 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

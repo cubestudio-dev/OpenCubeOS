@@ -12,18 +12,18 @@ title: "wp-audit-01-p0fix1 — 全量审计前 20 项 P0 修复（BUG-0001..0020
 | **Date** | 2026-10-05 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p0fix1) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 226 个 `.c/.h/.S/.asm` 文件 / 82,667 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - Assets: - opencube-wp-audit-01-p0fix1.iso sha256 7427ccda1e2c0ee0197030be461efdfa317ef43238cef5d0550ea1b7317076cb - opencube-wp-audit-01-p0fix1-src.zip sha256 c3086997f984c0cae2e9ab8ecd1d9a03559e3af55045c5fe86f3ceeb10336250
-- **代码规模变化**：相对上一版 `WP-10d`，文件 +8、行数 +4,775。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10d`。
 
 ## 修复内容
 
-&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+> 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - WP-AUDIT-01-p0fix1: fixes the first 20 P0 findings of the WP-AUDIT-01 full audit (BUG-0001..BUG-0020, in report order).
 - Fixed: VFS mount-message stack overflow; mount-point rmdir/unlink/umount protection (KNOWN_ISSUES BUG-019 root cause); ext4 zero group-size #DE halt; FAT32 BPB + cluster bounds; tcptest 33KB boot-stack overflow (RUN-01, 100% crash); kthread stacks 1-&gt;4 pages; SSH client pre-auth overflows (packet cap, banner, name-list, negative lengths, exchange hash, encrypted receive); sshd pre-auth overflows (receive page, e_len, name-list, hash input, four-buffer guard, USERAUTH negatives, CHANNEL_OPEN_FAILURE buffer).
 
@@ -58,7 +58,7 @@ title: "wp-audit-01-p0fix1 — 全量审计前 20 项 P0 修复（BUG-0001..0020
 
 ## 打下的基础
 
-- 该版代码树 **226 文件 / 82,667 行**，相对上一版 `WP-10d` 净增 4,775 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

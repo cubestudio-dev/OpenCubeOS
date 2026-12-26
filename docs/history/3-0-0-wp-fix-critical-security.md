@@ -12,7 +12,7 @@ title: "v3.0.0-WP-fix-critical-security — 安全与关键修复批次：40 项
 | **Date** | 2026-11-13 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-fix-critical-security) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 971 个 `.c/.h/.S/.asm` 文件 / 273,568 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 228 个 `L1SVC_*` 标识 |
 
@@ -20,7 +20,7 @@ title: "v3.0.0-WP-fix-critical-security — 安全与关键修复批次：40 项
 - ush/apps: #31/#32/#33 stack overflows (all bounded; 600-char alias crashed baseline, clean now), #34 editor refuses to save truncated buffers, #35 `write` actually writes, #36 cp/mv same-file guard.
 - Docs/website: #90/#91/#92/#99/#102/#104/#107 version + asset alignment (SHA256 tables in release notes).
 - Freeze/GUI/installer: #109/#112 both root mechanisms closed (preemption live, CPU alarm fires, watchdog KILL fires), #110/#130 sys_write2 UTF-8, #111 editor exit clear, #113 OCSE GUI click press-edge latch (REAL PS/2 click proven via QMP), #129 config dialect (aliases + twin-write), #143/#144/#145 OCSE partition/wizard safety.
-- **代码规模变化**：相对上一版 `wp-02-ocbl`，文件 +0、行数 +1,274。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `wp-02-ocbl`。
 ## 修复内容
 - **The security & critical-fix batch (40 P0/P1 defects closed)**
   - P0 AUD-2a-001: ring-3 user-pointer validation fence (window bounds + USER-bit page walk + private PDPT[1..3]). Pre-fix, a brk-split supervisor sibling LEAKED kernel heap bytes to the console via sys_write; post-fix all probes return -1 (new `p0leak` regression probe).
@@ -64,7 +64,7 @@ title: "v3.0.0-WP-fix-critical-security — 安全与关键修复批次：40 项
 
 ## 打下的基础
 
-- 该版代码树 **971 文件 / 273,568 行**，相对上一版 `wp-02-ocbl` 净增 1,274 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 228 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

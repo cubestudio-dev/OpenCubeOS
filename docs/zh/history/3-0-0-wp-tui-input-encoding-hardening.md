@@ -12,7 +12,7 @@ title: "v3.0.0-WP-tui-input-encoding-hardening — TUI 输入与编码加固"
 | **Date** | 2026-11-20 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-tui-input-encoding-hardening) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 1,068 个 `.c/.h/.S/.asm` 文件 / 288,480 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 241 个 `L1SVC_*` 标识 |
 
@@ -24,7 +24,7 @@ title: "v3.0.0-WP-tui-input-encoding-hardening — TUI 输入与编码加固"
 - 另加：CMOS 寄存器选择保持 NMI 掩码置位；UEFI getkey 接受 OVMF 的 ConIn 可能偷走的 CSI 方向键尾巴。
 - `verify_presentation`：ALL CHECKS PASS（字典 311/292 口径、事实源、隐私、豁免）
 - 空格矩阵（六路径）与 UTF-8 链（7/7）在最终树上重跑绿
-- **代码规模变化**：相对上一版 `v3.0.0-WP08-driver-framework`，文件 +7、行数 +787。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP08-driver-framework`。
 ## 修复内容
 - **TUI 输入与编码加固**
   - 输入/编码/显示加固批次：五个用户上报的缺陷全部追到根因，每个都附复现证据，另有三条链路背后的全量排查。每处修法都遵循"标准纪律、不做按平台特判"的规则。
@@ -65,7 +65,7 @@ title: "v3.0.0-WP-tui-input-encoding-hardening — TUI 输入与编码加固"
 
 ## 打下的基础
 
-- 该版代码树 **1,068 文件 / 288,480 行**，相对上一版 `v3.0.0-WP08-driver-framework` 净增 787 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 241 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

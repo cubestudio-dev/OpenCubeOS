@@ -12,7 +12,7 @@ title: "v3.0.0-WP-regression-bisect-and-system-stability-fix — 回归二分定
 | **Date** | 2026-11-29 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-regression-bisect-and-system-stability-fix) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 1,086 个 `.c/.h/.S/.asm` 文件 / 294,195 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -28,7 +28,7 @@ title: "v3.0.0-WP-regression-bisect-and-system-stability-fix — 回归二分定
 - boot to `ush>` — 6909 ms — **1416 ms**
 - The website's history page now covers the entire project — 98 entries from WP-01 (2026-09-17) to this release — paginated ten per page, each linking to its own GitHub Release. The seven pre-release packages predate the first GitHub Release (2026-09-28) and were reconstructed from the archaeology archive: each ISO booted under QEMU 10.2.1 and screenshotted, each source tree diffed against its predecessor.
 - `CONTRIBUTING.md` now makes the history surfaces part of every release, with two hard rules: screenshots must be real, and history may never be invented.
-- **代码规模变化**：相对上一版 `v3.0.0-WP-severe-fix-and-closure`，文件 +1、行数 +626。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-severe-fix-and-closure`。
 
 ## 修复内容
 
@@ -73,7 +73,7 @@ title: "v3.0.0-WP-regression-bisect-and-system-stability-fix — 回归二分定
 
 ## 打下的基础
 
-- 该版代码树 **1,086 文件 / 294,195 行**，相对上一版 `v3.0.0-WP-severe-fix-and-closure` 净增 626 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

@@ -4,7 +4,7 @@ title: wp10-wp08-shell-and-tools-completion-fix1-r2 — 重发：三处正确性
 
 # wp10-wp08-shell-and-tools-completion-fix1-r2: 重发版 —— 三处修复换来 256 MiB 卷可挂载
 
-&gt; **中文**：同名版本的重发。三处修复中，一处把内核堆池上限从 1 MiB 提到 4 MiB——这直接决定了 256 MiB 的 FAT32 卷能否挂载。
+> **中文**：同名版本的重发。三处修复中，一处把内核堆池上限从 1 MiB 提到 4 MiB——这直接决定了 256 MiB 的 FAT32 卷能否挂载。
 
 ## 版本信息
 

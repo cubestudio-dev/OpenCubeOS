@@ -12,7 +12,7 @@ title: "v3.0.0-WP08-driver-framework — 驱动框架：元数据声明、依赖
 | **Date** | 2026-11-19 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP08-driver-framework) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 1,061 个 `.c/.h/.S/.asm` 文件 / 287,693 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 241 个 `L1SVC_*` 标识 |
 
@@ -26,11 +26,11 @@ title: "v3.0.0-WP08-driver-framework — 驱动框架：元数据声明、依赖
 - `oc_drvfw_boot/bind/unbind/reload`——注册表操作（`core_drv_registry.h`）
 - `svc_diag_drvfw_dispatch`——diag 侧的分发入口（`services/diag`）
 - `l1_diag_drv_cmd/dev_cmd/...`——共享的 ring-3 命令层（`ocos/interface/l1_diag_cmds.h`）
-- **代码规模变化**：相对上一版 `v3.0.0-WP-fix-residual-defects`，文件 +42、行数 +5,840。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-fix-residual-defects`。
 
 ## 修复内容
 
-&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+> 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - K-04 `pmmrace` 可致内核 panic（预存在，已定位根因；PMM 的 IRQ 原子性是独立工作包）
 
 ## 实机截图
@@ -67,7 +67,7 @@ title: "v3.0.0-WP08-driver-framework — 驱动框架：元数据声明、依赖
 
 ## 打下的基础
 
-- 该版代码树 **1,061 文件 / 287,693 行**，相对上一版 `v3.0.0-WP-fix-residual-defects` 净增 5,840 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 241 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

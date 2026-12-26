@@ -12,7 +12,7 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 | **Date** | 2026-10-08 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 235 个 `.c/.h/.S/.asm` 文件 / 93,386 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -20,12 +20,12 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 
 - 范围：fs（FAT32/exFAT/ext4，12 项）、`net_core`/`tcp_cc`（13）、`ld_so`（4）、ssh/sshd（10）、tls（8）、shell（6）。发现：git-describe 版本被烧进横幅、CLOSE_WAIT 与 `close_notify` 的双侧 HTTPS E2E 断言、`INTERFACES.md` 的 176、`docs/verification/` 的公开同步规则。嵌入链：`make userprogs` + `make userprogs-check`（接入 `make dist`）。
 - 验证：构建 0 错 0 警（`-Wall -Wextra -Werror`）；`dhtest` 5/5；`cryptotest` 3/3；`fstest` ALL PASS；启动横幅 + uname + 12+8 个用户程序；SSH 矩阵 5/5 ALL PASS（paramiko↔sshd 的密码/公钥、ssh→paramiko 的密码/公钥/遗留）；HTTPS E2E 对真实 OpenSSL 对端 + `CLOSE_NOTIFY_ASSERT` PASS + 提前 EOF 不挂死；`mkfs` 确认门双侧生效；`help` 的 Total: 176 commands。
-- 统计：100,230 行源码；176 条命令。ISO sha256 `83d97ec3...`，SRC zip sha256 `c76e5d9c...`
-- **代码规模变化**：相对上一版 `wp-audit-01-p1fix4`，文件 +4、行数 +5,533。
+- 统计：176 条命令（Release 正文原句里的源码行数按旧口径计数，含生成的数据块，已移除；全站历史页统一为 195,669 行 / 896 文件）。ISO sha256 `83d97ec3...`，SRC zip sha256 `c76e5d9c...`
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `wp-audit-01-p1fix4`。
 
 ## 修复内容
 
-&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+> 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - P2 第二批：全部 53 项修复（BUG-0189..BUG-0241）+ 四项发现 + 嵌入链 Makefile 规则 + `net_ssh.c` 头文件重写 + 命令数重算（176）。
 
 ## 实机截图
@@ -59,7 +59,7 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 
 ## 打下的基础
 
-- 该版代码树 **235 文件 / 93,386 行**，相对上一版 `wp-audit-01-p1fix4` 净增 5,533 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

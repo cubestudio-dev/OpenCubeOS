@@ -12,7 +12,7 @@ title: "WP-10-chinese_support-fix4 — 中文支持第四批修复"
 | **Date** | 2026-10-18 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix4) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 376 个 `.c/.h/.S/.asm` 文件 / 150,568 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -21,7 +21,7 @@ title: "WP-10-chinese_support-fix4 — 中文支持第四批修复"
 - TUI：`tui-time`（时钟/时间源/RTC 写/时区）、`tui-sys`（8 个设置页，与 shell 同一批 `lib_config` 键）、`tui-drv`（12 个硬件页，含 Display）、`tui-ext`（L1 扩展实验台）。
 - TUI L1 扩展注册表：menu/page/widget/command/theme/hotkey/event 集合，自检 ALL PASS。
 - 命令 221 → 225；没有移除任何命令；help 三模式不变。
-- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix3`，文件 +4、行数 +2,335。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-chinese_support-fix3`。
 
 ## 修复内容
 
@@ -57,7 +57,7 @@ title: "WP-10-chinese_support-fix4 — 中文支持第四批修复"
 
 ## 打下的基础
 
-- 该版代码树 **376 文件 / 150,568 行**，相对上一版 `WP-10-chinese_support-fix3` 净增 2,335 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

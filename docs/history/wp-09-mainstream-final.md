@@ -11,7 +11,7 @@ title: "WP-09-mainstream-final — Open Cube OS WP-09 — mainstreaming series c
 | **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-final |
 | **Assets** | 2 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+> 本页正文直接取自该 GitHub Release 的原始 body；除行数口径那一行（全站统一口径，见该行说明）外未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
 
 ## Release notes
 
@@ -40,7 +40,7 @@ Formal closing release of the WP-09 mainstreaming series (six batches + verifica
 
 ### Stats
 
-- 54,621 lines of source (kernel + boot + userprogs; verify: find kernel boot userprogs -name '*.c' -o -name '*.h' -o -name '*.S' -o -name '*.asm' -o -name '*.ld' | xargs wc -l)
+- Source lines: the figure this Release body carried was counted with the old caliber (generated data blocks included) and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files.
 - 57 numbered L1 extension interfaces (WP-01..07: 32 + WP-08: 25); 87 shell commands (live boot self-test + help count); 37 syscalls; 9 work packages
 
 Assets:

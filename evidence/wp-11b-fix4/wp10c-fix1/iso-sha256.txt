@@ -1,0 +1,2 @@
+5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4  opencube-fix1.iso
+expected 5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4 (Releases API digest, read 2026-12-26)

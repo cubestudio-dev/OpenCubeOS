@@ -12,14 +12,14 @@ title: "WP-13-build_system — 工程化构建：一条命令出镜像与可复�
 | **Date** | 2026-10-22 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-13-build_system) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 407 个 `.c/.h/.S/.asm` 文件 / 161,062 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - Engineering build system: one-command builds (Linux build.sh / Windows build.ps1 / make all), reproducible builds (byte-identical ELF across clean builds, deterministic SRC zip), ARM64 + RISC-V cross-compilation with live-verified bring-up shells, content-addressed compile cache (3.2x), multi-configuration builds (.config / menuconfig / CONFIG_TUI=n boots 216 commands), CI pipeline, BUILD.md guide. Gates on this ISO: 0 errors 0 warnings, WP-12 E2E 14/14, regression 28/28, dhtest + cryptotest, SSH E2E 5/5, HTTPS E2E 7/7, BIOS + UEFI (233 commands).
-- **代码规模变化**：相对上一版 `WP-12-watchdog_logging`，文件 +4、行数 +341。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-12-watchdog_logging`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-13-build_system — 工程化构建：一条命令出镜像与可复�
 
 ## 打下的基础
 
-- 该版代码树 **407 文件 / 161,062 行**，相对上一版 `WP-12-watchdog_logging` 净增 341 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

@@ -12,7 +12,7 @@ title: "v3.0.0-WP-l1apps-merge — 应用合并：200+ 分散命令收拢为 8 �
 | **Date** | 2026-11-15 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-l1apps-merge) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 1,009 个 `.c/.h/.S/.asm` 文件 / 279,066 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 228 个 `L1SVC_*` 标识 |
 
@@ -22,7 +22,7 @@ title: "v3.0.0-WP-l1apps-merge — 应用合并：200+ 分散命令收拢为 8 �
 - 823 pages (en + zh) - the encyclopedia rewrite: the four doc systems rebuilt from a full-repo scan with zero-omission depth. New: system map / full tree map / hidden-mechanisms compendium / private headers; L1SVC interface dictionary (all 208 ops) / syscall reference (54) / kernel data structures (verbatim C) / call chains / debug & crash handbook / hidden debug interfaces (93 test stubs) / writing services; build reference / guard scripts / CI gates / tool inventory (117) / disaster recovery; 296-command function dictionary with hidden-parameter annotations / ush reference / error codes (61 errno + panics) / all-subsystem error catalog / silent failures. Superseded pages removed; link scans: 2678 md + 94704 built links, 0 broken.
 - The OTA manual (en + zh) documents the update sources/mirrors (official + GitHub raw + jsDelivr, `config set update_url`) and the 4 KiB chunked downloader (`DL_CHUNK` / `ota_update_download`) - packages far larger than RAM work.
 - Full-text search reindexed (CJK-aware tokenizer) and verified.
-- **代码规模变化**：相对上一版 `v3.0.0-WP-07-ocire-loop-perfect`，文件 -10、行数 -2,723。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-07-ocire-loop-perfect`。
 
 ## 修复内容
 
@@ -64,7 +64,7 @@ title: "v3.0.0-WP-l1apps-merge — 应用合并：200+ 分散命令收拢为 8 �
 
 ## 打下的基础
 
-- 该版代码树 **1,009 文件 / 279,066 行**，比 `v3.0.0-WP-07-ocire-loop-perfect` 少 2,723 行。两者是同一时期并行推进的分支（发布先后 ≠ 代码包含关系），规模差异反映各自批次的交付内容，不代表功能回退。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。两者（或各版本之间）是同一时期并行推进的分支，发布先后不等于代码包含关系（原句中的规模差异数字已移除）。
 - 该版确立的 20 类 / 228 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

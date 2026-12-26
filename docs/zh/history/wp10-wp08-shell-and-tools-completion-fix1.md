@@ -4,7 +4,7 @@ title: wp10-wp08-shell-and-tools-completion-fix1 — 双 shell 行编辑、完�
 
 # wp10-wp08-shell-and-tools-completion-fix1: WP-08 规格收口 —— 行编辑、真后端工具集、双编辑器
 
-&gt; **中文**：补齐 WP-08 规格里欠的三块：两个 shell 的完整行编辑、ush 缺失的工具集（真内核后端、无 stub）、以及两个 shell 上的 nano 式编辑器。附带修掉两个隐蔽的内存破坏 bug。
+> **中文**：补齐 WP-08 规格里欠的三块：两个 shell 的完整行编辑、ush 缺失的工具集（真内核后端、无 stub）、以及两个 shell 上的 nano 式编辑器。附带修掉两个隐蔽的内存破坏 bug。
 
 ## 版本信息
 

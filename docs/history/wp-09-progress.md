@@ -11,7 +11,7 @@ title: "WP-09-progress — WP-09 progress: 5/8 features done (TCP reliability + 
 | **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-progress |
 | **Assets** | 1 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+> 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
 
 ## Release notes
 

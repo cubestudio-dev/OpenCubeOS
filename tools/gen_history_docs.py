@@ -12,22 +12,29 @@ into one Markdown page per release.
       -o releases.json
     python3 tools/gen_history_docs.py releases.json
 
-Two mechanical transformations only, both required by VitePress and neither
-changing a word of the release body:
+Three mechanical transformations only (the third one is the line-count caliber
+of WP-11b-fix4):
 
   * headings are demoted to h3 so they nest under the page's own h1;
   * angle brackets outside code are escaped to HTML entities, because a
     release body like "boot-time partition scan (<disk>pN)" is otherwise
     parsed as a Vue/HTML tag and fails the build. Bodies containing
     "{{ ... }}" would be evaluated as interpolations, same reason.
+  * the line-count caliber (WP-11b-fix4, tools/history_line_caliber.py): a
+    per-release source-line figure is replaced by the site-wide figure
+    195,669 lines / 896 files, and the line says so.
 
-Bodies are copied VERBATIM. If a release body is empty the page says so.
+Apart from those three, bodies are copied VERBATIM. If a release body is empty
+the page says so.
 No screenshots are invented for releases whose ISOs are gone.
 """
 import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from history_line_caliber import figure, unify_text   # noqa: E402  (WP-11b-fix4)
 
 # Pages that already exist as hand-written deep pages (archaeology + the
 # first public release); the generator must not overwrite them.
@@ -54,12 +61,16 @@ def escape_angle_outside_code(text):
         if fence:
             out.append(line)
             continue
-        parts = re.split(r'(`[^`]*`)', line)
+        # the blockquote markers of a line are Markdown, not text: they are
+        # not escaped (a quoted Release body keeps its quote lines - until
+        # WP-11b-fix4 they came out as a literal "&gt;")
+        quote = re.match(r'^((?:> ?)+)', line).group(0)
+        parts = re.split(r'(`[^`]*`)', line[len(quote):])
         for i, p in enumerate(parts):
             if p.startswith('`') and p.endswith('`') and len(p) >= 2:
                 continue
             parts[i] = p.replace('<', '&lt;').replace('>', '&gt;')
-        out.append(''.join(parts))
+        out.append(quote + ''.join(parts))
     return '\n'.join(out)
 
 
@@ -101,6 +112,7 @@ def main():
         title = r.get('name') or tag
         url = f'https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/{tag}'
         body = (r.get('body') or '').strip()
+        body, _replaced = unify_text(body, generic=True, *figure(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # one line-count caliber site-wide
         ifaces = interfaces(body)
         assets = r.get('assets') or []
 

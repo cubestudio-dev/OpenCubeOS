@@ -12,18 +12,18 @@ title: "WP-10-AUDIT_P2-fix3 — P2 审计第三批：53 项分九组修复完成
 | **Date** | 2026-10-10 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix3) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 245 个 `.c/.h/.S/.asm` 文件 / 97,746 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - ISO sha256 (rebuilt): f1f3fe85820b4e4f04e82e02f4c4f915735bf58bf9ccbf3af9defd76f0fb4686 (11,446,272 bytes) SRC sha256 (rebuilt): 60fc5de5e3e3d492e468762af72f9f21dc54e52e6bcf1cd28aedd26e09019199 (2,893,669 bytes)
-- **代码规模变化**：相对上一版 `WP-10-AUDIT_P2-fix2b`，文件 +10、行数 +3,440。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-AUDIT_P2-fix2b`。
 
 ## 修复内容
 
-&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+> 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - P2 third batch COMPLETE: all 53 items (audit items 107..159, BUG-0242..0294) fixed in 9 groups (G1..G9) + the kernel #UD root-cause fix (sys_fork never set the child rsp0; TSS kept the parent stack top and the two kernel stacks crossed).
 
 ## 实机截图
@@ -57,7 +57,7 @@ title: "WP-10-AUDIT_P2-fix3 — P2 审计第三批：53 项分九组修复完成
 
 ## 打下的基础
 
-- 该版代码树 **245 文件 / 97,746 行**，相对上一版 `WP-10-AUDIT_P2-fix2b` 净增 3,440 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

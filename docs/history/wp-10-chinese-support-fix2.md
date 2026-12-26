@@ -12,7 +12,7 @@ title: "WP-10-chinese_support-fix2 — 中文支持第二批修复：3 项报障
 | **Date** | 2026-10-17 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix2) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 370 个 `.c/.h/.S/.asm` 文件 / 147,796 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -28,7 +28,7 @@ title: "WP-10-chinese_support-fix2 — 中文支持第二批修复：3 项报障
 - The resume trampoline is real 16-bit big-real-mode code now (SeaBIOS farcall16big enters it; the old 32-bit code took a #UD storm on the first instruction)
 - Full resume chain re-arms: core_timer_resume keeps the 10 ms network poll (the network was dead after wake), PCI command registers restored, legacy e1000 replay wired, UART RX re-initialized
 - suspend_test probes read-only (it would sleep a real S3 machine forever)
-- **代码规模变化**：相对上一版 `WP-10-chinese_support-fix1`，文件 +1、行数 +1,102。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-chinese_support-fix1`。
 
 ## 修复内容
 
@@ -66,7 +66,7 @@ title: "WP-10-chinese_support-fix2 — 中文支持第二批修复：3 项报障
 
 ## 打下的基础
 
-- 该版代码树 **370 文件 / 147,796 行**，相对上一版 `WP-10-chinese_support-fix1` 净增 1,102 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

@@ -11,7 +11,7 @@ title: "WP-10-camera_misc — WP-10-camera_misc — UVC cameras / parallel / gam
 | **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-camera_misc |
 | **Assets** | 2 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+> 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
 
 ## Release notes
 

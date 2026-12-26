@@ -12,7 +12,7 @@ title: "v3.0.0-WP-vmware-hardware-compat-and-boot-closure — VMware 硬件兼�
 | **Date** | 2026-12-02 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-vmware-hardware-compat-and-boot-closure) |
 | **Assets** | 4 个附件（opencube ISO / OCSE 镜像 / OTA 更新包 / 源码包） |
-| **源码规模** | 1,086 个 `.c/.h/.S/.asm` 文件 / 294,195 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 

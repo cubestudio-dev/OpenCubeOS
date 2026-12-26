@@ -12,7 +12,7 @@ title: "WP-10a — 裸金属存储驱动：AHCI/NVMe/ATA-DMA/virtio-blk 与块�
 | **Date** | 2026-10-02 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 166 个 `.c/.h/.S/.asm` 文件 / 57,802 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -27,7 +27,7 @@ title: "WP-10a — 裸金属存储驱动：AHCI/NVMe/ATA-DMA/virtio-blk 与块�
 - FAT32 移到 blk 层：可在**任意**驱动上挂载（hda/sda/vda/nvme0 均已用文件往返验证）。
 - 每个设备都做 MBR + GPT 分区解析（`part.c` 经 blk 层）。
 - 状态命令：ahci、nvme、ata、dskstat（驱动汇总行）。
-- **代码规模变化**：相对上一版 `WP-09-mainstream-final`，文件 +6、行数 +2,429。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-09-mainstream-final`。
 
 ## 修复内容
 
@@ -64,7 +64,7 @@ title: "WP-10a — 裸金属存储驱动：AHCI/NVMe/ATA-DMA/virtio-blk 与块�
 
 ## 打下的基础
 
-- 该版代码树 **166 文件 / 57,802 行**，相对上一版 `WP-09-mainstream-final` 净增 2,429 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

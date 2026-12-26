@@ -12,37 +12,32 @@ title: 历史 - 完整版本档案
 
 | 项目 | 数量 | 怎么数 |
 |---|---|---|
-| 本档案页数 | 117 | `docs/zh/history/` 下一个文件一页（不含本索引与指针页） |
-| 对应已发布 GitHub Release 的页 | 109 | 页名 = Release Tag，日期取自 API |
-| 已发布 GitHub Release 总数 | 119 | `docs/data/releases.json`；其中 10 个没有中文页 |
+| 本档案页数 | 127 | `docs/zh/history/` 下一个文件一页（不含本索引与指针页） |
+| 对应已发布 GitHub Release 的页 | 119 | 页名 = Release Tag，日期取自 API |
+| 已发布 GitHub Release 总数 | 119 | `docs/data/releases.json`；其中 0 个没有中文页 |
 | 考古页（WP-01 … WP-07，没有 GitHub Release） | 7 | 工具内固定清单，日期取自页面 |
 | 其他页 | 1 | 日期取自页面 |
 | 带自有截图的页 | 108 | 页面引用、且放在页面旁边的 `.png` |
-| 英文页（`docs/history/`） | 127 | 其中 11 页没有中文页 |
+| 英文页（`docs/history/`） | 127 | 其中 1 页没有中文页 |
 
-## 尚无中文页的 Release（10 个）
-
-以下 Release 已有英文页而没有中文页。补齐之前如实列出，不假装存在：
-
-- `v3.0.0-WP-11b-realtek-wired-nic-fix2`（2026-12-25）— [英文页](../../history/3-0-0-wp-11b-realtek-wired-nic-fix2)
-- `v3.0.0-WP-11b-realtek-wired-nic-fix1`（2026-12-24）— [英文页](../../history/3-0-0-wp-11b-realtek-wired-nic-fix1)
-- `v3.0.0-WP-11b-realtek-wired-nic`（2026-12-23）— [英文页](../../history/3-0-0-wp-11b-realtek-wired-nic)
-- `v3.0.0-WP-fs-unification-rebase`（2026-12-10）— [英文页](../../history/3-0-0-wp-fs-unification-rebase)
-- `v3.0.0-WP-10b-storage-nvme`（2026-12-09）— [英文页](../../history/3-0-0-wp-10b-storage-nvme)
-- `v3.0.0-WP-10a-storage-ata-ahci`（2026-12-09）— [英文页](../../history/3-0-0-wp-10a-storage-ata-ahci)
-- `v3.0.0-WP-legacy-tech-debt-cleanup`（2026-12-06）— [英文页](../../history/3-0-0-wp-legacy-tech-debt-cleanup)
-- `v3.0.0-WP-vfs-real-root-and-l1-elf-loading`（2026-12-06）— [英文页](../../history/3-0-0-wp-vfs-real-root-and-l1-elf-loading)
-- `v3.0.0-WP-lapic-and-iso9660-fix`（2026-12-05）— [英文页](../../history/3-0-0-wp-lapic-and-iso9660-fix)
-- `v3.0.0-WP-happy-new-year-2027`（2026-12-05）— [英文页](../../history/3-0-0-wp-happy-new-year-2027)
-
-## 全部 117 页
+## 全部 127 页
 
 | 日期 | 版本 | 页面 | 截图 |
 |---|---|---|---|
 | 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix3` | [打开](./3-0-0-wp-11b-realtek-wired-nic-fix3) | 0 |
+| 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix2` | [打开](./3-0-0-wp-11b-realtek-wired-nic-fix2) | 0 |
+| 2026-12-24 | `v3.0.0-WP-11b-realtek-wired-nic-fix1` | [打开](./3-0-0-wp-11b-realtek-wired-nic-fix1) | 0 |
+| 2026-12-23 | `v3.0.0-WP-11b-realtek-wired-nic` | [打开](./3-0-0-wp-11b-realtek-wired-nic) | 0 |
 | 2026-12-18 | `v3.0.0-WP-11a-intel-wired-nic` | [打开](./3-0-0-wp-11a-intel-wired-nic) | 0 |
 | 2026-12-14 | `v3.0.0-WP-10d-storage-sd-mmc-and-partition` | [打开](./3-0-0-wp-10d-storage-sd-mmc-and-partition) | 0 |
 | 2026-12-13 | `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1` | [打开](./3-0-0-wp-10c-storage-scsi-sas-virtio-blk-fix1) | 0 |
+| 2026-12-10 | `v3.0.0-WP-fs-unification-rebase` | [打开](./3-0-0-wp-fs-unification-rebase) | 0 |
+| 2026-12-09 | `v3.0.0-WP-10b-storage-nvme` | [打开](./3-0-0-wp-10b-storage-nvme) | 0 |
+| 2026-12-09 | `v3.0.0-WP-10a-storage-ata-ahci` | [打开](./3-0-0-wp-10a-storage-ata-ahci) | 0 |
+| 2026-12-06 | `v3.0.0-WP-vfs-real-root-and-l1-elf-loading` | [打开](./3-0-0-wp-vfs-real-root-and-l1-elf-loading) | 0 |
+| 2026-12-06 | `v3.0.0-WP-legacy-tech-debt-cleanup` | [打开](./3-0-0-wp-legacy-tech-debt-cleanup) | 0 |
+| 2026-12-05 | `v3.0.0-WP-lapic-and-iso9660-fix` | [打开](./3-0-0-wp-lapic-and-iso9660-fix) | 0 |
+| 2026-12-05 | `v3.0.0-WP-happy-new-year-2027` | [打开](./3-0-0-wp-happy-new-year-2027) | 0 |
 | 2026-12-04 | `v3.0.0-WP-09b-peripheral-controllers-implementation` | [打开](./3-0-0-wp-09b-peripheral-controllers-implementation) | 0 |
 | 2026-12-04 | `v3.0.0-WP-09b-acpi-smbios-and-peripheral-buses` | [打开](./3-0-0-wp-09b-acpi-smbios-and-peripheral-buses) | 0 |
 | 2026-12-03 | `v3.0.0-WP-gpfault-language-switch-fix` | [打开](./3-0-0-wp-gpfault-language-switch-fix) | 0 |

@@ -12,14 +12,14 @@ title: "WP-09-mainstream-tcpopt — TCP 选项收尾：时间戳与 MSS/窗口�
 | **Date** | 2026-10-01 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-tcpopt) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 160 个 `.c/.h/.S/.asm` 文件 / 55,352 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - WP-09 主流化第 6 批（收官）：TCP 选项补全。协商成功后在数据/ACK 包上发送 Timestamps 选项（RFC 7323）；存在 SACK 块时接管选项空间；帧预算做夹取。MSS/WScale/SACK-Permitted/TS 全部在 SYN（24B）上提供，并全部从对端 SYN 解析（`tcptest` 单元检查通过）。活路径协商另由 HTTPS E2E 运行覆盖。`KNOWN_ISSUES` 6.1 记录了一项预存在的显示层滚动边缘 #PF，由长时间脚本会话暴露。提交 `3be4f5a`。
-- **代码规模变化**：相对上一版 `WP-09-mainstream-tcp`，文件 +0、行数 +897。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-09-mainstream-tcp`。
 
 ## 修复内容
 
@@ -55,7 +55,7 @@ title: "WP-09-mainstream-tcpopt — TCP 选项收尾：时间戳与 MSS/窗口�
 
 ## 打下的基础
 
-- 该版代码树 **160 文件 / 55,352 行**，相对上一版 `WP-09-mainstream-tcp` 净增 897 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

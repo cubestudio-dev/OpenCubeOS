@@ -12,14 +12,14 @@ title: "WP-14-docs_release — 文档与发版体系收口"
 | **Date** | 2026-10-23 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-14-docs_release) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 407 个 `.c/.h/.S/.asm` 文件 / 161,078 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - None - WP-14 is documentation and release engineering only. The command surface stays 233; L1 stays 162; syscalls stay 53. This is a docs release: the kernel binary is unchanged from WP-13-build_system (ELF byte-identical build, same boot banners).
-- **代码规模变化**：相对上一版 `WP-13-build_system`，文件 +0、行数 +16。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-13-build_system`。
 
 ## 修复内容
 
@@ -57,7 +57,7 @@ title: "WP-14-docs_release — 文档与发版体系收口"
 
 ## 打下的基础
 
-- 该版代码树 **407 文件 / 161,078 行**，相对上一版 `WP-13-build_system` 净增 16 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

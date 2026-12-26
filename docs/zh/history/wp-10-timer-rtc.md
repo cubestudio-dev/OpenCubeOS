@@ -12,7 +12,7 @@ title: "WP-10-timer_rtc — 时间源四域：CMOS RTC、HPET、PM Timer 与 TSC
 | **Date** | 2026-10-13 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-timer_rtc) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 282 个 `.c/.h/.S/.asm` 文件 / 110,489 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -22,7 +22,7 @@ title: "WP-10-timer_rtc — 时间源四域：CMOS RTC、HPET、PM Timer 与 TSC
 - HPET：ACPI 表 + MMIO 驱动、64 位计数器、定时器 1 上经 LEG_RT 遗留路由到 IRQ8 的单次 + 周期比较器（`hpet`）
 - ACPI PM 定时器：FADT 的 `PM_TMR_BLK`、24 位掩码的回绕运算 + 64 位扩展 + PIT 校准 + `pmtimer.width` 配置键（`pmtimer`）
 - TSC：串行化 rdtsc、invariant 探测、PIT/HPET/PMTimer 三参考校准 + TSC 驱动的延时（`tsc`）
-- **代码规模变化**：相对上一版 `WP-10-input_chipset`，文件 +10、行数 +2,004。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-input_chipset`。
 
 ## 修复内容
 
@@ -55,7 +55,7 @@ title: "WP-10-timer_rtc — 时间源四域：CMOS RTC、HPET、PM Timer 与 TSC
 
 ## 打下的基础
 
-- 该版代码树 **282 文件 / 110,489 行**，相对上一版 `WP-10-input_chipset` 净增 2,004 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

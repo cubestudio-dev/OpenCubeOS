@@ -31,7 +31,8 @@ title: "v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 — 3.0.0-WP-10c-storage-
 - 当前五个资产上传于 2026-12-13 18:37 UTC（API `created_at`）；整改结项报告 `docs/reports/WP-10c-storage-scsi-sas-virtio-blk-fix1-结项报告.md` 日期为 2026-12-14，写明版本串 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1`、**构建 601**，其记录的 ISO SHA-256 与今天 ISO 资产的摘要一致。
 - **Tag 没有指向它自己资产所用的源码。** `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1` 是打在 `e17890d81` 上的轻量 Tag（基础包的站点数据提交，`git rev-list --count` 579），而该提交是整改代码提交 `52a0f600d`（提交数 580，+ 21 = 601）的**父提交**。Tag 所在提交的站点数据仍是构建 599 与另一个 ISO 摘要（`92faf15a…`）。
 - 整改的证据只有 `evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/l1_reg_fix1.out` 一个文件在仓库中（末行 `summary: 33/33 OK, 0 failure(s)`；Release 正文里的 30/33 属于构建 599）。结项报告与提交说明点名的`ext4_verify_3files.log`、`ext4_309apps_final.log`、`conc_run1.log`、`conc_run2.log`、`conc_legacy.log`、`ext4_ls.log` 从未入库。
-- 写本页时 Tag 与 Release 正文都**没有**改动；两项发现记入 `KNOWN_ISSUES.md`（KI-WP11B-40），是否处理由维护者决定。
+- 写本页时 Tag 与 Release 正文都**没有**改动；两项发现记入 `KNOWN_ISSUES.md`（`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved`，旧编号 KI-WP11B-40），是否处理由维护者决定。
+- WP-11b-fix4（2026-12-26）立项为已立项、未修。立项时复核了上述事实：Releases API（只读）、git，以及启动已发布的 ISO——`OCBL 3.0.0 boot loader (3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 build 601)`，`uname -a` 为 `3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1`；ISO 的 SHA-256 与资产的摘要相同（`evidence/wp-11b-fix4/wp10c-fix1/`）。Tag、Release 正文与资产都没有改动；是否移动 Tag、改正正文或补传证据由维护者决定。
 
 ## Release 正文（英文原文）
 

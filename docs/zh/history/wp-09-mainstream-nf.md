@@ -12,14 +12,14 @@ title: "WP-09-mainstream-nf — 完整 netfilter：链/状态规则/conntrack �
 | **Date** | 2026-10-01 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-mainstream-nf) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 160 个 `.c/.h/.S/.asm` 文件 / 54,915 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - WP-09 主流化第 4 批：完整 netfilter。INPUT/OUTPUT/FORWARD 三链各带默认策略，有状态规则（NEW/ESTABLISHED）配 L0 conntrack 表（TCP 握手语义、UDP 流、60 秒空闲超时）、传输端口匹配、逐规则命中计数、REJECT（ICMP 目标不可达）、带 chain/state/policy/ct/reset 的 `firewall` 命令；`nf_test` 自检 8/8，含真实路径 ping 阻断。FORWARD 已接线但处于休眠（单网卡，`g_ip_forward=0`）。回归 18/18 + `tcpcc_test`。提交 `69fa0b9`。
-- **代码规模变化**：相对上一版 `WP-09-mainstream-dns`，文件 +0、行数 -382。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-09-mainstream-dns`。
 
 ## 修复内容
 
@@ -55,7 +55,7 @@ title: "WP-09-mainstream-nf — 完整 netfilter：链/状态规则/conntrack �
 
 ## 打下的基础
 
-- 该版代码树 **160 文件 / 54,915 行**，比 `WP-09-mainstream-dns` 少 382 行。两者是同一时期并行推进的分支（发布先后 ≠ 代码包含关系），规模差异反映各自批次的交付内容，不代表功能回退。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。两者（或各版本之间）是同一时期并行推进的分支，发布先后不等于代码包含关系（原句中的规模差异数字已移除）。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

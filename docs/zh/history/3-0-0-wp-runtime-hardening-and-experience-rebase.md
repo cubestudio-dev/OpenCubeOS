@@ -12,7 +12,7 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 | **Date** | 2026-11-21 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-runtime-hardening-and-experience-rebase) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 1,080 个 `.c/.h/.S/.asm` 文件 / 291,232 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -20,8 +20,8 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 - 一个物理独立的引导兼容层在两条固件轨上都跑在 OCBL **之前**（唯一共享契约：`interface/boot_handoff.h`）。BIOS 轨：El Torito 复合体 `[stage1][core][OCBL.BIN]`——强制打开 A20、在 `0x7C00` 之下建临时 GDT + 256 门 IDT（闭合"继承 IVT"窗口）、8259A 重映射+掩码、unreal 模式屏蔽全部 IOAPIC、扁平化遗留、然后前移 + 纯 El Torito 交接（OCBL 不变）。UEFI 轨：OCRMECL 执行**全部**固件调用（整 ISO RAM 加载、`OCBL.EFI` 的 `LoadImage`、GOP、RSDP、窗口保留、`GetMemoryMap`、`ExitBootServices`），重写 GDT/IDT，在活的 CR3 树上剥掉 NX/RO，然后跳进 OCBL 的 post-EBS 裸入口——交接后零固件服务。OCBL 的 UEFI flavor 现在无固件依赖（RAM 盘后端、带内嵌字体的 fb 控制台、直接 PIT 时钟、捕获式 map 的 E820）。
 - `lang_en`/`lang_zh` 资源表 + `get_text(MSG_ID)`（**51 条系统消息**，追加式协议）；L1SVC op 18/19；启动时恢复 `shell.lang`/`serial.encoding`（旧流程只写不读回）；串口探测向导（在 COM1 上发原始 UTF-8 与 GBK 样本让用户选，配置持久化）；`update.json` 增加 `description {en,zh}` 并适配内核 v2 链与网站。20 样本中文审计：100% 中文（证据在树内）。
 - `CONFIG_TUI` 三态（`n` 默认=不构建、`h`=隐藏 + 直接调用拦截、`y`=开放）；update 向导检测活体/ISO 环境并以双语拒绝干净退出；网站下载页的死 dev-tab 链接（`#`）换成绝对发布 URL，`update_website.sh` 每次发版生成 dev 块，`tools/verify_download_links.py` 无头断言 5/5。
-- 31/31 + WP-08 门禁 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + `make test-strict` **两条轨全绿**（`-cpu qemu64,enforce -machine vmport=off -boot strict=on`）+ `verify_presentation` ALL CHECKS PASS（新口径：312 命令 / 292 列出 / 223 L1SVC op / 165,363 行）。
-- **代码规模变化**：相对上一版 `v3.0.0-WP-tui-input-encoding-hardening`，文件 +12、行数 +2,752。
+- 31/31 + WP-08 门禁 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + `make test-strict` **两条轨全绿**（`-cpu qemu64,enforce -machine vmport=off -boot strict=on`）+ `verify_presentation` ALL CHECKS PASS（新口径：312 命令 / 292 列出 / 223 L1SVC op（Release 正文原句里的源码行数按旧口径计数，含生成的数据块，已移除；全站历史页统一为 195,669 行 / 896 文件））。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-tui-input-encoding-hardening`。
 ## 修复内容
 - **4. 回归与发布**
 ## 实机截图
@@ -58,7 +58,7 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 
 ## 打下的基础
 
-- 该版代码树 **1,080 文件 / 291,232 行**，相对上一版 `v3.0.0-WP-tui-input-encoding-hardening` 净增 2,752 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

@@ -12,7 +12,7 @@ title: "WP-10-chinese_support — 中文支持进入 L0：字形、输入法与�
 | **Date** | 2026-10-16 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 369 个 `.c/.h/.S/.asm` 文件 / 145,956 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -24,7 +24,7 @@ title: "WP-10-chinese_support — 中文支持进入 L0：字形、输入法与�
 - UTF-8 aware line editing (character boundaries + display-width redraw), serial bridge 8-bit pass-through (+0x100 bias), UTF-8 aware cat.
 - TUI Chinese layer + three Chinese applications (hardware config / wireless / system info on live driver data) + pinyin IME (3755 level-1 chars, 396 syllables).
 - 9 new commands (chinese chinesetest font font-test encoding encoding-test ime ime-test tui-cn), 213 -&gt; 222, additions only; L1 numbering stays closed at 1-138 (34 driver-API interfaces).
-- **代码规模变化**：相对上一版 `WP-10-tui`，文件 +17、行数 +15,297。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-tui`。
 
 ## 修复内容
 
@@ -62,7 +62,7 @@ title: "WP-10-chinese_support — 中文支持进入 L0：字形、输入法与�
 
 ## 打下的基础
 
-- 该版代码树 **369 文件 / 145,956 行**，相对上一版 `WP-10-tui` 净增 15,297 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

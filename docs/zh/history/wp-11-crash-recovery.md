@@ -12,7 +12,7 @@ title: "WP-11-crash_recovery — 崩溃恢复：panic 现场、核心转储、�
 | **Date** | 2026-10-21 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-11-crash_recovery) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 391 个 `.c/.h/.S/.asm` 文件 / 157,901 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -27,7 +27,7 @@ title: "WP-11-crash_recovery — 崩溃恢复：panic 现场、核心转储、�
 - Ring-3 SIGSEGV：共享投递原语——装了处理函数的出错进程会收到真正的信号（3 次投递乒乓守卫，exec 时重置）；`run sigsegv_test` / `stackovf` / `badapp`。
 - TUI 隔离：受守护的 TUI 页内发生真实 ring-0 故障时，longjmp 回到幸存的桌面（Control Panel → Crash test）。
 - 命令：`crashtest`（panic/exc/pf/assert/wd/ovf/dump/policy）+ `dumpinfo`；`crashlog` 补全（224 → 226）。L1 接口 138 → 146。
-- **代码规模变化**：相对上一版 `WP-10-tui-native`，文件 +6、行数 +2,209。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-tui-native`。
 
 ## 修复内容
 
@@ -63,7 +63,7 @@ title: "WP-11-crash_recovery — 崩溃恢复：panic 现场、核心转储、�
 
 ## 打下的基础
 
-- 该版代码树 **391 文件 / 157,901 行**，相对上一版 `WP-10-tui-native` 净增 2,209 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

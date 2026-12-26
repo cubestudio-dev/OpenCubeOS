@@ -4,7 +4,7 @@ title: wp10d-fix1 — checkupdate 长变更日志字段名兼容
 
 # wp10d-fix1: 清单字段名修复 —— 让每一代内核都能读到长变更日志
 
-&gt; **中文**：`checkupdate` 的 v2 长变更日志解析器此前只认 `changes_full`，而新清单写的是 `changes`。本版让解析器同时接受两个名字，并明确了超大值的处理。
+> **中文**：`checkupdate` 的 v2 长变更日志解析器此前只认 `changes_full`，而新清单写的是 `changes`。本版让解析器同时接受两个名字，并明确了超大值的处理。
 
 ## 版本信息
 

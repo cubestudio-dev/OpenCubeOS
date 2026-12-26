@@ -12,18 +12,18 @@ title: "WP-09-fix1 — WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失�
 | **Date** | 2026-09-30 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix1) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 127 个 `.c/.h/.S/.asm` 文件 / 46,233 行 |
+| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 38 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - 该 Release 的正文未单列新增条目；本版交付内容见版本信息与下方修复章节。
-- **代码规模变化**：相对上一版 `WP-09-batch-14`，文件 +0、行数 +219。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-09-batch-14`。
 
 ## 修复内容
 
-&gt; 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
+> 该 Release 的正文没有独立的"修复"小节；以下条目在正文中含明确的缺陷/回归标记，据此归入本节。
 - BUG-001: kfree early-return paths leaked heap_lock (memtest permanently locked the shell)
 - BUG-002: TCP rx-buffer-full silently dropped payload but ACKed it (fake ACK) - wget lost 98.6% of bulk transfer
 - BUG-003: vmtest/cr3test polluted the kernel page tables (shared PDPT) -&gt; pftest afterwards triple-faulted
@@ -61,7 +61,7 @@ title: "WP-09-fix1 — WP-09 复审第一批：P0 崩溃/锁泄漏/数据丢失�
 
 ## 打下的基础
 
-- 该版代码树 **127 文件 / 46,233 行**，相对上一版 `WP-09-batch-14` 净增 219 行，构成后续版本的分支基线。
+- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

@@ -11,7 +11,7 @@ title: "WP-10c-usability-audit — WP-10c usability audit (rule 9)"
 | **Release** | https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10c-usability-audit |
 | **Assets** | 3 |
 
-&gt; 本页正文直接取自该 GitHub Release 的原始 body，未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
+> 本页正文直接取自该 GitHub Release 的原始 body；除行数口径那一行（全站统一口径，见该行说明）外未做改写。源码事实细节请点上方 Release 链接查看附件与讨论。
 
 ## Release notes
 
@@ -20,7 +20,7 @@ Open Cube OS WP-10c - full system usability audit (rule 9: every feature usable 
 ### What changed
 
 - **rule-9 fixes** (935b20c): A/B disk discovery works on any block device (not only hda); mkfs.fat32/exfat wipe the reserved area and mkfs.ext4 clears LBA 0 so a previous format cannot confuse fsck; fsck identifies exFAT and ext2/3/4 volumes before the FAT32 parse instead of misreporting 'FAT32 PASS'; PMM reserves the low-memory tail so fork/mmap child address spaces are never allocated next to the boot stack (fixes the mmap_multi/fork triple fault); update_server.py gained --pkg; new step-by-step OTA user guide docs/UPDATE-HOWTO.md.
-- **rule-9 audit** (8ae9e8c): new docs/TRY-IT.md user guide (storage / network / sound / OTA in QEMU with expected outputs); play and volume now print the available device names when an unknown device is given ('volume wifi' used to be easy to misread); README quick start links both guides; stats refreshed to 68,975 lines.
+- **rule-9 audit** (8ae9e8c): new docs/TRY-IT.md user guide (storage / network / sound / OTA in QEMU with expected outputs); play and volume now print the available device names when an unknown device is given ('volume wifi' used to be easy to misread); README quick start links both guides; stats refreshed (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files).
 
 ### Audit results (all verified live in QEMU)
 

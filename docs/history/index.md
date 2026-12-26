@@ -18,7 +18,7 @@ Generated on 2026-12-26 from the page files under `docs/history/` and `docs/data
 | Archaeology pages (WP-01 … WP-07; no GitHub Release) | 7 | fixed list in the tool; date stated on the page |
 | Other pages | 1 | date stated on the page |
 | Pages with their own screenshots | 73 | a `.png` next to the page that the page references |
-| Pages in Chinese (`docs/zh/history/`) | 117 | 10 published Releases have no Chinese page yet |
+| Pages in Chinese (`docs/zh/history/`) | 127 | 0 published Releases have no Chinese page yet |
 
 A page that quotes a Release body says so on the page; a page whose Release is not published (a draft) states its own date.
 

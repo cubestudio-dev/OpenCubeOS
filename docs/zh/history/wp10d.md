@@ -4,7 +4,7 @@ title: WP-10d — USB 主控全家桶：UHCI/OHCI/EHCI/XHCI 与四类设备驱�
 
 # WP-10d: USB 主机栈 —— 四种控制器后端加 HID / MSC / 串口 / 音频
 
-&gt; **中文**：USB 子系统的集中交付。四种主机控制器（UHCI/OHCI/EHCI/XHCI）各自跑通枚举与设备级 bring-up，外加 HID 键鼠、MSC 存储、CDC-ACM/FTDI 串口、UAC 1.0/2.0 音频四类设备驱动。
+> **中文**：USB 子系统的集中交付。四种主机控制器（UHCI/OHCI/EHCI/XHCI）各自跑通枚举与设备级 bring-up，外加 HID 键鼠、MSC 存储、CDC-ACM/FTDI 串口、UAC 1.0/2.0 音频四类设备驱动。
 
 ## 版本信息
 
@@ -72,7 +72,7 @@ XHCI 那条尤其典型：一个位域位置写错，导致"恢复"这个动作�
 
 正文明确申报了一项**诚实的缺口**：
 
-&gt; "诚实缺口：qemu-xhci 下 USB 存储的 CSW 回传阶段仍会 stall（UHCI/OHCI/EHCI 的 MSC 已完整验证）"
+> "诚实缺口：qemu-xhci 下 USB 存储的 CSW 回传阶段仍会 stall（UHCI/OHCI/EHCI 的 MSC 已完整验证）"
 
 即 xHCI 下的 USB 存储，命令状态字（CSW）回传阶段仍会 stall；其余三种控制器的 MSC 均已完整验证。这是本版最实质的技术债，且因为写清了"哪种控制器、哪个阶段"，可被后续直接接手。
 
