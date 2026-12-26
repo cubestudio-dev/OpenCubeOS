@@ -15,7 +15,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.architecture">Architecture - Open Cube OS</title>
-<meta name="description" content="Open Cube OS architecture: L0 is a pure service kernel (OCBL bootloader, kernel/drivers/services, no shell, no TUI) with a driver framework (device tree, power hooks, hotplug, failure isolation); L1 is the whole ring-3 world (316 programs under ocos/l1apps, the ush shell with 327 distinct commands). 20 SYS_L1SVC services / 239 numbered ops, 54 syscalls, 42 drivers in 7 declared families, 195,669 lines.">
+<meta name="description" content="Open Cube OS architecture: L0 is a pure service kernel (OCBL bootloader, kernel/drivers/services, no shell, no TUI) with a driver framework (device tree, power hooks, hotplug, failure isolation); L1 is the whole ring-3 world (316 programs under ocos/l1apps, the ush shell with 327 distinct commands). 20 SYS_L1SVC services / 239 numbered ops, 54 syscalls, 42 drivers in 7 declared families, 195,834 lines.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3C/text%3E%3C/svg%3E">
 <script>
@@ -93,7 +93,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 </pre></div>
     <div class="feat-grid">
       <div class="feat"><div class="k">l0</div><h3 data-i18n="arch.layers.l0.h">L0 - the pure service kernel</h3>
-        <p data-i18n-html="arch.layers.l0.p">Boot, memory, scheduling, ring-3, VFS, networking, drivers, crash machinery, OTA - laid out as <b>boot/ core/ ocos/drivers/ ocos/services/</b>. 195,669 lines across the tree, zero external runtime dependencies, <b>zero interactive user surface</b>: no shell, no commands, no TUI, no IME live in L0.</p></div>
+        <p data-i18n-html="arch.layers.l0.p">Boot, memory, scheduling, ring-3, VFS, networking, drivers, crash machinery, OTA - laid out as <b>boot/ core/ ocos/drivers/ ocos/services/</b>. 195,834 lines across the tree, zero external runtime dependencies, <b>zero interactive user surface</b>: no shell, no commands, no TUI, no IME live in L0.</p></div>
       <div class="feat"><div class="k">l1</div><h3 data-i18n="arch.layers.l1.h">L1 - the ring-3 world</h3>
         <p data-i18n-html="arch.layers.l1.p"><b>316 programs under ocos/l1apps/</b> (283 app folders + 7 flat .c + 26 flat .asm): ush, the editor, the Chinese console + pinyin IME, and one command per app - <b>327 distinct commands = 316 registry programs + 12 ush built-ins</b> (<b>all listed</b>; <code>help</code> is a registry program and a built-in, counted once; the 9 tui-* sub-launcher folders are not built in the default CONFIG_TUI=n build), all served through the <b>20-service SYS_L1SVC surface (239 numbered ops)</b>.</p></div>
       <div class="feat"><div class="k">why</div><h3 data-i18n="arch.layers.why.h">Why split at all</h3>
