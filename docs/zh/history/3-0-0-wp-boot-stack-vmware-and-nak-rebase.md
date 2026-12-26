@@ -12,7 +12,7 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 | **Date** | 2026-11-23 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-boot-stack-vmware-and-nak-rebase) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -21,7 +21,7 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 - F2：COM1 SCR 探测（双图案写读回）——容忍 VMware 的串口行为差异
 - F3：VGA 文本行 24 上的进度标记（R/B/F/A/G/P/I/L/M/S）——死点直接显示在面板上
 - `ocrmecl/` 与 `ocbl/` 下 13 个文件按 `[大类]_[分类/作用]_[作用/无]` 纯改名（零业务逻辑变更；Makefile、链接脚本与文档引用同步；`boot_handoff.h` 契约不变）。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase`。
 ## 修复内容
 - **4.2 VMware 三重故障的结构性修复（F1–F4，禁补丁、禁特判）**
   - F1：串口轮询全链超时（OCRMECL stage1/core、OCBL stage1、`ocbl_serial`）——THR-empty 位卡住不再挂死引导
@@ -61,7 +61,7 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

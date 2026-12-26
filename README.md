@@ -76,7 +76,7 @@ Open Cube OS is **L0 + L1**:
   updates), `direct` explicit passthrough, and classic verbatim
   dispatch with zero functionality loss.
 
-- **Not a Linux fork.** 195,669 lines of original C/assembly across
+- **Not a Linux fork.** 195,834 lines of original C/assembly across
   896 files under Apache 2.0 (verify: see *Stats* below).
 - **Boots everywhere the PC platform goes:** one hybrid BIOS + UEFI
   ISO through OCBL, the in-tree bootloader (512-byte real-mode
@@ -185,7 +185,7 @@ All numbers below are machine-verified at build time
 (`make api-docs` writes `docs/data/*.json`; the README verification
 command is quoted per item):
 
-- **Source code**: 195,669 lines across 896 files - ocos/ (kernel,
+- **Source code**: 195,834 lines across 896 files - ocos/ (kernel,
   drivers, services, interface, l1apps) + ocbl/ + ocire/, headers
   included, generated data blobs excluded (the generator caliber:
   `tools/gen_api_docs.py` `STAT_DIRS`/`STAT_EXCLUDE`; the figure is the

@@ -12,7 +12,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 | **Date** | 2026-10-22 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-12-watchdog_logging) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -24,7 +24,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 - 健康监控：1 秒采样器（CPU 忙碌率取自新增的调度器 idle/total 计数器、PMM + 堆内存、任务状态、磁盘 + 网络计数器），带上升沿告警（内存 90%、任务 64、CPU 连续 10 个样本 ≥90%）与 JSON 导出（`/var/log/health.json`）。
 - 新命令：`dmesg`、`logcat`（`-l/-m/-k/-t/-n` + `-f` 跟随）、`logctl`（status/level/enable/disable/clear/flush/rotate/threshold/export/filter/test）、`watchdog`（status/slots/hw 家族 + test kill|panic|log）、`health`、`health watch`、`health export`——共 226 → 233 条（`SHELL_MAX_COMMANDS` 由 232 提到 256：232 填满后悄无声息地拒绝了最后一次注册，在启动横幅处被活捉）。L1 扩展接口：146 → 162（klog 6 + watchdog 5 + health 5）。
 - 资产：ISO 12,326,912 B（sha256 `5e1d231d...`）、SRC zip 3,797,140 B（`07fc65b2...`）、更新包 1,063,428 B（`e1967c4c...`）——与站点下载三方一致。Build 250。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-11-crash_recovery`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-11-crash_recovery`。
 
 ## 修复内容
 
@@ -60,7 +60,7 @@ title: "WP-12-watchdog_logging — 看门狗、统一日志与健康监控"
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

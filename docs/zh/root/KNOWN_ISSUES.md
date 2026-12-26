@@ -2826,6 +2826,12 @@ KI-WP11B-27 文末记下的一处，fix2 报告 §十五 列为未修项。WP-11
 会把 327 行的 `docs/data/commands.json` 覆盖成 9 行（本包里真发生过一次，从提交里
 恢复）；现在生成器拒绝这种降级覆盖（`make api-docs` 与发行流程都带这两个参数）。
 
+WP-11b-fix4 补记：KI-42 的修复为 `core_mm_vmm.c`、`core_mm_vmm.h`、`core_usermode.c` 与
+`svc_diag_l1.c` 新增了源码，发行构建重新枚举为 **195,834 行、896 个文件**（内核 +102、
+服务 +63；`docs/data/stats.json`）。全站历史页、历史数据、文档索引与镜像上的统一数字随之由
+195,669 刷新为 195,834，口径说明不变；`tools/audit/verify_history_line_caliber.py` 的四节
+全部通过（`evidence/wp-11b-fix4/caliber/`）。
+
 ### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed: 只看 PRESENT 位的三项 VMM 操作把内核叶项当成本地址空间的映射
 
 > **问题台账：** `WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed` | 旧编号：无 | 等级：P0 | 状态：已修复 | 依据：评估 KI-WP11B-42 时发现；由同一改动集修复（`core_mm_vmm.c` 的自有叶项规则）

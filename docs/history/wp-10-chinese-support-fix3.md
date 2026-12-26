@@ -12,7 +12,7 @@ title: "WP-10-chinese_support-fix3 — 截图驱动修复：逐页复核中文 T
 | **Date** | 2026-10-18 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-chinese_support-fix3) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -21,7 +21,7 @@ title: "WP-10-chinese_support-fix3 — 截图驱动修复：逐页复核中文 T
 - zh system messages rendered as hollow boxes on the framebuffer (shell_lang / main.c banner / shell.c help + unknown-command printed through the 8x16 ASCII font while the header claimed the console_cn path). All shell_msg() output sites now render 16x16 hanzi on screen and mirror UTF-8 on serial; help -w gained a localized tail (English column byte-identical).
 - TUI PCI page printed "2x:2x,0 4x:4x class 2x2x" (EN tui-hw + CN tui-cn twins): the page-local formatters lacked zero-padded %02x/%04x width support (a WP-10-tui era defect the walkthrough surfaced). Real ids now: 00:00.0 8086:1237 ... 00:03.0 8086:100e.
 - The cross-reboot persistence claim was false: lib_config mounted /etc from the hard-coded "ata0" alias while the ATA DMA driver registers drives as hda..hdd - the mount silently fell back to ramfs and "persisted" lied. lib_config now tries the alias then every registered block device; `lang zh` reports honestly per backend. Verified end to end on a real disk (snapshot off): write zh -&gt; reboot -&gt; Chinese banner + "Shell 输出语言：zh" + host-side mtype reads shell.lang=zh from etc.img.
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-chinese_support-fix2`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-chinese_support-fix2`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-10-chinese_support-fix3 — 截图驱动修复：逐页复核中文 T
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

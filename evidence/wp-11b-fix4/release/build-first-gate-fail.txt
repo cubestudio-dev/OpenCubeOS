@@ -1,0 +1,63 @@
+# excerpt of the first tools/build_release.sh run of WP-11b-fix4 (a detached worktree at f2c49bfcf; log last written at 14:12:21 +0800 on 2026-12-26)
+# full log: 1,690,983 bytes, 1487 lines (kept outside the repository in the delivery directory). Home paths are replaced with <home>.
+# what it shows: steps 1-3 pass, step 5 regenerates the data, step 6 (the placeholder gate) FAILS on one sentence
+
+==============================================
+ build_release: 3.0.0-WP-11b-realtek-wired-nic-fix4  (deep=0)
+==============================================
+ M ocire/generated/ocire_ed25519_pub.c
+ D ocos/kernel/generated/grub_boot_data.c
+build_release: WARNING - uncommitted changes listed above
+== [1/6] clean build (make all) ==
+mkdir -p <home>/projects/OpenCubeOS/work/wt-release/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_l0_i18n.py
+gen_l0_i18n: <home>/projects/OpenCubeOS/work/wt-release/ocos/kernel/core_lib_i18n_data.c unchanged (mtime kept)
+bash <home>/projects/OpenCubeOS/work/wt-release/tools/oc_cc.sh cc -ffreestanding -fno-stack-protector -fno-pie -fno-pic -mno-red-zone -mno-sse -mno-mmx -mno-3dnow -mcmodel=kernel -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -O2 -g -std=gnu11 -I<home>/projects/OpenCubeOS/work/wt-release/ocire -I<home>/projects/OpenCubeOS/work/wt-release/ocire/generated -I<home>/projects/OpenCubeOS/work/wt-release/ocire/shim -I<home>/projects/OpenCubeOS/work/wt-release/ocos/services/fs/interface -I<home>/projects/OpenCubeOS/work/wt-release/include -MMD -MP -c <home>/projects/OpenCubeOS/work/wt-release/ocire/generated/ocire_ed25519_pub.c -o <home>/projects/OpenCubeOS/work/wt-release/build/ocire/generated/ocire_ed25519_pub.o
+nasm -f elf64 -F dwarf -g <home>/projects/OpenCubeOS/work/wt-release/ocire/ocire_boot.S -o <home>/projects/OpenCubeOS/work/wt-release/build/ocire/ocire_boot.o
+nasm -f elf64 -F dwarf -g <home>/projects/OpenCubeOS/work/wt-release/ocire/ocire_kexec_jump.S -o <home>/projects/OpenCubeOS/work/wt-release/build/ocire/ocire_kexec_jump.o
+...
+== [1/6] clean build (make all) ==
+mkdir -p <home>/projects/OpenCubeOS/work/wt-release/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_l0_i18n.py
+== [2/6] reproducible-check ==
+== reproducible-check: build 1/2 ==
+bb242bc26333ec61a88528a9452304484c99f58898f76231f30ad7d940fc25f5  <home>/projects/OpenCubeOS/work/wt-release/build/opencube.elf
+== reproducible-check: build 2/2 (clean again) ==
+== [3/6] boot gates ==
+  (reproducible-check's 'make clean' removed the staged assets; restaging)
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_l0_i18n.py
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_pinyin_phrase.py
+== [4/6] deep gates SKIPPED (run with --deep for a release) ==
+== [5/6] release data ==
+gen_api_docs: interfaces.json - 127 declarations from 10 surface headers
+gen_api_docs: l1 registry merged - 316 listed programs (declares 316) + 0 hidden entries (registered, unlisted) + 3 ush builtins; command table now 327 rows; CONFIG_TUI=n: 9 tui* entries are not built (left out of every count)
+gen_api_docs: runtime cross-check - capture lists 316 (declares 316); v2 surface 327; capture names outside the L0 half: 316; MISSING in v2: none
+== [6/6] release documents: placeholder gate ==
+placeholder check: 354 file(s) in scope (core set, changes since v3.0.0-WP-11b-realtek-wired-nic-fix3)
+  docs/dev/coding-style.md:61: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:27: 草稿页  (exempt: placeholder_allow.txt)
+...
+update_website: update.json regenerated (top level + public/)
+update_website: update-v2.json regenerated (top level + public/)
+update_website: done. Next: website/build.sh then deploy out/ to gh-pages.
+gen_history_index: wrote docs/history/index.md
+gen_history_index: wrote docs/zh/history/index.md
+gen_history_index: wrote website/docs-src/.vitepress/history-sidebar.mts
+gen_history_index: 127 English pages, 127 Chinese pages, 119 published Releases; Releases without a page: EN 0, ZH 0; current 3.0.0-WP-11b-realtek-wired-nic-fix4
+== [6/6] release documents: placeholder gate ==
+placeholder check: 354 file(s) in scope (core set, changes since v3.0.0-WP-11b-realtek-wired-nic-fix3)
+  docs/dev/coding-style.md:61: TODO  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:27: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:727: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix1-结项报告.md:877: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.md:128: TODO, FIXME, TBD, DRAFT, （待定）  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.md:128: 草稿页  (exempt: placeholder_allow.txt)
+  docs/reports/WP-11b-fix2-结项报告.md:211: TODO, 草稿页  (exempt: placeholder_allow.txt)
+  docs/zh/dev/coding-style.md:57: TODO  | - 不写不带 BUG- 编号或工作包引用的 `// TODO`
+placeholder check: FAIL - 1 line(s) carry a marker of unfinished content
+  fix the text, or - when the line is legitimate prose - record it with its reason in <home>/projects/OpenCubeOS/work/wt-release/tools/placeholder_allow.txt
+  placeholder gate: FAIL - a document or page of this release carries a marker
+  of unfinished content; nothing was built or published.  Fix the text, or record
+  a legitimate mention with its reason in tools/placeholder_allow.txt.

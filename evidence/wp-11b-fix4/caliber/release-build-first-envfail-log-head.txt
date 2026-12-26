@@ -1,0 +1,19 @@
+==============================================
+ build_release: 3.0.0-WP-11b-realtek-wired-nic-fix4  (deep=0)
+==============================================
+== [1/6] clean build (make all) ==
+mkdir -p <home>/projects/OpenCubeOS/work/wt-release/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+make: regenerated  (3.0.0-WP-11b-realtek-wired-nic-fix4)
+python3 <home>/projects/OpenCubeOS/work/wt-release/tools/gen_l0_i18n.py
+make: regenerated  (3.0.0-WP-11b-realtek-wired-nic-fix4)
+gen_l0_i18n: <home>/projects/OpenCubeOS/work/wt-release/ocos/kernel/core_lib_i18n_data.c unchanged (mtime kept)
+nasm -f elf64 -F dwarf -g <home>/projects/OpenCubeOS/work/wt-release/ocire/ocire_boot.S -o <home>/projects/OpenCubeOS/work/wt-release/build/ocire/ocire_boot.o
+make: nasm: No such file or directory
+make: *** [<home>/projects/OpenCubeOS/work/wt-release/ocire/ocire.mk:121: <home>/projects/OpenCubeOS/work/wt-release/build/ocire/ocire_boot.o] Error 127
+make: *** Waiting for unfinished jobs....
+[ed25519] keypair generated: pub=a1e18e911e8627be...
+[ed25519] private key: <home>/projects/OpenCubeOS/work/wt-release/build/ocire/keys/ed25519.key (keep OFF the repository)
+[ed25519] keypair generated: pub=a1e18e911e8627be...
+[ed25519] private key: <home>/projects/OpenCubeOS/work/wt-release/build/ocire/keys/ed25519.key (keep OFF the repository)
+[ed25519] C anchor:    <home>/projects/OpenCubeOS/work/wt-release/ocire/generated/ocire_ed25519_pub.c

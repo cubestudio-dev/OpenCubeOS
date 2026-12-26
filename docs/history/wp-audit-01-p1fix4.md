@@ -12,15 +12,15 @@ title: "wp-audit-01-p1fix4 — 验收后热修：P1 修复批次 3 的后续补�
 | **Date** | 2026-10-07 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/wp-audit-01-p1fix4) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 - E2E verified against a real OpenSSL peer (tools/https_test_server.py): handshake OK (TLSv1.2 DHE-RSA-AES128-SHA256), GET received (65 B), 108 B response, 24 B body saved to /wget_https.html, clean close_notify.
 - TLS bring-up probes silenced: TLS_DBG 1 -&gt; 0 (all probes compiled out, zero runtime cost; set to 1 and rebuild to re-enable) and the two unguarded [tls-dbg] printf sites wrapped in #if TLS_DBG.
-- 18/18 (boot + uname + 12 user programs + p3_test + heaptest + l1test + crashlog 3/3 + stats IRQ0==ticks), dhtest 5/5, cryptotest 3/3, SSH dual-direction matrix 5/5, HTTPS E2E PASS. Stats (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files): / 138 L1 interfaces / 44 syscalls / 173 shell commands.
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-AUDIT_P2-fix1`。
+- 18/18 (boot + uname + 12 user programs + p3_test + heaptest + l1test + crashlog 3/3 + stats IRQ0==ticks), dhtest 5/5, cryptotest 3/3, SSH dual-direction matrix 5/5, HTTPS E2E PASS. Stats (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,834 lines / 896 files): / 138 L1 interfaces / 44 syscalls / 173 shell commands.
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-AUDIT_P2-fix1`。
 ## 修复内容
 - **Fixed**
   - HTTPS E2E mid-handshake disconnect (root cause fixed): wget passed the URL host verbatim into the certificate chain verification, so the IP literal "10.0.2.2" was used as a dNSName reference identity; a SAN-less (or non-matching) certificate failed fatally with X509_E_HOSTNAME ~0.02 s after ServerHello - before any modexp. Introduced by 555fe1f (mainstream TLS batch), NOT by p1fix3.
@@ -55,7 +55,7 @@ title: "wp-audit-01-p1fix4 — 验收后热修：P1 修复批次 3 的后续补�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。两者（或各版本之间）是同一时期并行推进的分支，发布先后不等于代码包含关系（原句中的规模差异数字已移除）。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。两者（或各版本之间）是同一时期并行推进的分支，发布先后不等于代码包含关系（原句中的规模差异数字已移除）。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

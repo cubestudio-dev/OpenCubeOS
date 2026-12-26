@@ -12,7 +12,7 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 | **Date** | 2026-10-08 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -20,8 +20,8 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 
 - Scope: fs (FAT32/exFAT/ext4, 12), net_core/tcp_cc (13), ld_so (4), ssh/sshd (10), tls (8), shell (6). Findings: git-describe version baked into the banner, CLOSE_WAIT close_notify with two-sided HTTPS E2E assertions, INTERFACES.md 176, docs/verification/ public sync rule. Embed chain: make userprogs + make userprogs-check (wired into make dist).
 - Verification: build 0E0W (-Wall -Wextra -Werror); dhtest 5/5; cryptotest 3/3; fstest ALL PASS; boot banner + uname + 12+8 user programs; SSH matrix 5/5 ALL PASS (paramiko&lt;-&gt;sshd password/publickey, ssh-&gt;paramiko password/publickey/legacy); HTTPS E2E with a real OpenSSL peer + CLOSE_NOTIFY_ASSERT PASS + premature-EOF no-hang; mkfs confirm gate dual-sided; help Total: 176 commands.
-- Stats: 176 commands (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files). ISO sha256: 83d97ec3a610b708b2e25732b0867b54111df79179b028213ee43ade0f4ce998 SRC zip sha256: c76e5d9cf476980e4bf59c215ca9aebbf77149512d6fecf14828b1c994d4d6c5
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `wp-audit-01-p1fix4`。
+- Stats: 176 commands (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,834 lines / 896 files). ISO sha256: 83d97ec3a610b708b2e25732b0867b54111df79179b028213ee43ade0f4ce998 SRC zip sha256: c76e5d9cf476980e4bf59c215ca9aebbf77149512d6fecf14828b1c994d4d6c5
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `wp-audit-01-p1fix4`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-10-AUDIT_P2-fix2 — P2 审计第二批：修复项与嵌入链同步
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

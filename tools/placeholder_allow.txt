@@ -15,7 +15,7 @@
 
 # Developer guide: the coding rule that forbids bare TODO comments quotes
 # the thing it forbids.
-不写不带 BUG- 编号或工作包引用的 ?// TODO # docs/zh/dev/coding-style.md
+不写不带 BUG- 编号或工作包引用的 ?`?// TODO`? # docs/zh/dev/coding-style.md (the rule quoted, with or without the code span; WP-11b-fix4: the backticks are optional, as in the English entry)
 No `?// TODO`? without a BUG- number # docs/dev/coding-style.md
 
 # WP-11b-fix2 closing report - it describes what this gate scans for and

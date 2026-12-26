@@ -12,7 +12,7 @@ title: "WP-10-tui — TUI 进入 L0：双渲染后端、窗口系统与三个全
 | **Date** | 2026-10-15 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-tui) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 53 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -21,7 +21,7 @@ title: "WP-10-tui — TUI 进入 L0：双渲染后端、窗口系统与三个全
 - WP-10-tui — the 20th work package: a terminal user interface (TUI) enters L0.
 - tui/ (12 files): two real render backends (framebuffer character console + ANSI COM1 serial terminal, 16-color palette + 256-color nearest-entry map), window system, text/attributes, input (OC_KEY mapping + a real ANSI CSI decoder + SGR mouse + touchpad path), panels (pointer-slot z-order), menus, forms. Applications: hardware configuration (11 domains through the live driver query APIs, 9 config keys persisted to /etc/opencube.conf), wireless network (WiFi scan/list/connect through the real STA state machine + Bluetooth through the real HCI stack), system information (overview/processes/log ring/monitor/power/update/time/help). Five shell commands: tui / tui-test / tui-hw / tui-net / tui-sysinfo (208 -&gt; 213, additions only). Ring3 socket API: SYS 103-109 (syscalls 46 -&gt; 53). docs/EXTENSIONS_WP10-tui.md: 59-interface contract.
 - The same tree dispositions all 12 handover suspicions (WiFi-&gt;driver_nic bridge wl0 + net_poll draining every present framework NIC, the resident USB poll thread, OTA signature verification tracked, fs/_raw bypass documented, access_ok_str bounded, fork/MAX_TASKS documented, real SB16/UAC1 volume, make test host suite, 174 File: headers, P3 ledger KNOWN_ISSUES 15.1).
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-camera_misc`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-camera_misc`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-10-tui — TUI 进入 L0：双渲染后端、窗口系统与三个全
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

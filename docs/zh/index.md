@@ -53,5 +53,5 @@ Shell、编辑器、中文控制台、8 个融合大应用 —— 都在
 - 54 个系统调用（`ocos/services/sysapi/interface/svc_sysapi_syscall.h`）
 - 42 个驱动（7 个声明家族）+ WP-08 驱动框架（元数据、设备树、
   电源钩子、热插拔、故障隔离、确定性初始化顺序）
-- 195,669 行原创源码，896 个文件（`make api-docs` 口径）
+- 195,834 行原创源码，896 个文件（`make api-docs` 口径）
 - Apache 2.0，每个文件带 SPDX 标签

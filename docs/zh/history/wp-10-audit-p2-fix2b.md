@@ -12,14 +12,14 @@ title: "WP-10-AUDIT_P2-fix2b — P2 第二批补丁：嵌入链修复与全量�
 | **Date** | 2026-10-09 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-AUDIT_P2-fix2b) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
 - 修复三个缺陷：(1) `libfoo.c` 改经专用 solib 支路（新 `tools/build_solib.py`，`-Wl,-soname,libfoo.so` + `DT_SONAME` 校验，重新生成 `l1/solib_data.h`）；(2) 六个动态链接程序（dyn_hello/so_test/dlsym_test/pie_test/reloc_test/main_dyn）经 `build_c_userprog.py` 新增的 pie/pie-foo 模式构建为 ET_DYN/PIE，并带强制的 `e_type`/`PT_INTERP` 防降级门禁；(3) `libs/ld_so.c` 加入 `USERPROG_SRCS`（`ld_so` 的 Makefile 分支原是死代码）；`main_dyn` 内嵌并在两张 exec 表中映射。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-AUDIT_P2-fix2`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-AUDIT_P2-fix2`。
 
 ## 修复内容
 
@@ -57,7 +57,7 @@ title: "WP-10-AUDIT_P2-fix2b — P2 第二批补丁：嵌入链修复与全量�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

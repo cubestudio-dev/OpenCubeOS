@@ -6,14 +6,16 @@
 Every history page, the history index data and every text that quotes a
 Release body state the same figure: the enumeration of the current release
 tree under the documented caliber (generated data blocks are not counted).
-The number is the fact source ``docs/data/stats.json`` - today 195,669 lines
+The number is the fact source ``docs/data/stats.json`` - 195,669 lines at the unification of 2026-12-26,
+195,834 after the release build of WP-11b-fix4 (+165 source lines of the
+KI-42 fix)
 / 896 files - and the site-wide caliber dates from 2026-12-26.  A per-release
 figure that was counted with the old caliber (generated data blocks included)
 is replaced; the line says so, and the old number is not kept on the page.
 
 Functions:
 
-  ``figure(root)``          -> ("195,669", "896") from docs/data/stats.json
+  ``figure(root)``          -> ("195,834", "896") from docs/data/stats.json
   ``unify_text(text, lines, files)`` -> (text, figures replaced)
   ``refresh_text(text, old, new)``   -> text with the figure brought up to date
   ``old_figure_lines(text, lines)``  -> figures that differ from the unified one

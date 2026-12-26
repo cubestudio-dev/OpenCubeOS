@@ -12,7 +12,7 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 | **Date** | 2026-11-21 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-runtime-hardening-and-experience-rebase) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -20,8 +20,8 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 - A physically separate boot compatibility layer runs BEFORE OCBL on both firmware tracks (the only shared contract: interface/boot_handoff.h). BIOS track: the El Torito composite [stage1][core][OCBL.BIN] - A20 force-on, temp GDT + 256-gate IDT below 0x7C00 (closing the inherited-IVT window), 8259A remap+mask, unreal-mode IOAPIC mask-all, leftover flatten, then the forward move + plain El Torito handoff (OCBL unchanged). UEFI track: OCRMECL performs every firmware call (whole-ISO RAM load, OCBL.EFI LoadImage, GOP, RSDP, window reservation, GetMemoryMap, ExitBootServices), rewrites GDT/IDT, strips NX/RO on the live CR3 tree, and jumps to OCBL's post-EBS raw entry - zero firmware services after handoff. OCBL's UEFI flavor is now firmware-free (ram-disk backend, fb console with embedded font, direct-PIT clock, captured-map E820).
 - lang_en/lang_zh resource tables + get_text(MSG_ID) (51 system messages, append-only protocol); L1SVC ops 18/19; boot-time restore of shell.lang/serial.encoding (the old flow wrote but never read back); the serial-probe wizard (raw UTF-8 vs GBK samples on COM1, user picks, config persisted); update.json gains description {en,zh} with the kernel v2 chain and the website adapted. 20-sample zh audit: 100% Chinese (evidence in-tree).
 - CONFIG_TUI tri-state (n default = not built, h = hidden + direct-call interception, y = open); the update wizard detects the live/ISO environment and exits cleanly with the bilingual refusal; the website download page's dead dev-tab links (#) replaced with absolute release URLs, update_website.sh now generates the dev block every release, tools/verify_download_links.py asserts 5/5 headless.
-- 31/31 + WP-08 gate 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + make test-strict BOTH TRACKS GREEN (-cpu qemu64,enforce -machine vmport=off -boot strict=on) + verify_presentation ALL CHECKS PASS (new calibers: 312 commands / 292 listed / 223 L1SVC ops (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files)).
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `v3.0.0-WP-tui-input-encoding-hardening`。
+- 31/31 + WP-08 gate 43/43 + dhtest 5/5 + SSH E2E 5/5 + HTTPS E2E 8/8 + make test-strict BOTH TRACKS GREEN (-cpu qemu64,enforce -machine vmport=off -boot strict=on) + verify_presentation ALL CHECKS PASS (new calibers: 312 commands / 292 listed / 223 L1SVC ops (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,834 lines / 896 files)).
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `v3.0.0-WP-tui-input-encoding-hardening`。
 ## 修复内容
 - **4. Regression & release**
 ## 实机截图
@@ -60,7 +60,7 @@ title: "v3.0.0-WP-runtime-hardening-and-experience-rebase — 运行时加固与
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务

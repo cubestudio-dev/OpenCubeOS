@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-26T00:01:40Z",
+ "generated": "2026-12-26T06:12:18Z",
  "source": "GitHub Releases API, repos/cubestudio-dev/OpenCubeOS/releases",
  "pages": 2,
- "drafts_visible": true,
- "total": 120,
- "draft": 1,
+ "drafts_visible": false,
+ "total": 119,
+ "draft": 0,
  "published": 119,
  "releases": [
   {

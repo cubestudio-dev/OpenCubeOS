@@ -12,7 +12,7 @@ title: "WP-09-fix5 — 系统配置文件 /etc/opencube.conf 与在线更新检�
 | **Date** | 2026-10-01 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-09-fix5) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -23,7 +23,7 @@ title: "WP-09-fix5 — 系统配置文件 /etc/opencube.conf 与在线更新检�
 - `checkupdate` 命令：取 JSON 清单，报告 version / time / changes，所有失败路径给全英文单行错误
 - `config`（list/get/set/restore/path）、`edit`（行编辑器）、`config_test`（7/7）、`checkupdate_test`（6/6）等 shell 命令（共 83 条）
 - L1 接口：`oc_ext_config_read` / `_write` / `_get_all`、`oc_ext_check_update`、`oc_ext_check_update_async`
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-09-fix4`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-09-fix4`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-09-fix5 — 系统配置文件 /etc/opencube.conf 与在线更新检�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

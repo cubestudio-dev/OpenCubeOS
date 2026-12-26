@@ -1,0 +1,4 @@
+unified figure: 195,669 lines / 896 files (docs/data/stats.json)
+pages checked: 266; scale rows: 149; summary fields: 508
+FAIL B: docs/data/stats.json says 195,669 lines / 896 files, this tree enumerates to 195,834 / 896 - stale fact source
+RESULT: 1 FAIL

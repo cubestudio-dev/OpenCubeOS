@@ -15,7 +15,7 @@ title: "WP-10-wireless_bluetooth — WP-10-wireless_bluetooth"
 
 ## Release notes
 
-WP-10-wireless_bluetooth: 802.11 core + seven wireless families (Intel iwlwifi, Realtek rtl8188/8192/8821, Atheros ath9k/ath10k/ath11k, Broadcom b43/brcmfmac) + SDHCI/SDIO bus + full Bluetooth stack (HCI, H4 UART, HCI-USB, L2CAP, RFCOMM, SDP, SPP, HID). 2 new commands (wifi, bt; 198 total). Gates: 0/0 build, regression 28/28, batch E2E 32/32 BIOS + 32/32 UEFI (real H4 UART peer), SSH 5/5, HTTPS 7/7, host_wifi_test 38/38, host_bt_test 22/22. source lines (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,669 lines / 896 files).
+WP-10-wireless_bluetooth: 802.11 core + seven wireless families (Intel iwlwifi, Realtek rtl8188/8192/8821, Atheros ath9k/ath10k/ath11k, Broadcom b43/brcmfmac) + SDHCI/SDIO bus + full Bluetooth stack (HCI, H4 UART, HCI-USB, L2CAP, RFCOMM, SDP, SPP, HID). 2 new commands (wifi, bt; 198 total). Gates: 0/0 build, regression 28/28, batch E2E 32/32 BIOS + 32/32 UEFI (real H4 UART peer), SSH 5/5, HTTPS 7/7, host_wifi_test 38/38, host_bt_test 22/22. source lines (the source-line figure this Release body carried was counted with the old caliber, generated data blocks included, and has been removed; every history page states the same site-wide figure, 195,834 lines / 896 files).
 
 ## 扩展接口
 

@@ -12,7 +12,7 @@ title: "WP-10d — USB 宿主栈：UHCI/OHCI/EHCI/XHCI 与 HID/存储/串口/音
 | **Date** | 2026-10-03 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10d) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -21,7 +21,7 @@ title: "WP-10d — USB 宿主栈：UHCI/OHCI/EHCI/XHCI 与 HID/存储/串口/音
 - Four host controller backends on one core: UHCI, OHCI, EHCI, XHCI. Four transfer types (control / bulk / interrupt / isochronous), external hubs, hot-plug, and a class-driver registry: HID keyboard + mouse, MSC storage, CDC-ACM/FTDI serial, UAC audio.
 - OHCI: host registration and port reset verified via traces; ED/TDs executed; device-level bring-up not passed yet (investigating a device-side STALL).
 - XHCI + SuperSpeed storage: qemu-xhci's storage model is SS; the BOT CSW handback still stalls - open gap, UHCI/EHCI MSC fully verified.
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10c-usability-audit`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10c-usability-audit`。
 
 ## 修复内容
 
@@ -58,7 +58,7 @@ title: "WP-10d — USB 宿主栈：UHCI/OHCI/EHCI/XHCI 与 HID/存储/串口/音
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

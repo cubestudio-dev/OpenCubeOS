@@ -2,7 +2,7 @@
  "dirs": {
   "ocos/kernel": {
    "files": 83,
-   "lines": 18300
+   "lines": 18402
   },
   "ocos/drivers": {
    "files": 157,
@@ -10,7 +10,7 @@
   },
   "ocos/services": {
    "files": 233,
-   "lines": 80220
+   "lines": 80283
   },
   "ocos/interface": {
    "files": 10,
@@ -29,7 +29,7 @@
    "lines": 9229
   }
  },
- "total_lines": 195669,
+ "total_lines": 195834,
  "total_files": 896,
  "excluded_generated": 15,
  "note": "Counts .c/.h/.S sources under the 7 STAT_DIRS (ocos/kernel ocos/drivers ocos/services ocos/interface ocos/l1apps ocbl ocire); 15 generated data blobs excluded (the 'generated/' directories and the files named by STAT_EXCLUDE), and the .asm/.ld program files of ocos/l1apps are not counted - the same exclusions the README verification command applies; the figure is the same in an unbuilt checkout and after any build."

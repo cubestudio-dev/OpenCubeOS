@@ -12,7 +12,7 @@ title: "WP-10a-checkupdate-fix — 更新清单字符串长度兼容性断裂修
 | **Date** | 2026-10-02 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10a-checkupdate-fix) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 39 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -22,7 +22,7 @@ title: "WP-10a-checkupdate-fix — 更新清单字符串长度兼容性断裂修
 - changes is display-only: over-long values are truncated (heap re-parse) instead of failing the check
 - new net_tcp_established(fd); tls_close skips the closing alert on non-ESTABLISHED connections (removes the [tcp] send fail ... (CLOSE_WAIT) noise after Connection: close responses)
 - website/public/update.json changes shortened to 97 bytes so the already-shipped WP-09-mainstream-final ISO works again against the live manifest
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10a`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10a`。
 
 ## 修复内容
 
@@ -58,7 +58,7 @@ title: "WP-10a-checkupdate-fix — 更新清单字符串长度兼容性断裂修
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

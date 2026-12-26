@@ -12,7 +12,7 @@ title: "WP-10-camera_misc — 摄像与杂项五域：UVC/SCSI/gameport/并口/�
 | **Date** | 2026-10-14 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-camera_misc) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
@@ -22,7 +22,7 @@ title: "WP-10-camera_misc — 摄像与杂项五域：UVC/SCSI/gameport/并口/�
 - 游戏端口：`0x200`/`0x201` 的 RC 计时轴测量并校准、4 个按键（QEMU 中诚实地不存在）。
 - 红外：ACPI 上的 CIR、次级 16550 上的 SIR（真实环回）、NEC/RC-5/RC-6/SIRC 编解码器带已知答案向量。
 - SCSI：SAM 风格命令核心（INQUIRY/READ CAPACITY 10+16/READ 10+16/WRITE 10+16/REQUEST SENSE/MODE SENSE/SYNCHRONIZE CACHE 的 CDB 构造器、响应解析器、每设备队列、透明的 UNIT ATTENTION 重试），外加由 mini-SCRIPTS 程序驱动的 LSI 53C895A HBA 后端，含真实介质 I/O 的异步 disconnect/reselect 协议。直接访问目标以 sda.. 形式进入块层并经过 MBR/GPT 解析。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-wireless_bluetooth`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-wireless_bluetooth`。
 
 ## 修复内容
 
@@ -59,7 +59,7 @@ title: "WP-10-camera_misc — 摄像与杂项五域：UVC/SCSI/gameport/并口/�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务

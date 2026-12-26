@@ -12,14 +12,14 @@ title: "WP-10-wireless_bluetooth — 802.11 无线七族与完整蓝牙协议栈
 | **Date** | 2026-10-13 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/WP-10-wireless_bluetooth) |
 | **Assets** | 2 个附件 |
-| **源码规模** | 195,669 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 46 个 `SYS_*` |
 | **L1SVC 面** | 尚无（0 个） |
 
 ## 新增内容
 
-- WP-10-wireless_bluetooth：802.11 核心 + 七个无线家族（Intel iwlwifi，Realtek rtl8188/8192/8821，Atheros ath9k/ath10k/ath11k，Broadcom b43/brcmfmac）+ SDHCI/SDIO 总线 + 完整蓝牙栈（HCI、H4 UART、HCI-USB、L2CAP、RFCOMM、SDP、SPP、HID）。2 条新命令（`wifi`、`bt`；共 198 条）。门禁：0/0 构建、回归 28/28、批次 E2E 32/32 BIOS + 32/32 UEFI（真实 H4 UART 对端）、SSH 5/5、HTTPS 7/7、`host_wifi_test` 38/38、`host_bt_test` 22/22。源码行数（Release 正文原句里的源码行数按旧口径计数，含生成的数据块，已移除；全站历史页统一为 195,669 行 / 896 文件）。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,669 行 / 896 文件。相对上一版 `WP-10-timer_rtc`。
+- WP-10-wireless_bluetooth：802.11 核心 + 七个无线家族（Intel iwlwifi，Realtek rtl8188/8192/8821，Atheros ath9k/ath10k/ath11k，Broadcom b43/brcmfmac）+ SDHCI/SDIO 总线 + 完整蓝牙栈（HCI、H4 UART、HCI-USB、L2CAP、RFCOMM、SDP、SPP、HID）。2 条新命令（`wifi`、`bt`；共 198 条）。门禁：0/0 构建、回归 28/28、批次 E2E 32/32 BIOS + 32/32 UEFI（真实 H4 UART 对端）、SSH 5/5、HTTPS 7/7、`host_wifi_test` 38/38、`host_bt_test` 22/22。源码行数（Release 正文原句里的源码行数按旧口径计数，含生成的数据块，已移除；全站历史页统一为 195,834 行 / 896 文件）。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `WP-10-timer_rtc`。
 
 ## 修复内容
 
@@ -56,7 +56,7 @@ title: "WP-10-wireless_bluetooth — 802.11 无线七族与完整蓝牙协议栈
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,669 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版尚无 L1SVC 层，用户态到内核的通道仍是经典 `SYS_*`；这一形态决定了每个新命令都要在核内新增一个 syscall 分支。
 
 ## 已知技术债务
