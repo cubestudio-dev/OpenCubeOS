@@ -1,0 +1,9 @@
+[07:02:07] thru_srv listening on 127.0.0.1:8901
+[07:02:21] accept from 127.0.0.1:42118
+[07:02:21] accept from 127.0.0.1:42122
+[07:02:21] accept from 127.0.0.1:42124
+[07:02:21] accept from 127.0.0.1:42132
+[07:02:25] serve 127.0.0.1 seed=4661 mib=16 sent=16777216 complete
+[07:02:25] serve 127.0.0.1 seed=4662 mib=16 sent=16777216 complete
+[07:02:25] serve 127.0.0.1 seed=4660 mib=16 sent=16777216 complete
+[07:02:25] serve 127.0.0.1 seed=4663 mib=16 sent=16777216 complete

@@ -6,26 +6,27 @@ title: History - the complete version archive
 
 > **中文**：版本历史大区。从 WP-01 到当前发布的每一个版本，一版一页。本页由 `tools/gen_history_index.py` 从页面文件与 Release 索引生成，计数不靠手写。
 
+**Current release:** `3.0.0-WP-11b-realtek-wired-nic-fix3` - build 677, 2026-12-25 - [its page](./3-0-0-wp-11b-realtek-wired-nic-fix3) - [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix3). The Docs sidebar marks the same entry `CURRENT`.
 
-
-Generated on 2026-12-25 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-25).
+Generated on 2026-12-26 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-26).
 
 | What | Count | How it is counted |
 |---|---|---|
-| Pages in this archive | 126 | one file per page under `docs/history/` (this index and the pointer page excluded) |
-| Pages matching a published GitHub Release | 118 | page name = Release tag; date from the API |
-| Published GitHub Releases, total | 118 | `docs/data/releases.json`; 0 of them have no page here |
+| Pages in this archive | 127 | one file per page under `docs/history/` (this index and the pointer page excluded) |
+| Pages matching a published GitHub Release | 119 | page name = Release tag; date from the API |
+| Published GitHub Releases, total | 119 | `docs/data/releases.json`; 0 of them have no page here |
 | Archaeology pages (WP-01 … WP-07; no GitHub Release) | 7 | fixed list in the tool; date stated on the page |
 | Other pages | 1 | date stated on the page |
 | Pages with their own screenshots | 73 | a `.png` next to the page that the page references |
-| Pages in Chinese (`docs/zh/history/`) | 116 | 10 published Releases have no Chinese page yet |
+| Pages in Chinese (`docs/zh/history/`) | 117 | 10 published Releases have no Chinese page yet |
 
 A page that quotes a Release body says so on the page; a page whose Release is not published (a draft) states its own date.
 
-## All 126 pages
+## All 127 pages
 
 | Date | Version | Page | Screenshots |
 |---|---|---|---|
+| 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix3` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix3) | 0 |
 | 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix2` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix2) | 0 |
 | 2026-12-24 | `v3.0.0-WP-11b-realtek-wired-nic-fix1` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix1) | 0 |
 | 2026-12-23 | `v3.0.0-WP-11b-realtek-wired-nic` | [Open](./3-0-0-wp-11b-realtek-wired-nic) | 0 |

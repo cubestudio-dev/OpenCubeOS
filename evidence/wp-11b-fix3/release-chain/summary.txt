@@ -1,0 +1,53 @@
+# regression chain on the RELEASE build (banner 3.0.0-WP-11b-realtek-wired-nic-fix3, build 677), 2026-12-26 06:56:30 +0800; scripts/fix3_long_tests.sh
+l1: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1 finished 06:56:59
+l1-q35: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-q35 finished 06:57:26
+l1-rtl: exit=0 summary: 33/33 OK, 0 failure(s)
+step l1-rtl finished 06:57:53
+strict: exit=0 test-strict: ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each
+step strict finished 06:59:19
+deep: exit=0 === 35/35 checks passed, 0 failed ===
+step deep finished 06:59:45
+deep-rtl: exit=0 === 35/35 checks passed, 0 failed ===
+step deep-rtl finished 07:00:10
+proto: exit=0
+step proto finished 07:00:28
+Terminated
+udp: runner exit=0
+udp: pcap verdict exit=0 tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4 rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0) 
+step udp finished 07:00:49
+Terminated
+fallback: wget: printed 17943 of 17943 body bytes to the console; printed body 17943 chars; identical to the page (17943 bytes): True
+save path: wget: the root is not writable, saving to /tmp/index.html; Saved 17943 bytes to /tmp/index.html
+wc: 17943 bytes
+wget fallback verdict: PASS
+wget: verdict exit=0
+step wget finished 07:01:44
+Terminated
+thru: exit=0
+   guest: byte verification 100% PASS
+   peer: 1 stream(s) served completely (want >= 1)
+thru: verdict=0
+step thru finished 07:02:06
+thru4: exit=0
+   guest: byte verification 100% PASS
+   peer: 4 stream(s) served completely (want >= 4)
+thru4: verdict=0
+step thru4 finished 07:02:26
+https: exit=0
+Terminated
+step https finished 07:19:29
+ssh: exit=0
+step ssh finished 07:28:10
+dh: exit=0
+step dh finished 07:32:50
+tcp syn-drop: 0 failed connect(s); 1 PASS line(s); peer: 1 SYN dropped, 1 SYN answered
+Traceback (most recent call last):
+  File "/home/z/projects/OpenCubeOS/scripts/fix2_pcap_list.py", line 46, in <module>
+    print("%4d %9.3f %4d %s -> %s %s" % (n, t, len(pkt), pkt[6:12].hex(':'), pkt[0:6].hex(':'), desc))
+BrokenPipeError: [Errno 32] Broken pipe
+tcp loss: 1 PASS line(s); peer: 7 dropped, 7 retransmitted
+tcp: done
+step tcp finished 07:33:40
+batch done

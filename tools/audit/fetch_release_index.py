@@ -14,7 +14,8 @@ come from memory.
 The token is read from the file named by ``OCOS_TOKEN_FILE`` and travels
 only in the Authorization header.  It is never printed, and neither is any
 other credential.  Without the variable the request goes out unauthenticated
-(public data, the lower rate limit applies).
+(public data, the lower rate limit applies) and a draft Release is not
+answered; the file says which of the two it is (``drafts_visible``).
 
 Usage:
   python3 tools/audit/fetch_release_index.py [--repo cubestudio-dev/OpenCubeOS]
@@ -90,6 +91,11 @@ def main():
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "GitHub Releases API, repos/%s/releases" % a.repo,
         "pages": page,
+        # "draft" counts the drafts the API ANSWERED: a draft Release is
+        # visible to an authenticated request only.  The flag says which of
+        # the two this file is (WP-11b-fix3: a release build run without the
+        # token wrote "draft": 0 while a draft exists).
+        "drafts_visible": bool(token),
         "total": len(rels), "draft": len(rels) - len(published), "published": len(published),
         "releases": published,
     }

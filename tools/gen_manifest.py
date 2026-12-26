@@ -79,6 +79,9 @@ PURPOSE = {
 }
 
 
+ROOT_LABEL = "OpenCubeOS"
+
+
 def tracked(root):
     out = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True).stdout
     return [p.decode("utf-8", "replace") for p in out.split(b"\0") if p]
@@ -96,7 +99,11 @@ def tree(root):
         parts = p.split("/")
         if parts[0] == "ocos" and len(parts) > 2:
             sub[parts[1]] = sub.get(parts[1], 0) + 1
-    L = ["```", "%s/   <- repository root" % os.path.basename(root)]
+    # The label of the repository root is the project's name, never the name
+    # of the checkout: a release worktree would otherwise be named in a
+    # published document, and the file would differ from the committed one
+    # for that reason alone (so `--check` failed in a worktree).
+    L = ["```", "%s/   <- repository root" % ROOT_LABEL]
     names = sorted(top, key=lambda n: (not os.path.isdir(os.path.join(root, n)), n))
     for i, name in enumerate(names):
         last = i == len(names) - 1

@@ -1,0 +1,8 @@
+# help -a captured live from the release ISO (3.0.0-WP-11b-realtek-wired-nic-fix3, build 677) - 2026-12-26 07:35:44 +0800
+# ISO: 5aad523d315edf7d5299adb53dc57dd11520e6a622e13279565a1176e43dad55  /home/z/projects/OpenCubeOS/work/scratch-fix3/dist-677/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso
+capture_help_a: pages=16 header=316 rows=316 unique=316
+capture_help_a: wrote /home/z/projects/OpenCubeOS/work/scratch-fix3/guest-677/help-a-677.txt (316 rows, 16 pages)
+capture rc=0
+# compared with evidence/help_a_runtime.txt (the capture the command pages and the dictionaries were generated from):
+IDENTICAL line for line (318 lines)
+# registry rows in the live capture: 312

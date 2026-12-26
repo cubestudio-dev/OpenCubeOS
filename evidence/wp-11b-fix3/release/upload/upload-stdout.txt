@@ -1,0 +1,6 @@
+release created: id 497848140, tag v3.0.0-WP-11b-realtek-wired-nic-fix3, draft=False, prerelease=False, url=https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix3
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix3.iso            10332160 bytes  server digest sha256:5aad523d315edf7d5299adb53dc57dd11520e6a622e13279565a1176e43dad55  MATCHES-LOCAL
+ocse-3.0.0-WP-11b-realtek-wired-nic-fix3.iso                 5249024 bytes  server digest sha256:d4265ad9f30f75f5657dfb95194fab27df2611afc0c461a9844f27d2f95386b7  MATCHES-LOCAL
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz   1220316 bytes  server digest sha256:86ff64060bcf25706f8d43035d13f0ad14f78e9d34590d90a384f0c021c6c8d6  MATCHES-LOCAL
+opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-src.zip        18143185 bytes  server digest sha256:c7e9efebab362e9b4937e68d9966cc22288d8178f31b8377f2e9919bb244f36d  MATCHES-LOCAL
+assets on the release: 4; digests equal to the local files: 4; different: 0

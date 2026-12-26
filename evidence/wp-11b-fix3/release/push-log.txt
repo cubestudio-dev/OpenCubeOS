@@ -1,0 +1,60 @@
+# pushes of WP-11b-realtek-wired-nic-fix3 - one commit per push, >= 60 s apart (KI-WP11B-32) - times UTC
+# first sequence (local commits c844fbe4b 08266edc6 84905623d 1038a45f0, before the rebase): every push was REJECTED by the remote -
+#   non-fast-forward: the maintainer had put two commits on main (070f00a0c, 06cbe772a: the README carries a note instead of
+#   the status notice). Nothing reached the remote; no CI run can exist for those commits. The commits were rebased onto
+#   06cbe772a and the README follows the note; the sequence below is the real one.
+2026-12-25T22:26:25Z  hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+push rc=1 sha=c844fbe4b token last4=W0F4
+   CI: NO RUN
+2026-12-25T22:27:31Z  hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+push rc=1 sha=08266edc6 token last4=W0F4
+   CI: NO RUN
+2026-12-25T22:28:36Z  hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+push rc=1 sha=84905623d token last4=W0F4
+   CI: NO RUN
+2026-12-25T22:29:42Z  hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+push rc=1 sha=1038a45f0 token last4=W0F4
+   CI: NO RUN
+# pushes done - 2026-12-25T22:29:54Z
+
+
+# pushes of WP-11b-realtek-wired-nic-fix3 - one commit per push, >= 60 s apart - 2026-12-25T23:47:25Z
+2026-12-25T23:47:25Z  To https://github.com/cubestudio-dev/OpenCubeOS.git
+   06cbe772a..50bd03910  50bd03910 -> main
+push rc=0 sha=50bd03910 token last4=W0F4
+   CI: run=51866399874 status=queued conclusion=None created=2026-12-25T23:47:29Z
+2026-12-25T23:48:33Z  To https://github.com/cubestudio-dev/OpenCubeOS.git
+   50bd03910..88462738b  88462738b -> main
+push rc=0 sha=88462738b token last4=W0F4
+   CI: run=51866519867 status=queued conclusion=None created=2026-12-25T23:48:36Z
+2026-12-25T23:49:40Z  fatal: the remote end hung up unexpectedly
+Everything up-to-date
+push rc=1 sha=153e60841 token last4=W0F4
+   CI: NO RUN
+2026-12-25T23:51:32Z  To https://github.com/cubestudio-dev/OpenCubeOS.git
+   88462738b..bc5cbb193  bc5cbb193 -> main
+push rc=0 sha=bc5cbb193 token last4=W0F4
+# note written after the sequence was stopped (2026-12-26 07:52 +0800): the third push (153e60841) failed at the
+#   network level ("the remote end hung up unexpectedly", git rc=1); the remote was asked at once and still held
+#   88462738b, so nothing of that attempt reached it. The script of that time went on to the next commit, and
+#   the fourth push (bc5cbb193) therefore carried two commits, 153e60841 and bc5cbb193 - the one-commit rule
+#   was broken for 153e60841 by a network failure plus a script that did not stop (recorded, not repaired:
+#   the pushed history is not rewritten). The sequence was stopped after that push had returned; its CI line
+#   below was queried separately. scripts/fix3_push_seq.sh now stops on a failed push.
+   CI (queried separately, 2026-12-25T23:53Z): bc5cbb193 run=51866850600 in_progress (created 2026-12-25T23:51:37Z); 50bd03910 run=51866399874 success; 88462738b run=51866519867 success; 153e60841 NO RUN
+# pushes of WP-11b-realtek-wired-nic-fix3 - one commit per push, >= 60 s apart - 2026-12-25T23:52:50Z
+2026-12-25T23:52:50Z  To https://github.com/cubestudio-dev/OpenCubeOS.git
+   bc5cbb193..968729169  968729169 -> main
+push rc=0 sha=968729169 token last4=W0F4
+   CI: run=51866989865 status=in_progress conclusion=None created=2026-12-25T23:52:54Z
+# pushes done - 2026-12-25T23:53:03Z
+2026-12-25T23:53:11Z  (tag push, 21 s after the last commit push command of 23:52:50Z had returned - the
+                     spacing rule is for commits, and a tag push triggers no workflow run; scripts/fix2_push_tag.sh)
+To https://github.com/cubestudio-dev/OpenCubeOS.git
+ * [new tag]             v3.0.0-WP-11b-realtek-wired-nic-fix3 -> v3.0.0-WP-11b-realtek-wired-nic-fix3
+push-tag rc=0 tag=v3.0.0-WP-11b-realtek-wired-nic-fix3 -> 968729169b200fcc88d2759019eaef52fd86eeb8 tag object eef3a58f8089e9245ee909131e875a7977b06504 token last4=W0F4
+# pushes done - 2026-12-25T23:53:13Z

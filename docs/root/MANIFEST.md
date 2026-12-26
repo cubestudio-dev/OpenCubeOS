@@ -24,9 +24,9 @@ release of the 2.x world, kept for reference).
 OpenCubeOS/   <- repository root
 ├── .github/   <- the CI workflow definitions (GitHub Actions) (1 tracked files)
 ├── core/   <- a symlink to ocos/kernel kept for the old include paths (1 tracked files)
-├── docs/   <- the documentation center (EN + zh/ + data/, the generated JSON) built into the website's docs center (1637 tracked files)
+├── docs/   <- the documentation center (EN + zh/ + data/, the generated JSON) built into the website's docs center (1640 tracked files)
 ├── etc/   <- the default /etc content (opencube.conf, i18n/, lang/) (4 tracked files)
-├── evidence/   <- release and work-package evidence (runtime captures, battery logs, audits) (1241 tracked files)
+├── evidence/   <- release and work-package evidence (runtime captures, battery logs, audits) (1294 tracked files)
 ├── include/   <- definitions kept at the top level for the four components: oc_errno.h, the NTFS core, oc_part_core.c (one MBR/GPT parser), ocbl_state.h (9 tracked files)
 ├── interface/   <- boot_handoff.h: the boot hand-off contract (1 tracked files)
 ├── ocbl/   <- OCBL, the in-tree bootloader: bios/ (512-byte stage 1, the 16-bit trampoline), efi/ (the UEFI loader), common/ and the image scripts; built by ocbl.mk, not part of L0 (61 tracked files)
