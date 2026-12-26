@@ -1,0 +1,60 @@
+# excerpt of the final tools/build_release.sh run of WP-11b-fix4 (a detached worktree at 45d2af1e9; log last written at 14:30:58 +0800 on 2026-12-26; 1525 lines, 1692744 bytes - the full log is kept outside the repository in the delivery directory)
+# counted over the whole log: 'warning:' lines 0, error lines 0
+
+==============================================
+ build_release: 3.0.0-WP-11b-realtek-wired-nic-fix4  (deep=0)
+==============================================
+== [1/6] clean build (make all) ==
+mkdir -p <home>/projects/OpenCubeOS/work/wt-release/build
+make: CONFIG_TUI stamp -> n (registry will follow)
+...
+== [2/6] reproducible-check ==
+== reproducible-check: build 1/2 ==
+3ba5dae4d450b2c4745222b0729a100a909913818c76891968a11e2f97f18d73  <home>/projects/OpenCubeOS/work/wt-release/build/opencube.elf
+== reproducible-check: build 2/2 (clean again) ==
+reproducible-check: PASS - ELF byte-identical across two clean builds
+3ba5dae4d450b2c4745222b0729a100a909913818c76891968a11e2f97f18d73  <home>/projects/OpenCubeOS/work/wt-release/build/opencube.elf
+...
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+    BIOS boot gate: PASS (banner + L1 program run)
+  OVMF CODE: <home>/my-project/download/toolchain/usr/share/OVMF/OVMF_CODE_4M.fd
+--
+    ush> prompt reached                PASS
+    banner lines                       PASS
+    boot chain marker OCRMECL          PASS
+    L1 programs on the medium          PASS
+    real root medium mounted           PASS
+    L1 program `hello` ran             PASS
+    uname names the release            PASS
+    no kill/panic text                 PASS
+    UEFI boot gate (q35): PASS (banner + L1 program run)
+== [4/6] deep gates SKIPPED (run with --deep for a release) ==
+...
+placeholder check: 354 file(s) in scope (core set, changes since v3.0.0-WP-11b-realtek-wired-nic-fix3)
+placeholder check: PASS - no marker in 354 file(s) (8 sentence(s) exempt by placeholder_allow.txt)
+site_resolve_stats: 112 placeholder(s) resolved in out; keys used: 34; OK
+build.sh: done.
+...
+history.html: 0 placeholder(s) resolved
+index.html: 36 placeholder(s) resolved
+site_resolve_stats: 112 placeholder(s) resolved in out; keys used: 34; OK
+    out/index.html out/architecture.html out/download.html out/about.html out/history.html out/assets/ out/docs/ out/CNAME out/.nojekyll
+build.sh: done.
+==============================================
+ build_release: ALL GATES PASSED
+   version : 3.0.0-WP-11b-realtek-wired-nic-fix4
+   build   : 688
+   date    : 2026-12-26
+   artifacts:
+3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf  build/opencube.iso
+083b1cee39e37d00f8b85b78bf3c0af73b77294dfbf417cf5d62f8d005ba4ad7  dist/OpenCubeOS-src-3.0.0-WP-11b-realtek-wired-nic-fix4.zip
+fca78ca368a01ffedf4fb08eff7b438a58199ffcd55837a8298d5ecee8c366f0  dist/OpenCubeOS-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz
+ Next: tag 3.0.0-WP-11b-realtek-wired-nic-fix4, push, create the Release, deploy out/, sync wiki.
+==============================================

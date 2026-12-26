@@ -1,0 +1,4 @@
+all: exit=0 error=0 warning=0 lines=755 log=four-component-all.log.txt 45d2af1e9+worktree
+ocbl-bios: exit=0 error=0 warning=0 lines=42 log=four-component-ocbl-bios.log.txt 45d2af1e9+worktree
+ocse-elf: exit=0 error=0 warning=0 lines=101 log=four-component-ocse-elf.log.txt 45d2af1e9+worktree
+ocire-kernel: exit=0 error=0 warning=0 lines=34 log=four-component-ocire-kernel.log.txt 45d2af1e9+worktree

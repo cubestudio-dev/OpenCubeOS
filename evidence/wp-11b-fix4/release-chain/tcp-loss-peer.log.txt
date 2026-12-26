@@ -1,0 +1,24 @@
+   0.000 peer listening on 127.0.0.1:4799 (ip 192.168.78.1, serves tcp/8905, drop-syn 0, drop-seg 3,9,20,100,300,500,650)
+   0.146 qemu connected
+  15.788 ARP request for 192.168.78.1 -> reply
+  15.788 SYN seq=4096 -> SYN-ACK (syns seen so far: 1)
+  15.791 handshake complete (ack=1931180629)
+  15.792 serve seed=4660 mib=1
+  15.793 DROP data seg 3 seq=1931183549 len=1460
+  15.796 RETX seq=1931183549 (offset 2920) len=1460 (2 duplicate ACKs' edge)
+  15.798 DROP data seg 9 seq=1931192309 len=1460
+  15.799 RETX seq=1931192309 (offset 11680) len=1460 (2 duplicate ACKs' edge)
+  15.803 DROP data seg 20 seq=1931208369 len=1460
+  15.805 RETX seq=1931208369 (offset 27740) len=1460 (2 duplicate ACKs' edge)
+  15.833 DROP data seg 100 seq=1931325169 len=1460
+  15.835 RETX seq=1931325169 (offset 144540) len=1460 (2 duplicate ACKs' edge)
+  15.898 DROP data seg 300 seq=1931617169 len=1460
+  15.899 RETX seq=1931617169 (offset 436540) len=1460 (2 duplicate ACKs' edge)
+  15.973 DROP data seg 500 seq=1931909169 len=1460
+  15.974 RETX seq=1931909169 (offset 728540) len=1460 (2 duplicate ACKs' edge)
+  16.028 DROP data seg 650 seq=1932128169 len=1460
+  16.029 RETX seq=1932128169 (offset 947540) len=1460 (2 duplicate ACKs' edge)
+  16.030 RETX seq=1932128169 (offset 947540) len=1460 (2 duplicate ACKs' edge)
+  16.054 all data acknowledged -> FIN seq=1932229205
+  16.055 FIN from the guest -> FIN-ACK
+  16.055 stats: [('ack', 698), ('arp-req', 1), ('dropped-seg', 7), ('dup-ack', 23), ('fin', 1), ('retx', 8), ('window-update', 567)]; data segments sent 719, retransmitted 8, bytes 1048576

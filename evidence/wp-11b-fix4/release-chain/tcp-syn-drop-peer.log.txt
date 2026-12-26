@@ -1,0 +1,10 @@
+   0.000 peer listening on 127.0.0.1:4709 (ip 192.168.78.1, serves tcp/8905, drop-syn 1, drop-seg )
+   0.147 qemu connected
+  15.781 ARP request for 192.168.78.1 -> reply
+  15.782 DROP SYN #1 seq=4096
+  16.728 SYN seq=4096 -> SYN-ACK (syns seen so far: 2)
+  16.731 handshake complete (ack=638385957)
+  16.731 serve seed=4660 mib=1
+  17.048 all data acknowledged -> FIN seq=639434533
+  17.049 FIN from the guest -> FIN-ACK
+  17.049 stats: [('ack', 719), ('arp-req', 1), ('dropped-syn', 1), ('fin', 1), ('window-update', 536)]; data segments sent 719, retransmitted 0, bytes 1048576

@@ -1,0 +1,27 @@
+tx  udp_len= 308 (even)  checksum=936f  computed=936f  valid        0.0.0.0:68 -> 255.255.255.255:67
+rx  udp_len= 556 (even)  checksum=52c5  computed=52c5  valid        255.255.255.255:68 -> 10.0.2.2:67
+tx  udp_len= 264 (even)  checksum=7d87  computed=7d87  valid        0.0.0.0:68 -> 255.255.255.255:67
+rx  udp_len= 556 (even)  checksum=4fc5  computed=4fc5  valid        255.255.255.255:68 -> 10.0.2.2:67
+tx  udp_len=  37 (odd)  checksum=1c3b  computed=1c3b  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=8338  computed=8338  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  37 (odd)  checksum=6bbd  computed=6bbd  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=d2ba  computed=d2ba  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=a0b5  computed=a0b5  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=74ee  computed=74ee  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  34 (even)  checksum=ced3  computed=ced3  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  50 (even)  checksum=a30c  computed=a30c  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  37 (odd)  checksum=bfde  computed=bfde  valid        10.0.2.15:1077 -> 10.0.2.3:53
+rx  udp_len=  69 (odd)  checksum=26dc  computed=26dc  valid        10.0.2.15:1077 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=955f  computed=955f  valid        10.0.2.15:2101 -> 10.0.2.3:53
+rx  udp_len= 106 (even)  checksum=6a7c  computed=6a7c  valid        10.0.2.15:2101 -> 10.0.2.3:53
+tx  udp_len=  35 (odd)  checksum=be04  computed=be04  valid        10.0.2.15:4149 -> 10.0.2.3:53
+rx  udp_len= 265 (odd)  checksum=50bf  computed=50bf  valid        10.0.2.15:4149 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=2be1  computed=2be1  valid        10.0.2.15:5173 -> 10.0.2.3:53
+rx  udp_len= 478 (even)  checksum=b394  computed=b394  valid        10.0.2.15:5173 -> 10.0.2.3:53
+tx  udp_len=  36 (even)  checksum=eb2b  computed=eb2b  valid        10.0.2.15:6197 -> 10.0.2.3:53
+rx  udp_len= 148 (even)  checksum=43c4  computed=43c4  valid        10.0.2.15:6197 -> 10.0.2.3:53
+tx  udp_len=  54 (even)  checksum=6181  computed=6181  valid        10.0.2.15:7221 -> 10.0.2.3:53
+rx  udp_len=  92 (even)  checksum=b600  computed=b600  valid        10.0.2.15:7221 -> 10.0.2.3:53
+
+tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4
+rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0)

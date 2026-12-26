@@ -1,0 +1,3 @@
+ISO staged by tools/build_release.sh (dist/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso): 3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf
+ISO rebuilt by the four-component check (build/opencube.iso): 3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf
+the two builds produced the same ISO: YES - the chain boots the release ISO

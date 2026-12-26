@@ -1,0 +1,6 @@
+# homepage screenshots re-shot from the staged release asset - 2026-12-26 15:22:28 +0800
+# ISO: 3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf  <home>/projects/OpenCubeOS/work/scratch-fix4/dist-688/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso
+shot-bios.png: (800, 600) -> <home>/projects/OpenCubeOS/work/scratch-fix4/guest-688/shots/shot-bios.png
+shot-uefi.png: (800, 600) -> <home>/projects/OpenCubeOS/work/scratch-fix4/guest-688/shots/shot-uefi.png
+reshoot rc=0
+# archived as evidence/wp-11b-fix4/screenshots/shot-bios-688.png and shot-uefi-688.png (this version's capture)

@@ -1522,5 +1522,17 @@
   "status": "Reserved",
   "note": "found in the reference audit of the 21 old download paths (spec 4.6): the ISO column of the 'Previous releases' table of the download page (website/assets/app.js) links `downloads/opencube-<version>.iso` for every row unless the row carries iso_url; only the current release and the five versions of the history download area have a file there (three sampled paths answer 404); those five carry iso_url to their archive copies since this package (measured 200); the fallback of the other rows is unchanged - outside the six items; Reserved",
   "note_zh": "核对 21 条旧下载路径的引用关系时发现（规格 4.6）：下载页“历史版本”表的 ISO 列对每一行链接 `downloads/opencube-<version>.iso`（行带 `iso_url` 时用其值）；站点上只有当前版本与历史下载区的五个版本有对应文件（抽查三个路径为 404）；这五个版本自本包起带 `iso_url` 指向历史下载区的副本（实测 200）；其余行的回退链接未改——不在六项范围之内；立项，未修"
+ },
+ {
+  "new_id": "WP-refactor-to-nak-architecture_WP-11b-fix4-P3-53-draft-release-not-publicly-visible-Reserved",
+  "old_id": "-",
+  "owner": "WP-refactor-to-nak-architecture",
+  "found": "WP-11b-fix4",
+  "level": "P3",
+  "number": "53",
+  "slug": "draft-release-not-publicly-visible",
+  "status": "Reserved",
+  "note": "recorded while closing the 3.0.0-NAK item (spec 4.7): the GitHub Release 445287333 (tag v3.0.0-NAK, four assets of 2026-11-14) is a draft and stays one - not deleted, its assets untouched; measured on 2026-12-26: the public API answers 404 by tag, the public list holds 0 drafts, the tag's page seen without a login shows the annotated tag and not the Release, the authenticated list returns the draft (evidence/wp-11b-fix4/nak-draft/visibility.txt); the site's history page and the history index state the status; whether the Release is published or stays a draft is the maintainer's decision - Reserved",
+  "note_zh": "处理 3.0.0-NAK 一项收尾时登记（规格 4.7）：GitHub Release 445287333（标签 `v3.0.0-NAK`，2026-11-14 的四个资产）是草稿并保持为草稿——没有删除，资产未动；2026-12-26 实测：公开 API 按标签查询为 404，公开列表里草稿为 0 条，不登录看到的标签页面是注释标签的页面而不是 Release，带凭据的列表查询返回该草稿（`evidence/wp-11b-fix4/nak-draft/visibility.txt`）；站点的历史页与历史索引写明状态；这个 Release 是发布还是保持草稿由维护者决定——已立项，未修"
  }
 ]

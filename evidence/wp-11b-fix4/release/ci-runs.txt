@@ -1,0 +1,12 @@
+# workflow runs of the pushes of WP-11b-realtek-wired-nic-fix4 - read from the Actions API on 2026-12-26T07:46:11Z
+# one push per commit, at least 60 s apart (evidence/wp-11b-fix4/release/push-log.txt); a run is 'success' or it is named as it is
+  run          commit     status       conclusion started                updated
+  51916183616  91924c834  completed    success    2026-12-26T07:34:13Z   2026-12-26T07:36:59Z
+  51916353548  bfbbc22cf  completed    success    2026-12-26T07:35:50Z   2026-12-26T07:38:20Z
+  51916520179  e22139105  completed    success    2026-12-26T07:37:28Z   2026-12-26T07:40:03Z
+  51916630452  2d9ec2c40  completed    success    2026-12-26T07:38:35Z   2026-12-26T07:41:17Z
+  51916739101  5fd64ffe0  completed    success    2026-12-26T07:39:42Z   2026-12-26T07:42:29Z
+  51916856927  f2c49bfcf  completed    success    2026-12-26T07:40:49Z   2026-12-26T07:43:33Z
+  51916989631  61991b6af  completed    success    2026-12-26T07:42:05Z   2026-12-26T07:44:15Z
+  51917103775  45d2af1e9  completed    success    2026-12-26T07:43:12Z   2026-12-26T07:45:38Z
+RESULT: 8 of 8 run(s) completed with conclusion 'success'
