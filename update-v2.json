@@ -1,14 +1,14 @@
 {
-    "version": "3.0.0-WP-11b-realtek-wired-nic-fix2",
-    "build": 660,
+    "version": "3.0.0-WP-11b-realtek-wired-nic-fix3",
+    "build": 677,
     "time": "2026-12-25",
-    "changes": "Second supplementary package: the gates read each program's own verdict; the boot without programs (two root causes) and Q35 without programs are fixed; every IPv4 UDP datagram carries its checksum; /tmp is writable on every boot.",
+    "changes": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues.",
     "description": {
-        "en": "Second supplementary package: the gates read each program's own verdict; the boot without programs (two root causes) and Q35 without programs are fixed; every IPv4 UDP datagram carries its checksum; /tmp is writable on every boot.",
-        "zh": "第二个补充整改包：门禁读每个程序自己的结论；启动无程序（两个根因）与 Q35 无程序已修复；UDP 数据报带校验和；每次启动 /tmp 可写。"
+        "en": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues.",
+        "zh": "3.0.0-WP-11b-realtek-wired-nic-fix3 release. See the GitHub release note for the full change list, new interfaces and known issues."
     },
     "changes_v2_url": "https://ocos.cubestudio.cn/update-v2.json",
-    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix2-update.tar.gz",
-    "package_sha256": "a9c7fc9162ac6c99b80fbeb6bb4cddd81c46dc6479fc4bc258af01d8e45414fe",
-    "package_size": 1220971
+    "package_url": "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix3-update.tar.gz",
+    "package_sha256": "86ff64060bcf25706f8d43035d13f0ad14f78e9d34590d90a384f0c021c6c8d6",
+    "package_size": 1220316
 }

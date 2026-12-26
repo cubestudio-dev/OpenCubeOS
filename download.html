@@ -53,23 +53,23 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <div class="wrap">
   <div class="dl-head">
     <h1 data-i18n="dl.h1">Download</h1>
-    <p class="sub" data-i18n-html="dl.sub">Two channels: the <b>3.0.0 release line</b> (the L0/L1 world, boot-stack milestone) and the <b>2.2.0 stable release</b>. Every asset's SHA256 is listed - verify what you download: <code>sha256sum &lt;file&gt;</code>.</p>
+    <p class="sub" data-i18n-html="dl.sub">Two views: the <b>3.0.0 release line</b> (all four assets of this release) and the <b>main assets</b> of the same release. Every asset's SHA256 is listed - verify what you download: <code>sha256sum &lt;file&gt;</code>.</p>
     <div class="dl-tabs seg" role="group" aria-label="Release channel">
-      <button type="button" id="tab-dev" class="active" aria-pressed="true" data-i18n="dl.tab.dev">Development preview</button>
-      <button type="button" id="tab-stable" aria-pressed="false" data-i18n="dl.tab.stable">Stable release</button>
+      <button type="button" id="tab-dev" class="active" aria-pressed="true" data-i18n="dl.tab.dev">3.0.0 release line</button>
+      <button type="button" id="tab-stable" aria-pressed="false" data-i18n="dl.tab.stable">Current release</button>
     </div>
   </div>
 
   <!-- ============ channel: 3.0.0 release line (WP-boot-stack-vmware-and-nak-rebase) ============ -->
   <div id="panel-dev">
     <section class="section" style="padding-top:26px">
-      <h2 data-i18n="dl.dev.h2"><span class="oc-ver">3.0.0</span></h2>
-      <p class="sub" data-i18n-html="dl.dev.sub">The current 3.0.0 milestone: a from-scratch ACPI core with a full AML interpreter, SMBIOS parsing, and real peripheral-bus controllers behind the P2SB bridge (GPIO, SPI flash, 16550 UART, LPC). Boot the ISO in QEMU (<code>-cdrom</code>) or write it to USB. See the <a id="dl-release-link" href="https://github.com/cubestudio-dev/OpenCubeOS/releases" rel="noopener">release page</a>.</p>
+      <h2 data-i18n="dl.dev.h2">3.0.0 release line</h2>
+      <p class="sub" data-i18n-html="dl.dev.sub">Current release <span class="oc-ver">3.0.0</span>: what it changed is in the Release notes (linked below) and on the History page.</p>
       <div class="dl-grid">
         <div class="dl-card" id="card-dev-oc">
           <div class="type" data-i18n="dl.dev.oc.type">Bootable ISO - the OS</div>
           <h3 id="dev-oc-name">opencube-<span class="oc-filever">3.0.0</span>.iso</h3>
-          <p class="desc" data-i18n-html="dl.dev.oc.desc">Hybrid BIOS + UEFI image (4.2 MiB). Boots through OCBL into the ring-3 ush shell - the 3.0.0 release line (boot-stack milestone).</p>
+          <p class="desc" data-i18n-html="dl.dev.oc.desc">Hybrid BIOS + UEFI image. Boots through OCBL into the ring-3 ush shell - the current 3.0.0 release.</p>
           <div class="meta"><span data-i18n="dl.size">Size:</span> <b id="dev-oc-size">-</b></div>
           <div class="sha" id="dev-oc-sha">-</div>
           <a class="btn btn-primary" id="dev-oc-url" href="#" data-i18n="dl.dev.oc.btn">⬇️ Download ISO</a>
@@ -77,7 +77,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         <div class="dl-card" id="card-dev-ocse">
           <div class="type" data-i18n="dl.dev.ocse.type">Install medium - OCSE</div>
           <h3 id="dev-ocse-name">ocse-<span class="oc-filever">3.0.0</span>.iso</h3>
-          <p class="desc" data-i18n-html="dl.dev.ocse.desc">The OCSE install environment, rebuilt at this milestone (the WP-07-era link stubs fixed): the 9-step GUI install wizard and OCSECL, en/zh - every wizard mutation is a real OCSECL command. Installs OCBL + OCOS onto a disk that then boots to ush.</p>
+          <p class="desc" data-i18n-html="dl.dev.ocse.desc">The OCSE install environment: the 9-step GUI install wizard and OCSECL, en/zh - every wizard mutation is a real OCSECL command. Installs OCBL + OCOS onto a disk that then boots to ush.</p>
           <div class="meta"><span data-i18n="dl.size">Size:</span> <b id="dev-ocse-size">-</b></div>
           <div class="sha" id="dev-ocse-sha">-</div>
           <a class="btn btn-ghost" id="dev-ocse-url" href="#" data-i18n="dl.dev.ocse.btn">⬇️ Download ISO</a>
@@ -85,7 +85,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         <div class="dl-card" id="card-dev-ota">
           <div class="type" data-i18n="dl.dev.ota.type">OTA update package</div>
           <h3 id="dev-ota-name">opencube-<span class="oc-filever">3.0.0</span>-update.tar.gz</h3>
-          <p class="desc" data-i18n-html="dl.dev.ota.desc">Update package for a running system: <code>checkupdate</code> fetches the <a href="update.json">manifest</a>, verification is SHA256 + signature, install goes to the inactive A/B slot. This channel's package carries the vmware-input-fix-and-ocse-sync release.</p>
+          <p class="desc" data-i18n-html="dl.dev.ota.desc">Update package for a running system: <code>checkupdate</code> fetches the <a href="update.json">manifest</a>, verification is SHA256 + signature, install goes to the inactive A/B slot.</p>
           <div class="meta"><span data-i18n="dl.size">Size:</span> <b id="dev-ota-size">-</b></div>
           <div class="sha" id="dev-ota-sha">-</div>
           <a class="btn btn-ghost" id="dev-ota-url" href="#" data-i18n="dl.dev.ota.btn">⬇️ Download package</a>
@@ -93,7 +93,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
         <div class="dl-card" id="card-dev-src">
           <div class="type" data-i18n="dl.dev.src.type">Source (.zip)</div>
           <h3 id="dev-src-name">opencube-<span class="oc-filever">3.0.0</span>-src.zip</h3>
-          <p class="desc" data-i18n-html="dl.dev.src.desc">The deterministic source zip of this milestone: the full tree (kernel, boot chain, docs, tests, evidence) as built for the release - the same commit always rebuilds the same bytes.</p>
+          <p class="desc" data-i18n-html="dl.dev.src.desc">The deterministic source zip of this release: the full tree (kernel, boot chain, docs, tests, evidence) as built for the release - the same commit always rebuilds the same bytes.</p>
           <div class="meta"><span data-i18n="dl.size">Size:</span> <b id="dev-src-size">-</b></div>
           <div class="sha" id="dev-src-sha">-</div>
           <a class="btn btn-ghost" id="dev-src-url" href="#" data-i18n="dl.dev.src.btn">⬇️ Download source</a>
@@ -111,13 +111,13 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
   <!-- ============ channel: stable release (2.2.0) ============ -->
   <div id="panel-stable" hidden>
     <section class="section" style="padding-top:26px">
-      <h2><span data-i18n="dl.stable.h2a">2.2.0 - the stable release</span> <span class="v" id="dl-version">-</span></h2>
-      <p class="sub" data-i18n-html="dl.stable.sub">The last formal release of the 2.x line &middot; build <span class="v" id="dl-build">-</span> &middot; <span id="dl-date">-</span>. The 2.x world (recovery shell included) - kept for reference and real-hardware stability.</p>
+      <h2><span data-i18n="dl.stable.h2a">Current release</span> <span class="v" id="dl-version">-</span></h2>
+      <p class="sub" data-i18n-html="dl.stable.sub">Build <span class="v" id="dl-build">-</span> &middot; <span id="dl-date">-</span>. The three main assets of this release; the install medium (OCSE) is on the first tab.</p>
       <div class="dl-grid">
         <div class="dl-card" id="card-iso">
           <div class="type" data-i18n="dl.iso.type">Bootable ISO</div>
           <h3 id="iso-name">-</h3>
-          <p class="desc" data-i18n-html="dl.iso.desc">Hybrid BIOS + UEFI image (~12 MiB). Boot it in QEMU (<code>-cdrom</code>) or write it to a USB stick for real hardware.</p>
+          <p class="desc" data-i18n-html="dl.iso.desc">Hybrid BIOS + UEFI image. Boot it in QEMU (<code>-cdrom</code>) or write it to a USB stick for real hardware.</p>
           <div class="meta"><span data-i18n="dl.size">Size:</span> <b id="iso-size">-</b></div>
           <div class="sha" id="iso-sha">-</div>
           <a class="btn btn-primary" id="iso-url" href="#" data-i18n="dl.iso.btn">⬇️ Download ISO</a>

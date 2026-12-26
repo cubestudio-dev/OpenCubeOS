@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 cubestudio-dev <cubestudio@qq.com> -->
-<!-- Open Cube OS release history page - one row per real git tag of the
-     3.0.0 phase (newest first). The rows are NOT hand-kept markup: the
-     inline script renders them from assets/history-data.js, which is
-     derived from `git tag` + the tag's own commit date/summary. A release
-     therefore can never drift from the data file, and the data file can
-     never claim a version that is not a tag. -->
+<!-- Open Cube OS release history page - one row per published GitHub
+     Release (newest first) plus the seven archaeology releases. The rows are
+     NOT hand-kept markup: the inline script renders them from
+     assets/history-data.js, which tools/gen_history_data.py generates from
+     docs/data/releases.json (the Releases API) and the bilingual summaries.
+     A release therefore can never drift from the data file, and the data
+     file can never claim a version that is not a Release. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.history">History - Open Cube OS</title>
-<meta name="description" content="The complete 3.0.0-phase release history of Open Cube OS: every work package as a real git tag, its date, and what it actually changed.">
+<meta name="description" content="The complete release history of Open Cube OS: every published GitHub Release with its date and what it actually changed, plus the seven archaeology releases.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3C/text%3E%3C/svg%3E">
 <script>
@@ -52,16 +53,16 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
 <div class="wrap">
   <div class="dl-head">
     <h1 data-i18n="hist.h1">Release history</h1>
-    <p class="sub" data-i18n-html="hist.sub">Every work package of the <b>3.0.0 phase</b>, newest first. Each entry is a real git tag in <code>cubestudio-dev/OpenCubeOS</code>: the date is that tag's commit date and the summary says what the package actually changed. Run <code>git show v&lt;version&gt;</code> to read it yourself.</p>
+    <p class="sub" data-i18n-html="hist.sub">Every published GitHub Release of <code>cubestudio-dev/OpenCubeOS</code>, newest first, plus the seven archaeology releases WP-01 … WP-07, which predate the first Release. The date is the Release date; the summary says what the package actually changed.</p>
     <p class="sub"><span data-i18n="hist.count">Packages recorded</span>: <b id="hist-count">-</b> &middot; <span data-i18n="hist.current">current</span>: <b id="hist-current">-</b></p>
   </div>
 
   <section class="section" style="padding-top:26px">
     <ol class="timeline" id="hist-list"></ol>
-    <!-- WP-version-release-and-history-encyclopedia 4.2: pagination. The
-         full archive is 98 entries; rendering them all at once makes the
-         page a scroll wall and the ancient WP-01 row unreachable. Ten per
-         page, with a numbered pager and prev/next. -->
+    <!-- Pagination: the archive is too long to render at once (a scroll
+         wall, and the oldest row unreachable). Ten per page, with a numbered
+         pager and prev/next; the page count follows the data file at run
+         time, so it never states a number of its own. -->
     <nav class="pager" id="hist-pager" aria-label="History pages"></nav>
   </section>
 </div>
@@ -109,9 +110,8 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
  * the page can never list a version that is not a real release. Re-renders
  * on a language switch ([data-lang] click) because the summary is bilingual.
  *
- * WP-version-release-and-history-encyclopedia 4.2: the archive now spans the
- * whole project (WP-01 from 2026-09-17 through today, 98 entries), so the
- * list is paginated ten per page. Entries that have a GitHub Release carry a
+ * The archive spans the whole project, so the list is paginated ten per
+ * page. Entries that have a GitHub Release carry a
  * link straight to it; the seven archaeology-only entries (WP-01..WP-07,
  * which predate the first GitHub Release) are marked as such instead of
  * linking somewhere that would 404. */
