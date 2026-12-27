@@ -218,3 +218,7 @@ Apache 2.0 - see [LICENSE](LICENSE). Every source file carries
 `SPDX-License-Identifier: Apache-2.0`.
 
 Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
+
+## AI Statement
+
+This project is being advanced with AI-assisted development.
