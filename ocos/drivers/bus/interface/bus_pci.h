@@ -256,11 +256,15 @@ int bus_pci_write_config16(u8 bus, u8 dev, u8 func, u16 offset, u16 value);
  * value in the low byte is ignored by the hardware. For those, the bus
  * layer must emit a true 8-bit cycle.
  *
- * These two entry points do that on the legacy mechanism (the PCI spec's
- * byte-enable capability). Under ECAM the architecture has no sub-dword
- * cycles, so the request falls back to the same read-modify-write the
- * narrow accessors use - and bus_pci_access_for() tells the caller which
- * mechanism answered. */
+ * These two entry points do that. Sub-dword requests (1 or 2 bytes) are
+ * issued through the legacy port pair - the PCI spec's byte-enable
+ * capability - whether or not ECAM covers the bus: memory-mapped config
+ * space has no sub-dword cycles, and its read-modify-write emulation
+ * hands such a device a 4-byte cycle that the register ignores (the
+ * 6300ESB relay disarm was lost exactly this way on an ECAM machine).
+ * The legacy pair coexists with MMCONFIG on every x86 platform. Dword
+ * requests use whichever mechanism covers the bus; bus_pci_access_for()
+ * tells the caller which. */
 int bus_pci_read_config_width(u8 bus, u8 dev, u8 func, u16 offset,
                               int width, u32 *out);
 int bus_pci_write_config_width(u8 bus, u8 dev, u8 func, u16 offset,
@@ -397,6 +401,15 @@ bus_pci_irq_mode_t bus_pci_irq_mode(const bus_pci_dev_t *dev);
 /* ------------------------------------------------------------------ */
 /* Initialisation + WP-08 integration                                  */
 /* ------------------------------------------------------------------ */
+
+/* The boot-path scan (kmain step 1a-2, right after acpi_init and before
+ * the boot-state monitor): picks the access mechanism, walks the bus into
+ * the static early table and sizes/maps the BARs. Publishes nothing (the
+ * device tree and the allocator do not exist yet; bus_pci_rebind_heap()
+ * moves the table once they do). Returns the device count. This is the
+ * scan the 6300ESB watchdog relay is found by - without it the watchdog
+ * is reported absent and an armed relay resets the machine unattended. */
+int bus_pci_early_init(void);
 
 /* Initialise the bus layer: pick the access mechanism (ECAM when an
  * MCFG window exists and validates, else legacy I/O), enumerate the

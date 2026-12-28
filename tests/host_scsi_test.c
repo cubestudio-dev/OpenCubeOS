@@ -39,6 +39,11 @@ void *kmalloc(unsigned long long size) { return malloc(size); }
 void  kfree(void *p)                   { free(p); }
 u64   core_timer_now_ms(void)          { return 0; }
 void  screen_console_puts(const char *s) { fputs(s, stdout); }
+/* WP-11b-fix5 (K-01): drv_storage_scsi.c calls the partition layer's
+ * driver_block_part_unregister_children() since WP-10d.  The partition layer
+ * (ocos/services/block/src/svc_block_part.c) is not part of this host build,
+ * where the block layer itself is stubbed below, so the call is stubbed. */
+int  driver_block_part_unregister_children(int parent_idx) { (void)parent_idx; return 0; }
 
 /* the blk layer is stubbed: we record what the SCSI core binds     */
 static char     blk_last_name[32];

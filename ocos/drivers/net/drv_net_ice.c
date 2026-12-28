@@ -25,29 +25,28 @@
  *   - RSS key/LUT programming through the AQ commands Set RSS Key
  *     (0x0B02) and Set RSS LUT (0x0B03), datasheet 7.10.5.
  *
- * What is NOT implemented, and why - stated here rather than faked:
- *   - The E810 LAN data path.  On this device the transmit side is
- *     driven by the Tx Comm Scheduler doorbell (QTX_COMM_DBELL,
- *     0x002C0000 + 4*DBQM) and the receive side by QRX_CTRL/QRX_TAIL/
- *     QRX_CONTEXT plus a completion-queue chain (GLCOMM_CQ_CTL /
- *     GLTCLAN_CQ_CNTX*).  Bringing that up correctly requires the queue
- *     context layout, the CQ context layout and the LAN Tx/Rx queue
- *     "Add Queues" AQ command encoding (Add Tx-Queues 0x0C30, Add Rx-
- *     Queues in the same family), and those tables are spread over the
- *     2750-page datasheet in a form this session's text extraction did
- *     NOT fully recover (the QTX_TAIL/QINT_RQCTL rows are absent from
- *     the extracted register summary).  Writing those offsets from
- *     memory would violate WP-11a section 4.2 ("严禁凭记忆写代码") and
- *     section 9.  Therefore this driver does NOT transmit or receive,
- *     and it does NOT register a data-path NIC.
+ * What is implemented on a cited-but-unmeasured basis (真机待验):
+ *   - The E810 LAN data path, added at the WP-11a close-out: Rx queue
+ *     static contexts (QRX_CONTEXT, Table 10-13) with queue enable,
+ *     Tx descriptor rings with the Tx Comm Scheduler completion queue
+ *     (GLTCLAN_CQ_CNTX, 13.2.2.25.2 / .3), descriptor DD as the
+ *     completion signal (10.4.2 / 10.5.3.1), and the send / receive
+ *     operations built on them.  The earlier text here said the data
+ *     path was deliberately not implemented; that stopped being true
+ *     when the rings were written (WP-11b-realtek-wired-nic-fix5
+ *     corrected this comment to match the code).  Every offset and
+ *     field position is cited in the scope line that
+ *     driver_nic_ice_print_state() prints; none has been measured on
+ *     a device.
  *   - QEMU has no ice model and this sandbox has no E810 silicon, so no
  *     dynamic test of this driver is possible at all.
  *
- * Consequence, recorded in KNOWN_ISSUES.md as 真机待验: the E810 family
- * is COVERED at the identification / AQ / MAC / MSI-X / RSS-config layer
- * and explicitly NOT covered at the datapath layer.  That is a真实
- * statement; claiming otherwise would be the fabricated-PASS failure
- * this project has already been burned by once.
+ * Consequence, recorded in KNOWN_ISSUES.md as RealHW-Pending
+ * (WP-11a-P1-07): the E810 family is COVERED at the identification /
+ * AQ / MAC / MSI-X / RSS-config layer and at the datapath layer on
+ * cited-but-unmeasured offsets.  That is a true statement; claiming a
+ * verified datapath would be the fabricated-PASS failure this project
+ * has already been burned by once.
  *
  * ============== REGISTER CITATIONS (E810 Rev 2.8) ==============
  * Converted with pdftotext -layout to /tmp/e810.txt (351180 lines).
@@ -918,7 +917,7 @@ int driver_nic_ice_init(driver_pci_dev_t *pdev) {
     u64_to_hex(func, n, 1); strcat(line, n);
     strcat(line, " id=0x");
     u64_to_hex(d->device_id, n, 4); strcat(line, n);
-    strcat(line, " [AQ+MAC+MSIX only, datapath 真机待验]\n");
+    strcat(line, " [AQ+MAC+MSI-X+datapath, 真机待验]\n");
     screen_console_puts(line);
     return 0;
 }

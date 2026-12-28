@@ -33,6 +33,7 @@
  * (defined below, after its string helpers). */
 static int ota_update_remote_is_newer(const char *remote_ver, u64 remote_build);
 #include "core_lib_string.h"
+#include "svc_time_rtc.h"    /* core_rtc_unix_now: manifest cache-busting (K-03) */
 
 #include <stdint.h>
 #include "version_gen.h"   /* WP-10-tui-qa: version recompile trigger (Makefile note) */
@@ -269,6 +270,39 @@ static int ota_update_http_status_code(const char *hdr) {
     int code = 0;
     while (*sp >= '0' && *sp <= '9') code = code * 10 + (*sp++ - '0');
     return code;
+}
+
+/* WP-11b-fix5 (K-03): the manifests have FIXED names (update.json,
+ * update-v2.json) and are served through a CDN / proxies that answer
+ * from cache for up to the resource's max-age (the site sends 600 s).
+ * After a release the cached manifest still names the package of the
+ * release before, whose site path has moved - the client then fetched a
+ * 404 for a freshly renamed asset. A per-request query (the unix clock)
+ * makes every fetch a distinct resource for every conforming cache, so
+ * the check always sees the manifest as published, never a cached copy.
+ * A configured URL that already carries a query is extended with '&'. */
+static void ota_update_url_fresh(const char *url, char *out, int cap) {
+    int n = 0;
+    while (url[n] && n < cap - 28) {
+        out[n] = url[n];
+        n++;
+    }
+    if (n > 0 && out[n - 1] == '/') n--;         /* ".../update.json/" */
+    char sep = '?';
+    for (int k = 0; k < n; k++) if (out[k] == '?') { sep = '&'; break; }
+    out[n++] = sep;
+    out[n++] = '_';
+    out[n++] = '=';
+    /* decimal unix seconds, written without a library */
+    u64 t = (u64)core_rtc_unix_now();
+    char tmp[20];
+    int d = 0;
+    do {
+        tmp[d++] = (char)('0' + (t % 10u));
+        t /= 10u;
+    } while (t && d < (int)sizeof(tmp));
+    while (d > 0 && n < cap - 1) out[n++] = tmp[--d];
+    out[n] = 0;
 }
 
 /* Fetch url, copy the response body into body (NUL-terminated).
@@ -557,7 +591,9 @@ int ota_update_fetch_changes_v2(const char *v2url, char *out, int outcap) {
 
     char *v2body = (char *)kmalloc(2048);
     if (!v2body) return OC_UPDATE_E_BUFSIZE;
-    int blen = ota_update_http_get_body(v2url, v2body, 2048);
+    char v2fresh[192 + 32];
+    ota_update_url_fresh(v2url, v2fresh, (int)sizeof(v2fresh));   /* cache-busted (K-03) */
+    int blen = ota_update_http_get_body(v2fresh, v2body, 2048);
     int rc = (blen >= 0) ? -1 : blen;          /* blen<0: transport error */
     if (blen >= 0) {
         char *tmp = (char *)kmalloc(1024);
@@ -634,9 +670,12 @@ int ota_update_check(ota_update_info_t *out) {
         return OC_UPDATE_E_CONFIG;
     }
 
-    /* 2. fetch manifest body (scheme decides HTTP vs HTTPS) */
+    /* 2. fetch manifest body (scheme decides HTTP vs HTTPS); fetched
+     * cache-busted (K-03), never from a CDN's stale copy */
     char body[2048];
-    int blen = ota_update_http_get_body(url, body, (int)sizeof(body));
+    char url_fresh[OC_CONFIG_VAL_MAX + 32];
+    ota_update_url_fresh(url, url_fresh, (int)sizeof(url_fresh));
+    int blen = ota_update_http_get_body(url_fresh, body, (int)sizeof(body));
     if (blen < 0) return blen;
 
     /* 3. parse JSON fields */
@@ -758,7 +797,9 @@ int ota_update_check_pkg(ota_update_pkg_info_t *out) {
     }
 
     char body[2048];
-    int blen = ota_update_http_get_body(url, body, (int)sizeof(body));
+    char url_fresh[OC_CONFIG_VAL_MAX + 32];   /* cache-busted (K-03) */
+    ota_update_url_fresh(url, url_fresh, (int)sizeof(url_fresh));
+    int blen = ota_update_http_get_body(url_fresh, body, (int)sizeof(body));
     if (blen < 0) return blen;
     if (!out) return OC_UPDATE_OK;
 

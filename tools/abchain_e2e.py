@@ -162,7 +162,10 @@ PKG_BODY = None
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        body = MANIFEST_BODY if self.path.endswith(".json") else PKG_BODY
+        # WP-11b-fix5 (K-03): the client fetches the manifest with a
+        # cache-busting query; only the path decides which body is served
+        path = self.path.split("?", 1)[0]
+        body = MANIFEST_BODY if path.endswith(".json") else PKG_BODY
         self.send_response(200)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")

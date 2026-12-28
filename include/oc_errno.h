@@ -20,6 +20,14 @@
  * driver layer refuses it unconditionally). */
 #define OC_EPERM   1
 
+/* No such process - the pid a signal was sent to does not name a live
+ * process (sys_kill). */
+#define OC_ESRCH   3
+
+/* Invalid argument - a value outside its legal range (e.g. a signal
+ * number at or above NSIG). */
+#define OC_EINVAL  22
+
 /* Read-only / write-protected media - the device or filesystem is
  * mounted or marked read-only. */
 #define OC_EROFS  30

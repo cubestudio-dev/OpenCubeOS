@@ -103,6 +103,14 @@ int bus_pci_rebind_heap(void) {
     }
     g_devices = heap;
     g_devices_are_early = 0;
+
+    /* A full early table may have truncated the walk (record_device stops
+     * at the capacity of the backing store). The heap table holds every
+     * entry, so a full early table is enumerated again here - once, before
+     * any driver has taken a pointer into it. No node ids exist yet (the
+     * device tree is published later), so nothing is lost by the rewrite. */
+    if (g_dev_count >= BUS_PCI_EARLY_DEVICES)
+        (void)bus_pci_enumerate();
     return 0;
 }
 
@@ -323,16 +331,25 @@ int bus_pci_write_config16(u8 bus, u8 dev, u8 func, u16 offset, u16 value) {
  * requested width at 0xCFC + (offset & 3). That is the spec's byte-enable
  * capability, and it is what devices that decode by cycle length require.
  *
- * ECAM: memory-mapped config space has no sub-dword cycles - a read or
- * write is a dword access to an aligned address. Sub-dword requests are
- * therefore emulated with read-modify-write, exactly like the narrow
+ * Sub-dword requests ALWAYS take the legacy pair, even when ECAM covers
+ * the bus: memory-mapped config space has no sub-dword cycles (a read or
+ * write there is a dword), and emulating one with read-modify-write hands
+ * the device a 4-byte cycle that a cycle-length-decoded register ignores.
+ * The 6300ESB watchdog is exactly such a device, and its relay DISARM was
+ * lost this way under ECAM (WP-11b-fix5: on an ECAM machine the kernel
+ * wrote the disable byte, read it back as disabled, and was reset 30 s
+ * later by the still-armed watchdog). The legacy pair coexists with
+ * MMCONFIG on every x86 platform, so a true-width cycle is always
+ * available here.
+ *
+ * ECAM dword requests: a dword access to an aligned address; sub-dword
  * accessors, and callers can see which mechanism answered. */
 int bus_pci_read_config_width(u8 bus, u8 dev, u8 func, u16 offset,
                               int width, u32 *out) {
     if (!out) return -1;
     if (width != 1 && width != 2 && width != 4) return -1;
 
-    if (!ecam_covers(bus)) {
+    if (width != 4 || !ecam_covers(bus)) {
         if (offset > 0xFFu) return -1;
         u32 addr = BUS_PCI_LEGACY_ADDR_ENABLE
                  | ((u32)bus << 16) | ((u32)dev << 11)
@@ -359,13 +376,8 @@ int bus_pci_read_config_width(u8 bus, u8 dev, u8 func, u16 offset,
         return 0;
     }
 
-    /* ECAM: dword read, then extract. */
-    u32 dw = 0;
-    if (bus_pci_read_config(bus, dev, func, (u16)(offset & ~0x3u), &dw) != 0) return -1;
-    u32 sh = (offset & 3u) * 8u;
-    if (width == 1)      *out = (dw >> sh) & 0xFFu;
-    else if (width == 2) *out = (dw >> sh) & 0xFFFFu;
-    else                 *out = dw;
+    /* ECAM: a dword read of the aligned dword (the only width it has). */
+    if (bus_pci_read_config(bus, dev, func, (u16)(offset & ~0x3u), out) != 0) return -1;
     return 0;
 }
 
@@ -373,7 +385,7 @@ int bus_pci_write_config_width(u8 bus, u8 dev, u8 func, u16 offset,
                                int width, u32 value) {
     if (width != 1 && width != 2 && width != 4) return -1;
 
-    if (!ecam_covers(bus)) {
+    if (width != 4 || !ecam_covers(bus)) {
         if (offset > 0xFFu) return -1;
         u32 addr = BUS_PCI_LEGACY_ADDR_ENABLE
                  | ((u32)bus << 16) | ((u32)dev << 11)
@@ -391,19 +403,8 @@ int bus_pci_write_config_width(u8 bus, u8 dev, u8 func, u16 offset,
         return 0;
     }
 
-    if (width == 4)
-        return bus_pci_write_config(bus, dev, func, (u16)(offset & ~0x3u), value);
-
-    /* ECAM sub-dword: read-modify-write. */
-    u32 dw = 0;
-    if (bus_pci_read_config(bus, dev, func, (u16)(offset & ~0x3u), &dw) != 0) return -1;
-    u32 sh = (offset & 3u) * 8u;
-    if (width == 1) {
-        dw = (dw & ~(0xFFu << sh)) | (((u32)value & 0xFFu) << sh);
-    } else {
-        dw = (dw & ~(0xFFFFu << sh)) | (((u32)value & 0xFFFFu) << sh);
-    }
-    return bus_pci_write_config(bus, dev, func, (u16)(offset & ~0x3u), dw);
+    /* ECAM: a dword write of the aligned dword (the only width it has). */
+    return bus_pci_write_config(bus, dev, func, (u16)(offset & ~0x3u), value);
 }
 
 bus_pci_access_t bus_pci_access_for(u8 bus) {
@@ -1250,6 +1251,40 @@ static void unpublish_device(bus_pci_dev_t *d) {
 /* Init / rescan / diagnostics                                         */
 /* ------------------------------------------------------------------ */
 
+/* Mechanism selection: ECAM if the platform advertises ONE, else the
+ * legacy port pair. There is no literal address anywhere in this
+ * decision - it is entirely a property of the machine. */
+static void select_mechanism(void) {
+    if (ecam_probe() == 0) {
+        g_mechanism = BUS_PCI_ACCESS_ECAM;
+    } else {
+        g_mechanism = BUS_PCI_ACCESS_IO;
+    }
+    g_stats.mechanism = g_mechanism;
+}
+
+int bus_pci_early_init(void) {
+    /* The boot-path entry (kmain step 1a-2, right after acpi_init): the
+     * 6300ESB watchdog relay and the stage monitor must reach the device
+     * through this bus layer, so the walk has to exist before the boot-state
+     * monitor probes it. Neither the allocator nor the device tree is up
+     * this early: the table is the static backing store, nothing is
+     * published, and bus_pci_rebind_heap() moves the table once the heap
+     * exists. Idempotent within one boot in effect (a second call just
+     * repeats the same walk). */
+    memset(&g_stats, 0, sizeof(g_stats));
+    memset(g_vectors, 0, sizeof(g_vectors));
+    g_dev_count = 0;
+    if (!g_devices) {
+        memset(g_early_devices, 0, sizeof(g_early_devices));
+        g_devices = g_early_devices;
+        g_devices_are_early = 1;
+    }
+    select_mechanism();
+    int n = bus_pci_enumerate();   /* maps the BARs as part of the walk */
+    return n;
+}
+
 int bus_pci_init(void) {
     memset(&g_stats, 0, sizeof(g_stats));
     memset(g_vectors, 0, sizeof(g_vectors));
@@ -1271,15 +1306,7 @@ int bus_pci_init(void) {
         }
     }
 
-    /* Mechanism selection: ECAM if the platform advertises ONE, else the
-     * legacy port pair. There is no literal address anywhere in this
-     * decision - it is entirely a property of the machine. */
-    if (ecam_probe() == 0) {
-        g_mechanism = BUS_PCI_ACCESS_ECAM;
-    } else {
-        g_mechanism = BUS_PCI_ACCESS_IO;
-    }
-    g_stats.mechanism = g_mechanism;
+    select_mechanism();
 
     int n = bus_pci_enumerate();   /* maps the BARs as part of the walk */
 

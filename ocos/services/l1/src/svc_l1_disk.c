@@ -309,10 +309,68 @@ static u8 *l1_read_file(const char *path, u64 *size_out) {
     return buf;
 }
 
+/* ---- paths (WP-11b-fix5, KI-WP10D-02) ------------------------------- */
+
+#define L1_PATH_CACHE 8
+typedef struct {
+    char path[L1_DISK_PATH_LEN];
+    u8  *elf;
+    u64  size;
+} l1_path_cache_t;
+static l1_path_cache_t g_pcache[L1_PATH_CACHE];
+static int g_pcache_count, g_pcache_next;
+
+/* A PATH names a program file directly: absolute, no ".." component, no
+ * backslash, shorter than the path buffer.  sys_execve of a file that
+ * lives outside /l1apps (an SD card, a ramfs, a second volume) used to
+ * answer "command not found" here: the request was reduced to a bare
+ * name although the loading machinery (l1_read_file) is file-system
+ * agnostic.  The image still has to pass the kernel's ELF checks before
+ * anything is mapped from it. */
+static int l1_path_ok(const char *path) {
+    if (!path || path[0] != '/') return 0;
+    if (strlen(path) >= L1_DISK_PATH_LEN) return 0;
+    for (const char *p = path; *p; p++) {
+        if (*p == '\\') return 0;
+        if (p[0] == '.' && p[1] == '.' && (p[2] == '/' || p[2] == 0) && (p == path || p[-1] == '/'))
+            return 0;
+    }
+    return 1;
+}
+
+/* Read (and cache) the program file at `path`.  Images are cached for
+ * the kernel lifetime like the /l1apps images; once the eight path
+ * slots are used the oldest image is released and its slot reused, so
+ * repeated execution of many different paths stays bounded. */
+static const u8 *l1_path_load(const char *path, u64 *size_out) {
+    for (int i = 0; i < g_pcache_count; i++) {
+        if (strcmp(g_pcache[i].path, path) == 0) {
+            if (size_out) *size_out = g_pcache[i].size;
+            return g_pcache[i].elf;
+        }
+    }
+    u64 size = 0;
+    u8 *elf = l1_read_file(path, &size);
+    if (!elf) return NULL;
+    int slot;
+    if (g_pcache_count < L1_PATH_CACHE) slot = g_pcache_count++;
+    else slot = g_pcache_next++ % L1_PATH_CACHE;
+    if (g_pcache[slot].elf) kfree(g_pcache[slot].elf);
+    l1_copy(g_pcache[slot].path, sizeof(g_pcache[slot].path), path);
+    g_pcache[slot].elf = elf;
+    g_pcache[slot].size = size;
+    if (size_out) *size_out = size;
+    return elf;
+}
+
 const u8 *l1_disk_load(const char *name, u64 *size_out) {
     int i;
 
-    if (!l1_name_ok(name)) return NULL;
+    if (!l1_name_ok(name)) {
+        /* not a bare name: a path to a program file (KI-WP10D-02) */
+        if (!l1_path_ok(name)) return NULL;
+        return l1_path_load(name, size_out);
+    }
     if (!g_scanned) l1_disk_scan();
 
     /* Cache hit. */

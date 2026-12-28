@@ -3,12 +3,17 @@
 # Copyright 2026 cubestudio-dev <cubestudio@qq.com>
 """Open Cube OS WP-07 - OCIRE Ed25519 update-signing key tool.
 
-Two jobs:
-  gen    Generate a fresh Ed25519 keypair into build/ocire/keys/
-         (ed25519.pub + ed25519.key, 32 raw bytes each) and emit the
-         generated C file ocire/generated/ocire_ed25519_pub.c that
-         compiles the PUBLIC key into the OCIRE kernel.  The private
-         key NEVER enters the repository (build/ is gitignored).
+Three jobs:
+  gen    Make build/ocire/keys/ (ed25519.pub + ed25519.key, 32 raw bytes
+         each) match the C file ocire/generated/ocire_ed25519_pub.c that
+         compiles the PUBLIC key into the OCIRE kernel.  A keypair found
+         on this host is kept.  Without one the public key is taken from
+         the committed C anchor and no private key is written: a fresh
+         clone does not rotate the key (WP-08 K-05).  The private key
+         NEVER enters the repository (build/ is gitignored).
+  --new-key   With gen: generate a fresh keypair and rewrite the anchor.
+         This rotates the project key; packages signed before stop
+         verifying.
   sign   Sign a file with build/ocire/keys/ed25519.key -> <file>.sig
          (64 raw bytes, RFC 8032).
 
@@ -19,11 +24,12 @@ libsodium / OpenSSL / pynacl, which the E2E tests use as independent
 cross-checks.
 
 Usage:
-  gen_ocire_ed25519.py gen  [--out-dir DIR] [--c-out FILE]
+  gen_ocire_ed25519.py gen [--new-key] [--out-dir DIR] [--c-out FILE]
   gen_ocire_ed25519.py sign FILE [KEY]
 """
 import hashlib
 import os
+import re
 import secrets
 import sys
 
@@ -148,28 +154,23 @@ def verify(public, msg, signature):
     return point_compress(lhs) == point_compress(rhs)
 
 
-def cmd_gen(out_dir, c_out):
-    os.makedirs(out_dir, exist_ok=True)
-    key_path = os.path.join(out_dir, "ed25519.key")
-    pub_path = os.path.join(out_dir, "ed25519.pub")
-    if os.path.exists(key_path) and os.path.exists(pub_path):
-        # keypair exists: keep it (reproducible builds + already-signed
-        # packages keep verifying); only refresh the C anchor
-        with open(pub_path, "rb") as f:
-            pub = f.read()
-        print("[ed25519] keypair exists, reusing pub=%s..." % pub.hex()[:16])
-    else:
-        secret = secrets.token_bytes(32)
-        pub = public_key(secret)
-        with open(key_path, "wb") as f:
-            f.write(secret)
-        os.chmod(key_path, 0o600)
-        with open(pub_path, "wb") as f:
-            f.write(pub)
-        print("[ed25519] keypair generated: pub=%s..." % pub.hex()[:16])
-        print("[ed25519] private key: %s (keep OFF the repository)" % key_path)
-    # the generated C source with the embedded public key
-    os.makedirs(os.path.dirname(c_out), exist_ok=True)
+def anchor_pub(c_out):
+    """The 32 public-key bytes a committed C anchor carries, or None."""
+    if not os.path.exists(c_out):
+        return None
+    with open(c_out, encoding="utf-8", errors="replace") as f:
+        src = f.read()
+    if "{" not in src:
+        return None
+    vals = re.findall(r"0x([0-9a-fA-F]{2})", src.split("{", 1)[1])
+    if len(vals) < 32:
+        return None
+    return bytes(int(v, 16) for v in vals[:32])
+
+
+def write_anchor(c_out, pub):
+    """Write the C source with the embedded public key (only when it differs)."""
+    os.makedirs(os.path.dirname(c_out) or ".", exist_ok=True)
     lines = []
     for row in range(0, 32, 8):
         elems = pub[row:row + 8]
@@ -181,7 +182,7 @@ def cmd_gen(out_dir, c_out):
         " * little-endian, RFC 8032 encoding).  The matching private key\n"
         " * stays on the build host (build/ocire/keys/ed25519.key, never\n"
         " * committed) and signs official ocire-update.bin payloads. */\n"
-        "#include \"../ocire_ed25519.h\"\n\n"
+        '#include "../ocire_ed25519.h"\n\n'
         "const u8 ocire_ed25519_pubkey[32] = {\n"
         + "\n".join(lines) + "\n};\n"
     )
@@ -193,12 +194,71 @@ def cmd_gen(out_dir, c_out):
             old = f.read()
         if old == csrc:
             os.unlink(tmp)
-            print("[ed25519] public key unchanged (%s)" % pub.hex()[:16] + "...")
-            return
+            return False
     os.replace(tmp, c_out)
-    print("[ed25519] keypair generated: pub=%s..." % pub.hex()[:16])
-    print("[ed25519] private key: %s (keep OFF the repository)" % key_path)
-    print("[ed25519] C anchor:    %s" % c_out)
+    return True
+
+
+def cmd_gen(out_dir, c_out, new_key=False):
+    """`gen`: keep the key of this host; never rotate the committed anchor.
+
+    WP-08 K-05 (closed in WP-11b-fix5): until this change every fresh
+    clone generated a NEW keypair on its first build, because the make
+    rule orders the C anchor by the generator's mtime alone - and the
+    new public key overwrote the committed anchor.  The key of the
+    project rotated that way each time such a tree was committed, and
+    the private key of each earlier key was lost with the build
+    directory.  Now:
+      * a keypair on this host is kept (reproducible builds, signed
+        packages keep verifying) and the anchor is left untouched when
+        it already carries that public key;
+      * without a keypair the public key is TAKEN FROM the committed
+        anchor (the anchor file is not rewritten; no private key is
+        written - official payloads cannot be signed on this host);
+      * a new keypair is generated only on request (`gen --new-key`, or
+        when no anchor exists at all) and that request says that it
+        rotates the key.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    key_path = os.path.join(out_dir, "ed25519.key")
+    pub_path = os.path.join(out_dir, "ed25519.pub")
+    committed = anchor_pub(c_out)
+    have_key = os.path.exists(key_path) and os.path.exists(pub_path)
+    if have_key and not new_key:
+        with open(pub_path, "rb") as f:
+            pub = f.read()
+        print("[ed25519] keypair exists, reusing pub=%s..." % pub.hex()[:16])
+        if committed == pub:
+            print("[ed25519] C anchor already carries this public key: %s (left untouched)" % c_out)
+            return
+        write_anchor(c_out, pub)
+        print("[ed25519] C anchor:    %s" % c_out)
+        return
+    if new_key or committed is None:
+        previous = committed
+        secret = secrets.token_bytes(32)
+        pub = public_key(secret)
+        with open(key_path, "wb") as f:
+            f.write(secret)
+        os.chmod(key_path, 0o600)
+        with open(pub_path, "wb") as f:
+            f.write(pub)
+        print("[ed25519] keypair generated: pub=%s..." % pub.hex()[:16])
+        print("[ed25519] private key: %s (keep OFF the repository)" % key_path)
+        write_anchor(c_out, pub)
+        print("[ed25519] C anchor:    %s" % c_out)
+        if previous is not None and previous != pub:
+            print("[ed25519] WARNING: the C anchor now carries a NEW public key - this is a key rotation:")
+            print("[ed25519]          every package signed with the previous key stops verifying;")
+            print("[ed25519]          commit the anchor only for a deliberate rotation.")
+        return
+    with open(pub_path, "wb") as f:
+        f.write(committed)
+    print("[ed25519] no keypair on this host: public key taken from the committed C anchor, pub=%s..."
+          % committed.hex()[:16])
+    print("[ed25519] C anchor left untouched: %s (a fresh build does not rotate the key)" % c_out)
+    print("[ed25519] no private key here - official payloads cannot be signed on this host;")
+    print("[ed25519] 'gen --new-key' generates a new keypair and rewrites the anchor (a key rotation).")
 
 
 def cmd_sign(path, key_path):
@@ -230,9 +290,13 @@ def main():
         out_dir = os.environ.get("OCIRE_KEYDIR",
                                  os.path.join(root, "build/ocire/keys"))
         c_out = os.path.join(root, "ocire/generated/ocire_ed25519_pub.c")
+        new_key = False
         i = 1
         while i < len(args):
-            if args[i] == "--out-dir" and i + 1 < len(args):
+            if args[i] == "--new-key":
+                new_key = True
+                i += 1
+            elif args[i] == "--out-dir" and i + 1 < len(args):
                 out_dir = args[i + 1]
                 i += 2
             elif args[i] == "--c-out" and i + 1 < len(args):
@@ -240,7 +304,7 @@ def main():
                 i += 2
             else:
                 i += 1
-        cmd_gen(out_dir, c_out)
+        cmd_gen(out_dir, c_out, new_key)
     elif args[0] == "sign":
         path = args[1]
         key = args[2] if len(args) > 2 else None

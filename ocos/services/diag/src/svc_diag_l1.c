@@ -30,6 +30,7 @@
 #include "svc_crash_core.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
+#include "core_lib_i18n.h"   /* KI-WP11B-54: put_tr() renders vmkernelpt per language */
 #include "arch_exceptions.h"
 #include "arch_idt.h"
 #include "arch_irq.h"
@@ -61,6 +62,12 @@ static void put_u64(u64 v) {
     char b[24];
     u64_to_str(v, b);
     put(b);
+}
+/* WP-11b-fix5 (KI-WP11B-54): a line of this service rendered in the
+ * console language - the resource entry is looked up with l0_tr_(), the
+ * key lives in etc/i18n/l0/{en,zh}.json (see tools/gen_l0_i18n.py). */
+static void put_tr(const char *key) {
+    put(l0_tr_(key));
 }
 static void put_hex0(u64 v) {
     char b[24];
@@ -767,7 +774,7 @@ static int diag_irqabitest(void) {
 static int diag_vmkernelpt(void) {
     mem_vmm_as_t saved = diag_kernel_as_enter();
     int fail = 0;
-    put("VMM kernel-PT test (BUG-0136 PT_OWNER):\n");
+    put_tr("diag_vmkernelpt_01");
 
     mem_vmm_as_t kas = mem_vmm_current_as();   /* == kernel AS inside the wrap */
 
@@ -775,10 +782,10 @@ static int diag_vmkernelpt(void) {
     u8 before = *probe;                       /* read via the 2 MiB page */
 
     int rc = mem_vmm_map_page(kas, 0x200000, 0x200000, VMM_FLAGS_KERNEL);
-    if (rc != 0) { put("  FAIL: kernel split map failed\n"); diag_kernel_as_leave(saved); return 1; }
+    if (rc != 0) { put_tr("diag_vmkernelpt_02"); diag_kernel_as_leave(saved); return 1; }
     u8 after = *probe;
     if (after != before) {
-        put("  FAIL: kernel data changed after split\n");
+        put_tr("diag_vmkernelpt_03");
         fail = 1;
     }
 
@@ -792,8 +799,8 @@ static int diag_vmkernelpt(void) {
     {
         extern mem_vmm_as_t create_user_address_space(void);
         mem_vmm_as_t uas = create_user_address_space();
-        if (uas == 0) { put("  FAIL: create_user_address_space failed\n"); diag_kernel_as_leave(saved); return 1; }
-        put("  user AS created (copies split PD0)\n");
+        if (uas == 0) { put_tr("diag_vmkernelpt_04"); diag_kernel_as_leave(saved); return 1; }
+        put_tr("diag_vmkernelpt_05");
 
         /* KI-42 (WP-11b-realtek-wired-nic-fix4): PD0[1] of the new user
          * AS is a value copy of the kernel PDE.  The region is split, so
@@ -803,39 +810,39 @@ static int diag_vmkernelpt(void) {
         {
             u64 uframe = mem_pmm_alloc_frame();
             u64 uphys = 0;
-            if (uframe == 0) { put("  FAIL: KI-42 no frame for the user page\n"); fail = 1; }
+            if (uframe == 0) { put_tr("diag_vmkernelpt_06"); fail = 1; }
             else {
                 int urc = mem_vmm_map_page(uas, 0x200000, uframe, VMM_FLAGS_USER);
-                if (urc != 0) { put("  FAIL: KI-42 user map_page failed\n"); fail = 1; }
+                if (urc != 0) { put_tr("diag_vmkernelpt_07"); fail = 1; }
                 if (mem_vmm_is_mapped_user(uas, 0x200000, 1, &uphys) != 1 || uphys != uframe) {
-                    put("  FAIL: KI-42 user page not mapped in the user AS\n"); fail = 1;
+                    put_tr("diag_vmkernelpt_08"); fail = 1;
                 }
                 if (*(u64*)pt_phys != kernel_leaf_before || kpd0[1] != kernel_pte_before) {
-                    put("  FAIL: KI-42 user map rewrote the kernel page table\n"); fail = 1;
+                    put_tr("diag_vmkernelpt_09"); fail = 1;
                 } else {
-                    put("  KI-42 user map left the kernel page table unchanged\n");
+                    put_tr("diag_vmkernelpt_10");
                 }
                 if (*probe != before) {
-                    put("  FAIL: KI-42 kernel data at 0x200000 changed by the user map\n"); fail = 1;
+                    put_tr("diag_vmkernelpt_11"); fail = 1;
                 }
             }
         }
         mem_vmm_destroy_address_space(uas);
-        put("  user AS destroyed\n");
+        put_tr("diag_vmkernelpt_12");
     }
 
     if (*(u64*)pt_phys != kernel_leaf_before || kpd0[1] != kernel_pte_before) {
-        put("  FAIL: KI-42 kernel page table differs after user-AS destroy\n"); fail = 1;
+        put_tr("diag_vmkernelpt_13"); fail = 1;
     }
     u8 after_destroy = *probe;
     if (after_destroy != before) {
-        put("  FAIL: kernel 0x200000 unreadable/corrupted after user AS destroy\n");
+        put_tr("diag_vmkernelpt_14");
         fail = 1;
     }
     {
         extern int mem_pmm_frame_is_free(u64 paddr);
         if (mem_pmm_frame_is_free(pt_phys)) {
-            put("  FAIL: kernel PT frame was FREED by user-AS destroy (BUG-0136)\n");
+            put_tr("diag_vmkernelpt_15");
             fail = 1;
         }
     }
@@ -864,23 +871,23 @@ static int diag_vmkernelpt(void) {
                 }
             }
         }
-        put("  KI-42 kernel 4K tables checked: "); put_u64(tables);
-        put("  USER leaves: "); put_u64(user_leaves); put("\n");
+        put_tr("diag_vmkernelpt_16"); put_u64(tables);
+        put_tr("diag_vmkernelpt_17"); put_u64(user_leaves); put("\n");
         if (user_leaves != 0) {
-            put("  FAIL: KI-42 the kernel page tables carry USER leaves\n");
+            put_tr("diag_vmkernelpt_18");
             fail = 1;
         }
     }
 
     mem_pmm_stats_t ps;
     mem_pmm_get_stats(&ps);
-    put("  pmm failures="); put_u64(ps.alloc_failures);
+    put_tr("diag_vmkernelpt_19"); put_u64(ps.alloc_failures);
     put("\n");
-    if (ps.alloc_failures > 0) { put("  FAIL: PMM saw allocation failures\n"); fail = 1; }
+    if (ps.alloc_failures > 0) { put_tr("diag_vmkernelpt_20"); fail = 1; }
 
     diag_kernel_as_leave(saved);
-    if (!fail) { put("  PASS\n"); return 0; }
-    put("  FAIL\n");
+    if (!fail) { put_tr("diag_vmkernelpt_21"); return 0; }
+    put_tr("diag_vmkernelpt_22");
     return 1;
 }
 
@@ -1068,10 +1075,13 @@ static int diag_pmmrace(void) {
         pmmrace_shadow_clear(p, 512);
         for (u64 j = 0; j < 512; j++) mem_pmm_free_frame(p + (j << 12));
     }
+    /* the runs the callback still holds are released whole (400 pages were
+     * taken per run; releasing 8 of them leaked 392 pages per run in every
+     * earlier invocation - WP-11b-fix5, K-04) */
     for (int k = 0; k < 4; k++) {
         if (g_pmmrace_hold[k]) {
-            pmmrace_shadow_clear(g_pmmrace_hold[k], 8);
-            for (u64 j = 0; j < 8; j++)
+            pmmrace_shadow_clear(g_pmmrace_hold[k], 400);
+            for (u64 j = 0; j < 400; j++)
                 mem_pmm_free_frame(g_pmmrace_hold[k] + (j << 12));
             g_pmmrace_hold[k] = 0;
         }

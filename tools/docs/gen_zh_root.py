@@ -48,6 +48,16 @@ wins over a rule.  "verbatim_ok" marks a document whose bodies are
 language-neutral (identifier tables): they are copied without the
 marker and only counted.
 
+"zh_prose" (WP-11b-fix5) serves a GENERATED document whose bodies mix
+prose with regenerated tables (INTERFACES.md): {"<English paragraph or
+list item>": "<Chinese>"}.  Tables and code blocks are copied verbatim
+whatever happens; each prose unit is replaced by its translation.  A digit
+run of the English unit matches any number and the Chinese text carries
+it as {N} (N = the number of the translation's base text), so a changed
+count flows into the Chinese page by itself.  A unit without a
+translation is copied in English under the marker and counted; an entry
+whose prose is translated in full counts as translated in full.
+
 A body may be null/missing: the entry is then counted as title-only,
 unless the English body is itself written in Chinese (counted as
 "source already Chinese": copied as it is, without the marker).
@@ -152,10 +162,113 @@ def lookup(tm, parent, key):
     return e
 
 
+LIST_ITEM = re.compile(r"\s*([-*+]|\d+\.)\s")
+DIGITS = re.compile(r"\d+")
+
+
+def prose_units(body):
+    """The translatable units of a body: every block that is neither a
+    table nor a fenced code block; a list block yields one unit per item.
+    Returns [(kind, text)] with kind "unit" for a unit (whitespace
+    normalized) and "raw" for text to copy as it is."""
+    units, in_fence = [], False
+    for block in re.split(r"\n\s*\n", body):
+        if not block.strip():
+            continue
+        b = block.strip("\n")
+        if b.startswith("```"):
+            in_fence = not in_fence
+            units.append(("raw", b))
+            continue
+        if in_fence or b.startswith("|") or b.startswith("<!--"):
+            units.append(("raw", b))
+            continue
+        if LIST_ITEM.match(b):
+            items, cur = [], None
+            for line in b.split("\n"):
+                if LIST_ITEM.match(line):
+                    if cur:
+                        items.append(cur)
+                    cur = line.strip()
+                elif cur is not None:
+                    cur += " " + line.strip()
+            if cur:
+                items.append(cur)
+            for it in items:
+                units.append(("unit", " ".join(it.split())))
+        else:
+            units.append(("unit", " ".join(b.split())))
+    return units
+
+
+class ProseTable:
+    """"zh_prose" of one document: {English unit: Chinese unit}.  The
+    English side matches with its digit runs as wildcards, and the
+    Chinese text names the runs it carries over as {N} (the N the English
+    unit had when the translation was written) - so a paragraph keeps
+    following the source when a count or a version changes, and never
+    states a number the source does not."""
+
+    def __init__(self, table):
+        self.exact, self.wild = {}, []
+        for en, zh in table.items():
+            key = " ".join(en.split())
+            if DIGITS.search(key):
+                pat = "".join(r"(\d+)" if c == "\x00" else re.escape(c)
+                              for c in DIGITS.sub("\x00", key))
+                self.wild.append((re.compile(pat + r"\Z"), DIGITS.findall(key), zh))
+            else:
+                self.exact[key] = zh
+
+    def translate(self, unit):
+        zh = self.exact.get(unit)
+        runs, base = DIGITS.findall(unit), None
+        if zh is None:
+            for rx, base_runs, text in self.wild:
+                m = rx.match(unit)
+                if m:
+                    zh, base = text, base_runs
+                    runs = list(m.groups())
+                    break
+        if zh is None:
+            return None
+        if "{" not in zh:
+            return zh
+        # {N} -> the next English run that was N in the translation's base
+        used, out, i = {}, "", 0
+        while i < len(zh):
+            j = zh.find("{", i)
+            if j < 0:
+                out += zh[i:]
+                break
+            out += zh[i:j]
+            k = zh.find("}", j)
+            if k < 0:
+                out += zh[j:]
+                break
+            val = zh[j + 1:k]
+            slot = used.get(val, 0)
+            used[val] = slot + 1
+            pos, seen = -1, -1
+            for idx, b in enumerate(base_runs):
+                if b == val:
+                    seen += 1
+                    if seen == slot:
+                        pos = idx
+                        break
+            if pos < 0:
+                raise ValueError("zh_prose: {%s} names a number the English unit does not have: %.60s" % (val, unit))
+            out += runs[pos]
+            i = k + 1
+        return out
+
+
 def build(src, tm):
     entries = parse(src)
     out = []
     full = partial = verbatim = source_zh = 0
+    prose = ProseTable(tm["zh_prose"]) if tm.get("zh_prose") else None
+    prose_missing = 0                     # prose units without a translation
     stack = []                       # (level, key) of the entries that enclose the current one
     for k, (t, b, lvl) in enumerate(entries):
         if k == 0:
@@ -196,6 +309,31 @@ def build(src, tm):
         elif source_is_zh(body):
             source_zh += 1             # the source entry itself is written in Chinese
             out.append(body)
+        elif prose and body:
+            # a generated document (WP-11b-fix5, KI-WP11B-49): its tables
+            # are regenerated by the generator and stay verbatim; the prose
+            # around them is translated unit by unit through "zh_prose"
+            pieces, missing, translated = [], 0, 0
+            for kind, text in prose_units(body):
+                if kind == "raw":
+                    pieces.append(text)
+                    continue
+                zh_unit = prose.translate(text)
+                if zh_unit is None:
+                    missing += 1
+                    pieces.append(text)
+                else:
+                    translated += 1
+                    pieces.append(zh_unit)
+            out.append("\n\n".join(pieces))
+            if missing:
+                out.insert(len(out) - 1, VERBATIM_MARK)   # the gap stays visible
+                verbatim += 1
+            elif zh_title:
+                full += 1
+            else:
+                partial += 1
+            prose_missing += missing
         else:
             if body and not tm.get("verbatim_ok"):
                 out.append(VERBATIM_MARK)

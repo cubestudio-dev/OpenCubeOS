@@ -296,6 +296,45 @@ int fs_root_mount_tmp(void) {
     return -1;
 }
 
+/* ---- WP-11b-realtek-wired-nic-fix5 (KI-WP10D-05): the log directory ----
+ *
+ * The kernel log's on-disk channel is /var/log/kernel.log
+ * (services/klog, svc_klog_file.c).  A boot from the release CD has a
+ * read-only iso9660 root that carries no /var/log: `logctl status`
+ * answered "file: /var/log/kernel.log not open", a flush wrote nothing
+ * and the rotation chain never had a file - the whole file channel of
+ * the log existed on an installed (writable) system only.  /var/log is
+ * now provided the way /tmp is (above):
+ *   - read-only root: a ramfs is mounted at /var and /var/log is created
+ *     in it - the log lives in memory for this session (a read-only
+ *     medium cannot carry it across reboots; `logctl status` says so);
+ *   - writable root without /var/log: the directory is created on the
+ *     medium - a real persistent log, as before. */
+int fs_root_mount_varlog(void) {
+    int read_only = (strcmp(g_root_status.fs_type, "iso9660") == 0);
+    fs_vfs_stat_t st;
+    if (read_only) {
+        if (fs_vfs_mount("ramfs", "/var", NULL) != 0) {
+            screen_console_puts(l0_tr_("fs_root_varlog_failed"));
+            return -1;
+        }
+        if (fs_vfs_mkdir(FS_VARLOG_DIR) != 0) {
+            screen_console_puts(l0_tr_("fs_root_varlog_failed"));
+            return -1;
+        }
+        screen_console_puts(l0_tr_("fs_root_varlog_ramfs"));
+        return 0;
+    }
+    if (fs_vfs_stat(FS_VARLOG_DIR, &st) == 0 && st.type == VFS_TYPE_DIR)
+        return 0;                       /* the medium carries /var/log */
+    if (fs_vfs_mkdir("/var") != 0 && !(fs_vfs_stat("/var", &st) == 0 && st.type == VFS_TYPE_DIR))
+        return -1;
+    if (fs_vfs_mkdir(FS_VARLOG_DIR) != 0)
+        return -1;
+    screen_console_puts(l0_tr_("fs_root_varlog_created"));
+    return 0;
+}
+
 int fs_root_tmp_kind(void) {
     return g_tmp_kind;
 }

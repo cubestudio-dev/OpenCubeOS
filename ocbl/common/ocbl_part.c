@@ -77,10 +77,18 @@ static int _ocbl_part_read(void* ctx, oc_part_u64 off, void* buf,
     if ((c->ssz & (c->ssz - 1)) != 0)
         return -1;              /* DAP needs a power-of-two sector */
     /* ocbl_disk_read() refuses any buffer at or above 1 MiB (real-mode
-     * DAP limit) - reject up front instead of failing per sector. */
+     * DAP limit) - reject up front instead of failing per sector.  The
+     * RAW flavor has no such limit (it is a 64-bit image loaded high and
+     * its disks are read by memcpy and programmed I/O); with the check
+     * applied there, the partition decoder never read one sector and no
+     * disk but the RAM ISO could ever be judged (K-07). */
+#ifndef OCBL_FLAVOR_UEFI
     addr = (u64)(u32)(u64)(void*)p;
     if (addr + len >= 0x100000ull)
         return -1;
+#else
+    (void)addr;
+#endif
 
     while (done < len) {
         oc_part_u32 cur = (oc_part_u32)((off + done) % c->ssz);

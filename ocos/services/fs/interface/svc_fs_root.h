@@ -84,6 +84,13 @@ int fs_root_is_real(void);
  * (the log line says which).  Idempotent. */
 int fs_root_mount_tmp(void);
 
+/* WP-11b-fix5 (KI-WP10D-05): provide /var/log the same way - a ramfs at
+ * /var on a read-only root (the log lives in memory for the session),
+ * the real directory on a writable one.  Call right after
+ * fs_root_mount_tmp().  Returns 0 when /var/log is writable. */
+#define FS_VARLOG_DIR "/var/log"
+int fs_root_mount_varlog(void);
+
 /* FS_TMP_NONE / FS_TMP_REAL_DIR / FS_TMP_RAMFS - where /tmp came from. */
 int fs_root_tmp_kind(void);
 

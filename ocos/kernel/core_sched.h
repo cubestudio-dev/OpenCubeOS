@@ -116,6 +116,19 @@ int core_kthread_block(void);
 /* Wake a blocked task. Returns 0 on success. */
 int core_kthread_wake(tid_t tid);
 
+/* WP-11b-fix5 (WP-03-P2-02): the timed-block wakeup primitive. Blocks the
+ * current task until a one-shot timer callback wakes it, exactly `ms`
+ * milliseconds later (one tick of resolution). The check-then-block is
+ * one cli-atomic window, so a callback that fires early is never lost;
+ * the task resumes with the interrupt state it had. Returns 0 when the
+ * sleep completed, -1 when no current task, ms == 0 or the timer table is
+ * full (the caller then decides how to wait). Safe wherever
+ * core_kthread_block() is safe (syscall frames of a process, kernel
+ * threads); it replaces the bare `sti; hlt` parks, whose preempted-halt
+ * freeze (a resumed task dropping onto hlt with IF=0) was observed live
+ * in the supervised battery (see pwr_cmd_sleep). */
+int core_kthread_sleep_ms(u64 ms);
+
 /* Get the current task. Returns NULL if scheduler not yet initialized. */
 task_t *core_kthread_current(void);
 

@@ -210,18 +210,51 @@ def boot_guest(port, path_out, insecure=False):
     open(path_out, "w").write(out)
     return out
 
+# WP-11b-fix5 (KI-WP11B-51): the lines tools/https_test_server.py prints when
+# a session is over.  Until this fix the wait looked for "close_notify" and
+# "client closed", which the server prints only on an exception, and read at
+# end of file in a tight loop (os.read returns b"" at EOF, it does not raise),
+# so every wait spun to its deadline: 400 s + 500 s + 8 s of idle time, about
+# 17 minutes per run of the gate.
+SERVER_END_MARKS = (b"[srv] done", b"[srv] TIMEOUT", b"[obs] CLOSE_NOTIFY_ASSERT:",
+                    b"close_notify", b"client closed", b"FAIL")
+
+
 def server_log_wait(p, deadline=120):
+    """Read the server's output until it ends its session or its process.
+
+    Ends on one of SERVER_END_MARKS, on end of file, or at the deadline.
+    After the end marker the pipe is drained once more (0.4 s) so the last
+    lines are not lost.
+    """
     buf = b""
     end = time.time() + deadline
+    fd = p.stdout.fileno()
+
+    def drain():
+        nonlocal buf
+        time.sleep(0.4)
+        for _ in range(4):
+            try:
+                chunk = os.read(fd, 65536)
+            except Exception:
+                return False
+            if not chunk:
+                return False
+            buf += chunk
+        return True
+
     while time.time() < end:
         try:
-            buf += os.read(p.stdout.fileno(), 65536)
+            chunk = os.read(fd, 65536)
         except Exception:
             break
-        if b"close_notify" in buf or b"client closed" in buf or b"FAIL" in buf:
-            time.sleep(0.4)
-            try: buf += os.read(p.stdout.fileno(), 65536)
-            except Exception: pass
+        if chunk == b"":
+            # end of file: the server process has exited (or closed its pipe)
+            break
+        buf += chunk
+        if any(m in buf for m in SERVER_END_MARKS):
+            drain()
             break
     return buf.decode("latin-1", "replace")
 

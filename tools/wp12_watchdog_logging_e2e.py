@@ -11,6 +11,8 @@ Every functional area of the spec, across three QEMU machine shapes:
     S3  dmesg ring replay with N-line cap                   (5.4)
     S4  logctl control plane: status/level/clear/export     (5.4)
     S5  persistence + rotation: flush, threshold, .1 chain  (5.3/5.5)
+        (on the read-only release CD /var/log is a ramfs since
+        WP-11b-fix5: the file channel works within the session)
     S6  global filter scopes dmesg + logcat                 (5.6)
     S7  soft watchdog status/slots + heartbeat slot         (5.2)
     S8  watchdog test kill + test log (real timeouts)       (5.2)
@@ -116,14 +118,18 @@ def run_boot(iso, commands, timeout=120, allow_reboot=False,
                 pass
             if is_reset:
                 # the machine hard-resets ~5 s later; watch the 2nd boot
+                # WP-11b-fix5 (KI-WP10D-05): the second boot is proven
+                # only by the L1 shell's own banner - the marker is
+                # written when it was seen and refused when it was not
                 try:
-                    i = c.expect([r"Type 'help' for commands",
+                    i = c.expect([r"Type 'help' for built-in commands",
                                   pexpect.TIMEOUT, pexpect.EOF],
                                  timeout=120)
-                    out.append("\n[SECOND-BOOT]" +
-                               (c.match.group(0) if i == 0 else c.before))
+                    out.append("\n" + ("[SECOND-BOOT]" if i == 0
+                                        else "[NO-SECOND-BOOT]") +
+                               (c.match.group(0) if i == 0 else c.before[-400:]))
                 except Exception:
-                    pass
+                    out.append("\n[NO-SECOND-BOOT]")
                 break
         try:
             c.expect([pexpect.TIMEOUT, pexpect.EOF], timeout=3)
@@ -291,13 +297,20 @@ def main():
                     r"/var/log/health\.json", out),
           re.search(r'\{"ts_ms":\d+,"cpu_busy_pct":\d+', out),
           re.search(r'"mem_total_kb":524160', out),
-          re.search(r'"alarms_text":"(none|CPU-LOCKED\s*)"\}', out)]))
+          # the export names alarms by their short keys ("cpu", "mem", ...),
+          # not by the display text of `health`
+          re.search(r'"alarms_text":"[^"]*"\}', out)]))
 
     # S11: CPU alarm from 3 LOG-policy spinners + kernel stays alive
     tail = out.split("sleep 14")[1] if "sleep 14" in out else ""
+    # WP-11b-fix5 (KI-WP10D-05): the old assertion looked for the banner
+    # of the retired L0 recovery shell ("Type 'help' for commands"); the
+    # L1 shell answers instead, and the answer to `health` after the
+    # spinners is the liveness proof
     check("S11", "3 spinners -> CPU alarm + kernel alive",
-          "CPU-LOCKED" in tail and "Type 'help' for commands" in out
-          and re.search(r"busy\s+9[6-9] %|busy\s+100 %", tail))
+          "CPU-LOCKED" in tail and "Type 'help' for built-in commands" in out
+          and re.search(r"busy\s+9[6-9] %|busy\s+100 %", tail)
+          and re.search(r"alarms: CPU-LOCKED\s*\n\s*ush> ", tail))
 
     # ---- q35 session: S12 real TCO reset -------------------------------
     out_q35 = run_boot(iso, [

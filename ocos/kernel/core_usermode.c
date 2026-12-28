@@ -380,7 +380,11 @@ u64 core_syscall_write(u64 buf, u64 len, u64 arg3, u64 arg4) {
     if (proc && proc->as) {
         for (u64 a = buf & ~0xFFFULL; a < buf + len; a += 0x1000) {
             u64 phys;
-            if (!mem_vmm_is_mapped(proc->as, a, &phys)) return (u64)-1;
+            /* WP-11b-fix5 (KI-WP11B-46): the user-pointer check proper -
+             * an owned leaf that carries USER (and is readable); the
+             * PRESENT-only test accepted a supervisor leaf of a kernel
+             * table whenever such a table is reachable in a user AS */
+            if (!mem_vmm_is_mapped_user(proc->as, a, 0, &phys)) return (u64)-1;
         }
     }
     const char *p = (const char*)buf;
@@ -402,7 +406,8 @@ u64 core_syscall_write_and_exit(u64 buf, u64 len, u64 arg3, u64 arg4) {
         if (proc && proc->as) {
             for (u64 a = buf & ~0xFFFULL; a < buf + len; a += 0x1000) {
                 u64 phys;
-                if (!mem_vmm_is_mapped(proc->as, a, &phys)) {
+                /* KI-WP11B-46: user-pointer check proper (see write) */
+                if (!mem_vmm_is_mapped_user(proc->as, a, 0, &phys)) {
                     /* Unmapped pointer — exit silently with no output */
                     core_syscall_exit(0, 0, 0, 0);
                     return 0;
@@ -848,7 +853,14 @@ mem_vmm_as_t copy_user_address_space(mem_vmm_as_t src_as) {
             for (int pt_idx = 0; pt_idx < 512; pt_idx++) {
                 u64 pte = src_pt[pt_idx];
                 if (!(pte & VMM_FLAG_PRESENT)) continue;
-                if (!(pte & VMM_FLAG_USER)) continue;
+                /* WP-11b-fix5 (KI-WP11B-48): the owned tag, not the USER
+                 * bit, says a leaf is this process's. A PROT_NONE page is
+                 * mapped PRESENT and owned but carries no USER bit (ring 3
+                 * faults on it, see sys_mem_mprotect), and the old test
+                 * left it behind at fork: the child had no mapping there
+                 * while it inherited the mmap region. Kernel supervisor
+                 * leaves carry no owned tag and are still skipped. */
+                if (!(pte & VMM_FLAG_PAGE_OWNER)) continue;
                 u64 src_phys = pte & 0x000FFFFFFFFFF000ULL;
                 u64 dst_phys = mem_pmm_alloc_frame();
                 if (dst_phys == 0) {

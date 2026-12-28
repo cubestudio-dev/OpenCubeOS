@@ -2,10 +2,16 @@
 /* Copyright 2026 cubestudio-dev <cubestudio@qq.com> */
 /* Host X.509 chain validation test against REAL site certificate chains.
  * NOT kernel code. Fixtures: /tmp/chain_fix/<site>/cert{0,1,2}.der
- * (generated with openssl x509 -outform DER from openssl s_client -showcerts)
+ * (generated with openssl x509 -outform DER from openssl s_client -showcerts;
+ *  tests/gen_x509_fixtures.sh captures them).  A site without a captured
+ *  chain is skipped (WP-11b-fix5): a host that cannot reach one of the three
+ *  sites still runs the test on the others.
  * Build: gcc -O2 -Ikernel tests/host_x509_test.c kernel/x509.c kernel/rsa.c \
  *        kernel/bn.c kernel/crypto_ec_nist.c kernel/crypto.c kernel/sha512.c \
  *        kernel/rtc.c kernel/string.c
+ *        tools/run_host_tests.py drops kernel/rtc.c here and links
+ *        tests/host_rtc_stub.c instead: on the host the CMOS clock is port
+ *        I/O; the stub answers core_rtc_unix_now().
  */
 #include <stdio.h>
 #include "types.h"
@@ -13,6 +19,15 @@
 void *memset(void*,int,unsigned long);
 void *memcpy(void*,const void*,unsigned long);
 int   memcmp(const void*,const void*,unsigned long);
+
+static int have_fixture(const char *site) {
+    char path[512];
+    snprintf(path, sizeof(path), "/tmp/chain_fix/%s/cert0.der", site);
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    fclose(f);
+    return 1;
+}
 
 static int load_chain(const char *site, crypto_x509_cert_t *certs, int max_certs) {
     char path[512];
@@ -43,6 +58,10 @@ int main(void) {
     };
     for (int s = 0; s < 3; s++) {
         crypto_x509_cert_t certs[8];
+        if (!have_fixture(sites[s])) {
+            printf("%-28s SKIP (no captured chain; run tests/gen_x509_fixtures.sh)\n", sites[s]);
+            continue;
+        }
         int n = load_chain(sites[s], certs, 8);
         if (n <= 0) {
             printf("%-28s FAIL (load/parse error)\n", sites[s]);

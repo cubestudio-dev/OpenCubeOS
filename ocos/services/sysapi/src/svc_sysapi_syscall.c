@@ -19,6 +19,7 @@
 #include "core_tty_utf8.h"        /* WP-tui-input-encoding-hardening 4.3:
                                     * the cross-write UTF-8 TTY (per-byte echo) */
 #include "core_lib_string.h"
+#include "oc_errno.h"     /* WP-11b-fix5: sys_kill reports -OC_EPERM / -OC_ESRCH / -OC_EINVAL */
 #include "drv_input_keyboard.h"
 #include "svc_fs_path.h"   /* 3.0.0-WP03: path resolution (ex shell_resolve_path) */
 #include "arch_idt.h"
@@ -658,7 +659,10 @@ static u64 sys_wait4(u64 pid_arg, u64 status_ptr, u64 options, u64 a4) {
 
 static u64 sys_kill(u64 pid_arg, u64 sig, u64 a3, u64 a4) {
     (void)a3;(void)a4;
-    if (sig >= NSIG) return (u64)-1;
+    /* WP-11b-fix5 (WP-03-P3-01): distinct machine-readable codes, in
+     * the oc_errno.h vocabulary: an illegal signal, a protected process
+     * and an unknown pid no longer share one -1. */
+    if (sig >= NSIG) return (u64)-OC_EINVAL;
     for (int i = 0; i < MAX_USER_PROCS; i++) {
         if (g_procs[i].alive && g_procs[i].pid == (pid_t)pid_arg) {
             /* 3.0.0-WP03 G4: process protection layer 1 - the OCIRE
@@ -670,7 +674,7 @@ static u64 sys_kill(u64 pid_arg, u64 sig, u64 a3, u64 a4) {
                 klog_write(KLOG_WARN, "kill",
                            "kill pid=%d refused: ocire_guard process",
                            (int)(pid_t)pid_arg);
-                return (u64)-1;
+                return (u64)-OC_EPERM;
             }
             /* BUG-0277 FIX follow-up: resolve self-kill BEFORE the reap
              * clears g_procs[i].alive - user_process_current() only
@@ -725,7 +729,7 @@ static u64 sys_kill(u64 pid_arg, u64 sig, u64 a3, u64 a4) {
             return 0;
         }
     }
-    return (u64)-1;
+    return (u64)-OC_ESRCH;
 }
 
 static u64 sys_pipe(u64 pipefd_ptr, u64 a2, u64 a3, u64 a4) {
@@ -752,6 +756,8 @@ static u64 sys_pipe(u64 pipefd_ptr, u64 a2, u64 a3, u64 a4) {
     return 0;
 }
 
+#define SYSREAD_KEY_POLL_MS 20   /* stdin wake period, ms (timed block) */
+
 static u64 sys_read(u64 fd, u64 buf, u64 count, u64 a4) {
     (void)a4;
     /* #14 (WP-fix-p2-p3-cleanup): POSIX - read(fd, buf, 0) returns 0
@@ -776,27 +782,22 @@ static u64 sys_read(u64 fd, u64 buf, u64 count, u64 a4) {
         u8 *ub = (u8*)(uintptr_t)buf;
         u64 got = 0;
         for (;;) {
-            /* sti;hlt pair (same pattern as sys_readline): the syscall
-             * entry cleared IF, and without re-enabling interrupts the
-             * keyboard IRQ can never fill the queue — the read would
-             * spin forever on an empty buffer. hlt sleeps until the
-             * IRQ arrives instead of burning the CPU. */
-            /* WP-regression-bisect-and-system-stability-fix 4.4: the
-             * pair must be ONE asm block.
-             *
-             * Two separate `asm volatile` statements let the compiler
-             * place arbitrary code (and a scheduling point) between
-             * them: after `sti` the timer IRQ can preempt, the
-             * scheduler can switch this task out and back, and the
-             * `hlt` then executes with the syscall's stack context
-             * having been swapped underneath it - which is exactly the
-             * "SS/garbage at iretq" crash `help` (paged) reproduces.
-             * Keeping `sti; hlt` adjacent is the standard idle idiom:
-             * interrupts are enabled and the CPU sleeps atomically, so
-             * a wakeup always lands back here with the frame intact. */
-            __asm__ volatile("sti; hlt" ::: "memory");
+            /* WP-11b-fix5 (WP-03-P2-02): a timed block instead of the bare
+             * sti;hlt park. The queue is polled first - a queued key is
+             * returned at once - and an empty queue blocks the task on
+             * the scheduler until a one-shot timer wakes it 20 ms later
+             * (core_kthread_sleep_ms; blocking on this syscall frame is
+             * the same primitive the pipe reads of sys_read use). The
+             * bare park could freeze a task that was preempted mid-halt
+             * (resumed onto hlt with IF=0, see pwr_cmd_sleep); it stays
+             * only as the fallback of a full timer table - ONE asm block,
+             * so the pair cannot be split by a scheduling point. */
             int k = driver_input_keyboard_getch();
-            if (k < 0) continue;
+            if (k < 0) {
+                if (core_kthread_sleep_ms(SYSREAD_KEY_POLL_MS) != 0)
+                    __asm__ volatile("sti; hlt" ::: "memory");
+                continue;
+            }
             if (k == 0x04) {           /* Ctrl-D = EOF, POSIX tty rule */
                 if (got == 0) return 0;
                 break;
@@ -1393,7 +1394,22 @@ static u64 sys_mem_mprotect(u64 addr, u64 len, u64 prot, u64 a4) {
     u64 ws = addr > USER_MMAP_BASE ? addr : USER_MMAP_BASE;
     u64 we = end_aligned < USER_MMAP_WINDOW_END ? end_aligned : USER_MMAP_WINDOW_END;
     if (ws < we && !mmap_regions_covered(proc, ws, we)) return (u64)-1;
-    for (u64 i = 0; i < pages; i++) mem_vmm_protect_page(proc->as, addr + i * 0x1000, flags);
+    /* WP-11b-fix5 (KI-WP11B-47): the part of the range below the
+     * window (brk and the loader's segments; the window part was checked
+     * against the region table above) must be leaves this process owns. The old
+     * loop called mem_vmm_protect_page() on every page, ignored its
+     * answer and returned 0 - an unmapped page inside the range was left
+     * as it was and the caller was told the whole range was done. Every
+     * page is checked before any of them is changed, so a range that
+     * fails is not applied in part. A PROT_NONE page is PRESENT and
+     * owned and passes the check (it is what re-protect brings back). */
+    u64 bw_end = end_aligned < USER_MMAP_BASE ? end_aligned : USER_MMAP_BASE;
+    for (u64 p = addr; p < bw_end; p += 0x1000)
+        if (!mem_vmm_is_mapped(proc->as, p, NULL)) return (u64)-1;
+    for (u64 i = 0; i < pages; i++) {
+        if (mem_vmm_protect_page(proc->as, addr + i * 0x1000, flags) != 0)
+            return (u64)-1;
+    }
     return 0;
 }
 
@@ -2884,11 +2900,17 @@ static u64 sys_readline(u64 buf, u64 maxlen, u64 a3, u64 a4) {
     char line[256];
     int len = 0;
     for (;;) {
-        /* Enable interrupts and halt until a key arrives */
-        __asm__ volatile("sti");
-        __asm__ volatile("hlt");
+        /* WP-11b-fix5 (WP-03-P2-02): a timed block instead of the bare
+         * sti;hlt park - the same primitive and period as the stdin wait
+         * of sys_read (SYSREAD_KEY_POLL_MS).  The queue is polled first;
+         * the bare park stays only as the fallback of a full timer table,
+         * as ONE asm block so no scheduling point splits the pair. */
         int k = driver_input_keyboard_getch();
-        if (k < 0) continue;
+        if (k < 0) {
+            if (core_kthread_sleep_ms(SYSREAD_KEY_POLL_MS) != 0)
+                __asm__ volatile("sti; hlt" ::: "memory");
+            continue;
+        }
         if (k == 0x0A || k == 0x0D) {
             /* Enter: finish line */
             screen_console_putc('\n');

@@ -128,7 +128,11 @@ def E(must, forbid=(), kills=0, kill_pat=None):
 EXPECT = {
     "hello": E([r"hello from userspace"]),
     "badapp": E([r"badapp: trying kernel access"], kills=1),
-    "fork_test": E([r"fork_test: start", r"fork_test: PASS"]),
+    # WP-11b-fix5 (KI-WP11B-48): a PROT_NONE page of the parent must
+    # exist and keep its content in the child
+    "fork_test": E([r"fork_test: start", r"fork_test: parent PROT_NONE page restored",
+                    r"fork_test: child saw the PROT_NONE page", r"fork_test: child reaped",
+                    r"fork_test: PASS"]),
     "exec_test": E([r"exec_test: start", r"hello from userspace", r"exec_test: PASS"]),
     "pipe_test": E([r"pipe_test: start", r"got '[^']*HELLO from child'", r"pipe_test: PASS"]),
     "mmap_test": E([r"mmap_test: start", r"MMAP_OK!", r"mmap_test: mprotect done",
@@ -146,9 +150,13 @@ EXPECT = {
                      r"parent: readback=PAAA", r"mmap_multi: PASS"]),
     "test_min": E([r"test_min: minimal image ran", r"test_min: =PASS="]),
     "test_bss": E([r"test_bss: bss is zero", r"test_bss: bss is writable", r"test_bss: =PASS="]),
-    # mprotect(0x100000) must be refused (-1), mprotect(user brk) must
-    # succeed (0); then the final PASS line.
-    "mprotect_test": E([r"MPROTECT_KERNEL_REJECTED", r"MPROTECT_USER_OK", r"(?m)^PASS\s*$"],
+    # mprotect(0x100000) must be refused (-1); mprotect of a page the
+    # process mapped must succeed (0), PROT_NONE must be restorable, and
+    # (WP-11b-fix5, KI-WP11B-47) mprotect of an UNMAPPED page must be
+    # refused; then the final PASS line.
+    "mprotect_test": E([r"MPROTECT_KERNEL_REJECTED", r"MPROTECT_USER_OK",
+                        r"MPROTECT_NONE_RESTORED", r"MPROTECT_UNMAPPED_REJECTED",
+                        r"(?m)^PASS\s*$"],
                        forbid=[r"BUG: "]),
     "sse_test": E([r"SSE parent OK", r"SSE child\s+OK"]),
     # Both children must have been killed by #PF (status 142 = 128 + 14)

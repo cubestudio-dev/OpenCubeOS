@@ -70,9 +70,11 @@ const char *l1_disk_app_path(int index, char *buf, int cap);
  * receives the byte count.  Returns NULL when no /l1apps directory
  * carries that program - the caller's normal "command not found".
  *
- * A name containing '/' or '..' is refused outright: this is a program
- * name, not a path, and the loader must not be a way to read arbitrary
- * files. */
+ * Since WP-11b-realtek-wired-nic-fix5 (KI-WP10D-02) an absolute PATH
+ * (no '..' component, no backslash) names a program file directly and
+ * is loaded the same way - a program may live on any mounted volume.
+ * The image still has to pass the kernel's ELF checks before anything
+ * is mapped from it, so the loader never hands bytes to a caller. */
 const u8 *l1_disk_load(const char *name, u64 *size_out);
 
 /* 1 when at least one /l1apps directory was found. */

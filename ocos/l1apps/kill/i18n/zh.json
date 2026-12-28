@@ -2,5 +2,7 @@
   "_hint": "终止进程",
   "svc_call_failed": "：服务调用失败（rc=-1）\n",
   "usage: kill <pid>\n": "用法：kill <pid>\n",
-  "kill_usage": "用法：kill <进程号>\n"
+  "kill_usage": "用法：kill <进程号>\n",
+  "kill_refused": "kill：操作不被允许（受保护的进程）\n",
+  "kill_bad_signal": "kill：无效的信号\n"
 }

@@ -485,6 +485,9 @@ CFLAGS_BASE = [
     "-fno-asynchronous-unwind-tables",
     "-Wall", "-Wextra", "-Werror", "-O2", "-std=gnu11",
     "-I", os.path.join(ROOT, "ocos", "interface"),
+    # WP-11b-fix5: the L0 error-code vocabulary (include/oc_errno.h) is
+    # part of the L1 contract - sys_kill reports -OC_EPERM and friends
+    "-I", os.path.join(ROOT, "include"),
 ]
 
 # Legacy flat-file build modes (carried over verbatim from the v2.x

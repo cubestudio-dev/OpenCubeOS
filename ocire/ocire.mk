@@ -32,6 +32,10 @@ OCIRE_VERSION ?= $(OC_RELEASE_VERSION)
 # ---- WP-07: the Ed25519 update-verification key anchor -------------
 # The PUBLIC key compiles into OCIRE; the private key stays on the
 # build host (build/ocire/keys/, gitignored) and never ships.
+# WP-08 K-05 (WP-11b-fix5): the committed anchor is never rotated by a
+# build.  tools/gen_ocire_ed25519.py keeps a keypair found on the host
+# and otherwise takes the public key FROM the committed anchor; a new
+# keypair is generated only by `gen --new-key`.
 $(OCIRE_DIR)/generated/ocire_ed25519_pub.c: tools/gen_ocire_ed25519.py
 	@mkdir -p $(OCIRE_DIR)/generated build/ocire/keys
 	@python3 tools/gen_ocire_ed25519.py gen

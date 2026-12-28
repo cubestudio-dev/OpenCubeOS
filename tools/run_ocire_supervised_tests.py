@@ -172,7 +172,10 @@ def case_supervised_bios():
         # process protection: ps lists it, kill is refused, it stays
         ok &= run(c, "ps", "ocire_guard")
         if agent_pid:
-            ok &= run(c, f"kill {agent_pid}", "kill: no such process")
+            # WP-11b-fix5 (WP-03-P3-01): the refusal of a protected process
+            # names its reason (-OC_EPERM -> this line); an unknown pid
+            # keeps the old "kill: no such process"
+            ok &= run(c, f"kill {agent_pid}", "kill: operation not permitted (protected process)")
             ok &= run(c, "ps", "ocire_guard")      # still alive
         else:
             ok = False

@@ -383,11 +383,18 @@ void kmain(u64 magic, u64 mbi_phys) {
      * up: the 6300ESB watchdog below is a PCI device, and it must be
      * reached through the bus layer like everything else. The bus layer
      * needs the MCFG table to pick ECAM (hence after ACPI) and nothing
-     * else - it allocates its own table from the heap, which is already
-     * up at this point in kmain.
+     * else: the early scan keeps its table in a static store (the heap is
+     * not up yet) and publishes nothing into the device tree.
      *
      * Enumeration is cheap (one config cycle per present function) and
-     * idempotent; the driver-probe phase later re-uses this table. */
+     * idempotent; the driver-probe phase later re-uses this table.
+     *
+     * WP-11b-fix5 (K-02): this call had been dropped by the WP-09b
+     * rewrite while its comment stayed - the table stayed empty, every
+     * boot reported "0 function(s)", the watchdog relay was reported
+     * "absent" in every recorded boot, and a machine with a 6300ESB was
+     * reset by the watchdog OCBL had armed, about 30 s after handoff. */
+    (void)bus_pci_early_init();
 
     /* ---- 1b. 3.0.0-WP07a: the boot-state monitor comes alive ----
      * Parse the oc.* monitor facts from the command line (the
@@ -1050,6 +1057,15 @@ static void kmain_late(const char *cmdline) {
      * an empty ramfs at /tmp over a read-only one, and logs which. */
     if (fs_root_mount_tmp() != 0) {
         OC_LOG_FAIL2("tmp: no writable /tmp (ramfs mount failed)");
+    }
+
+    /* ---- WP-11b-realtek-wired-nic-fix5 (KI-WP10D-05): /var/log must be
+     * writable on every boot too - it is the kernel log's file channel,
+     * and the read-only release CD carries no such directory (flush wrote
+     * nothing, the rotation chain had no file).  Same policy as /tmp:
+     * a ramfs at /var on a read-only root, the real directory otherwise. */
+    if (fs_root_mount_varlog() != 0) {
+        OC_LOG_FAIL2("log: no writable /var/log (ramfs mount failed)");
     }
 
     /* ---- WP-vfs-real-root-and-l1-elf-loading 4.2: the L1 program set

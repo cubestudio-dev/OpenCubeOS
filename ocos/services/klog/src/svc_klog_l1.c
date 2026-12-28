@@ -331,7 +331,7 @@ static int l1_logctl(const char *args) {
             put(", keep ");
             put_u64((u64)klog_get_rotate_keep());
             put(")");
-        } else put("not open (no filesystem mounted?)");
+        } else put("not open yet (logctl flush opens it)");   /* opened lazily, once /var/log exists (fix5: every boot has one) */
         if (klog_filter_active()) {
             put("\n  filter: ACTIVE");
             if (klog_filter_level() >= 0) {

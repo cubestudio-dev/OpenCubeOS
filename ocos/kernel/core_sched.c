@@ -579,6 +579,41 @@ task_t *core_kthread_current(void) {
     return g_current;
 }
 
+/* ---- WP-11b-fix5 (WP-03-P2-02): timed block ------------------------ */
+struct sched_sleep_ctx {
+    volatile int done;
+    tid_t tid;
+};
+
+/* runs in timer IRQ context */
+static void sched_sleep_wake(void *ctx) {
+    struct sched_sleep_ctx *w = (struct sched_sleep_ctx *)ctx;
+    w->done = 1;
+    core_kthread_wake(w->tid);
+}
+
+int core_kthread_sleep_ms(u64 ms) {
+    task_t *me = g_current;
+    if (!me || ms == 0) return -1;
+    struct sched_sleep_ctx w;
+    w.done = 0;
+    w.tid = me->tid;
+    if (core_timer_register_oneshot(sched_sleep_wake, &w, ms) < 0) return -1;
+    /* The lost-wakeup window is closed the way the pipe readers close it:
+     * the done test and the block run with interrupts off, so the
+     * callback can only run before (its wake is then a no-op on a
+     * RUNNING task, and the test below sees done) or after we are
+     * BLOCKED (then it wakes us). */
+    u64 flags;
+    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
+    while (!w.done) {
+        core_kthread_block();
+    }
+    if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
+    return 0;
+}
+
+
 tid_t core_kthread_current_tid(void) {
     return g_current ? g_current->tid : 0;
 }

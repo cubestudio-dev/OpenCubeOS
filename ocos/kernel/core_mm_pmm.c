@@ -57,7 +57,28 @@ int mem_pmm_frame_is_free(u64 paddr) {
     return bitmap_test(idx) ? 0 : 1;
 }
 
+/* BUG-0043 FIX: single-CPU atomicity helpers for the PMM bitmap.
+ * pmm_irq_save() returns the previous RFLAGS with IF cleared;
+ * pmm_irq_restore() re-enables interrupts only if they were enabled
+ * before, so calls nested inside IRQ context are safe. */
+static inline u64 pmm_irq_save(void) {
+    u64 flags;
+    __asm__ volatile("pushfq; pop %0; cli" : "=r"(flags) :: "memory");
+    return flags;
+}
+static inline void pmm_irq_restore(u64 flags) {
+    if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
+}
+
 void mem_pmm_reserve_region(u64 start, u64 size) {
+    /* WP-11b-fix5 (K-04): this was the one bitmap writer without the IRQ
+     * guard. It runs from mem_pmm_init() (interrupts still disabled) and
+     * has no runtime caller, so nothing was ever lost to it - but the
+     * atomicity of the allocator must not hang on the call order. With
+     * this guard the invariant is complete: every mutation of the bitmap
+     * and of the page counters happens with IF cleared (single-CPU
+     * kernel; the heap uses the same discipline). */
+    u64 flags = pmm_irq_save();
     u64 first_page = start >> PMM_PAGE_SHIFT;
     u64 last_page  = (start + size - 1) >> PMM_PAGE_SHIFT;
     for (u64 i = first_page; i <= last_page && i < g_total_pages; i++) {
@@ -67,6 +88,7 @@ void mem_pmm_reserve_region(u64 start, u64 size) {
             g_free_pages--;
         }
     }
+    pmm_irq_restore(flags);
 }
 
 void mem_pmm_init(const arch_multiboot2_info_t *mbi) {
@@ -216,19 +238,6 @@ void mem_pmm_init(const arch_multiboot2_info_t *mbi) {
             mem_pmm_reserve_region(tail, 0x400000ULL - tail);
         }
     }
-}
-
-/* BUG-0043 FIX: single-CPU atomicity helpers for the PMM bitmap.
- * pmm_irq_save() returns the previous RFLAGS with IF cleared;
- * pmm_irq_restore() re-enables interrupts only if they were enabled
- * before, so calls nested inside IRQ context are safe. */
-static inline u64 pmm_irq_save(void) {
-    u64 flags;
-    __asm__ volatile("pushfq; pop %0; cli" : "=r"(flags) :: "memory");
-    return flags;
-}
-static inline void pmm_irq_restore(u64 flags) {
-    if (flags & 0x200) __asm__ volatile("sti" ::: "memory");
 }
 
 u64 mem_pmm_alloc_frame(void) {

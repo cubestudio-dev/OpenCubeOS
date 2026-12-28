@@ -38,6 +38,7 @@
 #include "svc_block_drivers.h"
 #include "drv_input_keyboard.h"
 #include "core_console_screen.h"
+#include "core_sched.h"
 #include "core_usermode.h"
 #include "core_mm_pmm.h"
 
@@ -593,12 +594,19 @@ static void dt_render_menu(tui_dt_node_t *node, int sel) {
 
 /* wait for one key on the plain console (used after a SHELL/TERMINAL
  * node temporarily left the TUI) - same pump as the shell line editor */
+#define TUI_KEY_POLL_MS 20   /* console key wait period, ms (timed block) */
+
 int tui_dt_console_wait_key(void) {
     for (;;) {
         int k = driver_input_keyboard_getch();
         if (k >= 0) return k;
-        __asm__ volatile("sti");
-        __asm__ volatile("hlt");
+        /* WP-11b-fix5 (WP-03-P2-02): a timed block instead of the bare
+         * sti;hlt park - the task sleeps on the scheduler until a
+         * one-shot timer wakes it 20 ms later, so a task preempted
+         * around the halt cannot freeze.  The bare park stays only as
+         * the fallback of a full timer table, as ONE asm block. */
+        if (core_kthread_sleep_ms(TUI_KEY_POLL_MS) != 0)
+            __asm__ volatile("sti; hlt" ::: "memory");
     }
 }
 

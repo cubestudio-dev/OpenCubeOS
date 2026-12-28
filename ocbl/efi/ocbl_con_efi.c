@@ -211,10 +211,84 @@ u32 ocbl_plat_ms(void)
     return g_ms;
 }
 
-/* ---- keys: the 16550 serial line only (post-EBS there is no other
- *      input source; same contract + CSI tails as the BIOS flavor) */
+/* ---- keys: the PS/2 keyboard (direct i8042 poll) + the 16550 serial
+ *      line.
+ *
+ * WP-11b-realtek-wired-nic-fix5 (K-06): the menu took no key under OVMF.
+ * The EFI flavor used to read the 16550 only ("post-EBS there is no other
+ * input source") - but after ExitBootServices the 8042 controller belongs
+ * to whoever polls it, exactly as in the BIOS flavor's firmware-
+ * independent lane (ocbl_con_bios.c). The same lane now runs here: the
+ * first PS/2 port is enabled once, stale bytes are drained, and every
+ * poll reads the controller's output buffer directly. No interrupt is
+ * needed (the loader polls; the PIC stays masked). */
+#define I8042_DATA   0x60
+#define I8042_STAT   0x64
+#define I8042_ST_OBF 0x01
+#define I8042_ST_AUX 0x20
+
+static int g_kbd_brought_up;
+
+static void ocbl_kbd_bring_up(void)
+{
+    if (g_kbd_brought_up)
+        return;
+    g_kbd_brought_up = 1;
+
+    /* wait (bounded) for the controller to take a command, then enable
+     * the first PS/2 port (0xAE) */
+    for (int i = 0; i < 100000; i++) {
+        u8 st;
+        __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+        if ((st & 0x02) == 0) break;
+    }
+    {
+        u8 cmd = 0xAE;
+        __asm__ volatile("outb %0, %1" :: "a"(cmd), "dN"((u16)I8042_STAT));
+    }
+    /* drain the output buffer (bounded: a machine with no keyboard may
+     * report OBF forever) */
+    for (int i = 0; i < 32; i++) {
+        u8 st, dat;
+        __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+        if ((st & I8042_ST_OBF) == 0) break;
+        __asm__ volatile("inb %1, %0" : "=a"(dat) : "dN"((u16)I8042_DATA));
+        (void)dat;
+    }
+}
+
+/* one scancode from the controller, or nothing; 0xFF is the "no data /
+ * error" byte and mouse bytes are not ours */
+static int ocbl_kbd_poll_raw(u8 *sc)
+{
+    u8 st, dat;
+    __asm__ volatile("inb %1, %0" : "=a"(st) : "dN"((u16)I8042_STAT));
+    if ((st & I8042_ST_OBF) == 0)
+        return 0;
+    if (st & I8042_ST_AUX)
+        return 0;
+    __asm__ volatile("inb %1, %0" : "=a"(dat) : "dN"((u16)I8042_DATA));
+    if (dat == 0xFF)
+        return 0;
+    *sc = dat;
+    return 1;
+}
+
 int ocbl_plat_getkey(void)
 {
+    ocbl_kbd_bring_up();
+
+    u8 raw;
+    if (ocbl_kbd_poll_raw(&raw)) {
+        /* the arrow keys arrive as 0xE0 then the code; the lone 0xE0 is
+         * consumed and ignored, the next poll delivers the code */
+        if (raw == OCBL_KEY_UP || raw == OCBL_KEY_DOWN ||
+            raw == OCBL_KEY_ENTER)
+            return raw;
+        if (raw != 0xE0)
+            return -1;                  /* registered: ignore */
+    }
+
     u8 lsr;
     __asm__ volatile("inb %1, %0" : "=a"(lsr) : "dN"((u16)0x3FD));
     if (lsr & 0x01) {
