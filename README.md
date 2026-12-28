@@ -6,20 +6,28 @@
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-11b-realtek-wired-nic-fix4** - the
-fourth supplementary package of the Realtek wired NIC release. A user
-address space no longer writes the kernel's page tables (the regions that
-hold the kthread stacks are split into 4 KiB tables before the first
-user process exists, and every map, unmap and protect a process made
-inside such a region used to land in the kernel's own table; measured:
-224 USER leaves in the kernel's tables after `brk` growth to 0x700000
-and a ring-3 program that could read a kthread stack page - now 0, and
-the read faults). Every recorded issue has one id under the issue
+Current release: **3.0.0-WP-11b-realtek-wired-nic-fix5** - the
+fifth supplementary package of the Realtek wired NIC release. It
+closes the items the earlier packages had left open: the PCI bus is
+enumerated before the payload, so the i6300ESB watchdog relay is
+armed on BIOS and UEFI boots; an update-feed fetch carries a
+cache-busting query and the previous release stays downloadable for
+one cycle in a history download area; every PMM bitmap writer runs
+under the IRQ guard; the OCBL menu takes keys under OVMF and its EFI
+flavor drives the legacy IDE slots; `execve` takes an absolute path;
+the keyboard waits of `read` and `SYS_READLINE` block on a timer;
+`kill` answers with the right error codes; the user-pointer,
+`mprotect` and fork-copy paths respect the user window; the gate of
+WP-12 measures 14/14 again. The release chain checks the tag against
+the recorded source of its assets, the evidence a report cites and the
+CI granularity record before anything is published; a boundary scan
+stops it on a trace of the working environment, and the public tree
+carries the minimal release evidence only (the complete logs are
+archived outside). Every recorded issue has one id under the issue
 naming of the NAK conventions and is listed in the ledger
-(`tools/audit/issue_ledger.py`: 140 issues, the old ids kept); the
-known issues are translated in full; every history page states the
-same line figure; the 21 download paths that the site clean-up had
-removed are back in a separate history download area.
+(`tools/audit/issue_ledger.py`: 140 issues, the old ids kept); none is
+left reserved - three environment limits and six items pending on
+real hardware are marked as such.
 Environment limits (MSI/MSI-X, multi-queue/RSS, the
 RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
 **pending verification on real hardware** (真机待验).

@@ -40,7 +40,7 @@ OpenCubeOS/   <- repository root
 ├── ocrmecl/   <- OCRMECL, the boot compatibility layer that runs before OCBL on both firmware tracks (bios/, efi/; ocrmmecl.mk) (9 tracked files)
 ├── ocse/   <- the OCSE install environment (VENDORING.md: the vendored OCOS core + OCSECL + the GUI install wizard); own ISO (182 tracked files)
 ├── tests/   <- host-side unit tests (the host_* suite) and the driver-framework tests (59 tracked files)
-├── tools/   <- build, test, audit and generation scripts (196 tracked files)
+├── tools/   <- build, test, audit and generation scripts (197 tracked files)
 ├── website/   <- the site: the static facade (index/architecture/download/about/history + assets/), docs-src/ (VitePress over docs/), public/ (25 tracked files)
 ├── .gitignore   <- excludes build/, *.o, *.elf, dist/ contents, etc.
 ├── ARCHITECTURE.md   <- the architecture overview
