@@ -206,7 +206,10 @@ typedef struct aml_value {
 /* ------------------------------------------------------------------ */
 
 #define AML_NS_NAME_MAX   32
-#define AML_NS_MAX_NODES  192
+/* WP-11b-realtek-wired-nic-fix5: 192 was the node count of the QEMU PC
+ * machine's DSDT exactly (nodes=192 reported at the cap); 256 leaves room
+ * for the objects that follow (the sleep packages stand at its end). */
+#define AML_NS_MAX_NODES  256
 
 typedef enum {
     AML_OBJ_UNINITIALIZED = 0,
@@ -252,8 +255,20 @@ typedef struct aml_node {
 /* The value side table: a node claims one slot the first time it needs
  * to hold a value. AML_NS_MAX_VALUES caps it; a namespace with more
  * value-bearing objects than this loses the excess rather than growing
- * .bss without bound (reported through aml_get_stats). */
-#define AML_NS_MAX_VALUES 16
+ * .bss without bound (reported through aml_get_stats).
+ *
+ * WP-11b-realtek-wired-nic-fix5: 16 was fewer than the Name objects of
+ * the DSDT every QEMU PC machine ships (Bochs PIIX4): the \_S1..\_S5 sleep
+ * packages stand near its end and were among the "excess" - they kept
+ * their node and lost their value, so no sleep state was ever resolved:
+ * `power suspend` answered "Suspend not supported (ACPI required)", the
+ * ACPI shutdown fell back to the legacy ports and acpitest failed.  64
+ * slots cost 15 KiB of .bss inside the identity-window budget (the
+ * kernel image ends at 0x3EC000 of the 0x400000 window before this
+ * change), and the Bochs DSDT fills it: the main block of the QEMU PC
+ * machine claims all 64 slots.  128 leaves room for the named objects of
+ * richer firmware at the same identity-window cost. */
+#define AML_NS_MAX_VALUES 128
 #define AML_VALUE_NONE    0xFFFF
 
 #define AML_NS_ROOT 0xFFFF
@@ -345,6 +360,8 @@ u8 aml_last_bad_opcode(void);
  * boot so a regression is visible immediately rather than at first use.
  * Returns 0 when every check passed. */
 int aml_selftest(void);
+/* Number of self-test checks that FAILED at the last run (0 = every check
+ * passed); 0 until the first run. */
 u32 aml_selftest_result(void);
 
 /* Diagnostics. */

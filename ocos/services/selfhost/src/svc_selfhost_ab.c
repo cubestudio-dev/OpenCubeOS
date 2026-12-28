@@ -82,7 +82,18 @@ static char g_last_check_version[64];   /* BUG-0299 (A5-10): matches ota_update_
 /* ------------------------------------------------------------------ */
 
 static void ota_ab_mount_slots(void) {
-    fs_vfs_mkdir("/ab");
+    /* WP-11b-realtek-wired-nic-fix5: the mount points need a writable
+     * parent.  Until the vfs real-root rebase the root was a ramfs at
+     * this point of the boot; it is the real medium now, and on the
+     * release medium it is read-only: the mkdirs below failed, the first
+     * mount reported "parent path does not exist" and the A/B target was
+     * never found (every boot with a valid A/B disk said "abupdate: no
+     * A/B disk").  An empty ramfs is mounted at /ab first: it shadows a
+     * directory of the medium, which carries no A/B state (that lives on
+     * the four mounted partitions), and is the parent of the mount points
+     * on every medium. */
+    if (fs_vfs_mount("ramfs", "/ab", NULL) != 0)
+        fs_vfs_mkdir("/ab");
     fs_vfs_mkdir(OC_AB_MOUNT_BOOT);
     fs_vfs_mkdir(OC_AB_MOUNT_A);
     fs_vfs_mkdir(OC_AB_MOUNT_B);
@@ -313,6 +324,7 @@ int ota_ab_rescan(void) {
     fs_vfs_umount(OC_AB_MOUNT_A);
     fs_vfs_umount(OC_AB_MOUNT_B);
     fs_vfs_umount(OC_AB_MOUNT_DATA);
+    fs_vfs_umount("/ab");   /* the parent ramfs; mounted again by the rescan */
     g_ab_ready = 0;
     return ota_ab_init();
 }

@@ -28,10 +28,16 @@
  * Defined behaviour for missing / empty / invalid values:
  *
  *   - file missing            -> lib_config_init() recreates it from the
- *                                built-in defaults at boot;
- *                                lib_config_read() returns OC_CONFIG_E_NOFILE
- *                                (callers decide; lib_config_read_default()
- *                                substitutes the key's default value);
+ *                                built-in defaults at boot.  On a medium
+ *                                that cannot hold the file (the read-only
+ *                                release medium, no medium at all) the
+ *                                built-in defaults ARE the configuration:
+ *                                reads return them and a write stays in
+ *                                effect for the session only
+ *                                (lib_config_write() succeeds;
+ *                                lib_config_backend_fat() is 0, and the
+ *                                restore-defaults call clears the session
+ *                                values);
  *   - key missing             -> lib_config_read() returns
  *                                OC_CONFIG_E_NOKEY; read_default() fills
  *                                in the default value;

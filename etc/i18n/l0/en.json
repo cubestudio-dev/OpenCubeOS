@@ -529,6 +529,7 @@
   "selfhost_cmds_config_read_error": ": read error\n",
   "selfhost_cmds_config_usage_config_set": "usage: config set <key> <value>\n",
   "selfhost_cmds_config_config_saved": "config: saved\n",
+  "selfhost_cmds_config_config_saved_session_only": "config: saved for this session only (the root medium is read-only or has no configuration file)\n",
   "selfhost_cmds_config_config_write_rejected_empty_non_ascii_too_lo": "config: write rejected (empty, non-ASCII, too long, or invalid value)\n",
   "selfhost_cmds_config_config_restored_defaults": "config: restored defaults\n",
   "selfhost_cmds_config_config_restore_failed": "config: restore failed\n",

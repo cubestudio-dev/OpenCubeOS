@@ -169,6 +169,16 @@ static u8 driver_block_ata_drive_select(int drive) {
  * A -1 is recorded in g_ata_select_unconfirmed: the ATAPI registration
  * repeats its pass only then (driver_block_atapi_register_blk). */
 static int g_ata_select_unconfirmed;
+/* WP-11b-realtek-wired-nic-fix5: set when a reset of a DETECTED optical
+ * drive stayed busy through its whole wait (driver_block_ata_wait returns
+ * -1).  The registration pass repeats then, as it does for an
+ * unconfirmed selection: until this change such a pass ended as final
+ * with no device (a boot of the release ISO attached to a hard-disk
+ * boot, A/B chain battery, 2026-12-29: READ CAPACITY failed twice, both
+ * recoveries timed out, cd0 was never registered and the programs of the
+ * disc were missing while three boots of the same command line around it
+ * registered the drive). */
+static int g_atapi_reset_stalled;
 static int driver_block_ata_select(u16 base, u8 value) {
     u64 t0 = driver_tsc_read();
     u64 hz = 0;
@@ -493,7 +503,7 @@ static int atapi_probe(int drive) {
     io_wait();
 
     w = driver_block_ata_wait(base, 0);
-    if (w < 0) return -1;
+    if (w < 0) { g_atapi_reset_stalled = 1; return -1; }
     if (w > 0) return 0;
 
     mid = inb(base + ATA_REG_LBA_MID);
@@ -737,13 +747,19 @@ void driver_block_atapi_register_blk(void) {
      * passes, a short pause between them): a later pass finds the drive
      * once the pending reset has run.  A pass in which every channel
      * answered cleanly is final - a machine without an optical drive on
-     * the legacy IDE ports costs nothing, as before. */
+     * the legacy IDE ports costs nothing, as before.  The pass is
+     * repeated as well when the reset of a DETECTED drive stayed busy
+     * through its whole wait (g_atapi_reset_stalled): such a drive fails
+     * READ CAPACITY and stayed unregistered for the boot.  A drive that
+     * answers its reset but refuses the command (an empty tray) is not
+     * stalled and keeps the single pass. */
     int registered = 0;
     for (int attempt = 1; attempt <= ATAPI_REGISTER_ATTEMPTS; attempt++) {
         int unconfirmed;   /* a selection the pass could not confirm */
         int optical_no = 0;   /* optical devices are numbered cd0, cd1, ... */
         registered = 0;
         g_ata_select_unconfirmed = 0;
+        g_atapi_reset_stalled = 0;
         for (int drive = 0; drive < 4; drive++) {
             char name[8];
             u32 blocks = 0;
@@ -769,7 +785,7 @@ void driver_block_atapi_register_blk(void) {
                         &g_atapi_blk_ops, (void*)(uintptr_t)(drive + 1));
             registered++;
         }
-        unconfirmed = g_ata_select_unconfirmed;
+        unconfirmed = g_ata_select_unconfirmed || g_atapi_reset_stalled;
         if (registered > 0 || !unconfirmed) return;   /* found, or nothing is busy: final */
         if (attempt < ATAPI_REGISTER_ATTEMPTS) {
             char b[96], n[12];

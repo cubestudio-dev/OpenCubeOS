@@ -529,6 +529,7 @@
   "selfhost_cmds_config_read_error": ": 读取错误\n",
   "selfhost_cmds_config_usage_config_set": "用法: config set <key> <value>\n",
   "selfhost_cmds_config_config_saved": "config: 已保存\n",
+  "selfhost_cmds_config_config_saved_session_only": "config: 仅本次会话有效（根介质只读或没有配置文件）\n",
   "selfhost_cmds_config_config_write_rejected_empty_non_ascii_too_lo": "config: 写入被拒绝（值为空、包含非 ASCII 字符、过长或无效）\n",
   "selfhost_cmds_config_config_restored_defaults": "config: 已恢复默认值\n",
   "selfhost_cmds_config_config_restore_failed": "config: 恢复失败\n",

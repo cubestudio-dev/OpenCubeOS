@@ -983,11 +983,13 @@ static void kmain_late(const char *cmdline) {
         OC_LOG_FAIL2("ACPI PM timer: no usable PM_TMR_BLK");
 
     /* ---- WP-10u: A/B slot framework + in-system update ----
-     * Reads oc.slot= from the multiboot2 command line, scans the disks
-     * for the A/B layout, registers the partition block devices and
-     * mounts /ab/boot + /ab/a + /ab/b + /data.  For slot-B boots a
-     * pessimistic bootfail marker is written here (removed again by
-     * ota_update_confirm_boot() once the system is fully up). */
+     * Reads oc.slot= from the multiboot2 command line here; the scan of
+     * the disks for the A/B layout, the partition block devices and the
+     * mounts /ab/boot + /ab/a + /ab/b + /data run in ota_ab_init() after
+     * the real root is mounted below (WP-11b-realtek-wired-nic-fix5).
+     * For slot-B boots a pessimistic bootfail marker is written there
+     * (removed again by ota_update_confirm_boot() once the system is
+     * fully up). */
     ota_ab_set_boot_slot_arg(cmdline);
     /* WP-compat-and-security-hardening B2: arm the OCIRE recovery
      * disk(s) read-only UNCONDITIONALLY before any partition child
@@ -999,7 +1001,16 @@ static void kmain_late(const char *cmdline) {
     driver_block_part_scan_register_all();   /* WP-10d-pre: expose <disk>pN for every
                                    partition before the A/B scan so
                                    install disks are mountable too */
-    ota_ab_init();
+    /* WP-11b-realtek-wired-nic-fix5: ota_ab_init() runs after the root
+     * below.  It mounts /ab/boot, /ab/a and /ab/b, and until the real-root
+     * rebase it ran here into the ramfs that was the root at that time.
+     * Since the rebase "/" is a placeholder node without a file system
+     * until fs_root_mount(): the mkdirs of the mount points failed, the
+     * first mount reported "parent path does not exist" and every boot
+     * with a valid A/B disk said "abupdate: no A/B disk (update target
+     * unavailable)" - the in-system update had no target until `abdisk`
+     * was run again.  The boot-slot argument and the partition scan stay
+     * here; only the mount part needs the root. */
 
     /* ---- WP-vfs-real-root-and-l1-elf-loading 4.1: THE REAL ROOT ----
      * Mount the physical medium at "/".  Runs HERE and not earlier: the
@@ -1048,6 +1059,15 @@ static void kmain_late(const char *cmdline) {
             OC_LOG_FAIL2("root: mount failed, / is an empty placeholder");
         }
     }
+
+    /* WP-10u: the A/B slots.  Needs the root (the mount points live on
+     * it) and the registered partition devices: scans the disks for the
+     * A/B layout, mounts /ab/boot + /ab/a + /ab/b + /data and, for a
+     * slot-B boot, writes the pessimistic bootfail marker that
+     * ota_update_confirm_boot() removes at the end of the boot
+     * (WP-11b-realtek-wired-nic-fix5: moved here from before the root
+     * mount, see the note above the real-root block). */
+    ota_ab_init();
 
     /* ---- WP-11b-realtek-wired-nic-fix2 4.2: /tmp must be writable on
      * every boot - on the read-only release CD and on the no-medium ramfs

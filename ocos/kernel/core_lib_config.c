@@ -52,6 +52,52 @@ static int g_config_initialized = 0;
  * 0 on the ramfs fallback (in-memory only). */
 static int g_config_backend_fat = 0;
 
+/* WP-11b-realtek-wired-nic-fix5: the session overrides of a store that
+ * cannot persist.  On the release medium the root is read-only and on a
+ * machine without a medium the backend has no file at all.  Until this
+ * change a read ended in OC_CONFIG_E_NOFILE and a write in an I/O error:
+ * `config get update_url` found nothing (the update wizard stopped at its
+ * step 3 on every boot of the release ISO) and `config set` was refused
+ * with a reason about the value - while the boot log said "using compiled
+ * defaults".  Now the compiled defaults are the configuration when no
+ * file can be read, and a write that cannot reach a file is kept here,
+ * in effect until reboot; the caller reports the persistence through
+ * lib_config_backend_fat(). */
+#define OC_CONFIG_SESSION_MAX 16
+static char g_session_key[OC_CONFIG_SESSION_MAX][OC_CONFIG_KEY_MAX];
+static char g_session_val[OC_CONFIG_SESSION_MAX][OC_CONFIG_VAL_MAX];
+static int g_session_n = 0;
+
+static int session_find(const char *key) {
+    for (int i = 0; i < g_session_n; i++)
+        if (strcmp(key, g_session_key[i]) == 0) return i;
+    return -1;
+}
+
+/* 0 = kept, -1 = the table is full */
+static int session_set(const char *key, const char *value) {
+    int i = session_find(key);
+    if (i < 0) {
+        if (g_session_n >= OC_CONFIG_SESSION_MAX) return -1;
+        i = g_session_n++;
+    }
+    for (int c = 0; c < OC_CONFIG_KEY_MAX; c++) g_session_key[i][c] = key[c];
+    for (int c = 0; c < OC_CONFIG_VAL_MAX; c++) g_session_val[i][c] = value[c];
+    return 0;
+}
+
+static void session_remove(const char *key) {
+    int i = session_find(key);
+    if (i < 0) return;
+    for (; i < g_session_n - 1; i++) {
+        for (int c = 0; c < OC_CONFIG_KEY_MAX; c++) g_session_key[i][c] = g_session_key[i + 1][c];
+        for (int c = 0; c < OC_CONFIG_VAL_MAX; c++) g_session_val[i][c] = g_session_val[i + 1][c];
+    }
+    g_session_n--;
+}
+
+static void session_clear(void) { g_session_n = 0; }
+
 /* ------------------------------------------------------------------ */
 /* small helpers                                                       */
 /* ------------------------------------------------------------------ */
@@ -100,6 +146,19 @@ static char *read_file(int *len_out) {
 static int write_file_backend(const char *text, int len) {
     if (!g_backend || !g_backend->write) return -1;
     return g_backend->write(text, len);
+}
+
+/* The configuration text in effect: the file when the backend has one,
+ * the compiled defaults otherwise (WP-11b-realtek-wired-nic-fix5).
+ * *owned tells the caller whether to kfree the result. */
+static char *config_text(int *len_out, int *owned) {
+    char *buf = read_file(len_out);
+    *owned = (buf != 0);
+    if (!buf) {
+        buf = (char *)g_default_config;
+        *len_out = (int)sizeof(g_default_config) - 1;
+    }
+    return buf;
 }
 
 #if 0 /* the old fs bodies moved to services/fs/fs_config_backend.c */
@@ -234,9 +293,18 @@ static const struct { const char *key, *alias; } g_key_aliases[] = {
 int lib_config_read(const char *key, char *val_out, int outlen) {
     if (!key || !val_out || outlen <= 0) return OC_CONFIG_E_ARGS;
 
-    int flen = 0;
-    char *buf = read_file(&flen);
-    if (!buf) return OC_CONFIG_E_NOFILE;
+    /* a value set in this session wins over any file */
+    int si = session_find(key);
+    if (si >= 0) {
+        int vl = 0;
+        while (g_session_val[si][vl]) vl++;
+        if (vl >= outlen) return OC_CONFIG_E_TOOLONG;
+        for (int c = 0; c <= vl; c++) val_out[c] = g_session_val[si][c];
+        return 0;
+    }
+
+    int flen = 0, owned = 0;
+    char *buf = config_text(&flen, &owned);
 
     int rc = OC_CONFIG_E_NOKEY;
     char line[OC_CONFIG_LINE_MAX];
@@ -262,7 +330,7 @@ int lib_config_read(const char *key, char *val_out, int outlen) {
             break;
         }
     }
-    kfree(buf);
+    if (owned) kfree(buf);
     /* BUG #129: alias fallback (installer dialect). */
     if (rc == OC_CONFIG_E_NOKEY) {
         for (unsigned a = 0;
@@ -341,15 +409,23 @@ int lib_config_write(const char *key, const char *value) {
     /* read current file, rebuild with the new value, write back */
     int flen = 0;
     char *buf = read_file(&flen);
+    int owned = 1;
     if (!buf) {
         /* file missing -> recreate from defaults then apply */
         create_default_file();
         buf = read_file(&flen);
-        if (!buf) return OC_CONFIG_E_IO;
+        if (!buf) {
+            /* the store cannot hold a file: the compiled defaults are
+             * the base text and the result goes to the session overrides
+             * (WP-11b-realtek-wired-nic-fix5) */
+            buf = (char *)g_default_config;
+            flen = (int)sizeof(g_default_config) - 1;
+            owned = 0;
+        }
     }
 
     char *out = (char *)kmalloc(OC_CONFIG_FILE_MAX);
-    if (!out) { kfree(buf); return OC_CONFIG_E_IO; }
+    if (!out) { if (owned) kfree(buf); return OC_CONFIG_E_IO; }
     int olen = 0, replaced = 0;
 
     char line[OC_CONFIG_LINE_MAX];
@@ -376,7 +452,7 @@ int lib_config_write(const char *key, const char *value) {
             if (!replaced) {
                 if (olen + kl + vl + 2 > OC_CONFIG_FILE_MAX - 1) {
                     kfree(out);
-                    kfree(buf);
+                    if (owned) kfree(buf);
                     return OC_CONFIG_E_TOOLONG;
                 }
                 for (int c = 0; c < kl; c++) out[olen++] = key[c];
@@ -396,7 +472,7 @@ int lib_config_write(const char *key, const char *value) {
         /* P0fix2 BUG-0036 (A5-01): append path was unchecked as well. */
         if (olen + kl + vl + 2 > OC_CONFIG_FILE_MAX - 1) {
             kfree(out);
-            kfree(buf);
+            if (owned) kfree(buf);
             return OC_CONFIG_E_TOOLONG;
         }
         for (int c = 0; c < kl; c++) out[olen++] = key[c];
@@ -407,23 +483,88 @@ int lib_config_write(const char *key, const char *value) {
 
     int rc = write_file_backend(out, olen);
     kfree(out);
-    kfree(buf);
-    return (rc == 0) ? 0 : OC_CONFIG_E_IO;
+    if (owned) kfree(buf);
+    if (rc == 0) {
+        session_remove(key);   /* the file carries the value now */
+        return 0;
+    }
+    /* WP-11b-realtek-wired-nic-fix5: the value could not reach a file.  It
+     * stays in effect for this session and the write is a success; the
+     * CALLER reports the persistence through lib_config_backend_fat(). */
+    return (session_set(key, canon) == 0) ? 0 : OC_CONFIG_E_IO;
+}
+
+/* append "key=value\n" or a raw line to out, bounds-checked */
+static int emit_line(char *out, int olen, const char *a, const char *b) {
+    while (*a) {
+        if (olen >= OC_CONFIG_FILE_MAX - 1) return -1;
+        out[olen++] = *a++;
+    }
+    if (b) {
+        if (olen >= OC_CONFIG_FILE_MAX - 1) return -1;
+        out[olen++] = '=';
+        while (*b) {
+            if (olen >= OC_CONFIG_FILE_MAX - 1) return -1;
+            out[olen++] = *b++;
+        }
+    }
+    if (olen >= OC_CONFIG_FILE_MAX - 1) return -1;
+    out[olen++] = '\n';
+    return olen;
 }
 
 int lib_config_get_all(char *buf, int buflen) {
     if (!buf || buflen <= 0) return OC_CONFIG_E_ARGS;
-    int flen = 0;
-    char *tmp = read_file(&flen);
-    if (!tmp) {
-        buf[0] = 0;
-        return OC_CONFIG_E_NOFILE;
+    int flen = 0, owned = 0;
+    char *tmp = config_text(&flen, &owned);
+    char *out = (char *)kmalloc(OC_CONFIG_FILE_MAX);
+    if (!out) {
+        if (owned) kfree(tmp);
+        return OC_CONFIG_E_IO;
     }
-    int copy = flen;
+    int olen = 0;
+    int seen[OC_CONFIG_SESSION_MAX];
+    for (int i = 0; i < OC_CONFIG_SESSION_MAX; i++) seen[i] = 0;
+
+    /* the text in effect with the session overrides applied: a line whose
+     * key is overridden carries the override; keys the text never had are
+     * appended (WP-11b-realtek-wired-nic-fix5) */
+    char line[OC_CONFIG_LINE_MAX];
+    int i = 0, bad = 0;
+    while (!bad && i < flen) {
+        int j = 0;
+        while (i < flen && tmp[i] != '\n' && j < OC_CONFIG_LINE_MAX - 1)
+            line[j++] = tmp[i++];
+        while (i < flen && tmp[i] != '\n') i++;
+        if (i < flen && tmp[i] == '\n') i++;
+        line[j] = 0;
+        char k[OC_CONFIG_KEY_MAX], v[OC_CONFIG_VAL_MAX];
+        if (parse_line(line, k, sizeof(k), v, sizeof(v))) {
+            int si = session_find(k);
+            if (si >= 0) {
+                seen[si] = 1;
+                int n = emit_line(out, olen, k, g_session_val[si]);
+                if (n < 0) bad = 1; else olen = n;
+                continue;
+            }
+        }
+        int n = emit_line(out, olen, line, 0);
+        if (n < 0) bad = 1; else olen = n;
+    }
+    if (!bad) {
+        for (int si = 0; si < g_session_n && !bad; si++) {
+            if (seen[si]) continue;
+            int n = emit_line(out, olen, g_session_key[si], g_session_val[si]);
+            if (n < 0) bad = 1; else olen = n;
+        }
+    }
+    if (owned) kfree(tmp);
+    if (bad) { kfree(out); return OC_CONFIG_E_TOOLONG; }
+    int copy = olen;
     if (copy > buflen - 1) copy = buflen - 1;
-    for (int i = 0; i < copy; i++) buf[i] = tmp[i];
+    for (int c = 0; c < copy; c++) buf[c] = out[c];
     buf[copy] = 0;
-    kfree(tmp);
+    kfree(out);
     return copy;
 }
 
@@ -433,8 +574,15 @@ int lib_config_restore_defaults(void) {
      * the fs backend file keeps the real unlink).  When the backend
      * cannot write (in-memory), restoring = re-seeding the defaults
      * in memory, which create_default_file already covers. */
-    if (create_default_file() == 0) return 0;
-    return OC_CONFIG_E_IO;
+    if (create_default_file() == 0) {
+        session_clear();
+        return 0;
+    }
+    /* the store cannot hold a file: the compiled defaults are what the
+     * rest of this session reads once the overrides are gone
+     * (WP-11b-realtek-wired-nic-fix5) */
+    session_clear();
+    return 0;
 }
 
 const char *lib_config_default_url(void) {

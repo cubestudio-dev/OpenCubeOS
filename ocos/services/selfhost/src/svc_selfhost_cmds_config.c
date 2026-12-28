@@ -82,7 +82,13 @@ int ota_cmd_config(const char *args) {
              * back to en behind the user's back here. */
             if (strcmp(key, OC_CONFIG_KEY_SHELL_LANG) == 0)
                 disp_lang_set_str(rest + k);
-            screen_console_puts(l0_tr_("selfhost_cmds_config_config_saved"));
+            /* WP-11b-realtek-wired-nic-fix5: a write that cannot reach a
+             * file (the release medium is read-only) is in effect for
+             * this session only - said here, not "saved". */
+            if (lib_config_backend_fat())
+                screen_console_puts(l0_tr_("selfhost_cmds_config_config_saved"));
+            else
+                screen_console_puts(l0_tr_("selfhost_cmds_config_config_saved_session_only"));
             return 0;
         }
         screen_console_puts(l0_tr_("selfhost_cmds_config_config_write_rejected_empty_non_ascii_too_lo"));

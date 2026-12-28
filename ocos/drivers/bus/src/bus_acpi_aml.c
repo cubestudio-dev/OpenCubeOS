@@ -1478,6 +1478,19 @@ int aml_load_table(const acpi_sdt_t *table) {
     c.end = base + len;
     c.scope = 0;
 
+    /* WP-11b-realtek-wired-nic-fix5: a block is walked with a clean
+     * machine state.  The self-test that runs at boot leaves operands on
+     * the stack (its fixture fills it to the depth limit), and until this
+     * change nothing dropped them: every Name of the real DSDT then found
+     * a full stack and stored no value, and the \_S1..\_S5 sleep packages
+     * at its end resolved to nothing - no sleep state was ever offered
+     * and `power suspend` answered "Suspend not supported (ACPI
+     * required)" although the self-test reported 9/9. */
+    g_sp = 0;
+    g_has_return = 0;
+    g_break = 0;
+    g_continue = 0;
+
     int before = g_ns_count;
     /* The block's object count is what callers want; a parse error still
      * leaves whatever the walk created, which is the honest report (the
@@ -2100,7 +2113,11 @@ int aml_selftest(void) {
           results[total++] = ok ? 'Y' : 'N'; if (ok) passed++; }
     }
 
-    g_selftest_result = passed;
+    /* WP-11b-realtek-wired-nic-fix5: the result records the FAILED test
+     * count (0 = every test passed).  It used to record the passed count,
+     * and `acpitest` compares it with zero - a 9/9 run was reported as
+     * "fixture table eval: FAIL" on every boot. */
+    g_selftest_result = (u32)(total - passed);
 
     {
         char line[96]; char n[20];

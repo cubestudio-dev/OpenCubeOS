@@ -2036,7 +2036,11 @@ static int diag_acpitest(void) {
 
     if (aml_loaded()) {
         u64 v = 0;
-        if (aml_package_elements("\\_S5", NULL) == 0 &&
+        int n_s5 = 0;
+        /* WP-11b-realtek-wired-nic-fix5: the element count needs a place
+         * to land - with NULL the helper refused every call and this line
+         * reported FAIL for a package that resolves. */
+        if (aml_package_elements("\\_S5", &n_s5) == 0 &&
             aml_eval_package_int("\\_S5", 0, &v) == 0) {
             put("  \\_S5 SLP_TYP resolved: 0x");
             put_hex(v, 2);

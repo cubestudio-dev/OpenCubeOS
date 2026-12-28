@@ -1018,6 +1018,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "selfhost_cmds_config_config_restore_failed", "config: restore failed\n" },
     { "selfhost_cmds_config_config_restored_defaults", "config: restored defaults\n" },
     { "selfhost_cmds_config_config_saved", "config: saved\n" },
+    { "selfhost_cmds_config_config_saved_session_only", "config: saved for this session only (the root medium is read-only or has no configuration file)\n" },
     { "selfhost_cmds_config_config_test", "[config_test] " },
     { "selfhost_cmds_config_config_test_delete_file_read_reports_missing", "[config_test] delete file -> read reports missing: " },
     { "selfhost_cmds_config_config_test_final_restore", "[config_test] final restore: " },
@@ -1227,7 +1228,7 @@ const struct l0_i18n_kv L0_I18N_EN[] = {
     { "wp_ush", "shell service commands (former ush SVC rows)" },
     { "wp_watchdog", "watchdog service" }
 };
-const int L0_I18N_EN_N = 1220;
+const int L0_I18N_EN_N = 1221;
 const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "audio_ac97_ac", "ac97: 8086:" },
     { "audio_ac97_ac_2", "AC'97: " },
@@ -2241,6 +2242,7 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "selfhost_cmds_config_config_restore_failed", "config: 恢复失败\n" },
     { "selfhost_cmds_config_config_restored_defaults", "config: 已恢复默认值\n" },
     { "selfhost_cmds_config_config_saved", "config: 已保存\n" },
+    { "selfhost_cmds_config_config_saved_session_only", "config: 仅本次会话有效（根介质只读或没有配置文件）\n" },
     { "selfhost_cmds_config_config_test", "[config_test] " },
     { "selfhost_cmds_config_config_test_delete_file_read_reports_missing", "[config_test] 删除文件后读取报告缺失: " },
     { "selfhost_cmds_config_config_test_final_restore", "[config_test] 最终恢复: " },
@@ -2450,4 +2452,4 @@ const struct l0_i18n_kv L0_I18N_ZH[] = {
     { "wp_ush", "shell 服务命令（原 ush SVC 行）" },
     { "wp_watchdog", "看门狗服务" }
 };
-const int L0_I18N_ZH_N = 1220;
+const int L0_I18N_ZH_N = 1221;

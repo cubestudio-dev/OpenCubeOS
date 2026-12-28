@@ -436,7 +436,18 @@ static int ota_update_http_get_body(const char *url, char *body, int body_cap) {
                 return OC_UPDATE_E_TIMEOUT;
             }
             int n = net_recv(sock, rbuf + total, RBUF_CAP - 1 - total);
-            if (n <= 0) {
+            /* WP-11b-realtek-wired-nic-fix5: net_recv() answers -1 for
+             * "no data yet" - its normal short-wait outcome (see wget()
+             * in the net service, WP-11a BUG-WP11A-12) - and 0 only when
+             * the peer closed the connection.  Until this change the first
+             * empty window ended the check with "no response (timeout)"
+             * although the server had answered: the A/B chain battery
+             * (wizard step 5/5) failed on every run after the download
+             * path had been fixed the same way in WP-severe-fix-and-
+             * closure.  An empty window retries; the 5 s idle budget
+             * above still ends a silent peer. */
+            if (n < 0) continue;
+            if (n == 0) {
                 kfree(rbuf); net_close(sock);
                 return OC_UPDATE_E_TIMEOUT;
             }
@@ -497,7 +508,11 @@ static int ota_update_http_get_body(const char *url, char *body, int body_cap) {
             int room = RBUF_CAP - 1 - (body_start + blen);
             if (room <= 0) break;
             int n = net_recv(sock, rbuf + body_start + blen, room);
-            if (n <= 0) break;
+            /* same rule as phase 1 (WP-11b-realtek-wired-nic-fix5): an
+             * empty window keeps waiting within the 5 s budget; only a
+             * closed connection ends the body early */
+            if (n < 0) continue;
+            if (n == 0) break;
             blen += n;
         }
         net_close(sock);
