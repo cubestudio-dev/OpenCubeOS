@@ -151,7 +151,7 @@ Token 踟迹扫描（§七）与边界扫描的数字来自工具输出，报告
 - `wp-11b-realtek-wired-nic-fix5/release-boundary-scan.txt`：树与站点的边界扫描、Token 踟迹扫描（只有计数）。
 - `wp-11b-realtek-wired-nic-fix5/scsi-stall-reproduction.txt`：KI-WP10C-01 的复现尝试与源码差异。
 - `wp-10c-storage-scsi-sas-virtio-blk-fix1/retro-correction-2026-12-28.txt`、`reverify-2026-12-28.txt`：回溯更正的记录与已发布 ISO 的重新验证。
-- `wp-11b-fix4/ledger/`：台账校验与完整映射表（149 条）。
+- `wp-11b-fix4/ledger/`：台账校验与完整映射表（收尾时按 150 条重新生成；Tag 所在提交时为 149 条）。
 - `website-facts/reconciliation.md`：核对器的数字对账表。
 
 ## 十、如实声明

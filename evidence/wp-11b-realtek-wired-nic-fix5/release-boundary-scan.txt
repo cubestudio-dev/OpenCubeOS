@@ -21,4 +21,18 @@ counts only: no word list, no token value, no credential-shaped string and no no
    the shapes code or word - the word Authorization in documents and tools), the package evidence (78 items, 3.0 MiB),
    the staged assets (6 items, 34.0 MiB): "KNOWN TOKEN VALUES FOUND: none (0 hit(s))"; 13,115.9 MiB scanned
 7. the Release note: 0 hits with the word list; placeholder check PASS (339 files, 6 sentences exempt)
-8. the scans of the closing tree and of the final site: see the last lines of this file
+8. the closing tree (a6b9f1a31, before the last evidence commit) and the final site
+   GNU grep with the local full word list (header lines of the list excluded, 24 terms): every word of the public
+   list occurs in exactly one file, the word list itself; the local-only line: 0 hits (3,805 tracked files); the
+   site as built from a6b9f1a31 (3,969 files): 0 hits
+   the last evidence commit changes the two records of this package (this file and release-chain.txt), which carry
+   counts only
+9. token trace scan, final (tools/audit/token_trace_scan.py, 22:02 to 22:16Z; on the closing tree a6b9f1a31 and the
+   whole working directory of the package): the object store and the working tree of the repository (86,397 items,
+   13,045.1 MiB), the working-tree files (3,804 items, 37.6 MiB) and the working directory (3,934 items,
+   4,936.1 MiB; the staged asset directory, scanned in item 6, and a checkout of the site tree of the first publish,
+   excluded):
+   "KNOWN TOKEN VALUES FOUND: none (0 hit(s))"; 252 pattern hits of the class pat-auth (200, 20, 32), every one of
+   the shape code or word except three that are the Chinese prose that follows the words "AUTHORIZATION: basic" in
+   an earlier closing report; 0 hits of the other classes; 18,018.9 MiB scanned
+   the complete transcripts of the scans are archived outside the repository

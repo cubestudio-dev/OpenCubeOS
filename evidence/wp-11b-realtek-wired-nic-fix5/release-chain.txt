@@ -36,7 +36,9 @@ complete logs are archived outside the public tree; this record states each step
    20:47:59  f7f8f2bca  rc=0  run 52382496589  success   (the tag commit)
    20:49:07  3866967a2  rc=0  run 52382685094  success
    20:58:07  c174ef55b  rc=0  run 52384181414  success   (after the tag: the release manifests and the fix4 pages)
-   the closing commits that carry this record: their pushes and runs are listed in the last section of this file
+   the pushes and runs of the commits after the tag are in the last section of this file; the push of the
+   commit that carries this final record is written outside the public tree (the delivery report and the
+   non-public archive)
    CI (.github/workflows/build.yml) builds under -Werror, verifies the artifacts and runs make clean; it does not boot
 
 4. tag
@@ -84,5 +86,42 @@ complete logs are archived outside the public tree; this record states each step
    live update check on the release ISO (tools/fix1_checkupdate_e2e.py, BIOS and UEFI): "Current version is up to date."
      - PASS in both modes; no package offered
 
-8. the closing commits, the second publish, the final online check, the wiki and the archive sync: see the last
-   section of this file (written with those results)
+8. the closing commits, the second publish, the final online check and the wiki: sections 9 and 10
+
+9. the closing commits, the second publish, the final online check and the wiki (2026-12-28, UTC)
+   c174ef55b (the release manifests and the fix4 pages): pushed 20:58Z (rc=0); run 52384181414 success
+   a6b9f1a31 (the closing report, the evidence records, the history page of this release, ledger row 75 and the
+   download area tool): pushed 21:36Z (rc=0); run 52390675460 success - 14 pushes, 14 runs, all success
+   the site was rebuilt on a6b9f1a31 (every page rendered): gh-pages 247ce08ddd -> 0f895738fe (1291 new entries,
+   4500 blobs kept; the tree creation answered "Server Error" twice and timed out once before it succeeded)
+   the stale list of that publish named 573 paths: 532 hashed .js chunks under docs/assets of earlier builds and
+   the 41 download files (31 archived, 10 current); no page and no evidence file among them; one more publish
+   of the same tree with --prune-stale: gh-pages -> 5cbd4f1d173a, 4010 blobs kept, 532 pruned, the 41 download
+   files untouched (read back from the tree); the first attempt of that publish stopped at once because the
+   temporary credential file the publisher reads was no longer present; it was recreated and the run completed
+   Pages build of 5cbd4f1d: "built" at 21:52:34Z
+   final online check (21:52Z, ALL MATCH): the four assets and the ISO .sha256 of the current download area identical
+   to the staged files; assets/site-data.js, assets/history-data.js, update.json, update-v2.json identical to the tree
+   of a6b9f1a31; /, /history.html, /download.html, /docs/index.html HTTP 200; the history page of this release in
+   English and in Chinese HTTP 200 with the version named (244 kB); /docs/history/ and /docs/zh/history/ indexes with
+   the current version; the closing report page HTTP 200; docs/root/KNOWN_ISSUES, docs/root/README, docs/dev/naming-nak
+   HTTP 200 with their expected text; the GitHub Release: 4 assets, every server digest equal to the local file,
+   draft False
+   history download area, byte loop-back of all 31 files from the deployed site: the 28 Release assets with the sha256
+   of their Release asset, the two .sha256 sidecars naming their ISO's digest, the data disk image with the git blob
+   id of the tree
+   browser screenshots of the deployed site, kept with the archived evidence: the homepage (the release named, 327
+   commands, 196,782 lines), the download page (the four assets with sizes and digests), the history page (first row
+   this release, CURRENT, 2026-12-28), the history page of this release in English and Chinese (heading "(build 704)")
+   wiki: tools/sync_wiki.sh - 83 mapped pages, 166 pages pushed (zh canonical + -EN), exit 0
+
+10. the facts checkers on the closing tree (a6b9f1a31)
+   tools/audit/verify_website_facts.sh: 216 checks, 0 FAIL (after MANIFEST was regenerated)
+   tools/audit/zh_mirror_check.py: ALL MATCH, 227 entries; tools/audit/issue_ledger.py check: ALL MATCH, 150 issues
+   (130 Fixed); tools/audit/verify_history_line_caliber.py: ALL MATCH (270 pages, 149 scale rows, 516 summary fields)
+   tools/release_checks.py evidence (the report and KNOWN_ISSUES.md): 9 evidence paths named exist and are committed
+   tools/check_placeholders.py: PASS (365 files, 6 sentences exempt)
+   the boundary scan of the closing tree: every word of the public list occurs in the word list file only, the local
+   line 0 hits (3,805 tracked files); the site as built from a6b9f1a31 (3,969 files): 0 hits
+   the final token trace scan and every scan of the release chain: release-boundary-scan.txt; the complete logs of
+   every step above are archived outside the repository
