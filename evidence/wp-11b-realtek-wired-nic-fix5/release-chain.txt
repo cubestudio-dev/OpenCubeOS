@@ -125,3 +125,21 @@ complete logs are archived outside the public tree; this record states each step
    line 0 hits (3,805 tracked files); the site as built from a6b9f1a31 (3,969 files): 0 hits
    the final token trace scan and every scan of the release chain: release-boundary-scan.txt; the complete logs of
    every step above are archived outside the repository
+
+11. ledger row 76, the prune rule of tools/publish_site.py (2026-12-28 / 29, UTC)
+   the fourth site publish (the tree of 915df1e16, 22:39Z) ran with --prune-stale and dropped 7 old hashed chunks
+   (9.1 MB) in the same deploy that replaced the pages that named them; the cache in front of the site keeps an HTML
+   page for 600 s and an asset for 14,400 s; through the cache after that deploy the pages carried the new chunk
+   names, the new chunks answered 200 and a dropped chunk 404 - after the HTML cache period had passed; no page was
+   seen without its assets; found while that publish was checked, recorded as row 76 and fixed in b8b7ab25e
+   (pushed 23:02Z, rc=0; run 52404531889 success): --prune-stale prunes only when the run uploads nothing and
+   the gh-pages commit it builds on is at least PRUNE_MIN_AGE (600) seconds old
+   the fifth site publish (the tree of b8b7ab25e, 23:09 to 23:21Z, 1281 files, 253.2 MB; the tree creation answered
+   "Server Error" twice and timed out once): gh-pages 119e99f8ca77 -> f1d297ef4307; the run printed
+   "prune deferred: 29 stale path(s) kept - this run uploads 1281 file(s)" and ended with "verified: 4010 blobs,
+   3981 kept from base, 29 pruned (prune deferred: 29 stale path(s) kept)": the first version of the rule kept the
+   deletion list in the deferred branch - the deferral did not hold; the 29 paths were old hashed chunks of the
+   build before; no page and no download file among them
+   the correction: the deletion list is replaced unconditionally outside every branch;
+   tools/test_publish_site_prune.py runs main() against a fake API in four cases - 4/4 PASS, and 2 FAIL against
+   the previous version; the 29 paths were put back on gh-pages and the rule ran for real again: the last section

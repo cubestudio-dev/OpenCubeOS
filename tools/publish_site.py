@@ -202,16 +202,16 @@ def main():
         print('WARNING: %d stale paths on gh-pages are absent from %s; '
               'pass --prune-stale to remove them' % (len(stale), OUT),
               flush=True)
-        # WP-11b: without --prune-stale the stale list must not reach the
-        # deletion entries below. It used to: this branch warned and then
-        # left the list set, so an "add or replace only" publish deleted
-        # every stale path anyway - on the WP-11b release all 13 files of
-        # downloads/ (the live release assets, which out/ never contains) -
-        # right after printing that it would not. They were restored from
-        # the previous gh-pages head.
-        stale = pruned
-    else:
-        stale = pruned
+    # Only what a run deliberately pruned may reach the deletion entries
+    # below.  WP-11b: the warning branch used to leave the list set, so an
+    # "add or replace only" publish deleted every stale path right after
+    # printing that it would not (all 13 files of downloads/ then; restored
+    # from the previous gh-pages head).  WP-11b-fix5: the first version of
+    # the deferral above kept the list the same way - its first real run
+    # printed "prune deferred: 29 stale path(s) kept" and then dropped them
+    # ("29 pruned" on its own summary line).  The assignment is therefore
+    # unconditional and outside every branch.
+    stale = pruned
 
     # WP-11b-fix2 (4.7): the placeholder gate, on the PAGES this publish is
     # about to put online - every built .html/.htm/.md of `todo` (scripts,

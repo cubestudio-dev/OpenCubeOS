@@ -63,5 +63,7 @@ WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed (found at the rel
   on gh-pages)" in the same run that uploaded 1258 files - the old hashed chunks of the pages replaced by that deploy;
   through the cache after the deploy: the pages carried the new chunk names, the new chunks 200, a dropped chunk 404
   after the HTML cache period (600 s) had passed
-  after the fix: prune_now() 4/4 as specified (an upload count or a base commit younger than PRUNE_MIN_AGE defers the
-  prune); the real runs of the release closing are in release-chain.txt, last section
+  the first version of the rule printed the deferral and still dropped the paths (fifth site publish: "29 pruned
+  (prune deferred: 29 stale path(s) kept)"); corrected: the deletion list is replaced unconditionally outside every
+  branch; tools/test_publish_site_prune.py runs main() against a fake API - 4/4 PASS (2 FAIL against the previous
+  version); the 29 paths were put back on gh-pages and the rule ran for real again (release-chain.txt, last section)
