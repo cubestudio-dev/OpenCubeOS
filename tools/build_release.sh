@@ -25,7 +25,8 @@
 #             the tag step of the chain (docs/release/process.md, step 5).
 #          8. boundary scan (tools/audit/scan_privacy.sh) over the working
 #             tree with the shipped word list: one hit outside the tool
-#             definitions stops the run before the site build.  The name
+#             definitions stops the run before the site build; after the
+#             site build the built site is scanned the same way.  The name
 #             of a non-public repository is not in the shipped list; it is
 #             passed as a local --words extension when the scan runs by hand.
 #          Every gate stops the run: nothing is scored or skipped.
@@ -306,6 +307,16 @@ fi
 echo "  boundary scan: 0 hits outside the tool definitions"
 
 website/build.sh
+
+# WP-11b-fix5: the built site is scanned with the same word list; the site
+# carries no tool definition file, so one hit is one hit.
+bash tools/audit/scan_internal_env.sh --out build/release-boundary-scan-site.txt
+if [ -s build/release-boundary-scan-site.txt ]; then
+    echo "  boundary scan (site): FAIL - the built site would publish a trace of the working environment" >&2
+    cut -c1-160 build/release-boundary-scan-site.txt >&2
+    exit 1
+fi
+echo "  boundary scan (site): 0 hits"
 
 echo "=============================================="
 echo " build_release: ALL GATES PASSED"

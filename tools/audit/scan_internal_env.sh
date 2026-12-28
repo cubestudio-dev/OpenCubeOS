@@ -90,7 +90,13 @@ n_files = n_hits = 0
 # git would add; an untracked file that .gitignore excludes (build logs,
 # working records under evidence/) is not part of it and is not scanned.
 IGNORED = set()
-if os.path.isdir(os.path.join(ROOT, ".git")):
+HAVE_GIT = False
+try:                                             # a repository or a linked worktree (.git may be a file)
+    subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--git-dir"], stderr=subprocess.DEVNULL)
+    HAVE_GIT = True
+except Exception:
+    HAVE_GIT = False
+if HAVE_GIT:
     try:
         _o = subprocess.check_output(
             ["git", "-C", ROOT, "ls-files", "--others", "--ignored", "--exclude-standard", "-z"],
@@ -102,6 +108,8 @@ if os.path.isdir(os.path.join(ROOT, ".git")):
 for dirpath, dirnames, filenames in os.walk(ROOT):
     dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
     for fn in sorted(filenames):
+        if fn == ".git":            # the .git file of a linked worktree names a local path
+            continue
         ext = os.path.splitext(fn)[1].lower()
         if ext in SKIP_EXT:
             continue
