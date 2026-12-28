@@ -12,7 +12,7 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 | **Date** | 2026-11-23 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-boot-stack-vmware-and-nak-rebase) |
 | **Assets** | 3 个附件 |
-| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 196,521 行 / 898 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 243 个 `L1SVC_*` 标识 |
 
@@ -21,7 +21,7 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 - F2: COM1 SCR probe (dual-pattern write/read-back) - VMware's serial differences tolerated
 - F3: VGA progress marks (R/B/F/A/G/P/I/L/M/S) on text row 24 - a dead point shows on the panel
 - 13 files renamed per [category]_[class/role]_[role] in ocrmecl/ + ocbl/ (pure renames, zero business logic; Makefiles, link scripts and docs re-referenced; the boot_handoff.h contract unchanged).
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 196,521 行 / 898 文件；相对上一版事实源（3.0.0-WP-11b-realtek-wired-nic-fix4 的 195,834 行 / 896 文件），3.0.0-WP-11b-realtek-wired-nic-fix5 的源码净增 +687 行 / +2 个文件，数字随事实源刷新。相对上一版 `v3.0.0-WP-runtime-hardening-and-experience-rebase`。
 ## 修复内容
 - **4.2 The VMware triple-fault structural fixes (F1-F4, no patches, no special-casing)**
   - F1: serial polling timeouts across the whole chain (OCRMECL stage1/core, OCBL stage1, ocbl serial) - a stuck THR-empty bit no longer hangs the boot
@@ -63,13 +63,13 @@ title: "v3.0.0-WP-boot-stack-vmware-and-nak-rebase — 引导栈 VMware 兼容�
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 196,521 行 / 898 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 243 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务
 
 - **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **292 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **957,776 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
-- K-08 (this package): the sandbox cannot run VMware - F1-F4 are structural fixes proven by the strict matrix; the user-side VMware re-test is the standing acceptance item (the VGA row-24 mark chain exposes any residual dead point on the panel)
+- K-08 (this package): the test environment cannot run VMware - F1-F4 are structural fixes proven by the strict matrix; the user-side VMware re-test is the standing acceptance item (the VGA row-24 mark chain exposes any residual dead point on the panel)
 - The 2.x GRUB-track FAT32-registration dead point under VMware is kernel device-probing work (future package)
 - EFI ld RWX warnings (wp06g1 era) and `make test` host-unit K-01 carry over declared
 - K-01/K-02/K-03/K-05/K-06/K-07 carry over (see KNOWN_ISSUES)

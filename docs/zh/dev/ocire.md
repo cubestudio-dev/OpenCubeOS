@@ -153,7 +153,7 @@ hd1 (ocire-hd.img) - the OCIRE disk
 ## 分区隔离（WP-01 验收测试）
 
 在挂着两块磁盘的运行中 OCOS 里测得，见
-`evidence/3_0_0_wp01_ocire/isolation.log`：
+`3_0_0_wp01_ocire/isolation.log` (archived evidence)：
 
 - `partscan: 1 partition device(s) registered` — OCIRE 磁盘
   贡献**零**个子设备（只有双启动盘的 p1 注册）。
@@ -192,7 +192,7 @@ hd1 (ocire-hd.img) - the OCIRE disk
   i6300esb：监督器布防 60 秒窗口 -> kexec -> OCOS 启动但从不
   发信号 -> 看门狗复位 -> 崩溃通告 -> 完整恢复 shell）。
 - 在一棵含 OCIRE 但零 OCOS 改动的树上跑完整 OCOS 回归矩阵：
-  `evidence/3_0_0_wp01_ocire/regression/`（宿主机测试、
+  `3_0_0_wp01_ocire/regression/`（已归档的证据）（宿主机测试、
   reproducible-check、wp12、wp10_tui、chinese、tuiqa x2、
   native x2、l1_per_app、wait4 全新启动批次 20/20、启动门禁）
   — 全绿且与 2.2.0 发布基线一致。

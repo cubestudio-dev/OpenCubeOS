@@ -215,7 +215,10 @@ def build(root):
          "(GitHub Releases API, read on %s)." % (now, rel_idx["generated"][:10]), "",
          counts(en, "en"), "",
          "A page that quotes a Release body says so on the page; a page whose Release is not "
-         "published (a draft) states its own date.", ""]
+         "published (a draft) states its own date. Evidence paths named on the pages of "
+         "releases up to 3.0.0-WP-11b-realtek-wired-nic-fix4 refer to `evidence/` of the tree at "
+         "that release's tag; since 3.0.0-WP-11b-realtek-wired-nic-fix5 the public tree carries "
+         "the minimal release evidence only.", ""]
     if no_en:
         L += ["## Releases without a page here", ""]
         L += ["- `%s` (%s)" % (r["tag_name"], r["published_at"][:10]) for r in no_en]
@@ -241,7 +244,9 @@ def build(root):
          cur_line.rstrip("\n"), "",
          "生成时间 %s；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`"
          "（GitHub Releases API，读取于 %s）。" % (now, rel_idx["generated"][:10]), "",
-         counts(zh, "zh"), ""]
+         counts(zh, "zh"), "",
+         "3.0.0-WP-11b-realtek-wired-nic-fix4 及之前各版本的页面所写的证据路径，指该发版标签树中的 `evidence/`；"
+         "自 3.0.0-WP-11b-realtek-wired-nic-fix5 起，公开树只保留最小的发布证据。"]
     if no_zh:
         L += ["## 尚无中文页的 Release（%d 个）" % len(no_zh), "",
               "以下 Release 已有英文页而没有中文页。补齐之前如实列出，不假装存在：", ""]

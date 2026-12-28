@@ -350,7 +350,7 @@ def md_inventory(out, reg, sig_ab):
     L.append("")
     L.append("Four audited entries were triggered in a live boot of the")
     L.append("release ISO with the coupling-relevant devices attached")
-    L.append("(transcripts: `evidence/qemu-coupling-audit/`):")
+    L.append("(transcripts archived with the evidence of that audit):")
     L.append("")
     L.append("| Class | Entry | Live proof (verbatim console line) |")
     L.append("|---|---|---|")

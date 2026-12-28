@@ -253,5 +253,5 @@ commit+tag 并经 API（带 repo + workflow 权限的
   5. Verify artifacts (run: `file build/opencube.elf`)
   6. Verify make clean leaves no products (run: `make clean`)
 
-粒度：上述每个触发都对整棵源码树运行同一组作业；没有步骤在 CI 中启动系统或运行回归工具——启动与运行时门禁位于发布沙箱的 `tools/build_release.sh --deep`。
+粒度：上述每个触发都对整棵源码树运行同一组作业；没有步骤在 CI 中启动系统或运行回归工具——启动与运行时门禁位于发布环境的 `tools/build_release.sh --deep`。
 <!-- ci-granularity:end -->

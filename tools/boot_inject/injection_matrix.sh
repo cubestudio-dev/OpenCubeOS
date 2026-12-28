@@ -4,7 +4,8 @@
 # Open Cube OS - boot fault injection on the emulator: one boot of an ISO
 # per main-loop notification delay, classified from the guest's own serial
 # log.  Written for WP-11b-fix2 as a local aid (it produced
-# evidence/wp-11b-fix2/boot/injection/), promoted to tools/ in WP-11b-fix3
+# the archived evidence of WP-11b-fix2), promoted to tools/ in
+# WP-11b-fix3
 # (KI-WP11B-34).
 #
 # The delay is applied by evn_delay.c next to this script (LD_PRELOAD into

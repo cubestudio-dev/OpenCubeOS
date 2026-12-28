@@ -392,6 +392,7 @@ def main():
     report = "\n".join(lines) + "\n"
     sys.stdout.write(report)
     rp = a.report or os.path.join(a.root, "evidence/presentation-audit/zh-mirror-report.txt")
+    os.makedirs(os.path.dirname(rp), exist_ok=True)   # the directory is not part of the tree
     with open(rp, "w", encoding="utf-8") as f:
         f.write(report)
     return 0

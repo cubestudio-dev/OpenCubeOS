@@ -8,7 +8,7 @@ title: 历史 - 完整版本档案
 
 **当前版本**：`3.0.0-WP-11b-realtek-wired-nic-fix4`——构建 688，日期 2026-12-26——[本版本页](./3-0-0-wp-11b-realtek-wired-nic-fix4)，[GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix4)。Docs 侧栏把同一条目标为“当前版本”。
 
-生成时间 2026-12-28；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`（GitHub Releases API，读取于 2026-12-26）。
+生成时间 2026-12-28；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`（GitHub Releases API，读取于 2026-12-28）。
 
 | 项目 | 数量 | 怎么数 |
 |---|---|---|
@@ -20,6 +20,7 @@ title: 历史 - 完整版本档案
 | 带自有截图的页 | 108 | 页面引用、且放在页面旁边的 `.png` |
 | 英文页（`docs/history/`） | 128 | 其中 1 页没有中文页 |
 
+3.0.0-WP-11b-realtek-wired-nic-fix4 及之前各版本的页面所写的证据路径，指该发版标签树中的 `evidence/`；自 3.0.0-WP-11b-realtek-wired-nic-fix5 起，公开树只保留最小的发布证据。
 ## 全部 128 页
 
 | 日期 | 版本 | 页面 | 截图 |

@@ -36,7 +36,7 @@ All 12/12 PASS.
 
 ### Audit package
 - oc-os-wp08-final-audit.zip (461 KB) — full source tree
-- Available at: https://helloopencubeos.space-z.ai/downloads/oc-os-wp08-final-audit.zip
+- Available at: early-server.invalid/downloads/oc-os-wp08-final-audit.zip
 
 ## 扩展接口
 

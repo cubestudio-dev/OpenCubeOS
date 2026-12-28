@@ -185,7 +185,7 @@ CI（`.github/workflows/build.yml`）在每个 PR 上运行构建、
 `git status` 无遗漏的生成物（版本戳、`docs/data/*.json`、生成的镜像文件）、
 且没有仍在后台运行的构建或测试进程。
 
-**双仓，一次推送。** 公开仓 `cubestudio-dev/OpenCubeOS` 与私密镜像仓
+**双仓，一次推送。** 公开仓 `cubestudio-dev/OpenCubeOS` 与非公开归档仓仓
 **同时**推送——一次推送覆盖两者。只到达其中一个仓的提交属于不完整交付。
 
 **Author 身份是机器硬门。** git author 必须是

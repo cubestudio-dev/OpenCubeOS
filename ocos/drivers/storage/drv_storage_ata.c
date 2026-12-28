@@ -146,7 +146,8 @@ static u8 driver_block_ata_drive_select(int drive) {
  * the 90-250 us between the two probes is enough.  Measured by
  * delaying the emulator's main-loop notifications: build 659 comes up
  * NO MEDIUM at all 8 injected delays (1.5 ms to 300 ms), the fixed
- * build normally at all of them (evidence/wp-11b-fix2/boot/).  The
+ * build normally at all of them (boot transcripts of WP-11b-fix2,
+ * archived evidence).  The
  * status wait on a unit WITH a drive covers the reset already (BSY is
  * visible there); the hole was the select right after a probe of an
  * empty unit.

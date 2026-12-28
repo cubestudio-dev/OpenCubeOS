@@ -10,7 +10,9 @@
 # The word list is a file (default: tools/audit/internal-env-words.txt,
 # the reviewed minimum baseline - additions allowed, removals
 # forbidden) so the audit is repeatable and the exact caliber is
-# in-repo.
+# in-repo.  A pattern that must not be published (the name of a
+# non-public repository) is not kept in this repository: pass a local
+# extension with --words (the shipped list plus that line).
 #
 # Usage:
 #   tools/audit/scan_internal_env.sh [--root DIR] [--words FILE]
@@ -42,7 +44,7 @@ if [ ! -f "$WORDS" ]; then
 fi
 
 exec python3 - "$ROOT" "$OUT" "$WORDS" "$COVER" <<'PYEOF'
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 ROOT = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -84,6 +86,19 @@ hits_out = open(OUT, "w") if OUT else sys.stdout
 cover_out = open(COVER, "w") if COVER else None
 n_files = n_hits = 0
 
+# The surface that can leave the machine is the tracked tree plus the files
+# git would add; an untracked file that .gitignore excludes (build logs,
+# working records under evidence/) is not part of it and is not scanned.
+IGNORED = set()
+if os.path.isdir(os.path.join(ROOT, ".git")):
+    try:
+        _o = subprocess.check_output(
+            ["git", "-C", ROOT, "ls-files", "--others", "--ignored", "--exclude-standard", "-z"],
+            stderr=subprocess.DEVNULL)
+        IGNORED = set(x for x in _o.decode("utf-8", "replace").split("\0") if x)
+    except Exception:
+        IGNORED = set()
+
 for dirpath, dirnames, filenames in os.walk(ROOT):
     dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
     for fn in sorted(filenames):
@@ -92,7 +107,7 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
             continue
         p = os.path.join(dirpath, fn)
         rel = os.path.relpath(p, ROOT)
-        if not is_text(p):
+        if rel in IGNORED or not is_text(p):
             continue
         n_files += 1
         fhits = 0

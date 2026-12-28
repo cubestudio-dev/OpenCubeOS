@@ -37,6 +37,8 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools", "audit"))
+from neutralize_boundary import neutralize_json   # traces of the working environment never reach the site
 RELEASES = "docs/data/releases.json"
 SUMMARIES = "docs/data/history-summaries.json"
 OUT = "website/assets/history-data.js"
@@ -71,7 +73,7 @@ def build(root):
         if s.get("interfaces"):
             row["interfaces"] = s["interfaces"]
         row["_at"] = r["published_at"]
-        rows.append(row)
+        rows.append(neutralize_json(row))
     for key in [DRAFT] + ARCHAEOLOGY:
         s = S.get(key)
         if not s:
@@ -82,7 +84,7 @@ def build(root):
         if s.get("interfaces"):
             row["interfaces"] = s["interfaces"]
         row["_at"] = s["date"] + "T00:00:00Z"
-        rows.append(row)
+        rows.append(neutralize_json(row))
     rows.sort(key=lambda x: x["_at"], reverse=True)
     return rel, rows, missing
 

@@ -175,7 +175,7 @@ OCIRE: reads the record -> prints the stall point + repair advice
   USER_REQUEST、停滞阶段、判定时间戳、测得的静默、反码
   校验和）。它在热复位中存活（这两个地址是 QEMU/SeaBIOS
   复位擦除中经实证的幸存孤岛——见
-  `evidence/3_0_0_WP07a/`）；冷启动会清掉它，且每个读取者
+  `3_0_0_WP07a/`（已归档的证据））；冷启动会清掉它，且每个读取者
   都先验证魔数。
 - **六个状态点**：KM_AIN_ENTERED（kmain 入口）、
   SCHED_READY（核心机制就绪）、DRIVERS_READY（驱动家族已
@@ -195,7 +195,7 @@ OCIRE: reads the record -> prints the stall point + repair advice
 
 整条链由 `tools/wp07a_state_e2e.py` 实测驱动（真实看门狗
 复位、真实 8042 脉冲、两种记录、每个阶段预算、运行时
-挂起、手动复位甄别）；誊录归档在 `evidence/3_0_0_WP07a/`
+挂起、手动复位甄别）；誊录归档在 `3_0_0_WP07a/`（已归档的证据）
 之下。
 
 ## OCIRE 内嵌（3.0.0-WP03 G4）
@@ -220,4 +220,4 @@ guard 专属的 `L1SVC_CAT_OCIRE` 通道（启动日志追加 + 内核
 路径）、软看门狗槽和硬件看门狗（TCO/WDAT）都是 L0 侧
 机制——过去驱动它们的 L0 COMMAND 条目随用户面一同消亡；
 机制本身在启动时布防、可测试（测试组在
-`evidence/3_0_0_wp03_*`）。
+`3_0_0_wp03_*` (archived evidence)）。

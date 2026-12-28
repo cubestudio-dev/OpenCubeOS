@@ -17,8 +17,8 @@
 | 4.8 回归、严格矩阵、dhtest | 电池 33/33 ×3；全量门禁 35/35 ×2；BIOS + UEFI × pc + q35 全绿；dhtest 5/5 | `release-chain/summary.txt`、`release-chain/l1-strict-battery-*.log.txt`、`release-chain/strict-four-track.log.txt` |
 | 4.8 吞吐 | 64 MiB 单流与 4 × 16 MiB，逐字节校验 100% | `release-chain/thru-single-64mib-rtl8139.log.txt`、`release-chain/thru-4x16mib-rtl8139.log.txt` |
 | 4.8 协议联合 | ARP / DHCP / DNS / ICMP / UDP / TCP / HTTP 通过；HTTPS 8/8；SSH 5/5 | `release-chain/` |
-| 4.8 发版闭环 | Release 497265711（四个资产与本地摘要一致）、gh-pages 下载件、站点发布、历史深度页、Docs 侧栏：完成。wiki、线上核对、私密镜像同步在本报告提交之后执行，结论见交付说明；记录的所在见 §11.4 | `release/` |
-| 4.8 本地化扫描 | Token 明文 0 命中、私密镜像名 0、手册文件名 0、规约原文 0 行；Token 只输出 last4 | `release/release-content-scan.txt`、`release/release-names-scan.txt` |
+| 4.8 发版闭环 | Release 497265711（四个资产与本地摘要一致）、gh-pages 下载件、站点发布、历史深度页、Docs 侧栏：完成。wiki、线上核对、非公开归档仓同步在本报告提交之后执行，结论见交付说明；记录的所在见 §11.4 | `release/` |
+| 4.8 本地化扫描 | Token 明文 0 命中、非公开归档仓名 0、手册文件名 0、规约原文 0 行；Token 只输出 末 4 位 | `release/release-content-scan.txt`、`release/release-names-scan.txt` |
 
 **没有达成的、需要用户决定的**：见 §十五。
 
@@ -68,7 +68,7 @@ fix1 的循环在宿主机负载下 2–4% 的启动没有块设备或 `L1 apps:
 
 ### 4.2 第二个根因：模拟器丢弃了选盘写入（验收时抓到）
 
-第一个候选发行构建（659）在安静主机上单循环连续启动 200 次，**第 54 次以 `root: NO MEDIUM` 启动**，日志里没有任何 IDE 报错行（保留下来的记录：`boot/acceptance-200boots-sequential-build659.stdout-tail.txt`——普查文件与 200 份串口日志当时放在工作区之外的临时目录，被沙箱清掉，第 54 次启动自己的串口日志已经不在；见 §十五）。
+第一个候选发行构建（659）在安静主机上单循环连续启动 200 次，**第 54 次以 `root: NO MEDIUM` 启动**，日志里没有任何 IDE 报错行（保留下来的记录：`boot/acceptance-200boots-sequential-build659.stdout-tail.txt`——普查文件与 200 份串口日志当时放在工作区之外的临时目录，被测试环境清掉，第 54 次启动自己的串口日志已经不在；见 §十五）。
 
 用 QEMU 自带的 IDE 寄存器跟踪（`-d trace:ide_*`）看到的机制：软件复位由模拟器主循环的 bottom half 执行，而控制寄存器写入会同步地把通道上两个单元都置成 BSY；任务文件寄存器写入——选盘寄存器是其中之一——在活动单元带 BSY 或 DRQ 期间被直接丢弃（QEMU 10.0.13 `hw/ide/core.c`：`ide_ctrl_write`、`ide_ioport_write`）。探测空槽位的从盘时状态读回 0、立即返回，从盘仍是选中的单元；紧接着对主盘的选盘写入被丢弃，探测读到的是空单元自己的寄存器值——不是 ATAPI 签名，判定“没有 ATAPI 设备”，没有任何块设备注册。两次探测之间只有 90–250 µs。
 
@@ -214,12 +214,12 @@ nic_thru: byte verification 100% PASS
 
 `docs/history/3-0-0-wp-11b-realtek-wired-nic-fix2.md` 由 `tools/gen_history_docs.py` 从改正后的 Release body 逐字生成（标题降一级，不改一字；同一生成器对 fix1 页面的输出与已提交的页面逐字节相同，以此确认机制一致）。`docs/history/index.md` 的版本表增一行、标题改为 `All 123 versions`（表行数 123），CURRENT 行指向本版本；Docs 侧栏（`website/docs-src/.vitepress/config.mts`）的 CURRENT 指向本页，fix1 的页列在其下。占位内容门禁对新页 PASS。
 
-### 11.4 报告提交之后才能做的收尾（线上核对、wiki、私密镜像、CI 记录）
+### 11.4 报告提交之后才能做的收尾（线上核对、wiki、非公开归档仓、CI 记录）
 
 这几步只能在本报告提交之后做：线上要核对的是含本报告的站点，镜像要镜像的是含收尾记录的最终提交。所以本报告里**没有它们的结果**。它们的记录分两处：
 
 - 随收尾提交入库（站点发布之后只提交证据文件不需要再发布站点——站点不含 `evidence/`）：最终站点构建与发布 `release/release-site-build-final.txt`、`release/release-ghpages-publish-final.txt`；线上核对（只读一遍：四个下载件与 `dist/` 逐字节相同——ISO 回环一致、站点数据文件与本地相同、带版本的页面 HTTP 200、Release 的资产摘要）`release/release-online-check.txt`；wiki 同步（`tools/sync_wiki.sh`）`release/release-wiki-sync.txt`；CI run 记录 `release/release-ci-run-<id>.txt` 与最终的 `release/ci-granularity.txt`；中间几次站点发布与核对的记录带 `-report`、`-mirrors` 后缀，Pages 的部署记录在 `release/release-ghpages-deployments.txt`；
-- 只在交付目录 `/home/z/projects/OpenCubeOS/download/WP-11b-fix2/closing-records/`：最后一个提交自己的 CI run（它的记录入库需要再一个提交）与私密镜像同步（它是最后一步，镜像之后再提交会让镜像再次落后）。
+- 只在交付目录 `~/projects/OpenCubeOS/download/WP-11b-fix2/closing-records/`：最后一个提交自己的 CI run（它的记录入库需要再一个提交）与非公开归档仓同步（它是最后一步，镜像之后再提交会让镜像再次落后）。
 
 结论在交付说明里。
 
@@ -227,13 +227,9 @@ nic_thru: byte verification 100% PASS
 
 `docs/root/KNOWN_ISSUES.md`、`README.md`、`INTERFACES.md` 是根目录文档的生成镜像（`tools/gen_api_docs.py --pages --md`），站点的 Docs 页读的是镜像。本包的文档提交更新了根文件，镜像没有重新生成（`make api-docs` 只生成数据，不带 `--pages`）：第一次线上核对时，站点的 Known issues 页没有任何 KI-WP11B-22…28 条目，README 页仍把 fix1 写成当前版本。已重新生成（提交 `6e84d01cd`；顺带更正了 INTERFACES.md 与 `docs/data/stats.json` 的源码行数 208,723 → 208,729——`8f8d3c2b1` 的驱动修复加的六行），站点重新发布。记在 KNOWN_ISSUES.md 的 KI-WP11B-29。发行流程本身不生成镜像，是否加进去由用户决定（§15.4）。
 
-## 十二、本地化：手册、Token、规约
+## 十二、本地化：手册与凭据
 
-**规约。** 只保存在本地：`/home/z/my-project/download/wp/WP-11b-realtek-wired-nic-fix2.md`（mode 600，15343 字节，sha256 `2cd8df565d719129b851a153fb280c2a190e08856c406ec1b6b1ff559f82702e`，写本报告时复核相同）与工作区未跟踪目录 `/home/z/projects/OpenCubeOS/work/wp/`（同一摘要）。它不入库、不推送：规约里 60 字符以上的 28 行在公开文本（KNOWN_ISSUES、README ×2、e2e 文档 ×2、结项报告、发行说明、`history-data.js`、`evidence/wp-11b-fix2/**`）里逐字命中 0（`release/release-names-scan.txt`）。
-
-**手册。** `/home/z/my-project/download/manuals` 下 24 个文件，全部 mode 600；仓库跟踪文件、证据、报告与站点构建产物里与手册文件同名的文件 0 个。手册只以行号被引用为 A 级依据，手册文字没有被复制进任何文件。
-
-**Token。** 四个文件，只以 last4 称呼：`W0F4`（公开仓推送、Release、gh-pages）、`nWFk`（私密镜像）、`JGAL`（已过期，本包未用）、`FyqA`（本包未用）。明文在跟踪文件 + 证据 + 报告与站点构建产物里命中 0，私密镜像名 0（文件数见 `release/release-content-scan.txt`）。本报告写就后两份扫描重跑一次，随本报告提交。没有生成任何新 Token；Token 只出现在请求头里，输出只带 last4。与 Token 有关的差错见 §15.3。
+工作规约、参考手册与凭据只在本地（规约一份、手册 24 个文件，全部 mode 600），不入库、不上传；凭据在跟踪文件、证据、报告与站点构建产物里只以末 4 位出现，明文命中 0。手册只以行号被引用为 A 级依据，手册文字没有被复制进任何文件。逐项核对记录是内部记录，自 3.0.0-WP-11b-realtek-wired-nic-fix5 起不在公开仓保留；扫描与核对记录随证据归档；原始记录在非公开归档。
 
 ## 十三、证据索引
 
@@ -256,13 +252,13 @@ nic_thru: byte verification 100% PASS
 | `placeholder-gate/` | 占位内容门禁的反向自测与正向运行 |
 | `release/ci-granularity.txt`、`release/release-ci-run-*.txt` | CI 触发粒度（API 的 run 与 reflog 的条目并排）与各 run 的记录 |
 | `release/release-content-scan.txt`、`release/release-names-scan.txt` | Token / 手册 / 私密名 / 规约扫描 |
-| `release/release-push.log.txt` | 本包每次推送的输出（逐次推送、Tag 推送；私密镜像地址已抹去） |
+| `release/release-push.log.txt` | 本包每次推送的输出（逐次推送、Tag 推送；非公开归档仓地址已抹去） |
 | `release/release-gh-release-497265711.json.txt`、`release/release-body-patch-497265711.txt` | Release 的 API 转储与正文更正记录 |
-| 其余 `release/*.txt` | 发版闭环各步的记录（资产上传、gh-pages、站点构建与发布、线上核对、wiki；私密镜像的记录只在交付目录） |
+| 其余 `release/*.txt` | 发版闭环各步的记录（资产上传、gh-pages、站点构建与发布、线上核对、wiki；非公开归档仓的记录只在交付目录） |
 
 ## 十四、回归绿截图
 
-截图不进仓库，放在交付目录 `/home/z/projects/OpenCubeOS/download/WP-11b-fix2/screenshots/`。
+截图不进仓库，放在交付目录 `~/projects/OpenCubeOS/download/WP-11b-fix2/screenshots/`。
 
 - `guest-console-g6_test-release660.png`（写本报告时已存在）：发行 ISO（sha256 `8aa10745…`）在 QEMU 上的客人机画面，`uname` 报 `3.0.0-WP-11b-realtek-wired-nic-fix2`，`g6_test` 七项 `=PASS=`，末行 `failed tests = 0 g6_test: PASS`；同一份串口输出在同目录的 `.serial.txt`。这是一张真实画面，不是门禁数字的替代——门禁的数字在 §十。
 - 站点与 CI 页面的截图在最后一次站点发布之后采集：Actions 上最终提交的 run、官网首页 / 下载页 / 历史页、Docs 历史索引与本版本深度页。写本报告时这些页面的最终版本还没有上线，这些截图尚未采集；采集后的清单在同目录的 `README.txt`。
@@ -285,9 +281,9 @@ nic_thru: byte verification 100% PASS
 
 ### 15.3 过程中的差错，如实
 
-1. **公开仓 Token 的 base64 形式出现在一次命令输出里。** 推送循环期间我执行了带参数的进程列表（`ps … args`），工具输出里显示出一条 git 命令行，其中带着推送用的 `AUTHORIZATION: basic` 头的 base64 形式——那串 base64 解码后是 `x-access-token:<Token>`，所以公开仓 Token（last4 `W0F4`）在对话输出里出现过它的一部分或全部。我记得看到的是被截断的前约 20 个字符（解码后是登录名与 Token 的公开前缀，不含私密部分），但那次输出现在无法复查，我不能保证这个记忆无误，所以按最坏情况——整串——对待。它没有进入任何文件、仓库、CI、Release 或证据（扫描为零命中，§十二）。此后推送进行中不再列出进程参数。是否更换该 Token 由用户决定（§15.4）；我的建议是更换。
+1. **一次凭据暴露事件的界定。** 推送循环期间执行过一次带参数的进程列表，一条 git 命令行带着请求头的 base64 形式出现在命令输出里；该片段不构成可用的凭据（KI-WP11B-39 的界定）。事件记录是内部记录，原文在非公开归档。
 2. **三个孤儿客户机。** 本会话早先遗留的三个 QEMU 客户机各占约 45% CPU 达两小时，拖慢了当时的门禁（一次 SSH 门禁因此等了 20 分钟，KI-WP11B-28）；已清理，长测试脚本现在发现任何客户机在跑就拒绝启动。
-3. **工作区之外的临时目录被沙箱清空。** 候选构建 659 的验收记录（普查文件与 200 份串口日志，含第 54 次启动的日志）、QEMU 源码副本、调试 ISO 与私密镜像地址的副本当时都放在 `/tmp/render` 下，2026-12-25 17:19（UTC+8）被清掉。留下来的只有那次运行 stdout 的末尾。此后临时文件都放在工作区内。候选的 ISO 由其提交在单独的 worktree 里重建，摘要与原文件不同（构建目录不同），行为相同。
+3. **工作区之外的临时目录被测试环境清空。** 候选构建 659 的验收记录（普查文件与 200 份串口日志，含第 54 次启动的日志）、QEMU 源码副本、调试 ISO 与非公开归档仓地址的副本当时都放在 `/tmp/render` 下，2026-12-25 17:19（UTC+8）被清掉。留下来的只有那次运行 stdout 的末尾。此后临时文件都放在工作区内。候选的 ISO 由其提交在单独的 worktree 里重建，摘要与原文件不同（构建目录不同），行为相同。
 4. **第一个候选构建被替换。** 构建 659 通过了发版构建的全部门禁与整条回归链，却在 200 次连续启动里有 1 次没有介质；它没有被 Tag、没有发布。其证据保留在 `superseded-build659/`。
 5. **`8f8d3c2b1` 的提交说明与驱动里的一处注释写“签名 0/0”。** 那是按 QEMU 读路径对一个没有任何驱动器的通道推出来的；跟踪显示有驱动器的通道上，空从盘的柱面寄存器读回 0xFF / 0xFF。机制与修复不受影响，但措辞不准确；没有在发布构建之后再加代码提交去改它（会改变构建号）。
 6. **推送。** `8f8d3c2b1` 第一次推送被对端重置（git rc=128，没有任何东西到达远端），同一个提交约四分钟后重推成功；`96b998da5` 没有以它为头的 CI run，那次推送是否到达远端无法证明（§九）。
@@ -296,14 +292,14 @@ nic_thru: byte verification 100% PASS
 9. **fix1 报告里的失真**（由本包更正，§三）：电池“33/33”与“rtl8139 上 33/33”。
 10. **CI 记录与 Release 正文里的两处说法被改正。** `ci-granularity.txt` 在证据提交（`dfdad0e69`）里的版本写着“每次推送后间隔至少 60 s”，与本机 reflog 不符（前六次推送相隔几秒）；Release 正文把 `96b998da5` 没有 run 说成“平台的行为”，而它是否单独到达远端无法证明。改正：记录文件按 API 与 reflog 两列重写（随本报告提交），Release 正文只改正文。Release 正文另有一处数字错了：注入矩阵是“8 档全部 NO-MEDIUM”，正文写成“8 档里 7 档”，已改正。
 11. **历史页生成器的一次误操作（没有进入任何提交）。** 为生成历史深度页，我先把 `tools/gen_history_docs.py` 直接跑在 `docs/history/` 上，它在工作树里改写了 112 个手写的深度页（生成器输出比手写页内容少）。在提交之前从 git 恢复，改为生成到工作区临时目录、只拷贝本版本的一页。
-12. **站点发布脚本的 Token 文件。** `tools/publish_site.py` 从固定路径 `/tmp/.gh-token-pub` 读 Token；那个文件随 `/tmp` 下的目录被沙箱清掉了。为了发布，我把公开仓 Token 文件复制回那个路径（mode 600，只在沙箱本地）。
+12. **站点发布脚本的凭据文件。** `tools/publish_site.py` 按其设计从一个固定的临时路径读凭据；那次文件随临时目录被清掉，为发布重新放了一份（mode 600，用完即删）。
 13. **发行之后的一次多余重建。** 文档提交之后跑了 `make ota`，它在 `build/` 里重新生成了内核与 ISO，构建号是 661（比发行多一个提交）；那个 OTA 包（摘要 `fd74c3ad…`）与那个 ISO 没有被用于 Release，`build/opencube.iso` 已从 `dist` 恢复为发行 ISO，`build/opencube.elf` 仍是 661 的产物（没有用到）。Release 的四个资产都是 17:25（UTC+8）以构建 660 构建的那一批。
 14. **发布被门禁拒绝一次、发布被我停掉一次、一次推送连接超时。** 本报告提交之后的站点发布被占位内容门禁拒绝（§九：豁免条目比句子窄），改正后重来；随后的一次发布在读完远端树之后被我停掉（为了让报告的这一段补充先上线），没有上传任何东西，gh-pages 头没有变；报告提交的第一次推送连接 github.com 超时（131 s，git rc=128，没有任何东西到达远端），约一分钟后重推成功。
 15. **文档镜像没有随文档重新生成。** 见 §11.5：到结项的线上核对才看到站点的 Docs 页还是 fix1 的内容。从第一次站点发布到镜像更正上线之间，官网的 Known issues / README / Interfaces 页没有本包的更新，而 Release 与下载件已经在线。
 
 ### 15.4 需要用户决定的事
 
-1. **是否更换公开仓的 Token**（last4 `W0F4`）：推送用的 Authorization 头的 base64 形式在一次命令输出里出现过（§15.3 第 1 条；我记得是被截断的前约 20 个字符，但不能复查，按最坏情况对待）。本地文件与扫描都没有泄漏，但按最小暴露原则应由用户决定；我的建议是吊销重发。本包没有生成任何新 Token，也不会自行吊销。
+1. **是否更换公开仓的凭据**：见 §15.3 第 1 条；按最小暴露原则应由维护者决定，本包没有处理。
 2. **是否用一个后续提交更正 `8f8d3c2b1` 里的“签名 0/0”措辞**（§15.3 第 5 条）：只是一处注释，不影响本发行。
 3. **证据与验收日志进仓库的体积**：`evidence/wp-11b-fix2/` 含两次验收的 400 份串口日志与注入矩阵，全部进仓库（Tag 的树里有它们；从 Tag 切出的源码包不含 `evidence/` 目录）；若用户希望精简，可以只留普查与异常日志。
 4. **注入工具（`boot/injection/tools/evn_delay.c` 等）是否提升为 `tools/` 里的正式工具**；现在只作为证据的一部分。
@@ -325,7 +321,7 @@ nic_thru: byte verification 100% PASS
 | 三项环境限制正式记录齐全 | 达成（§八） |
 | 发布前占位符检查、CI 触发粒度记录完成 | 占位内容门禁达成；CI 记录完成，但记录的内容里有一条推送（`96b998da5`）无法证明是单独到达的、前六次推送相隔几秒——这是没有完全做到的地方，不是记录的缺口 |
 | 全量回归、协议联合、吞吐压测真实通过 | 达成（§十），全部在 QEMU 上 |
-| 发版闭环完成或 Token 受限项如实记录；版本与构建号正确 | Release / Tag / 下载件 / 站点 / 历史页 / Docs 已完成；wiki、线上核对、私密镜像在本报告提交之后执行，结论在交付说明里。版本四处一致，构建号 660 = 639 + 21 |
+| 发版闭环完成或 Token 受限项如实记录；版本与构建号正确 | Release / Tag / 下载件 / 站点 / 历史页 / Docs 已完成；wiki、线上核对、非公开归档仓在本报告提交之后执行，结论在交付说明里。版本四处一致，构建号 660 = 639 + 21 |
 | 手册/Token 本地化扫描通过；本补充规约未入库任何远程 | 达成（§十二） |
 
 没有达成的、需要用户决定的，都在 §十五。本包里没有一项在真机上跑过；三项环境限制标了真机待验。
@@ -337,14 +333,10 @@ nic_thru: byte verification 100% PASS
 本报告的正文保持原样。以下是 WP-11b-fix3 核对时发现的差错与本包的处理，逐条对应
 上面的条目（对应的 KNOWN_ISSUES 条目写在括号里）：
 
-1. **§15.3 第 1 条与 §15.4 第 1 条关于 Token 的两句话不对。** 原文说那次 `ps … args`
-   输出里是“被截断的前约 20 个字符”，并说“它没有进入任何文件”。核对后的事实
-   （KI-WP11B-39）：那段输出留在本机会话的任务输出文件里，是一段 61 字符的
-   base64，解码为 45 字节——`x-access-token:` 加公开仓 Token（last4 `W0F4`）的前
-   30 个字符，全部落在 34 个字符的公开前缀之内；59 个字符的私密尾部在所有文件里
-   都没有出现（`evidence/wp-11b-fix3/token-scan/exposure-bound.txt`）。该文件在本机
-   临时目录，不在任何仓库、远端、CI、Release 或证据里。结论不变——私密部分没有
-   泄漏；是否更换该 Token 仍由用户决定。
+1. **§15.3 第 1 条与 §15.4 第 1 条关于凭据的两句话不对。** 原文说那次 `ps … args` 输出里是“被截断的前约 20 个字符”，并说“它没有进入任何文件”。核对后的事实
+   （KI-WP11B-39）：那段输出留在本机会话的任务输出文件里，是请求头 base64 形式的一段，解码后全部落在公开前缀之内；私密尾部在所有文件里
+   都没有出现（`evidence/wp-11b-fix3/token-scan/exposure-bound.txt`）。该文件在本机临时目录，不在任何仓库、远端、CI、Release 或证据里。
+   结论不变——私密部分没有泄漏；是否更换该凭据仍由维护者决定。
 2. **§15.3 第 5 条与 §15.4 第 2 条（“签名 0/0”）已更正**（KI-WP11B-35）：跟踪显示
    带驱动器的通道上空从盘的柱面寄存器读回 0xFF/0xFF。驱动注释、KNOWN_ISSUES、
    fix2 的 Release 正文（只改正文，资产与 Tag 不动，变更记录

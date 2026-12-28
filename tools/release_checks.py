@@ -369,10 +369,10 @@ def render(flows, lang):
     out.append("")
     out.append(t("Granularity: every trigger above runs the same job set on the whole tree; "
                  "%s boots a system or runs a regression tool in CI - the boot and runtime gates "
-                 "live in `tools/build_release.sh --deep` of the release sandbox."
+                 "live in `tools/build_release.sh --deep` of the release environment."
                  % ("at least one step" if boots else "no step"),
                  "粒度：上述每个触发都对整棵源码树运行同一组作业；%s在 CI 中启动系统或运行回归工具——"
-                 "启动与运行时门禁位于发布沙箱的 `tools/build_release.sh --deep`。"
+                 "启动与运行时门禁位于发布环境的 `tools/build_release.sh --deep`。"
                  % ("至少有一个步骤" if boots else "没有步骤")))
     out.append(END)
     return out

@@ -84,9 +84,9 @@ def tls_serve_once(cert, key, dhparam, port, eof_mode):
     # 1.3 hello) and the kernel's fallback reconnect lands on a dead
     # listener - the E2E then reported "net_connect fails / TIMEOUT
     # waiting for kernel connection" and the whole battery collapsed
-    # to 3/8, previously misattributed to "the sandbox network" (the
+    # to 3/8, previously misattributed to "the test environment network" (the
     # live network here is fine: ping/DHCP/ARP/TCP/TLS all work, see
-    # evidence/wp-severe-fix-and-closure/b-k09-e2e-network.md).  Serve
+    # the E2E network record of WP-severe-fix-and-closure, archived).  Serve
     # until ONE fully-successful TLS session completes: a first
     # connection that fails its wrap_socket is an EXPECTED probe the
     # server logs and keeps listening for the fallback.

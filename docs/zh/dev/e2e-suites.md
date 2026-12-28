@@ -206,17 +206,19 @@ QEMU 只有 `rtl8139` 这一个 Realtek 模型，而它模拟了 C+ 描述符模
 只对照数据手册做了源码级审查（KNOWN_ISSUES.md 的 KI-WP11B-06 与
 KI-WP11B-07）。
 
+表中的脚本是 WP-11b-fix1 的工作脚本，随该包的证据归档，不在公开树里（“做法”一栏仍是每项检查的说明）。
+
 | 检查项 | 做法 | 必须出现的输出行 |
 |---|---|---|
 | 软件补全与 802.1Q 辅助函数 | `nic_offload selftest`（一次启动，`OC_NETDEV=rtl8139`） | 三行 `=> PASS`（标签插入/剥离、TCP 补全、UDP 补全） |
-| 发送校验和 + 分段 | `nic_offload on all`、`nic_offload tso-test`、`dns example.com`、`nic_thru`；在 netdev 上抓包（`-object filter-dump`），用 `evidence/wp-11b-fix1/scripts/pcap_verify.py` 校验 | `bad_ip=0 bad_l4=0`、`tso_seq_continuous=yes`，每一批的 `max_payload` 等于其 MSS |
+| 发送校验和 + 分段 | `nic_offload on all`、`nic_offload tso-test`、`dns example.com`、`nic_thru`；在 netdev 上抓包（`-object filter-dump`），用 `wp-11b-fix1/scripts/pcap_verify.py`（已归档的证据） 校验 | `bad_ip=0 bad_l4=0`、`tso_seq_continuous=yes`，每一批的 `max_payload` 等于其 MSS |
 | 接收轮询记录 | 流量之后执行 `rtl8139` | `rx poll trace` 行（下标、动作、长度、状态字） |
-| 802.1Q 端到端 | `evidence/wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`：两台客户机经 socket netdev 相连，静态地址，不同 MAC | `E2E step: ... => PASS` × 13（S0–S6：无标签基线、硬件打标签 + 硬件剥标签、VID 过滤丢弃与放行、带标签的回复、软件打标签 + 剥标签、关闭标签） |
-| 模式切换后的首次连接 | `evidence/wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp`（对照组 `np`） | 每次启动 `failed_connects=0` |
-| 时钟单位 | `evidence/wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`：客户机 A 对一台被 monitor（`stop`）冻结的客户机，因而无人应答 | `ms per tick` 约为 10，ARP、ICMP、连接等待的实际耗时与注释一致 |
-| fork 压力测试的审计 | 对 `fix1_accept_loop.sh` 的日志执行 `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` | 每次启动一行 `CLEAN`；最后两行是真正发生的启动次数与停机数 |
-| 启动计数 | `evidence/wp-11b-fix1/scripts/fix1_boot_census.py <build> <目录或日志>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` 计数；没有程序的启动从不记为通过 |
-| 4 × 16 MiB 门禁的判定 | `evidence/wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4`（对端 `thru_srv.py` 监听 8901） | 判定看日志，不看 runner 的退出码：客户机 `byte verification 100% PASS`、对端日志四行 `complete`、没有 `connect FAILED`（KI-WP11B-17） |
+| 802.1Q 端到端 | `wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`：两台客户机经 socket netdev 相连，静态地址，不同 MAC | `E2E step: ... => PASS` × 13（S0–S6：无标签基线、硬件打标签 + 硬件剥标签、VID 过滤丢弃与放行、带标签的回复、软件打标签 + 剥标签、关闭标签） |
+| 模式切换后的首次连接 | `wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp`（对照组 `np`） | 每次启动 `failed_connects=0` |
+| 时钟单位 | `wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`：客户机 A 对一台被 monitor（`stop`）冻结的客户机，因而无人应答 | `ms per tick` 约为 10，ARP、ICMP、连接等待的实际耗时与注释一致 |
+| fork 压力测试的审计 | 对 `fix1_accept_loop.sh` 的日志执行 `wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` | 每次启动一行 `CLEAN`；最后两行是真正发生的启动次数与停机数 |
+| 启动计数 | `wp-11b-fix1/scripts/fix1_boot_census.py <build> <目录或日志>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` 计数；没有程序的启动从不记为通过 |
+| 4 × 16 MiB 门禁的判定 | `wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4`（对端 `thru_srv.py` 监听 8901） | 判定看日志，不看 runner 的退出码：客户机 `byte verification 100% PASS`、对端日志四行 `complete`、没有 `connect FAILED`（KI-WP11B-17） |
 
 本网络栈的 `ping` 固定发 4 个回显；每个无应答耗 3 秒（100 Hz 下 300 个 tick）。
 
@@ -237,10 +239,10 @@ KI-WP11B-07）。
   第 3 条；2026-12-24：全量回归链内 136 次启动里 6 次，之后重跑的 96 次里
   0 次，上一个发布版本的 ISO 在同一循环的 48 次里 1 次）。对任何循环和
   门禁，这样的启动记为"未运行"：重新启动，并在记录里计数
-  （`evidence/wp-11b-fix1/scripts/fix1_boot_census.py`）。
-- `evidence/wp-11b-fix1/scripts/fix1_fork_loop.sh` 对每次启动都打印
+  （`wp-11b-fix1/scripts/fix1_boot_census.py` (archived evidence)）。
+- `wp-11b-fix1/scripts/fix1_fork_loop.sh`（已归档的证据） 对每次启动都打印
   `forks=<它的参数>`，没有程序的启动也不例外。引用 fork 压力测试的数字
-  之前，先用 `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
+  之前，先用 `wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
   数一遍。
 - 协议联测的 HTTP 一行：根文件系统只读时 `wget` 总是回退到控制台，只
   打印与首部一起到达的正文（KI-WP11B-20）。服务器把正文放在单独一段里
@@ -252,7 +254,7 @@ KI-WP11B-07）。
   门禁都是绿的：第 25 项检查的模式把别的子测试的 `=PASS=` 行也算作通过，
   L1 电池是存活性电池。引用 31/31 或 33/33 之前，先读 g6 的汇总行
   （KI-WP11B-21；一次带探针的启动在
-  `evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`：根是光盘，
+  `wp-11b-fix1/ki21/g6-t5-probe.log.txt`（已归档的证据）：根是光盘，
   `mkdir /tmp/g6a` 回答 `cannot create`）。
 - q35 机型上没有任何 L1 程序能启动（KI-WP11B-19），那里的启动门禁只能
   检查 shell 的横幅。

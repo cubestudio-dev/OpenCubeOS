@@ -912,8 +912,8 @@ int driver_sdhci_selftest(char *out, int outlen)
  * sequence up to the point where the card can be read and written as a
  * block device, capacity from the CSD, and an ADMA2 data engine.
  *
- * SPECIFICATION SOURCES (transcribed, see
- * evidence/wp-10d-storage-sd-mmc-and-partition/manual-sdhci-adma2.md):
+ * SPECIFICATION SOURCES (transcribed, see manual-sdhci-adma2.md of
+ * WP-10d - archived evidence, not in the public tree):
  *
  *   - SD Host Controller Simplified Specification v3.00, chapter 2
  *     (register map), chapter 1.4/Appendix (ADMA2 descriptor format:

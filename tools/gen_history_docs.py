@@ -24,7 +24,8 @@ of WP-11b-fix4):
     "{{ ... }}" would be evaluated as interpolations, same reason.
   * the line-count caliber (WP-11b-fix4, tools/history_line_caliber.py): a
     per-release source-line figure is replaced by the site-wide figure
-    195,834 lines / 896 files, and the line says so.
+    the current figure of docs/data/stats.json (196,521 lines / 898 files at
+    3.0.0-WP-11b-realtek-wired-nic-fix5), and the line says so.
 
 Apart from those three, bodies are copied VERBATIM. If a release body is empty
 the page says so.
@@ -37,6 +38,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from history_line_caliber import figure, unify_text   # noqa: E402  (WP-11b-fix4)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "audit"))
+from neutralize_boundary import neutralize   # noqa: E402  (WP-11b-fix5)
 
 # Pages that already exist as hand-written deep pages (archaeology + the
 # first public release); the generator must not overwrite them.
@@ -118,6 +121,7 @@ def main():
         url = f'https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/{tag}'
         body = (r.get('body') or '').strip()
         body, _replaced = unify_text(body, generic=True, *figure(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # one line-count caliber site-wide
+        body, _traces = neutralize(body)   # traces of the working environment never reach a page
         ifaces = interfaces(body)
         assets = r.get('assets') or []
 

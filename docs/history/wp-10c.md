@@ -36,10 +36,10 @@ Assets (SHA256):
 - opencube-wp10c-src.zip 1965794 bytes: 8af0734e2465bf7817be414d6e6430f13cac79afb179cfb465064e1f2f4aac8c
 - opencube-wp10c-update.tar.gz 309653 bytes: 79412bde3038a27912d02e927ad6fd18ce91c58d10bd1347cd4e9903c12d15ff (manifest payload sha256 563b01fdb64bbf997e03e35d6019440d8adcd805f5d2c5ade269f31884a9eeaa)
 
-Environment honesty notes (QEMU 10.0.13 sandbox, no bare metal):
+Environment honesty notes (QEMU 10.0.13 test environment, no bare metal):
 - virtio_snd_test: SKIPPED - QEMU 10 has no virtio-snd-pci device model; the driver is probed (PCI vendor/device match) but no live audio is possible in this environment
 - sample_rate_test HDA 44.1 kHz live re-program skipped: the QEMU-10 hda codec model dead-loops on 44.1 kHz; 48 kHz live-verified, caps bit checked for 44.1
-- real_hw_test: NOT RUN - sandbox VM, bare-metal validation requires real hardware
+- real_hw_test: NOT RUN - test VM, bare-metal validation requires real hardware
 
 ## 扩展接口
 

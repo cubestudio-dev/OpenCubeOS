@@ -45,7 +45,7 @@ Env: OC_TOOLS (default /usr), OC_L1_TIMEOUT (per-program seconds, default 60)
      battery ignored this variable, so the WP-11b-fix1 chain's
      "OC_NETDEV=rtl8139" battery run was in fact a second run on the
      default e1000 model (its boot log says "network stack (e1000 ...)",
-     download/evidence/fix1/l1-regression-33of33-rtl8139.log.txt) while
+     the shipped copy of that run's log) while
      the fix1 report listed it as "33/33 on rtl8139".  The model the
      battery really used is now printed in its first line.
 

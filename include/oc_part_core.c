@@ -20,7 +20,7 @@
  * ON-DISK AUTHORITY: every offset and every validation rule below is
  * transcribed from the UEFI Specification's GPT chapter, the IBM/Microsoft
  * MBR definition, and IEEE 802.3 CRC32.  The line-by-line citations are in
- * evidence/wp-10d-storage-sd-mmc-and-partition/manual-partition.md.
+ * manual-partition.md of WP-10d (archived evidence).
  *
  * WHY THE VALIDATION LOOKS PARANOID: every field this parser reads comes
  * off a disk that may be hostile, torn by a bad flash, or simply written

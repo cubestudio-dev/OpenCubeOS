@@ -28,7 +28,7 @@
  *          authoritative public description of the Microsoft on-disk
  *          format) and Microsoft's published NTFS documentation; every
  *          offset is cited against that source in the implementation
- *          file.  See evidence/wp-fs-unification-rebase/manual-ntfs-*.md
+ *          file.  See the NTFS manual notes of the fs-unification rebase (archived evidence)
  *          for the verification record.
  *
  *          Scope, stated honestly:

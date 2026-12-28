@@ -219,7 +219,8 @@ def case_wdt_timeout():
     behaviour: OCOS never signalled and never disarmed, so the 60 s
     window expired, the machine reset, and the supervisor degraded
     into the full recovery shell (that evidence lives in
-    evidence/3_0_0_wp02_recovery/shell-wdt-timeout.log and stays
+    the shell-wdt-timeout transcript of 3.0.0-wp02 (archived
+    evidence) and stays
     valid for a genuinely-hung OCOS - the OCIRE side is frozen).
 
     WP-03 G4 closes the loop on the OCOS side: the embed service now

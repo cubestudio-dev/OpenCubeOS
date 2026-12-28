@@ -119,7 +119,7 @@ static volatile u64 *pml4_entry_ptr(mem_vmm_as_t as, u64 vaddr) {
  * begins from copies of the kernel's entries, so each such entry names the
  * KERNEL's live table.  While the table is shared, a map, unmap or protect
  * the process makes inside that region lands in the kernel's own table.
- * Measured on a default boot (evidence/wp-11b-fix4/ki42/before-*.txt): the
+ * Measured on a default boot (before-*.txt of WP-11b-fix4 KI-42, archived evidence): the
  * regions 0x600000-0x800000 and 0xA00000-0xC00000 hold kthread stacks and
  * are split before the first user process exists; brk growth to 0x700000
  * (the p0leak regression shape) then left the kernel table with 223 USER

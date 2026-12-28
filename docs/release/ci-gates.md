@@ -20,10 +20,10 @@ guards).
   mainline had NO CI workflow at its last mainline commit — nothing to
   restore. This file is NEW WP00 infrastructure so "CI green" remains
   an enforceable gate. **It builds; it does not boot** — every QEMU
-  run is a sandbox-only acceptance step.
+  run is a test-environment-only acceptance step.
 - Why build-only CI is acceptable here: the zero-warning gate plus the
   deterministic build catch most regressions mechanically, and the
-  boot/E2E matrix (§5) runs in the release sandbox via
+  boot/E2E matrix (§5) runs in the release environment via
   `tools/build_release.sh --deep`. The process compensates with a hard
   rule: **the tag must point at a CI-green commit — never tag a red
   commit** (see [process](process.md) step 5).
@@ -118,7 +118,7 @@ the clean rule forgot, would leave `left > 0` and fail the step.
 
 `make test` (host unit harnesses), every QEMU boot, the 31-check
 regression, and the E2E suites never run in CI. They are
-release-time gates in the sandbox:
+release-time gates in the release environment:
 
 - `tools/build_release.sh <ver> --deep` (SOP steps 1–5: clean build →
   reproducible-check → BIOS+UEFI boot banner gates → deep gates →
@@ -268,5 +268,5 @@ Generated from `.github/workflows/*.yml` by `tools/release_checks.py ci`. `tools
   5. Verify artifacts (run: `file build/opencube.elf`)
   6. Verify make clean leaves no products (run: `make clean`)
 
-Granularity: every trigger above runs the same job set on the whole tree; no step boots a system or runs a regression tool in CI - the boot and runtime gates live in `tools/build_release.sh --deep` of the release sandbox.
+Granularity: every trigger above runs the same job set on the whole tree; no step boots a system or runs a regression tool in CI - the boot and runtime gates live in `tools/build_release.sh --deep` of the release environment.
 <!-- ci-granularity:end -->

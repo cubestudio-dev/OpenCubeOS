@@ -8,7 +8,7 @@ title: History - the complete version archive
 
 **Current release:** `3.0.0-WP-11b-realtek-wired-nic-fix4` - build 688, 2026-12-26 - [its page](./3-0-0-wp-11b-realtek-wired-nic-fix4) - [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix4). The Docs sidebar marks the same entry `CURRENT`.
 
-Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-26).
+Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-28).
 
 | What | Count | How it is counted |
 |---|---|---|
@@ -20,7 +20,7 @@ Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data
 | Pages with their own screenshots | 73 | a `.png` next to the page that the page references |
 | Pages in Chinese (`docs/zh/history/`) | 128 | 0 published Releases have no Chinese page yet |
 
-A page that quotes a Release body says so on the page; a page whose Release is not published (a draft) states its own date.
+A page that quotes a Release body says so on the page; a page whose Release is not published (a draft) states its own date. Evidence paths named on the pages of releases up to 3.0.0-WP-11b-realtek-wired-nic-fix4 refer to `evidence/` of the tree at that release's tag; since 3.0.0-WP-11b-realtek-wired-nic-fix5 the public tree carries the minimal release evidence only.
 
 ## All 128 pages
 

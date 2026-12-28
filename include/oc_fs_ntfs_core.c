@@ -31,7 +31,7 @@
  *          (include/ntfs-3g/layout.h, itself derived from Microsoft's
  *          NTFS format and verified against Windows), with the source
  *          offset comments preserved.  The manual verification record in
- *          evidence/wp-fs-unification-rebase/manual-ntfs-ecma119.md cites
+ *          manual-ntfs-ecma119.md of that rebase (archived evidence) cites
  *          the offsets against that source and against Microsoft's
  *          published documentation.
  *

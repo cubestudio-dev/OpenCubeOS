@@ -35,12 +35,12 @@ Formal closing release of the WP-09 mainstreaming series (six batches + verifica
 - HTTPS E2E against three real sites: cubestudio-dev.github.io (update.json, live), google.com (14852 bytes), cloudflare.com (11291 bytes)
 - Three-way SHA256 identical: local build = GitHub Release asset = website /downloads/ file
 - 30/30 GitHub Releases have assets; remote main + gh-pages + all release tags authored 100% by cubestudio-dev
-- Privacy sweep clean (no tokens/keys/password literals/dead sandbox domains)
+- Privacy sweep clean (no tokens/keys/password literals/dead early-test domains)
 - SPDX+Copyright headers: 0 files missing (kernel/boot/userprogs/tools)
 
 ### Stats
 
-- Source lines: the figure this Release body carried was counted with the old caliber (generated data blocks included) and has been removed; every history page states the same site-wide figure, 195,834 lines / 896 files.
+- Source lines: the figure this Release body carried was counted with the old caliber (generated data blocks included) and has been removed; every history page states the same site-wide figure, 196,521 lines / 898 files.
 - 57 numbered L1 extension interfaces (WP-01..07: 32 + WP-08: 25); 87 shell commands (live boot self-test + help count); 37 syscalls; 9 work packages
 
 Assets:

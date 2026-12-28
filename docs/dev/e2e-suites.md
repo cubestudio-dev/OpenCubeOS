@@ -4,7 +4,7 @@
 The deep tests that gate a release. All of them drive a real QEMU
 boot through pexpect on the serial console; the matrix below is
 what the release evidence quotes (real outputs, skip counts
-declared). CI itself is build-only - these run sandbox/release-time
+declared). CI itself is build-only - these run in the test environment at release time
 (`tools/build_release.sh --deep`).
 
 ## 1. The verification matrix
@@ -216,17 +216,19 @@ that one chip. Everything of the RTL8169/8168/8125/8126 family is
 source-reviewed against the datasheets only (KNOWN_ISSUES.md,
 KI-WP11B-06 and KI-WP11B-07).
 
+The scripts named in the table are the working scripts of WP-11b-fix1; they are archived with the evidence of that package and are not in the public tree (the method column stays the description of each check).
+
 | Check | How | The line it must print |
 |---|---|---|
 | Software completion and 802.1Q helpers | `nic_offload selftest` (one boot, `OC_NETDEV=rtl8139`) | three `=> PASS` lines (tag insert/extract, TCP completion, UDP completion) |
-| Transmit checksum + segmentation | `nic_offload on all`, `nic_offload tso-test`, `dns example.com`, `nic_thru`; capture on the netdev (`-object filter-dump`), verified with `evidence/wp-11b-fix1/scripts/pcap_verify.py` | `bad_ip=0 bad_l4=0`, `tso_seq_continuous=yes`, each burst's `max_payload` equal to its MSS |
+| Transmit checksum + segmentation | `nic_offload on all`, `nic_offload tso-test`, `dns example.com`, `nic_thru`; capture on the netdev (`-object filter-dump`), verified with `wp-11b-fix1/scripts/pcap_verify.py` (archived evidence) | `bad_ip=0 bad_l4=0`, `tso_seq_continuous=yes`, each burst's `max_payload` equal to its MSS |
 | Receive poll trace | `rtl8139` after traffic | `rx poll trace` lines (index, action, length, status word) |
-| 802.1Q end to end | `evidence/wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`: two guests on a socket netdev, static addresses, distinct MACs | `E2E step: ... => PASS` x 13 (S0-S6: untagged baseline, hardware tag + hardware strip, VID filter drop and admit, tagged replies, software tag + strip, tags off) |
-| First connect after a mode switch | `evidence/wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp` (control: `np`) | `failed_connects=0` on every boot |
-| Tick unit | `evidence/wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`: guest A against a guest frozen with the monitor (`stop`), so nothing answers | `ms per tick` about 10 and the wall times of the ARP, ICMP and connect waits equal to their comments |
-| Fork-stress audit | `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` over the logs of `fix1_accept_loop.sh` | one `CLEAN` line per boot; the last two lines give the launches really made and the panics |
-| Boot census | `evidence/wp-11b-fix1/scripts/fix1_boot_census.py <build> <dir-or-log>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` counts; a boot without programs is never a pass |
-| 4 x 16 MiB gate verdict | `evidence/wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4` (peer `thru_srv.py` on port 8901) | the verdict is in the logs, never the runner's exit code: guest `byte verification 100% PASS`, four `complete` lines in the peer log, no `connect FAILED` (KI-WP11B-17) |
+| 802.1Q end to end | `wp-11b-fix1/scripts/fix1_vlan_two_vm.py <iso> <out>`: two guests on a socket netdev, static addresses, distinct MACs | `E2E step: ... => PASS` x 13 (S0-S6: untagged baseline, hardware tag + hardware strip, VID filter drop and admit, tagged replies, software tag + strip, tags off) |
+| First connect after a mode switch | `wp-11b-fix1/scripts/fix1_connect_stress.sh <iso> <boots> <out-dir> cp` (control: `np`) | `failed_connects=0` on every boot |
+| Tick unit | `wp-11b-fix1/scripts/fix1_tick_timing.py <iso> <out>`: guest A against a guest frozen with the monitor (`stop`), so nothing answers | `ms per tick` about 10 and the wall times of the ARP, ICMP and connect waits equal to their comments |
+| Fork-stress audit | `wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir> [command] [out]` over the logs of `fix1_accept_loop.sh` | one `CLEAN` line per boot; the last two lines give the launches really made and the panics |
+| Boot census | `wp-11b-fix1/scripts/fix1_boot_census.py <build> <dir-or-log>... [out]` | `NORMAL / NO-MEDIUM / ZERO-PROGRAMS` counts; a boot without programs is never a pass |
+| 4 x 16 MiB gate verdict | `wp-11b-fix1/scripts/fix1_long_tests.sh <repo> <evidence> thru4` (peer `thru_srv.py` on port 8901) | the verdict is in the logs, never the runner's exit code: guest `byte verification 100% PASS`, four `complete` lines in the peer log, no `connect FAILED` (KI-WP11B-17) |
 
 `ping` on this stack always sends four echoes; a missing answer costs
 3 s each (300 ticks at 100 Hz).
@@ -253,10 +255,10 @@ KI-WP11B-06 and KI-WP11B-07).
   fix1 regression chain, 0 of 96 in the re-runs afterwards, 1 of 48 of the
   previous release's ISO in the same loop). Such a boot is "not run" for
   every loop and gate; boot again, and count it in the record
-  (`evidence/wp-11b-fix1/scripts/fix1_boot_census.py`).
-- `evidence/wp-11b-fix1/scripts/fix1_fork_loop.sh` prints `forks=<its
+  (`wp-11b-fix1/scripts/fix1_boot_census.py` (archived evidence)).
+- `wp-11b-fix1/scripts/fix1_fork_loop.sh` (archived evidence) prints `forks=<its
   argument>` for every boot, boots without programs included. Count what
-  happened with `evidence/wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
+  happened with `wp-11b-fix1/scripts/fix1_fork_audit.py <run-dir>`
   before quoting a fork-stress number.
 - The joint test's HTTP line: on the read-only root `wget` always falls
   back to the console and prints only the body bytes that came with the
@@ -269,7 +271,7 @@ KI-WP11B-06 and KI-WP11B-07).
   gates stay green: check 25's pattern accepts any `=PASS=` line of another
   sub-test, and the L1 battery is a liveness battery. Read the g6 tally
   before quoting 31/31 or 33/33 (KI-WP11B-21; one probe boot in
-  `evidence/wp-11b-fix1/ki21/g6-t5-probe.log.txt`: the root is the CD,
+  `wp-11b-fix1/ki21/g6-t5-probe.log.txt` (archived evidence): the root is the CD,
   `mkdir /tmp/g6a` answers `cannot create`).
 - On the Q35 machine no L1 program starts at all (KI-WP11B-19), so a boot
   gate there can only check the shell banner.

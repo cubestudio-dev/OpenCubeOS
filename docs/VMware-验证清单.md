@@ -43,7 +43,7 @@ systeminfo | Select-String "Hyper-V", "虚拟化"
 
 ### 1.3 在 Windows 中确认没有被 Hyper-V 抢占
 
-如果宿主机开了 Hyper-V / WSL2 / Docker Desktop / Windows 沙盒 / 内核隔离（Core Isolation），
+如果宿主机开了 Hyper-V / WSL2 / Docker Desktop / Windows Sandbox / 内核隔离（Core Isolation），
 VMware 会退化为 `Emulation` 模式。
 
 ```powershell

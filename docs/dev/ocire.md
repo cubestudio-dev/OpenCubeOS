@@ -165,7 +165,7 @@ Two lessons from bring-up, encoded here for the record:
 
 ## Partition isolation (the WP-01 acceptance test)
 
-Measured in `evidence/3_0_0_wp01_ocire/isolation.log` from inside a
+Measured in `3_0_0_wp01_ocire/isolation.log` (archived evidence) from inside a
 running OCOS with both disks attached:
 
 - `partscan: 1 partition device(s) registered` — the OCIRE disk
@@ -210,7 +210,7 @@ protection).
   but never signals -> watchdog reset -> crash notice -> the full
   recovery shell).
 - Full OCOS regression matrix on a tree that contains OCIRE but zero
-  OCOS edits: `evidence/3_0_0_wp01_ocire/regression/` (host tests,
+  OCOS edits: `3_0_0_wp01_ocire/regression/` (archived evidence) (host tests,
   reproducible-check, wp12, wp10_tui, chinese, tuiqa x2, native x2,
   l1_per_app, wait4 fresh-boot battery 20/20, boot gates) — all green
   and identical to the 2.2.0 release baseline.

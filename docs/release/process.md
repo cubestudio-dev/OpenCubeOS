@@ -101,6 +101,16 @@ python3 tools/release_checks.py ci
 - `ci` compares the generated CI granularity record of
   [ci-gates](ci-gates.md) with `.github/workflows/*.yml`.
 
+**Boundary scan (3.0.0-WP-11b-realtek-wired-nic-fix5).**
+`tools/audit/scan_privacy.sh` scans the working tree and, with
+`--site <dir>`, the built site against the word list
+`tools/audit/internal-env-words.txt`; a hit outside the three tool
+definition files is a stop. `tools/build_release.sh` runs it on the
+tree before the site build and stops on a hit. The name of a
+non-public repository is not in the shipped word list; a scan by hand
+passes it as a local `--words` extension (the shipped list plus that
+line).
+
 The record is written by `record` at the build the tag is created on:
 after `tools/build_release.sh` passed its gates and its release data
 is committed, the four assets are built once more on the clean release
@@ -144,6 +154,8 @@ line count that way).
 12. `tools/release_checks.py tag` passed (the tag is the source of the
     four assets), `evidence` passed on the closing report and
     KNOWN_ISSUES.md, `ci` passed (see §5).
+13. `tools/audit/scan_privacy.sh` ended with 0 hits outside the tool
+    definition files on the tree and on the built site (see §5).
 
 ## 9. Report
 

@@ -3956,8 +3956,8 @@ void net_tcp_handle_packet(u32 src_ip, const void *data, int len) {
                          * forever (live-caught: the stalled connection
                          * dump showed rtx_len == 0 with the peer window
                          * wide open and the KEXINIT never on the wire -
-                         * see evidence/wp-severe-fix-and-closure/
-                         * b-k09-e2e-network.md).  An ACK beyond
+                         * see the E2E network record of
+                         * WP-severe-fix-and-closure, archived evidence).  An ACK beyond
                          * SND.NXT is not a legitimate confirmation of
                          * anything (RFC 9293: an acceptable ACK must
                          * not acknowledge data not yet sent) - trust the

@@ -7,15 +7,16 @@ Every history page, the history index data and every text that quotes a
 Release body state the same figure: the enumeration of the current release
 tree under the documented caliber (generated data blocks are not counted).
 The number is the fact source ``docs/data/stats.json`` - 195,669 lines at the unification of 2026-12-26,
-195,834 after the release build of WP-11b-fix4 (+165 source lines of the
-KI-42 fix)
-/ 896 files - and the site-wide caliber dates from 2026-12-26.  A per-release
+195,834 after the release build of WP-11b-fix4 (+165 source lines of the KI-42 fix),
+196,521 after the release build of WP-11b-fix5 (+687 source lines in 2 files) / 898 files - and the
+site-wide caliber dates from 2026-12-26.  The note on every page names the growth against the previous
+fact source, so a reader sees why the figure moved.  A per-release
 figure that was counted with the old caliber (generated data blocks included)
 is replaced; the line says so, and the old number is not kept on the page.
 
 Functions:
 
-  ``figure(root)``          -> ("195,834", "896") from docs/data/stats.json
+  ``figure(root)``          -> ("196,521", "898") from docs/data/stats.json
   ``unify_text(text, lines, files)`` -> (text, figures replaced)
   ``refresh_text(text, old, new)``   -> text with the figure brought up to date
   ``old_figure_lines(text, lines)``  -> figures that differ from the unified one
@@ -35,6 +36,10 @@ import sys
 
 SINCE = "2026-12-26"           # the day the one site-wide caliber was introduced
 STATS = "docs/data/stats.json"
+# the previous fact source (the release build of WP-11b-fix4) and the release
+# whose source moved the figure: the note on every page names the difference
+PREV_LINES, PREV_FILES, PREV_VERSION = 195834, 896, "3.0.0-WP-11b-realtek-wired-nic-fix4"
+GROWTH_VERSION = "3.0.0-WP-11b-realtek-wired-nic-fix5"
 
 
 def figure(root):
@@ -71,14 +76,14 @@ def _texts(lines, files):
     return {
         "row": f"| **源码规模** | {zh_pair}（全站统一口径：生成的数据块不计入；见本页“行数口径”） |",
         "note": (f"- 行数口径：全站历史页统一为 {zh_pair}——现行口径（生成的数据块不计入，自 {SINCE} 起全站统一）"
-                 f"下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。"
+                 f"下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`" + _growth_zh(lines, files) + "。"
                  "本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除"),
         "scale": (f"- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；"
-                  f"全站历史页统一为 {zh_pair}。"),
+                  f"全站历史页统一为 {zh_pair}" + _growth_zh(lines, files) + "。"),
         "src_en": (f"- Line count caliber: every history page states the same figure, {en_pair} - "
                    "the current release tree under the site-wide caliber (generated data blocks are not "
                    f"counted; one figure for the whole site since {SINCE}; the number is the fact source "
-                   "`docs/data/stats.json`). The per-release figure this page carried was counted with "
+                   "`docs/data/stats.json`" + _growth_en(lines, files) + "). The per-release figure this page carried was counted with "
                    "the old caliber (generated data blocks included) and has been removed."),
         "src_zh": (f"- 源码行数：Release 正文原句里的行数按旧口径计数（含生成的数据块），已移除；"
                    f"全站历史页统一为 {zh_pair}，口径见上方“源码规模”一栏。"),
@@ -90,6 +95,24 @@ def _texts(lines, files):
         "note_zh": (f"（全站统一口径：生成的数据块不计入，自 {SINCE} 起全站统一，数字为现行发行树在 "
                     "`docs/data/stats.json` 里的枚举结果；原句中的行数按旧口径计数，已替换）"),
     }
+
+
+def _growth(lines, files):
+    """(+lines, +files) of the current tree against the previous fact source"""
+    return int(lines.replace(",", "")) - PREV_LINES, int(files) - PREV_FILES
+
+
+def _growth_zh(lines, files):
+    dl, df = _growth(lines, files)
+    return (f"；相对上一版事实源（{PREV_VERSION} 的 {PREV_LINES:,} 行 / {PREV_FILES} 文件），"
+            f"{GROWTH_VERSION} 的源码净增 {dl:+,} 行 / {df:+d} 个文件，数字随事实源刷新")
+
+
+def _growth_en(lines, files):
+    dl, df = _growth(lines, files)
+    return (f"; against the previous fact source ({PREV_LINES:,} lines / {PREV_FILES} files at "
+            f"{PREV_VERSION}) the source of {GROWTH_VERSION} adds {dl:+,} lines in {df:+d} files - "
+            f"the figure follows the fact source")
 
 
 def _generic(line, t, state):
@@ -122,7 +145,7 @@ def _generic(line, t, state):
 # ---- the current wording and figure) --------------------------------------
 ANY = r"[\d,]+"
 ROW_UNI = re.compile(rf"^\| \*\*源码规模\*\* \| {ANY} 行 / \d+ 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”一节） \|$")
-NOTE_UNI = re.compile(rf"^- 行数口径：全站历史页统一为 {ANY} 行 / \d+ 文件（2026-12-26 按现行发行树重新枚举，"
+NOTE_UNI = re.compile(rf"^- 行数口径：全站历史页统一为 {ANY} 行 / \d+ 文件（(?:2026-12-26|2026-12-28) 按现行发行树重新枚举，"
                       rf"生成的数据块不计入）。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），"
                       rf"已移除(?P<tail>；上一版：`[^`]+`|；本页是该系列可追溯的最早基线)?。(?P<rest>.*)$")
 SCALE_UNI = re.compile(rf"^- \*\*代码规模变化\*\*：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；"
@@ -136,12 +159,12 @@ SRC_ZH_UNI = re.compile(rf"^- 源码行数：Release 正文原句里的行数按
 ROW_2_0_0 = re.compile(rf"^\| Source \| {ANY} lines / \d+ files \(site-wide caliber, re-enumerated 2026-12-26; "
                        r"generated data blocks excluded\), Apache 2\.0 \|$")
 TITLE_NOTE = re.compile(rf"^> 行数口径：本页标题原有的行数按旧口径计数（含生成的数据块），已移除；"
-                        rf"全站历史页统一为 {ANY} 行 / \d+ 文件（2026-12-26 按现行发行树重新枚举，生成的数据块不计入）。$")
+                        rf"全站历史页统一为 {ANY} 行 / \d+ 文件（(?:2026-12-26|2026-12-28) 按现行发行树重新枚举，生成的数据块不计入）。$")
 MARK = ("全站统一", "全站历史页统一", "site-wide", "Line count caliber", "行数口径")
 OLD_NOTE_EN = (" (site-wide caliber: re-enumerated on 2026-12-26 from the current release tree, generated data "
                "blocks not counted; the figure this text originally stated was counted with the old caliber "
                "and has been replaced)")
-OLD_NOTE_ZH = "（全站统一口径：2026-12-26 按现行发行树重新枚举，生成的数据块不计入；原句中的行数按旧口径计数，已替换）"
+OLD_NOTE_ZH = "（全站统一口径：(?:2026-12-26|2026-12-28) 按现行发行树重新枚举，生成的数据块不计入；原句中的行数按旧口径计数，已替换）"
 
 
 def _refresh_line(l, lines, t):
@@ -184,7 +207,7 @@ def _unify(text, lines, files, generic):
     for l in text.split("\n"):
         # notes as an earlier revision of this module wrote them
         l = l.replace(OLD_NOTE_EN, t["note_en"]).replace(OLD_NOTE_ZH, t["note_zh"])
-        l = l.replace(" (re-enumerated on 2026-12-26 from the current release tree)", "")
+        l = re.sub(r" \(re-enumerated on (?:2026-12-26|2026-12-28) from the current release tree\)", "", l)
         if ROW.match(l) or ROW_UNI.match(l):
             out.append(t["row"]); state[1] += 1; continue
         m = TREE.match(l)
@@ -229,14 +252,17 @@ def _unify(text, lines, files, generic):
     return new, state[1]
 
 
-def refresh_text(text, old_lines, lines, files):
+def refresh_text(text, old_lines, lines, files, old_files=None):
     """A figure that the site stated before the fact source moved: bring it to
-    the current one.  Only the previously unified number is touched."""
+    the current one.  Only the previously unified numbers are touched: the
+    line figure and, when the file count moved too, the file count."""
     if old_lines == lines:
         return text
     o = re.escape(old_lines)
     text = re.sub(rf"(?<![\d,]){o}(?= 行 / \d+ 文件| lines / \d+ files| 行| lines)",
                   lines, text)
+    if old_files and old_files != files:
+        text = re.sub(rf"(?<![\d,]){old_files}(?= 个文件| 文件| files)", files, text)
     return text
 
 

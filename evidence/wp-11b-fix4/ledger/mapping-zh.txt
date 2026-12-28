@@ -130,4 +130,4 @@
 | `WP-severe-fix-and-closure-P2-09-network-stack-blamed-misdiagnosis-Closed` | K-09 | P2 | 已关闭 | WP-severe-fix-and-closure / WP-severe-fix-and-closure | CLOSED as misdiagnosed: the network stack was healthy, the harness was not |
 | `WP-tui-input-encoding-hardening-P2-06-ocbl-menu-no-keyboard-under-ovmf-Reserved` | K-06 | P2 | 已立项（未修） | WP-tui-input-encoding-hardening / WP-tui-input-encoding-hardening | no input source delivers while boot services are live; carried over through 3.0.0-WP-boot-stack-vmware-and-nak-rebase |
 
-WP-11b-realtek-wired-nic-fix5（2026-12-28）：本映射是 fix4 标签的记录；main 上的台账现为 137 条——已修复 118、已关闭 10、真机待验 6、环境限制 3，无已立项（未修）条目。该标签时为已立项（未修）的 25 行里 24 行此后已修复，SCSI 压测停摆一条记为环境限制；新增第 61、62 条。
+WP-11b-realtek-wired-nic-fix5（2026-12-28）：本映射是 fix4 标签的记录；main 上的台账现为 140 条——已修复 121、已关闭 10、真机待验 6、环境限制 3，无已立项（未修）条目。该标签时为已立项（未修）的 25 行里 24 行此后已修复，SCSI 压测停摆一条记为环境限制；新增第 61 至 65 条。

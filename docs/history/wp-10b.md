@@ -30,7 +30,7 @@ commands (116 commands total). Version identity: WP-10b.
 
 QEMU-verified end to end (dhcp + ping + HTTPS wget over TLS 1.3):
 e1000e, igb, rtl8139.  ixgbe / RTL8169-family / BCM57xx / legacy have no
-QEMU device model and no real hardware in the build sandbox: they are
+QEMU device model and no real hardware in the build environment: they are
 datasheet-derived, compile clean (0 errors 0 warnings), PCI-probe (finding
 nothing), and their tests report SKIPPED honestly.  real_hw_test reports
 NOT RUN in a VM.

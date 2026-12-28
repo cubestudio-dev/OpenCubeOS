@@ -21,7 +21,7 @@ declarations from the service headers. Regenerate with
 - Kernel-side declarations across the service headers: **127**
 - Syscalls: 54 (`grep -c '#define SYS_' ocos/services/sysapi/interface/svc_sysapi_syscall.h`,
   SYS_L1SVC(110) added in 2.0.0)
-- Source lines: **195,834** across 896 files (README verification
+- Source lines: **196,521** across 898 files (README verification
   command; .c/.h/.S, generated data blobs excluded)
 
 2.0.0 is a breaking re-architecture, stated precisely (2.1.0
@@ -883,12 +883,12 @@ tree: **263 public + 0 internalized + 15 gone = 278.**
 | `driver_block_init` | `drivers/block/driver_block_blk.h` | public | `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_register_device` | `drivers/block/driver_block_blk.h` | public | `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_unregister_device` | `drivers/block/driver_block_blk.h` | public | `ocse/drivers/block/driver_block_blk.h` |
-| `driver_block_find_device` | `drivers/block/driver_block_blk.h` | public | `evidence/wp-fs-unification-rebase/fat32-unit/stub/driver_block_blk.h`, `ocire/shim/svc_block_drivers.h`, `ocos/drivers/storage/drv_storage_api.h`, `ocse/drivers/block/driver_block_blk.h` |
-| `driver_block_get_device` | `drivers/block/driver_block_blk.h` | public | `evidence/wp-fs-unification-rebase/fat32-unit/stub/driver_block_blk.h`, `ocire/shim/svc_block_drivers.h`, `ocos/drivers/storage/drv_storage_api.h`, `ocse/drivers/block/driver_block_blk.h` |
+| `driver_block_find_device` | `drivers/block/driver_block_blk.h` | public | `ocire/shim/svc_block_drivers.h`, `ocos/drivers/storage/drv_storage_api.h`, `ocse/drivers/block/driver_block_blk.h` |
+| `driver_block_get_device` | `drivers/block/driver_block_blk.h` | public | `ocire/shim/svc_block_drivers.h`, `ocos/drivers/storage/drv_storage_api.h`, `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_read_sectors` | `drivers/block/driver_block_blk.h` | public | `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_write_sectors` | `drivers/block/driver_block_blk.h` | public | `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
-| `driver_block_read_sectors_raw` | `drivers/block/driver_block_blk.h` | public | `evidence/wp-fs-unification-rebase/fat32-unit/stub/driver_block_blk.h`, `ocire/shim/svc_block_drivers.h`, `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
-| `driver_block_write_sectors_raw` | `drivers/block/driver_block_blk.h` | public | `evidence/wp-fs-unification-rebase/fat32-unit/stub/driver_block_blk.h`, `ocire/shim/svc_block_drivers.h`, `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
+| `driver_block_read_sectors_raw` | `drivers/block/driver_block_blk.h` | public | `ocire/shim/svc_block_drivers.h`, `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
+| `driver_block_write_sectors_raw` | `drivers/block/driver_block_blk.h` | public | `ocire/shim/svc_block_drivers.h`, `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_register` | `drivers/block/driver_block_blk.h` | public | `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_read` | `drivers/block/driver_block_blk.h` | public | `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |
 | `driver_block_write` | `drivers/block/driver_block_blk.h` | public | `ocos/services/block/interface/svc_block_drivers.h`, `ocse/drivers/block/driver_block_blk.h` |

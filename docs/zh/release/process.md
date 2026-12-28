@@ -93,6 +93,13 @@ python3 tools/release_checks.py ci
 - `ci` 把 [ci-gates](ci-gates.md) 中生成的 CI 粒度记录与
   `.github/workflows/*.yml` 比对。
 
+**边界扫描（3.0.0-WP-11b-realtek-wired-nic-fix5）。**
+`tools/audit/scan_privacy.sh` 以词表 `tools/audit/internal-env-words.txt`
+扫描工作树，加 `--site <目录>` 时扫描构建出的站点；三个工具定义文件之外
+的命中即终止。`tools/build_release.sh` 在站点构建之前对树运行它，遇到
+命中即停。非公开归档仓的名字不在公开词表里；手工扫描时以本地 `--words`
+扩展传入（公开词表加那一行）。
+
 记录的写入时机：`tools/build_release.sh` 通过其门禁并提交其发布
 数据之后，在干净的发布提交上再构建一次四个资产，在那里运行
 `record`，在该提交上创建 tag，然后在上传任何东西之前用 `tag`
@@ -134,6 +141,8 @@ tools/sync_wiki.sh         (docs/ -> the GitHub Wiki)
 12. `tools/release_checks.py tag` 通过（tag 是四个资产的来源）、
     收尾报告与 KNOWN_ISSUES.md 的 `evidence` 通过、`ci` 通过
     （见第 5 节）。
+13. `tools/audit/scan_privacy.sh` 在树上与构建出的站点上以 0 命中
+    （三个工具定义文件之外）结束（见第 5 节）。
 
 ## 9. 报告
 

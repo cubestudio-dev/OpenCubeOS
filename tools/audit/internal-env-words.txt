@@ -21,7 +21,8 @@ cdn-cache	CDN 缓存
 worklog-cn	工作日志
 disaster-cn	灾备
 zai	z\.ai
-private-repo	tdghuczhdmkwicsxzjduaychuyzshjufajckafk
+# private-repo	<the non-public repository name is not kept in this repository;
+# 	it is supplied from outside with --words as a local extension of this list>
 github-pat-prefix	github_pat_
 last4	\blast4\b
 # --- WP-presentation-consistency-audit additions (2026-11-19) ---

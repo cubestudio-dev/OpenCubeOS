@@ -12,7 +12,7 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 | **Date** | 2026-11-15 |
 | **Release** | [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-07-ocire-loop-perfect) |
 | **Assets** | 4 个附件 |
-| **源码规模** | 195,834 行 / 896 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
+| **源码规模** | 196,521 行 / 898 文件（全站统一口径：生成的数据块不计入；见本页“行数口径”） |
 | **syscall 面** | 54 个 `SYS_*` |
 | **L1SVC 面** | 20 个类别 / 229 个 `L1SVC_*` 标识 |
 
@@ -27,7 +27,7 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 - `[W]` 从睡眠唤醒失败。`[R]` 回滚到上一个 OCOS 版本　`[C]` 尝试正常引导 OCOS
 - 现场证明：挂起、破坏 `0x8000` 唤醒跳板、唤醒——机器带 `SLEEP_ARMED` 残留复位，正是"死唤醒"场景。
 - 新的 shell 面：`update`、`ls [slotA:|slotB:]`、`slots`（EN+zh 帮助）。
-- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 195,834 行 / 896 文件。相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup`。
+- **代码规模变化**：逐版本的文件数与行数增减按旧口径计数（含生成的数据块），已移除；全站历史页统一为 196,521 行 / 898 文件；相对上一版事实源（3.0.0-WP-11b-realtek-wired-nic-fix4 的 195,834 行 / 896 文件），3.0.0-WP-11b-realtek-wired-nic-fix5 的源码净增 +687 行 / +2 个文件，数字随事实源刷新。相对上一版 `v3.0.0-WP-fix-p2-p3-cleanup`。
 
 ## 修复内容
 
@@ -67,14 +67,14 @@ title: "v3.0.0-WP-07-ocire-loop-perfect — OCIRE 闭环：双向自举与恢复
 
 ## 打下的基础
 
-- 行数口径：全站历史页统一为 195,834 行 / 896 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
+- 行数口径：全站历史页统一为 196,521 行 / 898 文件——现行口径（生成的数据块不计入，自 2026-12-26 起全站统一）下现行发行树的枚举结果，数字取自事实源 `docs/data/stats.json`。本页原有的逐版本行数与净增、分支差异数字按旧口径计数（含生成的数据块），已移除。
 - 该版确立的 20 类 / 229 个 L1SVC 标识构成后续版本的 ABI 起点：后续只允许在末尾追加编号，不回改既有编号（编号即契约）。
 
 ## 已知技术债务
 
 - **内核镜像逼近 4 MiB 恒等映射窗口**：该版本内嵌 **284 个** ush 用户程序（`ocos/kernel/userprogs_data.h`，原始镜像合计 **883,576 字节**）。`ocos/kernel/arch/x86_64/linker.ld` 里有链接期断言`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`——x86_64 只把 `0x400000-0x600000` 窗口映射进空页表，内核镜像必须止于 `0x400000` 以下。后续版本通过"每个程序单独 gzip、首次 exec 时惰性解压到堆缓存"与"大缓冲区移到 kmalloc"解决。这一条也正是部分 v3.0.0 版本在当前工具链下链接失败的原因，因此那些页面没有实机截图。
-- `make test` 的 host 装置在本沙箱上自树重构以来就构建失败（基线 `8a0acc1` 表现一致——是 `tools/run_host_tests.py` 里陈旧的路径重映射，不是 WP-07 的回归）。
-- git smart-HTTP 推送在此环境仍被 GnuTLS 重置；发布改走 `api.github.com` 的 commit-replay 通道（树 SHA 逐一核验）。
+- `make test` 的 host 装置在本测试环境上自树重构以来就构建失败（基线 `8a0acc1` 表现一致——是 `tools/run_host_tests.py` 里陈旧的路径重映射，不是 WP-07 的回归）。
+- git smart-HTTP 推送在此环境仍被 TLS 库 重置；发布改走 `api.github.com` 的 commit-replay 通道（树 SHA 逐一核验）。
 
 ---
 

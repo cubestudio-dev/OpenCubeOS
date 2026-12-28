@@ -71,7 +71,8 @@ extern "C" {
  *
  * Every reader and writer of the config goes through OC_CONFIG_PATH, so
  * this single pair of defines is the whole migration - see
- * evidence/wp-fs-unification-rebase/etc-migration.md for the audit. */
+ * etc-migration.md of the fs-unification rebase (archived evidence)
+ * for the audit. */
 #define OC_CONFIG_PATH        "/config/opencube.conf"
 #define OC_CONFIG_PATH_DIR    "/config"
 #define OC_CONFIG_KEY_URL     "update_url"

@@ -23,6 +23,11 @@
 #             files; a stale one stops the run before the site build.
 #             The tag / asset-source checks of the same tool belong to
 #             the tag step of the chain (docs/release/process.md, step 5).
+#          8. boundary scan (tools/audit/scan_privacy.sh) over the working
+#             tree with the shipped word list: one hit outside the tool
+#             definitions stops the run before the site build.  The name
+#             of a non-public repository is not in the shipped list; it is
+#             passed as a local --words extension when the scan runs by hand.
 #          Every gate stops the run: nothing is scored or skipped.
 #
 # Usage: tools/build_release.sh <version> [--deep]
@@ -289,6 +294,16 @@ if ! python3 tools/release_checks.py ci; then
     echo "  CI granularity record: FAIL - the release would publish a stale record of CI" >&2
     exit 1
 fi
+
+# WP-11b-fix5: traces of the working environment (word list
+# tools/audit/internal-env-words.txt) stop the run before the site build
+# bakes them in; git-ignored files are not part of the surface.
+if ! bash tools/audit/scan_privacy.sh > build/release-boundary-scan.txt 2>&1; then
+    echo "  boundary scan: FAIL - the tree or the site would publish a trace of the working environment" >&2
+    command grep '^{' build/release-boundary-scan.txt | cut -c1-160 >&2
+    exit 1
+fi
+echo "  boundary scan: 0 hits outside the tool definitions"
 
 website/build.sh
 

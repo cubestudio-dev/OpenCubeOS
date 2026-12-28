@@ -39,7 +39,7 @@
  *
  * ---------------------------------------------------------------------
  * ON-DISK AUTHORITY (every offset below is transcribed from these, see
- * evidence/wp-10d-storage-sd-mmc-and-partition/manual-partition.md):
+ * manual-partition.md of WP-10d (archived evidence)):
  *
  *   - UEFI Specification 2.10, chapter 5 "GUID Partition Table (GPT) Disk
  *     Layout": LBA0 protective MBR, LBA1 primary header, partition entry

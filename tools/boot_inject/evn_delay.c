@@ -6,7 +6,7 @@
  *
  * Promoted to tools/ in WP-11b-fix3 (KI-WP11B-34); it was written for
  * WP-11b-fix2 as a local aid and produced the evidence in
- * evidence/wp-11b-fix2/boot/injection/.  The source is unchanged except
+ * the archived evidence of WP-11b-fix2.  The source is unchanged except
  * for this header; see README.md next to it.
  *
  * QEMU wakes its main loop through an eventfd (aio_notify ->

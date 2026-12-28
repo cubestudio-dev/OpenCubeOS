@@ -189,8 +189,8 @@ by OCBL, OCOS and OCIRE):
   (BOOT_FAILED vs USER_REQUEST, the stall stage, the judgment
   timestamp, the measured silence, a ones-complement checksum).
   It survives warm resets (the two addresses are the empirically
-  proven surviving islands of the QEMU/SeaBIOS reset wipe - see
-  `evidence/3_0_0_WP07a/`); cold boots clear it and every reader
+  proven surviving islands of the QEMU/SeaBIOS reset wipe - see the
+  WP07a boot transcripts, archived evidence, not in the public tree); cold boots clear it and every reader
   validates the magic first.
 - **Six state points**: KM_AIN_ENTERED (kmain entry), SCHED_READY
   (core mechanisms up), DRIVERS_READY (driver families probed),
@@ -212,7 +212,7 @@ by OCBL, OCOS and OCIRE):
 The whole chain is driven live (real watchdog resets, real 8042
 pulses, both record kinds, every phase budget, the runtime hang, the
 manual-reset discrimination) by `tools/wp07a_state_e2e.py`; the
-transcripts are archived under `evidence/3_0_0_WP07a/`.
+transcripts are kept with the evidence archive, not in the public tree.
 
 ## The OCIRE embed (3.0.0-WP03 G4)
 
@@ -240,4 +240,4 @@ crashlog + the panic path), the soft watchdog slots and the hardware
 watchdog (TCO/WDAT) are all L0-side mechanisms - the L0 COMMAND
 entries that used to drive them died with the user plane; the
 mechanisms themselves boot-armed and testable (the batteries in
-`evidence/3_0_0_wp03_*`).
+the wp03 batteries, archived evidence).

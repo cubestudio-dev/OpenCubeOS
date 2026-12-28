@@ -76,10 +76,26 @@ kernel/generated/
 ocos/kernel/generated/version_gen.h
 ocire/generated/ocire_version_gen.h
 
-# WP-fs-unification-rebase: downloaded third-party specification material
-# (kernel HTML docs, Microsoft exFAT spec, ECMA-119 PDF, ntfs-3g sources).
-# It is research input, not part of the tree - the distilled findings live
-# in the .md reports next to it.
-evidence/wp-fs-unification-rebase/raw/
-evidence/wp-fs-unification-rebase/*.pdf
-evidence/wp-fs-unification-rebase/*.html
+# Evidence: the public tree carries the minimal release evidence only
+# (WP-11b-realtek-wired-nic-fix5).  Complete transcripts, screenshots,
+# working records and downloaded third-party specification material
+# (research input, not part of the tree) are archived outside the
+# repository; everything else under evidence/ stays untracked.
+evidence/*
+!evidence/help_a_runtime.txt
+!evidence/v1_command_list.txt
+!evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/
+evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/*
+!evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/l1_reg_fix1.out
+!evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/reverify-2026-12-28.txt
+!evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/retro-correction-2026-12-28.txt
+!evidence/wp-11b-fix4/
+evidence/wp-11b-fix4/*
+!evidence/wp-11b-fix4/ledger/
+evidence/wp-11b-fix4/ledger/*
+!evidence/wp-11b-fix4/ledger/issue-ledger-check.txt
+!evidence/wp-11b-fix4/ledger/mapping-en.txt
+!evidence/wp-11b-fix4/ledger/mapping-zh.txt
+!evidence/wp-11b-realtek-wired-nic-fix5/
+evidence/wp-11b-realtek-wired-nic-fix5/*
+!evidence/wp-11b-realtek-wired-nic-fix5/*.txt

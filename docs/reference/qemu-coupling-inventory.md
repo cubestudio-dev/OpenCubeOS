@@ -36,7 +36,7 @@ Class distribution: `{"DOC": 1426, "CMT": 664, "B6": 97, "B4": 12, "B2": 60, "FI
 
 Four audited entries were triggered in a live boot of the
 release ISO with the coupling-relevant devices attached
-(transcripts: `evidence/qemu-coupling-audit/`):
+(transcripts archived with the evidence of that audit):
 
 | Class | Entry | Live proof (verbatim console line) |
 |---|---|---|

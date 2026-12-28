@@ -260,7 +260,7 @@
   "number": "03",
   "slug": "update-site-cdn-cached-assets",
   "status": "Fixed",
-  "note": "WP-11b-realtek-wired-nic-fix5: every update-feed fetch carries a cache-busting query (svc_selfhost_update.c); tools/archive_downloads.py keeps the downloads/ names of the previous release for one cycle and archives under downloads/archive/<version>/",
+  "note": "WP-11b-realtek-wired-nic-fix5: every update-feed fetch carries a cache-busting query (svc_selfhost_update.c); tools/archive_downloads.py keeps the downloads/ names of the previous release for one cycle and archives under `downloads/archive/<version>/`",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：更新源的每次抓取带防缓存查询参数（svc_selfhost_update.c）；tools/archive_downloads.py 在一轮内保留上一版本在 downloads/ 的名字并归档到 downloads/archive/<版本>/"
  },
  {
@@ -501,7 +501,7 @@
   "slug": "bug-list-leaked-internal-structure",
   "status": "Fixed",
   "note": "archived to the private mirror, removed from the public tree",
-  "note_zh": "归档到私密镜像，从公开树移除"
+  "note_zh": "归档到非公开归档仓，从公开树移除"
  },
  {
   "new_id": "WP-02-P1-01-ocire-embed-ocos-side-unimplemented-Fixed",
@@ -1642,5 +1642,41 @@
   "status": "Fixed",
   "note": "WP-11b-realtek-wired-nic-fix5: four evidence paths named by KNOWN_ISSUES.md existed only on the machine that wrote them (*.log is ignored by git); tools/release_checks.py evidence now stops a release when a report names an evidence file that is not committed; the four references resolved by the evidence boundary pass",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：KNOWN_ISSUES.md 点名的四个证据路径只存在于写它们的机器上（*.log 被 git 忽略）；tools/release_checks.py evidence 现在在报告点名的证据文件未提交时终止发布；这四处引用在证据边界迁移中处理"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P1-63-private-name-pattern-in-public-word-list-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P1",
+  "number": "63",
+  "slug": "private-name-pattern-in-public-word-list",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: tools/audit/internal-env-words.txt carried the name of the non-public repository as a detection pattern since 2026-11-17; the line is removed from the public list, the scanner takes it as a local --words extension, and the scans of this package run with the local list",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：tools/audit/internal-env-words.txt 自 2026-11-17 起以非公开归档仓的名字作为检测模式；该行已从公开词表移除，扫描器经本地 --words 扩展接收它，本包的扫描都用本地词表运行"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P1-64-evidence-tree-carries-complete-logs-and-internal-records-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P1",
+  "number": "64",
+  "slug": "evidence-tree-carries-complete-logs-and-internal-records",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: 1507 of the 1516 tracked evidence files (complete serial transcripts, screenshots, binaries, test certificates, working scripts with hard-coded local paths, internal scan records) left the public tree for the archive, 9 record files stay; references and internal-record passages are rewritten",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：1516 个受跟踪证据文件中的 1507 个（完整串口记录、截图、二进制、测试证书、写死本地路径的工作脚本、内部扫描记录）从公开树移入归档，9 个记录文件留下；引用与内部记录段落已改写"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-65-living-docs-cite-evidence-outside-the-tree-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "65",
+  "slug": "living-docs-cite-evidence-outside-the-tree",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: ARCHITECTURE.md cited three evidence locations that left the tree on 2026-11-07 and docs/dev/ocire.md cited two of the same age; rewritten as archived-evidence statements",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：ARCHITECTURE.md 引用的三处证据位置在 2026-11-07 离开了树，docs/dev/ocire.md 引用的两处同期离开；已改写为已归档证据的陈述"
  }
 ]

@@ -14,7 +14,7 @@
 # --- update wizard probes (ocos/interface/l1_wizard_api.h contract,
 #     consumed by ocos/l1apps/update/main.c) -----------------------------
 "IP:"                                       | net svc `ip` op (services/net) | ocos/l1apps/update/main.c wiz_token_after
-"DHCP success"                              | net svc `dhcp` op (services/net) | ocos/l1apps/update/main.c wiz_find; evidence/wp08-driver-framework/08-release-ssh-e2e-5-5.txt; evidence/wp-tui-input-encoding-hardening/regression/ssh-e2e.txt
+"DHCP success"                              | net svc `dhcp` op (services/net) | ocos/l1apps/update/main.c wiz_find; wp08-driver-framework/08-release-ssh-e2e-5-5.txt (archived evidence); wp-tui-input-encoding-hardening/regression/ssh-e2e.txt (archived evidence)
 "A/B disk: present"                         | ota_ab_print_status (services/selfhost/src/svc_selfhost_ab.c) | ocos/l1apps/update/main.c wiz_find
 "DNS resolution failed"                     | net svc `dns` op; ota_update_check_strerror/ota_update_strerror (svc_selfhost_update.c / svc_selfhost_ab.c) | ocos/l1apps/update/main.c wiz_find
 "Current version is up to date."            | ota_cmd_checkupdate + ota_update_check_thread (svc_selfhost_update.c) | ocos/l1apps/update/main.c wiz_find; tools/fix1_checkupdate_e2e.py (via "up to date")

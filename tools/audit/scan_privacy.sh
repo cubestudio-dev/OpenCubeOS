@@ -15,8 +15,9 @@
 #
 # Raw output goes to stdout as JSONL (one record per hit) plus a
 # coverage footer per surface.  PASS requires zero non-tool hits on
-# both surfaces (tool self-references in the word list itself are the
-# pattern definitions, listed separately).
+# both surfaces (tool self-references in the word list, in
+# neutralize_boundary.py and in token_trace_scan.py are the pattern
+# definitions, listed separately).
 #
 # Usage: tools/audit/scan_privacy.sh [--root DIR] [--site DIR] [--words FILE]
 # Exit:  0 zero hits; 2 hits found.
@@ -47,7 +48,7 @@ scan_one() {
         --root "$dir" --words "$WORDS" 2>/dev/null)
   local n_total n_tool n_real
   n_total=$(echo "$out" | grep -c '^{' || true)
-  n_tool=$(echo "$out" | grep '{"file": "tools/audit/internal-env-words.txt"' -c || true)
+  n_tool=$(echo "$out" | grep -E -c '"file": "tools/audit/(internal-env-words\.txt|neutralize_boundary\.py|token_trace_scan\.py)"' || true)
   n_real=$((n_total - n_tool))
   echo "$out" | grep '^{'
   echo "--- $name: hits=$n_total (tool self-refs=$n_tool, real=$n_real)"
