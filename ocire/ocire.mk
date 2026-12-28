@@ -50,9 +50,18 @@ OCIRE_AGENT     := $(OCIRE_OUT)/agent.elf
 OCIRE_AGENT_SRC := $(OCIRE_DIR)/agent/ocire_agent.c
 OCIRE_AGENT_OBJ := $(OCIRE_OUT)/ocire_agent.o
 
+# The public-key anchor compiled into OCIRE (the committed file by
+# default).  A battery that has to produce a VALIDLY signed package and
+# holds no private key for the project key (a fresh tree has none, see
+# K-05 above) builds the recovery kernel with a throwaway anchor of its
+# own through this variable; the committed file is never touched
+# (tools/run_wp07_tests.py).
+OCIRE_ED25519_PUB ?= $(OCIRE_DIR)/generated/ocire_ed25519_pub.c
+OCIRE_KEY_OBJ := $(OCIRE_OUT)/generated/ocire_ed25519_pub.o
+OCIRE_KEY_SRC := $(OCIRE_OUT)/generated/ocire_ed25519_pub.src
+
 OCIRE_C := $(wildcard $(OCIRE_DIR)/*.c) \
-           $(OCIRE_DIR)/generated/ocire_cn_font_data.c \
-           $(OCIRE_DIR)/generated/ocire_ed25519_pub.c
+           $(OCIRE_DIR)/generated/ocire_cn_font_data.c
 OCIRE_S := $(wildcard $(OCIRE_DIR)/*.S)
 
 # WP06g3-4.8: the OCIRE Chinese glyph data is GENERATED from the OCSE
@@ -70,7 +79,7 @@ $(OCIRE_DIR)/generated/ocire_cn_font_data.c: $(OC_ROOT)/ocse/chinese/chinese_fon
 
 OCIRE_OBJ_C := $(patsubst $(OCIRE_DIR)/%.c,$(OCIRE_OUT)/%.o,$(OCIRE_C))
 OCIRE_OBJ_S := $(patsubst $(OCIRE_DIR)/%.S,$(OCIRE_OUT)/%.o,$(OCIRE_S))
-OCIRE_OBJ  := $(OCIRE_OBJ_C) $(OCIRE_OBJ_S)
+OCIRE_OBJ  := $(OCIRE_OBJ_C) $(OCIRE_KEY_OBJ) $(OCIRE_OBJ_S)
 
 OCIRE_ELF  := $(OCIRE_OUT)/ocire.elf
 OCIRE_ISO  := $(OCIRE_OUT)/ocire.iso
@@ -123,6 +132,22 @@ $(OCIRE_OBJ_C): $(OCIRE_OUT)/%.o: $(OCIRE_DIR)/%.c
 $(OCIRE_OBJ_S): $(OCIRE_OUT)/%.o: $(OCIRE_DIR)/%.S
 	@mkdir -p $(dir $@)
 	$(NASM) $(ASFLAGS) $< -o $@
+
+# The public-key object comes from whichever anchor OCIRE_ED25519_PUB names
+# (the committed one unless a battery overrides it); its place in the link
+# order is the one the committed file always had.  Timestamps cannot show
+# that the named anchor changed (the committed file is older than an object
+# compiled from a throwaway one), so the path last compiled is recorded in
+# the .src stamp: a different path rewrites the stamp, and the object is
+# compiled again - a test key can never survive the switch back.
+$(OCIRE_KEY_SRC): FORCE
+	@mkdir -p $(dir $@)
+	@if [ "$$(cat $@ 2>/dev/null)" != "$(OCIRE_ED25519_PUB)" ]; then \
+		echo "$(OCIRE_ED25519_PUB)" > $@.tmp; mv -f $@.tmp $@; fi
+
+$(OCIRE_KEY_OBJ): $(OCIRE_ED25519_PUB) $(OCIRE_VERSION_GEN) $(OCIRE_KEY_SRC)
+	@mkdir -p $(dir $@)
+	$(OC_CC) $(OCIRE_CFLAGS) -c $(OCIRE_ED25519_PUB) -o $@
 
 $(OCIRE_ELF): $(OCIRE_OBJ) $(OCIRE_DIR)/linker_ocire.ld
 	@mkdir -p $(OCIRE_OUT)

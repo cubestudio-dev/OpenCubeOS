@@ -258,3 +258,15 @@ KI-WP11B-07）。
   `mkdir /tmp/g6a` 回答 `cannot create`）。
 - q35 机型上没有任何 L1 程序能启动（KI-WP11B-19），那里的启动门禁只能
   检查 shell 的横幅。
+
+## 11. 磁盘启动电池与程序介质（WP-11b-realtek-wired-nic-fix5）
+
+有三个电池从磁盘启动系统并在其上运行 L1 程序。自 L1 ELF 加载重构以来程序都在发布介质上，因此每个电池都把 `build/opencube.iso` 作为程序介质随行（内核把它挂为根；仍由硬磁盘先启动）。在本包之前没有任何门禁运行它们，三个都已过期（台账第 72 条）；运行它们发现了四个内核缺陷（第 66 至 70 条）。
+
+| 电池 | 工具 | 必须打印的行 | 证明的内容 |
+|---|---|---|---|
+| OCIRE 恢复（6 个用例） | `tools/run_wp07_tests.py` | `[wp07] 6/6 passed` | 在 GPT FAT32 卷上列出 ESP；伪造的更新签名被拒绝；已签名的包刷入槽 B 并置为待启动——测试盘的恢复内核以一次性公钥编译（`make OCIRE_ED25519_PUB=...`），不触碰已提交的锚点，结束后恢复项目密钥的构建；失效的槽 B 在下次启动时被放弃；两次启动失败后转入 OCIRE 并出现 [R]/[C] 菜单；失效的 S3 唤醒向量留下 SLEEP_ARMED 并带来 [W]/[R]/[C] 菜单 |
+| OCIRE 监督启动（3 个用例） | `tools/run_ocire_supervised_tests.py` | `supervised battery: 3 passed, 0 failed` | 监督者把机器交给 OCOS、整盘写保护已武装、启动信号已写入、受保护的日志代理、kill 被拒绝、60 秒看门狗已解除、无监督启动时嵌入保持休眠。它的盘上验证步骤（监督启动之后在恢复 shell 里运行 `syscheck` 与 `logread`）在双槽恢复盘上未结（台账第 73 条）：解决之前两个监督用例以 FAIL 结束 |
+| A/B 更新链（10 个环节） | `tools/abchain_e2e.py` | `=== update full-chain: ALL PASS` | 从 A/B 盘启动槽 A、DHCP、只读介质上的 `config set`、显示 A/B 磁盘在位的 `update --status`、向导一路完成下载、SHA256、刷入槽 B 与设置启动标志、以包内核重启进入槽 B，以及对照磁盘镜像的两项逐字节核对 |
+
+三个电池都需要先 `make all` 一次、一次只运行一个客户机，并各自重建测试盘（`build/ocire/*.img`、`build/abdisk.img`：约 1.3 GiB——空间紧张时删掉它们）。链电池从 TCP 端口 8008 上的夹具提供清单与包，并为包重建两次内核；其余两个需要 `build/ocbl/` 下的加载器二进制。

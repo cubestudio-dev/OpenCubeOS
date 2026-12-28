@@ -18,6 +18,14 @@ The spec's eight acceptance items, each with hard evidence:
 Cases 3-7 each boot their own QEMU (fresh disk state per case); the
 serial transcripts land in build/ocire/wp07-*.log.
 
+The recovery kernel under test is compiled by the battery with a
+throwaway public key (WP-11b-realtek-wired-nic-fix5: since WP-08 K-05 a
+tree generates no signing key at build time, and `dual-flash` needs a
+validly signed package); the committed anchor is not touched and the
+build is restored to it when the cases are over.  `make all` must have
+run once (the loader binaries of the test disks and build/opencube.iso,
+the program medium of case 7).
+
 State injection for 6/7 uses the QEMU gdb stub (the same physical
 RAM the kernel would have written) + a monitor system_reset - the
 state-area islands at 0x98000/0x9B000 are the proven reset
@@ -117,6 +125,47 @@ def restore_slot_b():
         slot_a = f.read(131072 * 512)
         f.seek(133120 * 512)
         f.write(slot_a)
+
+
+# ---- the signing key of the battery ----------------------------------
+# WP-11b-realtek-wired-nic-fix5 (WP-08 K-05): a fresh tree generates no
+# signing key at build time any more - the committed anchor is the project
+# key and its private half is not on the host - so `dual-flash` could not
+# produce a validly signed package.  The battery compiles the recovery
+# kernel of its TEST disks with a throwaway public key of its own (make
+# OCIRE_ED25519_PUB=...; the committed anchor is not touched), signs with
+# the matching private key, and rebuilds with the committed anchor when the
+# cases are over - no test key survives the battery.
+KEYS = os.path.join(OUT, "wp07-keys")            # under build/, never committed
+TEST_KEY = os.path.join(KEYS, "ed25519.key")
+TEST_ANCHOR = os.path.join(KEYS, "ocire_ed25519_pub.c")
+COMMITTED_ANCHOR = os.path.join(OC_ROOT, "ocire",
+                               "generated", "ocire_ed25519_pub.c")
+
+
+def build_key_kernel(anchor):
+    """recompile the recovery kernel + the test disks with `anchor`"""
+    subprocess.run(["make", "ocire-kernel", "ocire-disk",
+                    "OCIRE_ED25519_PUB=" + anchor],
+                   check=True, cwd=OC_ROOT, stdout=subprocess.DEVNULL)
+
+
+def build_test_key():
+    """throwaway keypair + anchor, and the kernel compiled with it"""
+    subprocess.run(["python3",
+                    os.path.join(OC_ROOT, "tools/gen_ocire_ed25519.py"),
+                    "gen", "--new-key", "--out-dir", KEYS,
+                    "--c-out", TEST_ANCHOR],
+                   check=True, cwd=OC_ROOT, stdout=subprocess.DEVNULL)
+    build_key_kernel(TEST_ANCHOR)
+    print("[wp07] recovery kernel of the test disks compiled with a "
+          "throwaway public key (the committed anchor is untouched)")
+
+
+def restore_committed_key():
+    """back to the project-key build (the battery's exit path)"""
+    build_key_kernel(COMMITTED_ANCHOR)
+    print("[wp07] recovery kernel rebuilt with the committed anchor")
 
 
 def boot_to_shell(case, disks=("hd", "boot", "esp"), timeout=150):
@@ -291,7 +340,7 @@ def case_dual_flash():
     sig = pkg + ".sig"
     subprocess.run(["python3",
                     os.path.join(OC_ROOT, "tools/gen_ocire_ed25519.py"),
-                    "sign", pkg], check=True, cwd=OC_ROOT,
+                    "sign", pkg, TEST_KEY], check=True, cwd=OC_ROOT,
                    stdout=subprocess.DEVNULL)
     _inject_pkg(pkg, sig)
     child = boot_to_shell("dual-flash")
@@ -549,6 +598,11 @@ def case_s3_wake_fail():
             "-L", os.path.join(OC, "usr/share/seabios"),
             "-drive", "file=%s,if=ide,index=0,media=disk,format=raw" % HD,
             "-drive", "file=%s,if=ide,index=1,media=disk,format=raw" % BOOT,
+            # WP-11b-realtek-wired-nic-fix5: `power` is an L1 program of
+            # the release medium since the L1-elf-loading rebase (without
+            # the disc: "ush: command not found: power"); the disc rides
+            # along as the program medium, the boot disk boots first.
+            "-cdrom", os.path.join(OC_ROOT, "build", "opencube.iso"),
             "-net", "none", "-serial", "stdio", "-display", "none",
             "-gdb", "tcp::1234",
             "-monitor", "unix:%s,server,nowait" % sock_path]
@@ -657,10 +711,18 @@ def main():
         ("os-takeover", case_os_takeover),
         ("s3-wake-fail", case_s3_wake_fail),
     ]
-    for name, fn in cases:
-        if only and name not in only:
-            continue
-        run(name, fn)
+    try:
+        build_test_key()
+        for name, fn in cases:
+            if only and name not in only:
+                continue
+            run(name, fn)
+    finally:
+        try:
+            restore_committed_key()
+        except subprocess.CalledProcessError:
+            print("[wp07] FATAL: the project-key build was NOT restored - run "
+                  "`make ocire-kernel ocire-disk` before any release step")
     print("\n[wp07] summary:")
     for name, ok in RESULTS:
         print("  %-14s %s" % (name, "PASS" if ok else "FAIL"))

@@ -275,3 +275,26 @@ The scripts named in the table are the working scripts of WP-11b-fix1; they are 
   `mkdir /tmp/g6a` answers `cannot create`).
 - On the Q35 machine no L1 program starts at all (KI-WP11B-19), so a boot
   gate there can only check the shell banner.
+
+## 11. Disk-boot batteries and the program medium (WP-11b-realtek-wired-nic-fix5)
+
+Three batteries boot a system from a disk and run L1 programs on it.
+Since the L1-elf-loading rebase the programs live on the release
+medium, so each battery attaches `build/opencube.iso` as the program
+medium (the kernel mounts it as its root; the hard disk still boots
+first).  Until this package none of them was run by a gate, and all
+three had gone stale (ledger row 72); running them found four kernel
+defects (rows 66 to 70).
+
+| Battery | Tool | The line it must print | What it proves |
+|---|------|------|------|
+| OCIRE recovery (6 cases) | `tools/run_wp07_tests.py` | `[wp07] 6/6 passed` | the ESP listed over a GPT FAT32 volume; a forged update signature refused; a signed package flashed to slot B and armed - the recovery kernel of the test disks is compiled with a throwaway public key (`make OCIRE_ED25519_PUB=...`), the committed anchor is not touched and the project-key build is restored afterwards; a dead slot B abandoned on the next boot; two failed boots route to OCIRE with the [R]/[C] menu; a dead S3 wake vector leaves SLEEP_ARMED behind and brings the [W]/[R]/[C] menu |
+| OCIRE-supervised boot (3 cases) | `tools/run_ocire_supervised_tests.py` | `supervised battery: 3 passed, 0 failed` | the supervisor hands the machine to OCOS, whole-disk protection armed, boot signal written, protected log agent, kill refused, the 60 s watchdog disarmed, the embed dormant on an unsupervised boot.  Its on-disk verify step (recovery-shell `syscheck` and `logread` after a supervised boot) is open on the dual-slot recovery disk (ledger row 73): the two supervised cases end as FAIL until it is resolved |
+| A/B update chain (10 links) | `tools/abchain_e2e.py` | `=== update full-chain: ALL PASS` | slot-A boot from the A/B disk, DHCP, `config set` on the read-only medium, `update --status` with the A/B disk present, the wizard through download, SHA256, the flash to slot B and the boot flag, the reboot into slot B with the package kernel, and the two byte proofs against the disk image |
+
+All three need `make all` once, run one guest at a time, and rebuild
+their own test disks (`build/ocire/*.img`, `build/abdisk.img`: about
+1.3 GiB - delete them when space is short).  The chain battery serves
+its manifest and package from a fixture on TCP port 8008 and rebuilds
+the kernel twice for the package; the others need the loader binaries
+under `build/ocbl/`.

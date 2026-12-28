@@ -32,6 +32,12 @@ The chain, every link proven on the serial transcript:
       from the disk image equals the package's kernel/opencube.elf member
       (sha256), and slot A still equals the seeded 3.0.0 kernel.
 
+The release ISO rides along as the program medium (WP-11b-realtek-wired-
+nic-fix5): since the L1-elf-loading rebase the L1 programs of the chain
+(dhcp, config, update) live on the medium, not on the A/B disk or in the
+kernel image, and the kernel mounts it as its root.  The hard disk boots
+first; the chain is run on the booted slot kernel.
+
 Assets are self-prepared (idempotent, needs the toolchain on PATH):
   - a 3.0.0-WP-severe-fix-test test kernel (build 999) -> the package
   - the current-tree 3.0.0 kernel -> the slot-A seed
@@ -335,6 +341,9 @@ def main():
          "-L", f"{OC_TOOLS}/usr/share/qemu",
          "-L", f"{OC_TOOLS}/usr/share/seabios",
          "-drive", f"file={ABDISK},format=raw,if=ide,index=0,media=disk",
+         # 3.0.0: the L1 programs live on the medium, not on the A/B disk; the
+         # release ISO rides along as the program medium (the disk boots first)
+         "-cdrom", f"{ROOT}/build/opencube.iso",
          "-display", "none", "-monitor", "none",
          "-netdev", "user,id=n1", "-device", "e1000,netdev=n1",
          "-serial", f"unix:{S},server=on,wait=on"],

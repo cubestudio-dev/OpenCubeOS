@@ -34,6 +34,11 @@
 #                      the supervised relationship, not of the disk
 #                      bytes) while the PARTITION isolation still
 #                      holds (no hdbp1 device).
+#
+# The supervised boots attach the release ISO (build/opencube.iso) as the
+# program medium: since the L1-elf-loading rebase the L1 programs the cases
+# run come from the medium, not from the kernel image or the test disks
+# (WP-11b-realtek-wired-nic-fix5); the hard disk still boots first.
 import os
 import re
 import shutil
@@ -80,6 +85,13 @@ def spawn_supervised(disk0, disk1, log_path, wdt=False, timeout=300):
     args = [QEMU, "-L", QDATA, "-L", SEA, "-m", "256M",
             "-drive", f"if=ide,index=0,format=raw,file={disk0}",
             "-drive", f"if=ide,index=1,format=raw,file={disk1}",
+            # WP-11b-realtek-wired-nic-fix5: the L1 programs (ps, kill,
+            # disk_rw_test, parted) live on the release medium since the
+            # L1-elf-loading rebase, not on the kernel or on these disks;
+            # without the disc every one of them answered "command not
+            # found".  The disc rides along as the program medium; the
+            # hard disk still boots first (the supervised chain under test).
+            "-cdrom", ISO,
             "-no-reboot", "-display", "none", "-serial", "stdio",
             "-monitor", "none", "-vga", "std", "-boot", "c"]
     if wdt:
@@ -180,8 +192,13 @@ def case_supervised_bios():
         else:
             ok = False
 
-        # whole-disk hard protection: the recovery disk write test is refused
-        ok &= run(c, "disk_rw_test hdb", "REFUSED (ocire recovery disk)")
+        # whole-disk hard protection: the recovery disk write test is
+        # refused.  WP-11b-realtek-wired-nic-fix5: disk_rw_test reports the
+        # driver-layer refusal of a write-protected disk as its device-gate
+        # failure since WP-compat-and-security-hardening B2 (2026-11-25);
+        # the battery still expected the older "REFUSED (...)" wording.
+        ok &= run(c, "disk_rw_test hdb",
+                  "OCIRE recovery disk is write-protected")
 
         # partition isolation on the same boot: the 0xEE shadow has no
         # parseable table and no partition device node

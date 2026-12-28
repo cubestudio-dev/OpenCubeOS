@@ -84,7 +84,13 @@ for i, ch in enumerate(name):
 import zlib
 ents_crc = zlib.crc32(bytes(ents)) & 0xFFFFFFFF
 struct.pack_into("<I", hdr, 88, ents_crc)
-hdr_crc = zlib.crc32(bytes(hdr)) & 0xFFFFFFFF
+# WP-11b-realtek-wired-nic-fix5: per the UEFI spec HeaderCRC32 covers
+# exactly HeaderSize (92) bytes with the CRC field itself zero - not the
+# whole 512-byte sector.  The CRC used to be taken over all 512 bytes, so
+# the image carried a header no conforming decoder accepts; since WP-10d
+# OCIRE runs the shared decoder (include/oc_part_core.c), which verifies
+# both CRCs, and refused this test disk as a corrupt GPT ("No ESP found").
+hdr_crc = zlib.crc32(bytes(hdr[:92])) & 0xFFFFFFFF
 struct.pack_into("<I", hdr, 16, hdr_crc)
 
 with open(path, "r+b") as f:
