@@ -63,8 +63,8 @@ Open Cube OS is **L0 + L1**:
 - **L1 uses services.** 316 ring-3 programs under `ocos/l1apps/`
   (one command = one app = one folder, every one listed by
   `help -a`): the default boot entry is
-  the `ush` user shell (**327 distinct commands = 316 registry apps
-  + 12 ush built-ins, `help` being both and counted once; zero
+  the `ush` user shell (**327 distinct commands = 316 registry apps +
+  12 ush built-ins, `help` being both and counted once; zero
   commands in L0**; the 9 TUI sub-launcher
   folders are not built in the default `CONFIG_TUI=n`
   configuration), the
@@ -219,3 +219,7 @@ Apache 2.0 - see [LICENSE](LICENSE.md). Every source file carries
 `SPDX-License-Identifier: Apache-2.0`.
 
 Copyright 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
+
+## AI Statement
+
+This project is developed with AI assistance.

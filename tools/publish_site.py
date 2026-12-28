@@ -49,21 +49,41 @@ WORKERS = 4
 RETRIES = 6
 
 
+def _curl_cfg_quote(value):
+    """Quote a value for a curl config file line (backslash and quote)."""
+    return value.replace('\\', '\\\\').replace('"', '\\"')
+
+
 def gh(method, url, payload=None, raw=None):
+    # WP-11b-fix5 (KI-WP11B-55): the Authorization header travels in a curl
+    # CONFIG read from stdin, never as a -H argument - a command-line
+    # argument is visible to every process of the host (`ps`) and lands in
+    # shell history and CI logs.  The request body goes through a private
+    # temporary file because stdin carries the config.
+    body = None
+    if payload is not None:
+        body = json.dumps(payload).encode()
+    elif raw is not None:
+        body = raw
+    cfg = '\n'.join([
+        'header = "Authorization: token %s"' % _curl_cfg_quote(TOKEN),
+        'header = "Accept: application/vnd.github+json"',
+        'header = "Content-Type: application/json"',
+    ]) + '\n'
     for attempt in range(RETRIES):
-        cmd = ['curl', '-sL', '-X', method,
-               '-H', 'Authorization: token ' + TOKEN,
-               '-H', 'Accept: application/vnd.github+json',
-               '-H', 'Content-Type: application/json']
-        body = None
-        if payload is not None:
-            cmd += ['--data-binary', '@-']
-            body = json.dumps(payload).encode()
-        elif raw is not None:
-            cmd += ['--data-binary', '@-']
-            body = raw
+        cmd = ['curl', '-sL', '-X', method, '--config', '-']
+        bodyfile = None
+        if body is not None:
+            fd, bodyfile = tempfile.mkstemp(prefix='publish-body.')
+            os.write(fd, body)
+            os.close(fd)
+            cmd += ['--data-binary', '@' + bodyfile]
         cmd.append(url)
-        r = subprocess.run(cmd, capture_output=True, input=body)
+        try:
+            r = subprocess.run(cmd, capture_output=True, input=cfg.encode())
+        finally:
+            if bodyfile is not None:
+                os.unlink(bodyfile)
         txt = r.stdout.decode('utf-8', 'replace')
         try:
             return json.loads(txt)

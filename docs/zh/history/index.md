@@ -8,7 +8,7 @@ title: 历史 - 完整版本档案
 
 **当前版本**：`3.0.0-WP-11b-realtek-wired-nic-fix4`——构建 688，日期 2026-12-26——[本版本页](./3-0-0-wp-11b-realtek-wired-nic-fix4)，[GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix4)。Docs 侧栏把同一条目标为“当前版本”。
 
-生成时间 2026-12-26；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`（GitHub Releases API，读取于 2026-12-26）。
+生成时间 2026-12-28；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`（GitHub Releases API，读取于 2026-12-26）。
 
 | 项目 | 数量 | 怎么数 |
 |---|---|---|
@@ -56,7 +56,7 @@ title: 历史 - 完整版本档案
 | 2026-11-15 | `v3.0.0-WP-l1apps-merge` | [打开](./3-0-0-wp-l1apps-merge) | 有（2） |
 | 2026-11-15 | `v3.0.0-WP-07-ocire-loop-perfect` | [打开](./3-0-0-wp-07-ocire-loop-perfect) | 有（2） |
 | 2026-11-14 | `v3.0.0-WP-fix-p2-p3-cleanup` | [打开](./3-0-0-wp-fix-p2-p3-cleanup) | 有（2） |
-| 2026-11-14 | `v3.0.0-NAK: NAK 架构重排：代码物理重组而行为逐字节不变（草稿 Release，作为历史保留）` | [打开](./3-0-0-nak) | 有（2） |
+| 2026-11-14 | `v3.0.0-NAK: NAK 架构重排：代码物理重组而行为逐字节不变（草稿 Release 已于 2026-12-28 删除，保留历史说明）` | [打开](./3-0-0-nak) | 有（2） |
 | 2026-11-13 | `v3.0.0-WP-fix-critical-security` | [打开](./3-0-0-wp-fix-critical-security) | 有（2） |
 | 2026-11-08 | `wp-02-ocbl` | [打开](./wp-02-ocbl) | 有（2） |
 | 2026-11-08 | `nak-01-tree` | [打开](./nak-01-tree) | 有（2） |

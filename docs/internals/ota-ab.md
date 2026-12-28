@@ -57,7 +57,9 @@ Boot selection (grub.cfg logic):
 `update` (oc> update; the wizard walks the same ops):
 
 1. **check** - fetch `update.json` (version + package_url +
-   package_sha256 + package_size) over HTTP or HTTPS; compare
+   package_sha256 + package_size) over HTTP or HTTPS; the request
+   carries a per-call cache-busting query (the unix clock) and so
+   never reads a CDN's stale copy of the fixed manifest name; compare
    version + build (the numeric build comparison, BUG-0347).
 2. **download** - streamed to /data.
 3. **verify** - package SHA256 against the manifest.
@@ -69,6 +71,14 @@ Boot selection (grub.cfg logic):
 
 A failed write never touches the running slot - the active system
 keeps serving until the flip.
+
+The update feed and caches: `update.json` and `update-v2.json` have
+fixed names behind the site's CDN (sent with `max-age=600`). The
+client fetches them cache-busted (step 1), and the release flow keeps
+the previous release's assets at their `downloads/` names for one more
+release cycle (`tools/archive_downloads.py`: the copies move into
+`downloads/archive/<version>/` and the old names stay until the next
+release), so a manifest taken just before a release still downloads.
 
 ## 4. The 16 L1 ops
 

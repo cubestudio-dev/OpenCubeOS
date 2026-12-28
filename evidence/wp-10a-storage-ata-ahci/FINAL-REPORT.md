@@ -176,7 +176,7 @@ Error: Bus 'ahci0.0' does not support hotplugging
 ush: 'exit' is not available; use 'shutdown' to power off, 'reboot' to restart
 ```
 
-因此旧驱动每一行都超时。**这是预先存在的脚本与系统失配，不是本包引入。**新脚本驱动同一批程序，但从操作员实际使用的 ring-3 外壳进入（同一 fork + execve + 注册表加载路径），并对每个程序做「运行后外壳是否仍存活」的探针——这反而是更强的断言，因为 `sigsegv_test`、`stackovf`、`int3_user` 这类程序必须让内核活下来。
+因此旧驱动每一行都超时。**这是预先存在的脚本与系统失配，不是本包引入**。新脚本驱动同一批程序，但从操作员实际使用的 ring-3 外壳进入（同一 fork + execve + 注册表加载路径），并对每个程序做「运行后外壳是否仍存活」的探针——这反而是更强的断言，因为 `sigsegv_test`、`stackovf`、`int3_user` 这类程序必须让内核活下来。
 
 ### 6.2 回归清单中的三个过期条目
 

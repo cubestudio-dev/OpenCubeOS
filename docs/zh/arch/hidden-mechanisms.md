@@ -8,7 +8,7 @@
 
 ## 1. 0x400000-0x600000 恒等窗口陷阱
 
-**机制。**用户地址空间由 `ocos/kernel/core_usermode.c` 中的
+**机制**。用户地址空间由 `ocos/kernel/core_usermode.c` 中的
 `create_user_address_space()` 创建：全新的 PML4、拷贝内核
 PML4[1..3]、对内核 512 x 2 MiB 大页 PDE 做一份*私有*的 PDPT[0]+PD0
 拷贝——然后，覆盖虚拟 0x400000-0x600000 的 `PD0[2]` 被**替换为
@@ -16,7 +16,7 @@ PML4[1..3]、对内核 512 x 2 MiB 大页 PDE 做一份*私有*的 PDPT[0]+PD0
 因此每个用户程序恰好活在这一窗口内。旧恒等窗口背后的物理帧对
 任何用户 CR3 都不可见。
 
-**触发。**每次进程创建与每次 fork 地址空间拷贝。
+**触发**。每次进程创建与每次 fork 地址空间拷贝。
 
 **代码。** `ocos/kernel/core_mm_vmm.c`（遍历/标志机制，见下文
 `VMM_FLAG_PT_OWNER`）、`ocos/kernel/core_usermode.c`（PD0[2] 交换
@@ -24,7 +24,7 @@ PML4[1..3]、对内核 512 x 2 MiB 大页 PDE 做一份*私有*的 PDPT[0]+PD0
 `ocos/kernel/arch/x86_64/linker.ld`（`ASSERT(__end_of_kernel <= 0x400000, "kernel image grew past the 0x400000 identity-window boundary - move large buffers to kmalloc")`）、`ocos/kernel/core_mm_pmm.c`
 （窗口预留）。
 
-**影响。**三重协防：(a) 链接器拒绝任何可能长到该窗口的内核镜像；
+**影响**。三重协防：(a) 链接器拒绝任何可能长到该窗口的内核镜像；
 (b) PMM 在初始化时*永久预留*物理 0x400000-0x600000 的 512 个帧
 （2 MiB）——它们永远不能被分发为页表或 DMA 目标，因为内核在用户
 CR3 上运行时无法安全解引用它们；(c) 用户地址空间在此看到一张
@@ -35,7 +35,7 @@ CR3 上运行时无法安全解引用它们；(c) 用户地址空间在此看到
 
 ## 2. `core_kcap`——控制台钩子捕获栈
 
-**机制。**控制台驱动（`ocos/kernel/core_console_screen.c`）持有
+**机制**。控制台驱动（`ocos/kernel/core_console_screen.c`）持有
 **恰好一个输出钩子槽位**。`ocos/kernel/core_kcap.c` 中的
 `core_kcap_run_fn(fn, arg, out, cap)` 把一次捕获压入栈（最多 4 层），
 令最内层捕获成为控制台钩子本体，运行 `fn`，再弹出。捕获激活期间，
@@ -43,14 +43,14 @@ CR3 上运行时无法安全解引用它们；(c) 用户地址空间在此看到
 **都看不到它**。基础钩子（由 kmain 安装的串口编码器分岔）在最后
 一次捕获结束时重新装回。溢出会被标记，绝不静默截断。
 
-**触发。**每个 op 体是遗留打印式命令的 `SYS_L1SVC` 调用：系统调用
+**触发**。每个 op 体是遗留打印式命令的 `SYS_L1SVC` 调用：系统调用
 路径路由为 `sys_l1svc -> <cat> dispatch -> core_kcap_run_fn(body, ...)`。正是这一机制让 239 个服务 op 保留 v1/v2.2.0 时代的
 `screen_console_puts` 函数体，同时仍能向 ring 3 返回文本。
 
 **代码。** `ocos/kernel/core_kcap.{c,h}`（147 行——目录树中最小的
 承重文件）；消费者位于每个 `ocos/services/*/src/svc_*_l1.c`。
 
-**影响。**整个 L1SVC 文本面都建立在它之上
+**影响**。整个 L1SVC 文本面都建立在它之上
 （[syscall-ring3.md](syscall-ring3.md)）。它的限制即是契约：被捕获
 的函数体不得睡眠或驻留——`power sleep`、`sshd` 以及全部 9 个 TUI
 op 走**直通**路由（`out[0]=0` 加实时控制台输出），因为以捕获方式
@@ -61,7 +61,7 @@ op 走**直通**路由（`out[0]=0` 加实时控制台输出），因为以捕�
 
 ## 3. OCST——跨三个内核的引导状态接力
 
-**机制。**两块能在 QEMU 热复位中幸存的 4 KiB 低内存孤岛，在 OCBL
+**机制**。两块能在 QEMU 热复位中幸存的 4 KiB 低内存孤岛，在 OCBL
 构建的 multiboot2 映射中被划为 E820 保留：
 
 ```c
@@ -78,12 +78,12 @@ L1_READY=6、RUNTIME=255）、一个心跳和一个进度时钟。保留区
 USER_REQUEST、静默秒数、反码校验和）。完整布局位于
 `include/ocbl_state.h`，由 `_Static_assert` 守护（24 与 28 字节）。
 
-**触发。**正常引导：OCBL 在向 OCOS 交接之前，在 Intel 6300ESB
+**触发**。正常引导：OCBL 在向 OCOS 交接之前，在 Intel 6300ESB
 看门狗（PCI 8086:25AB）上布防 30 秒引导预算（每阶段 10 秒、L1
 等待 30 秒、运行时心跳 15 秒）；内核（`core_boot_state.c`）接管
 看门狗并**盲写**阶段/心跳——它从不回读孤岛；kmain 的 1 秒节拍
 喂狗。失败：若内核挂起，看门狗硬复位；下一次引导 OCBL 读取孤岛，
-以**>= 8 秒 RTC 静默**判定失败，写入 BOOT_FAILED 记录，显示 4 秒
+以 **>= 8 秒 RTC 静默**判定失败，写入 BOOT_FAILED 记录，显示 4 秒
 提示，脉冲 8042 复位——而*再下一次*引导自动路由到 OCIRE 条目，
 一次性（`ocbl_statemon_route_pending()`）。
 
@@ -93,7 +93,7 @@ USER_REQUEST、静默秒数、反码校验和）。完整布局位于
 `oc.stmon=off`）、`ocire/ocire_ocbl.c`（事后读取器，解释机器*为何*
 处于恢复模式，并给出按阶段的修复建议）。
 
-**影响。**一台变砖的机器能在三个互不共享代码的独立内核之间自我
+**影响**。一台变砖的机器能在三个互不共享代码的独立内核之间自我
 诊断，且全程没有可写磁盘介入。OCIRE 与 OCSE 的交接得到的是
 `ocbl_wdt_disarm()` 而非 statemon 布防（它们有自己的看门狗故事
 ——过去一个盲目的 60 秒窗口会复位仍在运行的安装器会话，即 WP07a
@@ -101,7 +101,7 @@ USER_REQUEST、静默秒数、反码校验和）。完整布局位于
 
 ## 4. IST 纪律——异常路径的三张栈
 
-**机制。**TSS（`arch_idt.c`）携带 IST1 = 8 KiB `g_panic_stack`
+**机制**。TSS（`arch_idt.c`）携带 IST1 = 8 KiB `g_panic_stack`
 （向量 8 #DF 与 18 #MC）和 IST2 = 8 KiB `g_debug_stack`（向量 1
 #DB、2 NMI、3 #BP）。在 IST2 向量上执行的 ring 3 击杀绝不能在
 IST2 自身上运行——调度器会把 rsp 保存在 IST2 内部，下一次恢复
@@ -109,7 +109,7 @@ IST2 自身上运行——调度器会把 rsp 保存在 IST2 内部，下一次�
 reap+yield 之前先走 `arch_exc_run_on_exit_stack()`
 （`arch_exc_exit.S`，BUG-0139 修复）。
 
-**触发。**任何异常递交：CPU 硬件从 IDT 门中选择 IST；
+**触发**。任何异常递交：CPU 硬件从 IDT 门中选择 IST；
 `arch_exc_dispatch` 决定用户击杀还是 panic；向量 1/2/3 走退出栈
 绕行。
 
@@ -182,14 +182,14 @@ int svc_framework_dispatch(const char *cat, u32 op,
 }
 ```
 
-**触发。**引导期收集（kmain 步骤 "registry: drv=N svc=N app=N"），
+**触发**。引导期收集（kmain 步骤 "registry: drv=N svc=N app=N"），
 之后是每次 `SYS_L1SVC` 调用与每次家族探测遍。
 
 **代码。** `ocos/services/svc_framework.{c,h}`、
 `ocos/drivers/drv_framework.{c,h}`、`ocos/kernel/core_registry.{c,h}`、
 `ocos/kernel/arch/x86_64/linker.ld`（`SUBALIGN(8)` 恒等段）。
 
-**影响。**NAK 规则（“一切皆可通过增加一个文件来扩展”）：一个新
+**影响**。NAK 规则（“一切皆可通过增加一个文件来扩展”）：一个新
 驱动或服务就是一个 `.c` 文件加一行声明——无需改全局表，无需注册
 调用点。引导顺序仍是显式、手工编排的 kmain 序列；收集来的表只是
 身份/分派面。引导期除了 ring 3 启动器（ush）以及监督引导时的
@@ -200,7 +200,7 @@ OCIRE 日志代理外，不 fork 任何东西。`placeholder` 驱动
 
 ## 7. OCIRE 守卫通道——第二个内核的邮箱
 
-**机制。**在 OCIRE 监督的引导中，OCOS 带着额外的命令行事实启动
+**机制**。在 OCIRE 监督的引导中，OCOS 带着额外的命令行事实启动
 （`oc.log=<lba> oc.logsecs=<n> oc.mb=<lba> oc.wdt=ib700 oc.agent=1`）。随后 `ocembed` 服务
 （`ocos/services/ocembed/src/svc_ocembed_core.c`）：
 
@@ -239,7 +239,7 @@ typedef struct {
 #pragma pack(pop)
 ```
 
-**触发。**仅 OCIRE kexec 引导（命令行上的邮箱 LBA 事实）。在正常
+**触发**。仅 OCIRE kexec 引导（命令行上的邮箱 LBA 事实）。在正常
 的 OCBL/GRUB 引导中该服务休眠：`"ocire: embed inactive (normal boot)"`。
 
 **代码。** `ocos/services/ocembed/`（整个家族；类别字符串
@@ -248,20 +248,20 @@ typedef struct {
 `ocire/agent/ocire_agent.c`（代理循环：睡 5 秒、快照、追加）、
 `ocos/services/block/`（可信读写通道）。
 
-**影响。**双层保护（杀不死的进程 + 写不了的二进制卷）、崩溃安全
+**影响**。双层保护（杀不死的进程 + 写不了的二进制卷）、崩溃安全
 的日志顺序（环节头最后更新，因此撕裂的追加最多丢失未提交的字节），
 以及每次失败的诚实降级路径（`agent spawn FAILED - the recovery log channel stays unused`）。`sys_l1svc` 为 cat 18 划出的 4096 字节
 arg 缓冲正是为代理的 4 KiB 追加而存在。
 
 ## 8. `/HANGAT`——从交付镜像注入引导失败
 
-**机制。**OCBL（两种形态）在载荷卷上探测一个 1 字节文件
+**机制**。OCBL（两种形态）在载荷卷上探测一个 1 字节文件
 `/HANGAT`；若其内容为 `'1'..'7'`，OCBL 静默地向内核命令行追加
 `oc.hang=N`。内核的 `core_boot_state.c` 解析它，并在写入阶段 N 后
 有意停机（'7' = L1_READY 之后的运行时挂起）——看门狗处于布防
 状态。
 
-**触发。**仅此文件的存在，别无其他。没有它就是完全的空操作——
+**触发**。仅此文件的存在，别无其他。没有它就是完全的空操作——
 这正是要点：看门狗 -> 复位 -> OCBL 判定 -> OCIRE 路由这条链
 （机制 3）可以**从交付镜像**直接演练，无需专门构建测试内核。
 
@@ -269,7 +269,7 @@ arg 缓冲正是为代理的 4 KiB 追加而存在。
 `ocbl/common/ocbl_main.c` + `ocbl/efi/efi_entry.c`（调用点）、
 `ocos/kernel/core_boot_state.c`（停机）。
 
-**影响。**整个恢复故事都可对发布 ISO 做回归测试
+**影响**。整个恢复故事都可对发布 ISO 做回归测试
 （`tools/wp07a_state_e2e.py`、`tools/wp12_watchdog_logging_e2e.py`
 驱动它）。同一解析路径上的相关命令行开关：`oc.stmon=off` 关闭
 整个状态监视器。
@@ -285,7 +285,7 @@ arg 缓冲正是为代理的 4 KiB 追加而存在。
 不是锁——被记录为构建环境属性），因此并发 kthread 永远不会观察
 到同一个生成块。
 
-**触发。**每次 TLS 握手、每个 SSH 会话、内核需要随机性的每个
+**触发**。每次 TLS 握手、每个 SSH 会话、内核需要随机性的每个
 地方。
 
 **代码。** `ocos/services/crypto/src/svc_crypto_core.c`（BUG-0106
@@ -293,7 +293,7 @@ arg 缓冲正是为代理的 4 KiB 追加而存在。
 “SSH 服务器与 TLS 客户端双方都形同透明”）、
 `svc_crypto_irq_window.h`。
 
-**影响。**密钥材料不再能被被动观察者推算；内嵌的根 CA 库
+**影响**。密钥材料不再能被被动观察者推算；内嵌的根 CA 库
 （`svc_crypto_roots.h`，由 `tools/embed_roots.py` 生成——ISRG
 X1/X2、GlobalSign、GTS R1/R4、DigiCert、Baltimore、Amazon、
 Microsoft、Sectigo E46/R46）使 TLS 链验证器自足。
@@ -301,19 +301,19 @@ Microsoft、Sectigo E46/R46）使 TLS 链验证器自足。
 
 ## 10. Health -> 看门狗联动——活着但告警的喂送
 
-**机制。**health 服务每秒采样（`health_sample_t`：CPU 取自调度器
+**机制**。health 服务每秒采样（`health_sample_t`：CPU 取自调度器
 空闲增量，内存取自 PMM+堆，另有任务、磁盘、网络计数器），并评估
 三种告警：内存使用 > 90%、活跃任务 > 64、CPU 连续 10 个样本 >=
 90% 繁忙。告警去重（每次越限一条 ERROR klog）。独立地，这些告警
-**喂给看门狗子系统的槽位 0（“system-heartbeat”）**作为额外喂送源。
+**喂给看门狗子系统的槽位 0（“system-heartbeat”）** 作为额外喂送源。
 
-**触发。**由 kmain 中 `health_init()` 注册的 1 秒采样器节拍。
+**触发**。由 kmain 中 `health_init()` 注册的 1 秒采样器节拍。
 
 **代码。** `ocos/services/health/src/svc_health_core.c`、
 `ocos/services/crash/src/svc_crash_watchdog.c`（槽位 0，默认超时
 15 秒，策略 PANIC）。
 
-**影响。**告警但仍活着的系统持续喂狗；死掉的系统停止喂狗，WP-11
+**影响**。告警但仍活着的系统持续喂狗；死掉的系统停止喂狗，WP-11
 panic 路径（转储 + crashlog + 策略）随之触发，而非无声挂起。硬件
 看门狗（ACPI WDAT / Intel TCO）会被探测，但**绝不在引导时布防**
 ——布防是显式动作（`watchdog hw start <sec>`，TCO 范围 2-63 秒），
@@ -323,7 +323,7 @@ panic 路径（转储 + crashlog + 策略）随之触发，而非无声挂起。
 
 ## 11. 硬编码的驱动探测优先级——谁赢得总线
 
-**机制。**服务侧的家族管理器按固定的名字顺序遍历收集来的
+**机制**。服务侧的家族管理器按固定的名字顺序遍历收集来的
 `.oc_drvs` 表：
 
 ```c
@@ -342,12 +342,12 @@ static const char *const s_snd_probe_order[] = {
 };
 ```
 
-**触发。**kmain 驱动阶段中的 `block_svc_probe_all()` /
+**触发**。kmain 驱动阶段中的 `block_svc_probe_all()` /
 `nic_svc_probe_all()` / `snd_svc_probe_all()`。
 
 **代码。** `ocos/services/{block,net,audio}/src/svc_*_drivers.c`。
 
-**影响。**块设备：BMDMA 先探测，使驱动器可以带 DMA 操作集注册；
+**影响**。块设备：BMDMA 先探测，使驱动器可以带 DMA 操作集注册；
 PIO 遍随后跳过已被接手的驱动器（`blk_dev_set_ops()` 原地升级
 PIO 驱动器）。NIC：**第一个注册到网卡的探测获胜**——内核只经
 单一 NIC 路由；无线网卡随后经 `wl_nic_bridge_register()` 桥接
@@ -357,7 +357,7 @@ PIO 驱动器）。NIC：**第一个注册到网卡的探测获胜**——内核
 
 ## 12. 编译进驱动的 QEMU 勘误
 
-**机制。**凡是驱动为了在 QEMU 下真正可用而不得不偏离硬件规范
+**机制**。凡是驱动为了在 QEMU 下真正可用而不得不偏离硬件规范
 字面之处，偏离及其证据都以 BUG 编号的行内注释嵌入——这是目录树
 对正式勘误文档的替代。最大的两处：
 
@@ -374,15 +374,15 @@ PIO 驱动器）。NIC：**第一个注册到网卡的探测获胜**——内核
   是通道 6 的页寄存器，导致 >= 1 MiB 的缓冲从错误的页流出）；ch5
   的模式字节 0x49 单周期读（BUG-0128）。
 
-**触发。**经受影响驱动的一切 I/O（任意 QEMU SATA 盘上的 AHCI；
+**触发**。经受影响驱动的一切 I/O（任意 QEMU SATA 盘上的 AHCI；
 SB16 回放）。
 
-**代码。**上述两个文件，外加一整族类似注记：NVMe 寄存器映射与
+**代码**。上述两个文件，外加一整族类似注记：NVMe 寄存器映射与
 管理操作码修复（WP-10a）、igb SRRCTL 1 KiB 单位（BUG-0333）、
 EHCI link-type 标志位 bits 2:1（BUG-0175）、virtio-blk legacy
 寄存器偏移、rtl8139 TSD OWN 语义、AHCI 首命令弹跳。
 
-**影响。**驱动在项目唯一能实际测试的平台上（QEMU 机器）可用，
+**影响**。驱动在项目唯一能实际测试的平台上（QEMU 机器）可用，
 且每处偏离都可就地审计——每条注释都注明其对照裁决所依据的 QEMU
 源文件或 Linux 版本。反面也如实记录：纯数据手册驱动（ixgbe、
 rtl8169 家族、bcm57xx、virtio-snd）声明从未在真实硬件上演练，

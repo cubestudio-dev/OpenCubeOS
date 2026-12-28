@@ -7,9 +7,11 @@ The Docs history section must cover every release, not just the archaeology
 that still has ISOs to boot. This tool turns the GitHub Releases API response
 into one Markdown page per release.
 
-    curl -sS -H "Authorization: token $T" \
+    curl -sS --config <(printf 'header = "Authorization: token %s"\n' "$T") \
       'https://api.github.com/repos/cubestudio-dev/OpenCubeOS/releases?per_page=100&page=1' \
       -o releases.json
+    (the header goes in a curl config read from a pipe, not in a -H argument:
+    a command-line argument is visible to every process of the host)
     python3 tools/gen_history_docs.py releases.json
 
 Three mechanical transformations only (the third one is the line-count caliber

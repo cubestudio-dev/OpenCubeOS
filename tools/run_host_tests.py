@@ -8,7 +8,7 @@
 # compiles and runs each harness, and exits with the total number of
 # failed tests. Tests that require external fixtures (openssl-generated
 # keys) are compiled and reported as SKIP-FIXTURE, not counted as runs.
-import os, re, subprocess, sys
+import os, re, resource, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS = os.path.join(ROOT, "tests")
@@ -109,11 +109,13 @@ INC_MAP = {
 }
 # tests with external-fixture requirements (compile but skip run).
 # WP-10-tui-qa: the skip is now CONDITIONAL - when the fixture tree is
-# present the test runs for real.  RSA fixtures are openssl-generated
-# locally (/tmp/rsa_fix); the X509 chains are live-captured from
-# github.io/google/cloudflare (/tmp/chain_fix/<site>/cert{0,1,2}.der,
-# all three sites required - this sandbox cannot reach www.google.com
-# so x509 still skips here, honestly).
+# present the test runs for real.  Both fixture sets have a generator in
+# the tree (WP-11b-fix5): tests/gen_rsa_fixtures.sh writes the openssl-made
+# RSA material to /tmp/rsa_fix; tests/gen_x509_fixtures.sh captures the
+# certificate chains of three sites to /tmp/chain_fix/<site>/cert{0,1,2}.der
+# and names the sites a host cannot reach.  The X.509 test skips such a site
+# and runs on the others; the fixture counts as ready when at least one chain
+# was captured.
 SKIP_FIXTURE = {"host_rsa_test.c", "host_x509_test.c"}
 
 
@@ -121,16 +123,24 @@ def fixtures_ready(t):
     if t == "host_rsa_test.c":
         return os.path.exists("/tmp/rsa_fix/n.bin")
     if t == "host_x509_test.c":
-        return all(os.path.exists(f"/tmp/chain_fix/{s}/cert0.der")
+        return any(os.path.exists(f"/tmp/chain_fix/{s}/cert0.der")
                    for s in ("cubestudio-dev.github.io", "www.google.com",
                              "www.cloudflare.com"))
     return True
 # camera harness miscompiles at -O2 (see Makefile note): force -Os
 FORCE_FLAGS = {"host_camera_test.c": (("-O2",), ("-Os",))}
+DROP_SRC = {
+    # the CMOS RTC reads port I/O of the PC real-time clock; on the host that
+    # is a segfault, and tests/host_rtc_stub.c answers core_rtc_unix_now()
+    "host_x509_test.c": ["ocos/services/time/src/svc_time_rtc.c"],
+}
 EXTRA_SRC = {"host_tls_p0_test.c": ["tests/host_tls_p0_stub.c"],
              "host_a401_entry_test.c": ["tests/host_pmm_stub.c"],
              "host_rsa_test.c": ["tests/host_pmm_stub.c"],
-             "host_x509_test.c": ["tests/host_pmm_stub.c"],
+             # WP-11b-fix5: crypto_x509_verify_chain reads the wall clock
+             # (core_rtc_unix_now, validity window); on the host the CMOS port
+             # I/O of the real RTC segfaults - the host stub answers it.
+             "host_x509_test.c": ["tests/host_pmm_stub.c", "tests/host_rtc_stub.c"],
              # WP-10-tui: the wireless bridge calls nic_dev_add (v2.0.0);
              # WP-03 G3: driver_wireless_init collects families through the
              # real registry (empty section boundaries via the stub)
@@ -252,11 +262,16 @@ def main():
             failed += 1
             continue
         toks = normalize(remap(gcc_line))
+        # sources a host build must not carry (WP-11b-fix5): the test names
+        # them, but a host stub in EXTRA_SRC replaces them
+        for drop in DROP_SRC.get(t, []):
+            toks = [x for x in toks if os.path.normpath(x) != os.path.normpath(drop)]
         if t in FORCE_FLAGS:
             for old, new in zip(*FORCE_FLAGS[t]):
                 toks = [new if x == old else x for x in toks]
         exe = os.path.join(OUT, t[:-2])
-        toks = [toks[0], "-fno-builtin", "-w"] + toks[1:] + SAFE_INCS + ["-o", exe]
+        toks = [toks[0], "-fno-builtin", "-w"] + os.environ.get("OC_HOST_CFLAGS", "").split() \
+            + toks[1:] + SAFE_INCS + ["-o", exe]
         for extra in EXTRA_SRC.get(t, []):
             toks.insert(-2, os.path.join(ROOT, extra))
         # normalize relative source refs against repo root
@@ -281,7 +296,10 @@ def main():
         if t in SKIP_FIXTURE and not fixtures_ready(t):
             results.append((t, "SKIP-FIXTURE (needs openssl fixtures)"))
             continue
-        rp = subprocess.run([exe], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        # WP-11b-fix5: a crashing test must not drop a core file into the repository
+        # root (one did, and replaced the "core" symlink there); RLIMIT_CORE = 0
+        rp = subprocess.run([exe], cwd=ROOT, capture_output=True, text=True, timeout=120,
+                            preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CORE, (0, 0)))
         if rp.returncode == 0:
             results.append((t, "PASS"))
         else:

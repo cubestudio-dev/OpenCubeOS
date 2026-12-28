@@ -116,7 +116,7 @@ report 'no such path' until a real mount succeeds)"。`tree` 深度
 
 | 文件系统 | 模式 | 实现说明 |
 |---|---|---|
-| **ramfs** | RW | `svc_fs_ramfs.c`——注册 "ramfs"，在 kmain 中挂载于 `/`，创建默认的 `/etc /tmp /dev` 树。**节点树即存储。**唯一实现完整 dir-ops 集（含 link/symlink/move）的文件系统。失败：`"ramfs: mount at / failed"`。 |
+| **ramfs** | RW | `svc_fs_ramfs.c`——注册 "ramfs"，在 kmain 中挂载于 `/`，创建默认的 `/etc /tmp /dev` 树。**节点树即存储**。唯一实现完整 dir-ops 集（含 link/symlink/move）的文件系统。失败：`"ramfs: mount at / failed"`。 |
 | **FAT32** | RW | `svc_fs_fat32.c`——把第一份 FAT 缓存在内存，按需走簇链。写支持：文件创建、簇分配、链延伸、目录项更新、删除。挂载拒绝：`"fat32: drive not present"`、`"fat32: read boot sector failed rc="`、`"fat32: not a FAT32 volume (FAT12/16 detected)"`、`"fat32: FAT cache alloc failed"`、`"fat32: FAT read failed"`。 |
 | **ext4** | **RO** | `svc_fs_ext4.c`——只读。4 KiB 块，理解 extents。挂载拒绝：`"ext4: drive not present"`、`"ext4: read superblock failed"`、`"ext4: not an ext4 volume (bad magic)"`、`"ext4: read root inode failed"`。（树中存在可写的 ext4，但在*安装器*里——`ocse/ocse_ext4w.c`——不在主内核。） |
 | **exFAT** | RW | `svc_fs_exfat.c`——读/写。挂载拒绝：`"exfat: drive not present"`、`"exfat: read boot sector failed"`、`"exfat: not an exFAT volume"`、`"exfat: warning - volume was not cleanly unmounted"`。 |

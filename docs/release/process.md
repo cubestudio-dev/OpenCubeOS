@@ -68,12 +68,44 @@ git push origin main --tags
 ```
 
 GitHub Release from the tag with the note containing: change summary,
-new interfaces, known issues, the three SHA256s. Attach the three
-assets. The release script (`tools/build_release.sh --deep`)
-automates manifest + note + upload.
+new interfaces, known issues, the SHA256 of the four assets. Attach
+the four assets (the two ISOs, the source zip, the update package).
+The release script (`tools/build_release.sh --deep`) gates the
+build and regenerates the release data; the Release is created from
+its outputs.
 
 **Release gate (2.1.0): the tag must point at the CI-green commit.
 Never tag a red commit.**
+
+**Release-chain checks (3.0.0-WP-11b-realtek-wired-nic-fix5,
+`tools/release_checks.py`).** The tag and the assets are checked, not
+assumed - run before the Release is created, each check stops on a
+list of what is wrong:
+
+```
+python3 tools/release_checks.py tag <version> v<version>
+python3 tools/release_checks.py evidence docs/release/<closing report>.md KNOWN_ISSUES.md
+python3 tools/release_checks.py ci
+```
+
+- `tag` reads the record `tools/build_release.sh` writes after its
+  last gate (`dist/asset-source-<version>.txt`: the HEAD commit, the
+  uncommitted paths, the build number, the digest of the four
+  assets). The tag's commit must be the recorded commit, the recorded
+  tree must have been clean, and the assets on disk must still hash to
+  the recorded digests - the bytes about to be uploaded are the bytes
+  that passed the gates.
+- `evidence` takes the documents that speak for the release (the
+  closing report, KNOWN_ISSUES.md): every `evidence/...` path they
+  name must exist and be tracked by git.
+- `ci` compares the generated CI granularity record of
+  [ci-gates](ci-gates.md) with `.github/workflows/*.yml`.
+
+The record is written by `record` at the build the tag is created on:
+after `tools/build_release.sh` passed its gates and its release data
+is committed, the four assets are built once more on the clean release
+commit, `record` runs there, the tag is created on that commit, and
+`tag` checks the pair before anything is uploaded.
 
 ## 6. Website + wiki
 
@@ -82,8 +114,8 @@ tools/update_website.sh    (versions/hashes/downloads on the site)
 tools/sync_wiki.sh         (docs/ -> the GitHub Wiki)
 ```
 
-Gate: the live site shows the new version, the three SHA256s match
-the Release, downloads resolve HTTP 200 and hash-verify, and the
+Gate: the live site shows the new version, the SHA256 of the four
+assets match the Release, downloads resolve HTTP 200 and hash-verify, and the
 site stats block is REGENERATED from `docs/data/*.json` (never
 copied from a stale block - the 2.0.0 site shipped a stale 130,011
 line count that way).
@@ -109,9 +141,12 @@ line count that way).
     current stats.json line count (recomputed every release; never a
     stale figure).
 11. CI green on the release commit (and on the tagged commit).
+12. `tools/release_checks.py tag` passed (the tag is the source of the
+    four assets), `evidence` passed on the closing report and
+    KNOWN_ISSUES.md, `ci` passed (see §5).
 
 ## 9. Report
 
 The delivery report quotes: build evidence (local + CI), all gate
 outputs, push outputs (public + private), the Release URL, the site
-URL, the three SHA256s, and the honest-deviation list.
+URL, the SHA256 of the four assets, and the honest-deviation list.

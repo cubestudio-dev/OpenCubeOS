@@ -1694,7 +1694,7 @@ UInt32 TableChecksum(UCHAR *Table, UInt64 DataLength)
 | N-5 | exFAT 各目录项的**最终 EntryType 十六进制值**（如 `0x85`、`0xC0`、`0xC1`、`0x81`、`0x82`、`0x83`、`0xA0`、`0xE0`、`0xE1`） | **规范正文未直接给出这些 hex 值**。规范只给 `TypeCode`/`TypeImportance`/`TypeCategory`/`InUse` 的**位域与十进制取值**（§6.2.1，Table 15），由位组合可推导出 hex（本记录 B-15 已给出逐项 TypeCode/TypeImportance）。**Linux 内核 `fs/exfat/exfat_raw.h` 中的 `EXFAT_BITMAP 0x81`、`EXFAT_UPCASE 0x82`、`EXFAT_VOLUME 0x83`、`EXFAT_FILE 0x85`、`EXFAT_GUID 0xA0`、`EXFAT_STREAM 0xC0`、`EXFAT_NAME 0xC1`、`EXFAT_VENDOR_EXT 0xE0`、`EXFAT_VENDOR_ALLOC 0xE1` 与位域推导完全吻合**，但这是**驱动实现**而非规范原文，故仅作交叉验证、不作为"规范原文"引用。 |
 | N-6 | exFAT 校验和的**多项式** | **规范中不存在多项式**。三个校验和（Boot/EntrySet/Table）均为"1 位循环右移 + 无符号加字节"的累加，初值 0，无生成多项式。任务描述中的"含多项式"与官方实现不符，**以官方 C 代码为准**（B-33/B-34/B-35 给出原文代码）。 |
 | N-7 | exFAT 规范的**PDF/DOCX 官方下载链接** | **未查到**。Microsoft Learn 页面为 HTML 单页全文（本记录即基于该页），页面内未见指向 PDF/DOCX 的下载链接。 |
-| N-8 | exFAT 的**"文件删除"独立章节** | **规范没有独立的"删除文件"流程章节**。删除相关规则分散在 §8.1（推荐写顺序）与 §8.2（不可识别目录项的处理）；**簇分配/释放的具体算法（如何选簇、如何维护位图）规范未规定**，只规定位图语义（§7.1.5）与写顺序（§8.1）。本记录 B-40…B-43 即全部可查证内容，**未编造分配算法**。 |
+| N-8 | exFAT 的 **"文件删除"独立章节** | **规范没有独立的"删除文件"流程章节**。删除相关规则分散在 §8.1（推荐写顺序）与 §8.2（不可识别目录项的处理）；**簇分配/释放的具体算法（如何选簇、如何维护位图）规范未规定**，只规定位图语义（§7.1.5）与写顺序（§8.1）。本记录 B-40…B-43 即全部可查证内容，**未编造分配算法**。 |
 | N-9 | ext4 **inode 校验和在 `s_creator_os != Linux` 时的行为** | 官方文档只说"against the FS UUID, the inode number, and the inode structure"；内核实现**额外要求** `s_creator_os == EXT4_OS_LINUX` 才校验（`ext4_inode_csum_verify()` 首行）。文档未说明非 Linux 创建者的处理方式，**故不推断**。 |
 
 ---

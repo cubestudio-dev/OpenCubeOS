@@ -597,7 +597,7 @@ struct virtio_blk_config {
 
 ### (d)-4 struct virtio_blk_req 的字段与顺序
 
-**【结论】** 规范给出的请求结构为 `{le32 type; le32 reserved; le64 sector; u8 data[]; u8 status;}`。**须注意：`data[]` 是请求头与 status 之间的数据区，`status` 位于**链尾**（其实际位置由描述符链的后继段承载，不在头部 16 字节内）。驱动按"16 字节头（type/reserved/sector）+ 数据段 + 1 字节 status"三段式组织描述符，与手册语义一致。
+**【结论】** 规范给出的请求结构为 `{le32 type; le32 reserved; le64 sector; u8 data[]; u8 status;}`。**须注意**：`data[]` 是请求头与 status 之间的数据区，`status` 位于**链尾**（其实际位置由描述符链的后继段承载，不在头部 16 字节内）。驱动按"16 字节头（type/reserved/sector）+ 数据段 + 1 字节 status"三段式组织描述符，与手册语义一致。
 
 **【手册原文】**（`virtio-1.2.txt:5338-5346`）
 

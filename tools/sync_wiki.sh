@@ -21,12 +21,25 @@
 # full tree - same sources, both live, both languages).
 #
 # Usage: tools/sync_wiki.sh [--dry-run]
-# Env:   GH_TOKEN with repo access (push rights to the wiki).
+# Env:   GH_TOKEN with repo access (push rights to the wiki).  The token
+#        travels in the Authorization header that git adds from its
+#        environment configuration (WP-11b-fix5, KI-WP11B-55): it is not
+#        put into the clone URL, so it never shows in a process list.
 
 set -euo pipefail
 
 OC_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WIKI_REPO="${WIKI_REPO:-https://x-access-token:${GH_TOKEN}@github.com/cubestudio-dev/OpenCubeOS.wiki.git}"
+WIKI_REPO="${WIKI_REPO:-https://github.com/cubestudio-dev/OpenCubeOS.wiki.git}"
+if [ -n "${GH_TOKEN:-}" ]; then
+    # one http.extraheader entry for every git call of this script:
+    # "AUTHORIZATION: basic <base64 of x-access-token:<token>>" (the form
+    # GitHub documents for git over HTTPS); built without echoing the token
+    AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0="http.extraheader"
+    export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+    unset AUTH_B64
+fi
 WORK="$(mktemp -d /tmp/oc-wiki.XXXXXX)"
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1

@@ -47,6 +47,6 @@ Every GitHub Release note follows this shape (fill every section;
 (or: "None known.")
 ```
 
-The three SHA256 values are computed from the exact bytes uploaded;
-the website's download page must show the same three values (the
+The four SHA256 values are computed from the exact bytes uploaded;
+the website's download page must show the same values (the
 update_website script guarantees this mechanically).

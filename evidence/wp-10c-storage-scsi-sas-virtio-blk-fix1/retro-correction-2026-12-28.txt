@@ -1,0 +1,47 @@
+WP-10c-storage-scsi-sas-virtio-blk-fix1 - retro-correction of the release record
+WP-11b-realtek-wired-nic-fix5, 2026-12-28.  Authorized for this release only; no other
+release, tag or asset was changed.  Plain statements of the state before and after.
+
+1. Tag  v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 (lightweight)
+   before   e17890d81be80d4090235a7e9d00a021cf5a7a64   "site: regenerate release data for 3.0.0-WP-10c-storage-scsi-sas-virtio-blk"
+            git rev-list --count 579 (build 600 by the Makefile rule, count + 21)
+   after    52a0f600d5fbf0e7dd463395573c58f4bf03ae5c   "WP-10c fix1: ext4 multi-block write corruption (user DMA address) + L1 regression 33/33"
+            git rev-list --count 580 (build 601)
+   moved    2026-12-28T09:33:47Z, PATCH /git/refs/tags/<tag> (force); read back: commit 52a0f600d
+   basis    the published ISO prints "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 build 601"
+            (count 580 + 21); the archive cut from the tree of 52a0f600d equals the published
+            src.zip byte for byte; cut from e17890d81 it differs in three files and twenty entries.
+
+2. Release 480513342  "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1"
+   before   body 4,379 chars, SHA-256 dbba9237a7b2434f26d5e22f44e88defe46a97eb5b6761d5930bdbdf471db797:
+            the text of the base package - "Verification (build 599)", L1 battery 30/33,
+            a uname string without "-fix1"
+   after    body 8,101 chars, SHA-256 ea2b7b186430000d9bc196bd98fc4e1f666d92750d8786765c23bcd759de625d:
+            build 601, the two fixes of the rework, the verification table with its records,
+            known issues of the build with the releases that fixed them, the tag, the five
+            assets with digests, this record
+   written  2026-12-28T09:55:05Z, PATCH /releases/480513342 (body, name); read back: stored body
+            equals the intended text
+   kept     name, tag_name, draft=false, prerelease=false, published_at 2026-12-13T14:51:24Z
+   API      created_at 2026-12-13T15:00:04Z -> 2026-12-13T18:22:26Z (the commit date of the tag target)
+
+3. Assets  unchanged; none re-uploaded (ids, sizes, digests and upload times equal before and after)
+   875872005  opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso          10,176,512  sha256:5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4
+   875872273  opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-src.zip      17,060,349  sha256:e49c5f2852e65b37b2612299ee8b1b6ecb01f84e21d12ce2bc01726d1368beba
+   875872481  opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1-update.tar.gz  1,172,207  sha256:8ccb56198b47ea5b22ce7a80bcdf8be123716658d5b38788042336ca3d88bb9e
+   875872645  ocse-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso               5,199,872  sha256:820a8f0dc7f6fe67fb6e416a437e0b1cc3d56e4297bb8e5db14be3cb4c832c8d
+   875872791  opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso.sha256         125  sha256:70851068c9a7a4e5b0a357660a69ffbf7d46a25f03fcafb2e0dc7f61a0ee167f
+   site copies under downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/ were not changed.
+
+4. Evidence
+   in the repository since the rework:  l1_reg_fix1.out (33/33)
+   named by the closing report of 2026-12-14, never committed:
+     conc_run1.log, conc_run2.log, conc_legacy.log, ext4_309apps_final.log, ext4_ls.log,
+     ext4_verify_3files.log, strict_fix1.log, build_release.log
+   added on 2026-12-28:                    reverify-2026-12-28.txt (the same checks, run on the published ISO)
+   the closing report carries a dated erratum; the history page of the release carries this record.
+
+5. Other releases
+   the list of the other 99 releases on the first page of /releases: tag names, names, draft and
+   prerelease flags, published dates, bodies and asset digests equal before and after (checked
+   against the snapshot taken before the first write of this package).

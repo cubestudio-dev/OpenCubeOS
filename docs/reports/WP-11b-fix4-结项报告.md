@@ -12,7 +12,7 @@
 | 历史页全站行数统一 | 已统一且随事实源：先统一到 195,669 行 / 896 文件；发行构建重新枚举后全站为 195,834 行 / 896 文件；校验 ALL MATCH（266 页、149 个规模行、512 个摘要字段）。**与规格字面的 195,669 不同，见 §十二** | `evidence/wp-11b-fix4/caliber/` |
 | 21 条旧下载路径恢复，历史下载区可达 | 已恢复到 `downloads/archive/<版本>/<资产>`（同一批 git 对象，21/21）；本版成为当前版本后上一版 fix3 的 5 个站点文件也移入，共 26 条路径 HEAD 全部 200；逐字节回环 21/21 与 Release 资产摘要相同，fix3 的 4 个资产流式下载后摘要相同 | `evidence/wp-11b-fix4/downloads/`、`online/` |
 | 3.0.0-NAK 草稿保留并移入历史记录 | 保留、未删、资产未动；两种语言的深度页、历史索引与侧栏登记为草稿；KNOWN_ISSUES 第 53 条写明平台限制 | `evidence/wp-11b-fix4/nak-draft/` |
-| 问题命名规范写入 NAK 文档，全部条目迁移，映射完整，无遗漏 | `docs/dev/naming-nak.md`“问题命名”一章（中英两版）；台账在发行提交时 127 条、收尾时 135 条，107 条带旧编号；`issue_ledger.py check` ALL MATCH | `evidence/wp-11b-fix4/ledger/` |
+| 问题命名规范写入 NAK 文档，全部条目迁移，映射完整，无遗漏 | `docs/dev/naming-nak.md`“问题命名”一章（中英两版）；台账在发行提交时 127 条、收尾时 135 条（WP-11b-realtek-wired-nic-fix5 之后 `main` 上为 137 条：已修复 118、已关闭 10、真机待验 6、环境限制 3，无已立项（未修）条目），107 条带旧编号；`issue_ledger.py check` ALL MATCH | `evidence/wp-11b-fix4/ledger/` |
 | 全量回归、协议联合、吞吐压测真实通过 | 提交前 15 步全部通过；发行构建 688 上四组件 0 error 0 warning、15 步全部通过 | `precommit*/`、`release-chain/` |
 | 发版闭环完成，版本与构建号正确 | 3.0.0-WP-11b-realtek-wired-nic-fix4，构建 688（`git rev-list --count` 在发行提交 `45d2af1e9` 为 667，+ 21）；Tag 已推送；Release id 498172165，四个资产的服务端摘要与本地文件相等；站点第一次发布后线上核对 ALL MATCH | `evidence/wp-11b-fix4/release/`、`online/` |
 | 手册/Token 本地化扫描通过；本补充规约未入库任何远程 | 四个 Token 明文命中 0（六个范围，20,005.3 MiB）、私密镜像名 0、手册文件名 0、规约逐行命中 0；规约文件名不在树与站点里 | `localization/`、`token-scan/` |

@@ -1,0 +1,18 @@
+WP-11b-realtek-wired-nic-fix5 - KI-WP10C-01 reproduction record (2026-12-28)
+environment: QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1), toolchain LSI53C895A model + scsi-hd, raw disk, cache=writeback, 1 vCPU
+traced events: lsi_* state machine + reg writes + scsi_req_* + scsi_disk_*_complete + blk_co_p*
+run A: 20 boots x 4 x scsi_stress 500 256  -> 80 passes, 0 stalls
+run B: 8 boots x 1 x scsi_stress 1024 256 -> 8 passes (1 GiB each), 0 stalls
+run C: 8 boots x 1 x scsi_stress 1024 128 -> 8 passes (1 GiB each), 0 stalls
+sample kept from run C (1 GiB at 128 KiB), event counts:
+  lsi_do_command = lsi_command_complete = scsi_req_alloc = scsi_req_dequeue = 16413
+  scsi_req_data = lsi_do_dma = 16407; lsi_transfer_data traced 14375; lsi_queue_req (deferred grants) 2032; lsi_queue_req_error 0
+  lsi_reselect = scsi_disk_read_complete = 8205; scsi_disk_write_complete_noio = blk_co_pwritev = 8192; blk_co_preadv 10584
+  lsi_do_dma_unavailable 0; lsi_scripts_timer 0; lsi_bad_phase 0; scsi_req_cancel 0; lsi_update_irq_disconnected 1372457 (the poll loop)
+  scsi_stress: PASS
+every stress pass ended in 'scsi_stress: PASS' (write rate, read rate, verify OK, sync cache OK, bounds tests)
+source difference between the host of the original observation and this host:
+  hw/scsi/lsi53c895a.c v10.2.1 (stock): lsi_request_free() g_free()s the request at completion; lsi_do_dma uses s->current directly
+  v10.0.13 as shipped by Debian (10.0.13+ds): lsi_request_orphan() + scsi_req_ref() in lsi_do_dma + lsi_free_request + object_ref in lsi_execute_script
+  diff of the two files: 142 lines; sha256 v10.0.13 file 68eec1050a3095957981a3e0e8dca519277878b93f0ffb21807217316214c8f3
+tool: a local QEMU trace runner with the model events listed above (not part of the repository)

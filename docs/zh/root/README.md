@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED zh mirror of the repository-root README.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
-     the source of truth is the root file. Entries: 8, translated in full: 8,
+     the source of truth is the root file. Entries: 9, translated in full: 9,
      title only: 0, body only: 0, English verbatim: 0, source already Chinese: 0 -->
 <div align="center">
 
@@ -11,7 +11,7 @@
 
 **一个从零编写的 x86_64 内核，一路引导进入 ring 3。**
 
-当前 Release：**3.0.0-WP-11b-realtek-wired-nic-fix4**——Realtek 有线网卡 Release 的第四个补充包。用户地址空间不再写内核的页表（内核线程栈所在的区域在第一个用户进程出现之前就已拆成 4 KiB 页表，进程过去在该区域里做的每一次 map、unmap、protect 都会落到内核自己的页表里；实测：`brk` 扩到 0x700000 之后内核页表里有 224 个 USER 叶项，一个 ring-3 程序能读到内核线程栈的页——现在为 0，读取触发缺页）。每一个记录过的问题在 NAK 规范的问题命名下都有一个编号并列在台账里（`tools/audit/issue_ledger.py`：135 条，旧编号保留）；已知问题全部译成中文；每个历史页陈述同一个行数；站点清理时移除的 21 条下载路径在单独的历史下载区里恢复。环境限制（MSI/MSI-X、多队列/RSS、RTL8169/8168/8125/8126/810x 各代——QEMU 没有对应的型号）仍为 **有待真机验证**（真机待验）。一个纯 L0 服务内核（L0 内没有 shell、没有 TUI、没有输入法），带驱动框架（设备树、电源钩子、热插拔、故障隔离、确定性的初始化顺序）；**316 个 ring 3 程序**位于 `ocos/l1apps/` 之下、由 `help -a` 列出，围绕 **8 个合并的巨型应用**（`update` / `disk-tool` / `net-tool` / `sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`）组织，每个应用既是一个意图向导，*也是*对其下每一条经典命令的原样分发。稳定线：**2.2.0**（2.x 世界的最后一个正式 Release，为参考与真机稳定性而保留）。见 [Releases](https://github.com/cubestudio-dev/OpenCubeOS/releases)。
+当前 Release：**3.0.0-WP-11b-realtek-wired-nic-fix4**——Realtek 有线网卡 Release 的第四个补充包。用户地址空间不再写内核的页表（内核线程栈所在的区域在第一个用户进程出现之前就已拆成 4 KiB 页表，进程过去在该区域里做的每一次 map、unmap、protect 都会落到内核自己的页表里；实测：`brk` 扩到 0x700000 之后内核页表里有 224 个 USER 叶项，一个 ring-3 程序能读到内核线程栈的页——现在为 0，读取触发缺页）。每一个记录过的问题在 NAK 规范的问题命名下都有一个编号并列在台账里（`tools/audit/issue_ledger.py`：137 条，旧编号保留）；已知问题全部译成中文；每个历史页陈述同一个行数；站点清理时移除的 21 条下载路径在单独的历史下载区里恢复。环境限制（MSI/MSI-X、多队列/RSS、RTL8169/8168/8125/8126/810x 各代——QEMU 没有对应的型号）仍为 **有待真机验证**（真机待验）。一个纯 L0 服务内核（L0 内没有 shell、没有 TUI、没有输入法），带驱动框架（设备树、电源钩子、热插拔、故障隔离、确定性的初始化顺序）；**316 个 ring 3 程序**位于 `ocos/l1apps/` 之下、由 `help -a` 列出，围绕 **8 个合并的巨型应用**（`update` / `disk-tool` / `net-tool` / `sound-tool` / `files` / `sysdiag` / `hwinfo` / `power`）组织，每个应用既是一个意图向导，*也是*对其下每一条经典命令的原样分发。稳定线：**2.2.0**（2.x 世界的最后一个正式 Release，为参考与真机稳定性而保留）。见 [Releases](https://github.com/cubestudio-dev/OpenCubeOS/releases)。
 
 `ush>` 是提示符。一切皆可扩展。
 
@@ -128,3 +128,7 @@ Release 与私有镜像持有逐字节一致的副本。
 Apache 2.0——见 [LICENSE](LICENSE)。每个源文件都带有 `SPDX-License-Identifier: Apache-2.0`。
 
 版权所有 2026 cubestudio-dev &lt;cubestudio@qq.com&gt;
+
+## AI 声明
+
+该项目由 AI 辅助开发。

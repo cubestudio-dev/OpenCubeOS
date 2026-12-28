@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-26T08:20:11Z",
+ "generated": "2026-12-28T10:01:14Z",
  "source": "GitHub Releases API, repos/cubestudio-dev/OpenCubeOS/releases",
  "pages": 2,
  "drafts_visible": true,
- "total": 121,
- "draft": 1,
+ "total": 120,
+ "draft": 0,
  "published": 120,
  "releases": [
   {
@@ -235,7 +235,7 @@
    "tag_name": "v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
    "name": "3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1",
    "published_at": "2026-12-13T14:51:24Z",
-   "created_at": "2026-12-13T15:00:04Z",
+   "created_at": "2026-12-13T18:22:26Z",
    "draft": false,
    "prerelease": false,
    "id": 480513342,

@@ -1,0 +1,76 @@
+WP-10c-storage-scsi-sas-virtio-blk-fix1 - re-verification of the published ISO
+WP-11b-realtek-wired-nic-fix5, 2026-12-28.  Plain statements of what ran and what came back.
+
+Asset under test
+  opencube-3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1.iso, 10,176,512 bytes
+  SHA-256 5f1cc9c44944daa2cce17cdc0bbdfe67f0e7425c1acb6b27dd5f364d1594c9c4
+  (equal to the digest of the Release asset and to the line of the .iso.sha256 sidecar)
+  taken from the site archive downloads/archive/3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1/
+
+Environment
+  QEMU 10.0.13 (TCG), -m 512M, default machine unless named, ush driven over the serial console
+  data disk: 512 MiB raw image on virtio-blk (modern), or virtio-blk-pci with disable-modern=on (legacy)
+
+Checks on the published ISO (final pass; every line below is copied from the console of that boot)
+  mkfs.ext4 vda confirm        -> vda (ext4: 4 KiB blocks, extents, root + lost+found)
+  mount vda /mnt               -> mounted ext4 (auto-detected) on /mnt
+  ext4_verify /l1apps/top.elf /mnt/apps/top.elf
+                               ext4_verify: blocks=2 bad=0 src_bytes=4992 dst_bytes=4992
+                               ext4_verify: =PASS=
+  ext4_verify /l1apps/vi.elf /mnt/apps/vi.elf
+                               ext4_verify: blocks=5 bad=0 src_bytes=17424 dst_bytes=17424
+                               ext4_verify: =PASS=
+  ext4_verify /l1apps/ush.elf /mnt/apps/ush.elf
+                               ext4_verify: blocks=7 bad=0 src_bytes=27944 dst_bytes=27944
+                               ext4_verify: =PASS=
+  ext4_joint_stress /mnt/apps  ext4_joint: src=309 copied=309 verified=309 bytes=1078184
+                               ext4_joint: =PASS=
+  ls /mnt/apps                 309 entries ending in .elf (ls.elf and ush.elf listed)
+  virtio_blk_conc 64 64 8 (modern)
+                               virtio_blk_conc: dev=vda threads=8 chunk=64K rounds=128 transport=modern
+                               virtio_blk_conc: threads=8 completed=8 bytes_verified=67108864
+                               virtio_blk_conc: PASS (zero corruption under concurrency)
+  virtio_blk_conc 4 512 8 (modern)
+                               virtio_blk_conc: dev=vda threads=8 chunk=512K rounds=1 transport=modern
+                               virtio_blk_conc: threads=8 completed=8 bytes_verified=4194304
+                               virtio_blk_conc: PASS (zero corruption under concurrency)
+  virtio_blk_conc 64 64 8 (legacy, disable-modern=on)
+                               virtio_blk_conc: dev=vda threads=8 chunk=64K rounds=128 transport=legacy
+                               virtio_blk_conc: threads=8 completed=8 bytes_verified=67108864
+                               virtio_blk_conc: PASS (zero corruption under concurrency)
+  strict boot matrix, tools/boot_l1_gate.py of 537be083a
+    -cpu qemu64,enforce -machine pc,vmport=off   -boot strict=on, BIOS   GREEN  (hello and uname -a ran)
+    -cpu qemu64,enforce -machine pc,vmport=off   -boot strict=on, UEFI   GREEN  (hello and uname -a ran)
+    -cpu qemu64,enforce -machine q35,vmport=off  -boot strict=on, BIOS   RED
+    -cpu qemu64,enforce -machine q35,vmport=off  -boot strict=on, UEFI   RED
+      both q35 tracks: ush comes up, every L1 program answers "command not found"
+      (WP-11b-P0-19-q35-pci-testdev-boot-death, fixed in 3.0.0-WP-11b-realtek-wired-nic-fix2;
+       the q35 tracks joined the matrix in that package)
+  dhtest                       g^0 mod p PASS, 1^x mod p PASS, group14 fixed vectors 2/2 PASS,
+                               determinism IDENTICAL, len=8/16/32/64/128/256 all PASS,
+                               "5/5 correctness tests passed"
+  uname -a                     Open Cube OS 3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 x86_64
+  boot loader                  OCBL 3.0.0 boot loader (3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1 build 601)
+
+Passes of the re-verification
+  pass 1   8 of 8 checks pass
+  pass 2   7 of 8: the legacy boot halted before its test - ring-0 #GP in memcpy called from
+           copy_user_address_space at the fork of the command (rip 0x10C4A0 = memcpy+0x10 of the
+           published kernel, src 0x0006669066C3F000).  This is
+           WP-11b-P0-11-fork-gp-pf-recurrence-early-stack-overflow, fixed in
+           3.0.0-WP-11b-realtek-wired-nic-fix1; the published kernel predates the fix.
+  pass 3   8 of 8 checks pass (the lines above)
+
+Clean build of the asset source commit
+  make all at 52a0f600d (2026-12-28): exit 0; lines matching "warning:" or "error:" in the
+  compiler output: 0.
+  Source archive cut from the tree of 52a0f600d: SHA-256 e49c5f2852e65b37b2612299ee8b1b6ecb01f84e21d12ce2bc01726d1368beba,
+  equal to the published src.zip.  Cut from e17890d81 it differs (three files, twenty entries).
+  The kernel binary is not byte-reproducible on this host (published kernel ELF 2,122,928 bytes,
+  2,079,080 bytes here); the published binaries stay the assets.
+
+Not in the repository
+  conc_run1.log, conc_run2.log, conc_legacy.log, ext4_309apps_final.log, ext4_ls.log,
+  ext4_verify_3files.log, strict_fix1.log, build_release.log - named by the closing report of
+  2026-12-14, never committed.  The serial transcripts of the 2026-12-28 runs are not published;
+  this file is their summary.

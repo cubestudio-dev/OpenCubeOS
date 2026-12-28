@@ -18,6 +18,12 @@
 #          It does NOT push anything: review the outputs, then run the
 #          release chain (tag, Release upload, website, wiki, mirror)
 #          manually or with your own tooling - deliberate asymmetry.
+#          7. CI granularity record (tools/release_checks.py ci): the
+#             generated record of what CI checks must equal the workflow
+#             files; a stale one stops the run before the site build.
+#             The tag / asset-source checks of the same tool belong to
+#             the tag step of the chain (docs/release/process.md, step 5).
+#          Every gate stops the run: nothing is scored or skipped.
 #
 # Usage: tools/build_release.sh <version> [--deep]
 #        (version example: 1.0.0)
@@ -164,25 +170,19 @@ if [ "$DEEP" = "1" ]; then
     echo "== [4/6] deep gates =="
     python3 tools/run_fix4_regression.py build/opencube.iso \
         evidence/release_regression.log | tail -2
-    # WP-12 watchdog/logging E2E is a PRE-3.0.0 gate: its assertions still
-    # require the L0 recovery shell ("Type 'help' for commands"), a writable
-    # /var/log (its "file: ... open, N bytes" and "exported N bytes to
-    # /var/log/health.json" checks), and a real hardware watchdog reset that
-    # lands back in that shell.  3.0.0 removed the L0 user plane (WP-03) and
-    # ush deliberately refuses `exit` (WP-04-fix1), and the string
-    # "Type 'help' for commands" no longer exists anywhere in the tree, so
-    # S4/S5/S10/S11/S12/S13 cannot pass by construction.  Run it for the
-    # RECORD, report the honest score, and do NOT fail the release on it -
-    # silently dropping it would be exactly the kind of fake-green this
-    # project forbids, so the outcome is printed and logged either way.
-    wp12_log=evidence/release_wp12_e2e.log
-    if python3 tools/wp12_watchdog_logging_e2e.py build/opencube.iso \
-            > "$wp12_log" 2>&1; then
-        echo "  WP-12 watchdog_logging E2E: $(grep -oE '[0-9]+/[0-9]+ scenarios PASS' "$wp12_log" | tail -1)"
-    else
-        echo "  WP-12 watchdog_logging E2E: $(grep -oE '[0-9]+/[0-9]+ scenarios PASS \([0-9]+ failed\)' "$wp12_log" | tail -1) - KNOWN STALE GATE (pre-3.0.0 L0/var-log assumptions; not a WP-10d regression)"
-        echo "    see $wp12_log for the per-scenario verdicts"
-    fi
+    # WP-11b-realtek-wired-nic-fix5 (KI-WP10D-05): the gate is no longer
+    # stale.  Its assertions were updated for the 3.0.0 user plane (S10
+    # alarms_text JSON, S11 banner text at the ush prompt, the second-boot
+    # marker) and the /var/log channel it needs is mounted by the kernel
+    # again (fs_root_mount_varlog); the gate measures 14/14 on this tree.
+    # It is a release gate like every other one: a failed scenario fails
+    # the release.  Run it for the RECORD as well.
+    wp12_log=evidence/release_wp12_e2e.txt
+    python3 tools/wp12_watchdog_logging_e2e.py build/opencube.iso \
+        > "$wp12_log" 2>&1 \
+        || { echo "  WP-12 watchdog_logging E2E: FAIL - $(grep -oE '[0-9]+/[0-9]+ scenarios PASS \([0-9]+ failed\)' "$wp12_log" | tail -1)" >&2; \
+             echo "    see $wp12_log for the per-scenario verdicts" >&2; exit 1; }
+    echo "  WP-12 watchdog_logging E2E: $(grep -oE '[0-9]+/[0-9]+ scenarios PASS' "$wp12_log" | tail -1)"
 else
     echo "== [4/6] deep gates SKIPPED (run with --deep for a release) =="
 fi
@@ -274,6 +274,19 @@ if ! python3 tools/check_placeholders.py ${PLACEHOLDER_SINCE:+--since "$PLACEHOL
     echo "  placeholder gate: FAIL - a document or page of this release carries a marker" >&2
     echo "  of unfinished content; nothing was built or published.  Fix the text, or record" >&2
     echo "  a legitimate mention with its reason in tools/placeholder_allow.txt." >&2
+    exit 1
+fi
+
+# ---- 6b. CI granularity record -----------------------------------------
+# WP-11b-realtek-wired-nic-fix5: the record of what CI checks at which
+# granularity (docs/release/ci-gates.md and its Chinese mirror) is
+# generated from .github/workflows by tools/release_checks.py.  A workflow
+# changed without refreshing the record stops the release HERE, before the
+# site build bakes the stale record in.  The tag / asset-source pair is
+# checked at the tag step of the chain (`release_checks.py record` then
+# `tag`, docs/release/process.md section 5).
+if ! python3 tools/release_checks.py ci; then
+    echo "  CI granularity record: FAIL - the release would publish a stale record of CI" >&2
     exit 1
 fi
 

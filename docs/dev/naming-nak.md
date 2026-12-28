@@ -89,7 +89,7 @@ one id.  The id is written:
 
 Examples: `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed`
 (owned and found by WP-11b),
-`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved`
+`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Fixed`
 (owned by WP-10c, found by WP-11b).
 
 ### The status vocabulary
@@ -111,9 +111,12 @@ Examples: `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed`
 `docs/data/issue_ledger.json` holds one row per issue: the id, the
 old id (`-` when it never had one), owner, finder, level, number, slug,
 status and the basis of the status in English and Chinese.  On
-2026-12-26 it holds 135 issues: 92 Fixed, 25 Reserved, 10 Closed,
-6 RealHW-Pending, 2 Env-Limit; 16 at P0, 44 at P1, 39 at P2, 36 at P3;
-111 in the single form and 24 in the double form.
+2026-12-28 it holds 137 issues: 118 Fixed, 10 Closed, 6 RealHW-Pending,
+3 Env-Limit and none Reserved; 16 at P0, 44 at P1, 39 at P2, 38 at P3;
+111 in the single form and 26 in the double form.  The 25 entries that
+were Reserved on 2026-12-26 were closed by
+3.0.0-WP-11b-realtek-wired-nic-fix5 - 24 as Fixed and one as an
+environment limit - and rows 61 and 62 were added.
 
 `KNOWN_ISSUES.md` is generated from the ledger and validated against
 it: every issue entry has a heading that starts with its id and a status

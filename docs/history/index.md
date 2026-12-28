@@ -8,7 +8,7 @@ title: History - the complete version archive
 
 **Current release:** `3.0.0-WP-11b-realtek-wired-nic-fix4` - build 688, 2026-12-26 - [its page](./3-0-0-wp-11b-realtek-wired-nic-fix4) - [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix4). The Docs sidebar marks the same entry `CURRENT`.
 
-Generated on 2026-12-26 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-26).
+Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-26).
 
 | What | Count | How it is counted |
 |---|---|---|
@@ -58,7 +58,7 @@ A page that quotes a Release body says so on the page; a page whose Release is n
 | 2026-11-15 | `v3.0.0-WP-l1apps-merge` | [Open](./3-0-0-wp-l1apps-merge) | yes (2) |
 | 2026-11-15 | `v3.0.0-WP-07-ocire-loop-perfect` | [Open](./3-0-0-wp-07-ocire-loop-perfect) | yes (2) |
 | 2026-11-14 | `v3.0.0-WP-fix-p2-p3-cleanup` | [Open](./3-0-0-wp-fix-p2-p3-cleanup) | yes (2) |
-| 2026-11-14 | `v3.0.0-NAK: 3.0.0-NAK (draft Release, kept as history)` | [Open](./3-0-0-nak) | 0 |
+| 2026-11-14 | `v3.0.0-NAK: 3.0.0-NAK (draft Release deleted on 2026-12-28; history note)` | [Open](./3-0-0-nak) | 0 |
 | 2026-11-13 | `v3.0.0-WP-fix-critical-security` | [Open](./3-0-0-wp-fix-critical-security) | yes (2) |
 | 2026-11-08 | `wp-02-ocbl` | [Open](./wp-02-ocbl) | yes (2) |
 | 2026-11-08 | `nak-01-tree` | [Open](./nak-01-tree) | yes (2) |

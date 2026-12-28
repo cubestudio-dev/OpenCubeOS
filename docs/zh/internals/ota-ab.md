@@ -56,8 +56,9 @@
 
 1. **检查** —— 经 HTTP 或 HTTPS 抓取 `update.json`
    （version + package_url + package_sha256 +
-   package_size）；比较 version + build（数字构建比较，
-   BUG-0347）。
+   package_size）；请求带有每次调用都不同的防缓存参数（unix 时钟），
+   因此不会读到 CDN 上固定清单名的旧副本；比较 version + build
+   （数字构建比较，BUG-0347）。
 2. **下载** —— 流式下载到 /data。
 3. **校验** —— 包 SHA256 对照清单。
 4. **解压 + 解包** —— RFC 1952/1951 充气（校验
@@ -69,7 +70,14 @@
 失败的写永远不碰运行中的槽位 —— 活动系统一直服务到翻转
 那一刻。
 
+更新源与缓存：`update.json` 与 `update-v2.json` 是官网 CDN 之后的固定文件名
+（以 `max-age=600` 下发）。客户端抓取时带防缓存参数（第 1 步）；发版流程会让
+上一版的资产在 `downloads/` 下再保留一个发版周期（`tools/archive_downloads.py`：
+副本移入 `downloads/archive/<版本>/`，旧名保留到下一次发版），因此发版前一刻取到的
+清单仍然可以下载。
+
 ## 4. 16 个 L1 op
+
 
 ```c
 #define L1SVC_OTA_CHECKUPDATE      1  /* checkupdate           */

@@ -431,7 +431,7 @@ GLCOMM_CQ_CTL (0x000F0000 + 4*CQ)      ← 完成队列控制
 GLTCLAN_CQ_CNTX0 (0x000F0800 + 4*CQ)   ← 完成队列上下文
 ```
 
-要正确驱动它，必须同时掌握**队列上下文（Queue Context）**与**完成队列上下文（CQ Context）**的字段布局。本包对 E810 手册做了针对性提取：
+要正确驱动它，必须同时掌握**队列上下文**（Queue Context）与**完成队列上下文**（CQ Context）的字段布局。本包对 E810 手册做了针对性提取：
 
 - 以 `pdftotext -f/-l` 对第 1780-1960 页逐页扫描 `QTX_TAIL[` / `QINT_RQCTL[` / `QINT_TQCTL[`：**无命中**
 - `QTX_TAIL`、`QINT_RQCTL` 两行在默认模式提取结果中**缺失**

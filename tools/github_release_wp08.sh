@@ -5,7 +5,9 @@
 # Open Cube OS — WP-08 GitHub Release helper
 #
 # Usage:
-#   GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxx bash tools/github_release_wp08.sh
+#   GITHUB_TOKEN="$(cat <token file, mode 600>)" bash tools/github_release_wp08.sh
+#   (a file, never a literal on the command line: a command-line argument is
+#   visible to every process of the host)
 #
 # Prerequisites:
 #   - Your GitHub personal access token with repo + workflow scopes
@@ -27,7 +29,8 @@ cd "$OC_ROOT"
 if [ -z "$GITHUB_TOKEN" ]; then
   echo "ERROR: GITHUB_TOKEN env var not set."
   echo "       Create a token at https://github.com/settings/tokens (repo scope)."
-  echo "       Then: GITHUB_TOKEN=ghp_xxx bash tools/github_release_wp08.sh"
+  echo "       Then read it from a file (mode 600):"
+  echo "         GITHUB_TOKEN=\"\$(cat <token file>)\" bash tools/github_release_wp08.sh"
   exit 1
 fi
 
@@ -38,8 +41,14 @@ TAG='WP-08'
 
 # ---- 1. Push commit + tag to origin ----
 echo "=== 1. Push commit + tag to origin ==="
-git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" main
-git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" "$TAG"
+# the token travels in the header git adds from its environment configuration,
+# never in the URL of a push
+AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader
+export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+unset AUTH_B64
+git push "https://github.com/${REPO}.git" main
+git push "https://github.com/${REPO}.git" "$TAG"
 
 # ---- 2. Create GitHub Release via REST API ----
 echo ""
@@ -82,10 +91,21 @@ PAYLOAD=$(jq -n \
   --arg body "$RELEASE_BODY" \
   '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}')
 
-RESP=$(curl -s -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  -H "X-GitHub-Api-Version: 2022-11-28" \
+# WP-11b-fix5 (KI-WP11B-55): the Authorization header travels in a curl config
+# read from a process substitution, never as a -H argument: a command-line
+# argument is visible to every process of the host (`ps`).  The config file is
+# an anonymous pipe, so the token is not written to disk either.
+gh_curl() {  # gh_curl <extra curl args...>; prints the response
+  local tok_cfg="${GITHUB_TOKEN//\\/\\\\}"      # curl config quoting: backslash and quote
+  tok_cfg="${tok_cfg//\"/\\\"}"
+  curl -s --config <(
+      printf 'header = "Authorization: Bearer %s"\n' "$tok_cfg"
+      printf 'header = "Accept: application/vnd.github+json"\n'
+      printf 'header = "X-GitHub-Api-Version: 2022-11-28"\n'
+    ) "$@"
+}
+
+RESP=$(gh_curl -X POST \
   -d "$PAYLOAD" \
   "https://api.github.com/repos/${REPO}/releases")
 
@@ -105,9 +125,7 @@ echo "  Release URL: $RELEASE_HTML_URL"
 echo ""
 echo "=== 3. Upload ISO asset ==="
 UPLOAD_URL="${UPLOAD_URL_TEMPLATE%\{?name,label\}}"
-ASSET_RESP=$(curl -s -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
+ASSET_RESP=$(gh_curl -X POST \
   -H "Content-Type: application/octet-stream" \
   --data-binary "@$ISO_LOCAL" \
   "${UPLOAD_URL}?name=opencube-wp08.iso")

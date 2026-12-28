@@ -66,12 +66,37 @@ git push origin main --tags
 ```
 
 从该 tag 创建 GitHub Release，说明中包含：变更摘要、
-新接口、已知问题、三个 SHA256。附上三个资产。发布脚本
-（`tools/build_release.sh --deep`）自动完成清单 + 说明 +
-上传。
+新接口、已知问题、四个资产的 SHA256。附上四个资产（两个 ISO、
+源码 zip、更新包）。发布脚本（`tools/build_release.sh --deep`）
+为构建设门禁并重新生成发布数据；Release 由其输出创建。
 
 **发布门禁（2.1.0）：tag 必须指向 CI 绿的提交。
 绝不给红色提交打 tag。**
+
+**发布链自动检查（3.0.0-WP-11b-realtek-wired-nic-fix5，
+`tools/release_checks.py`）。** tag 与资产经过检查而不是默认——在
+创建 Release 之前运行，每个检查列出问题即停：
+
+```
+python3 tools/release_checks.py tag <version> v<version>
+python3 tools/release_checks.py evidence docs/release/<closing report>.md KNOWN_ISSUES.md
+python3 tools/release_checks.py ci
+```
+
+- `tag` 读取 `record` 在打 tag 所依据的那次构建上写下的记录
+  （`dist/asset-source-<version>.txt`：HEAD 提交、未提交路径、
+  构建号、四个资产的摘要）。tag 所指的提交必须是记录的提交，记录的
+  工作树必须是干净的，磁盘上的资产必须仍与记录的摘要一致——将要
+  上传的字节就是通过门禁的字节。
+- `evidence` 接收为发布作证的文档（收尾报告、KNOWN_ISSUES.md）：
+  它们点名的每个 `evidence/...` 路径都必须存在并已被 git 跟踪。
+- `ci` 把 [ci-gates](ci-gates.md) 中生成的 CI 粒度记录与
+  `.github/workflows/*.yml` 比对。
+
+记录的写入时机：`tools/build_release.sh` 通过其门禁并提交其发布
+数据之后，在干净的发布提交上再构建一次四个资产，在那里运行
+`record`，在该提交上创建 tag，然后在上传任何东西之前用 `tag`
+检查这一对。
 
 ## 6. 网站 + wiki
 
@@ -80,7 +105,7 @@ tools/update_website.sh    (versions/hashes/downloads on the site)
 tools/sync_wiki.sh         (docs/ -> the GitHub Wiki)
 ```
 
-门禁：线上站点显示新版本，三个 SHA256 与 Release 一致，
+门禁：线上站点显示新版本，四个资产的 SHA256 与 Release 一致，
 下载解析为 HTTP 200 且哈希校验通过，且站点统计块从
 `docs/data/*.json` 重新生成（绝不从过期块复制——2.0.0 的
 站点就这样带着过期的 130,011 行数上线过）。
@@ -106,9 +131,12 @@ tools/sync_wiki.sh         (docs/ -> the GitHub Wiki)
     当前的 stats.json 行数（每次发布重新计算；绝不用过期
     数字）。
 11. 发布提交（以及打 tag 的提交）CI 绿。
+12. `tools/release_checks.py tag` 通过（tag 是四个资产的来源）、
+    收尾报告与 KNOWN_ISSUES.md 的 `evidence` 通过、`ci` 通过
+    （见第 5 节）。
 
 ## 9. 报告
 
 交付报告引用：构建证据（本地 + CI）、全部门禁
 输出、推送输出（公开 + 私有）、Release URL、站点
-URL、三个 SHA256，以及诚实偏差清单。
+URL、四个资产的 SHA256，以及诚实偏差清单。
