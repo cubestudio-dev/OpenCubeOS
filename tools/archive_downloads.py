@@ -119,7 +119,9 @@ msg = ("downloads: the %s assets are copied into the history download area "
        "(downloads/archive/%s/) and keep their downloads/ names for one more "
        "release cycle (dual naming); %s is current" % (PREV, PREV, CUR))
 commit = gh("POST", "/git/commits", {"message": msg, "tree": new_tree["sha"], "parents": [head]})
-gh("PATCH", "/git/ref/heads/gh-pages", {"sha": commit["sha"], "force": False})
+# the reference is updated through /git/refs/... (plural): /git/ref/... is
+# the read form and answers 404 to a PATCH (WP-11b-realtek-wired-nic-fix5, row 75)
+gh("PATCH", "/git/refs/heads/gh-pages", {"sha": commit["sha"], "force": False})
 
 check = gh("GET", "/git/trees/" + commit["sha"] + "?recursive=1")
 paths = {e["path"]: e for e in check["tree"] if e["type"] == "blob"}

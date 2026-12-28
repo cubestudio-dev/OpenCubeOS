@@ -1,0 +1,88 @@
+WP-11b-realtek-wired-nic-fix5 - release chain record (2026-12-28 / 29, UTC and +0800 where stated)
+complete logs are archived outside the public tree; this record states each step, its result and where the fact comes from
+
+1. release build and the source of the assets
+   tools/build_release.sh 3.0.0-WP-11b-realtek-wired-nic-fix5 --deep on the clean release commit f7f8f2bca571ad8fe208dc6d932717211ecf170f:
+     ALL GATES PASSED (release-regression.txt lists the gates); the site build of the release tree rendered every page
+   tools/release_checks.py record 3.0.0-WP-11b-realtek-wired-nic-fix5 (dist/asset-source-3.0.0-WP-11b-realtek-wired-nic-fix5.txt):
+     commit f7f8f2bca571ad8fe208dc6d932717211ecf170f, dirty 0, commits 683, build 704
+     sha256 build/opencube.iso              86c793751760c14ca81058f521d9fc3b9d1846eda8f8c8a94b86e00ab2a6f613
+     sha256 build/ocse.iso                  758f431da69bd8235be913dd7303458ef1bdf837f66bb152cf7934105458c40a
+     sha256 dist/OpenCubeOS-src-...-fix5.zip 9e754f6390d2123ddc787a3df9ebb3a641f644626712ba4094333cc021e0fe93
+     sha256 dist/OpenCubeOS-...-fix5-update.tar.gz c2e4516969075ae7dee793c9bb79830252436cb6769401b56df9c1bbc6a7efb6
+   tag: v3.0.0-WP-11b-realtek-wired-nic-fix5 (annotated) on f7f8f2bca; release_checks.py tag at the staging (02:57 +0800):
+     "tag v3.0.0-WP-11b-realtek-wired-nic-fix5 -> f7f8f2bca, clean tree, 4 assets unchanged since the gated build"
+   before the upload (05:00 +0800) the tag check was run again and failed: the four-component check and the batteries had rebuilt
+   build products in the release worktree after the gated build (build/ocse.iso removed by a battery's make; the update
+   package regenerated with another digest, 33a670a1b98f... - the package embeds build times and is not reproducible);
+   the gated outputs were restored from the staged copies (SHA256SUMS) and the check passed with the four digests above
+
+2. privacy and token scans before any push (release-boundary-scan.txt has the counts)
+
+3. pushes, one commit per push (git push <commit>:refs/heads/main), 2026-12-28, UTC
+   20:30:35  14e792f98  rc=0  run 52379542274  success
+   20:31:42  86919920c  rc=0  run 52379740637  success
+   20:32:51  2ebae4d69  rc=0  run 52379936792  success
+   20:33:58  1fa7f93cf  rc=0  run 52380124791  success
+   20:35:05  b5018e98f  rc=0  run 52380316952  success
+   20:36:09  ecc4cd2a4  rc=128  "GnuTLS recv error (-110): The TLS connection was non-properly terminated" - nothing reached the remote
+             the sequence stopped by its rule; remote main read back through the API: b5018e98f
+   20:38:37  ecc4cd2a4  rc=128  the same error on the retry
+   20:41:50  ecc4cd2a4  rc=0  run 52381453837  success   (third attempt, after a 45 s pause)
+   20:42:58  45e18acad  rc=0  run 52381642029  success
+   20:44:37  68547d45f  rc=0  run 52381913705  success
+   20:45:44  a8c229dba  rc=0  run 52382117314  success
+   20:46:52  72cffae1f  rc=0  run 52382307184  success
+   20:47:59  f7f8f2bca  rc=0  run 52382496589  success   (the tag commit)
+   20:49:07  3866967a2  rc=0  run 52382685094  success
+   20:58:07  c174ef55b  rc=0  run 52384181414  success   (after the tag: the release manifests and the fix4 pages)
+   the closing commits that carry this record: their pushes and runs are listed in the last section of this file
+   CI (.github/workflows/build.yml) builds under -Werror, verifies the artifacts and runs make clean; it does not boot
+
+4. tag
+   pushed 20:53:23Z (rc=0, "[new tag]") after the run of its commit had concluded success; the push carried the tag only
+
+5. Release
+   a first creation attempt with the token whose last4 is nWFk was refused (HTTP 403 on POST /releases); nothing was created
+   created with the token whose last4 is W0F4: id 501462929, tag v3.0.0-WP-11b-realtek-wired-nic-fix5, published
+   2026-12-28T20:55:02Z, name "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix5 (build 704)"
+   assets (server digest = local sha256, read back 4 of 4):
+     opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso           10,377,216  sha256:86c793751760c14ca81058f521d9fc3b9d1846eda8f8c8a94b86e00ab2a6f613
+     ocse-3.0.0-WP-11b-realtek-wired-nic-fix5.iso              5,335,040  sha256:758f431da69bd8235be913dd7303458ef1bdf837f66bb152cf7934105458c40a
+     opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-update.tar.gz  1,238,995  sha256:c2e4516969075ae7dee793c9bb79830252436cb6769401b56df9c1bbc6a7efb6
+     opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-src.zip      18,693,474  sha256:9e754f6390d2123ddc787a3df9ebb3a641f644626712ba4094333cc021e0fe93
+   the Releases API list (100 per page) read afterwards: first row this release, 0 drafts among the 100 listed
+
+6. the Release body of fix4, corrected (PATCH of the body only; tag, name and the four assets untouched; assets read back unchanged)
+   release id 498172165 (v3.0.0-WP-11b-realtek-wired-nic-fix4), 2026-12-28T20:55:37Z, token last4 W0F4
+     OLD: ... 2 Env-Limit; 107 had an old id ...                         (zh: ... 环境限制 2；其中 107 条有旧编号 ...)
+     NEW: ... 2 Env-Limit; 149 issues since 3.0.0-WP-11b-realtek-wired-nic-fix5 - 129 Fixed, 10 Closed, 6 RealHW-Pending,
+          3 Env-Limit and 1 Open entry; 107 of them had an old id ...   (zh: ... 自 ... 起 为 149 条：已修复 129、已关闭 10、真机待验 6、环境限制 3、未修 1；其中 107 条有旧编号 ...)
+   and again at 2026-12-28T21:20:11Z after ledger row 75 was added (the count since fix5: 150 issues, 130 Fixed; the other numbers unchanged)
+   the two history pages of fix4 carry the corrected sentences
+
+7. site, first publish (the tree of c174ef55b)
+   site build of the tree: exit 0, every page rendered (website/build.sh stops on a render error)
+   gh-pages 178683b62b -> 9bed01d8d (1701 new entries, 4047 blobs kept, 0 pruned; the tree creation answered
+   "Server Error" four times before it succeeded); the Pages build of 9bed01d8d is listed as "errored", the builds of the
+   later commits of the branch are "built" and the deployed site is the newest tree (verified by the files below)
+   downloads: the four assets and the ISO .sha256 written as blobs (gh-pages -> 395039fdc6ef);
+   tools/archive_downloads.py fix4 fix5: the first two runs created no commit (the reference update went to /git/ref/,
+   which answers 404 to a PATCH - ledger row 75); after the fix (tools/archive_downloads.py, /git/refs/) the run wrote
+   the five archive copies of fix4 and kept the five dual-named copies (ten entries, same blobs, none removed);
+   gh-pages -> 247ce08ddd6a
+   the history download area now: 31 paths in 7 versions; the current download area: 10 files (5 of fix5, 5 of fix4
+   kept for one cycle by the dual naming of K-03)
+   online check after the first publish (21:28Z, ALL MATCH):
+     the five current download files HTTP 200 and byte-identical to the staged files (the .sha256 names the ISO's sha256)
+     the four dual-named copies of fix4 stream with the sha256 of their Release assets
+     31 archived paths HTTP 200; the five archive copies of fix4 stream with the sha256 of their Release assets; the
+     .sha256 names the fix4 ISO
+     assets/site-data.js, assets/history-data.js, update.json, update-v2.json identical to the tree of c174ef55b
+     /, /download.html, /history.html, /docs/index.html HTTP 200
+   docs/release/ci-gates.html and docs/zh/release/ci-gates.html: 214 kB each, the page text present (row 74 online)
+   live update check on the release ISO (tools/fix1_checkupdate_e2e.py, BIOS and UEFI): "Current version is up to date."
+     - PASS in both modes; no package offered
+
+8. the closing commits, the second publish, the final online check, the wiki and the archive sync: see the last
+   section of this file (written with those results)

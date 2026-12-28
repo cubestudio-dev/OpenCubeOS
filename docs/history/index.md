@@ -6,26 +6,27 @@ title: History - the complete version archive
 
 > **中文**：版本历史大区。从 WP-01 到当前发布的每一个版本，一版一页。本页由 `tools/gen_history_index.py` 从页面文件与 Release 索引生成，计数不靠手写。
 
-
+**Current release:** `3.0.0-WP-11b-realtek-wired-nic-fix5` - build 704, 2026-12-28 - [its page](./3-0-0-wp-11b-realtek-wired-nic-fix5) - [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix5). The Docs sidebar marks the same entry `CURRENT`.
 
 Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API; the list last changed on 2026-12-28).
 
 | What | Count | How it is counted |
 |---|---|---|
-| Pages in this archive | 128 | one file per page under `docs/history/` (this index and the pointer page excluded) |
-| Pages matching a published GitHub Release | 120 | page name = Release tag; date from the API |
-| Published GitHub Releases, total | 120 | `docs/data/releases.json`; 0 of them have no page here |
+| Pages in this archive | 129 | one file per page under `docs/history/` (this index and the pointer page excluded) |
+| Pages matching a published GitHub Release | 121 | page name = Release tag; date from the API |
+| Published GitHub Releases, total | 121 | `docs/data/releases.json`; 0 of them have no page here |
 | Archaeology pages (WP-01 … WP-07; no GitHub Release) | 7 | fixed list in the tool; date stated on the page |
 | Other pages | 1 | date stated on the page |
 | Pages with their own screenshots | 73 | a `.png` next to the page that the page references |
-| Pages in Chinese (`docs/zh/history/`) | 128 | 0 published Releases have no Chinese page yet |
+| Pages in Chinese (`docs/zh/history/`) | 129 | 0 published Releases have no Chinese page yet |
 
 A page that quotes a Release body says so on the page; a page whose Release is not published (a draft) states its own date. Evidence paths named on the pages of releases up to 3.0.0-WP-11b-realtek-wired-nic-fix4 refer to `evidence/` of the tree at that release's tag; since 3.0.0-WP-11b-realtek-wired-nic-fix5 the public tree carries the minimal release evidence only.
 
-## All 128 pages
+## All 129 pages
 
 | Date | Version | Page | Screenshots |
 |---|---|---|---|
+| 2026-12-28 | `v3.0.0-WP-11b-realtek-wired-nic-fix5` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix5) | 0 |
 | 2026-12-26 | `v3.0.0-WP-11b-realtek-wired-nic-fix4` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix4) | 0 |
 | 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix3` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix3) | 0 |
 | 2026-12-25 | `v3.0.0-WP-11b-realtek-wired-nic-fix2` | [Open](./3-0-0-wp-11b-realtek-wired-nic-fix2) | 0 |

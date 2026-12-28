@@ -1,0 +1,24 @@
+WP-11b-realtek-wired-nic-fix5 - boundary and credential scans (2026-12-28 / 29)
+counts only: no word list, no token value, no credential-shaped string and no non-public repository name appears in this record
+
+1. the release build (tools/build_release.sh --deep on f7f8f2bca): "boundary scan: 0 hits outside the tool definitions"
+   on the tree; "boundary scan (site): 0 hits" on the built site; placeholder check PASS (362 files, 6 sentences exempt)
+2. the tree before the push (3866967a2): GNU grep with the local full word list (the public list of
+   tools/audit/internal-env-words.txt plus one local-only line, 37 lines): every word of the public list occurs in
+   exactly one file, the word list itself; the local-only line: 0 hits. A first pass piped the file list into
+   `xargs command grep` and reported 0 for every line; `command` is a shell built-in and xargs could not run it - that
+   result was void and was not used.
+3. the site as built from c174ef55b (3,958 files, 276,989,617 bytes): 0 hits with the same list
+   (the two header lines of the list excluded)
+4. token plaintext and the non-public archive name (21:04Z): tracked files 3,797 (39,278,064 bytes) - token hits
+   [0, 0, 0, 0] in the order FyqA, nWFk, JGAL, W0F4 (labels = last four characters), archive name 0; the site as built -
+   [0, 0, 0, 0], 0; the Release note and two Releases API dumps - [0, 0, 0, 0], 0
+5. names: 24 manual file names (all local): 0 among the tracked files, 0 among the site files; the spec file name:
+   none among them; token-like file names: none; 44 lines of the spec of 60 or more characters found verbatim in the
+   public texts (KNOWN_ISSUES, README, e2e docs, history-data.js, the evidence of fix2 to fix4, the Release note): 0
+6. token trace scan (tools/audit/token_trace_scan.py, before the push, 04:18 to 04:29 +0800): the object store and the
+   working tree of the repository (86,324 items, 13,041.5 MiB; 187 pattern hits of the class pat-auth, every one of
+   the shapes code or word - the word Authorization in documents and tools), the package evidence (78 items, 3.0 MiB),
+   the staged assets (6 items, 34.0 MiB): "KNOWN TOKEN VALUES FOUND: none (0 hit(s))"; 13,115.9 MiB scanned
+7. the Release note: 0 hits with the word list; placeholder check PASS (339 files, 6 sentences exempt)
+8. the scans of the closing tree and of the final site: see the last lines of this file

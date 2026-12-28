@@ -1,0 +1,57 @@
+WP-11b-realtek-wired-nic-fix5 - regression on the release build 704 (2026-12-28 / 29, +0800)
+tree: the release commit of 3.0.0-WP-11b-realtek-wired-nic-fix5 (tag v3.0.0-WP-11b-realtek-wired-nic-fix5), checked out clean; QEMU 10.0.13; one guest at a time
+the complete transcripts, battery logs and boot captures are archived outside the public tree; this record states each gate and the line it printed
+
+release build (tools/build_release.sh 3.0.0-WP-11b-realtek-wired-nic-fix5 --deep): ALL GATES PASSED
+  [1/6] clean build (make all)
+  [2/6] reproducible-check: PASS - ELF byte-identical across two clean builds
+  [3/6] boot gates: "BIOS boot gate: PASS (banner + L1 program run)", "UEFI boot gate (q35): PASS (banner + L1 program run)"
+  [4/6] deep gates: "PASS  p0leak fence pass", "WP-12 watchdog_logging E2E: 14/14 scenarios PASS"
+  [5/6] release data: "release_checks: CI granularity record matches 1 workflow file(s)"
+  [6/6] placeholder gate: "placeholder check: PASS - no marker in 362 file(s) (6 sentence(s) exempt by placeholder_allow.txt)";
+        "boundary scan: 0 hits outside the tool definitions"; site build with no render error; "boundary scan (site): 0 hits"
+        ("build_release: ALL GATES PASSED")
+
+four components rebuilt from scratch on the release tree: make all, ocbl-bios, ocse-elf, ocire-kernel
+  "exit=0 error=0 warning=0" on each; the rebuilt ISO equals the staged ISO byte for byte
+  (sha256 86c793751760c14ca81058f521d9fc3b9d1846eda8f8c8a94b86e00ab2a6f613)
+
+regression chain on the release ISO (02:59 to 03:18 +0800 on 2026-12-29)
+  L1 battery (strict verdicts): "summary: 33/33 OK, 0 failure(s)" on pc, on q35 and on rtl8139
+  strict start matrix: "ALL FOUR TRACKS GREEN under -cpu qemu64,enforce -boot strict=on (pc + q35, BIOS + UEFI), L1 program run on each"
+  full regression gate: "=== 35/35 checks passed, 0 failed ===" on e1000 and on rtl8139
+  protocols: "DHCP success: IP=10.0.2.15"; "dns example.com" -> "A: 172.66.147.243"; "ping 10.0.2.2" -> 4 x "reply received";
+    netstat "ARP requests: 2  replies: 2" with the cache entries for 10.0.2.2 and 10.0.2.3; "wget http://10.0.2.2:8899/" -> "Saved 17943 bytes to /tmp/index.html"
+  UDP: "tx UDP frames: 12 (valid 12, no-checksum 0, BAD 0); odd-length tx frames: 4 rx UDP frames: 12 (valid 12, no-checksum 0, BAD 0)"
+  wget fallback: "printed 17943 of 17943 body bytes to the console; ... identical to the page (17943 bytes): True" - PASS
+  throughput: 64 MiB single stream "guest: byte verification 100% PASS", "peer: 1 stream(s) served completely";
+    4 streams x 16 MiB "guest: byte verification 100% PASS", "peer: 4 stream(s) served completely"
+  HTTPS E2E: PASS 0 to PASS 7, "=== 8/8 HTTPS E2E checks passed ==="
+  SSH E2E: "[g11a] PASS ssh-exec", "PASS sshd-listen", "PASS sshd-exec", "PASS sshd-capture-log", "[g11a] ALL PASS"
+  dhtest: "5/5 correctness tests passed"
+  TCP: syn-drop "0 failed connect(s); 1 PASS line(s); peer: 1 SYN dropped, 1 SYN answered";
+       loss "1 PASS line(s); peer: 7 dropped, 7 retransmitted"
+  (one listing helper of the TCP step ended with a BrokenPipe traceback: its output was cut by `head`; the step's verdict lines above are complete and its exit code is 0)
+
+remaining batteries on the release tree (03:18 to 03:42 +0800 on 2026-12-29)
+  tools/run_wp07_tests.py: "[wp07] 6/6 passed" (fat32-mount, sig-reject, dual-flash, anti-brick, os-takeover, s3-wake-fail)
+  tools/run_ocire_supervised_tests.py: "supervised battery: 0 passed, 3 failed" on the tree of the release commit - the two supervised cases
+    pass their embed checks and end on the verify step (ledger row 73); the third case still expected the whole-disk surface
+    of the recovery disk to be open on an unsupervised boot, which WP-compat-and-security-hardening B2 closed on 2026-11-25
+  tools/abchain_e2e.py: "=== update full-chain: ALL PASS ===" (10 links)
+  pmmrace, three runs on one boot: "pmmrace: rounds=20000 ... torn=0 result=PASS (atomic)" each (cb_count 2240 / 2043 / 2139)
+  IME compose E2E: "[ime-i] PASS"
+  tools/run_host_tests.py: "summary: 18 passed, 0 failed/build-failed, 2 skipped (fixtures)" on the tree without generated fixtures;
+    after tests/gen_rsa_fixtures.sh and tests/gen_x509_fixtures.sh (cubestudio-dev.github.io and www.cloudflare.com captured,
+    www.google.com not reached from this host): "summary: 20 passed, 0 failed/build-failed, 0 skipped (fixtures)"
+
+the corrected supervised battery on the same release tree (the tool of commit 3866967a2, 03:52 to 04:16 +0800)
+  unsupervised_open: PASS - "ocire protect: hda ARMED read-only (recovery disk, unconditional)", "partscan: OCIRE recovery disk - partitions not exposed, disk armed read-only",
+    "disk_rw_test hda" -> "EPERM: OCIRE recovery disk is write-protected", "parted hda" -> "no partition table found (OCIRE recovery disk)", no SUPERVISED line
+  supervised_bios, supervised_wdt: FAIL on the verify step only (row 73): "Recovery volume (0xEE + FAT12) ... FAIL", "4-10. skipped", "logread: recovery volume not found (run syscheck)"
+  "supervised battery: 1 passed, 2 failed"
+
+guest checks
+  help -a captured from the release ISO: 316 rows on 16 pages, IDENTICAL line for line to evidence/help_a_runtime.txt (318 lines)
+  boot probe: 40 boots (boot, hello, uname -a), "SUMMARY: ok=40 bad=0 of 40", 12 to 14 s each
+  homepage screenshots re-shot from the staged ISO (shot-bios.png, shot-uefi.png, 800 x 600) - the site's homepage images

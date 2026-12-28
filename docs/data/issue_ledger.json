@@ -1786,5 +1786,17 @@
   "status": "Fixed",
   "note": "WP-11b-realtek-wired-nic-fix5: docs/release/ci-gates.md and its Chinese page carried a GitHub Actions expression `${ steps.cc.outputs.cc }` that the site build read as a Vue interpolation (TypeError while rendering); VitePress writes a page that throws without its content and ends with exit 0, so the page has been published empty since 2026-11-15; found in the release build's site log; fixed: the expression sits in a v-pre span (the generator writes the same form) and website/build.sh stops on a render error of any page; verified by a site build that renders both pages",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：docs/release/ci-gates.md 及其中文页里的 GitHub Actions 表达式 `${ steps.cc.outputs.cc }` 被站点构建当成 Vue 插值（渲染时 TypeError）；VitePress 把抛异常的页面写成没有正文的内容并以 0 退出，所以该页自 2026-11-15 起发布为空页；在发布构建的站点日志里发现；已修复：表达式放进 v-pre 的 span（生成器写出同样形式），website/build.sh 遇到任何页面的渲染错误即停；以一次构建验证两页都渲染出正文"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-75-archive-downloads-ref-update-404-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "75",
+  "slug": "archive-downloads-ref-update-404",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: tools/archive_downloads.py sent the reference update of gh-pages to /git/ref/heads/gh-pages, the read form of the reference; the API answers 404 to a PATCH there, so the first real runs of the tool (this release becoming current) created no commit on gh-pages although the dry run listed the right plan; found at the release closing; fixed: the update goes to /git/refs/heads/gh-pages; verified by the real run - five archive copies and the five dual-named copies with the same blobs, gh-pages commit 247ce08ddd",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：tools/archive_downloads.py 把 gh-pages 的引用更新发到 /git/ref/heads/gh-pages——引用的读取形式；API 对该路径的 PATCH 回答 404，于是本版成为当前版本时工具的头两次实跑在 gh-pages 上没有产生提交，而预演列出的是正确的计划；在发版收尾时发现；已修复：更新改发 /git/refs/heads/gh-pages；以实跑验证——五条归档副本与五条双命名副本是同一批对象，gh-pages 提交 247ce08ddd"
  }
 ]
