@@ -1774,5 +1774,17 @@
   "status": "Open",
   "note": "WP-11b-realtek-wired-nic-fix5: after a supervised boot the recovery shell's syscheck prints \"Recovery volume (0xEE + FAT12) ... FAIL\" on the WP-07 dual-slot recovery disk and skips steps 4-10, so the battery's verify boot cannot find \"state SIGNAL_OK\" or \"boots 1\" although the supervisor read the mailbox and the log of the same disk in the supervised boot; OCIRE diagnostics and mailbox state after a supervised session are an independent module (WP-03/WP-07 lineage), outside the causal chain of this package; recorded with its scope, not fixed here",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：监督启动之后，恢复 shell 的 syscheck 在 WP-07 双槽恢复盘上打印“Recovery volume (0xEE + FAT12) ... FAIL”并跳过第 4–10 步，电池的验证启动因此找不到“state SIGNAL_OK”或“boots 1”，而监督启动里监督者读过同一磁盘的邮箱与日志；监督会话之后的 OCIRE 诊断与邮箱状态属于独立模块（WP-03/WP-07 脉络），不在本包的因果链内；连同范围一并记录，未在此修复"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P2",
+  "number": "74",
+  "slug": "ci-gates-page-rendered-without-its-content",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: docs/release/ci-gates.md and its Chinese page carried a GitHub Actions expression `${ steps.cc.outputs.cc }` that the site build read as a Vue interpolation (TypeError while rendering); VitePress writes a page that throws without its content and ends with exit 0, so the page has been published empty since 2026-11-15; found in the release build's site log; fixed: the expression sits in a v-pre span (the generator writes the same form) and website/build.sh stops on a render error of any page; verified by a site build that renders both pages",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：docs/release/ci-gates.md 及其中文页里的 GitHub Actions 表达式 `${ steps.cc.outputs.cc }` 被站点构建当成 Vue 插值（渲染时 TypeError）；VitePress 把抛异常的页面写成没有正文的内容并以 0 退出，所以该页自 2026-11-15 起发布为空页；在发布构建的站点日志里发现；已修复：表达式放进 v-pre 的 span（生成器写出同样形式），website/build.sh 遇到任何页面的渲染错误即停；以一次构建验证两页都渲染出正文"
  }
 ]

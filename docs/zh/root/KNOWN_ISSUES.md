@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED zh mirror of the repository-root KNOWN_ISSUES.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
-     the source of truth is the root file. Entries: 133, translated in full: 110,
+     the source of truth is the root file. Entries: 134, translated in full: 111,
      title only: 0, body only: 0, English verbatim: 0, source already Chinese: 23 -->
 
 # 已知问题
@@ -134,6 +134,7 @@
 | `WP-11b_WP-11b-fix5-P3-71-acpitest-reported-passing-interpreter-as-failed-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: acpitest compared the self-test's PASSED count with zero (a 9/9 run printed "fixture table eval: FAIL") and handed a NULL element count to aml_package_elements(), which refuses it ("\_S5 package eval: FAIL" for a package that resolves); fixed: the result records the failed count and the count has a place to land; verified by acpitest PASS |
 | `WP-11b_WP-11b-fix5-P3-72-three-disk-boot-batteries-stale-after-programs-moved-to-medium-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: tools/run_wp07_tests.py, tools/run_ocire_supervised_tests.py and tools/abchain_e2e.py were not run by any gate and not recorded; since the L1-elf-loading rebase their disk-only boots have no L1 programs ("command not found" for every program), make_esp_disk.sh computed the GPT header CRC over 512 bytes where the shared decoder verifies HeaderSize, the WP-07 battery cannot sign a package since WP-08 K-05 (a fresh tree generates no key), and the supervised battery expected the pre-2026-11-25 refusal wording of disk_rw_test; fixed: the release ISO rides along as the program medium, the CRC covers 92 bytes, the battery compiles the recovery kernel with a throwaway public key (make OCIRE_ED25519_PUB=...) and restores the committed-anchor build, the wording follows the program; results: WP-07 battery 6/6 (its suspend case is the verification of row 70), chain battery 10/10, supervised battery's embed checks pass with its verify step open (row 73) |
 | `WP-11b_WP-11b-fix5-P3-73-supervised-verify-syscheck-fails-on-dual-slot-disk-Open` | 无 | P3 | 未修 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: after a supervised boot the recovery shell's syscheck prints "Recovery volume (0xEE + FAT12) ... FAIL" on the WP-07 dual-slot recovery disk and skips steps 4-10, so the battery's verify boot cannot find "state SIGNAL_OK" or "boots 1" although the supervisor read the mailbox and the log of the same disk in the supervised boot; OCIRE diagnostics and mailbox state after a supervised session are an independent module (WP-03/WP-07 lineage), outside the causal chain of this package; recorded with its scope, not fixed here |
+| `WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed` | 无 | P2 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: docs/release/ci-gates.md and its Chinese page carried a GitHub Actions expression `${ steps.cc.outputs.cc }` that the site build read as a Vue interpolation (TypeError while rendering); VitePress writes a page that throws without its content and ends with exit 0, so the page has been published empty since 2026-11-15; found in the release build's site log; fixed: the expression sits in a v-pre span (the generator writes the same form) and website/build.sh stops on a render error of any page; verified by a site build that renders both pages |
 | `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Fixed` | KI-WP10D-05 | P3 | 已修复 | WP-12 / WP-10d | WP-11b-realtek-wired-nic-fix5: the gate assertions follow the 3.0.0 user plane and the kernel mounts /var/log again; 14/14 scenarios PASS |
 | `WP-14_WP-11b-fix4-P3-52-history-table-iso-links-have-no-site-file-Fixed` | 无 | P3 | 已修复 | WP-14 / WP-11b-fix4 | WP-11b-realtek-wired-nic-fix5: website/assets/app.js renders an explicit non-link for a history row whose ISO is not on the site (en, zh) |
 | `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` | P-01 | P0 | 已修复 | WP-2.0.0 / WP-2.0.0 | all seventeen fixed in 2.1.0 (the table's own statement) |
@@ -2787,7 +2788,7 @@ WP-11b-fix4 补记：KI-42 的修复为 `core_mm_vmm.c`、`core_mm_vmm.h`、`cor
 195,669 刷新为 195,834，口径说明不变；`tools/audit/verify_history_line_caliber.py` 的四节
 全部通过（`wp-11b-fix4/caliber/`（已归档的证据））。
 
-WP-11b-fix5 补记：fix5 新增的源码使发行构建重新枚举为 **196,782 行、898 个文件**（相对 fix4 净增 948 行、2 个文件）；全站各面随之刷新，每个历史页的行数口径注明相对上一版事实源的增量；`tools/audit/verify_history_line_caliber.py` 全部通过。
+WP-11b-fix5 补记：fix5 新增的源码使发行构建重新枚举为 **196,521 行、898 个文件**（相对 fix4 净增 687 行、2 个文件）；全站各面随之刷新，每个历史页的行数口径注明相对上一版事实源的增量；`tools/audit/verify_history_line_caliber.py` 全部通过。
 
 ### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed：只看 PRESENT 位的三项 VMM 操作把内核叶项当成本地址空间的映射
 
@@ -3034,3 +3035,11 @@ WP-11b-fix4 收尾时在本版中文深度页的截图上发现。CommonMark 的
 在监督电池的盘上验证启动中看到（其嵌入检查已能通过，见第 72 条）：恢复 shell 的 `syscheck` 在 WP-07 双槽恢复盘上打印 `2. Recovery volume (0xEE + FAT12) ... FAIL`、`4-10. skipped (volumes incomplete)` 与 `Result: 2 checks OK, 8 problems found`；随后 `logread` 无法显示代理的环。而同一电池运行里，监督启动中的监督者读过同一磁盘上的邮箱与日志（`ocire embed: SUPERVISED boot (mb=... log=...)`、代理已生成、SIGNAL_OK 已写入）。
 
 状态：未修。双槽布局上的 OCIRE 诊断与监督会话之后的邮箱状态属于独立模块（WP-03 与 WP-07 脉络），不在本包的因果链内；在原因查明之前，电池把这两个用例报告为 FAIL。范围：监督启动之后的 `build/ocire/ocire-hd.img` 上的 `ocire_cmd_syscheck()`/`ocire_disk_scan()`；未在旧式 0xEE 磁盘上评估。
+
+### WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed：CI 门禁页渲染后没有正文，而站点构建不因渲染错误停下
+
+> **问题台账：** `WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed` | 旧编号：无 | 等级：P2 | 状态：已修复 | 依据：WP-11b-realtek-wired-nic-fix5：docs/release/ci-gates.md 及其中文页里的 GitHub Actions 表达式 `${ steps.cc.outputs.cc }` 被站点构建当成 Vue 插值（渲染时 TypeError）；VitePress 把抛异常的页面写成没有正文的内容并以 0 退出，所以该页自 2026-11-15 起发布为空页；在发布构建的站点日志里发现；已修复：表达式放进 v-pre 的 span（生成器写出同样形式），website/build.sh 遇到任何页面的渲染错误即停；以一次构建验证两页都渲染出正文
+
+在发布构建（`tools/build_release.sh`）的日志里发现：VitePress 渲染 `release_ci-gates.md.js` 与 `zh_release_ci-gates.md.js` 时出现 `TypeError: Cannot read properties of undefined (reading 'cc')`，随后却是 `build complete in 54s` 与 `ALL GATES PASSED`。构建出的页面是 194 kB 的版式、没有正文。原因：工作流的 `make all` 命令以双花括号表达式读取 `cc` 步骤的输出（`steps.cc.outputs.cc`），`docs/release/ci-gates.md` 里写着这条命令，站点构建把双花括号当成 Vue 插值；这一行自 2026-11-15（`8a0acc14b`）就在，生成的 CI 粒度块又在行内代码里重复了这条命令。这个版本的 VitePress 不保护行内代码，构建脚本也不看渲染日志。
+
+解决（WP-11b-realtek-wired-nic-fix5）：两页上的表达式都放进代码跨度外的 `<span v-pre>`，`tools/release_checks.py ci --write` 以同样形式渲染每条步骤命令，`website/build.sh` 把 VitePress 日志保存在 `build/docs-build.log` 下，任何页面在渲染时抛出（TypeError、ReferenceError、RangeError、SyntaxError、Error）即以 1 退出。在修复后的树上构建站点以 0 结束，两页都有正文。

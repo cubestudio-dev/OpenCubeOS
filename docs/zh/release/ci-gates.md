@@ -59,7 +59,7 @@ gcc-14 是发布编译器（Debian gcc 14.2.0——发布构建一直使用的
 
 ### 第 4 步——构建（`make all`）——CI 的 "lint"
 
-<code v-pre>make all CC=${{ steps.cc.outputs.cc }}</code> 运行完整 WP-13
+<span v-pre>`make all CC=${{ steps.cc.outputs.cc }}`</span> 运行完整 WP-13
 流水线：userprogs → 内核（两阶段链接）→ 双固件 OCBL ISO →
 确定性 src zip → OTA 包。lint 就是构建：每个组件 Makefile
 （内核、OCIRE、OCBL、OCSE、agent）都带
@@ -247,11 +247,11 @@ commit+tag 并经 API（带 repo + workflow 权限的
 - 触发：push: main; pull_request: main; workflow_dispatch。
 - 作业 `build`（3.0.0 build (0-warning gate)）：runs-on ubuntu-latest，超时 40 分钟，6 个步骤：
   1. Checkout (uses actions/checkout@v4)
-  2. Install toolchain (run: `sudo apt-get update -qq`)
-  3. Select compiler (prefer gcc-14, the release compiler) (run: `sudo apt-get install -y -qq gcc-14 || true`)
-  4. Build (make all - full WP-13 pipeline) (run: `make all CC=${{ steps.cc.outputs.cc }}`)
-  5. Verify artifacts (run: `file build/opencube.elf`)
-  6. Verify make clean leaves no products (run: `make clean`)
+  2. Install toolchain (run: <span v-pre>`sudo apt-get update -qq`</span>)
+  3. Select compiler (prefer gcc-14, the release compiler) (run: <span v-pre>`sudo apt-get install -y -qq gcc-14 || true`</span>)
+  4. Build (make all - full WP-13 pipeline) (run: <span v-pre>`make all CC=${{ steps.cc.outputs.cc }}`</span>)
+  5. Verify artifacts (run: <span v-pre>`file build/opencube.elf`</span>)
+  6. Verify make clean leaves no products (run: <span v-pre>`make clean`</span>)
 
 粒度：上述每个触发都对整棵源码树运行同一组作业；没有步骤在 CI 中启动系统或运行回归工具——启动与运行时门禁位于发布环境的 `tools/build_release.sh --deep`。
 <!-- ci-granularity:end -->

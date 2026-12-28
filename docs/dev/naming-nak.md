@@ -111,12 +111,12 @@ Examples: `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed`
 `docs/data/issue_ledger.json` holds one row per issue: the id, the
 old id (`-` when it never had one), owner, finder, level, number, slug,
 status and the basis of the status in English and Chinese.  On
-2026-12-29 it holds 148 issues: 128 Fixed, 10 Closed, 6 RealHW-Pending,
-3 Env-Limit, 1 Open and none Reserved; 16 at P0, 49 at P1, 41 at P2, 42 at P3;
-111 in the single form and 37 in the double form.  The 25 entries that
+2026-12-29 it holds 149 issues: 129 Fixed, 10 Closed, 6 RealHW-Pending,
+3 Env-Limit, 1 Open and none Reserved; 16 at P0, 49 at P1, 42 at P2, 42 at P3;
+111 in the single form and 38 in the double form.  The 25 entries that
 were Reserved on 2026-12-26 were closed by
 3.0.0-WP-11b-realtek-wired-nic-fix5 - 24 as Fixed and one as an
-environment limit - and rows 61 to 73 were added.
+environment limit - and rows 61 to 74 were added.
 
 `KNOWN_ISSUES.md` is generated from the ledger and validated against
 it: every issue entry has a heading that starts with its id and a status
@@ -134,7 +134,7 @@ An issue that was recorded before the rule keeps its old id in the row
 (`old_id`) and in the status line of its entry; `resolve` answers to
 both.  The old forms are `KI-WP<n><X>-<nn>` (WP-10c: 1, WP-10d: 8,
 WP-11a: 20, WP-11b: 43), `K-nn` (11), `P-nn` (17), `O-nn` (2),
-`PA-nn` (4) and the label `06g1-catch-2` (1) - 107 of the 148 rows.
+`PA-nn` (4) and the label `06g1-catch-2` (1) - 107 of the 149 rows.
 The old id is written in a body only as history; the entry names its
 issue by the new id.
 

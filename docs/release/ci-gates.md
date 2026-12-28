@@ -63,7 +63,7 @@ which is itself caught by the artifact assertions in step 5.
 
 ### Step 4 — Build (`make all`) — the CI "lint"
 
-<code v-pre>make all CC=${{ steps.cc.outputs.cc }}</code> runs the full WP-13 pipeline:
+<span v-pre>`make all CC=${{ steps.cc.outputs.cc }}`</span> runs the full WP-13 pipeline:
 userprogs → kernel (two-stage link) → dual-firmware OCBL ISO →
 deterministic src zip → OTA package. The lint IS the build: every
 component Makefile (kernel, OCIRE, OCBL, OCSE, agent) carries
@@ -262,11 +262,11 @@ Generated from `.github/workflows/*.yml` by `tools/release_checks.py ci`. `tools
 - Triggers: push: main; pull_request: main; workflow_dispatch.
 - Job `build` (3.0.0 build (0-warning gate)): runs-on ubuntu-latest, timeout 40 min, 6 step(s):
   1. Checkout (uses actions/checkout@v4)
-  2. Install toolchain (run: `sudo apt-get update -qq`)
-  3. Select compiler (prefer gcc-14, the release compiler) (run: `sudo apt-get install -y -qq gcc-14 || true`)
-  4. Build (make all - full WP-13 pipeline) (run: `make all CC=${{ steps.cc.outputs.cc }}`)
-  5. Verify artifacts (run: `file build/opencube.elf`)
-  6. Verify make clean leaves no products (run: `make clean`)
+  2. Install toolchain (run: <span v-pre>`sudo apt-get update -qq`</span>)
+  3. Select compiler (prefer gcc-14, the release compiler) (run: <span v-pre>`sudo apt-get install -y -qq gcc-14 || true`</span>)
+  4. Build (make all - full WP-13 pipeline) (run: <span v-pre>`make all CC=${{ steps.cc.outputs.cc }}`</span>)
+  5. Verify artifacts (run: <span v-pre>`file build/opencube.elf`</span>)
+  6. Verify make clean leaves no products (run: <span v-pre>`make clean`</span>)
 
 Granularity: every trigger above runs the same job set on the whole tree; no step boots a system or runs a regression tool in CI - the boot and runtime gates live in `tools/build_release.sh --deep` of the release environment.
 <!-- ci-granularity:end -->

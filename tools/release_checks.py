@@ -363,7 +363,13 @@ def render(flows, lang):
                          "- 作业 `%s`（%s）：runs-on %s，超时 %s 分钟，%d 个步骤：")
                       % (job["id"], job["name"], job["runs"], job["timeout"], len(job["steps"])))
             for n, (sname, kind, cmd) in enumerate(job["steps"], 1):
-                out.append("  %d. %s (%s%s)" % (n, sname, kind, (": `" + cmd + "`") if cmd else ""))
+                # WP-11b-realtek-wired-nic-fix5: a workflow expression
+                # `${{ ... }}` inside a code span is read as a Vue
+                # interpolation by the site build and the page renders
+                # without its content; v-pre on a span around the span
+                # keeps it literal.
+                out.append("  %d. %s (%s%s)" % (n, sname, kind,
+                          (": <span v-pre>`" + cmd + "`</span>") if cmd else ""))
     boots = any(re.search(r"qemu|tools/|boot", st[2], re.I)
                 for fl in flows for job in fl["jobs"] for st in job["steps"])
     out.append("")

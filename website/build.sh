@@ -46,7 +46,19 @@ if [ "${1:-}" = "--serve" ]; then
     exec npm run docs:dev
 fi
 echo "--- building the docs center ---"
-npm run docs:build
+# WP-11b-realtek-wired-nic-fix5: a page that throws while VitePress renders
+# it is written without its content and the build still ends with exit 0 -
+# the CI/release-chain gates page (docs/release/ci-gates.md, both languages)
+# was published empty that way from 2026-11-15 (a GitHub Actions expression
+# read as a Vue interpolation).  The build log is kept and a render error
+# of any page stops the build.
+mkdir -p build
+npm run docs:build 2>&1 | tee build/docs-build.log
+if command grep -q -E '^(TypeError|ReferenceError|RangeError|SyntaxError|Error):' build/docs-build.log; then
+    echo "website/build.sh: a page failed to render - see build/docs-build.log" >&2
+    command grep -E '^(TypeError|ReferenceError|RangeError|SyntaxError|Error):' build/docs-build.log >&2
+    exit 1
+fi
 
 # ---- 4. assemble the deploy root ----
 echo "--- assembling out/ (facade + docs center) ---"
