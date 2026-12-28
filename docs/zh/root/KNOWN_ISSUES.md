@@ -2787,7 +2787,7 @@ WP-11b-fix4 补记：KI-42 的修复为 `core_mm_vmm.c`、`core_mm_vmm.h`、`cor
 195,669 刷新为 195,834，口径说明不变；`tools/audit/verify_history_line_caliber.py` 的四节
 全部通过（`wp-11b-fix4/caliber/`（已归档的证据））。
 
-WP-11b-fix5 补记：fix5 新增的源码使发行构建重新枚举为 **196,521 行、898 个文件**（相对 fix4 净增 687 行、2 个文件）；全站各面随之刷新，每个历史页的行数口径注明相对上一版事实源的增量；`tools/audit/verify_history_line_caliber.py` 全部通过。
+WP-11b-fix5 补记：fix5 新增的源码使发行构建重新枚举为 **196,782 行、898 个文件**（相对 fix4 净增 948 行、2 个文件）；全站各面随之刷新，每个历史页的行数口径注明相对上一版事实源的增量；`tools/audit/verify_history_line_caliber.py` 全部通过。
 
 ### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed：只看 PRESENT 位的三项 VMM 操作把内核叶项当成本地址空间的映射
 

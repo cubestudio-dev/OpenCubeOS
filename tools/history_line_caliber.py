@@ -8,7 +8,7 @@ Release body state the same figure: the enumeration of the current release
 tree under the documented caliber (generated data blocks are not counted).
 The number is the fact source ``docs/data/stats.json`` - 195,669 lines at the unification of 2026-12-26,
 195,834 after the release build of WP-11b-fix4 (+165 source lines of the KI-42 fix),
-196,521 after the release build of WP-11b-fix5 (+687 source lines in 2 files) / 898 files - and the
+196,782 after the release build of WP-11b-fix5 (+948 source lines in 2 files) / 898 files - and the
 site-wide caliber dates from 2026-12-26.  The note on every page names the growth against the previous
 fact source, so a reader sees why the figure moved.  A per-release
 figure that was counted with the old caliber (generated data blocks included)
@@ -16,7 +16,7 @@ is replaced; the line says so, and the old number is not kept on the page.
 
 Functions:
 
-  ``figure(root)``          -> ("196,521", "898") from docs/data/stats.json
+  ``figure(root)``          -> ("196,782", "898") from docs/data/stats.json
   ``unify_text(text, lines, files)`` -> (text, figures replaced)
   ``refresh_text(text, old, new)``   -> text with the figure brought up to date
   ``old_figure_lines(text, lines)``  -> figures that differ from the unified one

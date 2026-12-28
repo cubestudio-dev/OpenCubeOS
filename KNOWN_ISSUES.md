@@ -3994,7 +3994,7 @@ WP-11b-fix4 补记：KI-42 的修复为 `core_mm_vmm.c`、`core_mm_vmm.h`、`cor
 195,669 刷新为 195,834，口径说明不变；`tools/audit/verify_history_line_caliber.py` 的四节
 全部通过（`wp-11b-fix4/caliber/`（已归档的证据））。
 
-WP-11b-fix5 addendum: the source added by fix5 moved the figure of the release build to **196,521 lines / 898 files** (+687 lines, +2 files against fix4); every surface was refreshed and the caliber note on each history page names the growth against the previous fact source; `tools/audit/verify_history_line_caliber.py`: ALL MATCH.
+WP-11b-fix5 addendum: the source added by fix5 moved the figure of the release build to **196,782 lines / 898 files** (+948 lines, +2 files against fix4); every surface was refreshed and the caliber note on each history page names the growth against the previous fact source; `tools/audit/verify_history_line_caliber.py`: ALL MATCH.
 
 ### WP-11b_WP-11b-fix4-P0-44-present-only-checks-count-kernel-leaves-Fixed: three PRESENT-only VMM operations counted kernel leaves as mappings of the local address space
 

@@ -95,7 +95,7 @@ window.SITE_DATA = {
     driverFamilies: 7,
     driverFramework: 7,
     files: 898,
-    lines: "196,521"
+    lines: "196,782"
   },
   /* the per-service L1SVC op counts in category order (the architecture
      page's table is filled from this list) */

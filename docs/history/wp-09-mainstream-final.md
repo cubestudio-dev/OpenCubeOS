@@ -40,7 +40,7 @@ Formal closing release of the WP-09 mainstreaming series (six batches + verifica
 
 ### Stats
 
-- Source lines: the figure this Release body carried was counted with the old caliber (generated data blocks included) and has been removed; every history page states the same site-wide figure, 196,521 lines / 898 files.
+- Source lines: the figure this Release body carried was counted with the old caliber (generated data blocks included) and has been removed; every history page states the same site-wide figure, 196,782 lines / 898 files.
 - 57 numbered L1 extension interfaces (WP-01..07: 32 + WP-08: 25); 87 shell commands (live boot self-test + help count); 37 syscalls; 9 work packages
 
 Assets:
