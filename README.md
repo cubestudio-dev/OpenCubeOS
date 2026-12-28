@@ -32,7 +32,7 @@ stops it on a trace of the working environment, and the public tree
 carries the minimal release evidence only (the complete logs are
 archived outside). Every recorded issue has one id under the issue
 naming of the NAK conventions and is listed in the ledger
-(`tools/audit/issue_ledger.py`: 150 issues, the old ids kept); none is
+(`tools/audit/issue_ledger.py`: 151 issues, the old ids kept); none is
 left reserved - three environment limits, six items pending on real
 hardware and one open entry are marked as such.
 Environment limits (MSI/MSI-X, multi-queue/RSS, the

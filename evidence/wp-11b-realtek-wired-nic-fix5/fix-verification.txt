@@ -51,3 +51,17 @@ WP-11b_WP-11b-fix5-P3-73-supervised-verify-syscheck-fails-on-dual-slot-disk-Open
 
 WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed
   website/build.sh: the VitePress log carries no render error; the built docs/release/ci-gates pages (both languages) hold the page text (about 214 kB each, against 194 kB of layout without text before)
+
+WP-11b_WP-11b-fix5-P3-75-archive-downloads-ref-update-404-Fixed (found at the release closing)
+  tools/archive_downloads.py fix4 fix5, real run after the fix (/git/refs/heads/gh-pages): "archive copies to add: 5 |
+  kept under downloads/: 10 | removed: 0", "archive copies present with the same blob: 10", "downloads/archive/ blobs: 31";
+  gh-pages read back at the new commit (247ce08ddd); the two runs before the fix had created no commit (PATCH /git/ref/
+  answered 404)
+
+WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed (found at the release closing)
+  tools/publish_site.py --prune-stale, fourth site publish of the closing (before the fix): "pruning 7 stale paths (9.1 MB
+  on gh-pages)" in the same run that uploaded 1258 files - the old hashed chunks of the pages replaced by that deploy;
+  through the cache after the deploy: the pages carried the new chunk names, the new chunks 200, a dropped chunk 404
+  after the HTML cache period (600 s) had passed
+  after the fix: prune_now() 4/4 as specified (an upload count or a base commit younger than PRUNE_MIN_AGE defers the
+  prune); the real runs of the release closing are in release-chain.txt, last section

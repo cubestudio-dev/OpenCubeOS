@@ -1798,5 +1798,17 @@
   "status": "Fixed",
   "note": "WP-11b-realtek-wired-nic-fix5: tools/archive_downloads.py sent the reference update of gh-pages to /git/ref/heads/gh-pages, the read form of the reference; the API answers 404 to a PATCH there, so the first real runs of the tool (this release becoming current) created no commit on gh-pages although the dry run listed the right plan; found at the release closing; fixed: the update goes to /git/refs/heads/gh-pages; verified by the real run - five archive copies and the five dual-named copies with the same blobs, gh-pages commit 247ce08ddd",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：tools/archive_downloads.py 把 gh-pages 的引用更新发到 /git/ref/heads/gh-pages——引用的读取形式；API 对该路径的 PATCH 回答 404，于是本版成为当前版本时工具的头两次实跑在 gh-pages 上没有产生提交，而预演列出的是正确的计划；在发版收尾时发现；已修复：更新改发 /git/refs/heads/gh-pages；以实跑验证——五条归档副本与五条双命名副本是同一批对象，gh-pages 提交 247ce08ddd"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "76",
+  "slug": "site-prune-cached-pages-overlap",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: tools/publish_site.py --prune-stale removed every remote path absent from the build in the same run that replaced the pages; a page held by the cache in front of the site (HTML 600 s) names the hashed assets of the build before the deploy, so for up to 600 s a stale page could ask for a dropped path; found at the release closing on the fourth site publish (7 old chunks dropped with the page change; no 404 observed, the assets were held by the cache); fixed: the prune runs only when the run uploads nothing and the gh-pages commit is at least PRUNE_MIN_AGE (600) seconds old, otherwise the paths stay and the run says so; verified by the real runs of the closing",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：tools/publish_site.py --prune-stale 在更换页面的同一次运行里删除构建不再产生的全部远端路径；站点前面缓存持有的页面（HTML 600 秒）引用的是部署之前那次构建的哈希资产，于是至多 600 秒内过期页面可能请求已删除的路径；在发版收尾的第四次站点发布时发现（随页面更换删除了 7 个旧分块；没有观察到 404，资产仍在缓存里）；已修复：只在本次运行不上传任何文件且 gh-pages 提交已存在至少 PRUNE_MIN_AGE（600）秒时清理，否则路径保留并由运行说明；以收尾时的实跑验证"
  }
 ]

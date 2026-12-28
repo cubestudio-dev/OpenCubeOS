@@ -1,1 +1,1 @@
-RESULT: ALL MATCH - 150 issues (130 fixed, 20 open, reserved, closed or limited); every old id mapped; the ledger page and the translation memory agree with the data
+RESULT: ALL MATCH - 151 issues (131 fixed, 20 open, reserved, closed or limited); every old id mapped; the ledger page and the translation memory agree with the data

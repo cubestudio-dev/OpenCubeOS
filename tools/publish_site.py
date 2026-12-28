@@ -22,6 +22,11 @@ Usage:  publish_site.py <parent-commit-sha> <commit-message-file> [--prune-stale
   that are absent from out/, which is what keeps the tree tracking the build
   instead of growing without bound.  It is opt-in because deleting pages is
   dangerous: only pass it after confirming the dropped paths are unreferenced.
+  It also prunes only when no cache can still hand out a page that names a
+  dropped path (WP-11b-fix5): this run must change nothing else, and the
+  gh-pages commit it builds on must be at least PRUNE_MIN_AGE seconds old.
+  Otherwise the stale paths stay, the run says so, and a prune-only run after
+  the cache period removes them.
 """
 import base64
 import hashlib
@@ -32,9 +37,15 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 
 REPO = 'cubestudio-dev/OpenCubeOS'
 API = 'https://api.github.com/repos/' + REPO
+# WP-11b-fix5: the cache in front of the site keeps an HTML page for this
+# many seconds (cache-control: max-age=600).  A page cached before a deploy
+# names the hashed assets of the build before it, so a path may be pruned
+# only once every page that could name it has expired.
+PRUNE_MIN_AGE = 600
 # WP-10d: resolve out/ relative to the repo, not the caller's cwd.  The bare
 # 'out' only worked when the operator happened to run the script from
 # website/, which no doc says and which tools/ scripts never do.  Run from
@@ -109,6 +120,25 @@ def remote_tree(head_sha):
     return {e['path']: e['sha'] for e in tree['tree'] if e['type'] == 'blob'}
 
 
+def prune_now(n_changed, age):
+    """May --prune-stale drop the stale paths in this run?  -> (yes, why not)
+
+    WP-11b-fix5: the cache in front of the site keeps an HTML page for
+    PRUNE_MIN_AGE seconds, and a page cached before a deploy names the
+    hashed assets of the build before it.  A path may be dropped only when
+    no cached page can name it: (a) this run changes nothing else, so out/
+    and gh-pages hold the same pages and every cached page names assets of
+    the deployed build; (b) the gh-pages commit this run builds on is at
+    least PRUNE_MIN_AGE seconds old, so no page cached before that deploy is
+    served any more.
+    """
+    if n_changed:
+        return False, 'this run uploads %d file(s)' % n_changed
+    if age < PRUNE_MIN_AGE:
+        return False, 'the gh-pages commit is %d s old' % int(age)
+    return True, ''
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -143,15 +173,31 @@ def main():
     # build; a path under it is never stale.
     stale = sorted(p for p in set(remote) - local_paths
                    if not p.startswith('downloads/'))
+    pruned, deferred = [], 0
     if prune and stale:
-        stale_bytes = sum(
-            e.get('size', 0)
-            for e in gh('GET', API + '/git/trees/'
-                        + gh('GET', API + '/git/commits/' + parent)['tree']['sha']
-                        + '?recursive=1')['tree']
-            if e['type'] == 'blob' and e['path'] in set(stale))
-        print('pruning %d stale paths (%.1f MB on gh-pages)'
-              % (len(stale), stale_bytes / 1048576.0), flush=True)
+        # WP-11b-fix5: a prune runs only when no cache can still hand out a
+        # page that names a dropped path (prune_now below); otherwise the
+        # stale paths stay and a prune-only run after the cache period
+        # removes them.
+        commit = gh('GET', API + '/git/commits/' + parent)
+        age = time.time() - datetime.strptime(
+            commit['committer']['date'], '%Y-%m-%dT%H:%M:%SZ'
+        ).replace(tzinfo=timezone.utc).timestamp()
+        ok, why = prune_now(len(todo), age)
+        if not ok:
+            deferred = len(stale)
+            print('prune deferred: %d stale path(s) kept - %s; run --prune-stale '
+                  'again with an unchanged %s at least %d s after the last publish'
+                  % (deferred, why, OUT, PRUNE_MIN_AGE), flush=True)
+        else:
+            stale_bytes = sum(
+                e.get('size', 0)
+                for e in gh('GET', API + '/git/trees/'
+                            + commit['tree']['sha'] + '?recursive=1')['tree']
+                if e['type'] == 'blob' and e['path'] in set(stale))
+            print('pruning %d stale paths (%.1f MB on gh-pages)'
+                  % (len(stale), stale_bytes / 1048576.0), flush=True)
+            pruned = stale
     elif stale:
         print('WARNING: %d stale paths on gh-pages are absent from %s; '
               'pass --prune-stale to remove them' % (len(stale), OUT),
@@ -163,9 +209,9 @@ def main():
         # downloads/ (the live release assets, which out/ never contains) -
         # right after printing that it would not. They were restored from
         # the previous gh-pages head.
-        stale = []
+        stale = pruned
     else:
-        stale = []
+        stale = pruned
 
     # WP-11b-fix2 (4.7): the placeholder gate, on the PAGES this publish is
     # about to put online - every built .html/.htm/.md of `todo` (scripts,
@@ -198,6 +244,13 @@ def main():
     total_bytes = sum(len(d) for _r, d in todo)
     print('to upload: %d files, %.1f MB' % (len(todo), total_bytes / 1048576.0),
           flush=True)
+    if not todo and not stale:
+        # Nothing to upload and nothing to prune: gh-pages already holds out/
+        # (and the kept downloads).  No empty commit, no Pages build.
+        print('nothing to publish: gh-pages holds this build%s'
+              % ('' if not deferred else ' (prune deferred: %d stale path(s) kept)' % deferred),
+              flush=True)
+        return 3 if deferred else 0
 
     CACHE = '/tmp/site_blob_cache.json'
     cache = {}
@@ -348,8 +401,10 @@ def main():
     if unexpected:
         raise RuntimeError('refusing to publish: tree would drop %d files, e.g. %s'
                            % (len(unexpected), sorted(unexpected)[:5]))
-    print('verified: %d blobs, %d kept from base, %d pruned'
-          % (len(new_blobs), len(old_blobs & new_blobs), len(lost)), flush=True)
+    print('verified: %d blobs, %d kept from base, %d pruned%s'
+          % (len(new_blobs), len(old_blobs & new_blobs), len(lost),
+             '' if not deferred else ' (prune deferred: %d stale path(s) kept)' % deferred),
+          flush=True)
 
     commit = gh('POST', API + '/git/commits',
                 {'message': msg, 'tree': tree['sha'], 'parents': [parent]})
@@ -361,7 +416,9 @@ def main():
              {'sha': commit['sha'], 'force': True})
     print('gh-pages ->', ref.get('object', {}).get('sha'),
           'err:', ref.get('message'), flush=True)
-    return 0
+    # A deferred prune of a run that had nothing else to do is not a
+    # completed prune: exit 3 says so without calling the publish a failure.
+    return 3 if deferred and not todo else 0
 
 
 if __name__ == '__main__':

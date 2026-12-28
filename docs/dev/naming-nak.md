@@ -111,12 +111,12 @@ Examples: `WP-11b-P0-42-user-as-shares-kernel-split-page-tables-Fixed`
 `docs/data/issue_ledger.json` holds one row per issue: the id, the
 old id (`-` when it never had one), owner, finder, level, number, slug,
 status and the basis of the status in English and Chinese.  On
-2026-12-29 it holds 150 issues: 130 Fixed, 10 Closed, 6 RealHW-Pending,
-3 Env-Limit, 1 Open and none Reserved; 16 at P0, 49 at P1, 42 at P2, 43 at P3;
-112 in the single form and 38 in the double form.  The 25 entries that
+2026-12-29 it holds 151 issues: 131 Fixed, 10 Closed, 6 RealHW-Pending,
+3 Env-Limit, 1 Open and none Reserved; 16 at P0, 49 at P1, 42 at P2, 44 at P3;
+111 in the single form and 40 in the double form.  The 25 entries that
 were Reserved on 2026-12-26 were closed by
 3.0.0-WP-11b-realtek-wired-nic-fix5 - 24 as Fixed and one as an
-environment limit - and rows 61 to 75 were added.
+environment limit - and rows 61 to 76 were added.
 
 `KNOWN_ISSUES.md` is generated from the ledger and validated against
 it: every issue entry has a heading that starts with its id and a status

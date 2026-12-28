@@ -8,15 +8,15 @@
 |---|---|---|
 | 同一工作包、不新开编号、构建号真实推导 | 版本 3.0.0-WP-11b-realtek-wired-nic-fix5，构建 704（发行提交 `f7f8f2bca` 的 `git rev-list --count` 为 683，+ 21）；没有 WP-11c，没有新的工作包编号 | `docs/data/releases.json`、本页 §四 |
 | 草稿 Release 删除；WP-10c-fix1 按授权回溯；其他旧包未越权回溯 | 3.0.0-NAK 草稿 Release 已删除（HTTP 204，回读 404；台账第 53 条）；WP-10c-fix1 的 Tag 移到返工提交 `52a0f600d`、Release 正文更正为构建 601 / L1 33/33 并回读一致、已发布的 ISO 重新启动验证，资产未替换（第 40 条）；其他旧包的 Tag、正文、资产没有修改 | `evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/` |
-| 除 Token 外全部问题修复 | 台账 150 条：已修复 130、已关闭 10、真机待验 6、环境限制 3、未修 1（第 73 条，独立模块，见 §3.2）；没有已立项（未修）条目；25 条此前立项的条目全部办结，本包新增 15 条、其中 14 条已修复 | `docs/data/issue_ledger.json`、`issue_ledger.py check` |
-| 台账按新命名逐条登记，旧编号映射完整，计数一致 | `WP-[所属]-P[等级]-[顺序]-[摘述]-[状态]` / `WP-[所属]_WP-[发现]-…`；107 条保留旧编号，`resolve` 对新旧编号都应答；计数 150 在 fix4 的 Release 正文（两次更正）、KNOWN_ISSUES、历史页、映射表与本报告一致；fix5 自己的 Release 正文写的是 Tag 所在提交时的 149 条 | `evidence/wp-11b-fix4/ledger/`、`evidence/wp-11b-realtek-wired-nic-fix5/release-chain.txt` |
-| 历史页行数统一为事实源并说明口径变更 | 全站各面陈述 **196,782 行 / 898 文件**（`docs/data/stats.json`），每页注明相对上一版事实源（fix4 的 195,834 行 / 896 文件）净增 948 行、2 个文件；校验 ALL MATCH（268 个页面、149 个规模行、512 个摘要字段）。与规格字面的 195,834 不同，见 §十一 | `tools/audit/verify_history_line_caliber.py` |
+| 除 Token 外全部问题修复 | 台账 151 条：已修复 131、已关闭 10、真机待验 6、环境限制 3、未修 1（第 73 条，独立模块，见 §3.2）；没有已立项（未修）条目；25 条此前立项的条目全部办结，本包新增 16 条、其中 15 条已修复 | `docs/data/issue_ledger.json`、`issue_ledger.py check` |
+| 台账按新命名逐条登记，旧编号映射完整，计数一致 | `WP-[所属]-P[等级]-[顺序]-[摘述]-[状态]` / `WP-[所属]_WP-[发现]-…`；107 条保留旧编号，`resolve` 对新旧编号都应答；计数 151 在 fix4 的 Release 正文（三次更正）、KNOWN_ISSUES、历史页、映射表与本报告一致；fix5 自己的 Release 正文写的是 Tag 所在提交时的 149 条 | `evidence/wp-11b-fix4/ledger/`、`evidence/wp-11b-realtek-wired-nic-fix5/release-chain.txt` |
+| 历史页行数统一为事实源并说明口径变更 | 全站各面陈述 **196,782 行 / 898 文件**（`docs/data/stats.json`），每页注明相对上一版事实源（fix4 的 195,834 行 / 896 文件）净增 948 行、2 个文件；校验 ALL MATCH（270 个页面、149 个规模行、516 个摘要字段）。与规格字面的 195,834 不同，见 §十一 | `tools/audit/verify_history_line_caliber.py` |
 | 历史下载与版本链接有效 | 历史下载区 `downloads/archive/<版本>/<资产>` 的每条路径返回 200；本版四个资产在下载区与 Release 上的摘要相同；上一版的下载名保留一个周期（K-03 的双命名） | `release-chain.txt` 的线上记录 |
-| README AI 声明、陈述式文档、中英一致 | README 中英写明“该项目由 AI 辅助开发。”/ “This project is developed with AI assistance.”；本包写与改的文档按陈述式复核；中英对照 ALL MATCH（227 个条目，`tools/audit/zh_mirror_check.py`） | `README.md`、`docs/zh/root/README.md` |
+| README AI 声明、陈述式文档、中英一致 | README 中英写明“该项目由 AI 辅助开发。”/ “This project is developed with AI assistance.”；本包写与改的文档按陈述式复核；中英对照 ALL MATCH（228 个条目，`tools/audit/zh_mirror_check.py`） | `README.md`、`docs/zh/root/README.md` |
 | 发布脚本自动检查已加入并实跑验证 | `tools/release_checks.py`（`record` / `tag` / `evidence` / `ci`）与 `tools/build_release.sh` 的失败即停（WP-12 门禁、CI 记录、边界扫描、站点渲染错误、占位门禁）在发行构建上实跑：ALL GATES PASSED；`tag` 检查在上传前通过 | `release-regression.txt`、`release-chain.txt` |
 | 上传边界与仓库中立 | 完整日志、串口证据、内部截图、规约与内部记录不进公开仓（公开证据树只留记录文件）；公开树与构建出的站点边界扫描 0 命中；四个 Token 明文 0 命中；补充规约不在任何远程 | `release-boundary-scan.txt` |
 | 全量回归、严格矩阵、吞吐、协议联调、启动探测真实通过 | 发行构建 704 上四组件 0 error 0 warning、回归链 15 步全部通过、L1 电池 33/33 × 3、全量门禁 35/35 × 2、四轨全绿、吞吐 100%、HTTPS 8/8、SSH ALL PASS、dhtest 5/5、启动探测 40/40 | `release-regression.txt` |
-| 发版闭环、CI 绿 | 13 个提交逐个推送、13 次工作流运行全部 `success`（含两次 TLS 失败后的重试）；Tag 已推送；Release 4 个资产的服务端摘要与本地相等；站点发布与线上核对见 §六 | `release-chain.txt` |
+| 发版闭环、CI 绿 | Tag 之前的 12 个提交与 Tag 之后的 `c174ef55b`、`a6b9f1a31`、`915df1e16` 逐个推送，15 次工作流运行全部 `success`（含两次 TLS 失败后的重试）；其后提交的推送与运行在 `release-chain.txt` 的末节；Tag 已推送；Release 4 个资产的服务端摘要与本地相等；站点发布与线上核对见 §六 | `release-chain.txt` |
 | Token 只排查不处理 | 四个 Token 明文命中 0；报告只写 last4；`github_pat_2`（last4 nWFk）对 Releases API 返回 403，创建 Release 改用 `github_pat_4`（last4 W0F4）；没有更换、生成、吊销任何 Token | §七 |
 
 ## 二、提交清单与 CI
@@ -40,7 +40,7 @@
 
 `ecc4cd2a4` 的推送两次在 TLS 层失败（`GnuTLS recv error (-110)`，rc = 128，20:36:09Z 与 20:38:37Z），没有任何内容到达远端（经 API 读回，远端 `main` 仍是 `b5018e98f`），20:41:50Z 第三次成功；其余推送各一次成功。**12 次全部 `success`**（2026-12-28 20:30 至 20:51 UTC）。
 
-Tag 之后的提交（只含文档、证据、站点数据，系统源码没有改动）：`c174ef55b`（站点清单写为本版构建 704 的数字；fix4 历史页；CI run 52384181414 success）、承载本报告的提交（证据、本版历史页、台账第 75 条与下载区工具的修复）及其后的线上核对提交，其推送与 CI 记录在 `evidence/wp-11b-realtek-wired-nic-fix5/release-chain.txt`。
+Tag 之后的提交（只含文档、证据、站点数据与工具，系统源码没有改动）：`c174ef55b`（站点清单写为本版构建 704 的数字；fix4 历史页；CI run 52384181414 success）、承载本报告的提交（证据、本版历史页、台账第 75 条与下载区工具的修复）、`915df1e16`（证据记录的末节；CI run 52398662664 success）与承载第 76 条及 `tools/publish_site.py` 修复的提交，其推送与 CI 记录在 `evidence/wp-11b-realtek-wired-nic-fix5/release-chain.txt`。
 
 ## 三、七项核心要求逐项
 
@@ -51,26 +51,26 @@ Tag 之后的提交（只含文档、证据、站点数据，系统源码没有�
 ### 3.2 修复
 
 - **此前立项的 25 条全部办结**：K-01 至 K-07（看门狗继电器、更新源、PMM 位图、OCBL 菜单、UEFI 轨道、一次性签名密钥、新树不生成密钥）、WP-03 的两条、WP-06g2 的两条、WP-10d 与 WP-12 的两条、第 40 条（WP-10c-fix1 回溯）、第 46 至 49、51 至 55、60 条。每条的依据是实跑结果或代码审阅，写在台账行与 KNOWN_ISSUES 里。
-- **本包新增 14 条**：第 61 至 65 条（台账正文过期、报告点名的证据未入库、公开词表里的非公开仓名、证据树带完整日志、在维护文档引用树外证据）、第 66 至 72 条（三个磁盘启动电池发现的内核缺陷与电池本身）、第 74 条（CI 门禁页）、第 75 条（下载区工具的引用更新，发版收尾时发现并修复）。除第 73 条外全部修复。
+- **本包新增 16 条**：第 61 至 65 条（台账正文过期、报告点名的证据未入库、公开词表里的非公开仓名、证据树带完整日志、在维护文档引用树外证据）、第 66 至 72 条（三个磁盘启动电池发现的内核缺陷与电池本身）、第 74 条（CI 门禁页）、第 75 条（下载区工具的引用更新）与第 76 条（站点发布工具的清理与缓存页面的重叠）；后两条在发版收尾时发现并修复。除第 73 条外全部修复。
 - **没有修的、如实记录的**：
   - 第 73 条（P3，未修）：监督启动之后，恢复 shell 的 `syscheck` 在 WP-07 双槽恢复盘上对“Recovery volume (0xEE + FAT12)”判 FAIL 并跳过第 4 至 10 步，监督电池的盘上验证步骤因此失败；它属于 OCIRE 诊断与邮箱状态这一独立模块（WP-03/WP-07 脉络），不在本包的因果链内，连同范围说明记录。监督电池在发行树上为 1 过 2 败，两个失败都落在这一步。
   - 真机待验 6 条（MSI/MSI-X 与多队列、i40e 的 FIRSTQ、E810 的数据通路、E835 与 I217 的数据手册、非 RTL8139 各代）：QEMU 没有对应型号或数据手册在此无法获得，各附代码审阅与记录。
   - 环境限制 3 条：KI-WP10C-01 的 SCSI 压力停顿在当前主机上 96 次带跟踪的通过、共 72 GB 没有复现，转为环境限制并标注真机待验（`evidence/wp-11b-realtek-wired-nic-fix5/scsi-stall-reproduction.txt`）；两项 QEMU 型号的限制早于本包。
-- **在父项因果链内发现的深层问题在本包解决**：三个电池自 L1 程序迁到发布介质以来没有运行过，运行它们发现五个内核缺陷（A/B 磁盘在启动时从未被识别、只读介质上配置读不到也设不了、更新检查把空接收窗口当成超时、复位停滞的光驱不再注册、AML 解释器带着开机自检留下的满操作数栈加载 DSDT），全部修复并在发行 ISO 上验证（`fix-verification.txt`）。
+- **在父项因果链内发现的深层问题在本包解决**：三个电池自 L1 程序迁到发布介质以来没有运行过，运行它们发现五个内核缺陷（A/B 磁盘在启动时从未被识别、只读介质上配置读不到也设不了、更新检查把空接收窗口当成超时、复位停滞的光驱不再注册、AML 解释器带着开机自检留下的满操作数栈加载 DSDT），全部修复并在发行 ISO 上验证（`fix-verification.txt`）。发版收尾时在发布链里发现的两个工具缺陷（下载区工具的引用路径、发布工具的清理时机）同样在本包解决（第 75、76 条），以实跑验证。
 
 ### 3.3 回溯与删除
 
 - **3.0.0-NAK 草稿 Release**：已删除（HTTP 204，回读 404），没有留下草稿正文；台账第 53 条，历史深度页保留说明。
 - **WP-10c-fix1（按授权回溯）**：Tag `v3.0.0-WP-10c-storage-scsi-sas-virtio-blk-fix1` 移到返工提交 `52a0f600d`（资产是该提交的构建 601）；Release 正文更正为返工后的事实（构建 601、L1 33/33）并回读一致；已发布的 ISO 再次启动（pc 的 BIOS 与 UEFI 双绿、dhtest 5/5；在 q35 上该 ISO 表现出早于它的 KI-WP11B-19）；资产未替换，没有重写历史提交。记录在 `evidence/wp-10c-storage-scsi-sas-virtio-blk-fix1/`。
-- **fix4 的 Release 正文（规格 4.5 要求计数一致）**：台账一句在 2026-12-28T20:55:37Z 以 PATCH 更正——保留“本 Tag 所在提交时 127 条”的事实，加上自 3.0.0-WP-11b-realtek-wired-nic-fix5 起的台账计数（中英两句；第一次为 149 条，第 75 条入库后于 2026-12-28T21:20:11Z 第二次更正为 150 条）；标签、名称、四个资产及其摘要未动（更正前后记录在 `release-chain.txt`）。fix4 的两个历史页随之更新（引用的正文与 Release 一致；行数句子同时写出 fix4 发行构建的数字与现行事实源的数字，见 3.6）。
+- **fix4 的 Release 正文（规格 4.5 要求计数一致）**：台账一句在 2026-12-28T20:55:37Z 以 PATCH 更正——保留“本 Tag 所在提交时 127 条”的事实，加上自 3.0.0-WP-11b-realtek-wired-nic-fix5 起的台账计数（中英两句；第一次为 149 条，第 75 条入库后于 2026-12-28T21:20:11Z 第二次更正为 150 条，第 76 条入库后于 2026-12-28T22:58:06Z 第三次更正为 151 条）；标签、名称、四个资产及其摘要未动（更正前后记录在 `release-chain.txt`）。fix4 的两个历史页随之更新（引用的正文与 Release 一致；行数句子同时写出 fix4 发行构建的数字与现行事实源的数字，见 3.6）。
 - **其他旧包**：Tag、Release 正文与资产没有修改。
 
 ### 3.4 问题命名迁移与台账
 
 - 命名规则在 `docs/dev/naming-nak.md` 的“问题命名”一章（中英两版），KNOWN_ISSUES 的使用说明指向它。
-- 台账 `docs/data/issue_ledger.json` 150 条（Tag 所在提交时 149 条）：已修复 130、已关闭 10、真机待验 6、环境限制 3、未修 1；P0 16、P1 49、P2 42、P3 43；单 WP 形式 112 条、双 WP 形式 38 条；107 条带旧编号（KI-WP10C/10D/11A/11B 72、K 11、P 17、O 2、PA 4、06g1-catch-2 1），`issue_ledger.py resolve` 对新旧编号都应答，`check` ALL MATCH（页面与翻译记忆同数据一致）。
-- 本包状态变化 40 条：25 条 Reserved → 24 条 Fixed 与 1 条 Env-Limit（WP-10c-P2-01），15 条新增（14 条 Fixed、1 条 Open）。每个问题都给出处理结论与证据索引（台账行的依据栏与 KNOWN_ISSUES 正文）。
-- 完整映射表 `evidence/wp-11b-fix4/ledger/mapping-{en,zh}.txt` 已按 150 条重新生成。
+- 台账 `docs/data/issue_ledger.json` 151 条（Tag 所在提交时 149 条）：已修复 131、已关闭 10、真机待验 6、环境限制 3、未修 1；P0 16、P1 49、P2 42、P3 44；单 WP 形式 111 条、双 WP 形式 40 条（第 75 条入库时，`docs/dev/naming-nak.md` 与本报告曾把这两个数写成 112 与 38，实为 111 与 39；第 76 条入库时按台账重新计数并更正）；107 条带旧编号（KI-WP10C/10D/11A/11B 72、K 11、P 17、O 2、PA 4、06g1-catch-2 1），`issue_ledger.py resolve` 对新旧编号都应答，`check` ALL MATCH（页面与翻译记忆同数据一致）。
+- 本包状态变化 41 条：25 条 Reserved → 24 条 Fixed 与 1 条 Env-Limit（WP-10c-P2-01），16 条新增（15 条 Fixed、1 条 Open）。每个问题都给出处理结论与证据索引（台账行的依据栏与 KNOWN_ISSUES 正文）。
+- 完整映射表 `evidence/wp-11b-fix4/ledger/mapping-{en,zh}.txt` 已按 151 条重新生成。
 
 ### 3.5 上传边界与仓库中立
 
@@ -85,7 +85,7 @@ Tag 之后的提交（只含文档、证据、站点数据，系统源码没有�
 - 行数：事实源 `docs/data/stats.json` = 196,782 行 / 898 文件（fix4 为 195,834 / 896；+948 行、2 个文件）。每个历史面陈述这个数字并带相对上一版事实源的增量说明（`tools/history_line_caliber.py` 的 GROWTH 子句）；校验 ALL MATCH。195,669（fix4 开始时的旧值）不再作为任何页面的行数陈述。
 - 收尾时发现并更正的三处不一致：
   - fix4 历史页（中英）的行数句子被“只换数字”的刷新改成“发行构建重新枚举后各面刷新为 196,782 行（内核 +102、服务 +63）”，与事实不符（fix4 的发行构建枚举为 195,834 / 896）；现改为同时写出两个事实。
-  - `tools/audit/zh_mirror_check.py` 在发行树上报 6 处 FAIL（README 与 FAQ 的中文镜像仍写 196,521，KNOWN_ISSUES 的三条中文正文缺 196,782 / 948 或缺代码片段）；翻译记忆补齐后 ALL MATCH（226 个条目，加入第 75 条后 227 个）。
+  - `tools/audit/zh_mirror_check.py` 在发行树上报 6 处 FAIL（README 与 FAQ 的中文镜像仍写 196,521，KNOWN_ISSUES 的三条中文正文缺 196,782 / 948 或缺代码片段）；翻译记忆补齐后 ALL MATCH（226 个条目，加入第 75、76 条后 228 个）。
   - 提交的站点清单（`update.json`、`site-data.js` 等）在 Tag 所在提交上仍描述未发布的构建 699；Tag 之后的提交 `c174ef55b` 把通过门禁的构建 704 的清单入库，站点只从它发布。
 - 历史页、Docs、中文镜像、Wiki、README 镜像同步更新：fix5 的历史深度页与摘要行（中英）、历史索引、站点历史数据随本报告的提交入库；Wiki 由 `tools/sync_wiki.sh` 同步（记录在 `release-chain.txt`）。
 - 发布脚本自动检查：`tools/release_checks.py` 的四项检查与 `tools/build_release.sh` 的失败即停在发行构建上实跑（§四、§五）。
@@ -93,7 +93,7 @@ Tag 之后的提交（只含文档、证据、站点数据，系统源码没有�
 
 ### 3.7 关键流程
 
-四组件 `make all` / `ocbl-bios` / `ocse-elf` / `ocire-kernel` 在发行树上各自从零重建：0 error 0 warning，重建的 ISO 与暂存的 ISO 逐字节相同；全量回归（§五）；严格矩阵 BIOS + UEFI × pc + q35 四轨全绿；dhtest 5/5；吞吐 64 MiB 单流与 4 × 16 MiB 各 100%；协议联调（ARP、DHCP、DNS、ICMP、UDP、TCP、HTTP、HTTPS、SSH E2E）真实通过；启动探测 40/40。Tag 与 Release 四项资产摘要与本地相同；fix4 的记录保留；CI 13 次全部 `success`。
+四组件 `make all` / `ocbl-bios` / `ocse-elf` / `ocire-kernel` 在发行树上各自从零重建：0 error 0 warning，重建的 ISO 与暂存的 ISO 逐字节相同；全量回归（§五）；严格矩阵 BIOS + UEFI × pc + q35 四轨全绿；dhtest 5/5；吞吐 64 MiB 单流与 4 × 16 MiB 各 100%；协议联调（ARP、DHCP、DNS、ICMP、UDP、TCP、HTTP、HTTPS、SSH E2E）真实通过；启动探测 40/40。Tag 与 Release 四项资产摘要与本地相同；fix4 的记录保留；CI：Tag 之前 12 次与 Tag 之后各次全部 `success`。
 
 ## 四、数据真实性：数字从哪里来
 
@@ -102,7 +102,7 @@ Tag 之后的提交（只含文档、证据、站点数据，系统源码没有�
 | 版本 | `Makefile` `OC_RELEASE_VERSION` | 3.0.0-WP-11b-realtek-wired-nic-fix5 |
 | 构建号 | `git rev-list --count` 在 Tag 所在提交 `f7f8f2bca` = 683，+ `OC_KERNEL_BUILD_OFFSET`（21） | 704 |
 | 源码行数 | `docs/data/stats.json`（发行构建第 5 步重新枚举；`tools/gen_api_docs.py` 的口径） | 196,782 行 / 898 个文件 |
-| 台账 | `docs/data/issue_ledger.json`，`issue_ledger.py check` | Tag 所在提交时 149 条；收尾时 150 条 |
+| 台账 | `docs/data/issue_ledger.json`，`issue_ledger.py check` | Tag 所在提交时 149 条；收尾时 151 条 |
 | 四个资产的大小与摘要 | `dist/asset-source-…fix5.txt`（`release_checks.py record`）与 Releases API | ISO `86c79375…`、OCSE `758f431d…`、OTA `c2e45169…`、src `9e754f63…` |
 | 命令数 | 发行 ISO 上的 `help -a` 与 `evidence/help_a_runtime.txt` 逐行相同 | 316 行程序 |
 
@@ -131,6 +131,7 @@ Token 踟迹扫描（§七）与边界扫描的数字来自工具输出，报告
 - 下载区：本版四个资产与 ISO 的 `.sha256` 以对象写入（gh-pages → `395039fdc6ef`）；`tools/archive_downloads.py fix4 fix5` 把 fix4 的五个文件写入历史下载区并按 K-03 的双命名在当前下载区保留一个周期（gh-pages → `247ce08ddd`）；历史下载区现为 7 个版本 31 条路径，当前下载区 10 个文件。
 - 线上核对（第一次发布之后，21:28Z，ALL MATCH）：当前下载区的五个文件 HTTP 200 且与暂存文件逐字节相同；fix4 的四个双命名副本流式下载的 sha256 与其 Release 资产相同；31 条归档路径全部 200，fix4 的归档副本与其 Release 资产摘要相同、`.sha256` 写的是 fix4 ISO 的摘要；`site-data.js`、`history-data.js`、`update.json`、`update-v2.json` 与 `c174ef55b` 的文件相同；四个门面页 200。CI 门禁页（中英）各 214 kB、正文在线（第 74 条）。发行 ISO 上的 `checkupdate` 对线上更新源的端到端检查（BIOS 与 UEFI）：“Current version is up to date.”，两种模式 PASS，没有提供任何包。
 - 第二次发布与最终线上核对：随后的提交记录（§九）。
+- 第三次（`5cbd4f1d173a`，清理 532 个旧分块，21:51Z）之后的发布：结项报告的一处计数更正随 `915df1e16` 入库，站点第四次发布（gh-pages → `119e99f8ca77`，7 个旧分块随页面更换被清理，Pages 构建 built）；即第 76 条所述的重叠，窗口已过去。第 76 条入库后的发布与只清理的运行在 `release-chain.txt` 的末节。
 
 ## 七、凭据排查（只排查、不处理）
 
@@ -138,20 +139,20 @@ Token 踟迹扫描（§七）与边界扫描的数字来自工具输出，报告
 
 ## 八、本地化与扫描
 
-- 中英对照：`tools/audit/zh_mirror_check.py` ALL MATCH（227 个条目）。本包没有使用子代理起草译文；新增与改写的中文全部由本人撰写，中英逐句核对（台账第 61 至 74 条的中文依据、KNOWN_ISSUES 的中文正文、`docs/zh/dev/e2e-suites.md` 第 11 节、README 与 FAQ 镜像里的行数句子、fix4 两个历史页的更正句、Release 正文的中文摘要）。没有经子代理的译文，因而没有“未核对范围”。
+- 中英对照：`tools/audit/zh_mirror_check.py` ALL MATCH（228 个条目）。本包没有使用子代理起草译文；新增与改写的中文全部由本人撰写，中英逐句核对（台账第 61 至 76 条的中文依据（第 75、76 条在发版收尾时加入）、KNOWN_ISSUES 的中文正文、`docs/zh/dev/e2e-suites.md` 第 11 节、README 与 FAQ 镜像里的行数句子、fix4 两个历史页的更正句、Release 正文的中文摘要）。没有经子代理的译文，因而没有“未核对范围”。
 - 手册文件名、规约逐行（60 字符以上）与公开文本的比对、四个 Token 明文与非公开仓名在跟踪文件、证据、Release 正文与构建站点中的命中：0（`release-boundary-scan.txt`）。
 
 ## 九、证据索引
 
 公开树（`evidence/`，只含记录文件；完整日志归档在公开树之外）：
 
-- `wp-11b-realtek-wired-nic-fix5/fix-verification.txt`：第 66 至 74 条各自以什么验证、证明它的那一行。
+- `wp-11b-realtek-wired-nic-fix5/fix-verification.txt`：第 66 至 76 条各自以什么验证、证明它的那一行（第 75、76 条为发版收尾时发现并修复的工具缺陷）。
 - `wp-11b-realtek-wired-nic-fix5/release-regression.txt`：发行构建 704 的门禁、回归链、其余电池、监督电池的更正与重跑、客户机检查。
-- `wp-11b-realtek-wired-nic-fix5/release-chain.txt`：推送与 CI、Tag 检查、Release、fix4 Release 正文的更正前后、站点发布、下载区、线上核对、Wiki、Token 踟迹扫描与边界扫描的后续记录。
+- `wp-11b-realtek-wired-nic-fix5/release-chain.txt`：推送与 CI、Tag 检查、Release、fix4 Release 正文的更正前后、站点发布、下载区、线上核对、Wiki、Token 踟迹扫描与边界扫描的后续记录，以及第 76 条（发布工具）的实跑记录。
 - `wp-11b-realtek-wired-nic-fix5/release-boundary-scan.txt`：树与站点的边界扫描、Token 踟迹扫描（只有计数）。
 - `wp-11b-realtek-wired-nic-fix5/scsi-stall-reproduction.txt`：KI-WP10C-01 的复现尝试与源码差异。
 - `wp-10c-storage-scsi-sas-virtio-blk-fix1/retro-correction-2026-12-28.txt`、`reverify-2026-12-28.txt`：回溯更正的记录与已发布 ISO 的重新验证。
-- `wp-11b-fix4/ledger/`：台账校验与完整映射表（收尾时按 150 条重新生成；Tag 所在提交时为 149 条）。
+- `wp-11b-fix4/ledger/`：台账校验与完整映射表（收尾时按 151 条重新生成；Tag 所在提交时为 149 条）。
 - `website-facts/reconciliation.md`：核对器的数字对账表。
 
 ## 十、如实声明
@@ -172,7 +173,10 @@ Token 踟迹扫描（§七）与边界扫描的数字来自工具输出，报告
 - 磁盘两次写满（IDE 跟踪文件约 1 GB、测试盘镜像）：删除可再生的文件后继续；`make all` 的一次 exit 2（`embed_grub` 的临时目录 ENOSPC）由此而来。
 - 推送时 `ecc4cd2a4` 两次 TLS 失败（§二）；`github_pat_2` 创建 Release 得到 403（没有任何 Release 被创建），改用 `github_pat_4`。
 - 发行工作树在通过门禁的构建之后被四组件检查与电池重建了部分产物（`build/ocse.iso` 被删除、`dist/…-update.tar.gz` 以不同摘要重新生成：OTA 包嵌入构建时间，不可复现）；上传前以暂存副本（SHA256SUMS）恢复，`release_checks.py tag` 通过。
-- 下载区工具 `tools/archive_downloads.py` 的引用更新发往 `/git/ref/…`（API 对 PATCH 回答 404），本版成为当前版本时头两次实跑没有在 gh-pages 上产生提交；改发 `/git/refs/…` 后实跑成功（第 75 条）。fix4 的 Release 正文因此第二次更正（149 → 150）。
+- 下载区工具 `tools/archive_downloads.py` 的引用更新发往 `/git/ref/…`（API 对 PATCH 回答 404），本版成为当前版本时头两次实跑没有在 gh-pages 上产生提交；改发 `/git/refs/…` 后实跑成功（第 75 条）。fix4 的 Release 正文因此第二次更正（149 → 150），第 76 条入库后第三次更正（150 → 151）。
+- 第四次站点发布以 `--prune-stale` 运行，在更换页面的同一次部署里删除了 7 个旧哈希分块；缓存里的页面（HTML 10 分钟）在此期间仍引用它们——没有观察到 404（资产缓存 4 小时），窗口在 10 分钟内过去。发布工具此前无法阻止这种重叠；发现后为它加了两个条件（本次运行不上传任何文件、`gh-pages` 提交已存在至少 600 秒）并以实跑验证（第 76 条）。
+- 第 75 条入库时，`docs/dev/naming-nak.md` 与本报告把单/双 WP 形式的计数写错为 112/38（实为 111/39）；第 76 条入库时按台账重新计数并更正。
+- 结项报告入库时把 `evidence/wp-11b-fix4/ledger/` 写成 149 条（已入库的映射表是 150 条），在 `915df1e16` 更正。
 - 回归链 TCP 步骤里一个列表辅助脚本因 `head` 提前关闭管道打印了 BrokenPipe 回溯；该步的判定行完整、退出码 0。
 - 以 `xargs` 调用 `command grep` 的扫描给过假的 0 命中（`command` 是 shell 内建）；改用 `/usr/bin/grep` 重做，并以后者为准。
 - 收尾时发现 `zh_mirror_check.py` 在发行树上有 6 处 FAIL（§3.6），在 Tag 之后的提交里修正；Release 正文写的 ALL MATCH（226 个条目）是推送该 Release 时 `main` 上的测量。
