@@ -1,0 +1,53 @@
+WP-11b-realtek-wired-nic-fix5 - verification record of the rows resolved by this package (2026-12-29)
+tree: the release commit of 3.0.0-WP-11b-realtek-wired-nic-fix5 (build 704); hosts: QEMU 10.0.13, pc and q35
+complete serial transcripts, battery logs and boot captures are archived outside the public tree; this record states what each fix was verified with and the line that proves it
+
+WP-11b_WP-11b-fix5-P1-66-ab-disk-never-found-at-boot-Fixed
+  boot of the release ISO with an A/B disk attached, BIOS first and hard disk first:
+    "abupdate: A/B disk found (hdap1..p4), slots mounted" and "abupdate: boot slot A"
+    mount table: /ab ramfs, /ab/boot fat32 (hdap1), /ab/a fat32 (hdap2), /ab/b fat32 (hdap3), /data fat32 (hdap4)
+  before the fix the same boot printed "vfs_mount: parent path does not exist" and "abupdate: no A/B disk (update target unavailable)" on every medium
+
+WP-11b_WP-11b-fix5-P1-67-config-store-unusable-on-readonly-medium-Fixed
+  on the release ISO (read-only root, no configuration file on it):
+    config get update_url -> the compiled default (https://cubestudio-dev.github.io/OpenCubeOS/update.json)
+    config set update_url http://10.0.2.2:8008/update.json -> "config: saved for this session only (the root medium is read-only or has no configuration file)"
+    config get update_url -> the session value; config list -> the defaults with the session values; config restore -> the default again
+    config get nosuch -> "config: nosuch: key not found"
+
+WP-11b_WP-11b-fix5-P1-68-ota-check-empty-receive-window-read-as-timeout-Fixed
+  tools/abchain_e2e.py (the A/B update chain, 10 links): "=== update full-chain: ALL PASS"
+    slot-A boot, dhcp, config set, update --status (current boot: A, A/B disk: present), wizard 5/5 (download, SHA256, extract to B, set boot B, reboot required),
+    reboot into slot B (BOOT_SLOT=B, the package kernel's banner), uname -r = the package version, update --status (current boot: B, next boot: B), p2 == seed, p3 == package (sha256)
+  before the fix the wizard's install step printed "update: check failed: no response (timeout)" after the server had answered
+
+WP-11b_WP-11b-fix5-P2-69-atapi-pass-final-after-stalled-reset-Fixed
+  the battery boot that lost cd0 (two "atapi: READ CAPACITY(10) failed on drive 2", both recoveries timed out, no cd0, "L1 apps: no /l1apps on the medium") is kept as the reproduction;
+  boots of the same command line with the fix register cd0 and load the programs ("L1 apps: 316 program(s) on disk at /l1apps"); every gate of the release that attaches the disc to a hard-disk boot registered it
+
+WP-11b_WP-11b-fix5-P2-70-aml-values-lost-after-selftest-stack-leak-Fixed
+  on the release ISO: "acpitest: PASS" (fixture table eval PASS, \_S5 SLP_TYP resolved, 43 devices);
+    acpipow: "sleep states offered: 0x39", S3 SLP_TYP=0x01, S4 SLP_TYP=0x02, S5 SLP_TYP=0x00
+    acpidev: "AML namespace: nodes=256 methods=89 devices=43" with _STA/_ADR values
+  before the fix: acpipow listed S1..S5 "not offered", acpidev nodes=192 devices=32 without values, power suspend "Suspend not supported (ACPI required)"
+  tools/run_wp07_tests.py: "[wp07] 6/6 passed" - the suspend case enters the real S3, plays the dead wake vector, OCBL records WAKE_FAILED and the [W]/[R]/[C] menu appears
+
+WP-11b_WP-11b-fix5-P3-71-acpitest-reported-passing-interpreter-as-failed-Fixed
+  "fixture table eval: PASS" after "aml selftest: 9/9 [YYYYYYYYY]"; "\_S5 SLP_TYP resolved: 0x00 PASS" (the element count has a place to land)
+
+WP-11b_WP-11b-fix5-P3-72-three-disk-boot-batteries-stale-after-programs-moved-to-medium-Fixed
+  tools/run_wp07_tests.py 6/6 (fat32-mount, sig-reject, dual-flash with a throwaway key, anti-brick, os-takeover, s3-wake-fail);
+  tools/abchain_e2e.py 10/10; tools/run_ocire_supervised_tests.py: the embed checks of its two supervised cases pass
+    (SUPERVISED boot, protection ARMED, SIGNAL_OK written, agent spawned, kill refused, disk_rw_test refused, isolation); their verify step is row 73
+  the battery's third case still expected the open whole-disk surface of the recovery disk that WP-compat-and-security-hardening B2
+    closed on 2026-11-25 (ocembed_early_protect() arms every disk that carries the OCIRE anchors, on every boot); the full run on the
+    release tree ended "supervised battery: 0 passed, 3 failed" (03:20 to 03:39 +0800). With the case following the program
+    (commit after the release commit) the same release tree prints "ocire protect: hda ARMED read-only (recovery disk, unconditional)",
+    disk_rw_test hda -> "EPERM: OCIRE recovery disk is write-protected", parted hda -> "no partition table found (OCIRE recovery disk)",
+    and ends "supervised battery: 1 passed, 2 failed" (03:52 to 04:16 +0800); the two failures are the verify step of row 73
+
+WP-11b_WP-11b-fix5-P3-73-supervised-verify-syscheck-fails-on-dual-slot-disk-Open
+  the recovery shell after a supervised boot: "2. Recovery volume (0xEE + FAT12) ... FAIL", "4-10. skipped (volumes incomplete)", "Result: 2 checks OK, 8 problems found"; not resolved
+
+WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed
+  website/build.sh: the VitePress log carries no render error; the built docs/release/ci-gates pages (both languages) hold the page text (about 214 kB each, against 194 kB of layout without text before)

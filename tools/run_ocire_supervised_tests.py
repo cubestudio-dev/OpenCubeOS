@@ -28,12 +28,14 @@
 #                      honest boundary - hard reset on silence - is
 #                      closed by the OCOS-side disarm).
 #   unsupervised_open- OCOS from the ISO with both disks attached:
-#                      no oc.* facts, the embed is dormant, and the
-#                      whole-disk surface stays OPEN (honest
-#                      declaration: the protection is a property of
-#                      the supervised relationship, not of the disk
-#                      bytes) while the PARTITION isolation still
-#                      holds (no hdbp1 device).
+#                      no oc.* facts, the embed is dormant; the
+#                      recovery disk is still write-closed and opaque
+#                      (since WP-compat-and-security-hardening B2,
+#                      2026-11-25, ocembed_early_protect() arms every
+#                      disk that carries the OCIRE anchors before the
+#                      partition scan on every boot - the closure does
+#                      not depend on the supervisor's fact) and the
+#                      PARTITION isolation holds (no hdap1 device).
 #
 # The supervised boots attach the release ISO (build/opencube.iso) as the
 # program medium: since the L1-elf-loading rebase the L1 programs the cases
@@ -323,24 +325,31 @@ def case_unsupervised_open():
     child.logfile = open(os.path.join(OUT, "unsupervised-open.log"), "w")
     ok = True
     try:
+        # the whole-disk closure holds without supervision: since
+        # WP-compat-and-security-hardening B2 (2026-11-25) the anchors
+        # of the disk arm it before the partition scan on every boot.
+        # WP-11b-realtek-wired-nic-fix5: this case still expected the
+        # pre-B2 surface (a PASS of disk_rw_test) and had not run since.
+        ok &= await_output(child, "(recovery disk, unconditional)",
+                           "unconditional write closure", timeout=120)
         ok &= await_output(child, "L0 ready, waiting for L1", "boot")
         ok &= await_output(child, "ush>", "ush prompt")
         # no oc.* facts on this boot: the embed must be dormant
         log = open(os.path.join(OUT, "unsupervised-open.log")).read()
         ok &= ("SUPERVISED boot" not in log)
         ok &= ("protection ARMED" not in log)
-        # the whole-disk surface stays OPEN without supervision (the
-        # WP-01 rawdecl honest declaration, unchanged by WP-03; the
-        # OCIRE disk is hda in this topology)
-        ok &= run(child, "disk_rw_test hda", "PASS", timeout=240)
+        # disk_rw_test reports the driver-layer refusal as its device
+        # gate (the OCIRE disk is hda in this topology)
+        ok &= run(child, "disk_rw_test hda",
+                  "EPERM: OCIRE recovery disk is write-protected", timeout=240)
         # the partition isolation still holds (WP-01 property)
-        ok &= run(child, "parted hda", "no partition table found")
+        ok &= run(child, "parted hda", "no partition table found (OCIRE recovery disk)")
         ok &= run(child, "disk_rw_test hdap1", "not found")
     finally:
         child.logfile.close()
         child.close(force=True)
-    record(case, ok, "unsupervised: embed dormant, whole-disk surface "
-                     "open (protection is supervision-scoped), "
+    record(case, ok, "unsupervised: embed dormant, recovery disk "
+                     "write-closed by its anchors on every boot (B2), "
                      "partition isolation holds")
 
 

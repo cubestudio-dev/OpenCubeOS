@@ -24,7 +24,7 @@ of WP-11b-fix4):
     "{{ ... }}" would be evaluated as interpolations, same reason.
   * the line-count caliber (WP-11b-fix4, tools/history_line_caliber.py): a
     per-release source-line figure is replaced by the site-wide figure
-    the current figure of docs/data/stats.json (196,521 lines / 898 files at
+    the current figure of docs/data/stats.json (196,782 lines / 898 files at
     3.0.0-WP-11b-realtek-wired-nic-fix5), and the line says so.
 
 Apart from those three, bodies are copied VERBATIM. If a release body is empty
