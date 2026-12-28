@@ -15,7 +15,10 @@ The token is read from the file named by ``OCOS_TOKEN_FILE`` and travels
 only in the Authorization header.  It is never printed, and neither is any
 other credential.  Without the variable the request goes out unauthenticated
 (public data, the lower rate limit applies) and a draft Release is not
-answered; the file says which of the two it is (``drafts_visible``).
+answered; the file says which of the two it is (``drafts_visible``).  A read that
+finds the list unchanged leaves the file untouched: ``generated`` names the
+read that last changed the list, so a release build on an unchanged list
+leaves a clean tree clean (WP-11b-fix5).
 
 Usage:
   python3 tools/audit/fetch_release_index.py [--repo cubestudio-dev/OpenCubeOS]
@@ -100,6 +103,20 @@ def main():
         "releases": published,
     }
     path = a.out or os.path.join(a.root, "docs/data/releases.json")
+    # WP-11b-fix5: a read that finds the list unchanged leaves the file as it
+    # is - "generated" names the read that last CHANGED the list.  A release
+    # build on an unchanged list leaves a clean tree clean; the asset-source
+    # record of the tag step (tools/release_checks.py record) needs that.
+    try:
+        with open(path, encoding="utf-8") as f:
+            have = json.load(f)
+    except (OSError, ValueError):
+        have = None
+    if isinstance(have, dict):
+        if {k: v for k, v in have.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}:
+            print("releases.json: unchanged since %s; the file is kept" % have.get("generated"))
+            return 0
+        out["generated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

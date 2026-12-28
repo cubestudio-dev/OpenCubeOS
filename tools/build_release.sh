@@ -310,7 +310,8 @@ website/build.sh
 
 # WP-11b-fix5: the built site is scanned with the same word list; the site
 # carries no tool definition file, so one hit is one hit.
-bash tools/audit/scan_internal_env.sh --out build/release-boundary-scan-site.txt
+bash tools/audit/scan_internal_env.sh --root website/out --words tools/audit/internal-env-words.txt \
+    --out build/release-boundary-scan-site.txt
 if [ -s build/release-boundary-scan-site.txt ]; then
     echo "  boundary scan (site): FAIL - the built site would publish a trace of the working environment" >&2
     cut -c1-160 build/release-boundary-scan-site.txt >&2

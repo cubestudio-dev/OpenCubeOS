@@ -212,7 +212,7 @@ def build(root):
          "`tools/gen_history_index.py` 从页面文件与 Release 索引生成，计数不靠手写。", "",
          cur_line.rstrip("\n"), "",
          "Generated on %s from the page files under `docs/history/` and `docs/data/releases.json` "
-         "(GitHub Releases API, read on %s)." % (now, rel_idx["generated"][:10]), "",
+         "(GitHub Releases API; the list last changed on %s)." % (now, rel_idx["generated"][:10]), "",
          counts(en, "en"), "",
          "A page that quotes a Release body says so on the page; a page whose Release is not "
          "published (a draft) states its own date. Evidence paths named on the pages of "
@@ -243,7 +243,7 @@ def build(root):
          "files and the Release index; no count here is typed by hand.", "",
          cur_line.rstrip("\n"), "",
          "生成时间 %s；来源为 `docs/zh/history/` 下的页面文件与 `docs/data/releases.json`"
-         "（GitHub Releases API，读取于 %s）。" % (now, rel_idx["generated"][:10]), "",
+         "（GitHub Releases API；该列表最后一次变更于 %s）。" % (now, rel_idx["generated"][:10]), "",
          counts(zh, "zh"), "",
          "3.0.0-WP-11b-realtek-wired-nic-fix4 及之前各版本的页面所写的证据路径，指该发版标签树中的 `evidence/`；"
          "自 3.0.0-WP-11b-realtek-wired-nic-fix5 起，公开树只保留最小的发布证据。"]

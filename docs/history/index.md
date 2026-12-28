@@ -6,9 +6,9 @@ title: History - the complete version archive
 
 > **中文**：版本历史大区。从 WP-01 到当前发布的每一个版本，一版一页。本页由 `tools/gen_history_index.py` 从页面文件与 Release 索引生成，计数不靠手写。
 
-**Current release:** `3.0.0-WP-11b-realtek-wired-nic-fix4` - build 688, 2026-12-26 - [its page](./3-0-0-wp-11b-realtek-wired-nic-fix4) - [GitHub Release](https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11b-realtek-wired-nic-fix4). The Docs sidebar marks the same entry `CURRENT`.
 
-Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API, read on 2026-12-28).
+
+Generated on 2026-12-28 from the page files under `docs/history/` and `docs/data/releases.json` (GitHub Releases API; the list last changed on 2026-12-28).
 
 | What | Count | How it is counted |
 |---|---|---|

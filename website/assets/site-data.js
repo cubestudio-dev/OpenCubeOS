@@ -9,35 +9,35 @@
    is generated from dist/ (the hand-maintained carry is gone) and
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
-  version: "3.0.0-WP-11b-realtek-wired-nic-fix4",
-  build: 688,
-  date: "2026-12-26",
-  changes: "3.0.0-WP-11b-realtek-wired-nic-fix4 release - see the GitHub release note for the change list",
+  version: "3.0.0-WP-11b-realtek-wired-nic-fix5",
+  build: 699,
+  date: "2026-12-28",
+  changes: "3.0.0-WP-11b-realtek-wired-nic-fix5 release - see the GitHub release note for the change list",
   description: {
-    en: "3.0.0-WP-11b-realtek-wired-nic-fix4 release - see the GitHub release note for the change list",
-    zh: "3.0.0-WP-11b-realtek-wired-nic-fix4 release - see the GitHub release note for the change list"
+    en: "3.0.0-WP-11b-realtek-wired-nic-fix5 release - see the GitHub release note for the change list",
+    zh: "3.0.0-WP-11b-realtek-wired-nic-fix5 release - see the GitHub release note for the change list"
   },
   assets: {
     iso: {
-      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso",
-      size: 10336256,
+      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso",
+      size: 10373120,
       size_h: "9.9 MiB",
-      sha256: "3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso"
+      sha256: "03283d9c177b04c256755456549ae4342574c0424f6dcbd5a537f3f24a330072",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso"
     },
     src: {
-      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip",
-      size: 18459599,
-      size_h: "17.6 MiB",
-      sha256: "083b1cee39e37d00f8b85b78bf3c0af73b77294dfbf417cf5d62f8d005ba4ad7",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip"
+      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-src.zip",
+      size: 18646216,
+      size_h: "17.8 MiB",
+      sha256: "7d1804a1128b39ac067cbe6c09c3a8749ae3b61e3defceb87f82c4e07537c37d",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-src.zip"
     },
     ota: {
-      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz",
-      size: 1222562,
+      name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-update.tar.gz",
+      size: 1234631,
       size_h: "1.2 MiB",
-      sha256: "fca78ca368a01ffedf4fb08eff7b438a58199ffcd55837a8298d5ecee8c366f0",
-      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz"
+      sha256: "5b4e3ee00b1edcc65c2a83e59baad918e6f98be806705742c70e323c3a6efab7",
+      url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-update.tar.gz"
     }
   },
   /* P2D3C (spec 4.9) + WP-compat B8: the development-preview channel
@@ -46,36 +46,36 @@ window.SITE_DATA = {
      run (absolute URLs; the defensive GitHub Releases fallback lives
      in assets/app.js). */
   dev: {
-    version: "3.0.0-WP-11b-realtek-wired-nic-fix4",
-    date: "2026-12-26",
+    version: "3.0.0-WP-11b-realtek-wired-nic-fix5",
+    date: "2026-12-28",
     assets: {
       opencube: {
-        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso",
-        size: 10336256,
+        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso",
+        size: 10373120,
         size_h: "9.9 MiB",
-        sha256: "3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4.iso"
+        sha256: "03283d9c177b04c256755456549ae4342574c0424f6dcbd5a537f3f24a330072",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso"
       },
       ocse: {
-        name: "ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso",
-        size: 5345280,
+        name: "ocse-3.0.0-WP-11b-realtek-wired-nic-fix5.iso",
+        size: 5318656,
         size_h: "5.1 MiB",
-        sha256: "7c77483ffe365f08776e1b397c41e5c154608fc4f0f6f424b752f4b2df00efc4",
-        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix4.iso"
+        sha256: "daaaa15aeafba44b3da2ac4383b3c512efb377ed239559bc0ee86c621068e03b",
+        url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-11b-realtek-wired-nic-fix5.iso"
       },
       ota: {
-        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz",
-        size: 1222562,
+        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-update.tar.gz",
+        size: 1234631,
         size_h: "1.2 MiB",
-        sha256: "fca78ca368a01ffedf4fb08eff7b438a58199ffcd55837a8298d5ecee8c366f0",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-update.tar.gz"
+        sha256: "5b4e3ee00b1edcc65c2a83e59baad918e6f98be806705742c70e323c3a6efab7",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-update.tar.gz"
       },
       src: {
-        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip",
-        size: 18459599,
-        size_h: "17.6 MiB",
-        sha256: "083b1cee39e37d00f8b85b78bf3c0af73b77294dfbf417cf5d62f8d005ba4ad7",
-        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix4-src.zip"
+        name: "opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-src.zip",
+        size: 18646216,
+        size_h: "17.8 MiB",
+        sha256: "7d1804a1128b39ac067cbe6c09c3a8749ae3b61e3defceb87f82c4e07537c37d",
+        url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11b-realtek-wired-nic-fix5-src.zip"
       }
     }
   },
@@ -101,6 +101,9 @@ window.SITE_DATA = {
      page's table is filled from this list) */
   l1svc: [["time", 4], ["fs", 6], ["block", 32], ["nic", 26], ["snd", 17], ["ota", 16], ["power", 9], ["display", 19], ["input", 2], ["camera", 10], ["usb", 9], ["net", 15], ["crypto", 2], ["health", 3], ["klog", 3], ["watchdog", 1], ["l1", 3], ["diag", 51], ["tui", 9], ["ocembed", 2]],
   history: [
+    { version: "3.0.0-WP-11b-realtek-wired-nic-fix4", date: "2026-12-26",
+      iso_sha: "3247cee3bf4d3e698c664e56ae8c5b1d7eb1cbdc7dedbb0ba8d2b253061885bf",
+      iso_size: 10336256 },
     { version: "3.0.0-WP-11b-realtek-wired-nic-fix3", date: "2026-12-25",
       iso_sha: "5aad523d315edf7d5299adb53dc57dd11520e6a622e13279565a1176e43dad55",
       iso_size: 10332160 },
