@@ -17,7 +17,7 @@ title: "v3.0.0-WP-11b-realtek-wired-nic-fix4 — Open Cube OS 3.0.0-WP-11b-realt
 3.0.0-WP-11b-realtek-wired-nic 的第四个补充整改包。六项，逐项办结或立项并写明原因：
 
 - **用户地址空间不再写内核的页表**（`WP-11b-P0-42-user-as-shares-kernel-split-page-tables`，旧 KI-WP11B-42）。内核线程栈所在的区域在第一个用户进程出现之前就已拆成 4 KiB 页表，而用户地址空间从内核表项的拷贝起步：进程在该区域里的 map、unmap、protect 过去会写进内核自己的页表（实测：`brk` 扩到 0x700000 之后内核页表里有 224 个 USER 叶项，一个 ring-3 探测程序读到了内核线程栈页）。现在：创建型行走写入前先复制内核链接的表，为非内核地址空间映射的叶项带归属标记，`fork` 经 `mem_vmm_map_page()` 映射子进程的页；修复后 `vmkernelpt` 报告 USER 叶项为 0，探测程序的读取触发缺页。
-- **每个记录过的问题有一个编号**（`docs/dev/naming-nak.md` 的“问题命名”一章）：`docs/data/issue_ledger.json` 共 135 条（写本页时；发行提交时为 127 条，第 53 至 60 条是 Release 之后在 `main` 上加的）——已修复 92、已立项未修 25、已关闭 10、真机待验 6、环境限制 2；自 3.0.0-WP-11b-realtek-wired-nic-fix5（2026-12-28）起为 140 条——已修复 121、已关闭 10、真机待验 6、环境限制 3、无已立项（未修）条目；其中 107 条有旧编号并保留。`tools/audit/issue_ledger.py` 校验台账，对新旧编号都能应答。
+- **每个记录过的问题有一个编号**（`docs/dev/naming-nak.md` 的“问题命名”一章）：`docs/data/issue_ledger.json` 共 135 条（写本页时；发行提交时为 127 条，第 53 至 60 条是 Release 之后在 `main` 上加的）——已修复 92、已立项未修 25、已关闭 10、真机待验 6、环境限制 2；自 3.0.0-WP-11b-realtek-wired-nic-fix5（2026-12-28）起为 148 条——已修复 128、已关闭 10、真机待验 6、环境限制 3、未修 1、无已立项（未修）条目；其中 107 条有旧编号并保留。`tools/audit/issue_ledger.py` 校验台账，对新旧编号都能应答。
 - **WP-10c-fix1 已立项**（`WP-10c_WP-11b-P2-40-wp10c-fix1-tag-release-assets-disagree-Reserved`）：标签、Release 正文与资产互不一致；已发布的内容没有动。
 - **中文面补齐**（旧 KI-WP11B-41）：已知问题正文全部译出，每个历史页都有中文页，`tools/audit/zh_mirror_check.py` 逐条目对照。
 - **每个历史面陈述同一个行数**：数字跟随事实源——本包开始时为 195,669，发行构建对含 KI-42 修复的树重新枚举后为 898 个文件 196,521 行（`tools/audit/verify_history_line_caliber.py`：ALL MATCH）。

@@ -18,16 +18,23 @@ flavor drives the legacy IDE slots; `execve` takes an absolute path;
 the keyboard waits of `read` and `SYS_READLINE` block on a timer;
 `kill` answers with the right error codes; the user-pointer,
 `mprotect` and fork-copy paths respect the user window; the gate of
-WP-12 measures 14/14 again. The release chain checks the tag against
+WP-12 measures 14/14 again. The three disk-boot batteries of the tree
+run again and the defects they found are fixed: the A/B update disk is
+recognized at boot, configuration reads fall back to the compiled
+defaults and a `config set` on the read-only medium holds for the
+session, the update wizard installs, an optical drive whose reset
+stalls is registered after a retry, and the AML interpreter keeps the
+values of the DSDT it loads (the sleep states S3 to S5 resolve). The
+release chain checks the tag against
 the recorded source of its assets, the evidence a report cites and the
 CI granularity record before anything is published; a boundary scan
 stops it on a trace of the working environment, and the public tree
 carries the minimal release evidence only (the complete logs are
 archived outside). Every recorded issue has one id under the issue
 naming of the NAK conventions and is listed in the ledger
-(`tools/audit/issue_ledger.py`: 140 issues, the old ids kept); none is
-left reserved - three environment limits and six items pending on
-real hardware are marked as such.
+(`tools/audit/issue_ledger.py`: 148 issues, the old ids kept); none is
+left reserved - three environment limits, six items pending on real
+hardware and one open entry are marked as such.
 Environment limits (MSI/MSI-X, multi-queue/RSS, the
 RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
 **pending verification on real hardware** (真机待验).

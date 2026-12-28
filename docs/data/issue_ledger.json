@@ -1678,5 +1678,101 @@
   "status": "Fixed",
   "note": "WP-11b-realtek-wired-nic-fix5: ARCHITECTURE.md cited three evidence locations that left the tree on 2026-11-07 and docs/dev/ocire.md cited two of the same age; rewritten as archived-evidence statements",
   "note_zh": "WP-11b-realtek-wired-nic-fix5：ARCHITECTURE.md 引用的三处证据位置在 2026-11-07 离开了树，docs/dev/ocire.md 引用的两处同期离开；已改写为已归档证据的陈述"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P1-66-ab-disk-never-found-at-boot-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P1",
+  "number": "66",
+  "slug": "ab-disk-never-found-at-boot",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: ota_ab_init() mounted its slots before the real root existed and into a parent directory that no medium provides since the real-root rebase of 2026-12-06; every boot with a valid A/B disk printed \"abupdate: no A/B disk (update target unavailable)\"; found by the A/B update chain battery; fixed: the A/B init runs after the root mount and an empty ramfs is the parent of the mount points; verified by the battery (ten links ALL PASS) and by boot transcripts with the disc attached",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：ota_ab_init() 在真实根存在之前挂载槽位，而自 2026-12-06 真实根重构之后没有任何介质提供它的父目录；每一次带着有效 A/B 磁盘的启动都打印“abupdate: no A/B disk (update target unavailable)”；由 A/B 更新链电池发现；已修复：A/B 初始化改在根挂载之后运行，并以一个空 ramfs 作为挂载点的父目录；由电池验证（十个环节全部通过），并有带光盘的启动转录为证"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P1-67-config-store-unusable-on-readonly-medium-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P1",
+  "number": "67",
+  "slug": "config-store-unusable-on-readonly-medium",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: on the release medium (read-only root, no configuration file on it) lib_config_read() answered NOFILE and lib_config_write() an I/O error; `config get update_url` found nothing, so the update wizard failed at step 3/5 on every boot of the release ISO, and `config set` was refused with a reason about the value; fixed: reads fall back to the compiled defaults, a write that cannot reach a file stays in effect for the session and the command says so; verified on the release ISO (config get/set/list/restore) and by the update chain battery",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：在发布介质上（根只读、其上没有配置文件）lib_config_read() 返回 NOFILE，lib_config_write() 返回 I/O 错误；`config get update_url` 什么都读不到，于是发布 ISO 的每一次启动里更新向导都在第 3/5 步失败，`config set` 被以一条关于取值的理由拒绝；已修复：读取回退到编译默认值，写不到文件的设置在本次会话内有效并由命令如实说明；在发布 ISO 上验证（config get/set/list/restore），并由更新链电池验证"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P1-68-ota-check-empty-receive-window-read-as-timeout-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P1",
+  "number": "68",
+  "slug": "ota-check-empty-receive-window-read-as-timeout",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: ota_update_http_get_body() returned OC_UPDATE_E_TIMEOUT on the first net_recv() window without data (net_recv() answers -1 for \"no data yet\"); the wizard's install step printed \"update: check failed: no response (timeout)\" although the server had answered; fixed: an empty window retries within the 5 s idle budget, only a closed connection ends the receive; verified by the update chain battery (wizard 5/5)",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：ota_update_http_get_body() 在第一个没有数据的 net_recv() 窗口就返回 OC_UPDATE_E_TIMEOUT（net_recv() 对“暂无数据”返回 -1）；向导的安装步骤打印“update: check failed: no response (timeout)”，而服务器其实已经应答；已修复：空窗口在 5 秒空闲预算内重试，只有对端关闭才结束接收；由更新链电池验证（向导 5/5）"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P2-69-atapi-pass-final-after-stalled-reset-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P2",
+  "number": "69",
+  "slug": "atapi-pass-final-after-stalled-reset",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: one boot of the release ISO attached to an A/B disk (the chain battery's command line) registered no cd0: READ CAPACITY failed twice, both recoveries timed out on a drive that stayed busy through its reset, and the pass ended as final because only an unconfirmed selection repeated it; three boots of the same command line around it registered the drive; fixed: a detected drive whose reset stays busy makes the pass repeat (g_atapi_reset_stalled); verified by the boots of the battery and of the release gates",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：一次把发布 ISO 接到 A/B 磁盘的启动（链电池的命令行）没有注册 cd0：READ CAPACITY 两次失败，两次恢复都因驱动器复位后一直忙而超时，而这一趟被当成最终结果，因为只有未确认的选择才会重做；前后同一命令行的三次启动都注册了驱动器；已修复：已检测到而复位后一直忙的驱动器会让这一趟重做（g_atapi_reset_stalled）；由电池与发布门禁的多次启动验证"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P2-70-aml-values-lost-after-selftest-stack-leak-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P2",
+  "number": "70",
+  "slug": "aml-values-lost-after-selftest-stack-leak",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: aml_load_table() did not reset the operand stack, and the self-test that runs at boot leaves it at its depth limit; every Name of the real DSDT then found a full stack and stored no value, so \\_S1..\\_S5 resolved to nothing since the interpreter rewrite of 2026-12-04: `power suspend` answered \"Suspend not supported (ACPI required)\", the ACPI shutdown fell back to the legacy ports and acpitest failed; found by the WP-07 battery's suspend case; fixed: each table load starts with a clean stack and control flags, and the node and value tables hold the Bochs DSDT (256 and 128 slots); verified by acpitest PASS and acpipow (S3, S4, S5 resolved) on the release ISO",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：aml_load_table() 没有重置操作数栈，而开机自检把栈留在深度上限；于是真实 DSDT 的每个 Name 都面对一个满栈、不保存取值，自 2026-12-04 解释器重写以来 \\_S1..\\_S5 解析不出任何东西：`power suspend` 回答“Suspend not supported (ACPI required)”，ACPI 关机退回到旧式端口，acpitest 失败；由 WP-07 电池的挂起用例发现；已修复：每次表加载以干净的栈和控制标志开始，节点表与值表容得下 Bochs DSDT（256 与 128 个槽位）；在发布 ISO 上以 acpitest PASS 与 acpipow（S3、S4、S5 解析成功）验证"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-71-acpitest-reported-passing-interpreter-as-failed-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "71",
+  "slug": "acpitest-reported-passing-interpreter-as-failed",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: acpitest compared the self-test's PASSED count with zero (a 9/9 run printed \"fixture table eval: FAIL\") and handed a NULL element count to aml_package_elements(), which refuses it (\"\\_S5 package eval: FAIL\" for a package that resolves); fixed: the result records the failed count and the count has a place to land; verified by acpitest PASS",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：acpitest 把自检的通过数与零比较（9/9 的运行打印“fixture table eval: FAIL”），并向 aml_package_elements() 传入空的元素计数指针，后者直接拒绝（能解析的 \\_S5 包也打印“\\_S5 package eval: FAIL”）；已修复：结果记录失败数，计数也有了落点；由 acpitest PASS 验证"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-72-three-disk-boot-batteries-stale-after-programs-moved-to-medium-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "72",
+  "slug": "three-disk-boot-batteries-stale-after-programs-moved-to-medium",
+  "status": "Fixed",
+  "note": "WP-11b-realtek-wired-nic-fix5: tools/run_wp07_tests.py, tools/run_ocire_supervised_tests.py and tools/abchain_e2e.py were not run by any gate and not recorded; since the L1-elf-loading rebase their disk-only boots have no L1 programs (\"command not found\" for every program), make_esp_disk.sh computed the GPT header CRC over 512 bytes where the shared decoder verifies HeaderSize, the WP-07 battery cannot sign a package since WP-08 K-05 (a fresh tree generates no key), and the supervised battery expected the pre-2026-11-25 refusal wording of disk_rw_test; fixed: the release ISO rides along as the program medium, the CRC covers 92 bytes, the battery compiles the recovery kernel with a throwaway public key (make OCIRE_ED25519_PUB=...) and restores the committed-anchor build, the wording follows the program; results: WP-07 battery 6/6 (its suspend case is the verification of row 70), chain battery 10/10, supervised battery's embed checks pass with its verify step open (row 73)",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：tools/run_wp07_tests.py、tools/run_ocire_supervised_tests.py 与 tools/abchain_e2e.py 不在任何门禁里运行、也没有记录；自 L1 ELF 加载重构之后它们纯磁盘的启动没有 L1 程序（每个程序都“command not found”），make_esp_disk.sh 把 GPT 头 CRC 算在 512 字节上而共享解码器按 HeaderSize 校验，WP-07 电池自 WP-08 K-05 起无法给包签名（新树不生成密钥），监督电池期待的仍是 2026-11-25 之前 disk_rw_test 的拒绝用语；已修复：发布 ISO 作为程序介质随行，CRC 覆盖 92 字节，电池用一次性公钥编译恢复内核（make OCIRE_ED25519_PUB=...）并在结束后恢复提交锚点的构建，用语跟随程序；结果：WP-07 电池 6/6（其挂起用例即第 70 条的验证），链电池 10/10，监督电池的嵌入检查通过而其验证步骤未结（第 73 条）"
+ },
+ {
+  "new_id": "WP-11b_WP-11b-fix5-P3-73-supervised-verify-syscheck-fails-on-dual-slot-disk-Open",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11b-fix5",
+  "level": "P3",
+  "number": "73",
+  "slug": "supervised-verify-syscheck-fails-on-dual-slot-disk",
+  "status": "Open",
+  "note": "WP-11b-realtek-wired-nic-fix5: after a supervised boot the recovery shell's syscheck prints \"Recovery volume (0xEE + FAT12) ... FAIL\" on the WP-07 dual-slot recovery disk and skips steps 4-10, so the battery's verify boot cannot find \"state SIGNAL_OK\" or \"boots 1\" although the supervisor read the mailbox and the log of the same disk in the supervised boot; OCIRE diagnostics and mailbox state after a supervised session are an independent module (WP-03/WP-07 lineage), outside the causal chain of this package; recorded with its scope, not fixed here",
+  "note_zh": "WP-11b-realtek-wired-nic-fix5：监督启动之后，恢复 shell 的 syscheck 在 WP-07 双槽恢复盘上打印“Recovery volume (0xEE + FAT12) ... FAIL”并跳过第 4–10 步，电池的验证启动因此找不到“state SIGNAL_OK”或“boots 1”，而监督启动里监督者读过同一磁盘的邮箱与日志；监督会话之后的 OCIRE 诊断与邮箱状态属于独立模块（WP-03/WP-07 脉络），不在本包的因果链内；连同范围一并记录，未在此修复"
  }
 ]

@@ -21,7 +21,7 @@
 
 - 系统调用：54（`grep -c '#define SYS_' ocos/services/sysapi/interface/svc_sysapi_syscall.h`，SYS_L1SVC(110) 于 2.0.0 加入）
 
-- 源码行数：**196,521** 行，分布于 898 个文件（README 校验命令；.c/.h/.S，不含生成的数据块）
+- 源码行数：**196,782** 行，分布于 898 个文件（README 校验命令；.c/.h/.S，不含生成的数据块）
 
 2.0.0 是一次破坏性重构，确切表述如下（2.1.0 对 2.0.0 过度概括的说法的更正）：三个驱动家族的 register 钩子（`driver_block_register`、`driver_nic_register`、`driver_snd_register`）从公开的 v1 L1 头文件移入了各家族的内部头文件（`services/*/drv_internal.h`，“internal since 2.0.0”）；驱动与服务现在通过 OC_DRIVER_DECL / OC_SERVICE_DECL 在文件内声明身份；每一类操作命令都移到了 ring-3 服务面；v1 编号服务面上真正删除的只有删除登记表（Part 2d）中的两项。其他 register 类声明（svc_tui_ext.h 的 menus/pages/widgets/...、`watchdog_register`、`signal_register`、`shell_register_builtin`）在 v2 代码树中仍然公开——逐项事实见 Part 2c。有意保留在 L0 的有：内核自检、watchdog、crash 策略控制、内核日志读取（dmesg/logcat/logctl/crashlog/dumpinfo/crashtest）、芯片组诊断、恢复环境文件命令，以及交互会话命令（ssh/sshd）。
 
