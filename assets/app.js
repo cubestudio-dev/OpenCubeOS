@@ -362,9 +362,17 @@
         }
         for (var h = 0; h < (d.history || []).length; h++) {
           var e = d.history[h];
+          /* WP-11b-fix5 (KI-WP11B-52): a row links its ISO only where this
+             site really serves it (the history download area, named by
+             the row's iso_url). Rows without one used to link
+             downloads/opencube-<version>.iso, which answers 404 for every
+             release but the current one - now an explicit non-link. */
           var isoRef = e.iso_url
             ? "<a href='" + e.iso_url + "'>iso</a>"
-            : "<a href='downloads/opencube-" + e.version + ".iso'>iso</a>";
+            : "<span class='nolink' title='" +
+              (window.OC_LANG === "zh" ? "\u8BE5\u7248\u672C\u7684 ISO \u4E0D\u5728\u672C\u7AD9"
+                                        : "the ISO of this release is not on this site") +
+              "'>iso (" + (window.OC_LANG === "zh" ? "\u7AD9\u5185\u65E0" : "not on site") + ")</span>";
           html += "<tr><td class='v'>" + e.version + "</td><td>" + e.date +
                   "</td><td>" + isoRef + "</td><td>" + fmt(e.iso_size) +
                   "</td><td class='sha'>" + e.iso_sha + "</td></tr>";
