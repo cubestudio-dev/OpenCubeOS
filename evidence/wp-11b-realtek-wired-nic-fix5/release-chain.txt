@@ -143,3 +143,27 @@ complete logs are archived outside the public tree; this record states each step
    the correction: the deletion list is replaced unconditionally outside every branch;
    tools/test_publish_site_prune.py runs main() against a fake API in four cases - 4/4 PASS, and 2 FAIL against
    the previous version; the 29 paths were put back on gh-pages and the rule ran for real again: the last section
+12. the correction of row 76, run for real (2026-12-28 / 29, UTC)
+   e6a330fb0 (the corrected rule, its test, the texts of row 76): the first push attempt at 23:29Z could not
+   connect (rc=128; nothing reached the remote - main read back at b8b7ab25e), the retry at 23:32Z rc=0;
+   run 52409151076 success - 17 pushes, 17 runs, all success
+   the 29 dropped paths were put back on gh-pages before the next publish (f1d297ef4307 -> d2dd2c2d8ee8: the
+   same blob ids as in the tree of the fourth publish, 4039 blobs read back, every other path unchanged)
+   the sixth site publish (the tree of e6a330fb0, 23:36 to 23:48Z, 1262 files): "prune deferred: 40 stale
+   path(s) kept - this run uploads 1262 file(s)" (the 29 put back and 11 chunks of the build before), ended with
+   "verified: 4050 blobs, 4039 kept from base, 0 pruned (prune deferred: 40 stale path(s) kept)"; gh-pages
+   d2dd2c2d8ee8 -> 2ad2251d9e40; Pages build "built" 23:49:16Z - the deferral held this time
+   the prune-only run 616 s after that commit (23:58Z): "pruning 40 stale paths (20.4 MB on gh-pages)", "to upload:
+   0 files", "verified: 4010 blobs, 4010 kept from base, 40 pruned"; gh-pages 2ad2251d9e40 -> 02b45d64efed; the
+   tree read back: 40 paths removed, every one a hashed chunk under docs/assets, 1255 pages, 41 download files
+   (31 archived) untouched; Pages build "built" 23:59:37Z
+   final online check (23:52Z, on the site of e6a330fb0): ALL MATCH - the four assets and the ISO .sha256 of the
+   current download area identical to the staged files; the site data files identical to the tree; the pages
+   with the version named HTTP 200; the GitHub Release: 4 assets, every server digest equal to the local file;
+   the report page and the naming pages through the site's domain carry the texts of the corrected tree
+   HEAD of the 41 download paths (23:57Z): 41 of 41 answer 200; the 22 answers with a content-length equal
+   the gh-pages tree; the byte loop-back of the archived files is the one of 21:53Z (their blobs are unchanged
+   in the tree)
+   wiki: tools/sync_wiki.sh - 83 mapped pages, rc 0
+   the push of the commit that carries this record: written outside the public tree (the delivery report and the
+   non-public archive)

@@ -36,3 +36,15 @@ counts only: no word list, no token value, no credential-shaped string and no no
    the shape code or word except three that are the Chinese prose that follows the words "AUTHORIZATION: basic" in
    an earlier closing report; 0 hits of the other classes; 18,018.9 MiB scanned
    the complete transcripts of the scans are archived outside the repository
+10. the tree after the row-76 commits (e6a330fb0) and its site (2026-12-28 / 29)
+   GNU grep with the local full word list (24 terms): every word of the public list occurs in exactly one file,
+   the word list itself; the local-only line: 0 hits (3,806 tracked files); the site as built from e6a330fb0
+   (3,969 files): 0 hits
+   token trace scan, final (tools/audit/token_trace_scan.py, 23:40 to 23:51Z; on the objects and the working tree
+   at e6a330fb0 and the whole working directory of the package): the object store and the working tree of the
+   repository (86,474 items, 13,049.3 MiB), the working-tree files (3,805 items, 37.7 MiB) and the working
+   directory (3,992 items, 4,941.4 MiB; the same two directories excluded): "KNOWN TOKEN VALUES FOUND: none
+   (0 hit(s))"; 279 pattern hits of the class pat-auth (224, 21, 34), every one of the shape code or word except
+   the same three lines of prose; 0 hits of the other classes; 18,028.3 MiB scanned
+   the scans of the publish outputs: the token travels in the header of tools/publish_site.py and
+   scripts/gh_rest.py only; the publish and API dumps under the working directory carry no header

@@ -66,4 +66,6 @@ WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed (found at the rel
   the first version of the rule printed the deferral and still dropped the paths (fifth site publish: "29 pruned
   (prune deferred: 29 stale path(s) kept)"); corrected: the deletion list is replaced unconditionally outside every
   branch; tools/test_publish_site_prune.py runs main() against a fake API - 4/4 PASS (2 FAIL against the previous
-  version); the 29 paths were put back on gh-pages and the rule ran for real again (release-chain.txt, last section)
+  version); the 29 paths were put back on gh-pages and the rule ran for real again: the sixth site publish
+  (1262 files uploaded) "0 pruned (prune deferred: 40 stale path(s) kept)", the prune-only run 616 s after
+  that commit "pruning 40 stale paths" / "40 pruned", only hashed chunks removed, 41 download files intact
