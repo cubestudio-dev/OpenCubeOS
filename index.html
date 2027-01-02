@@ -8,7 +8,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.index">Open Cube OS 3.0.0 - a from-scratch x86_64 kernel that boots into ring 3</title>
-<meta name="description" content="Open Cube OS: a pure L0 service kernel (OCBL bootloader, no shell, no TUI) that boots straight into its ring-3 world - the ush shell with 327 distinct commands (316 registry programs + 12 built-ins). 20 SYS_L1SVC service categories / 239 ops, 54 syscalls, TCP/IP + TLS + SSH, 42 drivers in 7 declared families plus the L0 driver framework, OTA A/B updates. Apache 2.0.">
+<meta name="description" content="Open Cube OS: a pure L0 service kernel (OCBL bootloader, no shell, no TUI) that boots straight into its ring-3 world - the ush shell with 327 distinct commands (316 registry programs + 12 built-ins). 20 SYS_L1SVC service categories / 239 ops, 54 syscalls, TCP/IP + TLS + SSH, 51 drivers in 7 declared families plus the L0 driver framework, OTA A/B updates. Apache 2.0.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2346d977' text-anchor='middle'%3Eoc%3E%3C/text%3E%3C/svg%3E">
 <script>
@@ -52,7 +52,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
       <h1><span data-i18n="hero.h1a">A from-scratch</span><br>
           <span data-i18n="hero.h1b">x86_64 kernel.</span><br>
           <span class="accent" data-i18n="hero.h1c">Boots into ring 3.</span></h1>
-      <p class="tagline" data-i18n-html="hero.tagline"><b>Open Cube OS</b> <span class="oc-ver">3.0.0</span> boots through its own bootloader and kernel (L0), then hands the machine to the default ring-3 application &mdash; the <b><code>ush</code></b> user shell with <b id="stat-cmds">327</b> distinct commands (316 registry programs + 12 ush built-ins, <code>help</code> counted once; 0 hidden; the 9 TUI program folders are not built under CONFIG_TUI=n) riding the SYS_L1SVC service surface. L0 is a pure service kernel: no shell, no commands, no TUI. Not a Linux fork: <b id="stat-lines2">196,782</b> lines of original code, Apache&nbsp;2.0.</p>
+      <p class="tagline" data-i18n-html="hero.tagline"><b>Open Cube OS</b> <span class="oc-ver">3.0.0</span> boots through its own bootloader and kernel (L0), then hands the machine to the default ring-3 application &mdash; the <b><code>ush</code></b> user shell with <b id="stat-cmds">327</b> distinct commands (316 registry programs + 12 ush built-ins, <code>help</code> counted once; 0 hidden; the 9 TUI program folders are not built under CONFIG_TUI=n) riding the SYS_L1SVC service surface. L0 is a pure service kernel: no shell, no commands, no TUI. Not a Linux fork: <b id="stat-lines2">203,991</b> lines of original code, Apache&nbsp;2.0.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="download.html" data-i18n="hero.download">⬇️ Download the ISO</a>
         <a class="btn btn-ghost" href="docs/" data-i18n="hero.docs">Documentation →</a>
@@ -79,14 +79,14 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
     <div class="stat"><div class="n" id="stat-cmds2" data-count="327">327</div><div class="l" data-i18n="stats.commands">commands</div></div>
     <div class="stat"><div class="n" id="stat-ifaces" data-count="239">239</div><div class="l" data-i18n="stats.interfaces">L1SVC ops (20 services)</div></div>
     <div class="stat"><div class="n" id="stat-syscalls" data-count="54">54</div><div class="l" data-i18n="stats.syscalls">syscalls</div></div>
-    <div class="stat"><div class="n" id="stat-lines">196,782</div><div class="l" data-i18n="stats.lines">lines of source</div></div>
+    <div class="stat"><div class="n" id="stat-lines">203,991</div><div class="l" data-i18n="stats.lines">lines of source</div></div>
   </div>
 </section>
 
 <section class="section" id="features">
   <div class="wrap">
     <h2 data-i18n="feat.h2">Features</h2>
-    <p class="sub" data-i18n-html="feat.sub">A real kernel, not a demo: preemptive scheduling, four-level paging, ring-3 processes, a VFS over four filesystems, a full TCP/IP stack with TLS and SSH (client <i>and</i> server), 42 drivers in 7 declared families plus the driver framework, crash dumps, hardware watchdogs, and OTA A/B updates.</p>
+    <p class="sub" data-i18n-html="feat.sub">A real kernel, not a demo: preemptive scheduling, four-level paging, ring-3 processes, a VFS over four filesystems, a full TCP/IP stack with TLS and SSH (client <i>and</i> server), 51 drivers in 7 declared families plus the driver framework, crash dumps, hardware watchdogs, and OTA A/B updates.</p>
     <div class="feat-grid">
       <div class="feat"><div class="k" data-i18n="feat.k.boot">boot</div><h3 data-i18n="feat.boot.h">OCBL - the in-tree bootloader</h3>
         <p data-i18n="feat.boot.p">One ISO boots both firmware paths through OCBL, the self-written bootloader (16&rarr;32&rarr;64-bit long mode, dynamic disk scan) - no GRUB anywhere in the 3.0.0 chain.</p></div>
@@ -113,7 +113,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
       <div class="feat"><div class="k" data-i18n="feat.k.l1">l1</div><h3 data-i18n="feat.l1.h">20 services / 239 ops</h3>
         <p data-i18n="feat.l1.p">The ring-3 surface is the contract: 20 SYS_L1SVC service categories with 239 numbered ops, every operational command class behind one syscall. The v1&rarr;v2 mapping table ships in INTERFACES.md.</p></div>
       <div class="feat"><div class="k" data-i18n="feat.k.drv">l0-drv</div><h3 data-i18n="feat.drv.h">The driver framework</h3>
-        <p data-i18n="feat.drv.p">Add a driver by adding a file: metadata registration, a device tree, power hooks (children-first suspend), hotplug events, failure isolation and a deterministic init order - 42 declared drivers in 7 family names coexist with the framework path.</p></div>
+        <p data-i18n="feat.drv.p">Add a driver by adding a file: metadata registration, a device tree, power hooks (children-first suspend), hotplug events, failure isolation and a deterministic init order - 51 declared drivers in 7 family names coexist with the framework path.</p></div>
     </div>
   </div>
 </section>
