@@ -6,38 +6,30 @@
 
 **A from-scratch x86_64 kernel that boots into ring 3.**
 
-Current release: **3.0.0-WP-11b-realtek-wired-nic-fix5** - the
-fifth supplementary package of the Realtek wired NIC release. It
-closes the items the earlier packages had left open: the PCI bus is
-enumerated before the payload, so the i6300ESB watchdog relay is
-armed on BIOS and UEFI boots; an update-feed fetch carries a
-cache-busting query and the previous release stays downloadable for
-one cycle in a history download area; every PMM bitmap writer runs
-under the IRQ guard; the OCBL menu takes keys under OVMF and its EFI
-flavor drives the legacy IDE slots; `execve` takes an absolute path;
-the keyboard waits of `read` and `SYS_READLINE` block on a timer;
-`kill` answers with the right error codes; the user-pointer,
-`mprotect` and fork-copy paths respect the user window; the gate of
-WP-12 measures 14/14 again. The three disk-boot batteries of the tree
-run again and the defects they found are fixed: the A/B update disk is
-recognized at boot, configuration reads fall back to the compiled
-defaults and a `config set` on the read-only medium holds for the
-session, the update wizard installs, an optical drive whose reset
-stalls is registered after a retry, and the AML interpreter keeps the
-values of the DSDT it loads (the sleep states S3 to S5 resolve). The
-release chain checks the tag against
-the recorded source of its assets, the evidence a report cites and the
-CI granularity record before anything is published; a boundary scan
-stops it on a trace of the working environment, and the public tree
-carries the minimal release evidence only (the complete logs are
-archived outside). Every recorded issue has one id under the issue
-naming of the NAK conventions and is listed in the ledger
-(`tools/audit/issue_ledger.py`: 151 issues, the old ids kept); none is
-left reserved - three environment limits, six items pending on real
-hardware and one open entry are marked as such.
-Environment limits (MSI/MSI-X, multi-queue/RSS, the
-RTL8169/8168/8125/8126/810x generations - QEMU has no model) stay
-**pending verification on real hardware** (真机待验).
+Current release: **3.0.0-WP-11c-wired-nics-other** - the wired
+NIC families beyond Intel and Realtek. Broadcom Tigon3 (BCM57xx / 58xx /
+59xx) gains its full PCI id table and MSI / MSI-X; NetXtreme II (bnx2,
+BCM5706 / 5708 / 5709 copper) runs with its firmware read from
+`/config/firmware/`; NetXtreme II 10G (bnx2x) is detected with its
+firmware file validated and a read-only shared-memory stage (its
+datapath is not implemented and is recorded as an open item).
+Qualcomm Atheros atl1, atl1c, atl1e and alx, Marvell Yukon-2 (sky2,
+43 PCI ids) and Aquantia AQC1xx (atlantic, four ring pairs with RSS
+under MSI-X) are new drivers; the ASIX AX88772 / AX88179 USB family is
+implemented at source level with its transfer interface reserved for
+the USB stack. Every family registers with the driver framework, takes
+MSI / MSI-X through the PCI bus layer where the silicon has it, and
+reports its queues and interrupt mode for diagnostics. QEMU has no
+model for these chips: their datapaths are source-verified against the
+official manual where one is public and otherwise against the hardware
+facts of the Linux drivers (no GPL code copied; the search record, the
+source-compliance proof and the Linux comparison are in
+`docs/reports/`), and they are **pending verification on real
+hardware** (真机待验). The network-stack and throughput suites ran on
+the emulatable devices. The issue ledger (`tools/audit/issue_ledger.py`)
+holds 166 issues, the old ids kept; none is left reserved - four
+environment limits, twelve items pending on real hardware and eight
+open entries are marked as such.
 A pure L0
 service kernel (no shell, no TUI, no IME in L0) with the driver
 framework (device tree, power hooks, hotplug, failure isolation,
