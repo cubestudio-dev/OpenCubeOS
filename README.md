@@ -27,7 +27,7 @@ source-compliance proof and the Linux comparison are in
 `docs/reports/`), and they are **pending verification on real
 hardware** (真机待验). The network-stack and throughput suites ran on
 the emulatable devices. The issue ledger (`tools/audit/issue_ledger.py`)
-holds 166 issues, the old ids kept; none is left reserved - four
+holds 167 issues, the old ids kept; none is left reserved - four
 environment limits, twelve items pending on real hardware and eight
 open entries are marked as such.
 A pure L0

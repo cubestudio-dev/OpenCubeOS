@@ -1990,5 +1990,17 @@
   "status": "Env-Limit",
   "note": "WP-11c-wired-nics-other: QEMU 10.0.13 has no device model for any family of the package (tg3, bnx2, bnx2x, atl1, atl1c, atl1e, alx, sky2, atlantic, ASIX); three paths were tried - (1) qemu-system-x86_64 -device help: only Intel, Realtek, virtio, AMD PCnet and NE2000 models, 0 entries for these vendors; (2) strings of the installed QEMU binary: 0 hits for the family names; (3) a minimal PCI model of our own: the toolchain holds QEMU binary packages only, no source tree to build a model from; the dynamic network-stack and throughput suites therefore ran on the emulatable devices only and every new family is source-verified and marked pending on real hardware",
   "note_zh": "WP-11c-wired-nics-other：QEMU 10.0.13 对本包的任何家族（tg3、bnx2、bnx2x、atl1、atl1c、atl1e、alx、sky2、atlantic、ASIX）都没有设备模型；尝试了三条路径——（1）qemu-system-x86_64 -device help：只有 Intel、Realtek、virtio、AMD PCnet 与 NE2000 型号，这些厂商为 0 项；（2）已安装 QEMU 二进制的字符串：家族名 0 命中；（3）自建最小 PCI 模型：工具链只有 QEMU 的二进制包，没有可用于构建模型的源码树；因此动态网络栈与吞吐套件只在可模拟设备上运行，每个新家族均为源码核对并标注真机待验"
+ },
+ {
+  "new_id": "WP-11b_WP-11c-P3-92-fix5-docs-carry-boundary-words-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11c",
+  "level": "P3",
+  "number": "92",
+  "slug": "fix5-docs-carry-boundary-words",
+  "status": "Fixed",
+  "note": "WP-11c-wired-nics-other: the boundary scan of the tree (tools/audit/scan_privacy.sh) reported 15 real hits - the fix5 closing report, the fix5 history pages (en, zh) and the fix5 release-chain record named the local credential files by their prefix, wrote the words the word list reserves for the working environment, and quoted a TLS library error by its library name; found when the WP-11c release build ran the scan; fixed by neutralising the wording (credential ordinals, 'TLS library recv error', 'working environment', 'non-public repository'); the scan ends with 0 hits again",
+  "note_zh": "WP-11c-wired-nics-other：工作树的边界扫描（tools/audit/scan_privacy.sh）报告 15 处真实命中——fix5 结项报告、fix5 历史页（中英）与 fix5 发布链记录以文件名前缀称呼本地凭据文件、写出了词表为工作环境保留的词语，并以库名引用了一条 TLS 错误；在 WP-11c 发版构建运行扫描时发现；已以中立措辞修复（凭据序号、“TLS 库接收错误”、“工作环境”、“非公开仓库”）；扫描重新以 0 命中结束"
  }
 ]

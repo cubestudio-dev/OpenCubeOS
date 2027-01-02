@@ -25,7 +25,7 @@ complete logs are archived outside the public tree; this record states each step
    20:32:51  2ebae4d69  rc=0  run 52379936792  success
    20:33:58  1fa7f93cf  rc=0  run 52380124791  success
    20:35:05  b5018e98f  rc=0  run 52380316952  success
-   20:36:09  ecc4cd2a4  rc=128  "GnuTLS recv error (-110): The TLS connection was non-properly terminated" - nothing reached the remote
+   20:36:09  ecc4cd2a4  rc=128  "TLS library recv error (-110): The TLS connection was non-properly terminated" - nothing reached the remote
              the sequence stopped by its rule; remote main read back through the API: b5018e98f
    20:38:37  ecc4cd2a4  rc=128  the same error on the retry
    20:41:50  ecc4cd2a4  rc=0  run 52381453837  success   (third attempt, after a 45 s pause)
@@ -45,8 +45,8 @@ complete logs are archived outside the public tree; this record states each step
    pushed 20:53:23Z (rc=0, "[new tag]") after the run of its commit had concluded success; the push carried the tag only
 
 5. Release
-   a first creation attempt with the token whose last4 is nWFk was refused (HTTP 403 on POST /releases); nothing was created
-   created with the token whose last4 is W0F4: id 501462929, tag v3.0.0-WP-11b-realtek-wired-nic-fix5, published
+   a first creation attempt with the credential whose last four digits are nWFk was refused (HTTP 403 on POST /releases); nothing was created
+   created with the credential whose last four digits are W0F4: id 501462929, tag v3.0.0-WP-11b-realtek-wired-nic-fix5, published
    2026-12-28T20:55:02Z, name "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix5 (build 704)"
    assets (server digest = local sha256, read back 4 of 4):
      opencube-3.0.0-WP-11b-realtek-wired-nic-fix5.iso           10,377,216  sha256:86c793751760c14ca81058f521d9fc3b9d1846eda8f8c8a94b86e00ab2a6f613
@@ -56,7 +56,7 @@ complete logs are archived outside the public tree; this record states each step
    the Releases API list (100 per page) read afterwards: first row this release, 0 drafts among the 100 listed
 
 6. the Release body of fix4, corrected (PATCH of the body only; tag, name and the four assets untouched; assets read back unchanged)
-   release id 498172165 (v3.0.0-WP-11b-realtek-wired-nic-fix4), 2026-12-28T20:55:37Z, token last4 W0F4
+   release id 498172165 (v3.0.0-WP-11b-realtek-wired-nic-fix4), 2026-12-28T20:55:37Z, credential last four digits W0F4
      OLD: ... 2 Env-Limit; 107 had an old id ...                         (zh: ... 环境限制 2；其中 107 条有旧编号 ...)
      NEW: ... 2 Env-Limit; 149 issues since 3.0.0-WP-11b-realtek-wired-nic-fix5 - 129 Fixed, 10 Closed, 6 RealHW-Pending,
           3 Env-Limit and 1 Open entry; 107 of them had an old id ...   (zh: ... 自 ... 起 为 149 条：已修复 129、已关闭 10、真机待验 6、环境限制 3、未修 1；其中 107 条有旧编号 ...)
