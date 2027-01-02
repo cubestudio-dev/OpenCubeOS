@@ -1,0 +1,126 @@
+# Release chain record - 3.0.0-WP-11c-wired-nics-other (build 715)
+
+A record of facts and figures, written as the chain ran; the full logs stay outside the
+repository.  Credential values never appear anywhere in it - only the last four characters of the
+one credential the public repository uses (W0F4).
+
+## 1. Pushes - one commit per push, at least 65 seconds apart - and the workflow runs
+
+| Time (UTC) | Commit | Content | Push | Workflow run |
+|---|---|---|---|---|
+| 2027-01-02T19:55:57Z | `0ac9da245` | WP-11c-wired-nics-other: wired NIC families beyond Intel and Realtek (drivers, records, ledger rows 77 to 91, `-Os` for the wired NIC drivers) | rc=0 | 53349825268: success |
+| 2027-01-02T19:57:04Z | `2a7c6aade` | Version 3.0.0-WP-11c-wired-nics-other | rc=0 | 53349946265: success |
+| 2027-01-02T19:58:11Z | `f2ce13b10` | Boundary wording of the fix5 closing documents; ledger row 92 | rc=0 | 53350074196: success |
+| 2027-01-02T19:59:18Z | `cd8d1c1a8` | Release data for 3.0.0-WP-11c-wired-nics-other; site boundary scan scans again (ledger row 93) - the tag commit | rc=0 | 53350200681: success |
+| 2027-01-02T20:07:01Z | `a6e1c93f7` | Site and history data for 3.0.0-WP-11c-wired-nics-other - first attempt: the connection was cut by a receive error of the TLS library; the push helper of this package printed `rc=0` for it because it read the exit status of its output filter instead of git's; its next line, `CI: NO RUN`, showed that nothing had reached the repository.  The helper was corrected to take git's exit status. | not pushed | none |
+| 2027-01-02T20:09:55Z | `a6e1c93f7` | the same commit, pushed again | rc=0 | 53351506572: success |
+
+The author of every commit is `cubestudio-dev <cubestudio@qq.com>`.
+
+## 2. Tag
+
+- `tools/release_checks.py record` ran on the clean release commit (the four assets built there
+  once more; their digests recorded), `tools/release_checks.py tag` passed before anything was
+  pushed: the tag names the commit the four assets were built from, the tree was clean, the four
+  digests had not changed since the gated build.
+- 2027-01-02T20:04:22Z: tag `v3.0.0-WP-11c-wired-nics-other` -> `cd8d1c1a8` pushed (rc=0); the
+  annotated tag object is `9237b1b09e95d3c9890aaca174e8458a4994682c`.
+- Read back: the tag names `cd8d1c1a8956ea5bdd991e973396016a75b308f8`; the workflow run of that
+  commit is 53350200681, success.
+
+## 3. Release
+
+- id 508022588, published 2027-01-02T20:04:35Z, not a draft, not a pre-release; the body is the
+  release note (English and Chinese) with the gate table and the asset digests.
+- First upload attempt: the upload helper of this package built the address of the first asset
+  wrongly (it put the host in front of an address that already carried it) - HTTP 404, no asset
+  written.  The helper was corrected; the existing Release was reused, none was created twice.
+- Four assets uploaded; read back from the service:
+
+| Asset | Bytes | Server digest | Local file |
+|---|---|---|---|
+| `opencube-3.0.0-WP-11c-wired-nics-other.iso` | 10412032 | `sha256:6e3c16e089be0edecd0de963d5884c725e4842867a5cdbe088e9dfac2216b0bb` | equal |
+| `ocse-3.0.0-WP-11c-wired-nics-other.iso` | 6658048 | `sha256:2e705ca5757ab0e69c58c17f19d55d04efaf4f602806df1ec1cc2f1fba1928d8` | equal |
+| `opencube-3.0.0-WP-11c-wired-nics-other-src.zip` | 18938721 | `sha256:28afbe4b7437c1ec502c40d0ea0bffb7d6fb07ef58bb24159159ee502164f3ed` | equal |
+| `opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz` | 1257313 | `sha256:1c8bf2fa1bd74c774fbf40b027b768a7b7aed981877ce59aa12b6de8e60cb90a` | equal |
+
+## 4. Site (gh-pages)
+
+- First publish, from the tree of `a6e1c93f7`: gh-pages `02b45d64e` -> `382c164e1` (1309 entries in
+  one tree batch; 4061 blobs, 4010 kept from the base, 0 pruned).  The tree interface answered
+  `Server Error` twice; the publish tool retried and the third answer was accepted.
+- Pages build run 53353197453 on `382c164e1`: success.  The live site named version
+  3.0.0-WP-11c-wired-nics-other, build 715, date 2027-01-02 (`assets/site-data.js`).
+
+## 5. Download area of the site
+
+- The five files of the release written as blobs - the two ISOs, the source zip, the update
+  package and the checksum file of the main ISO (`6e3c16e0...  opencube-3.0.0-WP-11c-wired-nics-other.iso`):
+  gh-pages `d492362d0`; read back: 5 of 5 paths present with the blob ids and sizes sent.  A note on
+  the writing helper: its first dry run had already sent the five blobs before it stopped (they were
+  unreferenced - in no tree - until the real run wrote the tree; a defect of the helper's dry-run
+  mode, corrected before the real run; the blobs hold the release assets, which the Release
+  publishes anyway).
+- `tools/archive_downloads.py 3.0.0-WP-11b-realtek-wired-nic-fix5 3.0.0-WP-11c-wired-nics-other`:
+  gh-pages `17be99772` - the five files of the previous release copied into
+  `downloads/archive/3.0.0-WP-11b-realtek-wired-nic-fix5/` (the same blobs) and kept under
+  `downloads/` for one more release cycle (the dual naming of K-03); the five dual-named copies of
+  the release before it removed.  History area now: 36 paths in 8 versions; current area: 10 files.
+- The history download table of the download page (`#arch-table`) had listed 26 rows of 6 versions
+  while the area held 31 paths of 7 versions - it was not regenerated when the previous release
+  became current (ledger row 94).  Regenerated from the gh-pages tree and the Releases list: 36
+  rows, the 26 earlier rows unchanged; the subtitle (English and Chinese) corrected.  Published
+  with the closing commit.
+
+## 6. Online check after the first site publish (2027-01-02T20:37:59Z)
+
+- remote HEAD `a6e1c93f7` = local HEAD; the tag names `cd8d1c1a8`, its workflow run: success;
+  the author of every commit since the previous tag: `cubestudio-dev <cubestudio@qq.com>`
+- gh-pages head `17be99772`, Pages build run 53353674682: success
+- the four assets in the download area: HTTP 200, byte-identical to the staged files; the checksum
+  file identical to the generated one
+- `update.json` and `update-v2.json`: the two copies in the tree byte-identical;
+  `assets/site-data.js`, `assets/history-data.js`, `update.json`, `update-v2.json` on the site
+  identical to the files of the tree; `update.json` names version 3.0.0-WP-11c-wired-nics-other,
+  build 715
+- pages 200 and carrying the version string: the Docs history pages of this release (English and
+  Chinese), the history index, the root README, the site data; the ledger page 200 and carrying
+  the id of row 78.  Not online at that time: the closing report page (404 until the closing
+  commit) and the regenerated download table (the page linked 26 of the 36 archived paths).
+- the figures of `site-data.js` against `docs/data/*.json`: commands 327, L1SVC categories 20,
+  L1SVC ops 239, interface declarations 127, lines 203,991, files 910 - each stated
+- Release: 4 assets, server digests equal to the local files
+- history download area: 36 paths, HTTP 200 for 36; the five dual-named copies of the previous
+  release: HTTP 200
+- wiki repository head `384c90b5982f83e71fbceff2b923465cf5b108b4`
+- the release ISO's update loop (`tools/fix1_checkupdate_e2e.py`): `Current version is up to date.`
+  in BIOS and in UEFI mode, no package offered - PASS in both modes
+
+## 7. Wiki
+
+`tools/sync_wiki.sh`: 83 mapped pages, 578 wiki-internal links checked, 0 dead; 166 pages pushed
+(Chinese canonical + English variants); the head of the wiki repository after the push:
+`384c90b5982f83e71fbceff2b923465cf5b108b4`.  The credential travelled only in the git
+configuration of the process (one extra header), never on a command line.
+
+## 8. Credential trace scan (read-only; the values are never printed)
+
+`tools/audit/token_trace_scan.py` over the object store and the working tree of the public
+repository, the built assets and the local evidence directory: 96,051 + 3,821 + 8 + 32 items,
+15,010 MiB of content.  The two credential values known locally: 0 occurrences.  The hits the tool
+lists are keyword shapes in documents and tool sources (an `Authorization` header with a scheme,
+quoted in tool sources and in ledger notes as a command shape that names a variable - never a
+value); the three hits of shape "literal" in old versions of the fix5 closing report are the nine
+Chinese characters that follow the word "bearer" in a sentence (27 bytes), read as one string by
+the scanner - not a credential.
+
+## 9. Boundary scans of the release tree
+
+- tree: `tools/audit/scan_privacy.sh` - real hits total = 0 (after the wording of the fix5 closing
+  documents was neutralised, ledger row 92)
+- site: `tools/audit/scan_internal_env.sh --root website/out` - 3790 files scanned, 0 hits (after
+  the fix of ledger row 93)
+
+## 10. The closing
+
+Written by the commits after the closing report; see the last section of this file.

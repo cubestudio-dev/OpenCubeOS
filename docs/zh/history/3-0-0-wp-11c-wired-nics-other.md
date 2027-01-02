@@ -25,8 +25,8 @@ Intel 与 Realtek 之外的有线网卡家族（`WP-11c-wired-nics-other`，WP-1
 - **ASIX AX88772 / AX88179**：源码级实现，传输接口为 USB 栈预留（第 88 条）。
 - **旧的"other"驱动**不再注册永远无法传递帧的 AR81xx / Yukon 网卡（第 77 条，已修复）。
 - **依据**：有公开手册处为 A 级，否则为 B 级（Linux 6.12.124 的硬件事实；未复制 GPL 代码）；查找记录、源码合规证明与 Linux 驱动对比见 `docs/reports/`。
-- **发现并修复的两处发布链缺陷**（第 92、93 条）：fix5 收尾文档带有 15 处边界扫描保留词；站点边界扫描没有扫描任何文件。
-- **问题台账**共 168 条，旧编号保留（已修复 134、已关闭 10、真机待验 12、环境限制 4、未修 8）。
+- **发现并修复的三处发布链缺陷**（第 92、93、94 条）：fix5 收尾文档带有 15 处边界扫描保留词；站点边界扫描没有扫描任何文件；下载页的历史下载表在 fix5 发版时没有重新生成。
+- **问题台账**在发版提交时共 168 条，写本页时 169 条（第 94 条在 Tag 之后发现并修复），旧编号保留（已修复 135、已关闭 10、真机待验 12、环境限制 4、未修 8）。
 
 **仅在 QEMU 上验证**：可模拟网卡（`e1000`、`rtl8139`）为动态验证；新家族为源码核对，真机待验。
 
@@ -36,6 +36,16 @@ Intel 与 Realtek 之外的有线网卡家族（`WP-11c-wired-nics-other`，WP-1
 - 在 Tag 所在的树上从头重建四组件：`make all`、`ocbl-bios`、`ocse-elf`、`ocire-kernel`，各 0 error 0 warning。
 - 发行 ISO 上的回归链：L1 电池在 pc、q35 与 `rtl8139` 上各 33/33；严格矩阵四轨全绿；全量门禁在 e1000 与 `rtl8139` 上各 35/35；DHCP、ARP、DNS、ICMP、HTTP（wget）；抓取帧的 UDP 校验和全部有效；64 MiB 与 4 × 16 MiB 字节校验各 100%；HTTPS 8/8；SSH ALL PASS；dhtest 5/5。
 - 发布链：四个提交逐个推送，各有一次 `success` 工作流运行（53349825268、53349946265、53350074196、53350200681）；推送 Tag 之前 `release_checks.py record` / `tag` 通过；Release 的四个资产的服务端摘要与本地文件相等。
+- 发行构建脚本的那次运行通过了前四道门禁（干净构建、可复现检查、引导门禁、深度门禁），在发布数据一步因历史数据检查过期而停止；其余步骤逐项运行并记录（`evidence/wp-11c-wired-nics-other/release-build.txt`）。在收尾提交上的从头到尾的一次完整运行记录在 `evidence/wp-11c-wired-nics-other/release-chain.txt` 第 10 节。
+
+## Tag 之后（收尾）
+
+- Tag 之后的提交只含文档、站点数据与工具——`0ac9da245` 之后系统源码没有改动；四个资产即 Tag 所在提交的资产。
+- 官网：以 `a6e1c93f7` 的树发布（gh-pages `382c164e1`；Pages 构建运行 53353197453 success）；线上站点写明本版本与构建号。
+- 下载区：本版五个文件写入 `downloads/`；上一版的文件复制到历史下载区，并按其 `downloads/` 名称再保留一个发版周期（`tools/archive_downloads.py`）；历史区现为 8 个版本 36 条路径。
+- 发行 ISO 的更新回环：在 QEMU 中启动（BIOS 与 UEFI），对线上更新源执行 `checkupdate`，两种模式均回答 `Current version is up to date.`。
+- 线上核对、Wiki 同步、凭据痕迹扫描（扫描 15,010 MiB，两枚凭据的值出现 0 次）与边界扫描：`evidence/wp-11c-wired-nics-other/release-chain.txt` 与 `release-boundary-scan.txt`。
+- 结项报告：`docs/reports/WP-11c-wired-nics-other-结项报告.md`（中文），含如实申报——bnx2x 数据通路未实现、台账中的未修项，以及只在模拟器中运行过的部分。
 
 ## 资产
 

@@ -25,8 +25,8 @@ The wired NIC families beyond Intel and Realtek (`WP-11c-wired-nics-other`, the 
 - **ASIX AX88772 / AX88179**: source level, the transfer interface reserved for the USB stack (row 88).
 - **The legacy "other" driver** no longer registers AR81xx / Yukon cards that could never pass a frame (row 77, Fixed).
 - **Basis**: A level where a manual is public, otherwise B level (the hardware facts of Linux 6.12.124; no GPL code copied); the search record, the source-compliance proof and the Linux comparison are in `docs/reports/`.
-- **Two release-chain defects found and fixed** (rows 92, 93): the fix5 closing documents carried 15 words the boundary scan reserves; the site boundary scan scanned no file.
-- **The issue ledger** holds 168 issues with their old ids (134 fixed, 10 closed, 12 pending on real hardware, 4 environment limits, 8 open).
+- **Three release-chain defects found and fixed** (rows 92, 93, 94): the fix5 closing documents carried 15 words the boundary scan reserves; the site boundary scan scanned no file; the history download table of the download page had not been regenerated at the fix5 release.
+- **The issue ledger** holds 168 issues at the release commit, 169 when this page was written (row 94 was found and fixed after the tag) - 135 fixed, 10 closed, 12 pending on real hardware, 4 environment limits, 8 open.
 
 **Verified on QEMU only**: the emulatable NICs (`e1000`, `rtl8139`) dynamically; the new families are source-verified and pending verification on real hardware.
 
@@ -36,6 +36,16 @@ The wired NIC families beyond Intel and Realtek (`WP-11c-wired-nics-other`, the 
 - Four components rebuilt from scratch on the tagged tree: `make all`, `ocbl-bios`, `ocse-elf`, `ocire-kernel`, 0 errors and 0 warnings each.
 - Regression chain on the release ISO: L1 battery 33/33 on pc, q35 and `rtl8139`; strict matrix four tracks GREEN; full gate 35/35 on e1000 and on `rtl8139`; DHCP, ARP, DNS, ICMP, HTTP (wget); UDP checksums valid in the captured frames; 64 MiB and 4 × 16 MiB byte verification 100%; HTTPS 8/8; SSH ALL PASS; dhtest 5/5.
 - Release chain: four commits pushed one per push, each with a `success` workflow run (53349825268, 53349946265, 53350074196, 53350200681); `release_checks.py record` / `tag` passed before the tag was pushed; the Release holds the four assets with server digests equal to the local files.
+- The release build script's run passed its first four gates (clean build, reproducible check, boot gates, deep gates) and stopped at the release-data step on a stale history-data check; the remaining steps were run one by one and recorded (`evidence/wp-11c-wired-nics-other/release-build.txt`).  An end-to-end run at the closing commit is recorded in `evidence/wp-11c-wired-nics-other/release-chain.txt`, section 10.
+
+## After the tag (closing)
+
+- Commits after the tag carry documents, site data and tooling only - no system source changed after `0ac9da245`; the four assets are those of the tag commit.
+- Site: published from the tree of `a6e1c93f7` (gh-pages `382c164e1`; Pages build run 53353197453 success); the live site names this version and build.
+- Download area: the five files of the release written into `downloads/`; the files of the previous release copied into the history download area and kept under their `downloads/` names for one more release cycle (`tools/archive_downloads.py`); the history area holds 36 paths of 8 versions.
+- The release ISO's update loop: booted in QEMU (BIOS and UEFI), `checkupdate` against the live update source answers `Current version is up to date.` in both modes.
+- Online check, wiki sync, credential trace scan (0 occurrences of the two credential values in 15,010 MiB scanned) and boundary scans: `evidence/wp-11c-wired-nics-other/release-chain.txt` and `release-boundary-scan.txt`.
+- The closing report: `docs/reports/WP-11c-wired-nics-other-结项报告.md` (Chinese), with the honest declarations - the bnx2x datapath not implemented, the open items of the ledger and what ran only in the emulator.
 
 ## Assets
 

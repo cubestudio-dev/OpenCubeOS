@@ -1,0 +1,36 @@
+# Boundary scan record - WP-11c-wired-nics-other
+
+A record of facts; the scan outputs themselves are not kept here.  Written at the closing of the
+package.
+
+## What the scans look for
+
+- `tools/audit/scan_privacy.sh`: the word list `tools/audit/internal-env-words.txt` (the words the
+  public surfaces reserve for the working environment, the credential type prefix, internal
+  document names, the assistant-perspective words).  A hit outside the tool definitions stops a
+  release build.  The name of the non-public repository is not in the shipped list; the scans of
+  this package passed it as a local `--words` extension (the shipped list plus that one line) -
+  the extension file lives outside every repository.
+- `tools/audit/scan_internal_env.sh --root <dir>`: the same list over a built site tree.
+- `tools/audit/token_trace_scan.py`: the values of the credentials known locally (never printed)
+  over a repository's object store and working tree; keyword-shaped hits are listed by shape.
+
+## Results
+
+| Surface | Tool | Result |
+|---|---|---|
+| public tree, release commit `cd8d1c1a8` | `scan_privacy.sh` | real hits 0 |
+| public tree, release commit | `scan_internal_env.sh --root website/out` (site built from `a6e1c93f7`) | 3790 files scanned, 0 hits (after the fix of ledger row 93; the first run of the release build had scanned 0 files) |
+| public tree, closing tree (with the local word extension) | `scan_privacy.sh --words <extension>` | real hits 0 (45 self-references inside the scanner tools) |
+| public repository: object store and working tree, built assets, local evidence directory | `token_trace_scan.py` | 15,010 MiB scanned; the two credential values: 0 occurrences (`release-chain.txt`, section 8) |
+
+The closing site (built from the closing commit) is scanned by the release build run recorded in
+`release-chain.txt`, section 10.
+
+## Rules the public records follow
+
+- no credential value, no home path, no host name of the working environment, no non-public
+  repository name, no internal document title;
+- no manual, no full log, no serial transcript, no console capture, no specification text - the
+  public evidence directory holds record files only;
+- the specification of the package is named by file name and checksum only.

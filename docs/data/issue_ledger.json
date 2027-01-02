@@ -2014,5 +2014,17 @@
   "status": "Fixed",
   "note": "WP-11c-wired-nics-other: the site boundary scan of the release build (tools/audit/scan_internal_env.sh --root website/out) scanned 0 files and reported 0 hits - website/out is ignored by .gitignore, so the ignore list built with `git ls-files --others --ignored` from that directory named every file of it and each was skipped; found when the WP-11c release run printed files_scanned=0 with 3981 files present; fixed: the ignore list applies only when the scanned root is the repository root, a built output inside the tree is scanned file by file; the real scan of the WP-11c site: 3784 files, 0 hits",
   "note_zh": "WP-11c-wired-nics-other：发版构建的站点边界扫描（tools/audit/scan_internal_env.sh --root website/out）扫描了 0 个文件并报告 0 命中——website/out 被 .gitignore 忽略，于是从该目录用 `git ls-files --others --ignored` 建立的忽略清单列出了它的每一个文件，逐个被跳过；在 WP-11c 发版运行打印 files_scanned=0 而目录里有 3981 个文件时发现；已修复：忽略清单只在扫描根即仓库根时生效，树内的构建产物逐文件扫描；WP-11c 站点的实际扫描：3784 个文件，0 命中"
+ },
+ {
+  "new_id": "WP-11b_WP-11c-P3-94-download-page-history-table-stale-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11c",
+  "level": "P3",
+  "number": "94",
+  "slug": "download-page-history-table-stale",
+  "status": "Fixed",
+  "note": "WP-11c-wired-nics-other: the history download table of website/download.html (#arch-table) listed 26 rows of 6 versions and its subtitle said \"six earlier releases\", while the history download area of gh-pages held 31 paths in 7 versions - when 3.0.0-WP-11b-realtek-wired-nic-fix5 became current, tools/archive_downloads.py copied the five files of fix4 into downloads/archive/ but the page was not regenerated; found when the WP-11c release archived fix5 (36 paths in 8 versions); fixed: the rows are generated from the gh-pages tree and the Releases list and written into the page (36 rows; the 26 earlier rows unchanged), and the subtitle (en, zh) names eight releases and states the rule instead of one release",
+  "note_zh": "WP-11c-wired-nics-other：官网下载页的历史下载表（website/download.html 的 #arch-table）只列了 6 个版本 26 行，副标题写着“六个较早版本”，而 gh-pages 的历史下载区实际有 7 个版本 31 条路径——3.0.0-WP-11b-realtek-wired-nic-fix5 成为当前版本时，tools/archive_downloads.py 把 fix4 的五个文件写入了 downloads/archive/，页面却没有重新生成；在 WP-11c 发版归档 fix5 时发现（归档后为 8 个版本 36 条路径）；已修复：表格行由 gh-pages 树与 Releases 列表生成后写入页面（36 行；此前的 26 行不变），副标题（中英）改为八个版本并陈述规则，不再点名某一个版本"
  }
 ]

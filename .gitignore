@@ -99,3 +99,8 @@ evidence/wp-11b-fix4/ledger/*
 !evidence/wp-11b-realtek-wired-nic-fix5/
 evidence/wp-11b-realtek-wired-nic-fix5/*
 !evidence/wp-11b-realtek-wired-nic-fix5/*.txt
+# WP-11c-wired-nics-other: the record files only (README.md and the *.txt records)
+!evidence/wp-11c-wired-nics-other/
+evidence/wp-11c-wired-nics-other/*
+!evidence/wp-11c-wired-nics-other/*.txt
+!evidence/wp-11c-wired-nics-other/README.md

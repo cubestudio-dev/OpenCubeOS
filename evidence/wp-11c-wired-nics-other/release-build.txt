@@ -1,0 +1,69 @@
+# Release build record - 3.0.0-WP-11c-wired-nics-other (build 715)
+
+A record of facts and figures; the full logs stay outside the repository.
+Written at the closing of the package WP-11c-wired-nics-other.
+
+## The release commit
+
+- tag `v3.0.0-WP-11c-wired-nics-other` -> `cd8d1c1a8956ea5bdd991e973396016a75b308f8`
+- build id: `git rev-list --count` = 694 at the tag commit, + 21 (`OC_KERNEL_BUILD_OFFSET`, Makefile) = 715
+- the four assets were built from this commit (`dist/asset-source-3.0.0-WP-11c-wired-nics-other.txt`:
+  commit `cd8d1c1a8`, dirty 0, commits 694, build 715)
+- `tools/release_checks.py record` ran on the clean release commit before the tag was created;
+  `tools/release_checks.py tag` passed before the tag was pushed (the tag names the commit the
+  four assets were built from)
+
+## `tools/build_release.sh 3.0.0-WP-11c-wired-nics-other --deep` (the release run)
+
+The run started on the tree of `f2ce13b10` (build 714; from that commit to the release commit only
+release data and tooling changed, no system source), before the release data of this version existed.
+
+- `[1/6] clean build (make all)`: 0 errors, 0 warnings
+- `[2/6] reproducible-check`: PASS - ELF byte-identical across two clean builds
+- `[3/6] boot gates`: BIOS boot gate PASS (banner + L1 program run); UEFI boot gate (q35) PASS
+  (banner + L1 program run); eight checks on each track: prompt reached, banner lines, boot chain
+  marker OCRMECL, L1 programs on the medium, real root medium mounted, L1 program `hello` ran,
+  uname names the release, no kill/panic text
+- `[4/6] deep gates`: full regression gate 35/35; WP-12 watchdog_logging E2E 14/14 scenarios PASS
+- `[5/6] release data`: the run stopped here with EXIT=1 at `gen_history_data --check: STALE` - the
+  website history data did not match the release index and the summaries yet (the row of this
+  release is written by its closing). The steps from here on were run one by one; their results
+  are the next four lines and `release-regression.txt`.
+- `[6/6] placeholder gate` (run on its own): placeholder check PASS - no marker in 356 file(s) in
+  scope (6 sentence(s) exempt by `tools/placeholder_allow.txt`)
+- CI record (run on its own): `release_checks: CI granularity record matches 1 workflow file(s)`
+- boundary scan of the tree (run on its own): `tools/audit/scan_privacy.sh` - real hits total = 0
+- site build (run on its own): every page rendered; the site boundary scan
+  (`tools/audit/scan_internal_env.sh --root website/out`) of the first run scanned 0 files because
+  the built directory was skipped as a whole (ledger row
+  `WP-11b_WP-11c-P2-93-site-boundary-scan-scanned-no-files-Fixed`, fixed in the release commit);
+  after the fix: 3790 files scanned, 0 hits
+
+The script was not run again end to end on the release commit; the closing report states this
+and records the end-to-end run made at the closing.
+
+## Four components rebuilt from scratch on the release tree (`cd8d1c1a8`, build 715)
+
+Counted in the logs of each build: lines with `warning:` or `[-W`, lines with `error:` or an
+undefined reference.
+
+| Build | Errors | Warnings | Result |
+|---|---|---|---|
+| `make all` | 0 | 0 | EXIT=0 - `opencube.iso`, source zip, update package |
+| `make ocbl-bios` | 0 | 0 | EXIT=0 - `stage1_mbr.bin` (512 bytes, disk flavor) |
+| `make ocse-elf` | 0 | 0 | EXIT=0 - `ocse` elf 872440 bytes |
+| `make ocire-kernel` | 0 | 0 | EXIT=0 - `ocire.elf` 510032 bytes |
+| `make ocse-iso` | 0 | 0 | completed - `ocse.iso` 6658048 bytes (the log carries no exit line) |
+| `make src-ota` | 0 | 0 | completed - update package and source zip (the log carries no exit line) |
+
+Kernel image budget: `__end_of_kernel` = 0x3FB000 against the linker limit 0x400000, with the
+drivers of this package and the Intel and Realtek wired NIC drivers compiled at `-Os`.
+
+## Version consistency
+
+- `tools/check_version_parity.sh`: the kernel banner, the installer (OCIRE) and the update manifest
+  name the same version and build id (run at the closing; see `release-chain.txt`)
+- the release ISO booted in QEMU (BIOS and UEFI): `uname -a` prints
+  `Open Cube OS 3.0.0-WP-11c-wired-nics-other x86_64`; `checkupdate` against the live update
+  source answers `Current version is up to date.` in both modes and offers no package
+  (`tools/fix1_checkupdate_e2e.py`, PASS in both modes)

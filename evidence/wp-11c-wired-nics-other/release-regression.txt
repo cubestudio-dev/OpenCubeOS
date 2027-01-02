@@ -1,0 +1,75 @@
+# Release regression record - 3.0.0-WP-11c-wired-nics-other (build 715)
+
+A record of facts and figures from the runs on the release ISO; the full logs and the captured
+frames stay outside the repository.  Written at the closing of the package WP-11c-wired-nics-other.
+
+## What was run, and on what
+
+- Medium: `opencube-3.0.0-WP-11c-wired-nics-other.iso`, sha256
+  `6e3c16e089be0edecd0de963d5884c725e4842867a5cdbe088e9dfac2216b0bb` (the Release asset), build 715.
+- Emulator: QEMU 10.0.13 (TCG), machines `pc` and `q35`, firmware SeaBIOS (BIOS) and OVMF (UEFI).
+- Network devices: the two QEMU has a model for - `e1000` and `rtl8139`.  The chip families of this
+  package (tg3, bnx2, bnx2x, atl1, atl1c, atl1e, alx, sky2, atlantic, ASIX AX88772 / AX88179) have
+  no QEMU model and no hardware was available: their drivers are verified at source level (the
+  records are in `docs/reports/`) and are pending verification on real hardware - ledger rows 78,
+  79, 80, 84, 86 and 88.  Nothing of this package's new driver code ran on a real device.
+- The runs were made on 2027-01-02, before the release commit was pushed; the ISO is the file the
+  Release holds (digest above).
+
+## The chain (one script run; every step below is one step of it)
+
+| Step | Device / machine | Result |
+|---|---|---|
+| L1 battery (`tools/l1_regression_ush.py`) | pc, e1000 | 33/33 OK, 0 failures |
+| L1 battery | q35, e1000 | 33/33 OK, 0 failures |
+| L1 battery | pc, rtl8139 | 33/33 OK, 0 failures |
+| Strict boot matrix (`tools/test_strict.sh`) | pc + q35, BIOS + UEFI | ALL FOUR TRACKS GREEN under `-cpu qemu64,enforce -boot strict=on`; on each: prompt reached, banner lines, boot chain marker OCRMECL, L1 programs on the medium, real root medium mounted, L1 program `hello` ran, uname names the release, no kill/panic text |
+| Protocols (`tools/qemu_runner.py`, 13 commands) | rtl8139 | see "Protocols" below - all answered |
+| Throughput, one stream of 64 MiB (`nic_thru`) | rtl8139 | `stream 0 seed=4660 rx=67108864 want=67108864 corrupt=0 PASS` - byte verification 100% |
+| Throughput, four streams of 16 MiB | rtl8139 | streams 0 to 3 each `rx=16777216 want=16777216 corrupt=0 PASS` (seeds 4660 to 4663); `TOTAL rx=67108864 bytes corrupt=0` - byte verification 100% |
+| HTTPS E2E (`tools/run_fix4_https_e2e.py`) | rtl8139 | 8/8 HTTPS E2E checks passed |
+| SSH E2E (`tools/ssh_g11a_e2e.py`) | rtl8139 | five checks PASS, `[g11a] ALL PASS` |
+| DHCP server test (`dhtest`) | rtl8139 | 5/5 correctness tests passed |
+| Full regression gate (`tools/run_fix4_regression.py`) | e1000 | 35/35 checks passed, 0 failed |
+| Full regression gate | rtl8139 | 35/35 checks passed, 0 failed |
+
+Two steps of the first run of the chain did not pass and were re-run after the cause was removed;
+both causes were in the environment, not in the system:
+
+- the strict matrix of the first run answered RED on every track with an empty transcript - the
+  emulator was given a wrong firmware directory and produced no serial output; with the right
+  directory the matrix ran as in the table;
+- the SSH E2E of the first run stopped at once - its Python dependency (paramiko) was not
+  installed; installed into a local directory, the suite ran as in the table.
+
+The rates the throughput tool prints (16.0 and 21.3 MiB/s over the whole transfer under TCG) are
+what the emulator achieved; they say nothing about hardware and are not a target.
+
+## Protocols on the emulated NIC (rtl8139), from the transcript
+
+- `dhcp`: `DHCP success: IP=10.0.2.15`, DNS 10.0.2.3
+- `arp`: the ARP cache answered (31 characters returned)
+- `dns example.com`: `A: 104.20.23.154`
+- `ping 10.0.2.2`: four `reply received`
+- `wget http://10.0.2.2:8899/`: `Connected.` ... `Saved 17960 bytes to /tmp/index.html`
+- `tcpstats`: `TCP reliability stats:` (no active TCP connections at the time of the query)
+- UDP checksums of the frames the emulator captured during the run (`guest_net.pcap`, 2916 bytes,
+  read by a script of the closing step that walks the frame headers):
+  `frames=5 bad_ip=0 bad_l4=0` - one ARP frame and four IP/UDP frames, every IP and UDP checksum
+  valid, no VLAN frame, no TSO burst
+
+Three lines of the boot output on every run read `FAIL`: `P2SB bridge`, `PCH GPIO controller` and
+`PCH SPI flash controller` - the kernel's controller probe table (WP-09b) lists the controllers it
+does not drive; the same three lines appear in the records of the earlier releases.
+
+## Screenshots
+
+Console captures of the release ISO (SeaBIOS and OVMF): the banner, `uname -a` and an L1 program
+(`hello from userspace`).  Kept with the records of the package, not in this tree.
+
+## Update loop of the release ISO
+
+`tools/fix1_checkupdate_e2e.py` boots the release ISO with user-mode networking and runs
+`checkupdate` against the live update source of the site: `Current version is up to date.` in BIOS
+and in UEFI mode, no package offered (`stale-offered=False`), `uname` names the release - PASS in
+both modes (run after the first site publish of this release).
