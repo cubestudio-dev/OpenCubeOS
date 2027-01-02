@@ -7,13 +7,13 @@
      Do not hand-edit the tables; edit the generator or the
      surface headers instead. -->
 
-# Open Cube OS 接口参考（3.0.0-WP-11b-realtek-wired-nic-fix5）
+# Open Cube OS 接口参考（3.0.0-WP-11c-wired-nics-other）
 
 下列每一项都在生成时从真实代码树中提取：L0 命令声明直接来自 OC_SHELL_CMD 调用点；ring-3 命令面来自内嵌程序注册表抓取（--l1-registry，一条命令 = 一个应用 = 一个 ocos/l1apps/ 目录）以及 ocos/services/sysapi/interface/svc_sysapi_l1svc.h，内核侧声明来自各服务头文件。用 `make api-docs` 重新生成。
 
 - v1.0.0 命令（兼容基线）：**233** - 全部映射如下，无一丢弃
 
-- 3.0.0-WP-11b-realtek-wired-nic-fix5 的命令归属：**共 327 个** = L0 恢复 shell 中 0 个 + ring-3 注册表应用（ocos/l1apps/）316 个 + ush 内建 11 个
+- 3.0.0-WP-11c-wired-nics-other 的命令归属：**共 327 个** = L0 恢复 shell 中 0 个 + ring-3 注册表应用（ocos/l1apps/）316 个 + ush 内建 11 个
 
 - L1SVC 服务面：**20 个类别 / 239 个编号操作**
 
@@ -21,7 +21,7 @@
 
 - 系统调用：54（`grep -c '#define SYS_' ocos/services/sysapi/interface/svc_sysapi_syscall.h`，SYS_L1SVC(110) 于 2.0.0 加入）
 
-- 源码行数：**196,782** 行，分布于 898 个文件（README 校验命令；.c/.h/.S，不含生成的数据块）
+- 源码行数：**203,991** 行，分布于 910 个文件（README 校验命令；.c/.h/.S，不含生成的数据块）
 
 2.0.0 是一次破坏性重构，确切表述如下（2.1.0 对 2.0.0 过度概括的说法的更正）：三个驱动家族的 register 钩子（`driver_block_register`、`driver_nic_register`、`driver_snd_register`）从公开的 v1 L1 头文件移入了各家族的内部头文件（`services/*/drv_internal.h`，“internal since 2.0.0”）；驱动与服务现在通过 OC_DRIVER_DECL / OC_SERVICE_DECL 在文件内声明身份；每一类操作命令都移到了 ring-3 服务面；v1 编号服务面上真正删除的只有删除登记表（Part 2d）中的两项。其他 register 类声明（svc_tui_ext.h 的 menus/pages/widgets/...、`watchdog_register`、`signal_register`、`shell_register_builtin`）在 v2 代码树中仍然公开——逐项事实见 Part 2c。有意保留在 L0 的有：内核自检、watchdog、crash 策略控制、内核日志读取（dmesg/logcat/logctl/crashlog/dumpinfo/crashtest）、芯片组诊断、恢复环境文件命令，以及交互会话命令（ssh/sshd）。
 
@@ -47,7 +47,7 @@
 
 内建命令：`alias`、`bg`、`cd`、`env`、`exit`、`export`、`fg`、`history`、`jobs`、`set`、`unalias`。
 
-## Part 1c - v1.0.0 -> 3.0.0-WP-11b-realtek-wired-nic-fix5 命令映射（233 行）
+## Part 1c - v1.0.0 -> 3.0.0-WP-11c-wired-nics-other 命令映射（233 行）
 
 兼容约定：每一个 1.0.0 命令及其现在的位置。`L0` = 恢复 shell（同名），`SVC` = ring-3 服务面（同一函数体、抓取输出），`builtin` = ush 内建，`bridge` = 经 SYS_NETCMD 到达 L0 函数体的 ush 内建，`L0-only` = 按设计不进入 ring-3 服务面的恢复环境命令（内核自检 / watchdog / crash 策略 / 日志读取 / 芯片组诊断 / 交互会话类）。
 
@@ -824,7 +824,7 @@
 | 23 | `int usb_cmd_usb_hotplug_test(const char *args);` |
 | 24 | `int usb_cmd_usb_hub_test(const char *args);` |
 
-## Part 2c - v1.0.0 -> 3.0.0-WP-11b-realtek-wired-nic-fix5 接口面对照（278 条）
+## Part 2c - v1.0.0 -> 3.0.0-WP-11c-wired-nics-other 接口面对照（278 条）
 
 2.1.0（P-04）：“register 类已消失”背后的逐项事实。v1 README 的公式计出 162 个带编号的 L1 扩展接口；v1 的 Part 2 表是 13 个 L1 服务面头文件的完整、未过滤的声明事实——**278 个可调用行**——本对照覆盖其中每一个（是任何编号子集的超集；2.0.0 复查时的 163 行解析本身就不完整，漏掉了下面三处删除）。它们在当前代码树中的去向：**263 个公开 + 0 个内部化 + 15 个消失 = 278。**
 

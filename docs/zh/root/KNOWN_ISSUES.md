@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED zh mirror of the repository-root KNOWN_ISSUES.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
-     the source of truth is the root file. Entries: 153, translated in full: 130,
+     the source of truth is the root file. Entries: 154, translated in full: 131,
      title only: 0, body only: 0, English verbatim: 0, source already Chinese: 23 -->
 
 # 已知问题
@@ -138,6 +138,7 @@
 | `WP-11b_WP-11b-fix5-P3-75-archive-downloads-ref-update-404-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: tools/archive_downloads.py sent the reference update of gh-pages to /git/ref/heads/gh-pages, the read form of the reference; the API answers 404 to a PATCH there, so the first real runs of the tool (this release becoming current) created no commit on gh-pages although the dry run listed the right plan; found at the release closing; fixed: the update goes to /git/refs/heads/gh-pages; verified by the real run - five archive copies and the five dual-named copies with the same blobs, gh-pages commit 247ce08ddd |
 | `WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: tools/publish_site.py --prune-stale removed every remote path absent from the build in the same run that replaced the pages; a page held by the cache in front of the site (HTML 600 s) names the hashed assets of the build before the deploy, so for up to 600 s a stale page could ask for a dropped path; found at the release closing on the fourth site publish (7 old chunks dropped with the page change; no 404 observed, the assets were held by the cache); fixed in two steps: the prune runs only when the run uploads nothing and the gh-pages commit is at least PRUNE_MIN_AGE (600) seconds old, otherwise the paths stay and the run says so; the first version printed the deferral and still dropped the paths (found on the summary line of its first real run, 29 paths); corrected - the deletion list is replaced unconditionally outside every branch, and tools/test_publish_site_prune.py runs main() against a fake API in four cases (4/4 PASS; 2 FAIL against the previous version); verified by the real runs of the closing |
 | `WP-11b_WP-11c-P3-92-fix5-docs-carry-boundary-words-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11c | WP-11c-wired-nics-other: the boundary scan of the tree (tools/audit/scan_privacy.sh) reported 15 real hits - the fix5 closing report, the fix5 history pages (en, zh) and the fix5 release-chain record named the local credential files by their prefix, wrote the words the word list reserves for the working environment, and quoted a TLS library error by its library name; found when the WP-11c release build ran the scan; fixed by neutralising the wording (credential ordinals, 'TLS library recv error', 'working environment', 'non-public repository'); the scan ends with 0 hits again |
+| `WP-11b_WP-11c-P2-93-site-boundary-scan-scanned-no-files-Fixed` | 无 | P2 | 已修复 | WP-11b / WP-11c | WP-11c-wired-nics-other: the site boundary scan of the release build (tools/audit/scan_internal_env.sh --root website/out) scanned 0 files and reported 0 hits - website/out is ignored by .gitignore, so the ignore list built with `git ls-files --others --ignored` from that directory named every file of it and each was skipped; found when the WP-11c release run printed files_scanned=0 with 3981 files present; fixed: the ignore list applies only when the scanned root is the repository root, a built output inside the tree is scanned file by file; the real scan of the WP-11c site: 3784 files, 0 hits |
 | `WP-11c-P2-77-other-driver-stub-nics-registered-nonfunctional-Fixed` | 无 | P2 | 已修复 | WP-11c / WP-11c | WP-11c-wired-nics-other: drv_net_other.c registered its AR81xx (1969:1062/1063/1065/1066) and Yukon (11AB:4320/4350/4361/4362) BAR-only stubs as usable NICs - send() always failed, recv() never returned a frame, the MAC came from the BAR head, and 11AB:4320 (Yukon-1) was listed as Yukon-2; the stubs were removed and replaced by the real atl1 / atl1c / atl1e / alx / sky2 drivers (the 3c59x and nForce branches are unchanged); 11AB:4320 is no longer claimed (WP-11c-P3-89) |
 | `WP-11c-P2-78-tg3-msi-msix-datapath-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: tg3 gained its 57-entry PCI id table, MSI / MSI-X through the WP-09a bus layer (MSGINT_MODE 0x6000 - BCM57785 Family Programmer's Guide 57785-PG106-R p.217 and p.522), the INTx fallback with the tg3_interrupt ownership check and the queue / interrupt query interfaces; QEMU has no Tigon3 model and no hardware was available - source-verified against the manual and tg3.c only, real-hardware verification pending |
 | `WP-11c-P2-79-atheros-atl1-atl1c-atl1e-alx-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: atl1 (AR8151), atl1c (AR813x / AR8151 / AR8152 v1), atl1e (AR813E / AR8152 v2) and alx (AR816x / AR817x) are new B-grade drivers (Linux 6.12.124 hardware facts, no GPL code copied); each links, reads the MAC, runs descriptor rings, sends and receives, and takes MSI / MSI-X through the WP-09a bus layer; no QEMU model, no hardware - source-verified only, real-hardware verification pending |
@@ -3080,7 +3081,7 @@ WP-11b-fix4 收尾时在本版中文深度页的截图上发现。CommonMark 的
 
 ## WP-11c-wired-nics-other（Intel 与 Realtek 之外的有线网卡家族）
 
-本包新增九个驱动（补齐 tg3，新增 bnx2、bnx2x、atl1、atl1c、atl1e、alx、sky2、atlantic、asix）与一个共用总线层辅助文件。QEMU 没有这些家族的任何型号，也没有可用的硬件（`WP-11c-P3-91-qemu-no-model-for-wp11c-families-Env-Limit`），因此每个新家族都对照官方手册（若有公开版本）或 Linux 驱动的硬件事实做源码核对，并标注真机待验；动态网络栈与吞吐套件在可模拟设备上运行。记录见 `docs/reports/WP-11c-wired-nics-other-存量驱动盘点报告.md`、`…-驱动官方手册与B级依据查证记录.md`、`…-源码合规证明.md`、`…-Linux驱动对比记录.md`。
+本包新增九个驱动（补齐 tg3，新增 bnx2、bnx2x、atl1、atl1c、atl1e、alx、sky2、atlantic、asix）与一个共用总线层辅助文件。QEMU 没有这些家族的任何型号，也没有可用的硬件（`WP-11c-P3-91-qemu-no-model-for-wp11c-families-Env-Limit`），因此每个新家族都对照官方手册（若有公开版本）或 Linux 驱动的硬件事实做源码核对，并标注真机待验；动态网络栈与吞吐套件在可模拟设备上运行。记录见 `docs/reports/WP-11c-wired-nics-other-存量驱动盘点报告.md`、`...-驱动官方手册与B级依据查证记录.md`、`...-源码合规证明.md`、`...-Linux驱动对比记录.md`。
 
 ### 旧的"other"驱动把永远不能收发的 AR81xx 与 Yukon 网卡注册为可用设备
 
@@ -3126,7 +3127,7 @@ WP-10b 的合规 tg3 驱动只识别 6 个 PCI 标识并以轮询工作。WP-11c
 
 > **问题台账：** `WP-11c-P3-82-bnx2-multi-vector-rss-not-implemented-Open` | 旧编号：无 | 等级：P3 | 状态：未修 | 依据：WP-11c-wired-nics-other：参考驱动对 BCM5709 的多环 RSS（RX_RSS_CID 环、TX_TSS_CID、128 项 RSS 表，bnx2_init_all_rings bnx2.c:5325-5338）按每个 MSI-X 向量一环、每向量一个状态块驱动（num_rx_rings = irq_nvecs，bnx2.c:6336）；本驱动只绑定一个向量，运行单环配置并报告 RSS 关闭；多向量 RSS 在本包未实现
 
-参考驱动以每个 MSI-X 向量一环、每向量一个状态块的方式驱动其 RSS 环（RX 上下文 4 起、TX 上下文 32 起、`bnx2_init_all_rings` 的 128 项表，bnx2.c:5325-5338）。本驱动只绑定一个向量，运行单环配置；队列查询接口报告 RSS 关闭。
+参考驱动以每个 MSI-X 向量一环、每向量一个状态块的方式驱动其 RSS 环（`num_rx_rings = irq_nvecs`）（RX 上下文 4 起、TX 上下文 32 起、`bnx2_init_all_rings` 的 128 项表，bnx2.c:5325-5338）。本驱动只绑定一个向量，运行单环配置；队列查询接口报告 RSS 关闭。
 
 状态：未修。
 
@@ -3209,3 +3210,11 @@ A0 版本使用不同的寄存器块（`hw_atl_a0.c`），AQC113 及之后型号
 在 WP-11c 发版构建运行工作树扫描时发现：fix5 结项报告、fix5 历史页与 fix5 发布链记录中有 15 处真实命中——以文件名前缀称呼本地凭据文件、写出词表为工作环境保留的词语，并以库名引用一条 TLS 错误。
 
 处置（WP-11c-wired-nics-other）：措辞已中立化（凭据序号、“TLS 库接收错误”、“工作环境”、“非公开仓库”）；事实与数字未变。扫描以 0 命中结束。
+
+### 发版构建的站点边界扫描没有扫描任何文件却报告 0 命中
+
+> **问题台账：** `WP-11b_WP-11c-P2-93-site-boundary-scan-scanned-no-files-Fixed` | 旧编号：无 | 等级：P2 | 状态：已修复 | 依据：WP-11c-wired-nics-other：发版构建的站点边界扫描（tools/audit/scan_internal_env.sh --root website/out）扫描了 0 个文件并报告 0 命中——website/out 被 .gitignore 忽略，于是从该目录用 `git ls-files --others --ignored` 建立的忽略清单列出了它的每一个文件，逐个被跳过；在 WP-11c 发版运行打印 files_scanned=0 而目录里有 3981 个文件时发现；已修复：忽略清单只在扫描根即仓库根时生效，树内的构建产物逐文件扫描；WP-11c 站点的实际扫描：3784 个文件，0 命中
+
+在 WP-11c 发版运行对构建出的站点打印 `files_scanned: 0` 时发现——而 `website/out/` 里有 3981 个文件：`website/out` 被 `.gitignore` 忽略，于是 `tools/audit/scan_internal_env.sh` 从被扫描目录用 `git ls-files --others --ignored` 建立的忽略清单列出了它的每一个文件，每个文件都因"不属于发布面"被跳过。发版构建的站点门禁（`--site`）因此是空的：它永远不可能报告命中。
+
+处置（WP-11c-wired-nics-other）：忽略清单只在扫描根即仓库根时生效；树内的构建产物逐文件扫描。WP-11c 的站点：扫描 3784 个文件，0 命中。

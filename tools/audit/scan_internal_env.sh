@@ -97,12 +97,27 @@ try:                                             # a repository or a linked work
 except Exception:
     HAVE_GIT = False
 if HAVE_GIT:
+    # WP-11c-wired-nics-other: the ignore list applies to the REPO-TREE surface
+    # only.  A built output inside the tree (--site website/out) is itself
+    # ignored by .gitignore, so `git ls-files --others --ignored` run from
+    # that directory names every file of it and the old code scanned nothing
+    # while reporting "0 hits" (the site gate of the release build was
+    # vacuous).  When ROOT is not the repository root every file under it is
+    # part of the surface that can leave the machine.
     try:
-        _o = subprocess.check_output(
-            ["git", "-C", ROOT, "ls-files", "--others", "--ignored", "--exclude-standard", "-z"],
-            stderr=subprocess.DEVNULL)
-        IGNORED = set(x for x in _o.decode("utf-8", "replace").split("\0") if x)
+        _top = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--show-toplevel"],
+                                       stderr=subprocess.DEVNULL).decode("utf-8", "replace").strip()
     except Exception:
+        _top = ""
+    if _top and os.path.realpath(_top) == os.path.realpath(ROOT):
+        try:
+            _o = subprocess.check_output(
+                ["git", "-C", ROOT, "ls-files", "--others", "--ignored", "--exclude-standard", "-z"],
+                stderr=subprocess.DEVNULL)
+            IGNORED = set(x for x in _o.decode("utf-8", "replace").split("\0") if x)
+        except Exception:
+            IGNORED = set()
+    else:
         IGNORED = set()
 
 for dirpath, dirnames, filenames in os.walk(ROOT):

@@ -2002,5 +2002,17 @@
   "status": "Fixed",
   "note": "WP-11c-wired-nics-other: the boundary scan of the tree (tools/audit/scan_privacy.sh) reported 15 real hits - the fix5 closing report, the fix5 history pages (en, zh) and the fix5 release-chain record named the local credential files by their prefix, wrote the words the word list reserves for the working environment, and quoted a TLS library error by its library name; found when the WP-11c release build ran the scan; fixed by neutralising the wording (credential ordinals, 'TLS library recv error', 'working environment', 'non-public repository'); the scan ends with 0 hits again",
   "note_zh": "WP-11c-wired-nics-other：工作树的边界扫描（tools/audit/scan_privacy.sh）报告 15 处真实命中——fix5 结项报告、fix5 历史页（中英）与 fix5 发布链记录以文件名前缀称呼本地凭据文件、写出了词表为工作环境保留的词语，并以库名引用了一条 TLS 错误；在 WP-11c 发版构建运行扫描时发现；已以中立措辞修复（凭据序号、“TLS 库接收错误”、“工作环境”、“非公开仓库”）；扫描重新以 0 命中结束"
+ },
+ {
+  "new_id": "WP-11b_WP-11c-P2-93-site-boundary-scan-scanned-no-files-Fixed",
+  "old_id": "-",
+  "owner": "WP-11b",
+  "found": "WP-11c",
+  "level": "P2",
+  "number": "93",
+  "slug": "site-boundary-scan-scanned-no-files",
+  "status": "Fixed",
+  "note": "WP-11c-wired-nics-other: the site boundary scan of the release build (tools/audit/scan_internal_env.sh --root website/out) scanned 0 files and reported 0 hits - website/out is ignored by .gitignore, so the ignore list built with `git ls-files --others --ignored` from that directory named every file of it and each was skipped; found when the WP-11c release run printed files_scanned=0 with 3981 files present; fixed: the ignore list applies only when the scanned root is the repository root, a built output inside the tree is scanned file by file; the real scan of the WP-11c site: 3784 files, 0 hits",
+  "note_zh": "WP-11c-wired-nics-other：发版构建的站点边界扫描（tools/audit/scan_internal_env.sh --root website/out）扫描了 0 个文件并报告 0 命中——website/out 被 .gitignore 忽略，于是从该目录用 `git ls-files --others --ignored` 建立的忽略清单列出了它的每一个文件，逐个被跳过；在 WP-11c 发版运行打印 files_scanned=0 而目录里有 3981 个文件时发现；已修复：忽略清单只在扫描根即仓库根时生效，树内的构建产物逐文件扫描；WP-11c 站点的实际扫描：3784 个文件，0 命中"
  }
 ]
