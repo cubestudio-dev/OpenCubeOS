@@ -39,8 +39,13 @@ release data and tooling changed, no system source), before the release data of 
   `WP-11b_WP-11c-P2-93-site-boundary-scan-scanned-no-files-Fixed`, fixed in the release commit);
   after the fix: 3790 files scanned, 0 hits
 
-The script was not run again end to end on the release commit; the closing report states this
-and records the end-to-end run made at the closing.
+The script was not run again end to end on the release commit.  It was run end to end on the
+closing commit `96e5492b8` (documents, site data and tooling only - no system source changed after
+`0ac9da245`): `ALL GATES PASSED, EXIT=0`, every gate above plus the placeholder gate, the CI
+granularity record, the boundary scans of the tree and of the built site (3793 files, 0 hits).
+The artifacts of that run carry build id 717 and are not release assets; the site data files it
+re-stamped were restored to the committed ones before the second site publish
+(`release-chain.txt`, section 10).
 
 ## Four components rebuilt from scratch on the release tree (`cd8d1c1a8`, build 715)
 

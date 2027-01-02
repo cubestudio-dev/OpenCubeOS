@@ -123,4 +123,37 @@ the scanner - not a credential.
 
 ## 10. The closing
 
-Written by the commits after the closing report; see the last section of this file.
+- Closing commit `96e5492b8` (the closing report, the public record files of this directory, ledger
+  row 94, the regenerated history download table, the closing section of the history pages, README
+  and history summaries with the ledger at 169): pushed 2027-01-02T20:47:34Z as one commit;
+  workflow run 53356214239: success.
+- `tools/build_release.sh 3.0.0-WP-11c-wired-nics-other --deep` on the closing commit (the tree of
+  `96e5492b8`; the artifacts of the run carry build id 717 = 696 + 21 and are not release assets):
+  **ALL GATES PASSED, EXIT=0** - clean build; reproducible check (ELF byte-identical across two
+  clean builds); BIOS and UEFI (q35) boot gates; deep gates (full regression gate 35/35, WP-12
+  watchdog_logging E2E 14/14); release data; placeholder gate (354 files in scope); CI granularity
+  record; boundary scan of the tree; site build (every page rendered); site boundary scan 3793
+  files, 0 hits.  Step 5 of the run re-stamped the site data files with the run's own build id; they
+  were restored to the committed files (build 715, the release's build id) before anything was
+  published, and the site was built once more from the committed tree for the second publish
+  (3793 files scanned, 0 hits).
+- Second site publish, from the tree of `96e5492b8`: gh-pages `17be99772` -> `cb155d95d`
+  (1282 entries in one tree batch; 4088 blobs, 4066 kept from the base, 0 pruned); Pages build run
+  53358659993 on `cb155d95d`: success.
+- Online check after the second publish (2027-01-02T21:11:47Z): **ALL MATCH** - remote HEAD =
+  local HEAD (`96e5492b8`); the tag names `cd8d1c1a8` and its workflow run is success; gh-pages
+  head `cb155d95d` with a successful Pages build; the four assets in the download area HTTP 200 and
+  byte-identical to the staged files; the checksum file identical; `update.json` in both copies of
+  the tree byte-identical and naming version 3.0.0-WP-11c-wired-nics-other, build 715; the four
+  site data files on the site identical to the tree; 22 pages HTTP 200 (the closing report page
+  now among them, with its title); the figures of `site-data.js` equal to `docs/data/*.json`
+  (commands 327, L1SVC categories 20, L1SVC ops 239, interface declarations 127, lines 203,991,
+  files 910); the Release with its four assets' digests equal to the local files; 36 archived paths
+  HTTP 200, the download page linking all 36; the five dual-named copies of the previous release
+  HTTP 200; wiki head `384c90b59`.
+- Wiki after the closing commit: `tools/sync_wiki.sh` - "wiki already up to date" (no mapped page
+  had changed); 578 links, 0 dead.
+- The mirror in the non-public repository was synced at the closing; its log is kept there.
+- This section is carried by the commit after `96e5492b8`.  That commit changes record files under
+  `evidence/` only - nothing the site serves - so the site was not published again for it; the
+  online check repeated after its push is recorded with the mirror.

@@ -22,10 +22,11 @@ package.
 | public tree, release commit `cd8d1c1a8` | `scan_privacy.sh` | real hits 0 |
 | public tree, release commit | `scan_internal_env.sh --root website/out` (site built from `a6e1c93f7`) | 3790 files scanned, 0 hits (after the fix of ledger row 93; the first run of the release build had scanned 0 files) |
 | public tree, closing tree (with the local word extension) | `scan_privacy.sh --words <extension>` | real hits 0 (45 self-references inside the scanner tools) |
+| closing commit `96e5492b8`, by the end-to-end release build run | `scan_privacy.sh` (tree) and `scan_internal_env.sh --root website/out` (site built by the run) | tree: real hits 0; site: 3793 files scanned, 0 hits |
+| closing commit, the site built once more from the committed tree for the second publish | `scan_internal_env.sh --root website/out` | 3793 files scanned, 0 hits |
 | public repository: object store and working tree, built assets, local evidence directory | `token_trace_scan.py` | 15,010 MiB scanned; the two credential values: 0 occurrences (`release-chain.txt`, section 8) |
 
-The closing site (built from the closing commit) is scanned by the release build run recorded in
-`release-chain.txt`, section 10.
+The closing site was published from the tree of `96e5492b8` (gh-pages `cb155d95d`).
 
 ## Rules the public records follow
 
