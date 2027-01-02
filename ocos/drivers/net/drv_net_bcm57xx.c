@@ -108,8 +108,18 @@
  * workarounds (tg3_setup_phy is a large table-driven MDIO machine); no
  * TSO/jumbo/ASF firmware download (5701-A0/TSO/57766 only); GRC_LOCAL_CTRL
  * and DMA_RW_CTRL are left at power-on values; tg3_poll_fw is shortened.
+ *
+ * WP-11c-wired-nics-other (补齐, not a rewrite): the full 57-entry PCI id
+ * table of the BCM57xx/58xx/59xx family; MSI / MSI-X through the WP-09a
+ * bus layer (MSGINT_MODE 0x6000 - BCM57785 Family Programmer's Guide
+ * 57785-PG106-R p.217 "MSI-X Vector Mode Selection", p.522 "MSI Mode
+ * Register"), the interrupt handler at bcm_irq_handler(), the status-tag
+ * re-arm at bcm_irq_rearm(); the slot pointer arrays moved from BSS to PMM
+ * pages.  The receive path keeps its polling fallback (irq_mode 0) because
+ * the handler only acknowledges - net_poll() still drains the rings.
  */
 #include "drv_net_api.h"
+#include "drv_net_wp11c.h"
 #include "drv_net_api.h"
 #include "core_console_screen.h"
 #include "core_lib_string.h"
@@ -132,6 +142,7 @@ static inline void mmio_write32(volatile void *p, u32 v) { *(volatile u32 *)p = 
 #define  BCM_MHC_CHIPREV_SHIFT  16           /* MISC_HOST_CTRL_CHIPREV_SHIFT */
 #define BCM_PCISTATE            0x0070   /* TG3PCI_PCISTATE tg3.h:255 */
 #define  BCM_PCISTATE_CONV_PCI  0x00000004u  /* PCISTATE_CONV_PCI_MODE */
+#define  BCM_PCISTATE_INT_NOT_ACTIVE 0x00000002u  /* PCISTATE_INT_NOT_ACTIVE tg3.h:257 */
 #define BCM_CLOCK_CTRL          0x0074   /* TG3PCI_CLOCK_CTRL tg3.h:268 */
 #define  BCM_CC_DELAY_PCI_GRANT 0x80000000u  /* CLOCK_CTRL_DELAY_PCI_GRANT */
 #define BCM_MEM_WIN_BASE        0x007C   /* TG3PCI_MEM_WIN_BASE_ADDR tg3.h:280 */
@@ -220,6 +231,11 @@ static inline void mmio_write32(volatile void *p, u32 v) { *(volatile u32 *)p = 
 #define BCM_RCVLSC_MODE         0x3400   /* tg3.h:1119 */
 
 /* --- Host coalescing (tg3.h:1218-1306) --- */
+#define BCM_MSGINT_MODE         0x6000   /* MSGINT_MODE tg3.h:1693 */
+#define  BCM_MSGINT_MODE_ENABLE  0x00000002u /* tg3.h:1695 */
+#define  BCM_MSGINT_MODE_MULTIVEC 0x00000080u /* MSGINT_MODE_MULTIVEC_EN tg3.h:1697 */
+#define  BCM_MSGINT_MODE_ONE_SHOT_DISABLE 0x00000020u /* MSGINT_MODE_ONE_SHOT_DISABLE tg3.h:1696 */
+#define BCM_INT_MBOX0           0x0204   /* MAILBOX_INTERRUPT_0 (tg3.h:307) + TG3_64BIT_REG_LOW */
 #define BCM_HOSTCC_MODE         0x3C00   /* tg3.h:1218 */
 #define  BCM_HOSTCC_MODE_ENABLE 0x00000002u  /* tg3.h:1220 */
 #define  BCM_HOSTCC_MODE_NOW    0x00000008u  /* tg3.h:1222 */
@@ -362,6 +378,9 @@ typedef struct {
     u8   is_5705_plus;         /* 5705/5750/5752... class */
     u8   is_pcie;
     u32  pci_clock_ctrl;       /* saved before core reset (tg3.c:10074) */
+    u8   irq_mode, irq_vector; /* WP-11c: MSI / MSI-X through the WP-09a bus layer */
+    u16  num_msix_vectors;
+    u32  irq_rx, irq_tx, irq_other;
 
     /* host rings (physical == virtual in the identity map) */
     bcm_tx_bd_t     *tx_ring;           /* 512 * 16 = 8 KiB */
@@ -370,8 +389,10 @@ typedef struct {
     volatile bcm_status_blk_t *sblk;    /* 0x50 bytes in 1 page */
 
     /* buffer bookkeeping: slot -> buffer for the walking producer slots */
-    u8   *rx_std_buf[BCM_STD_RING_SIZE];
-    u8   *tx_slot_buf[BCM_TX_RING_SIZE];
+    /* slot -> buffer maps, carved from the PMM at setup so the kernel image
+     * stays inside its 0x400000 identity-window budget (WP-11c) */
+    u8  **rx_std_buf;                  /* [BCM_STD_RING_SIZE] */
+    u8  **tx_slot_buf;                 /* [BCM_TX_RING_SIZE] */
     u8   *tx_free_buf[BCM_TX_BUDGET];   /* free TX buffer stack */
     int   tx_free_cnt;
 
@@ -384,9 +405,19 @@ typedef struct {
 
 static bcm_dev_t g_bcm;
 
+/* WP-11c: the complete tg3 PCI id table (tg3.c tg3_pci_tbl, pci_ids.h
+ * PCI_DEVICE_ID_TIGON3_*): 57 device ids, Broadcom vendor 14E4. */
 static const struct { u16 vid; u16 did; } driver_nic_bcm57xx_ids[] = {
-    { 0x14E4, 0x1644 }, { 0x14E4, 0x1653 }, { 0x14E4, 0x1673 },
-    { 0x14E4, 0x1677 }, { 0x14E4, 0x4401 }, { 0x14E4, 0x170C },
+    { 0x14E4, 0x1600 }, { 0x14E4, 0x1601 }, { 0x14E4, 0x1644 }, { 0x14E4, 0x1645 }, { 0x14E4, 0x1646 }, { 0x14E4, 0x1647 },
+    { 0x14E4, 0x1648 }, { 0x14E4, 0x1649 }, { 0x14E4, 0x164d }, { 0x14E4, 0x1653 }, { 0x14E4, 0x1654 }, { 0x14E4, 0x1657 },
+    { 0x14E4, 0x1659 }, { 0x14E4, 0x165a }, { 0x14E4, 0x165b }, { 0x14E4, 0x165d }, { 0x14E4, 0x165e }, { 0x14E4, 0x1668 },
+    { 0x14E4, 0x1669 }, { 0x14E4, 0x166a }, { 0x14E4, 0x166b }, { 0x14E4, 0x166e }, { 0x14E4, 0x1672 }, { 0x14E4, 0x1673 },
+    { 0x14E4, 0x1674 }, { 0x14E4, 0x1676 }, { 0x14E4, 0x1677 }, { 0x14E4, 0x1678 }, { 0x14E4, 0x1679 }, { 0x14E4, 0x167a },
+    { 0x14E4, 0x167b }, { 0x14E4, 0x167d }, { 0x14E4, 0x167e }, { 0x14E4, 0x167f }, { 0x14E4, 0x1680 }, { 0x14E4, 0x1681 },
+    { 0x14E4, 0x1684 }, { 0x14E4, 0x1693 }, { 0x14E4, 0x1696 }, { 0x14E4, 0x1698 }, { 0x14E4, 0x169a }, { 0x14E4, 0x169b },
+    { 0x14E4, 0x169c }, { 0x14E4, 0x169d }, { 0x14E4, 0x16a6 }, { 0x14E4, 0x16a7 }, { 0x14E4, 0x16a8 }, { 0x14E4, 0x16c6 },
+    { 0x14E4, 0x16c7 }, { 0x14E4, 0x16dd }, { 0x14E4, 0x16f7 }, { 0x14E4, 0x16fd }, { 0x14E4, 0x16fe }, { 0x14E4, 0x170d },
+    { 0x14E4, 0x170e }, { 0x14E4, 0x1712 }, { 0x14E4, 0x1713 },
 };
 
 /* =====================================================================
@@ -593,6 +624,11 @@ static int bcm_alloc_rings(bcm_dev_t *d) {
     d->sblk = (volatile bcm_status_blk_t *)driver_nic_bcm57xx_alloc_pages(1);
     if (!d->sblk) return -1;
     memset((void *)d->sblk, 0, PMM_PAGE_SIZE);
+    d->rx_std_buf  = (u8 **)driver_nic_bcm57xx_alloc_pages(1);
+    d->tx_slot_buf = (u8 **)driver_nic_bcm57xx_alloc_pages(1);
+    if (!d->rx_std_buf || !d->tx_slot_buf) return -1;
+    memset(d->rx_std_buf, 0, PMM_PAGE_SIZE);
+    memset(d->tx_slot_buf, 0, PMM_PAGE_SIZE);
 
     /* RX std buffers + invariants (tg3_rx_prodring_alloc tg3.c:8460-8481):
      * the address is the ONLY field updated on re-arm - the card never
@@ -619,6 +655,44 @@ static int bcm_alloc_rings(bcm_dev_t *d) {
     }
     d->tx_free_cnt = BCM_TX_BUDGET;
     return 0;
+}
+
+/* ---- WP-11c: MSI / MSI-X (tg3.c:10546-10549, tg3_msi 7517-7538, tg3_enable_ints 1009-1029) ---- */
+static void bcm_irq_rearm(bcm_dev_t *d) {
+    if (!d->irq_mode) return;
+    /* writing the last tag re-arms the message interrupt; the mailbox write
+     * with 0x00000001 (handler) acknowledged and masked it */
+    bcm_wreg_f(d, BCM_INT_MBOX0, (u32)(d->sblk->status_tag & 0xFF) << 24);
+    u32 mhc = bcm_reg(d, BCM_MISC_HOST_CTRL);
+    bcm_wreg(d, BCM_MISC_HOST_CTRL, mhc & ~BCM_MHC_MASK_PCI_INT);
+}
+static void bcm_irq_handler(void *ctx, struct arch_irq_frame *f) {
+    (void)f;
+    bcm_dev_t *d = (bcm_dev_t *)ctx;
+    if (!d || !d->up) return;
+    if (d->irq_mode == 1) {
+        /* INTx: the line may be shared and the interrupt may reach the CPU
+         * before the status block posts; the PCI state register says whose
+         * it is (tg3_interrupt tg3.c:7548-7558). */
+        if (!(d->sblk->status & 0x1u) && (bcm_reg(d, BCM_PCISTATE) & BCM_PCISTATE_INT_NOT_ACTIVE)) return;
+    }
+    bcm_wreg(d, BCM_INT_MBOX0, 0x00000001);        /* ack INTA# + in-handler coalescing */
+    d->irq_rx++;
+}
+static void bcm_irq_setup(bcm_dev_t *d) {
+    wp11c_irq_setup(d->bus, d->dev, d->func, bcm_irq_handler, d, "tg3",
+                    &d->irq_mode, &d->irq_vector, &d->num_msix_vectors);
+    if (!d->irq_mode) return;                      /* stays in polling, reported as such */
+    if (d->irq_mode == 1) {                        /* INTx: no message-signalled mode */
+        bcm_irq_rearm(d);
+        return;
+    }
+    /* tg3_ints_init (tg3.c:11609-11616): ENABLE and ONE_SHOT_DISABLE for every
+     * message mode; MULTIVEC only with several MSI-X vectors */
+    u32 v = bcm_reg(d, BCM_MSGINT_MODE) | BCM_MSGINT_MODE_ENABLE | BCM_MSGINT_MODE_ONE_SHOT_DISABLE;
+    if (d->irq_mode == 3) v |= BCM_MSGINT_MODE_MULTIVEC;
+    bcm_wreg_f(d, BCM_MSGINT_MODE, v);
+    bcm_irq_rearm(d);
 }
 
 /* tg3_set_bdinfo (tg3.c:9477-9495) through the SRAM window. */
@@ -948,9 +1022,37 @@ static int driver_nic_bcm57xx_setup(bcm_dev_t *d, u8 bus, u8 dev, u8 func) {
     }
     if (bcm_init_hw(d) != 0) return -1;
 
+    bcm_irq_setup(d);                                  /* WP-11c */
     d->up = 1;
     return 0;
 }
+
+/* ---- WP-11c: WP-11a extension getters ---- */
+static int bcm_get_queue_info(driver_nic_device_t *ndev, nic_queue_info_t *out) {
+    (void)ndev;
+    if (!out || !g_bcm.up) return -1;
+    out->num_tx_queues = 1;                          /* one TX ring (tg3.c:153) */
+    out->num_rx_queues = 1;                          /* one standard RX ring; jumbo ring unused at mtu 1500 */
+    out->num_msix_vectors = g_bcm.num_msix_vectors;
+    out->rss_enabled = 0;                            /* tg3 has no RSS steering unit: N/A */
+    out->rss_table_size = 0;
+    out->rss_key_len = 0;
+    out->rss_type = 0;
+    out->queue_rx[0] = g_bcm.rx_packets;
+    out->queue_tx[0] = g_bcm.tx_packets;
+    for (int q = 1; q < NIC_MAX_QUEUES; q++) { out->queue_rx[q] = 0; out->queue_tx[q] = 0; }
+    return 0;
+}
+static int bcm_get_irq_info(driver_nic_device_t *ndev, nic_irq_info_t *out) {
+    (void)ndev;
+    if (!out || !g_bcm.up) return -1;
+    wp11c_irq_info(g_bcm.irq_mode, g_bcm.irq_vector, out);
+    return 0;
+}
+static const driver_nic_ops_ext_t g_bcm_ext_ops = {
+    .get_queue_info = bcm_get_queue_info,
+    .get_irq_info   = bcm_get_irq_info,
+};
 
 int bcm57xx_init(driver_pci_dev_t *pdev) {
     if (g_bcm.up) return 0;
@@ -993,6 +1095,7 @@ int bcm57xx_init(driver_pci_dev_t *pdev) {
     nd.device_id = (u16)(ids >> 16);
     nd.priv = &g_bcm;
     int idx = nic_dev_add(&nd, &driver_nic_bcm57xx_nic_ops);
+    if (idx >= 0) nic_dev_set_ext(idx, &g_bcm_ext_ops);     /* WP-11c */
 
     char line[96];
     char n[24];
@@ -1071,7 +1174,13 @@ static int driver_nic_bcm57xx_ops_send(driver_nic_device_t *ndev, const void *bu
     return len;
 }
 
+static int bcm_recv_inner(driver_nic_device_t *ndev, void *buf, int maxlen);
 static int driver_nic_bcm57xx_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
+    int n = bcm_recv_inner(ndev, buf, maxlen);
+    bcm_irq_rearm(&g_bcm);                            /* WP-11c: re-arm after the drain */
+    return n;
+}
+static int bcm_recv_inner(driver_nic_device_t *ndev, void *buf, int maxlen) {
     (void)ndev;
     bcm_dev_t *d = &g_bcm;
     if (!d->up) return -1;

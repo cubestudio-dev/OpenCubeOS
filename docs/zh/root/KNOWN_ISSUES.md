@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- GENERATED zh mirror of the repository-root KNOWN_ISSUES.md - maintained by
      tools/docs/gen_zh_root.py (translation memory tools/docs/zh_root_tm.json);
-     the source of truth is the root file. Entries: 136, translated in full: 113,
+     the source of truth is the root file. Entries: 152, translated in full: 129,
      title only: 0, body only: 0, English verbatim: 0, source already Chinese: 23 -->
 
 # 已知问题
@@ -137,6 +137,21 @@
 | `WP-11b_WP-11b-fix5-P2-74-ci-gates-page-rendered-without-its-content-Fixed` | 无 | P2 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: docs/release/ci-gates.md and its Chinese page carried a GitHub Actions expression `${ steps.cc.outputs.cc }` that the site build read as a Vue interpolation (TypeError while rendering); VitePress writes a page that throws without its content and ends with exit 0, so the page has been published empty since 2026-11-15; found in the release build's site log; fixed: the expression sits in a v-pre span (the generator writes the same form) and website/build.sh stops on a render error of any page; verified by a site build that renders both pages |
 | `WP-11b_WP-11b-fix5-P3-75-archive-downloads-ref-update-404-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: tools/archive_downloads.py sent the reference update of gh-pages to /git/ref/heads/gh-pages, the read form of the reference; the API answers 404 to a PATCH there, so the first real runs of the tool (this release becoming current) created no commit on gh-pages although the dry run listed the right plan; found at the release closing; fixed: the update goes to /git/refs/heads/gh-pages; verified by the real run - five archive copies and the five dual-named copies with the same blobs, gh-pages commit 247ce08ddd |
 | `WP-11b_WP-11b-fix5-P3-76-site-prune-cached-pages-overlap-Fixed` | 无 | P3 | 已修复 | WP-11b / WP-11b-fix5 | WP-11b-realtek-wired-nic-fix5: tools/publish_site.py --prune-stale removed every remote path absent from the build in the same run that replaced the pages; a page held by the cache in front of the site (HTML 600 s) names the hashed assets of the build before the deploy, so for up to 600 s a stale page could ask for a dropped path; found at the release closing on the fourth site publish (7 old chunks dropped with the page change; no 404 observed, the assets were held by the cache); fixed in two steps: the prune runs only when the run uploads nothing and the gh-pages commit is at least PRUNE_MIN_AGE (600) seconds old, otherwise the paths stay and the run says so; the first version printed the deferral and still dropped the paths (found on the summary line of its first real run, 29 paths); corrected - the deletion list is replaced unconditionally outside every branch, and tools/test_publish_site_prune.py runs main() against a fake API in four cases (4/4 PASS; 2 FAIL against the previous version); verified by the real runs of the closing |
+| `WP-11c-P2-77-other-driver-stub-nics-registered-nonfunctional-Fixed` | 无 | P2 | 已修复 | WP-11c / WP-11c | WP-11c-wired-nics-other: drv_net_other.c registered its AR81xx (1969:1062/1063/1065/1066) and Yukon (11AB:4320/4350/4361/4362) BAR-only stubs as usable NICs - send() always failed, recv() never returned a frame, the MAC came from the BAR head, and 11AB:4320 (Yukon-1) was listed as Yukon-2; the stubs were removed and replaced by the real atl1 / atl1c / atl1e / alx / sky2 drivers (the 3c59x and nForce branches are unchanged); 11AB:4320 is no longer claimed (WP-11c-P3-89) |
+| `WP-11c-P2-78-tg3-msi-msix-datapath-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: tg3 gained its 57-entry PCI id table, MSI / MSI-X through the WP-09a bus layer (MSGINT_MODE 0x6000 - BCM57785 Family Programmer's Guide 57785-PG106-R p.217 and p.522), the INTx fallback with the tg3_interrupt ownership check and the queue / interrupt query interfaces; QEMU has no Tigon3 model and no hardware was available - source-verified against the manual and tg3.c only, real-hardware verification pending |
+| `WP-11c-P2-79-atheros-atl1-atl1c-atl1e-alx-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: atl1 (AR8151), atl1c (AR813x / AR8151 / AR8152 v1), atl1e (AR813E / AR8152 v2) and alx (AR816x / AR817x) are new B-grade drivers (Linux 6.12.124 hardware facts, no GPL code copied); each links, reads the MAC, runs descriptor rings, sends and receives, and takes MSI / MSI-X through the WP-09a bus layer; no QEMU model, no hardware - source-verified only, real-hardware verification pending |
+| `WP-11c-P2-80-bnx2-copper-firmware-from-disk-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: bnx2 (BCM5706 / 5708 / 5709 copper) is a new B-grade driver; like the reference it needs the firmware files (bnx2-mips-06-6.2.3.fw + bnx2-rv2p-06-6.0.15.fw, or bnx2-mips-09-6.2.1b.fw + bnx2-rv2p-09ax-6.0.17.fw) which are not shipped and are read from /config/firmware/ through the framework firmware provider; a missing file fails the probe with a log line; no QEMU model, no hardware - source-verified only, real-hardware verification pending |
+| `WP-11c-P3-81-bnx2-serdes-variants-not-implemented-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: the SerDes variants of NetXtreme II (5706S 16AA, 5708S 16AC, 5709S 163A) are detected and refused at probe; their fibre PHY bring-up (the SHNIC / BobCat block sequences of bnx2_init_5706s / 5708s / 5709s_phy) is not implemented because the copper variants were done first and no SerDes board or manual is available to verify the sequence; the gap is documented in the source-compliance record |
+| `WP-11c-P3-82-bnx2-multi-vector-rss-not-implemented-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: the BCM5709 multi-ring RSS of the reference (RX_RSS_CID rings, TX_TSS_CID, the 128-entry RSS table, bnx2_init_all_rings bnx2.c:5325-5338) is driven with one ring per MSI-X vector and a status block per vector (num_rx_rings = irq_nvecs, bnx2.c:6336); this driver binds one vector and runs the single-ring configuration, reporting RSS off; multi-vector RSS is not implemented in this package |
+| `WP-11c-P2-83-bnx2x-datapath-not-implemented-Open` | 无 | P2 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: bnx2x (BCM57710 / 57711 / 57712, BCM57800 / 57810 / 57840) implements detection, the firmware-file validation and a read-only shared-memory stage (bootcode presence and revision, running firmware version, station MAC, link state); the datapath is not implemented: it needs the firmware-file init-op interpreter, the ILT / CDU client context, the SPQ / EQ slow path with five ramrods and the host-driven board-specific PHY bring-up (the reference refuses to touch the PHY without the bootcode and offers no link command to the MCP); without a manual, hardware or the NDA documents these layouts cannot be verified, so the driver reports the card and registers nothing; the feasibility record with source citations is in the package verification record - needs a user decision on a follow-up |
+| `WP-11c-P2-84-sky2-datapath-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: sky2 is a new B-grade driver for the 43 Yukon-2 PCI ids (Marvell, SysKonnect, D-Link); reset, PHY init, MAC init, RAM setup, the LE-based RX / TX queues, the status interrupts and MSI / MSI-X through the WP-09a bus layer are implemented; no QEMU model, no hardware - source-verified only, real-hardware verification pending |
+| `WP-11c-P3-85-sky2-led-afe-workarounds-not-programmed-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: the per-chip LED and analogue-front-end workarounds of sky2.c (sky2_led and the chip-specific AFE register writes) are not programmed; they affect the link LEDs and signal tuning of specific board revisions, not the frame path; the common copper PHY path is implemented |
+| `WP-11c-P2-86-atlantic-datapath-rss-realhw-pending-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: atlantic (AQC1xx, revision B0 / B1, firmware 2.x) is a new B-grade driver: soft reset, MAC from eFuse, ring setup, TX / RX with write-back descriptors, MSI / MSI-X, and with MSI-X four ring pairs with RSS (8-TC mode, 40-byte hash key, 64-entry redirection table, round-robin TX and RX); no firmware file is needed; no QEMU model, no hardware - source-verified only, real-hardware verification pending |
+| `WP-11c-P3-87-atlantic-a0-hwatl2-fw1-unsupported-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: atlantic refuses revision A0 boards (a different register block, hw_atl_a0.c), AQC113 and later (hw_atl2, outside the reference files read) and boards whose flash still carries firmware 1.x (the register-protocol RPC); EEE, PTP and negotiated flow control are not implemented; each refusal prints a log line |
+| `WP-11c-P2-88-asix-usb-transport-pending-wp14-RealHW-Pending` | 无 | P2 | 真机待验 | WP-11c / WP-11c | WP-11c-wired-nics-other: the ASIX AX88772 / AX88179 driver is implemented at source level (vendor-request framing, PHY access, receive-header decoding, transmit-header building, the asix_usb_attach() transfer interface reserved for the USB stack under the NAK conventions); the OS has no USB stack until WP-14, so the probe reports 'USB stack pending' and registers no card; dynamic verification waits for WP-14 and real hardware |
+| `WP-11c-P3-89-marvell-yukon1-4320-not-covered-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: Marvell 11AB:4320 (SysKonnect Yukon, first generation - Linux skge) is not a Yukon-2 and is not in the chip families of the package; the former stub claimed it; it is now reported as not covered |
+| `WP-11c-P3-90-atheros-alx-atl1e-rss-not-programmed-Open` | 无 | P3 | 未修 | WP-11c / WP-11c | WP-11c-wired-nics-other: the AR816x / AR817x (alx) and AR813E / AR8152 (atl1e) silicon has RSS key registers, but the reference drivers run one RX queue with RSS switched off (alx_disable_rss hw.c:923-927, RXQ_CTRL_RSS_MODE_MQUESINT atl1e_main.c:1017) and no obtainable source documents the steering table; this driver follows the reference (one queue, RSS off) rather than guess the register semantics |
+| `WP-11c-P3-91-qemu-no-model-for-wp11c-families-Env-Limit` | 无 | P3 | 环境限制 | WP-11c / WP-11c | WP-11c-wired-nics-other: QEMU 10.0.13 has no device model for any family of the package (tg3, bnx2, bnx2x, atl1, atl1c, atl1e, alx, sky2, atlantic, ASIX); three paths were tried - (1) qemu-system-x86_64 -device help: only Intel, Realtek, virtio, AMD PCnet and NE2000 models, 0 entries for these vendors; (2) strings of the installed QEMU binary: 0 hits for the family names; (3) a minimal PCI model of our own: the toolchain holds QEMU binary packages only, no source tree to build a model from; the dynamic network-stack and throughput suites therefore ran on the emulatable devices only and every new family is source-verified and marked pending on real hardware |
 | `WP-12_WP-10d-P3-05-wp12-watchdog-e2e-gate-stale-Fixed` | KI-WP10D-05 | P3 | 已修复 | WP-12 / WP-10d | WP-11b-realtek-wired-nic-fix5: the gate assertions follow the 3.0.0 user plane and the kernel mounts /var/log again; 14/14 scenarios PASS |
 | `WP-14_WP-11b-fix4-P3-52-history-table-iso-links-have-no-site-file-Fixed` | 无 | P3 | 已修复 | WP-14 / WP-11b-fix4 | WP-11b-realtek-wired-nic-fix5: website/assets/app.js renders an explicit non-link for a history row whose ISO is not on the site (en, zh) |
 | `WP-2.0.0-P0-01-v2-release-did-not-compile-on-ci-Fixed` | P-01 | P0 | 已修复 | WP-2.0.0 / WP-2.0.0 | all seventeen fixed in 2.1.0 (the table's own statement) |
@@ -3061,3 +3076,97 @@ WP-11b-fix4 收尾时在本版中文深度页的截图上发现。CommonMark 的
 `tools/publish_site.py` 把构建出的站点发布到 `gh-pages`；带 `--prune-stale` 时，它还删除构建不再产生的每条远端路径。站点经由一层缓存提供，该缓存保留 HTML 页面 600 秒、资产 14,400 秒，而缓存持有的 HTML 页面引用的是部署之前那次构建的哈希资产。于是在更换页面的那次运行里清理，会删掉过期页面仍在引用的路径：至多 600 秒内，这样的页面可能请求已删除的路径，源站对它回答 404（并按资产自身的期限缓存）。发版收尾时第四次站点发布随页面更换删除了 7 个旧分块（9.1 MB）；没有观察到 404——被删资产仍在缓存里——窗口已过去。
 
 解决（WP-11b-realtek-wired-nic-fix5）：`--prune-stale` 只在本次运行不上传任何文件（构建站点与 `gh-pages` 因而持有同一批页面）且本次构建所基于的 `gh-pages` 提交已存在至少 `PRUNE_MIN_AGE`（600）秒（此前部署之前缓存的页面都已过期）时清理；否则过期路径保留，运行打印 `prune deferred`，缓存期之后的一次只清理的运行删除它们；没有可上传也没有可清理的运行不写空提交。该规则的第一版打印了延后说明却仍然删除了路径：它的首次实跑（收尾的第五次站点发布）以“29 pruned (prune deferred: 29 stale path(s) kept)”收尾，原因是延后分支保留了删除列表。现在删除列表在每个分支之外无条件替换；`tools/test_publish_site_prune.py` 以假的 API 运行 `main()` 的四种情形（4/4 PASS；同一测试对上一版本给出 2 个 FAIL）。那 29 条路径已放回 `gh-pages`；收尾的实跑记录在 `evidence/wp-11b-realtek-wired-nic-fix5/release-chain.txt`。
+
+## WP-11c-wired-nics-other（Intel 与 Realtek 之外的有线网卡家族）
+
+本包新增九个驱动（补齐 tg3，新增 bnx2、bnx2x、atl1、atl1c、atl1e、alx、sky2、atlantic、asix）与一个共用总线层辅助文件。QEMU 没有这些家族的任何型号，也没有可用的硬件（`WP-11c-P3-91-qemu-no-model-for-wp11c-families-Env-Limit`），因此每个新家族都对照官方手册（若有公开版本）或 Linux 驱动的硬件事实做源码核对，并标注真机待验；动态网络栈与吞吐套件在可模拟设备上运行。记录见 `docs/reports/WP-11c-wired-nics-other-存量驱动盘点报告.md`、`…-驱动官方手册与B级依据查证记录.md`、`…-源码合规证明.md`、`…-Linux驱动对比记录.md`。
+
+### 旧的"other"驱动把永远不能收发的 AR81xx 与 Yukon 网卡注册为可用设备
+
+本包盘点时发现：`drv_net_other.c` 映射 AR81xx（1969:1062/1063/1065/1066）或 Yukon（11AB:4320/4350/4361/4362）网卡的 BAR0，把 BAR 头部 6 个字节当作站地址，然后注册一张 `send()` 始终返回 -1、`recv()` 永不返回帧的网卡；11AB:4320（Yukon 第一代）被列为 Yukon-2。网络栈看到的是一台无法传递任何帧的"可用"设备。
+
+处置（WP-11c-wired-nics-other）：删除这两个占位分支，由真实驱动 `drv_net_atl1.c`、`drv_net_atl1c.c`、`drv_net_atl1e.c`、`drv_net_alx.c` 与 `drv_net_sky2.c` 替代（文件中的 3Com 3c59x 与 NVIDIA nForce 分支未改）。不再声称支持 11AB:4320（`WP-11c-P3-89-marvell-yukon1-4320-not-covered-Open`）。
+
+### tg3（BCM57xx / 58xx / 59xx）——MSI / MSI-X 与完整 PCI 标识表已实现，未在硅片上运行
+
+WP-10b 的合规 tg3 驱动只识别 6 个 PCI 标识并以轮询工作。WP-11c 补齐：57 项标识表、经 WP-09a 总线层的 MSI / MSI-X（`MSGINT_MODE` 0x6000——BCM57785 Family Programmer's Guide 57785-PG106-R 第 217、522 页）、先确认中断属于本设备再应答的 INTx 回退（tg3_interrupt，tg3.c:7548-7558）、队列与中断查询接口，以及改由 PMM 页承载的描述符指针数组。QEMU 没有 Tigon3 型号，也没有可用的硬件；每一处硬件交互都只是源码核对。
+
+状态：真机待验。
+
+### atl1、atl1c、atl1e 与 alx——新增驱动，未在硅片上运行
+
+四个 B 级驱动，依据 Linux 6.12.124 的硬件事实编写（`atl1.c`、`atl1c_main.c`、`atl1e_main.c`、`alx/main.c` 及各自的寄存器头文件；未复制 GPL 代码）：AR8151（atl1）、AR813x / AR8151 / AR8152 v1（atl1c）、AR813E / AR8152 v2（atl1e）、AR816x / AR817x（alx）。每个驱动完成起链路、读 MAC、运行描述符环与收发；硅片具备 MSI / MSI-X 之处经 WP-09a 总线层申请。没有公开的官方寄存器手册（查找记录见查证记录）。
+
+状态：真机待验。
+
+### bnx2（BCM5706 / 5708 / 5709 铜口）——新增驱动，固件从磁盘读取，未在硅片上运行
+
+面向铜口 NetXtreme II 型号的 B 级驱动。与参考驱动一样需要固件文件（`bnx2-mips-06-6.2.3.fw` 配 `bnx2-rv2p-06-6.0.15.fw`，或 `bnx2-mips-09-6.2.1b.fw` 配 `bnx2-rv2p-09ax-6.0.17.fw`）；固件不随系统分发，经框架的固件提供者从 `/config/firmware/` 读取。文件缺失时探测失败并留下一行日志。SerDes 型号不在覆盖范围（`WP-11c-P3-81`），多向量 RSS 未实现（`WP-11c-P3-82`）。
+
+状态：真机待验。
+
+### NetXtreme II 的 SerDes 型号（5706S / 5708S / 5709S）被识别并拒绝
+
+光纤 PHY 初始化（`bnx2_init_5706s` / `5708s` / `5709s_phy` 的 SHNIC / BobCat 块序列）未实现：先完成铜口型号，且没有 SerDes 板卡或手册可核对该序列。探测对这些标识（16AA、16AC、163A）打印一行日志，不注册任何设备。
+
+状态：未修。
+
+### bnx2 运行单环；参考驱动对 BCM5709 的多环 RSS 未实现
+
+参考驱动以每个 MSI-X 向量一环、每向量一个状态块的方式驱动其 RSS 环（RX 上下文 4 起、TX 上下文 32 起、`bnx2_init_all_rings` 的 128 项表，bnx2.c:5325-5338）。本驱动只绑定一个向量，运行单环配置；队列查询接口报告 RSS 关闭。
+
+状态：未修。
+
+### bnx2x（NetXtreme II 10G）——芯片识别、固件文件校验与只读共享内存阶段；数据通路未实现
+
+已实现：17 项标识表、E1 / E1H / E2 分类、固件文件的选择与文件头校验，以及只读共享内存阶段（bootcode 存在与版本、运行固件版本、站点 MAC、链路状态）。未实现：数据通路。参考驱动通过固件文件的 init-op 解释器（storm 存储器偏移来自该文件）、ILT / CDU 客户端上下文、带 FUNCTION_START、CLIENT_SETUP、RSS、SET_MAC 与 FILTER_RULES 五种 ramrod 的 SPQ / EQ 慢通路、BD / CQE 环，以及由主机驱动的板级 PHY 初始化（`bnx2x_link.c`；参考驱动在没有 bootcode 时拒绝碰 PHY，也没有发给 MCP 的起链路命令）来启动 5771x / 578xx 网卡。没有手册、硬件或 NDA 文件，这些步骤的布局无法核对；因此驱动只报告卡片、不注册，而不是猜测。附来源引用的可行性记录见本包查证记录。
+
+状态：未修；需要决定是否在具备硬件或 NDA 文件后立项跟进。
+
+### sky2（Marvell Yukon-2，43 个 PCI 标识）——新增驱动，未在硅片上运行
+
+面向 43 个 Yukon-2 标识（Marvell、SysKonnect、D-Link）的 B 级驱动：复位、通用铜口路径的 PHY 初始化、MAC 初始化、RAM 设置、基于表元素的收发队列、状态中断，以及经 WP-09a 总线层的 MSI / MSI-X。按芯片区分的 LED 与 AFE 修正未编程（`WP-11c-P3-85`）。没有公开的官方寄存器手册。
+
+状态：真机待验。
+
+### sky2 按芯片区分的 LED 与模拟前端修正未编程
+
+`sky2.c` 中的 LED 控制与按芯片区分的 AFE 寄存器写入影响链路灯和特定板卡版本的信号调校，不影响帧通路。这些寄存器保持复位值。
+
+状态：未修。
+
+### atlantic（Aquantia AQC1xx，B0 / B1，固件 2.x）——带 4 队列 RSS 的新增驱动，未在硅片上运行
+
+B 级驱动：软复位、从 eFuse 读 MAC、环设置、写回描述符收发、MSI / MSI-X，并在 MSI-X 下运行 4 个带 RSS 的 ring pair（8-TC 模式、40 字节哈希键、64 项重定向表、收发轮转，共用一个中断向量）。不需要固件文件。队列查询接口报告环数、RSS 表长与密钥长度。A0 板卡、AQC113 及之后型号与固件 1.x 板卡被拒绝（`WP-11c-P3-87`）。
+
+状态：真机待验。
+
+### atlantic 拒绝 A0 版本、AQC113 及之后型号与固件 1.x 板卡；EEE、PTP 与协商流控未实现
+
+A0 版本使用不同的寄存器块（`hw_atl_a0.c`），AQC113 及之后型号属于 `hw_atl2`，闪存仍为固件 1.x 的板卡需要寄存器协议 RPC；每种情况都打印一行日志并拒绝。经 RPC 协商的特性（EEE、PTP、默认之外的流控）未实现。
+
+状态：未修。
+
+### ASIX AX88772 / AX88179 驱动为源码级；USB 传输待 USB 栈（WP-14）
+
+设备逻辑已实现：厂商请求封装、PHY 访问、两个家族的接收头解码、发送头构造，以及按 NAK 规范为 USB 栈预留的 `asix_usb_attach()` 传输接口。在 WP-14 之前系统没有 USB 栈，探测报告"USB 栈待接入"且不注册网卡。对 USB 设备而言，多队列、RSS 与 MSI / MSI-X 不适用。
+
+状态：待 WP-14 与真机验证（真机待验）。
+
+### Marvell 11AB:4320（Yukon 第一代）未覆盖
+
+11AB:4320 是第一代 Yukon（Linux 驱动名 `skge`），不是 Yukon-2，也不在本包的芯片族清单内。此前的占位分支曾声称支持；sky2 驱动覆盖 4340 起的 Yukon-2 标识。
+
+状态：未修。
+
+### alx 与 atl1e 以单队列、RSS 关闭运行，与参考驱动一致
+
+两种芯片都有 RSS 密钥寄存器，但参考驱动都以单 RX 队列运行并关闭 RSS（`alx_disable_rss`，hw.c:923-927；单队列下的 `RXQ_CTRL_RSS_MODE_MQUESINT`，atl1e_main.c:1017），且没有可获得的来源描述重定向表。本驱动遵循参考，而不猜测寄存器语义。
+
+状态：未修。
+
+### QEMU 对本包的任何家族都没有设备模型
+
+在 QEMU 10.0.13 上尝试了三条路径：（1）`qemu-system-x86_64 -device help` 只列出 Intel、Realtek、virtio、AMD PCnet 与 NE2000 型号——本包各厂商为 0 项；（2）已安装 QEMU 二进制的字符串中没有任一家族名；（3）自建最小 PCI 模型需要 QEMU 源码树，而工具链只有二进制包。因此动态网络栈与吞吐套件在可模拟设备上运行，每个新家族都附源码合规证明、Linux 驱动对比与真机待验标注。
+
+状态：环境限制；各家族的真机验证已在上方登记。

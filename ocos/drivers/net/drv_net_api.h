@@ -48,10 +48,21 @@ typedef enum {
     NIC_TYPE_ICE     = 12,   /* E810 */
     NIC_TYPE_E835    = 13,   /* E835 (800-series, PCI id 1248/1249/124a/1256) */
     NIC_TYPE_RTL8126 = 14,   /* WP-11b: RTL8126A 5GbE (PCI id 10EC:8126) */
+    /* WP-11c-wired-nics-other: the Broadcom / Qualcomm Atheros / Marvell /
+     * Aquantia / ASIX wired families (appended, never renumbered). */
+    NIC_TYPE_ALX     = 15,   /* Atheros AR816x/AR817x (1969:1090..10A1, E0x1) */
+    NIC_TYPE_ATL1    = 16,   /* Atheros L1 AR8151 (1969:1048)                 */
+    NIC_TYPE_ATL1C   = 17,   /* Atheros L1C AR8131/8132/8151(v1)/8152 (1969:1062..) */
+    NIC_TYPE_ATL1E   = 18,   /* Atheros L1E/L2E AR8121/AR8113 (1969:1026/1066) */
+    NIC_TYPE_BNX2    = 19,   /* Broadcom NetXtreme II BCM5706/5708/5709     */
+    NIC_TYPE_BNX2X   = 20,   /* Broadcom NetXtreme II 10G BCM5771x         */
+    NIC_TYPE_SKY2    = 21,   /* Marvell Yukon-2 88E80xx (11AB:4340..436C)   */
+    NIC_TYPE_ATLANTIC = 22,  /* Aquantia/Marvell AQC1xx (1D6A:0001..)      */
+    NIC_TYPE_ASIX    = 23,   /* ASIX AX88772/AX88179 USB (USB stack pending - WP-14) */
     /* Bound for registration checks: the real last enumerator.  A new
      * family must be APPENDED above this line (never renumbered), so
      * NIC_TYPE_LAST always names the end of the list. */
-    NIC_TYPE_LAST    = NIC_TYPE_RTL8126
+    NIC_TYPE_LAST    = NIC_TYPE_ASIX
 } driver_nic_type_t;
 
 /* Per-driver operations.  send/recv are mandatory; link_status/get_mac
@@ -104,8 +115,10 @@ int rtl8126_init(driver_pci_dev_t *pdev);   /* WP-11b: RTL8126A 5GbE */
 int bcm57xx_init(driver_pci_dev_t *pdev);
 
 /* Best-effort probe for the remaining legacy families: 3Com 3c59x,
- * NVIDIA nForce, Atheros AR81xx, Marvell Yukon.  Returns 0 when one of
- * them initialised, -1 otherwise. */
+ * NVIDIA nForce.  Returns 0 when one of them initialised, -1 otherwise.
+ * (The Atheros AR81xx and Marvell Yukon-2 BAR-only stubs that used to
+ * live here were replaced by the real atl1 / atl1c / atl1e / alx and
+ * sky2 drivers of WP-11c-wired-nics-other.) */
 int other_nics_init(driver_pci_dev_t *pdev);
 void other_nics_print_state(void);
 

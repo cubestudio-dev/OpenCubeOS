@@ -407,6 +407,25 @@ $(BUILD)/ocos/drivers/storage/drv_storage_sdhci.o: $(OC_ROOT)/ocos/drivers/stora
 	@mkdir -p $(dir $@)
 	$(OC_CC) $(filter-out -O2,$(CFLAGS)) -Os -c $< -o $@
 
+# WP-11c-wired-nics-other: the wired NIC drivers of the package (and the
+# tg3 driver it completes) compile at -Os for the same 0x400000
+# identity-window reason as the wireless block above: nine chip families
+# add ~50 KiB of text at -O2, more than the window has to spare.
+WP11C_NET_DRIVERS := drv_net_alx drv_net_atl1 drv_net_atl1c drv_net_atl1e \
+                     drv_net_bnx2 drv_net_bnx2x drv_net_sky2 drv_net_atlantic \
+                     drv_net_asix drv_net_bcm57xx drv_net_wp11c
+# WP-11c-wired-nics-other: the Intel and Realtek wired NIC drivers of WP-11a
+# and WP-11b compile at -Os for the same reason (the package's own drivers
+# brought the image to within 4 KiB of the window at -O2).  -Os changes code
+# generation only; the drivers are the WP-11b-fix5 sources untouched.
+WP11C_NET_OS_ALSO := drv_net_e1000e drv_net_e835 drv_net_i40e drv_net_ice \
+                     drv_net_igb drv_net_ixgbe drv_net_rtl8139 drv_net_rtl8169
+WP11C_NET_DRV_OBJ := $(addprefix $(BUILD)/ocos/drivers/net/, \
+                       $(addsuffix .o,$(WP11C_NET_DRIVERS) $(WP11C_NET_OS_ALSO)))
+$(WP11C_NET_DRV_OBJ): $(BUILD)/ocos/drivers/net/%.o: $(OC_ROOT)/ocos/drivers/net/%.c | $(BUILD)
+	@mkdir -p $(dir $@)
+	$(OC_CC) $(filter-out -O2,$(CFLAGS)) -Os -c $< -o $@
+
 
 # C source → object file (with header dependency tracking, BUG-025 FIX)
 # WP-10-camera_misc: the camera (JPEG decoder + UVC parser) set compiles

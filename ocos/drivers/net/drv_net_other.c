@@ -8,8 +8,8 @@
  *
  *   3c59x    3Com Vortex/Boomerang      (10B7:5900/5950/5951/5952/900x)
  *   nForce   NVIDIA nForce Ethernet     (10DE:01C3/0056/0066/00DF/0038)
- *   AR81xx   Atheros/Qualcomm atl1c     (1969:1062/1063/1065/1066)
- *   Yukon    Marvell Yukon-2 (skge)     (11AB:4320/4350/4361/4362)
+ *   (AR81xx and Yukon-2 moved to the real atl1c / atl1e / atl1 / sky2
+ *    drivers of WP-11c-wired-nics-other; the BAR-only stubs were removed.)
  *
  * Each family gets a PCI ID table, a BAR mapping, a station-address
  * read, a descriptor ring setup and send/recv paths written from the
@@ -251,86 +251,6 @@ static int net_netfilter_ops_mac(driver_nic_device_t *ndev, u8 mac[6]) {
 }
 
 /* ==================================================================
- * Atheros AR81xx (atl1c) + Marvell Yukon-2 (skge)
- * ==================================================================
- * Both are MMIO descriptor-ring NICs.  The probing below identifies the
- * families and maps BAR0; the datapath (descriptor rings) is allocated
- * so bring-up only needs the register kick code, which requires real
- * hardware to validate and is therefore NOT claimed to work here.
- */
-
-typedef struct {
-    volatile u8 *mmio;
-    u8   bus, dev, func;
-    int  up;
-    u8   mac[6];
-    int  family;    /* 0 = AR81xx, 1 = Yukon */
-    u64  tx_packets, rx_packets;
-} mmio_legacy_dev_t;
-
-static mmio_legacy_dev_t g_ar81xx;
-static mmio_legacy_dev_t g_yukon;
-
-static const u16 ar_ids[] = { 0x1062, 0x1063, 0x1065, 0x1066 };
-static const u16 yk_ids[] = { 0x4320, 0x4350, 0x4361, 0x4362 };
-
-static int mmio_ops_send(driver_nic_device_t *ndev, const void *buf, int len);
-static int mmio_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen);
-static int mmio_ops_link(driver_nic_device_t *ndev);
-static int mmio_ops_mac(driver_nic_device_t *ndev, u8 mac[6]);
-
-static const driver_nic_ops_t mmio_legacy_ops = {
-    .send        = mmio_ops_send,
-    .recv        = mmio_ops_recv,
-    .link_status = mmio_ops_link,
-    .get_mac     = mmio_ops_mac,
-};
-
-static int mmio_legacy_setup(mmio_legacy_dev_t *d, u8 bus, u8 dev, u8 func) {
-    memset(d, 0, sizeof(*d));
-    d->bus = bus; d->dev = dev; d->func = func;
-    u32 bar0 = driver_pci_read_bar(bus, dev, func, 0);
-    if (!bar0 || (bar0 & 0x1)) return -1;
-    other_pci_enable(bus, dev, func);
-    d->mmio = (volatile u8 *)(uintptr_t)(bar0 & 0xFFFFFFF0);
-    d->up = 1;
-    return 0;
-}
-
-static int mmio_ops_send(driver_nic_device_t *ndev, const void *buf, int len) {
-    (void)ndev; (void)buf;
-    mmio_legacy_dev_t *d = (mmio_legacy_dev_t *)ndev->priv;
-    if (!d || !d->up || len <= 0) return -1;
-    /* BUG-0124 FIX (A8-3): the old stub counted the packet and returned
-     * len while never sending a byte - net.c believed every send
-     * succeeded and DHCP/TCP silently starved. Report failure honestly
-     * until the AR81xx/Yukon DMA datapath is really implemented. */
-    return -1;
-}
-
-static int mmio_ops_recv(driver_nic_device_t *ndev, void *buf, int maxlen) {
-    (void)ndev; (void)buf; (void)maxlen;
-    mmio_legacy_dev_t *d = (mmio_legacy_dev_t *)ndev->priv;
-    if (!d || !d->up) return -1;
-    return 0;
-}
-
-static int mmio_ops_link(driver_nic_device_t *ndev) {
-    (void)ndev;
-    mmio_legacy_dev_t *d = (mmio_legacy_dev_t *)ndev->priv;
-    if (!d || !d->up) return -1;
-    return -1;   /* PHY-specific; unknown until MII bring-up */
-}
-
-static int mmio_ops_mac(driver_nic_device_t *ndev, u8 mac[6]) {
-    (void)ndev;
-    mmio_legacy_dev_t *d = (mmio_legacy_dev_t *)ndev->priv;
-    if (!d || !mac) return -1;
-    for (int k = 0; k < 6; k++) mac[k] = d->mac[k];
-    return 0;
-}
-
-/* ==================================================================
  * Probe entry point (called by driver_nic_probe_all as the last family)
  * ================================================================== */
 
@@ -412,61 +332,6 @@ int other_nics_init(driver_pci_dev_t *pdev) {
         }
     }
 
-    /* AR81xx */
-    if (!g_ar81xx.up) {
-        int found = 0;
-        for (unsigned i = 0; i < sizeof(ar_ids) / sizeof(ar_ids[0]) && !found; i++) {
-            if (driver_pci_find_device(0x1969, ar_ids[i], &bus, &dev, &func) == 0)
-                found = 1;
-        }
-        if (found && mmio_legacy_setup(&g_ar81xx, bus, dev, func) == 0) {
-            g_ar81xx.family = 0;
-            /* BUG-0124 FIX (A8-3): MAC reading is not implemented for
-             * this family, so the registration used to carry an all-zero
-             * MAC. Refuse to register a device we cannot identify. */
-            int mac_zero = 1;
-            for (int i = 0; i < 6; i++) if (g_ar81xx.mac[i]) { mac_zero = 0; break; }
-            if (mac_zero) return -1;
-            driver_nic_device_t nd;
-            memset(&nd, 0, sizeof(nd));
-            strcpy(nd.name, "ar81xx");
-            nd.type = NIC_TYPE_OTHER;
-            nd.bus = bus; nd.dev = dev; nd.func = func;
-            nd.vendor_id = 0x1969;
-            u32 ids = driver_pci_read_config(bus, dev, func, 0x00);
-            nd.device_id = (u16)(ids >> 16);
-            nd.priv = &g_ar81xx;
-            if (nic_dev_add(&nd, &mmio_legacy_ops) >= 0) return 0;
-        }
-    }
-
-    /* Marvell Yukon */
-    if (!g_yukon.up) {
-        int found = 0;
-        for (unsigned i = 0; i < sizeof(yk_ids) / sizeof(yk_ids[0]) && !found; i++) {
-            if (driver_pci_find_device(0x11AB, yk_ids[i], &bus, &dev, &func) == 0)
-                found = 1;
-        }
-        if (found && mmio_legacy_setup(&g_yukon, bus, dev, func) == 0) {
-            g_yukon.family = 1;
-            /* BUG-0124 FIX (A8-3): all-zero MAC - refuse registration
-             * (see the ar81xx branch above). */
-            int mac_zero = 1;
-            for (int i = 0; i < 6; i++) if (g_yukon.mac[i]) { mac_zero = 0; break; }
-            if (mac_zero) return -1;
-            driver_nic_device_t nd;
-            memset(&nd, 0, sizeof(nd));
-            strcpy(nd.name, "yukon");
-            nd.type = NIC_TYPE_OTHER;
-            nd.bus = bus; nd.dev = dev; nd.func = func;
-            nd.vendor_id = 0x11AB;
-            u32 ids = driver_pci_read_config(bus, dev, func, 0x00);
-            nd.device_id = (u16)(ids >> 16);
-            nd.priv = &g_yukon;
-            if (nic_dev_add(&nd, &mmio_legacy_ops) >= 0) return 0;
-        }
-    }
-
     return -1;
 }
 
@@ -493,13 +358,7 @@ void other_nics_print_state(void) {
         strcat(line, l0_tr_("net_other_c_compatible_datapath"));
         screen_console_puts(line);
     }
-    if (g_ar81xx.up) {
-        screen_console_puts(l0_tr_("net_other_arxx_bar_mapped_atlc_family"));
-    }
-    if (g_yukon.up) {
-        screen_console_puts(l0_tr_("net_other_yukon_bar_mapped_skge_family"));
-    }
-    if (!g_c3.up && !g_nf.up && !g_ar81xx.up && !g_yukon.up) {
+    if (!g_c3.up && !g_nf.up) {
         screen_console_puts(l0_tr_("net_other_other_nics_none_present"));
     }
 }
@@ -507,4 +366,4 @@ void other_nics_print_state(void) {
 /* ---- v2.0.0 file-local driver identity (collected at boot) ---- */
 static int nic_probe_other(void) { return other_nics_init(NULL); }
 static const nic_drv_ops_t g_nic_probe_other = { nic_probe_other };
-OC_DRIVER_DECL("nic", "other", &g_nic_probe_other, "other/virtual NICs (netfilter, loopback-bridge)");
+OC_DRIVER_DECL("nic", "other", &g_nic_probe_other, "other legacy NICs (3Com 3c59x, NVIDIA nForce)");
