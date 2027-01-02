@@ -1,12 +1,44 @@
 {
- "generated": "2027-01-02T19:09:03Z",
+ "generated": "2027-01-02T20:06:27Z",
  "source": "GitHub Releases API, repos/cubestudio-dev/OpenCubeOS/releases",
  "pages": 2,
- "drafts_visible": false,
- "total": 121,
+ "drafts_visible": true,
+ "total": 122,
  "draft": 0,
- "published": 121,
+ "published": 122,
  "releases": [
+  {
+   "tag_name": "v3.0.0-WP-11c-wired-nics-other",
+   "name": "Open Cube OS 3.0.0-WP-11c-wired-nics-other (build 715)",
+   "published_at": "2027-01-02T20:04:35Z",
+   "created_at": "2027-01-02T19:44:08Z",
+   "draft": false,
+   "prerelease": false,
+   "id": 508022588,
+   "html_url": "https://github.com/cubestudio-dev/OpenCubeOS/releases/tag/v3.0.0-WP-11c-wired-nics-other",
+   "assets": [
+    {
+     "name": "ocse-3.0.0-WP-11c-wired-nics-other.iso",
+     "size": 6658048,
+     "digest": "sha256:2e705ca5757ab0e69c58c17f19d55d04efaf4f602806df1ec1cc2f1fba1928d8"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11c-wired-nics-other-src.zip",
+     "size": 18938721,
+     "digest": "sha256:28afbe4b7437c1ec502c40d0ea0bffb7d6fb07ef58bb24159159ee502164f3ed"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz",
+     "size": 1257313,
+     "digest": "sha256:1c8bf2fa1bd74c774fbf40b027b768a7b7aed981877ce59aa12b6de8e60cb90a"
+    },
+    {
+     "name": "opencube-3.0.0-WP-11c-wired-nics-other.iso",
+     "size": 10412032,
+     "digest": "sha256:6e3c16e089be0edecd0de963d5884c725e4842867a5cdbe088e9dfac2216b0bb"
+    }
+   ]
+  },
   {
    "tag_name": "v3.0.0-WP-11b-realtek-wired-nic-fix5",
    "name": "Open Cube OS 3.0.0-WP-11b-realtek-wired-nic-fix5 (build 704)",

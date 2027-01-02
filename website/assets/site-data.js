@@ -10,7 +10,7 @@
    every asset URL is ABSOLUTE. */
 window.SITE_DATA = {
   version: "3.0.0-WP-11c-wired-nics-other",
-  build: 714,
+  build: 715,
   date: "2027-01-02",
   changes: "3.0.0-WP-11c-wired-nics-other release - see the GitHub release note for the change list",
   description: {
@@ -22,21 +22,21 @@ window.SITE_DATA = {
       name: "opencube-3.0.0-WP-11c-wired-nics-other.iso",
       size: 10412032,
       size_h: "9.9 MiB",
-      sha256: "a01e685fef337fa06b299c7f23a59e6efa1120d80e2fc4156952423d4d06cfe5",
+      sha256: "6e3c16e089be0edecd0de963d5884c725e4842867a5cdbe088e9dfac2216b0bb",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other.iso"
     },
     src: {
       name: "opencube-3.0.0-WP-11c-wired-nics-other-src.zip",
-      size: 18927028,
+      size: 18938721,
       size_h: "18.1 MiB",
-      sha256: "07b22dd937bc6cd6b927485655692bcf139b2ed0c9761e22773415db44fe2e28",
+      sha256: "28afbe4b7437c1ec502c40d0ea0bffb7d6fb07ef58bb24159159ee502164f3ed",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other-src.zip"
     },
     ota: {
       name: "opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz",
-      size: 1257323,
+      size: 1257313,
       size_h: "1.2 MiB",
-      sha256: "e49ff6c1116b0cd3cded9a8d2965489987fffa94cd9c7d95e89da33f3fca69bb",
+      sha256: "1c8bf2fa1bd74c774fbf40b027b768a7b7aed981877ce59aa12b6de8e60cb90a",
       url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz"
     }
   },
@@ -53,28 +53,28 @@ window.SITE_DATA = {
         name: "opencube-3.0.0-WP-11c-wired-nics-other.iso",
         size: 10412032,
         size_h: "9.9 MiB",
-        sha256: "a01e685fef337fa06b299c7f23a59e6efa1120d80e2fc4156952423d4d06cfe5",
+        sha256: "6e3c16e089be0edecd0de963d5884c725e4842867a5cdbe088e9dfac2216b0bb",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other.iso"
       },
       ocse: {
         name: "ocse-3.0.0-WP-11c-wired-nics-other.iso",
-        size: 5406720,
-        size_h: "5.2 MiB",
-        sha256: "911817c43929d0c34fee8bd5ea4f143b68e10d560883392b3e13cfb87d526e7f",
+        size: 6658048,
+        size_h: "6.3 MiB",
+        sha256: "2e705ca5757ab0e69c58c17f19d55d04efaf4f602806df1ec1cc2f1fba1928d8",
         url: "https://ocos.cubestudio.cn/downloads/ocse-3.0.0-WP-11c-wired-nics-other.iso"
       },
       ota: {
         name: "opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz",
-        size: 1257323,
+        size: 1257313,
         size_h: "1.2 MiB",
-        sha256: "e49ff6c1116b0cd3cded9a8d2965489987fffa94cd9c7d95e89da33f3fca69bb",
+        sha256: "1c8bf2fa1bd74c774fbf40b027b768a7b7aed981877ce59aa12b6de8e60cb90a",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other-update.tar.gz"
       },
       src: {
         name: "opencube-3.0.0-WP-11c-wired-nics-other-src.zip",
-        size: 18927028,
+        size: 18938721,
         size_h: "18.1 MiB",
-        sha256: "07b22dd937bc6cd6b927485655692bcf139b2ed0c9761e22773415db44fe2e28",
+        sha256: "28afbe4b7437c1ec502c40d0ea0bffb7d6fb07ef58bb24159159ee502164f3ed",
         url: "https://ocos.cubestudio.cn/downloads/opencube-3.0.0-WP-11c-wired-nics-other-src.zip"
       }
     }
